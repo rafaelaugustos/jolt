@@ -96,3 +96,13 @@ Jolt reads untransformed native bounds in parent DIPs. Android starts playback f
 Layout tracks automatically select the [interactive geometry driver](./interaction-surface) on iOS so moving controls remain tappable at their visible positions. Only these new tracks are opted in; this does not migrate unrelated existing animations. Animated ancestors outside the layout operation still need their own interaction surface. iOS playback uses the native UI thread, so heavy main-thread JavaScript can delay it. The iOS integration also handles NativeScript's cached transform flag while interactive tracks assign new native frames; hooks are local to the affected instances and removed on completion/cancellation.
 
 Open **Layout changes** in the playground, or launch `--layout-lab` on iOS / `--es layout-lab true` on Android. The demo includes insertion/removal, reorder, expansion, slow motion, size policy, stop, Reduced Motion and unmount/remount. See the [validation report](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/layout-lifecycle.md) for native and OS-input coverage.
+
+## Leading-edge resizing {#leading-edge-resizing}
+
+With `size: false`, the new width and height apply immediately. FLIP preserves the **top and inline-start edge**: left in LTR, right in RTL. A child that only moves still animates from its previous position. `size: 'scale'` keeps its existing center/scale behavior. This applies to Web and native layout; native RTL uses the resolved platform direction.
+
+<Clip name="layout-anchors-web" caption="Chromium: real button clicks resize LTR/RTL rows while top and leading edges stay fixed. English UI, original timing." />
+
+<Clip name="portable-lifecycle-ios" caption="iPhone 16 Pro, iOS 26.2 simulator: real XCTest taps verify LTR/RTL resize, movement, manual/automatic replay, pause/resume, replacement and disposal. Synthetic sensor inputs; no physical-device accuracy claim. English UI, original timing." />
+
+<Clip name="portable-lifecycle-android" caption="Android API 36 emulator: real ADB taps verify the same layout and replay controls, then return to emulator sensor input while an independent consumer continues. Synthetic inputs; no physical-device accuracy claim. English UI, original timing." />

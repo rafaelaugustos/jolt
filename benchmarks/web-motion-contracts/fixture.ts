@@ -1,3 +1,4 @@
+import { portableStory } from './portable-fixture.js'
 import {
   createWebRuntime,
   gestureRelations,
@@ -177,6 +178,11 @@ async function setup(mode: string) {
 for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-mode]'))
   button.onclick = () => void setup(button.dataset.mode!)
 export const demo = {
+  get runtime() {
+    return runtime
+  },
+  gestureRelations,
+  portable: (mode: Parameters<typeof portableStory>[1]) => portableStory(runtime, mode),
   setup,
   frame,
   dispose: () => {

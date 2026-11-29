@@ -145,6 +145,12 @@ declare namespace org.rafaelaugusto.jolt {
     snapshot(): string
     recenter(): void
     replay(trace: string): void
+    replay(trace: string, manual: boolean): void
+    replayState(): string
+    advanceReplay(milliseconds: number): void
+    pauseReplay(): void
+    playReplay(): void
+    stopReplay(): void
     dispose(): void
   }
   namespace SensorSource {

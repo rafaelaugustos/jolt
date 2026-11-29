@@ -23,6 +23,11 @@ if (!xml.includes('CADisableMinimumFrameDurationOnPhone'))
     '<dict>',
     '<dict>\n<key>CADisableMinimumFrameDurationOnPhone</key><true/>',
   )
+if (!xml.includes('NSMotionUsageDescription'))
+  xml = xml.replace(
+    '<dict>',
+    '<dict>\n<key>NSMotionUsageDescription</key><string>Validate native motion controls in the Jolt demo.</string>',
+  )
 writeFileSync(plist, xml)
 
 cpSync(root + '../../demo/src/assets/image-target.png', root + 'app/motion-photo.png')

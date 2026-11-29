@@ -78,7 +78,7 @@ En iOS, agregue un `NSMotionUsageDescription` significativo al Info.plist de la 
 
 `available` informa si existe la fuente de hardware necesaria. `status` distingue a `idle`, `starting`, `active`, `paused`, `unavailable`, `error`, `replaying` y `disposed`. `snapshot().error` informa fallas de acceso/inicio o `no-data` si no llega ninguna medición válida durante tres segundos (o tres intervalos solicitados). Se ignoran los valores no válidos y las marcas de tiempo de hardware fuera de servicio. El hardware faltante mantiene un respaldo estático de cero/identidad. La aplicación puede ofrecer un diseño estático normal sin una acción dependiente del movimiento.
 
-`onStatus` es opcional y se ejecuta solo en los límites estatales. `snapshot()` devuelve los últimos valores, la marca de tiempo del hardware en milisegundos monótonos desde el inicio, el recuento de muestras recibidas, el recuento de fotogramas comprometidos, el recuento de devoluciones de llamadas nativas y los milisegundos de procesamiento de confirmación acumulados. Es una lectura de diagnóstico explícita, no una suscripción ni una medición del rendimiento de un extremo a otro. El uso de `.subscribe()` opta explícitamente por la observación JS en el reloj del cuadro; El `bind()` ordinario no necesita una llamada JS por lectura.
+`onStatus` es opcional y se ejecuta solo en los límites estatales. `snapshot()` devuelve los últimos valores, la marca de tiempo (milisegundos desde el arranque para el dispositivo o relativos para replay, identificados por `sampleSource`), el recuento de muestras recibidas, el recuento de fotogramas comprometidos, el recuento de devoluciones de llamadas nativas y los milisegundos de procesamiento de confirmación acumulados. Es una lectura de diagnóstico explícita, no una suscripción ni una medición del rendimiento de un extremo a otro. El uso de `.subscribe()` opta explícitamente por la observación JS en el reloj del cuadro; El `bind()` ordinario no necesita una llamada JS por lectura.
 
 ## Vista previa reproducible y validación restante {#reproducible-preview-and-remaining-validation}
 
@@ -115,3 +115,44 @@ owner.dispose()
 
 <Clip name="vector-sensors-ios" caption="Simulador iOS 26.2, interfaz en inglés: seis fuentes nativas con muestras de prueba identificadas, toques reales para pausar/reanudar, recrear y mostrar hardware no disponible. Tiempo original; no acredita precisión ni rendimiento de sensores físicos." />
 <Clip name="vector-sensors-android" caption="Emulador Android 16 / API 36, interfaz en inglés: toques ADB reales ejercitan seis fuentes, reproducción nativa de entradas de prueba, pausa/reanudación y retorno a servicios emulados. Timestamps originales; no es evidencia de un dispositivo físico." />
+
+## Controles portables de reproducción {#portable-replay-controls}
+
+`replaySensor(source, samples, options?)` ahora devuelve `SensorReplay` en NativeScript con los mismos controles que `@rafaelaugusto/jolt/web/testing`. `finished` resuelve `true` solo después de entregar la última muestra; detener, reemplazar la reproducción o desechar su fuente resuelve `false`. `stop()` y `dispose()` afectan solo a esa reproducción y restauran la entrada del dispositivo cuando la demanda y disponibilidad lo permiten. Los demás consumidores siguen activos.
+
+El handle expone `paused`, `disposed`, `time` y `duration`. La reproducción automática nativa usa el reloj de pantalla nativo, sin temporizadores JS por muestra. `{ manual: true }` habilita `advanceTo(ms)`: el tiempo debe ser finito, creciente y estar dentro de la duración. `pause()`/`play()`, la pausa de la fuente, la falta de consumidores y la suspensión de la aplicación retienen la reproducción. Avanzar exige un consumidor activo y una fuente sin pausa. Mantenga un binding cargado o una suscripción explícita durante la prueba.
+
+```ts
+import { sensor } from '@rafaelaugusto/jolt/sensors'
+import { bind } from '@rafaelaugusto/jolt'
+import { replaySensor, type SensorReplay } from '@rafaelaugusto/jolt/testing'
+
+const source = sensor('acceleration', { coordinates: 'device' })
+const off = bind(indicator, { x: source.x })
+const replay: SensorReplay = replaySensor(
+  source,
+  [
+    { time: 0, values: [0, 0, 0] },
+    { time: 600, values: [60, 0, 0] },
+    { time: 1200, values: [120, 0, 0] },
+  ],
+  { manual: true },
+)
+replay.advanceTo(0)
+replay.advanceTo(600)
+replay.pause()
+replay.play()
+replay.advanceTo(1200)
+const completed = await replay.finished
+console.log(completed, source.snapshot().sampleSource) // true, 'replay'
+off()
+source.dispose()
+```
+
+`snapshot().sampleSource` es `'none'`, `'replay'` o `'device-event'`. Tras finalizar o detener, los valores retenidos siguen marcados como `'replay'` hasta aplicar una lectura del dispositivo. `timestamp` indica milisegundos relativos en una reproducción y milisegundos desde el arranque para el dispositivo. La entrada sintética nunca cambia la disponibilidad del hardware ni concede permisos.
+
+<Clip name="portable-lifecycle-ios" caption="iPhone 16 Pro, simulador iOS 26.2: toques reales de XCTest verifican tamaño LTR/RTL, movimiento, reproducción manual/automática, pausa, reanudación, reemplazo y descarte. Entradas sintéticas; sin afirmar precisión física. Interfaz en inglés y tiempo original." />
+
+<Clip name="portable-lifecycle-android" caption="Emulador Android API 36: toques reales por ADB verifican los mismos controles y el retorno al sensor del emulador mientras otro consumidor continúa. Entradas sintéticas; sin afirmar precisión física. Interfaz en inglés y tiempo original." />
+
+<Clip name="sensor-replay-web" caption="Chromium: clics reales avanzan una reproducción manual, pausan, reanudan y finalizan conservando la etiqueta replay. Entradas sintéticas, interfaz en inglés y tiempo original." />

@@ -62,3 +62,38 @@ void useShape
 resources.dispose()
 // @ts-expect-error Existing native coordinate contract is preserved.
 mapKitCoordinate({}).set({ latitude: 1 })
+
+// The packed native testing entry shares the Web replay handle contract.
+import { sensor as nativeSensor } from '@rafaelaugusto/jolt/sensors'
+import {
+  replaySensor,
+  type SensorReplay,
+  type SensorReplayOptions,
+} from '@rafaelaugusto/jolt/testing'
+const replayOptions: SensorReplayOptions = { manual: true }
+const replaySource = nativeSensor('acceleration')
+const nativeReplay: SensorReplay = replaySensor(
+  replaySource,
+  [
+    { time: 0, values: [0, 0, 0] },
+    { time: 100, values: [1, 0, 0] },
+  ],
+  replayOptions,
+)
+const replayFinished: Promise<boolean> = nativeReplay.finished
+const replayPaused: boolean = nativeReplay.paused
+const sampleSource: 'device-event' | 'replay' | 'none' =
+  replaySource.snapshot().sampleSource
+nativeReplay.pause()
+nativeReplay.play()
+nativeReplay.advanceTo(100)
+nativeReplay.stop()
+nativeReplay.dispose()
+void [
+  replayFinished,
+  replayPaused,
+  sampleSource,
+  nativeReplay.duration,
+  nativeReplay.time,
+  nativeReplay.disposed,
+]

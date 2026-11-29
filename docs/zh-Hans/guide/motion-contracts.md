@@ -83,3 +83,25 @@ Web 已支持对应的 timeline 速度、持续发射、SVG 样式/morph 和按�
 <Clip name="swiftui-motion-contracts-ios" caption="iPhone 17 Pro，iOS 27 模拟器：速度继承替换、SVG morph/trim、超过 60 秒的持续粒子，以及自定义拖柄边缘滚动与行操作。真实 XCTest 输入；原速；英文界面。" />
 
 <Clip name="swiftui-motion-contracts-macos" caption="macOS 原生应用：真实点击与拖动演示相同 SwiftUI 约定，包括超过 60 秒的持续粒子。原速；英文界面。" />
+
+## 支持按钮的拖动区域与抢占 {#pressable-drag-surfaces}
+
+在 Web 上，`dragFromPress: true` 允许从后代按钮、链接或 `role="button"` 元素开始拖动，达到 8 px 移动阈值后识别。默认值仍为 `false`。识别拖动后，会取消该触点的 Jolt 按压反馈，并阻止随后的指针点击。低于阈值的轻点和键盘激活仍然有效。Input、select、textarea 和 contenteditable 仍不启动拖动。`runtime.press()` 返回的 `WebPress` 已是 `gestureRelations()` 的 `tap` 端点。
+
+```ts
+const feedback = runtime.press(card, { scale: 0.96 })
+const carousel = runtime.drag(track, {
+  axis: 'x',
+  dragFromPress: true,
+  snap: [0, -320],
+})
+const relations = gestureRelations([
+  { gesture: carousel, other: feedback, relation: 'block' },
+])
+```
+
+当 `block` 抢占 Web 拖动时，失败方立即恢复到本次接触开始时的位置，获胜方继续移动。显式调用 `drag.cancel()` 仍保留冻结当前位置的约定。上方的 iOS/Android 手势录像展示了现有的原生识别器协调行为。
+
+<Clip name="drag-preemption-web" caption="Chromium：真实指针拖动验证两个方向的 block；接触仍有效时，失败方恢复原位置。英文界面，原始速度。" />
+
+<Clip name="pressable-drag-web" caption="Chromium：交互卡片上的轻点、拖动、键盘激活和文字编辑。拖动移动轮播区域，但不会点击卡片。英文界面，原始速度。" />

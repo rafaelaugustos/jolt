@@ -44,6 +44,12 @@ declare class JoltSensorSource extends NSObject {
   snapshot(): string
   recenter(): void
   replay(trace: string): void
+  replayManual(trace: string, manual: boolean): void
+  replayState(): string
+  advanceReplay(milliseconds: number): void
+  pauseReplay(): void
+  playReplay(): void
+  stopReplay(): void
   dispose(): void
 }
 declare class JoltScrollHeader extends NSObject {

@@ -1,5 +1,6 @@
 import { GestureArbiter, registerGestureEndpoints } from '../core/gesture-relations.js'
 import { coordinateTouch, coordinatedCapture } from './gesture-coordination.js'
+import { cancelPressContact } from './press.js'
 import type { FrameScheduler, FrameTask } from './scheduler.js'
 import { finite, type WebMotionValue } from './value.js'
 import { DEFAULT_FRICTION } from '../core/decay.js'
@@ -30,6 +31,8 @@ export interface WebDragOptions {
   value?: WebMotionValue
   /** Element inside the dragged element that alone starts the drag; it may be a button. */
   handle?: HTMLElement
+  /** Admit button/link press descendants after movement slop; editable controls remain excluded. */
+  dragFromPress?: boolean
   onStart?: (event: WebDragEvent) => void
   onMove?: (event: WebDragEvent) => void
   onRelease?: (event: WebDragRelease) => void
@@ -91,6 +94,7 @@ export function dragOptions(options: WebDragOptions) {
         'rubberband',
         'value',
         'handle',
+        'dragFromPress',
         'onStart',
         'onMove',
         'onRelease',
@@ -103,6 +107,8 @@ export function dragOptions(options: WebDragOptions) {
   if (!['x', 'y', 'both'].includes(axis)) throw new TypeError('Invalid drag axis.')
   if (options.disabled !== undefined && typeof options.disabled !== 'boolean')
     throw new TypeError('disabled must be boolean.')
+  if (options.dragFromPress !== undefined && typeof options.dragFromPress !== 'boolean')
+    throw new TypeError('dragFromPress must be boolean.')
   if (options.release !== undefined && !['spring', 'decay'].includes(options.release))
     throw new TypeError('Invalid drag release mode.')
   const friction = options.friction ?? DEFAULT_FRICTION
@@ -258,9 +264,18 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
   let samples: { x: number; y: number; time: number }[] = []
   let animation: WebDrag['animation']
   let admitted = false
+  let fromPress = false,
+    pressPath: Element[] = [],
+    contactOrigin = origin
   let releaseShared: (() => void) | undefined
   const peer = new GestureArbiter(
-    () => cancel(),
+    () => {
+      // Preemption relinquishes this contact's movement before the winner starts.
+      // Explicit cancel() retains its separate public freeze-at-current-position contract.
+      if (pointer !== undefined && admitted && host.owns())
+        host.write(contactOrigin, { x: 0, y: 0 })
+      cancel()
+    },
     () => coordinateTouch(target),
   )
   const initial = host.read()
@@ -342,6 +357,13 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
         !peer.request(() => {
           admitted = true
           host.begin()
+          if (fromPress && pointer !== undefined) {
+            if (peer.coordinated) releaseShared = coordinatedCapture(document, pointer)
+            else handle.setPointerCapture(pointer)
+            suppressUntil = Infinity
+            for (const node of pressPath) cancelPressContact(node, pointer)
+          }
+          if (pointer === undefined) return
           notify('onStart')
           host.scheduler.add(task)
         })
@@ -378,6 +400,7 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
       return
     }
     const id = pointer
+    if (fromPress && admitted) suppressUntil = view.performance.now() + 500
     pointer = undefined
     admitted = false
     peer.fail()
@@ -387,6 +410,7 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
     } finally {
       releaseCapture(id)
       samples = []
+      pressPath = []
       notify('onCancel')
     }
   }
@@ -452,18 +476,26 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
       event.button !== 0
     )
       return
+    fromPress = false
+    pressPath = []
     for (const node of event.composedPath()) {
       if (node === handle) break
-      if (
-        node instanceof view.Element &&
-        node.matches(
-          'button, a[href], input, select, textarea, [contenteditable], [role="button"]',
+      if (!(node instanceof view.Element)) continue
+      if (node.matches('input, select, textarea, [contenteditable]')) return
+      pressPath.push(node)
+      if (node.matches('button, a[href], [role="button"]')) {
+        if (
+          !options.dragFromPress ||
+          node.matches(':disabled') ||
+          node.getAttribute('aria-disabled') === 'true'
         )
-      )
-        return
+          return
+        fromPress = true
+      }
     }
     host.validate()
     origin = host.read()
+    contactOrigin = { ...origin }
     stopRelease()
     if (options.rubberband)
       for (const axis of ['x', 'y'] as const) {
@@ -476,7 +508,7 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
         resistance[axis] = next.length
       }
     start = latest = { x: event.clientX, y: event.clientY }
-    admitted = !peer.coordinated
+    admitted = !peer.coordinated && !fromPress
     if (admitted) host.begin()
     pointer = event.pointerId
     peer.begin(pointer)
@@ -485,8 +517,11 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
     samples = []
     capture(event)
     try {
-      if (peer.coordinated) releaseShared = coordinatedCapture(document, pointer)
-      else handle.setPointerCapture(pointer)
+      // Preserve the browser's native click target for a press that stays below slop.
+      if (!fromPress) {
+        if (peer.coordinated) releaseShared = coordinatedCapture(document, pointer)
+        else handle.setPointerCapture(pointer)
+      }
       if (admitted) notify('onStart')
     } catch (error) {
       cancel()
@@ -559,6 +594,7 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
       } else host.cancel()
       releaseCapture(id)
       samples = []
+      pressPath = []
     },
     true,
     true,
@@ -572,8 +608,9 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
           event.pointerId === pointer &&
           !(
             event.type === 'lostpointercapture' &&
-            releaseShared &&
-            document.documentElement.hasPointerCapture(event.pointerId)
+            (handle.hasPointerCapture(event.pointerId) ||
+              (releaseShared &&
+                document.documentElement.hasPointerCapture(event.pointerId)))
           )
         )
           cancel()
@@ -653,6 +690,10 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
     const before = position()
     origin = { x: origin.x + delta.x, y: origin.y + delta.y }
     const after = position()
+    contactOrigin = {
+      x: contactOrigin.x + after.x - before.x,
+      y: contactOrigin.y + after.y - before.y,
+    }
     samples = samples.map((sample) => ({
       ...sample,
       x: sample.x + after.x - before.x,

@@ -11,6 +11,7 @@ export type WebLayoutOptions = DistributiveOmit<
   AnimateOptions,
   'relative' | 'layer' | 'stagger' | 'repeat' | 'repeatType' | 'repeatDelay'
 > & {
+  /** false preserves the top and inline-start edges; scale preserves the scaled pose. */
   size?: 'scale' | false
   enter?: boolean
   exit?: LayoutExit
@@ -240,8 +241,18 @@ export class LayoutOperation implements Animation {
         // Measure the scaled pose at its actual CSS origin. This accounts for
         // application rotation/scale and noncentral pivots without guessing matrices.
         const posed = target.getBoundingClientRect()
-        const dx = (before.rect.left + before.rect.right - posed.left - posed.right) / 2
-        const dy = (before.rect.top + before.rect.bottom - posed.top - posed.bottom) / 2
+        const rtl =
+          target.ownerDocument.defaultView!.getComputedStyle(target).direction === 'rtl'
+        const dx =
+          this.options.size === false
+            ? rtl
+              ? before.rect.right - posed.right
+              : before.rect.left - posed.left
+            : (before.rect.left + before.rect.right - posed.left - posed.right) / 2
+        const dy =
+          this.options.size === false
+            ? before.rect.top - posed.top
+            : (before.rect.top + before.rect.bottom - posed.top - posed.bottom) / 2
         const inverse = this.host.basis(target).inverse()
         const x = inverse.a * dx + inverse.c * dy,
           y = inverse.b * dx + inverse.d * dy

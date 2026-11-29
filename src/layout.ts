@@ -6,7 +6,7 @@ import {
   type ExitCapture,
 } from './layout-exit.js'
 import { reducedMotion, onReducedMotion } from './config.js'
-import { Application, type View } from '@nativescript/core'
+import { Application, isIOS, type View } from '@nativescript/core'
 import { prepareAnimation, toView } from './animate.js'
 import { getDriver, type LayoutFrame } from './driver/index.js'
 import {
@@ -24,7 +24,7 @@ import type { Keyframes, Target } from './types.js'
 export type LayoutOptions = (
   Omit<Spring, 'repeat' | 'repeatType'> | Omit<Tween, 'repeat' | 'repeatType'>
 ) & {
-  /** Scale from the previous size (including content); false snaps size and only moves. Default: 'scale'. */
+  /** Scale from the previous size (including content); false keeps top/inline-start edges while size snaps. Default: 'scale'. */
   size?: 'scale' | false
   /** Fade new children from zero to their configured opacity. Default: true. */
   enter?: boolean
@@ -404,6 +404,13 @@ function inverse(
   const width = was.frame.width - now.width,
     height = was.frame.height - now.height
   const resized = Math.abs(width) > 0.25 || Math.abs(height) > 0.25
+  const native = view.nativeViewProtected
+  // UIKit and Android both use 1 for their resolved right-to-left direction.
+  const rtl =
+    !!native &&
+    (isIOS
+      ? native.effectiveUserInterfaceLayoutDirection
+      : native.getLayoutDirection?.()) === 1
   for (const property of properties) {
     const current = was.values[property]()
     if (current === undefined) continue // A newer explicit animation owns this property.
@@ -413,7 +420,11 @@ function inverse(
         was.frame.x -
         now.x +
         current +
-        (size === 'scale' && resized ? width * was.originX : 0)
+        (size === 'scale' && resized
+          ? width * was.originX
+          : size === false && rtl
+            ? width
+            : 0)
     else if (property === 'y')
       start =
         was.frame.y -

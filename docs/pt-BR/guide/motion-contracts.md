@@ -83,3 +83,25 @@ Web já oferece velocidade de timeline, emissão contínua, estilo/morph SVG e a
 <Clip name="swiftui-motion-contracts-ios" caption="iPhone 17 Pro, simulador iOS 27: substituição com velocidade, morph/trim SVG, partículas além de 60 segundos e autoscroll com grip próprio e ações de linha. XCTest real; velocidade original; interface em inglês." />
 
 <Clip name="swiftui-motion-contracts-macos" caption="App nativo macOS: cliques e drag reais mostram os mesmos contratos SwiftUI, incluindo mais de 60 segundos de partículas contínuas. Velocidade original; interface em inglês." />
+
+## Superfícies arrastáveis com botões e preempção {#pressable-drag-surfaces}
+
+Na Web, `dragFromPress: true` permite iniciar um arraste sobre um botão, link ou `role="button"` descendente após 8 px de movimento. O padrão continua `false`. Ao assumir o contato, o arraste cancela o feedback de pressão do Jolt e suprime o clique seguinte do ponteiro. Toques abaixo do limite e ativação pelo teclado continuam funcionando. Inputs, selects, textareas e contenteditable continuam excluídos. O `WebPress` retornado por `runtime.press()` já é um endpoint `tap` para `gestureRelations()`.
+
+```ts
+const feedback = runtime.press(card, { scale: 0.96 })
+const carousel = runtime.drag(track, {
+  axis: 'x',
+  dragFromPress: true,
+  snap: [0, -320],
+})
+const relations = gestureRelations([
+  { gesture: carousel, other: feedback, relation: 'block' },
+])
+```
+
+Quando `block` interrompe um arraste Web, o perdedor restaura imediatamente a posição que tinha no início daquele contato, enquanto o vencedor continua movendo. Uma chamada explícita a `drag.cancel()` mantém o contrato de congelar na posição atual. Os vídeos de gestos iOS/Android acima mostram a coordenação nativa já existente.
+
+<Clip name="drag-preemption-web" caption="Chromium: arrastes reais exercitam block nas duas direções; o perdedor volta ao repouso durante o contato ativo. Interface em inglês e tempo original." />
+
+<Clip name="pressable-drag-web" caption="Chromium: toque, arraste, ativação pelo teclado e edição de texto em um cartão interativo. O arraste move o carrossel sem clicar no cartão. Interface em inglês e tempo original." />

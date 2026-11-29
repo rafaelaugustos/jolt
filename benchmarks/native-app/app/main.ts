@@ -1,3 +1,5 @@
+import { runPortableLifecycle } from '../../portable-lifecycle/native'
+declare const __JOLT_PORTABLE_LIFECYCLE__: boolean
 import { runDrawingRetention } from '../../drawing-retention/native'
 declare const __JOLT_DRAWING_RETENTION__: boolean
 import { runReaderAcceptance } from '../../acceptance-closure/native-reader'
@@ -14,7 +16,8 @@ import { runCollectionContinuity } from '../../collection-layouts/continuity-nat
 declare const __JOLT_COLLECTION_CONTINUITY__: boolean
 import { runPlatformRegressions } from '../../platform-regressions/native'
 declare const __JOLT_PLATFORM_REGRESSIONS__: boolean
-if (__JOLT_DRAWING_RETENTION__) runDrawingRetention()
+if (__JOLT_PORTABLE_LIFECYCLE__) runPortableLifecycle()
+else if (__JOLT_DRAWING_RETENTION__) runDrawingRetention()
 else if (__JOLT_PLATFORM_REGRESSIONS__) runPlatformRegressions()
 else if (__JOLT_COLLECTION_CONTINUITY__) runCollectionContinuity()
 else if (__JOLT_COLLECTION_LAYOUTS__) runCollectionLayouts()
