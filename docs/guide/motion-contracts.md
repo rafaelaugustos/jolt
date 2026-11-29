@@ -83,3 +83,25 @@ Web already supports the equivalent timeline velocity, continuous emitters, SVG 
 <Clip name="swiftui-motion-contracts-ios" caption="iPhone 17 Pro, iOS 27 simulator: velocity replacement, SVG morph/trim, continuous particles past 60 seconds and custom-grip edge scrolling with row actions. Real XCTest input; original speed; English UI." />
 
 <Clip name="swiftui-motion-contracts-macos" caption="macOS native app: actual clicks and drag demonstrate the same SwiftUI contracts, including more than 60 seconds of continuous particles. Original speed; English UI." />
+
+## Pressable drag surfaces and preemption {#pressable-drag-surfaces}
+
+Web `dragFromPress: true` allows a drag to start on a descendant button, link or `role="button"` after 8 px of movement. The default remains `false`. Once admitted, the drag cancels that contact's Jolt press feedback and suppresses the following pointer click. Taps below the threshold and keyboard activation still work. Inputs, selects, textareas and contenteditable remain excluded. The `WebPress` returned by `runtime.press()` is already a `tap` endpoint for `gestureRelations()`.
+
+```ts
+const feedback = runtime.press(card, { scale: 0.96 })
+const carousel = runtime.drag(track, {
+  axis: 'x',
+  dragFromPress: true,
+  snap: [0, -320],
+})
+const relations = gestureRelations([
+  { gesture: carousel, other: feedback, relation: 'block' },
+])
+```
+
+When `block` preempts a Web drag, the loser restores its position from the beginning of that contact immediately, while the winner keeps moving. An explicit `drag.cancel()` retains its documented freeze-at-current-position behavior. Existing native recognizer coordination is shown in the iOS/Android gesture recordings above.
+
+<Clip name="drag-preemption-web" caption="Chromium: real pointer drags exercise block in both directions; the loser returns to rest during the active contact. English UI, original timing." />
+
+<Clip name="pressable-drag-web" caption="Chromium: tap, swipe, keyboard activation and text editing on a pressable card. The swipe moves the carousel without clicking the card. English UI, original timing." />

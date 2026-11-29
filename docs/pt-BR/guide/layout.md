@@ -96,3 +96,13 @@ O Jolt lê os limites nativos sem transformação, em DIPs relativos ao pai. No 
 As tracks de layout selecionam automaticamente o [driver de geometria interativa](./interaction-surface) no iOS para manter os controles clicáveis na posição visível. Só as novas tracks recebem essa seleção; animações independentes já em andamento não são migradas. Ancestrais animados fora da operação ainda precisam de sua própria superfície de interação. A reprodução iOS usa a thread de UI nativa, portanto JavaScript pesado na thread principal pode atrasá-la. A integração também corrige o indicador de transformação em cache do NativeScript durante a atribuição de frames; os hooks são locais às instâncias afetadas e removidos ao concluir/cancelar.
 
 Abra **Layout changes** no playground, ou use `--layout-lab` no iOS / `--es layout-lab true` no Android. A demo inclui inserção/remoção, reorganização, expansão, reprodução lenta, política de tamanho, stop, Reduced Motion e unmount/remount. O [relatório de validação](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/layout-lifecycle.md) detalha os testes nativos e de toques pelo SO.
+
+## Redimensionamento pela borda inicial {#leading-edge-resizing}
+
+Com `size: false`, a nova largura e altura são aplicadas imediatamente. O FLIP preserva o **topo e a borda inicial da linha**: esquerda em LTR, direita em RTL. Um filho que apenas muda de posição continua animando a partir da posição anterior. `size: 'scale'` mantém o comportamento atual de centro e escala. O contrato vale para Web e nativo; no nativo, RTL usa a direção resolvida pela plataforma.
+
+<Clip name="layout-anchors-web" caption="Chromium: cliques reais redimensionam linhas LTR/RTL mantendo topo e borda inicial fixos. Interface em inglês e tempo original." />
+
+<Clip name="portable-lifecycle-ios" caption="iPhone 16 Pro, simulador iOS 26.2: toques reais por XCTest verificam tamanho LTR/RTL, movimento, replay manual/automático, pausa/retomada, substituição e descarte. Amostras sintéticas; sem alegação de precisão em dispositivo físico. Interface em inglês e tempo original." />
+
+<Clip name="portable-lifecycle-android" caption="Emulador Android API 36: toques reais por ADB verificam os mesmos controles de layout e replay, com retorno ao sensor do emulador enquanto outro consumidor continua ativo. Entradas sintéticas; sem alegação de precisão física. Interface em inglês e tempo original." />

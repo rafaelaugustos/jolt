@@ -78,7 +78,7 @@ scope.dispose()
 
 `available` 报告是否存在必要的硬件源。 `status` 区分 `idle`、`starting`、`active`、`paused`、`unavailable`、`error`、`replaying` 和 `disposed`。如果三秒（或三个请求的时间间隔）内没有有效测量到达，则 `snapshot().error` 报告访问/启动失败或 `no-data`。无效值和无序硬件时间戳将被忽略。缺少硬件会保留静态零/身份回退。该应用程序可以提供普通的静态布局，而无需依赖运动的动作。
 
-`onStatus` 是可选的，并且仅在州边界运行。 `snapshot()` 返回最后的值、自启动以来单调毫秒的硬件时间戳、接收样本计数、提交帧计数、原生回调计数和累积提交处理毫秒数。它是显式诊断读取，而不是订阅或端到端性能测量。使用 `.subscribe()` 显式选择帧时钟上的 JS 观察；普通的`bind()`不需要每次读取JS调用。
+`onStatus` 是可选的，并且仅在州边界运行。 `snapshot()` 返回最后的值、时间戳（设备使用开机后的毫秒，回放使用相对毫秒，通过 `sampleSource` 区分）、接收样本计数、提交帧计数、原生回调计数和累积提交处理毫秒数。它是显式诊断读取，而不是订阅或端到端性能测量。使用 `.subscribe()` 显式选择帧时钟上的 JS 观察；普通的`bind()`不需要每次读取JS调用。
 
 ## 可重复预览和剩余验证 {#reproducible-preview-and-remaining-validation}
 
@@ -115,3 +115,44 @@ owner.dispose()
 
 <Clip name="vector-sensors-ios" caption="iOS 26.2 模拟器，英文界面：六种原生传感器播放屏幕明确标注的测试样本，通过实际点击暂停、恢复、重建及展示硬件不可用状态。原始播放时序；不能证明真实传感器精度或性能。" />
 <Clip name="vector-sensors-android" caption="Android 16 / API 36 模拟器，英文界面：实际 ADB 点击验证六种传感器、原生测试输入播放、暂停/恢复及返回模拟传感器服务。保留原始视频时间戳；不是真实设备证据。" />
+
+## 跨平台回放控制 {#portable-replay-controls}
+
+`replaySensor(source, samples, options?)` 现在在 NativeScript 上返回 `SensorReplay`，控制方式与 `@rafaelaugusto/jolt/web/testing` 相同。只有最后一个样本交付后，`finished` 才解析为 `true`；停止、替换回放或销毁数据源会解析为 `false`。`stop()` 和 `dispose()` 只影响该次回放，并在存在需求且平台可用时恢复设备输入。其他传感器使用者继续运行。
+
+句柄提供 `paused`、`disposed`、`time` 和 `duration`。原生自动回放使用原生显示时钟，不使用逐样本 JS 定时器。`{ manual: true }` 启用 `advanceTo(ms)`：时间必须有限、单调递增且不超过时长。`pause()`/`play()`、数据源暂停、无使用者及应用挂起都会保持回放。推进时间需要活跃的使用者和未暂停的数据源。测试期间应保持已加载的绑定或显式订阅。
+
+```ts
+import { sensor } from '@rafaelaugusto/jolt/sensors'
+import { bind } from '@rafaelaugusto/jolt'
+import { replaySensor, type SensorReplay } from '@rafaelaugusto/jolt/testing'
+
+const source = sensor('acceleration', { coordinates: 'device' })
+const off = bind(indicator, { x: source.x })
+const replay: SensorReplay = replaySensor(
+  source,
+  [
+    { time: 0, values: [0, 0, 0] },
+    { time: 600, values: [60, 0, 0] },
+    { time: 1200, values: [120, 0, 0] },
+  ],
+  { manual: true },
+)
+replay.advanceTo(0)
+replay.advanceTo(600)
+replay.pause()
+replay.play()
+replay.advanceTo(1200)
+const completed = await replay.finished
+console.log(completed, source.snapshot().sampleSource) // true, 'replay'
+off()
+source.dispose()
+```
+
+`snapshot().sampleSource` 为 `'none'`、`'replay'` 或 `'device-event'`。完成或停止后，保留值仍标记为 `'replay'`，直到设备读数被提交。回放的 `timestamp` 使用相对毫秒，设备读数使用开机后的毫秒。合成输入不会改变硬件可用性，也不会授予权限。
+
+<Clip name="portable-lifecycle-ios" caption="iPhone 16 Pro、iOS 26.2 模拟器：真实 XCTest 点击验证 LTR/RTL 尺寸、移动、手动与自动回放、暂停、恢复、替换和销毁。合成传感器输入；不声明实体设备精度。英文界面，原始速度。" />
+
+<Clip name="portable-lifecycle-android" caption="Android API 36 模拟器：真实 ADB 点击验证相同布局与回放控制，并在另一使用者继续运行时恢复模拟器传感器输入。合成输入；不声明实体设备精度。英文界面，原始速度。" />
+
+<Clip name="sensor-replay-web" caption="Chromium：真实点击推进手动回放、暂停、恢复并完成；保留值仍标记为 replay。合成输入，英文界面，原始速度。" />

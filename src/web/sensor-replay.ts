@@ -1,24 +1,16 @@
-import { validateSensorSamples, type SensorSample } from '../core/sensor-replay.js'
+import {
+  validateSensorSamples,
+  type SensorSample,
+  type SensorReplay,
+  type SensorReplayOptions,
+} from '../core/sensor-replay.js'
 import { sensorReplayDriver, type SensorReplayControl } from './sensor-replay-bridge.js'
 import type { WebSensor } from './sensors.js'
-export type { SensorSample } from '../core/sensor-replay.js'
-export interface SensorReplayOptions {
-  manual?: boolean
-}
-export interface SensorReplay {
-  readonly finished: Promise<boolean>
-  readonly paused: boolean
-  readonly disposed: boolean
-  readonly time: number
-  readonly duration: number
-  /** Manual mode only; monotonic relative time. No simulated intermediate hardware readings. */
-  advanceTo(milliseconds: number): void
-  pause(): void
-  play(): void
-  stop(): void
-  dispose(): void
-}
-
+export type {
+  SensorSample,
+  SensorReplay,
+  SensorReplayOptions,
+} from '../core/sensor-replay.js'
 /** Explicit synthetic input. It never grants permission or proves hardware availability. */
 export function replaySensor(
   source: WebSensor,

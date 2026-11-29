@@ -8,6 +8,12 @@
 - (void)setEnabled:(BOOL)enabled paused:(BOOL)paused;
 - (void)recenter;
 - (void)replay:(NSString *)trace;
+- (void)replay:(NSString *)trace manual:(BOOL)manual;
+- (NSString *)replayState;
+- (void)advanceReplay:(double)milliseconds;
+- (void)pauseReplay;
+- (void)playReplay;
+- (void)stopReplay;
 - (NSString *)snapshot;
 - (void)dispose;
 @end

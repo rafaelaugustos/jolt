@@ -89,3 +89,7 @@ createPreset('popOut')
 // @ts-expect-error Scope setup must be synchronous.
 const invalidSetup: MotionSetup = async () => {}
 void invalidSetup
+
+runtime.drag(button.parentElement!, { axis: 'x', dragFromPress: true })
+// @ts-expect-error Descendant press dragging is an explicit boolean opt-in.
+runtime.drag(button.parentElement!, { dragFromPress: 'yes' })

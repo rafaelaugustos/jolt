@@ -1421,10 +1421,12 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "./web/testing",
-      "contract": "Native equivalent published; portable Web counterpart available in 0.1.0-rc.13. Synthetic replay never establishes physical sensor availability.",
-      "issues": [434, 385],
+      "contract": "Native and Web replay are published; this source update adds matching native SensorReplay controls, manual advancement and retained sample provenance (#542), pending the next release. Native automatic playback stays on the native clock. Synthetic replay never establishes physical sensor availability.",
+      "issues": [434, 385, 542],
       "evidence": [
         "src/core/sensor-replay.ts",
+        "src/sensors/replay.ts",
+        "benchmarks/portable-lifecycle/native.ts",
         "src/web/sensor-replay.ts",
         "benchmarks/web-frameworks/tools.spec.ts"
       ]

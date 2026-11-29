@@ -96,3 +96,13 @@ Jolt lee límites nativos no transformados en el padre DIPs. Android inicia la r
 Las pistas de diseño seleccionan automáticamente el [controlador de geometría interactivo](./interaction-surface) en el iOS para que los controles en movimiento sigan siendo tocables en sus posiciones visibles. Sólo estas nuevas pistas están habilitadas; esto no migra animaciones existentes no relacionadas. Los ancestros animados fuera de la operación de diseño aún necesitan su propia superficie de interacción. La reproducción de iOS utiliza el hilo de la interfaz de usuario nativo, por lo que el hilo principal JavaScript puede retrasarlo. La integración de iOS también maneja el indicador de transformación en caché de NativeScript, mientras que las pistas interactivas asignan nuevos fotogramas nativos; Los ganchos son locales para las instancias afectadas y se eliminan al finalizar/cancelar.
 
 Abra **Cambios de diseño** en el patio de juegos, o inicie `--layout-lab` en iOS / `--es layout-lab true` en Android. La demostración incluye inserción/eliminación, reordenamiento, expansión, cámara lenta, política de tamaño, parada, movimiento reducido y desmontaje/remontaje. Consulte [informe de validación](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/layout-lifecycle.md) para conocer la cobertura nativa y de entrada del sistema operativo.
+
+## Redimensionamiento desde el borde inicial {#leading-edge-resizing}
+
+Con `size: false`, la nueva anchura y altura se aplican inmediatamente. FLIP conserva el **borde superior y el inicio de línea**: izquierda en LTR y derecha en RTL. Un hijo que solo cambia de posición sigue animándose desde su posición anterior. `size: 'scale'` mantiene el comportamiento de centro y escala. Esto se aplica a Web y nativo; RTL nativo usa la dirección resuelta por la plataforma.
+
+<Clip name="layout-anchors-web" caption="Chromium: clics reales redimensionan filas LTR/RTL manteniendo los bordes superior e inicial. Interfaz en inglés y tiempo original." />
+
+<Clip name="portable-lifecycle-ios" caption="iPhone 16 Pro, simulador iOS 26.2: toques reales de XCTest verifican tamaño LTR/RTL, movimiento, reproducción manual/automática, pausa, reanudación, reemplazo y descarte. Entradas sintéticas; sin afirmar precisión física. Interfaz en inglés y tiempo original." />
+
+<Clip name="portable-lifecycle-android" caption="Emulador Android API 36: toques reales por ADB verifican los mismos controles y el retorno al sensor del emulador mientras otro consumidor continúa. Entradas sintéticas; sin afirmar precisión física. Interfaz en inglés y tiempo original." />

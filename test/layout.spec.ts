@@ -86,6 +86,19 @@ describe('animateLayout', () => {
     )
   })
 
+  for (const rtl of [false, true]) {
+    it(`keeps top and inline start on a size-only change (RTL=${rtl})`, () => {
+      const { host, a } = scene()
+      Object.assign(a.nativeViewProtected!, {
+        effectiveUserInterfaceLayoutDirection: rtl ? 1 : 0,
+      })
+      place(a, rtl ? 100 : 0, 0, 100, 50)
+      animateLayout(host, () => place(a, 0, 0, 200, 90), { size: false })
+      driver.layout()
+      expect(playedOn(a)).toHaveLength(0)
+    })
+  }
+
   it('picks up a move that is still playing', () => {
     const { host, a } = scene()
     animateLayout(host, () => place(a, 0, 100))

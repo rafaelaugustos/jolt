@@ -79,6 +79,7 @@ beforeEach(() => {
       snapshot: () => ({
         status,
         available,
+        sampleSource: 'none' as const,
         error: null,
         timestamp: null,
         samples: 0,
@@ -253,7 +254,7 @@ describe('native sensor sources', () => {
         { time: 100, values: [1, -2, 3], orientation: 90 as const },
       ]
       replaySensor(source, trace)
-      expect(backends[0]!.replay).toHaveBeenCalledWith(JSON.stringify(trace))
+      expect(backends[0]!.replay).toHaveBeenCalledWith(JSON.stringify(trace), {})
       expect(() =>
         replaySensor(source, [
           { time: 0, values: [0, 0, 0, 1] },
@@ -316,7 +317,7 @@ describe('native sensor sources', () => {
         { time: 1000, values: [0, 0.2, 0, 0.98], orientation: 90 as const },
       ]
     replaySensor(source, trace)
-    expect(backends[0]!.replay).toHaveBeenCalledWith(JSON.stringify(trace))
+    expect(backends[0]!.replay).toHaveBeenCalledWith(JSON.stringify(trace), {})
     for (const samples of [
       [],
       [trace[0]!],

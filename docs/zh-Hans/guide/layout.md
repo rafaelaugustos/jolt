@@ -96,3 +96,13 @@ Jolt 读取父 DIPs 中未转换的原生边​​界。 Android 从一次性预
 布局轨道自动选择 iOS 上的 [交互式几何驱动程序](./interaction-surface)，以便移动控件在其可见位置保持可点击状态。仅选择这些新曲目；这不会迁移不相关的现有动画。布局操作之外的动画祖先仍然需要自己的交互界面。 iOS 播放使用原生 UI 线程，因此繁重的主线程 JavaScript 会延迟它。 iOS 集成还可以处理 NativeScript 的缓存变换标志，同时交互式轨道分配新的原生帧；钩子是受影响实例的本地钩子，并在完成/取消时被删除。
 
 在 Playground 中打开 **布局更改**，或者在 iOS 上启动 `--layout-lab` / 在 Android 上启动 `--es layout-lab true`。该演示包括插入/删除、重新排序、扩展、慢动作、大小策略、停止、减速运动和卸载/重新安装。请参阅 [验证报告](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/layout-lifecycle.md) 了解原生和操作系统输入覆盖范围。
+
+## 从起始边缘调整尺寸 {#leading-edge-resizing}
+
+使用 `size: false` 时，新宽度和高度立即生效。FLIP 保持**顶边和行内起始边缘**：LTR 为左边，RTL 为右边。仅改变位置的子元素仍从原位置开始移动。`size: 'scale'` 保留现有的中心与缩放行为。此约定适用于 Web 和原生；原生 RTL 使用平台解析后的方向。
+
+<Clip name="layout-anchors-web" caption="Chromium：真实点击调整 LTR/RTL 行尺寸，顶边和起始边缘保持固定。英文界面，原始速度。" />
+
+<Clip name="portable-lifecycle-ios" caption="iPhone 16 Pro、iOS 26.2 模拟器：真实 XCTest 点击验证 LTR/RTL 尺寸、移动、手动与自动回放、暂停、恢复、替换和销毁。合成传感器输入；不声明实体设备精度。英文界面，原始速度。" />
+
+<Clip name="portable-lifecycle-android" caption="Android API 36 模拟器：真实 ADB 点击验证相同布局与回放控制，并在另一使用者继续运行时恢复模拟器传感器输入。合成输入；不声明实体设备精度。英文界面，原始速度。" />

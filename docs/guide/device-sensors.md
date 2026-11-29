@@ -78,7 +78,7 @@ On iOS, add a meaningful `NSMotionUsageDescription` to the app's Info.plist. A m
 
 `available` reports whether the necessary hardware source exists. `status` distinguishes `idle`, `starting`, `active`, `paused`, `unavailable`, `error`, `replaying` and `disposed`. `snapshot().error` reports access/start failures or `no-data` if no valid measurement arrives for three seconds (or three requested intervals). Invalid values and out-of-order hardware timestamps are ignored. Missing hardware keeps a static zero/identity fallback. The app can offer an ordinary static layout without a motion-dependent action.
 
-`onStatus` is optional and runs only at state boundaries. `snapshot()` returns the last values, hardware timestamp in monotonic milliseconds since boot, received-sample count, committed-frame count, native callback count and accumulated commit-processing milliseconds. It is an explicit diagnostic read, not a subscription or an end-to-end performance measurement. Using `.subscribe()` explicitly opts into JS observation on the frame clock; ordinary `bind()` needs no per-reading JS call.
+`onStatus` is optional and runs only at state boundaries. `snapshot()` returns the last values, timestamp (device milliseconds since boot or relative replay milliseconds, identified by `sampleSource`), received-sample count, committed-frame count, native callback count and accumulated commit-processing milliseconds. It is an explicit diagnostic read, not a subscription or an end-to-end performance measurement. Using `.subscribe()` explicitly opts into JS observation on the frame clock; ordinary `bind()` needs no per-reading JS call.
 
 ## Reproducible preview and remaining validation
 
@@ -115,3 +115,44 @@ owner.dispose()
 
 <Clip name="vector-sensors-ios" caption="iOS 26.2 simulator, English: six native sources driven by visibly labelled test samples, with actual taps for pause/resume, recreation and unavailable-hardware fallback. Original playback timing; no physical sensor accuracy or performance claim." />
 <Clip name="vector-sensors-android" caption="Android 16 / API 36 emulator, English: real ADB taps exercise six sources, native test-input playback, pause/resume and return to emulated sensor services. Original video timestamps; emulated hardware is not physical-device evidence." />
+
+## Portable replay controls {#portable-replay-controls}
+
+`replaySensor(source, samples, options?)` now returns `SensorReplay` on NativeScript, with the same controls as `@rafaelaugusto/jolt/web/testing`. `finished` resolves `true` only after the last sample is delivered; stopping, replacing the replay or disposing its source resolves `false`. `stop()` and `dispose()` affect only that replay and restore this source's device input when demand and platform availability allow it. Other sensor consumers keep running.
+
+The handle exposes `paused`, `disposed`, `time` and `duration`. Native automatic playback uses the native display clock, without JS sample timers. `{ manual: true }` enables `advanceTo(ms)`: time must be finite, monotonic and within the duration. `pause()`/`play()`, source pause, no consumers and application suspension hold the replay. Advance requires an active consumer and an unpaused source. Keep a loaded binding or an explicit subscription for the fixture's lifetime.
+
+```ts
+import { sensor } from '@rafaelaugusto/jolt/sensors'
+import { bind } from '@rafaelaugusto/jolt'
+import { replaySensor, type SensorReplay } from '@rafaelaugusto/jolt/testing'
+
+const source = sensor('acceleration', { coordinates: 'device' })
+const off = bind(indicator, { x: source.x })
+const replay: SensorReplay = replaySensor(
+  source,
+  [
+    { time: 0, values: [0, 0, 0] },
+    { time: 600, values: [60, 0, 0] },
+    { time: 1200, values: [120, 0, 0] },
+  ],
+  { manual: true },
+)
+replay.advanceTo(0)
+replay.advanceTo(600)
+replay.pause()
+replay.play()
+replay.advanceTo(1200)
+const completed = await replay.finished
+console.log(completed, source.snapshot().sampleSource) // true, 'replay'
+off()
+source.dispose()
+```
+
+`snapshot().sampleSource` is `'none'`, `'replay'` or `'device-event'`. After completion or stop, retained values stay marked `'replay'` until a device reading is committed. `timestamp` is relative milliseconds for replay and milliseconds since boot for device readings. Synthetic input never changes hardware availability or grants permission.
+
+<Clip name="portable-lifecycle-ios" caption="iPhone 16 Pro, iOS 26.2 simulator: real XCTest taps verify LTR/RTL resize, movement, manual/automatic replay, pause/resume, replacement and disposal. Synthetic sensor inputs; no physical-device accuracy claim. English UI, original timing." />
+
+<Clip name="portable-lifecycle-android" caption="Android API 36 emulator: real ADB taps verify the same layout and replay controls, then return to emulator sensor input while an independent consumer continues. Synthetic inputs; no physical-device accuracy claim. English UI, original timing." />
+
+<Clip name="sensor-replay-web" caption="Chromium: real button clicks drive a manual replay, hold it paused, resume and finish with retained values still labeled replay. Synthetic inputs, English UI, original timing." />

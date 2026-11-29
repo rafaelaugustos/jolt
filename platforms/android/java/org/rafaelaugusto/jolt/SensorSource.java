@@ -78,7 +78,7 @@ public final class SensorSource {
             }
             @Override public void onActivityResumed(Activity activity) {
                 background=false;
-                for(SensorSource s:sources) {s.rebase=true;s.receivedAt=SystemClock.uptimeMillis();s.replayStart=0;}
+                for(SensorSource s:sources) {if(s.trace==null)s.rebase=true;s.receivedAt=SystemClock.uptimeMillis();s.replayStart=0;}
                 refresh();
             }
             @Override public void onActivityCreated(Activity a,Bundle b){}
@@ -90,7 +90,7 @@ public final class SensorSource {
     }
     private static boolean ticking() {
         if(background)return false;
-        for(SensorSource s:sources)if(s.enabled && !s.disposed && (s.trace!=null || (s.available && s.error==null)))return true;
+        for(SensorSource s:sources)if(s.enabled && !s.disposed && (s.trace!=null ? !s.replayManual&&!s.replayHeld : s.available && s.error==null))return true;
         return false;
     }
     private static void schedule() {
@@ -131,13 +131,14 @@ public final class SensorSource {
     private final LiveSpring[] nodes;
     private Listener listener;
     private boolean enabled,disposed,dirty,rebase=true,reset;
-    private String status,error;
-    private double timestamp=-1,pendingTimestamp,receivedAt,committedAt,processingMs;
+    private String status,error,sampleSource="none",pendingSource="none";
+    private double timestamp=-1,lastDeviceTimestamp=-1,pendingTimestamp,receivedAt,committedAt,processingMs;
     private long samples,frames,callbacks;
     private double[] reference={0,0,0,1},relative={0,0,0,1},output,pending;
     private JSONArray trace;
     private int replayIndex;
-    private double replayStart,replayElapsed,replayOrientation;
+    private double replayStart,replayElapsed,replayOrientation,replayDuration;
+    private boolean replayManual,replayHeld,replayCompleted;
     public SensorSource(Context context,String kind,String options,Listener listener) {
         initialize(context);
         int index=Arrays.asList(kinds).indexOf(kind);
@@ -157,28 +158,66 @@ public final class SensorSource {
     }
     public void connect(LiveSpring node,int index){if(index>=0&&index<nodes.length)nodes[index]=node;}
     private void state(String next){if(status.equals(next))return;status=next;if(listener!=null){callbacks++;listener.changed();}}
-    private void holdReplay(){if(trace!=null&&replayStart>0){replayElapsed=Math.max(0,SystemClock.uptimeMillis()-replayStart);replayStart=0;}}
+    private void holdReplay(){if(trace!=null&&replayStart>0){replayElapsed=Math.min(replayDuration,Math.max(0,SystemClock.uptimeMillis()-replayStart));replayStart=0;}}
     public void setEnabled(boolean active,boolean paused) {
         if(disposed)return;
         boolean changed=enabled!=active;enabled=active;
-        if(changed){dirty=false;committedAt=0;rebase=true;if(active){receivedAt=SystemClock.uptimeMillis();error=null;replayStart=0;}else holdReplay();}
+        if(changed){if(trace==null){dirty=false;rebase=true;}committedAt=0;if(active){receivedAt=SystemClock.uptimeMillis();error=null;replayStart=0;}else holdReplay();}
         if(!active)state(paused?"paused":(available?"idle":"unavailable"));
         else if(changed)state(trace!=null?"replaying":(available?"starting":"unavailable"));
         refresh();
     }
     public void recenter(){if(!disposed&&rotation){reset=true;rebase=true;}}
-    public void replay(String input) {
+    public void replay(String input) { replay(input,false); }
+    public void replay(String input,boolean manual) {
         if(disposed)return;
-        try {JSONArray next=new JSONArray(input);if(next.length()<2)return;trace=next;}catch(JSONException e){throw new IllegalArgumentException(e);}
+        try {JSONArray next=new JSONArray(input);if(next.length()<2)return;replayDuration=next.getJSONObject(next.length()-1).getDouble("time");trace=next;}catch(JSONException e){throw new IllegalArgumentException(e);}
+        replayManual=manual;replayHeld=false;replayCompleted=false;
         replayIndex=0;replayStart=0;replayElapsed=0;error=null;reset=true;rebase=true;dirty=false;committedAt=0;
         if(enabled)state("replaying");refresh();
     }
+    public String replayState() {
+        try {
+            JSONObject result=new JSONObject();
+            result.put("time",replayStart>0?Math.min(replayDuration,Math.max(replayElapsed,SystemClock.uptimeMillis()-replayStart)):replayElapsed);
+            result.put("duration",replayDuration);result.put("paused",replayHeld||!enabled||background);
+            result.put("finished",trace!=null?JSONObject.NULL:replayCompleted);return result.toString();
+        }catch(JSONException e){throw new IllegalStateException(e);}
+    }
+    public void pauseReplay(){if(trace==null)return;holdReplay();replayHeld=true;refresh();}
+    public void playReplay(){if(trace==null||!replayHeld)return;replayHeld=false;replayStart=0;refresh();}
+    public void stopReplay(){if(trace!=null)endReplay(false,SystemClock.uptimeMillis());}
+    private void endReplay(boolean completed,double now) {
+        holdReplay();if(completed)replayElapsed=replayDuration;replayCompleted=completed;
+        trace=null;dirty=false;replayStart=0;rebase=true;committedAt=0;receivedAt=now;error=null;
+        state(!enabled?status:(available?"starting":"unavailable"));refresh();
+    }
+    public void advanceReplay(double at) {
+        if(!replayManual||trace==null)throw new IllegalStateException("Expected an active manual replay.");
+        if(!Double.isFinite(at)||at<replayElapsed||at>replayDuration)throw new IllegalArgumentException("Replay time must increase within its duration.");
+        if(replayHeld||!enabled||background)throw new IllegalStateException("Replay is paused.");
+        replayElapsed=at;double now=SystemClock.uptimeMillis();
+        consumeReplay(at,now,true);
+        if(trace!=null&&replayIndex>=trace.length()&&!dirty)endReplay(true,now);
+    }
+    private void consumeReplay(double at,double now,boolean manual) {
+        try {
+            while(trace!=null&&replayIndex<trace.length()&&trace.getJSONObject(replayIndex).getDouble("time")<=at){
+                JSONObject sample=trace.getJSONObject(replayIndex++);JSONArray values=sample.getJSONArray("values");
+                if(values.length()!=(rotation?4:3))continue;
+                double[] input=new double[values.length()];for(int i=0;i<input.length;i++)input[i]=values.getDouble(i);
+                replayOrientation=sample.optDouble("orientation",0);receive(input,sample.getDouble("time"));
+                if(manual)commit(now,true);
+            }
+        }catch(JSONException e){endReplay(false,now);error="invalid-test-input";state("error");refresh();}
+    }
     private void receive(double[] values,double time) {
         if(!Double.isFinite(time)||time<0)return;
-        if(trace==null&&timestamp>=0&&time<=pendingTimestamp)return;
+        if(trace==null&&time<=lastDeviceTimestamp)return;
         for(double v:values)if(!Double.isFinite(v))return;
         double[] copy=values.clone();if(rotation&&!SensorMath.normalize(copy))return;
-        pending=copy;pendingTimestamp=time;samples++;dirty=true;receivedAt=SystemClock.uptimeMillis();
+        if(trace==null)lastDeviceTimestamp=time;
+        pendingSource=trace==null?"device-event":"replay";pending=copy;pendingTimestamp=time;samples++;dirty=true;receivedAt=SystemClock.uptimeMillis();
     }
     private double orientation() {
         if(!interfaceCoordinates)return 0;
@@ -190,18 +229,15 @@ public final class SensorSource {
     private void frame(double now) {
         if(disposed||error!=null)return;
         if(trace!=null) {
+            if(replayManual||replayHeld)return;
             if(replayStart==0)replayStart=now-replayElapsed;
-            double elapsed=now-replayStart;
-            try {
-                while(replayIndex<trace.length()&&trace.getJSONObject(replayIndex).getDouble("time")<=elapsed){
-                    JSONObject sample=trace.getJSONObject(replayIndex++);JSONArray values=sample.getJSONArray("values");
-                    if(values.length()!=(rotation?4:3))continue;
-                    double[] input=new double[values.length()];for(int i=0;i<input.length;i++)input[i]=values.getDouble(i);
-                    replayOrientation=sample.optDouble("orientation",0);receive(input,sample.getDouble("time"));
-                }
-            }catch(JSONException e){error="invalid-test-input";trace=null;state("error");refresh();return;}
+            consumeReplay(now-replayStart,now,false);
         } else if(available&&now-receivedAt>Math.max(3000,interval*3)){error="no-data";state("error");refresh();return;}
-        if(dirty&&(committedAt==0||now-committedAt>=interval-.5)) {
+        commit(now,false);
+        if(trace!=null&&replayIndex>=trace.length()&&!dirty)endReplay(true,now);
+    }
+    private void commit(double now,boolean force) {
+        if(dirty&&(force||committedAt==0||now-committedAt>=interval-.5)) {
             long start=System.nanoTime();
             if(rotation) {
                 if(rebase){if(reset)relative=new double[]{0,0,0,1};reference=SensorMath.multiply(pending,SensorMath.inverse(relative));rebase=false;reset=false;}
@@ -209,15 +245,14 @@ public final class SensorSource {
                 output=SensorMath.rotation(relative,orientation(),Arrays.copyOfRange(output,3,7));
             } else output=SensorMath.vector(pending,orientation());
             for(int i=0;i<nodes.length;i++)if(nodes[i]!=null)nodes[i].setSensorInput(output[i]);
-            dirty=false;timestamp=pendingTimestamp;frames++;committedAt=now;processingMs+=(System.nanoTime()-start)/1e6;
+            dirty=false;timestamp=pendingTimestamp;sampleSource=pendingSource;frames++;committedAt=now;processingMs+=(System.nanoTime()-start)/1e6;
             if(trace==null)state("active");
         }
-        if(trace!=null&&replayIndex>=trace.length()&&!dirty){trace=null;replayStart=0;replayElapsed=0;rebase=true;receivedAt=now;state(available?"starting":"unavailable");refresh();}
     }
     public String snapshot() {
         try {
             JSONObject result=new JSONObject();result.put("status",status);result.put("available",available);result.put("error",error==null?JSONObject.NULL:error);
-            result.put("timestamp",timestamp<0?JSONObject.NULL:timestamp);result.put("samples",samples);result.put("frames",frames);result.put("callbacks",callbacks);
+            result.put("sampleSource",sampleSource);result.put("timestamp",timestamp<0?JSONObject.NULL:timestamp);result.put("samples",samples);result.put("frames",frames);result.put("callbacks",callbacks);
             result.put("processingMs",processingMs);result.put("interval",interval);JSONArray values=new JSONArray();for(double v:output)values.put(v);result.put("values",values);return result.toString();
         }catch(JSONException e){throw new IllegalStateException(e);}
     }

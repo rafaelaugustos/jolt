@@ -12,6 +12,10 @@ module.exports = (env) => {
         '@rafaelaugusto/jolt/shapes$',
         resolve(__dirname, '../../dist/shapes/index.js'),
       )
+      .set(
+        '@rafaelaugusto/jolt/sensors$',
+        resolve(__dirname, '../../dist/sensors/index.js'),
+      )
       .set('@rafaelaugusto/jolt$', resolve(__dirname, '../../dist/index.js'))
       .set(
         '@rafaelaugusto/jolt/testing$',
@@ -24,6 +28,7 @@ module.exports = (env) => {
       .set('@nativescript/core', resolve(__dirname, 'node_modules/@nativescript/core'))
     config.plugin('jolt-native-ci').use(require('webpack').DefinePlugin, [
       {
+        __JOLT_PORTABLE_LIFECYCLE__: JSON.stringify(!!env.portableLifecycle),
         __JOLT_DRAWING_RETENTION__: JSON.stringify(!!env.drawingRetention),
         __JOLT_PLATFORM_REGRESSIONS__: JSON.stringify(!!env.platformRegressions),
         __JOLT_READER_ACCEPTANCE__: JSON.stringify(!!env.readerAcceptance),

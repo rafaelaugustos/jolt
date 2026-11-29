@@ -3,6 +3,12 @@ import { GestureArbiter, registerGestureEndpoints } from '../core/gesture-relati
 import type { PlaybackAnimation, SpringName, Transition, Values } from './types.js'
 import { renderedAncestors } from './geometry.js'
 
+const contacts = new WeakMap<Element, Set<(pointer: number) => void>>()
+/** A drag admitted from a press target cancels feedback for that contact only. */
+export function cancelPressContact(target: Element, pointer: number) {
+  for (const cancel of contacts.get(target) ?? []) cancel(pointer)
+}
+
 export interface WebPressState {
   disabled?: boolean
   loading?: boolean
@@ -77,6 +83,12 @@ export function createPress(
     change(false)
     peer.fail()
   }
+  const cancelContact = (id: number) => {
+    if (pointer === id) cancel()
+  }
+  let activeContacts = contacts.get(target)
+  if (!activeContacts) contacts.set(target, (activeContacts = new Set()))
+  activeContacts.add(cancelContact)
   const listen = <E extends Event>(
     node: EventTarget,
     type: string,
@@ -188,6 +200,8 @@ export function createPress(
   watchRoot()
 
   const detach = () => {
+    activeContacts.delete(cancelContact)
+    if (!activeContacts.size) contacts.delete(target)
     peer.dispose()
     disposed = true
     pressed = false

@@ -9,15 +9,20 @@
 }
 @property(nonatomic) BOOL rotation, interfaceCoordinates, enabled, disposed, dirty, rebase, reset, available;
 @property(nonatomic) NSInteger kind;
-@property(nonatomic) double interval, timestamp, pendingTimestamp, receivedAt, committedAt, processingMs;
+@property(nonatomic) double interval, timestamp, lastDeviceTimestamp, pendingTimestamp, receivedAt, committedAt, processingMs;
 @property(nonatomic) NSUInteger samples, frames, callbacks, replayIndex;
-@property(nonatomic) NSString *status, *error, *configurationError;
+@property(nonatomic) NSString *status, *error, *configurationError, *sampleSource, *pendingSource;
 @property(nonatomic) NSMutableArray *nodes;
 @property(nonatomic,copy) void (^onState)(void);
 @property(nonatomic) NSArray *trace;
-@property(nonatomic) double replayStart, replayElapsed, replayOrientation;
+@property(nonatomic) double replayStart, replayElapsed, replayOrientation, replayDuration;
+@property(nonatomic) BOOL replayManual, replayHeld, replayCompleted;
 - (void)receive:(const double *)values timestamp:(double)timestamp;
 - (void)frame:(double)now;
+- (void)holdReplay;
+- (void)consumeReplay:(double)at time:(double)now manual:(BOOL)manual;
+- (void)commit:(double)now force:(BOOL)force;
+- (void)endReplay:(BOOL)completed time:(double)now;
 - (void)state:(NSString *)state;
 + (void)failGroup:(NSInteger)group error:(NSError *)error;
 + (void)deliverGroup:(NSInteger)group values:(const double *)values timestamp:(double)timestamp;
@@ -40,18 +45,18 @@ static NSInteger groupForKind(NSInteger kind) { return kind==2?1:kind==4?2:kind=
 }
 + (void)background {
     suspended=YES;
-    for(JoltSensorSource *s in sources) if(s.trace && s.replayStart) { s.replayElapsed=MAX(0,CACurrentMediaTime()*1000-s.replayStart); s.replayStart=0; }
+    for(JoltSensorSource *s in sources) [s holdReplay];
     [self refresh];
 }
 + (void)foreground {
     suspended=NO;
-    for(JoltSensorSource *s in sources) { s.rebase=YES; s.receivedAt=CACurrentMediaTime()*1000; s.replayStart=0; }
+    for(JoltSensorSource *s in sources) { if(!s.trace)s.rebase=YES; s.receivedAt=CACurrentMediaTime()*1000; s.replayStart=0; }
     [self refresh];
 }
 + (void)refresh {
     double intervals[]={INFINITY,INFINITY,INFINITY,INFINITY}; BOOL ticking=NO;
     for(JoltSensorSource *s in sources) if(s.enabled && !s.disposed && !suspended) {
-        if(s.trace) ticking=YES;
+        if(s.trace) { if(!s.replayManual && !s.replayHeld) ticking=YES; }
         else if(s.available && !s.error) {
             NSInteger group=groupForKind(s.kind);
             intervals[group]=MIN(intervals[group],s.interval); ticking=YES;
@@ -144,7 +149,7 @@ static NSInteger groupForKind(NSInteger kind) { return kind==2?1:kind==4?2:kind=
     s.kind=index; s.rotation=index==0; s.interfaceCoordinates=[config[@"coordinates"] isEqual:@"interface"];
     s.interval=[config[@"interval"] doubleValue];
     if(s.interval==0) s.interval=1000.0/MAX(60,UIScreen.mainScreen.maximumFramesPerSecond);
-    s.interval=MAX(5,MIN(1000,s.interval)); s.timestamp=-1;
+    s.interval=MAX(5,MIN(1000,s.interval)); s.timestamp=-1; s.lastDeviceTimestamp=-1; s.sampleSource=@"none"; s.pendingSource=@"none";
     NSInteger group=groupForKind(index);
     s.available=group==0?manager.deviceMotionAvailable:group==1?manager.accelerometerAvailable:group==2?manager.gyroAvailable:manager.magnetometerAvailable;
     s.nodes=[NSMutableArray new];
@@ -166,33 +171,72 @@ static NSInteger groupForKind(NSInteger kind) { return kind==2?1:kind==4?2:kind=
     if(self.disposed) return;
     BOOL changed=self.enabled!=enabled; self.enabled=enabled;
     if(changed) {
-        self.dirty=NO; self.committedAt=0; self.rebase=YES;
-        if(enabled) { self.receivedAt=CACurrentMediaTime()*1000; self.error=self.configurationError; self.replayStart=0; }
-        else if(self.trace && self.replayStart) {
-            self.replayElapsed=MAX(0,CACurrentMediaTime()*1000-self.replayStart); self.replayStart=0;
-        }
+        if(!self.trace){self.dirty=NO;self.rebase=YES;} self.committedAt=0;
+        if(enabled) { self.receivedAt=CACurrentMediaTime()*1000; self.error=self.trace?nil:self.configurationError; self.replayStart=0; }
+        else [self holdReplay];
     }
     if(!enabled) [self state:paused?@"paused":(self.available?@"idle":@"unavailable")];
     else if(changed) [self state:self.trace?@"replaying":(self.error?@"error":(self.available?@"starting":@"unavailable"))];
     [JoltSensorSource refresh];
 }
 - (void)recenter { if(!self.disposed && self.rotation) { self.reset=YES; self.rebase=YES; } }
-- (void)replay:(NSString *)trace {
+- (void)replay:(NSString *)trace { [self replay:trace manual:NO]; }
+- (void)replay:(NSString *)trace manual:(BOOL)manual {
     if(self.disposed) return;
     NSArray *frames=[NSJSONSerialization JSONObjectWithData:[trace dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil];
     if(![frames isKindOfClass:NSArray.class] || frames.count<2) return;
-    self.trace=frames; self.replayIndex=0; self.replayStart=0; self.replayElapsed=0; self.error=nil;
+    self.trace=frames; self.replayDuration=[frames.lastObject[@"time"] doubleValue];
+    self.replayManual=manual; self.replayHeld=NO; self.replayCompleted=NO;
+    self.replayIndex=0; self.replayStart=0; self.replayElapsed=0; self.error=nil;
     self.reset=YES; self.rebase=YES; self.dirty=NO; self.committedAt=0;
     if(self.enabled) [self state:@"replaying"];
     [JoltSensorSource refresh];
 }
+- (void)holdReplay {
+    if(self.trace && self.replayStart) {
+        self.replayElapsed=MIN(self.replayDuration,MAX(0,CACurrentMediaTime()*1000-self.replayStart)); self.replayStart=0;
+    }
+}
+- (NSString *)replayState {
+    double time=self.replayStart?MIN(self.replayDuration,MAX(self.replayElapsed,CACurrentMediaTime()*1000-self.replayStart)):self.replayElapsed;
+    NSDictionary *state=@{@"time":@(time),@"duration":@(self.replayDuration),@"paused":[NSNumber numberWithBool:self.replayHeld||!self.enabled||suspended],@"finished":self.trace?NSNull.null:@(self.replayCompleted)};
+    return [[NSString alloc]initWithData:[NSJSONSerialization dataWithJSONObject:state options:0 error:nil] encoding:NSUTF8StringEncoding];
+}
+- (void)pauseReplay { if(!self.trace)return; [self holdReplay]; self.replayHeld=YES; [JoltSensorSource refresh]; }
+- (void)playReplay { if(!self.trace || !self.replayHeld)return; self.replayHeld=NO; self.replayStart=0; [JoltSensorSource refresh]; }
+- (void)stopReplay { if(self.trace) [self endReplay:NO time:CACurrentMediaTime()*1000]; }
+- (void)endReplay:(BOOL)completed time:(double)now {
+    [self holdReplay]; if(completed)self.replayElapsed=self.replayDuration; self.replayCompleted=completed;
+    self.trace=nil; self.dirty=NO; self.replayStart=0; self.rebase=YES; self.committedAt=0; self.receivedAt=now; self.error=self.configurationError;
+    [self state:!self.enabled?self.status:(self.error?@"error":self.available?@"starting":@"unavailable")];
+    [JoltSensorSource refresh];
+}
+- (void)advanceReplay:(double)at {
+    if(!self.replayManual || !self.trace) @throw [NSException exceptionWithName:NSInternalInconsistencyException reason:@"Expected an active manual replay." userInfo:nil];
+    if(!isfinite(at) || at<self.replayElapsed || at>self.replayDuration) @throw [NSException exceptionWithName:NSInvalidArgumentException reason:@"Replay time must increase within its duration." userInfo:nil];
+    if(self.replayHeld || !self.enabled || suspended) @throw [NSException exceptionWithName:NSInternalInconsistencyException reason:@"Replay is paused." userInfo:nil];
+    self.replayElapsed=at; double now=CACurrentMediaTime()*1000;
+    [self consumeReplay:at time:now manual:YES];
+    if(self.trace && self.replayIndex>=self.trace.count && !self.dirty) [self endReplay:YES time:now];
+}
+- (void)consumeReplay:(double)at time:(double)now manual:(BOOL)manual {
+    while(self.trace && self.replayIndex<self.trace.count && [self.trace[self.replayIndex][@"time"] doubleValue]<=at) {
+        NSDictionary *sample=self.trace[self.replayIndex++]; NSArray *values=sample[@"values"];
+        if(values.count!=(self.rotation?4:3))continue;
+        double input[4]={0}; for(int i=0;i<values.count;i++)input[i]=[values[i] doubleValue];
+        self.replayOrientation=[sample[@"orientation"] doubleValue]; [self receive:input timestamp:[sample[@"time"] doubleValue]];
+        if(manual)[self commit:now force:YES];
+    }
+}
 - (void)receive:(const double *)values timestamp:(double)timestamp {
     if(!isfinite(timestamp) || timestamp<0) return;
-    if(!self.trace && self.timestamp>=0 && timestamp<=self.pendingTimestamp) return;
+    if(!self.trace && timestamp<=self.lastDeviceTimestamp) return;
     int count=self.rotation?4:3;
     for(int i=0;i<count;i++) if(!isfinite(values[i])) return;
     double input[4]={0}; memcpy(input,values,count*sizeof(double));
     if(self.rotation && !JoltSensorNormalize(input)) return;
+    if(!self.trace)self.lastDeviceTimestamp=timestamp;
+    self.pendingSource=self.trace?@"replay":@"device-event";
     memcpy(pending,input,sizeof(input)); self.pendingTimestamp=timestamp; self.samples++; self.dirty=YES;
     self.receivedAt=CACurrentMediaTime()*1000;
 }
@@ -212,19 +256,17 @@ static NSInteger groupForKind(NSInteger kind) { return kind==2?1:kind==4?2:kind=
 - (void)frame:(double)now {
     if(self.disposed || self.error) return;
     if(self.trace) {
-        if(!self.replayStart) self.replayStart=now-self.replayElapsed;
-        double elapsed=now-self.replayStart;
-        while(self.replayIndex<self.trace.count && [self.trace[self.replayIndex][@"time"] doubleValue]<=elapsed) {
-            NSDictionary *sample=self.trace[self.replayIndex++]; NSArray *values=sample[@"values"];
-            if(values.count!=(self.rotation?4:3)) continue;
-            double input[4]={0}; for(int i=0;i<values.count;i++) input[i]=[values[i] doubleValue];
-            self.replayOrientation=[sample[@"orientation"] doubleValue];
-            [self receive:input timestamp:[sample[@"time"] doubleValue]];
-        }
+        if(self.replayManual || self.replayHeld)return;
+        if(!self.replayStart)self.replayStart=now-self.replayElapsed;
+        [self consumeReplay:now-self.replayStart time:now manual:NO];
     } else if(self.available && now-self.receivedAt>MAX(3000,self.interval*3)) {
         self.error=@"no-data"; [self state:@"error"]; [JoltSensorSource refresh]; return;
     }
-    if(self.dirty && (!self.committedAt || now-self.committedAt>=self.interval-0.5)) {
+    [self commit:now force:NO];
+    if(self.trace && self.replayIndex>=self.trace.count && !self.dirty) [self endReplay:YES time:now];
+}
+- (void)commit:(double)now force:(BOOL)force {
+    if(self.dirty && (force || !self.committedAt || now-self.committedAt>=self.interval-0.5)) {
         double start=CACurrentMediaTime();
         if(self.rotation) {
             if(self.rebase) {
@@ -236,18 +278,15 @@ static NSInteger groupForKind(NSInteger kind) { return kind==2?1:kind==4?2:kind=
             JoltSensorRotation(relative,[self orientation],output+3,output);
         } else JoltSensorVector(pending,[self orientation],output);
         for(int i=0;i<self.nodes.count;i++) if(self.nodes[i]!=NSNull.null) [self.nodes[i] setSensorInput:output[i]];
-        self.dirty=NO; self.timestamp=self.pendingTimestamp; self.frames++; self.committedAt=now;
+        self.dirty=NO; self.timestamp=self.pendingTimestamp; self.sampleSource=self.pendingSource; self.frames++; self.committedAt=now;
         self.processingMs+=(CACurrentMediaTime()-start)*1000;
         if(!self.trace) [self state:@"active"];
     }
-    if(self.trace && self.replayIndex>=self.trace.count && !self.dirty) {
-        self.trace=nil; self.replayStart=0; self.replayElapsed=0; self.rebase=YES; self.receivedAt=now; self.error=self.configurationError;
-        [self state:self.error?@"error":self.available?@"starting":@"unavailable"]; [JoltSensorSource refresh];
-    }
+
 }
 - (NSString *)snapshot {
     NSMutableArray *values=[NSMutableArray new];for(int i=0;i<(self.rotation?7:3);i++)[values addObject:@(output[i])];
-    NSDictionary *snapshot=@{@"status":self.status,@"available":@(self.available),@"error":self.error?:NSNull.null,@"timestamp":self.timestamp<0?NSNull.null:@(self.timestamp),@"samples":@(self.samples),@"frames":@(self.frames),@"callbacks":@(self.callbacks),@"processingMs":@(self.processingMs),@"interval":@(self.interval),@"values":values};
+    NSDictionary *snapshot=@{@"status":self.status,@"available":@(self.available),@"error":self.error?:NSNull.null,@"sampleSource":self.sampleSource,@"timestamp":self.timestamp<0?NSNull.null:@(self.timestamp),@"samples":@(self.samples),@"frames":@(self.frames),@"callbacks":@(self.callbacks),@"processingMs":@(self.processingMs),@"interval":@(self.interval),@"values":values};
     return [[NSString alloc]initWithData:[NSJSONSerialization dataWithJSONObject:snapshot options:0 error:nil] encoding:NSUTF8StringEncoding];
 }
 - (void)dispose {

@@ -83,3 +83,25 @@ Web ya ofrece velocidad de timeline, emisión continua, estilo/morph SVG y autos
 <Clip name="swiftui-motion-contracts-ios" caption="iPhone 17 Pro, simulador iOS 27: sustitución con velocidad, morph/trim SVG, partículas más allá de 60 segundos y autoscroll con grip propio y acciones de fila. XCTest real; velocidad original; interfaz en inglés." />
 
 <Clip name="swiftui-motion-contracts-macos" caption="App nativo macOS: clics y drag reales muestran los mismos contratos SwiftUI, incluidos más de 60 segundos de partículas continuas. Velocidad original; interfaz en inglés." />
+
+## Superficies arrastrables con botones y preempción {#pressable-drag-surfaces}
+
+En Web, `dragFromPress: true` permite iniciar un arrastre desde un botón, enlace o `role="button"` descendiente tras 8 px de movimiento. El valor predeterminado sigue siendo `false`. Al reconocer el arrastre, se cancela la respuesta de presión de Jolt para ese contacto y se suprime el siguiente clic del puntero. Los toques por debajo del umbral y la activación por teclado siguen funcionando. Inputs, selects, textareas y contenteditable siguen excluidos. El `WebPress` de `runtime.press()` ya es un endpoint `tap` para `gestureRelations()`.
+
+```ts
+const feedback = runtime.press(card, { scale: 0.96 })
+const carousel = runtime.drag(track, {
+  axis: 'x',
+  dragFromPress: true,
+  snap: [0, -320],
+})
+const relations = gestureRelations([
+  { gesture: carousel, other: feedback, relation: 'block' },
+])
+```
+
+Cuando `block` interrumpe un arrastre Web, el perdedor recupera inmediatamente su posición al inicio del contacto mientras el ganador continúa moviéndose. Una llamada explícita a `drag.cancel()` conserva el contrato de congelar la posición actual. Los vídeos iOS/Android anteriores muestran la coordinación nativa existente.
+
+<Clip name="drag-preemption-web" caption="Chromium: arrastres reales ejercitan block en ambas direcciones; el perdedor vuelve al reposo durante el contacto. Interfaz en inglés y tiempo original." />
+
+<Clip name="pressable-drag-web" caption="Chromium: toque, arrastre, activación por teclado y edición en una tarjeta interactiva. El arrastre mueve el carrusel sin hacer clic en la tarjeta. Interfaz en inglés y tiempo original." />

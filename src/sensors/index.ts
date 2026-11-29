@@ -37,7 +37,9 @@ export interface SensorSnapshot {
   status: SensorStatus
   available: boolean
   error: string | null
-  /** Monotonic hardware timestamp, milliseconds since boot; not a wall-clock date. */
+  /** Origin of retained values; stays replay until an actual device event is committed. */
+  sampleSource: 'device-event' | 'replay' | 'none'
+  /** Device milliseconds since boot, or relative replay time; inspect sampleSource. */
   timestamp: number | null
   samples: number
   frames: number
