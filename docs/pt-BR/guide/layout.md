@@ -99,6 +99,8 @@ Abra **Layout changes** no playground, ou use `--layout-lab` no iOS / `--es layo
 
 ## Redimensionamento pela borda inicial {#leading-edge-resizing}
 
+Disponível em **0.1.0-rc.18.2**.
+
 Com `size: false`, a nova largura e altura são aplicadas imediatamente. O FLIP preserva o **topo e a borda inicial da linha**: esquerda em LTR, direita em RTL. Um filho que apenas muda de posição continua animando a partir da posição anterior. `size: 'scale'` mantém o comportamento atual de centro e escala. O contrato vale para Web e nativo; no nativo, RTL usa a direção resolvida pela plataforma.
 
 <Clip name="layout-anchors-web" caption="Chromium: cliques reais redimensionam linhas LTR/RTL mantendo topo e borda inicial fixos. Interface em inglês e tempo original." />

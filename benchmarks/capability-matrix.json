@@ -1421,7 +1421,7 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "./web/testing",
-      "contract": "Native and Web replay are published; this source update adds matching native SensorReplay controls, manual advancement and retained sample provenance (#542), pending the next release. Native automatic playback stays on the native clock. Synthetic replay never establishes physical sensor availability.",
+      "contract": "Published in 0.1.0-rc.18.2: matching native/Web SensorReplay controls, manual advancement and retained sample provenance (#542). Native automatic playback stays on the native clock. Synthetic replay never establishes physical sensor availability.",
       "issues": [434, 385, 542],
       "evidence": [
         "src/core/sensor-replay.ts",
@@ -2036,7 +2036,7 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "runtime.drawBatch / scope.drawBatch",
-      "contract": "Bounded retained drawing, stable item identity and shared styles. One native layer/drawable versus one SVG path per browser item; static geometry only. Available in 0.1.0-rc.12. Unreleased #543 adds Web unload: pause retention (default stop unchanged); native unload retains data and restores its painter only after holds end.",
+      "contract": "Bounded retained drawing, stable item identity and shared styles. One native layer/drawable versus one SVG path per browser item; static geometry only. Available in 0.1.0-rc.12. 0.1.0-rc.18.2 (#543) adds Web unload: pause retention (default stop unchanged); native unload retains data and restores its painter only after holds end.",
       "issues": [414, 543],
       "evidence": [
         "docs/guide/portable-foundations.md",

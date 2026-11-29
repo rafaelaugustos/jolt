@@ -122,7 +122,7 @@ El `viewBox` inmutable se ajusta proporcionalmente, centra y recorta en bounds l
 
 ### Conservar el dibujo durante el caché {#drawing-retention}
 
-Aún sin publicar (#543): los dibujos Web pueden elegir la misma política de desconexión que `shape`. Esta opción no está disponible en 0.1.0-rc.18.1.
+Disponible en 0.1.0-rc.18.2 (#543): los dibujos Web pueden elegir la misma política de desconexión que `shape`. Esta opción no está disponible en 0.1.0-rc.18.1.
 
 ```ts
 const drawing = scope.drawBatch(element, {

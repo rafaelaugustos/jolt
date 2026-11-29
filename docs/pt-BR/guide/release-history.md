@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.1.0-rc.18.2 — Continuidade de desenho, layout, arraste e replay {#rc-18-2}
+
+A RC.18.2 reúne retenção de desenhos no KeepAlive e correções de layout, gestos e replay de sensores. O `drawBatch` Web aceita `unload: 'pause'`; a recarga nativa preserva a pausa e redesenha os renderizadores Android. O layout com `size: false` mantém topo e borda inicial em LTR/RTL. Arrastes Web interrompidos por block voltam ao repouso imediatamente, e `dragFromPress` permite deslizar cartões interativos sem clicar. O `replaySensor` nativo ganha o handle da Web, incluindo relógio manual, parada apenas do replay e origem das amostras retidas.
+
+[Retenção de desenhos](./portable-foundations#drawing-retention) · [Bordas do layout](./layout#leading-edge-resizing) · [Arraste sobre botões](./motion-contracts#pressable-drag-surfaces) · [Controles de replay](./device-sensors#portable-replay-controls) · [Release](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.18.2)
+
 ## 0.1.0-rc.18.1 — Descarte do visualizador de fotos Web {#rc-18-1}
 
 A RC.18.1 corrige o descarte síncrono do `zoomable` Web em `onSettled`, incluindo reset imediato e movimento reduzido com backdrop/chrome conectados. O visualizador pode fechar diretamente no callback e reabrir com um novo controlador.

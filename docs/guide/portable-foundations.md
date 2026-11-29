@@ -145,7 +145,7 @@ The immutable `viewBox` fits proportionally, centers and clips in local host bou
 
 ### Keep a drawing through caching {#drawing-retention}
 
-Unreleased (#543): Web drawings can opt into the same detach policy as `shape`. This option is not available in 0.1.0-rc.18.1.
+Available in 0.1.0-rc.18.2 (#543): Web drawings can opt into the same detach policy as `shape`. This option is not available in 0.1.0-rc.18.1.
 
 ```ts
 const drawing = scope.drawBatch(element, {

@@ -123,7 +123,7 @@ O `viewBox` imutável se ajusta proporcionalmente, centraliza e recorta nos limi
 
 ### Manter o desenho durante o cache {#drawing-retention}
 
-Ainda não publicado (#543): desenhos Web podem optar pela mesma política de desconexão de `shape`. A opção não está disponível na versão 0.1.0-rc.18.1.
+Disponível na 0.1.0-rc.18.2 (#543): desenhos Web podem optar pela mesma política de desconexão de `shape`. A opção não está disponível na versão 0.1.0-rc.18.1.
 
 ```ts
 const drawing = scope.drawBatch(element, {

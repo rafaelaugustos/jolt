@@ -117,6 +117,8 @@ owner.dispose()
 
 ## Controles portáveis de replay {#portable-replay-controls}
 
+Disponível em **0.1.0-rc.18.2**.
+
 `replaySensor(source, samples, options?)` agora retorna `SensorReplay` no NativeScript, com os mesmos controles de `@rafaelaugusto/jolt/web/testing`. `finished` resolve `true` somente após entregar a última amostra; parar, substituir o replay ou descartar sua fonte resolve `false`. `stop()` e `dispose()` afetam apenas aquele replay e restauram a entrada do dispositivo quando há demanda e disponibilidade. Os outros consumidores do sensor continuam ativos.
 
 O handle expõe `paused`, `disposed`, `time` e `duration`. A reprodução automática nativa usa o relógio de exibição nativo, sem timers JS por amostra. `{ manual: true }` habilita `advanceTo(ms)`: o tempo deve ser finito, crescente e estar dentro da duração. `pause()`/`play()`, pausa da fonte, ausência de consumidores e suspensão do app seguram o replay. Avançar exige um consumidor ativo e uma fonte sem pausa. Mantenha um binding carregado ou uma assinatura explícita durante o teste.

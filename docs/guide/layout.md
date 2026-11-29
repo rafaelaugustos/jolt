@@ -99,6 +99,8 @@ Open **Layout changes** in the playground, or launch `--layout-lab` on iOS / `--
 
 ## Leading-edge resizing {#leading-edge-resizing}
 
+Available in **0.1.0-rc.18.2**.
+
 With `size: false`, the new width and height apply immediately. FLIP preserves the **top and inline-start edge**: left in LTR, right in RTL. A child that only moves still animates from its previous position. `size: 'scale'` keeps its existing center/scale behavior. This applies to Web and native layout; native RTL uses the resolved platform direction.
 
 <Clip name="layout-anchors-web" caption="Chromium: real button clicks resize LTR/RTL rows while top and leading edges stay fixed. English UI, original timing." />

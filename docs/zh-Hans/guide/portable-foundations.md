@@ -122,7 +122,7 @@ Web 使用 `scope.drawBatch(element, sameOptions)`。支持圆、矩形和经过
 
 ### 缓存期间保留绘图 {#drawing-retention}
 
-尚未发布（#543）：Web 绘图可以选择与 `shape` 相同的脱离策略。0.1.0-rc.18.1 尚不支持此选项。
+0.1.0-rc.18.2 起支持（#543）：Web 绘图可以选择与 `shape` 相同的脱离策略。0.1.0-rc.18.1 尚不支持此选项。
 
 ```ts
 const drawing = scope.drawBatch(element, {

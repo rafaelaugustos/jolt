@@ -1,8 +1,8 @@
 # Drawing retention (#543)
 
 Validated on 2026-11-29 against the changes in this branch, based on main
-`92f4ce94d75d829224b000c1db4dd7ba00ae4ece` (0.1.0-rc.18.1). This feature is
-unreleased. The published RC.18.1 package does not expose the Web `unload` option.
+`92f4ce94d75d829224b000c1db4dd7ba00ae4ece` (0.1.0-rc.18.1). These fixes ship in
+0.1.0-rc.18.2. The published RC.18.1 package does not expose the Web `unload` option.
 
 Web `unload: 'pause'` preserves the host's SVG and unchanged item nodes through
 Vue KeepAlive. Cached updates validate and coalesce without DOM writes; return

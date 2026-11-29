@@ -99,6 +99,8 @@ Abra **Cambios de diseño** en el patio de juegos, o inicie `--layout-lab` en iO
 
 ## Redimensionamiento desde el borde inicial {#leading-edge-resizing}
 
+Disponible en **0.1.0-rc.18.2**.
+
 Con `size: false`, la nueva anchura y altura se aplican inmediatamente. FLIP conserva el **borde superior y el inicio de línea**: izquierda en LTR y derecha en RTL. Un hijo que solo cambia de posición sigue animándose desde su posición anterior. `size: 'scale'` mantiene el comportamiento de centro y escala. Esto se aplica a Web y nativo; RTL nativo usa la dirección resuelta por la plataforma.
 
 <Clip name="layout-anchors-web" caption="Chromium: clics reales redimensionan filas LTR/RTL manteniendo los bordes superior e inicial. Interfaz en inglés y tiempo original." />
