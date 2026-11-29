@@ -1,5 +1,7 @@
 # Estado de la versión y límites {#not-there-yet}
 
+RC.18.2 combina la retención de dibujos en KeepAlive con correcciones de layout, gestos y reproducción de sensores. `drawBatch` Web admite `unload: 'pause'`; la recarga nativa conserva la pausa y redibuja los renderizadores Android. El layout con `size: false` mantiene los bordes superior e inicial en LTR/RTL. Los arrastres Web interrumpidos por block vuelven al reposo inmediatamente y `dragFromPress` permite deslizar tarjetas interactivas sin clic. `replaySensor` nativo obtiene el handle Web, con reloj manual, parada individual y procedencia de muestras retenidas. [RC.18.2](./release-history#rc-18-2)
+
 RC.18.1 corrige la destrucción síncrona de `zoomable` Web desde `onSettled`, incluso con reset inmediato y movimiento reducido con backdrop/chrome conectados. El visor puede cerrarse directamente en el callback y abrirse de nuevo con un controlador nuevo. [RC.18.1](./release-history#rc-18-1)
 
 RC.18 añade animaciones finitas en AppKit y Windows, diseños de colecciones medidos, transferencias controladas y desplazamiento en el borde del destino. En el iPad, el editor sigue al teclado acoplado y vuelve a la base cuando flota. En Android, el encabezado conserva la posición de la tarjeta al insertar justo después de un desplazamiento programático. [RC.18](./release-history#rc-18)
@@ -18,7 +20,7 @@ RC.12 añade [presencia del puntero, propiedades coordinadas, actividad del rend
 
 La aceptación con punteros físicos y el interruptor de silencio del iPhone siguen pendientes. #415 ahora utiliza mediciones emuladas aprobadas del coste del inspector; el teléfono antiguo sigue siendo evidencia histórica de compatibilidad. Latencia/PSS (#405, #406) siguen como deuda técnica. Los resultados no demuestran superioridad de rendimiento ni reproducción durante bloqueos de JavaScript.
 
-**Versión actual: 0.1.0-rc.18.1.** Incluye [adaptadores nativos](./frameworks), [fuentes adicionales de sensores](./device-sensors#vector-sources), [correcciones del teclado móvil](./mobile-web), [scroll Web relativo al elemento](./web-support#element-range), [entradas de shaders y vídeo local en iOS](./image-effects) y [mejoras de reproducción Android](./android-performance). [Instala paquetes de la misma versión](./install) y recompila las apps nativas. Las APIs Web siguen experimentales.
+**Versión actual: 0.1.0-rc.18.2.** Incluye [adaptadores nativos](./frameworks), [fuentes adicionales de sensores](./device-sensors#vector-sources), [correcciones del teclado móvil](./mobile-web), [scroll Web relativo al elemento](./web-support#element-range), [entradas de shaders y vídeo local en iOS](./image-effects) y [mejoras de reproducción Android](./android-performance). [Instala paquetes de la misma versión](./install) y recompila las apps nativas. Las APIs Web siguen experimentales.
 
 **Novedades de RC.10:** [degradados, carga y texto Web](./web-effects), [partículas, blur, formas y efectos de imagen](./web-surfaces), [teclado, paneles, navegación, física e iconos](./web-platforms), [gravedad, haptics, sensores, glass y retorno a miniaturas por clave](./web-parity), además de [headers de Core ScrollView nativo](./scroll-header#retained-scrollview) y [reordenación de filas montadas](./reorder#retained-rows). Recompila las aplicaciones nativas. La adopción en Mavis sigue separada.
 
@@ -30,7 +32,7 @@ La aceptación con punteros físicos y el interruptor de silencio del iPhone sig
 
 **Desde RC.7:** [colores, bordes, pintura continua, tamaño real, FLIP y escenas con seek](./web-visual) amplían este runtime. Las APIs Web siguen experimentales; la paridad completa continúa en [#236](https://github.com/rafaelaugustos/jolt/issues/236).
 
-**0.1.0-rc.18.1 está disponible.** Las funciones nativas mantienen sus límites documentados mientras continúa la validación estable. Las entradas Web son experimentales; publicarlas no completa la integración Mavis ni establece paridad de todas las APIs entre native y Web.
+**0.1.0-rc.18.2 está disponible.** Las funciones nativas mantienen sus límites documentados mientras continúa la validación estable. Las entradas Web son experimentales; publicarlas no completa la integración Mavis ni establece paridad de todas las APIs entre native y Web.
 
 RC.6 incluye [movimiento continuo Web](./web-dynamic), con valores, followers y drag/snap, además de [mapeos numéricos, geometría y scroll vertical](./web-support). Las APIs Web siguen experimentales.
 

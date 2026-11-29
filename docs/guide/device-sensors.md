@@ -118,6 +118,8 @@ owner.dispose()
 
 ## Portable replay controls {#portable-replay-controls}
 
+Available in **0.1.0-rc.18.2**.
+
 `replaySensor(source, samples, options?)` now returns `SensorReplay` on NativeScript, with the same controls as `@rafaelaugusto/jolt/web/testing`. `finished` resolves `true` only after the last sample is delivered; stopping, replacing the replay or disposing its source resolves `false`. `stop()` and `dispose()` affect only that replay and restore this source's device input when demand and platform availability allow it. Other sensor consumers keep running.
 
 The handle exposes `paused`, `disposed`, `time` and `duration`. Native automatic playback uses the native display clock, without JS sample timers. `{ manual: true }` enables `advanceTo(ms)`: time must be finite, monotonic and within the duration. `pause()`/`play()`, source pause, no consumers and application suspension hold the replay. Advance requires an active consumer and an unpaused source. Keep a loaded binding or an explicit subscription for the fixture's lifetime.

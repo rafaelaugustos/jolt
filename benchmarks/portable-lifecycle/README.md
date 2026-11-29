@@ -1,6 +1,6 @@
 # Portable layout, drag and replay controls
 
-Acceptance for Jolt #540, #541, #542 and #544. The branch contains source changes awaiting the next release; RC18.1 does not contain them.
+Acceptance for Jolt #540, #541, #542 and #544. Included in **0.1.0-rc.18.2** through PR #547. RC18.1 does not contain these fixes.
 
 - #540: Web top/inline-start sampling in LTR and RTL, move-only motion, plus native LTR/RTL resize and movement. `size: 'scale'` retains its existing inversion.
 - #541: both nested `block` directions restore the losing drag during contact. Explicit `cancel()` still freezes at its current position.

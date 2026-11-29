@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.1.0-rc.18.2 (2026-11-29)
+
+- Preserve the top and inline-start edge when `animateLayout` resizes a child with `size: false`, including RTL native layout; retain move-only animation and scale-mode behavior (#540).
+- Restore a Web drag preempted by `block` to its contact origin while the winner keeps moving; preserve explicit cancel freeze semantics (#541).
+- Add opt-in Web `dragFromPress` for buttons/links inside drag surfaces, cancelling press feedback and the post-drag click while preserving taps, keyboard activation and editable controls (#544).
+- Return the shared `SensorReplay` handle from native `replaySensor`, with manual advancement, native-clock pause/play, per-replay stop/disposal and completion. Retain replay provenance until a committed device reading and separate device/replay timestamp domains (#542).
 - Retain Web `drawBatch` surfaces across KeepAlive with opt-in `unload: 'pause'`, preserving SVG nodes and applying cached edits on return. Keep native drawing data across unload/load, defer painter creation while paused and invalidate Android drawings when resumed after reload (#543).
 
 ## 0.1.0-rc.18.1 (2026-11-29)

@@ -86,6 +86,8 @@ Web já oferece velocidade de timeline, emissão contínua, estilo/morph SVG e a
 
 ## Superfícies arrastáveis com botões e preempção {#pressable-drag-surfaces}
 
+Disponível em **0.1.0-rc.18.2**.
+
 Na Web, `dragFromPress: true` permite iniciar um arraste sobre um botão, link ou `role="button"` descendente após 8 px de movimento. O padrão continua `false`. Ao assumir o contato, o arraste cancela o feedback de pressão do Jolt e suprime o clique seguinte do ponteiro. Toques abaixo do limite e ativação pelo teclado continuam funcionando. Inputs, selects, textareas e contenteditable continuam excluídos. O `WebPress` retornado por `runtime.press()` já é um endpoint `tap` para `gestureRelations()`.
 
 ```ts

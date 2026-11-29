@@ -99,6 +99,8 @@ Jolt 读取父 DIPs 中未转换的原生边​​界。 Android 从一次性预
 
 ## 从起始边缘调整尺寸 {#leading-edge-resizing}
 
+**0.1.0-rc.18.2** 起可用。
+
 使用 `size: false` 时，新宽度和高度立即生效。FLIP 保持**顶边和行内起始边缘**：LTR 为左边，RTL 为右边。仅改变位置的子元素仍从原位置开始移动。`size: 'scale'` 保留现有的中心与缩放行为。此约定适用于 Web 和原生；原生 RTL 使用平台解析后的方向。
 
 <Clip name="layout-anchors-web" caption="Chromium：真实点击调整 LTR/RTL 行尺寸，顶边和起始边缘保持固定。英文界面，原始速度。" />

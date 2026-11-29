@@ -1,5 +1,11 @@
 # 版本历史
 
+## 0.1.0-rc.18.2 — 绘图、布局、拖动与回放连续性 {#rc-18-2}
+
+RC.18.2 将 KeepAlive 绘图保留与布局、手势及传感器回放修复一起发布。Web `drawBatch` 支持 `unload: 'pause'`；原生重新加载保留暂停状态并重绘 Android 绘制器。`size: false` 布局在 LTR/RTL 中保持顶边和起始边缘。被 block 抢占的 Web 拖动立即恢复原位置，`dragFromPress` 允许滑动交互卡片而不触发点击。原生 `replaySensor` 获得与 Web 相同的句柄，支持手动时钟、单次回放停止及保留样本的来源标识。
+
+[绘图保留](./portable-foundations#drawing-retention) · [布局边缘](./layout#leading-edge-resizing) · [按钮上的拖动](./motion-contracts#pressable-drag-surfaces) · [回放控制](./device-sensors#portable-replay-controls) · [Release](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.18.2)
+
 ## 0.1.0-rc.18.1 — Web 照片查看器销毁修复 {#rc-18-1}
 
 RC.18.1 修复了在 `onSettled` 中同步销毁 Web `zoomable` 的问题，包括连接 backdrop/chrome 时的立即重置和减少动态效果模式。查看器可以直接在回调中关闭，并在重新打开时创建新的控制器。

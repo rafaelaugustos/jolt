@@ -1,5 +1,11 @@
 # Release history
 
+## 0.1.0-rc.18.2 — Drawing, layout, drag and replay continuity {#rc-18-2}
+
+RC.18.2 combines retained drawings through KeepAlive with layout, gesture and sensor replay fixes. Web `drawBatch` supports `unload: 'pause'`; native reload preserves pause and redraws Android painters. `size: false` layout keeps top/inline-start edges in LTR and RTL. Block-preempted Web drags return to rest immediately, and `dragFromPress` lets pressable carousel cards swipe without a click. Native `replaySensor` gains the Web handle, including manual clocks, per-replay stop and retained sample provenance.
+
+[Drawing retention](./portable-foundations#drawing-retention) · [Layout edges](./layout#leading-edge-resizing) · [Pressable drag surfaces](./motion-contracts#pressable-drag-surfaces) · [Replay controls](./device-sensors#portable-replay-controls) · [Release](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.18.2)
+
 ## 0.1.0-rc.18.1 — Web photo viewer disposal {#rc-18-1}
 
 RC.18.1 fixes synchronous disposal of Web `zoomable` from `onSettled`, including instant reset and reduced-motion settling with backdrop/chrome bindings. Viewers can close directly in the callback and reopen with a fresh controller.

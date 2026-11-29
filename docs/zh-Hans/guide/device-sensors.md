@@ -118,6 +118,8 @@ owner.dispose()
 
 ## 跨平台回放控制 {#portable-replay-controls}
 
+**0.1.0-rc.18.2** 起可用。
+
 `replaySensor(source, samples, options?)` 现在在 NativeScript 上返回 `SensorReplay`，控制方式与 `@rafaelaugusto/jolt/web/testing` 相同。只有最后一个样本交付后，`finished` 才解析为 `true`；停止、替换回放或销毁数据源会解析为 `false`。`stop()` 和 `dispose()` 只影响该次回放，并在存在需求且平台可用时恢复设备输入。其他传感器使用者继续运行。
 
 句柄提供 `paused`、`disposed`、`time` 和 `duration`。原生自动回放使用原生显示时钟，不使用逐样本 JS 定时器。`{ manual: true }` 启用 `advanceTo(ms)`：时间必须有限、单调递增且不超过时长。`pause()`/`play()`、数据源暂停、无使用者及应用挂起都会保持回放。推进时间需要活跃的使用者和未暂停的数据源。测试期间应保持已加载的绑定或显式订阅。
