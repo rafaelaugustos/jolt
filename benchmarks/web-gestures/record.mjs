@@ -128,6 +128,21 @@ try {
       await page.waitForTimeout(800)
       await page.mouse.wheel(0, -350)
       await page.waitForTimeout(800)
+    } else if (mode === 'zoom-close') {
+      for (const kind of ['instant', 'animated', 'reduced']) {
+        await page.waitForFunction(() => window.demo.zoom.ready)
+        await click('zoom-in', 1100)
+        await page.waitForFunction(() => window.demo.zoom.state.scale === 2.5)
+        await click(`close-${kind}`, 1100)
+        await page.waitForFunction(() => window.demo.zoom.disposed)
+        const closed = await page.evaluate(() => window.demo.snapshot())
+        assert.equal(closed.log.filter((entry) => entry === 'closed').length, 1)
+        assert.equal(closed.inspect.interactions, 0)
+        assert.equal(closed.inspect.scheduler.tasks, 0)
+        await click('reopen', 800)
+      }
+      await click('zoom-in', 1100)
+      await page.waitForFunction(() => window.demo.zoom.state.scale === 2.5)
     } else if (mode === 'zoom') {
       await page.locator('#surface').dblclick({ position: { x: 540, y: 210 }, delay: 70 })
       await page.waitForTimeout(1100)

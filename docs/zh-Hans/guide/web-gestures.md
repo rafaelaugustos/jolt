@@ -102,6 +102,10 @@ photo.zoomTo(2, { x: 180, y: 120 })
 photo.reset()
 ```
 
+**#537 的源码修复（不包含在 0.1.0-rc.18 中）：** `onSettled` 可以同步销毁照片控制器，即使连接了 `backdrop` 和 `chrome` 也安全。这适用于 `reset(false)`、普通动画结束以及减少动态效果模式下的结束回调。如果回调销毁了控制器，控制器会停止后续操作；使用此修复后无需通过微任务延迟销毁。应用仍负责关闭查看器，并可在重新打开时创建新的控制器。
+
+<Clip name="web-gestures-zoom-close-chromium" :width="760" caption="macOS 上的 Chromium 156：通过真实按钮点击放大照片，在即时、动画和减少动态效果的 reset 后直接从 onSettled 关闭，再重新打开。已连接 backdrop 和 chrome。原速浏览器录制，不是原生应用或实体设备证据。" />
+
 <Clip name="web-gestures-zoom-chromium" :width="760" caption="macOS Chromium：双击、平移、可信双指缩放、重置、取消关闭与键盘缩放。" />
 
 <Clip name="photo-zoom-ios" caption="iOS 模拟器参考：原生图片缩放、平移、重置与取消关闭。" />

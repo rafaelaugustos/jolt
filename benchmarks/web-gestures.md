@@ -2,6 +2,21 @@
 
 Released in RC.9, covering #340–#345 in PR #347. The browser implementation is framework-independent; Mavis adoption is tracked separately in getcortexlabs/mavis-ui#234–#237.
 
+## Callback disposal regression — #537 (2026-11-29)
+
+Source fix, not included in RC.18. `zoomTo` now checks whether the controller was disposed before continuing after a synchronous settlement callback. This covers both `reset(false)` and the reduced-motion branch of `gestures.settleTo`. The normal asynchronous gesture completion already ends at the callback and is covered by the same regression suite. The native wrapper also invokes `onSettled` last; no native implementation changes are needed.
+
+- Six unit cases attach backdrop/chrome targets and verify instant, animated and reduced-motion reset, including paused controllers. Before the fix, the four synchronous cases throw `The motion value is disposed`; after it, all six pass and release all bindings without subsequent opacity writes or gesture pauses.
+- Nine browser cases run actual close/reopen controls across Chromium, Firefox and WebKit. They verify one close per cycle, removed transform/opacity contributions, no page errors and idle interaction/scheduler state. The full gesture suite passes 71 tests; four existing Chromium-only trusted-touch cases are skipped on Firefox/WebKit.
+- The full unit suite passes 1,914 tests, including the existing native zoom tests. Node 22.23.3 type checks and the package build pass.
+- `web-gestures-zoom-close-chromium.mp4` records real Chromium 156/macOS input: instant close, animated close, reduced-motion close and successful reopening, with backdrop/chrome attached. The 11.53-second H.264 recording was visually reviewed, fully decoded and played to completion in Chromium (346 decoded frames, no media error). It is embedded in all four guide locales. The existing native `photo-zoom-ios` reference remains unchanged; it does not demonstrate this Web-only regression.
+
+Reproduce the focused unit cases with `npm test -- benchmarks/web-gestures/zoomable.unit.ts`, browser cases with `npm run web:gestures:test -- --grep 'photo closes'`, and recording with `node benchmarks/web-gestures/record.mjs zoom-close`.
+
+Mavis currently defers the `MImageViewer` close using a Promise microtask. Its removal belongs to existing adoption issue [mavis-ui#235](https://github.com/getcortexlabs/mavis-ui/issues/235), after pinning a published Jolt version containing #537 and checking reduced motion, close/reopen and stale viewer callbacks. This patch changes no Mavis code or release.
+
+The first hosted package-consumer run also exposed a Nuxt 4.6.3 / Vite 8.4.0 SSR build conflict: generated absolute `unctx` imports were bundled while bare imports were externalized. A minimal Nuxt page without Jolt imports reproduced the error. The consumer fixture now uses [`ssr.noExternal: ['unctx']`](https://vite.dev/config/ssr-options.html#ssr-noexternal) so both resolve consistently. This changes only the test app configuration; no Jolt package dependency or runtime policy is changed.
+
 ## Execution and ownership
 
 - Element drag release compiles the existing portable native drag solver into finite WAAPI playback. Numeric targets and contact-driven motion use the existing value graph and demand-driven context scheduler. Existing spring-return callers retain their default.
