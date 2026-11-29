@@ -42,20 +42,42 @@ function setup(mode = 'drag', config: Record<string, unknown> = {}) {
     log.push(name)
     status.textContent = `${mode} · ${log.slice(-4).join(' → ')}`
   }
-  if (mode === 'zoom') {
+  let closeAfterReset = false
+  if (mode === 'zoom' || mode === 'zoom-close') {
     const svg =
       '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800"><rect width="1200" height="800" fill="#315c91"/><circle cx="900" cy="180" r="100" fill="#f6c979"/><path d="M0 800L350 180 700 800M300 800L850 350 1200 800" fill="#8db6b5"/><text x="80" y="140" font-size="75" fill="white">Explore with Jolt</text></svg>'
     surface.innerHTML =
       '<img id="photo" alt="Illustrated mountain landscape" style="width:100%;height:100%;object-fit:contain;display:block">'
     const image = document.querySelector<HTMLImageElement>('#photo')!
+    const backdrop = document.createElement('div'),
+      chrome = document.createElement('div')
+    if (mode === 'zoom-close') {
+      backdrop.id = 'backdrop'
+      backdrop.style.cssText = 'position:absolute;inset:0;background:#080d16'
+      chrome.id = 'chrome'
+      chrome.textContent = 'Mountain light · Photo viewer'
+      chrome.style.cssText =
+        'position:absolute;bottom:16px;left:24px;padding:10px 16px;background:#101622;border-radius:8px;pointer-events:none'
+      stage.prepend(backdrop)
+      stage.append(chrome)
+    }
     image.src = `data:image/svg+xml,${encodeURIComponent(svg)}`
     zoom = runtime.zoomable(image, {
       viewport: surface,
+      ...(mode === 'zoom-close' ? { backdrop, chrome } : {}),
       onDismiss(intent) {
         log.push('dismiss')
         lastDismiss = intent
       },
-      onSettled: record('settled'),
+      onSettled(state) {
+        record('settled')()
+        if (closeAfterReset && state.scale === 1) {
+          zoom!.dispose()
+          surface.hidden = backdrop.hidden = chrome.hidden = true
+          log.push('closed')
+          status.textContent = 'Photo closed · Open it again to keep exploring.'
+        }
+      },
       ...config,
     })
   } else if (mode === 'header') {
@@ -205,6 +227,19 @@ function setup(mode = 'drag', config: Record<string, unknown> = {}) {
       lastDismiss?.cancel()
       status.textContent = 'Dismissal cancelled'
     })
+  }
+  if (mode === 'zoom-close') {
+    controls.replaceChildren()
+    action('Zoom in', 'zoom-in', () => zoom!.zoomTo(2.5))
+    const close = (animated: boolean, reduced = false) => {
+      runtime.configure({ reducedMotion: reduced ? 'always' : 'never' })
+      closeAfterReset = true
+      zoom!.reset(animated)
+    }
+    action('Close animated', 'close-animated', () => close(true))
+    action('Close instantly', 'close-instant', () => close(false))
+    action('Close with reduced motion', 'close-reduced', () => close(true, true))
+    action('Open photo', 'reopen', () => setup('zoom-close'))
   }
   if (header) {
     action('Scroll to album 6', 'item', () =>

@@ -230,6 +230,38 @@ test('zoom supports focal controls, keyboard, cancellation and stale dismissal g
   expect(await page.locator('#surface').getAttribute('tabindex')).toBe(null)
   expect((await snapshot(page)).inspect.interactions).toBe(0)
 })
+for (const mode of ['instant', 'animated', 'reduced']) {
+  test(`photo closes from onSettled after ${mode} reset and can reopen`, async ({
+    page,
+  }) => {
+    await page.evaluate(() => window.demo.setup('zoom-close'))
+    await expect.poll(() => page.evaluate(() => window.demo.zoom.ready)).toBe(true)
+    for (let cycle = 0; cycle < 2; cycle++) {
+      await page.locator('#zoom-in').click()
+      await expect.poll(() => page.evaluate(() => window.demo.zoom.state.scale)).toBe(2.5)
+      await page.locator(`#close-${mode}`).click()
+      await expect.poll(() => page.evaluate(() => window.demo.zoom.disposed)).toBe(true)
+      await expect(page.locator('#surface')).toBeHidden()
+      for (const selector of ['#photo', '#backdrop', '#chrome'])
+        await expect(page.locator(selector)).not.toHaveAttribute(
+          'style',
+          /(?:transform|opacity):/,
+        )
+      expect(
+        (await snapshot(page)).log.filter((entry) => entry === 'closed'),
+      ).toHaveLength(1)
+      await expect.poll(async () => (await snapshot(page)).inspect.interactions).toBe(0)
+      await expect
+        .poll(async () => (await snapshot(page)).inspect.scheduler.tasks)
+        .toBe(0)
+      if (cycle === 0) {
+        await page.locator('#reopen').click()
+        await expect.poll(() => page.evaluate(() => window.demo.zoom.ready)).toBe(true)
+        await expect(page.locator('#surface')).toBeVisible()
+      }
+    }
+  })
+}
 test('scroll header preserves a keyed row on insertion and rejects stale refresh commits', async ({
   page,
 }) => {

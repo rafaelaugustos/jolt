@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Allow Web photo viewers to dispose `zoomable` synchronously from `onSettled`, including `reset(false)` and reduced-motion settling with backdrop/chrome bindings (#537).
+
 ## 0.1.0-rc.18 (2026-11-24)
 
 - Ship experimental AppKit and Windows XAML motion with finite opacity, translation, independent scale, rotation and pause/resume (#516, #519, #531, #532).

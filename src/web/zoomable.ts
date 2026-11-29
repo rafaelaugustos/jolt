@@ -367,6 +367,8 @@ export function createZoomable(
         gesture!.jumpTo({ scale, x, y })
         notify()
       }
+      // Both notify() and reduced-motion settleTo() can synchronously dispose us.
+      if (disposed) return
       if (paused) gesture!.pause()
       updateOpacity()
     },
