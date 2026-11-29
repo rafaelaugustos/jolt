@@ -1,5 +1,11 @@
 # Release history
 
+## 0.1.0-rc.18.1 — Web photo viewer disposal {#rc-18-1}
+
+RC.18.1 fixes synchronous disposal of Web `zoomable` from `onSettled`, including instant reset and reduced-motion settling with backdrop/chrome bindings. Viewers can close directly in the callback and reopen with a fresh controller.
+
+[Browser demonstration](./web-gestures#zoom) · [#537](https://github.com/rafaelaugustos/jolt/issues/537) · [Release](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.18.1)
+
 ## 0.1.0-rc.18 — Desktop motion, collection transfers and mobile fixes {#rc-18}
 
 RC.18 adds finite AppKit and Windows motion, measured collection layouts, controlled transfers and destination edge scrolling. The iPad bottom editor now follows a docked keyboard and returns to rest while the keyboard floats. Android scroll headers retain the visible card after a same-turn programmatic scroll.

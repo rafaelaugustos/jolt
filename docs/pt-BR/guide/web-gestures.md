@@ -102,7 +102,7 @@ photo.zoomTo(2, { x: 180, y: 120 })
 photo.reset()
 ```
 
-**Correção no código-fonte para #537 (não incluída na 0.1.0-rc.18):** `onSettled` pode destruir o controlador da foto de forma síncrona, inclusive com `backdrop` e `chrome` conectados. Isso é seguro após `reset(false)`, o término da animação normal e o término com movimento reduzido. O controlador interrompe o trabalho restante quando o callback o destrói; esta correção dispensa o adiamento por microtask. A aplicação continua responsável por fechar o visualizador e pode criar um novo controlador ao reabri-lo.
+**Corrigido na 0.1.0-rc.18.1 (#537):** `onSettled` pode destruir o controlador da foto de forma síncrona, inclusive com `backdrop` e `chrome` conectados. Isso é seguro após `reset(false)`, o término da animação normal e o término com movimento reduzido. O controlador interrompe o trabalho restante quando o callback o destrói; esta correção dispensa o adiamento por microtask. A aplicação continua responsável por fechar o visualizador e pode criar um novo controlador ao reabri-lo.
 
 <Clip name="web-gestures-zoom-close-chromium" :width="760" caption="Chromium 156 no macOS: cliques reais ampliam a foto, fecham diretamente em onSettled após reset instantâneo, animado e com movimento reduzido, e reabrem a foto. Backdrop e chrome conectados. Velocidade original; gravação de navegador, não é evidência nativa ou de aparelho físico." />
 

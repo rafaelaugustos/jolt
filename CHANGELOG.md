@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0-rc.18.1 (2026-11-29)
+
 - Allow Web photo viewers to dispose `zoomable` synchronously from `onSettled`, including `reset(false)` and reduced-motion settling with backdrop/chrome bindings (#537).
 
 ## 0.1.0-rc.18 (2026-11-24)

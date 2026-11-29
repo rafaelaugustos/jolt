@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.1.0-rc.18.1 — Descarte do visualizador de fotos Web {#rc-18-1}
+
+A RC.18.1 corrige o descarte síncrono do `zoomable` Web em `onSettled`, incluindo reset imediato e movimento reduzido com backdrop/chrome conectados. O visualizador pode fechar diretamente no callback e reabrir com um novo controlador.
+
+[Demonstração no navegador](./web-gestures#zoom) · [#537](https://github.com/rafaelaugustos/jolt/issues/537) · [Release](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.18.1)
+
 ## 0.1.0-rc.18 — Animação no desktop, transferências entre listas e correções no mobile {#rc-18}
 
 A RC.18 traz animações finitas em AppKit e Windows, layouts de coleções medidos, transferências controladas e rolagem na borda da lista de destino. No iPad, o editor acompanha o teclado acoplado e volta à base quando ele flutua. No Android, o cabeçalho preserva a posição do cartão mesmo quando a inserção acontece logo após uma rolagem por código.
