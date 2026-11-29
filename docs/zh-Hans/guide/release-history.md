@@ -1,5 +1,11 @@
 # 版本历史
 
+## 0.1.0-rc.18.1 — Web 照片查看器销毁修复 {#rc-18-1}
+
+RC.18.1 修复了在 `onSettled` 中同步销毁 Web `zoomable` 的问题，包括连接 backdrop/chrome 时的立即重置和减少动态效果模式。查看器可以直接在回调中关闭，并在重新打开时创建新的控制器。
+
+[浏览器演示](./web-gestures#zoom) · [#537](https://github.com/rafaelaugustos/jolt/issues/537) · [Release](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.18.1)
+
 ## 0.1.0-rc.18 — 桌面动画、列表间转移与移动端修复 {#rc-18}
 
 RC.18 新增 AppKit 和 Windows 有限时长动画、基于实测尺寸的集合布局、受控跨列表转移和目标列表边缘滚动。iPad 编辑器跟随停靠键盘，在键盘浮动时回到底部。Android 在程序滚动后立即插入行时，也能保持可见卡片的位置。

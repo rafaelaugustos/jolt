@@ -102,7 +102,7 @@ photo.zoomTo(2, { x: 180, y: 120 })
 photo.reset()
 ```
 
-**Source fix for #537 (not included in 0.1.0-rc.18):** `onSettled` may dispose the photo controller synchronously, including when `backdrop` and `chrome` are attached. This is safe after `reset(false)`, ordinary animated settling and settling under reduced motion. The controller stops its remaining work when the callback disposes it; no microtask deferral is required with this fix. The application still owns closing the viewer and may create a fresh controller when reopening it.
+**Fixed in 0.1.0-rc.18.1 (#537):** `onSettled` may dispose the photo controller synchronously, including when `backdrop` and `chrome` are attached. This is safe after `reset(false)`, ordinary animated settling and settling under reduced motion. The controller stops its remaining work when the callback disposes it; no microtask deferral is required with this fix. The application still owns closing the viewer and may create a fresh controller when reopening it.
 
 <Clip name="web-gestures-zoom-close-chromium" :width="760" caption="Chromium 156 on macOS: actual button clicks zoom, close directly from onSettled after instant, animated and reduced-motion reset, then reopen the photo. Backdrop and chrome are attached. Original speed; browser footage, not native or physical-device evidence." />
 

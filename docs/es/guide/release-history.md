@@ -1,5 +1,11 @@
 # Historial de versiones
 
+## 0.1.0-rc.18.1 — Destrucción del visor de fotos Web {#rc-18-1}
+
+RC.18.1 corrige la destrucción síncrona de `zoomable` Web desde `onSettled`, incluso con reset inmediato y movimiento reducido con backdrop/chrome conectados. El visor puede cerrarse directamente en el callback y abrirse de nuevo con un controlador nuevo.
+
+[Demostración en el navegador](./web-gestures#zoom) · [#537](https://github.com/rafaelaugustos/jolt/issues/537) · [Release](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.18.1)
+
 ## 0.1.0-rc.18 — Animación de escritorio, transferencias entre listas y correcciones móviles {#rc-18}
 
 RC.18 añade animaciones finitas en AppKit y Windows, diseños de colecciones medidos, transferencias controladas y desplazamiento en el borde del destino. En el iPad, el editor sigue al teclado acoplado y vuelve a la base cuando flota. En Android, el encabezado conserva la posición de la tarjeta al insertar justo después de un desplazamiento programático.
