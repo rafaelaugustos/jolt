@@ -521,6 +521,11 @@ final class SwiftUIAcceptance: XCTestCase {
     XCTAssertTrue(
       wait { self.label(app, "behavior-status").contains("rest") }, label(app, "behavior-status"))
     XCTAssertTrue(wait { abs(group.frame.midX - center) < 3 })
+    #if os(iOS)
+      // Keep the timeline controls away from the bottom edge of smaller simulators.
+      app.scrollViews.firstMatch.swipeUp()
+      XCTAssertTrue(wait { app.buttons["seek-play"].isHittable })
+    #endif
     click(app.buttons["seek-quarter"])
     XCTAssertTrue(label(app, "seek-status").contains("0.25"))
     click(app.buttons["seek-threequarters"])
@@ -711,22 +716,36 @@ final class SwiftUIAcceptance: XCTestCase {
     click(app.buttons["drop-return"])
     let first = app.descendants(matching: .any)["jolt-reorder-handle-Item 1"].firstMatch
     let third = app.descendants(matching: .any)["jolt-reorder-handle-Item 3"].firstMatch
+    let firstRestY = first.frame.midY
+    func resetOrder() {
+      click(app.buttons["order-reset"])
+      // The model changes before the row's 150 ms presentation animation finishes.
+      // Resolve the next drag only after its handle reaches the resting position.
+      XCTAssertTrue(
+        wait {
+          self.label(app, "order-status").contains("Order: Item 1, Item 2, Item 3, Item 4")
+            && abs(first.frame.midY - firstRestY) < 1
+        }, label(app, "order-status"))
+    }
     first.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).press(
       forDuration: 0.2,
       thenDragTo: third.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)))
     XCTAssertTrue(
       wait { self.label(app, "order-status").contains("Item 2, Item 3, Item 1") },
       label(app, "order-status"))
-    click(app.buttons["order-reset"])
+    resetOrder()
     click(app.buttons["order-down"])
     XCTAssertTrue(label(app, "order-status").contains("Item 2, Item 1, Item 3"))
-    click(app.buttons["order-reset"])
+    resetOrder()
     let start = first.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
     start.press(
       forDuration: 0.2, thenDragTo: start.withOffset(.init(dx: 0, dy: 180)), withVelocity: .slow,
       thenHoldForDuration: 1)
-    XCTAssertFalse(
-      label(app, "order-status").contains("Order: Item 1,"), label(app, "order-status"))
+    XCTAssertTrue(
+      wait { self.label(app, "order-status").contains("Order: Item 2,") },
+      label(app, "order-status"))
+    // Edge scrolling intentionally changed the viewport; only subsequent drags
+    // need the original screen-space anchor restored.
     click(app.buttons["order-reset"])
     cue("stop")
   }
