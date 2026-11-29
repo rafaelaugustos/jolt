@@ -15,6 +15,8 @@ Reproduce the focused unit cases with `npm test -- benchmarks/web-gestures/zooma
 
 Mavis currently defers the `MImageViewer` close using a Promise microtask. Its removal belongs to existing adoption issue [mavis-ui#235](https://github.com/getcortexlabs/mavis-ui/issues/235), after pinning a published Jolt version containing #537 and checking reduced motion, close/reopen and stale viewer callbacks. This patch changes no Mavis code or release.
 
+The first hosted package-consumer run also exposed a Nuxt 4.6.3 / Vite 8.4.0 SSR build conflict: generated absolute `unctx` imports were bundled while bare imports were externalized. A minimal Nuxt page without Jolt imports reproduced the error. The consumer fixture now uses [`ssr.noExternal: ['unctx']`](https://vite.dev/config/ssr-options.html#ssr-noexternal) so both resolve consistently. This changes only the test app configuration; no Jolt package dependency or runtime policy is changed.
+
 ## Execution and ownership
 
 - Element drag release compiles the existing portable native drag solver into finite WAAPI playback. Numeric targets and contact-driven motion use the existing value graph and demand-driven context scheduler. Existing spring-return callers retain their default.
