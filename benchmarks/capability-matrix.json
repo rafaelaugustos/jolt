@@ -2034,11 +2034,13 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "runtime.drawBatch / scope.drawBatch",
-      "contract": "Bounded retained drawing, stable item identity and shared styles. One native layer/drawable versus one SVG path per browser item; static geometry only. Available in 0.1.0-rc.12.",
-      "issues": [414],
+      "contract": "Bounded retained drawing, stable item identity and shared styles. One native layer/drawable versus one SVG path per browser item; static geometry only. Available in 0.1.0-rc.12. Unreleased #543 adds Web unload: pause retention (default stop unchanged); native unload retains data and restores its painter only after holds end.",
+      "issues": [414, 543],
       "evidence": [
         "docs/guide/portable-foundations.md",
-        "benchmarks/web-portable/portable.spec.ts"
+        "benchmarks/web-portable/portable.spec.ts",
+        "benchmarks/web-composition-portable/drawing-retention.spec.ts",
+        "benchmarks/drawing-retention/README.md"
       ]
     },
     {

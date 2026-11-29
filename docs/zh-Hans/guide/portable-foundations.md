@@ -120,6 +120,33 @@ Web 使用 `scope.drawBatch(element, sameOptions)`。支持圆、矩形和经过
 <Clip name="portable-drawing-android" caption="ASUS ZenFone 3 实体设备，Android 8，英文界面：单个原生 Canvas 表面中的 259 个点、定向更新、分段指示器、暂停/恢复和重新挂载。真实点击，原始时序。" />
 <Clip name="portable-drawing-chromium" :width="900" caption="macOS Chromium，英文界面：共享的 259 点配方和 SVG 指示器，更新、暂停/恢复及重新挂载。原始时序；每项保留一个 SVG path。" />
 
+### 缓存期间保留绘图 {#drawing-retention}
+
+尚未发布（#543）：Web 绘图可以选择与 `shape` 相同的脱离策略。0.1.0-rc.18.1 尚不支持此选项。
+
+```ts
+const drawing = scope.drawBatch(element, {
+  viewBox: [0, 0, 360, 180],
+  styles: { bars: { fill: '#63e3c2', strokeWidth: 0 } },
+  items: [
+    { id: 'bar', style: 'bars', kind: 'rect', x: 20, y: 40, width: 65, height: 130 },
+  ],
+  unload: 'pause',
+})
+```
+
+默认的 `unload: 'stop'` 仍在 host 脱离文档时销毁 Web 绘图。使用 `'pause'` 后，Vue KeepAlive 可以缓存并恢复同一个 host、SVG 图层和项目节点。缓存期间的 `set()` 和 `update()` 会验证并保存最新项目/样式，但不写入 SVG。重新连接后会绘制该状态；手动暂停或文档不可见时仍会延迟。缓存期间调用 `resume()` 不会写入已脱离的 DOM，也不会增加渲染循环。
+
+将绘图放在其所属作用域中，并在真正卸载或引用替换时销毁该作用域。仅凭 DOM 节点脱离无法区分缓存与永久删除，因此启用保留后必须显式清理。`drawing.dispose()`、作用域销毁以及 runtime 释放/销毁仍会恰好清理一次，即使绘图仍在缓存中。
+
+原生 `drawBatch` 已经在 `unloaded`/`loaded` 之间保留数据，不接受 `unload` 选项。Unload 释放平台绘制器，load 根据最新数据创建一个绘制器。手动暂停或应用进入后台会延迟创建和更新：暂停状态下重新加载后，表面保持空白直到 `resume()`。Android 会在布局完成后创建绘制器时请求重绘。原生绘制器的对象身份不会保留，而 Web SVG 节点身份会保留。没有 unload 的暂停仍保留现有可见绘图。
+
+<Clip name="drawing-retention-ios" :autoplay="false" caption="iPhone 16 Pro 模拟器，iOS 26.2，英文界面：真实点击缓存 host、编辑数据、恢复、暂停后重新加载、恢复播放并销毁。一个绘图所有者对应的原生表面数量为 1 → 0 → 1。原始时序；非真机。" />
+<Clip name="drawing-retention-android" :autoplay="false" caption="Android 16 模拟器，英文界面：真实 ADB 点击验证 unload/load、缓存更新、暂停加载后的空白表面、恢复后的可见重绘及最终销毁。原始时序；不代表真机或性能证据。" />
+<Clip name="drawing-retention-web" :width="900" :autoplay="false" caption="macOS Chromium，英文界面：真实 Vue KeepAlive 切换保留绘图、应用缓存更新，并在卸载时销毁一次。原始时序。Firefox 和 WebKit 也通过节点身份测试，但未在此视频中展示。" />
+
+参见[保留行为验证及录制流程](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/drawing-retention/README.md)。
+
 ## 原生回归修复
 
 iOS shape renderer 在变换后的 layout 中读取本地 `UIView.bounds`，避免缩放/旋转改变内部绘图尺寸。Android 和 Web 已使用本地几何。iOS press observer 不再重复转发原生触摸，从而避免重复按钮操作，并在暂停时重置反馈。重复点击已被复现并修复；最初报告的“应用已暂停时触发操作”未被独立复现。

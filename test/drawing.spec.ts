@@ -147,3 +147,59 @@ it('retains static geometry while suspended and coalesces pending changes until 
   expect(payload.items).toHaveLength(1)
   drawing.dispose()
 })
+
+it('retains native items across real unload/load notifications and coalesces detached updates', () => {
+  const view = createView(),
+    drawing = drawBatch(view, options())
+  view.notify({ eventName: 'unloaded' })
+  expect(drawing.disposed).toBe(false)
+  expect(drawing.suspended).toBe(true)
+  expect(drawing.snapshot().attached).toBe(false)
+  expect(() => drawBatch(view, options())).toThrow(/already owns/)
+  drawing.set({ items: [item(), item('two')] })
+  drawing.update([{ ...item(), kind: 'circle', cx: 75, cy: 50, radius: 4 }])
+  drawing.set({ styles: { dots: { fill: '#ffc572', strokeWidth: 0 } } })
+  // Layout or explicit resume while unloaded must not recreate a native painter.
+  view.notify({ eventName: 'layoutChanged' })
+  drawing.resume()
+  expect(painters).toHaveLength(1)
+  expect(painters[0]!.dispose).toHaveBeenCalledOnce()
+  expect(painters[0]!.apply).toHaveBeenCalledOnce()
+  expect(drawing.snapshot().items).toBe(2)
+  view.notify({ eventName: 'loaded' })
+  expect(drawing.suspended).toBe(false)
+  expect(painters).toHaveLength(2)
+  expect(painters[1]!.apply).toHaveBeenCalledOnce()
+  expect(JSON.parse(painters[1]!.apply.mock.calls[0]![0]).order).toEqual(['one', 'two'])
+  drawing.dispose()
+  drawing.dispose()
+  view.notify({ eventName: 'loaded' })
+  expect(painters[1]!.dispose).toHaveBeenCalledOnce()
+  expect(painters).toHaveLength(2)
+  expect(view.listenerCount('unloaded')).toBe(0)
+})
+
+it.each(['manual', 'background'] as const)(
+  'defers native renderer recreation on load until the %s hold ends',
+  (hold) => {
+    const view = createView(),
+      drawing = drawBatch(view, options())
+    if (hold === 'manual') drawing.suspend()
+    else Application.suspended = true
+    view.notify({ eventName: 'unloaded' })
+    drawing.set({ items: [item(), item('two')] })
+    view.notify({ eventName: 'loaded' })
+    view.notify({ eventName: 'layoutChanged' })
+    expect(painters).toHaveLength(1)
+    expect(drawing.snapshot()).toMatchObject({ attached: false, items: 2 })
+    if (hold === 'manual') drawing.resume()
+    else {
+      Application.suspended = false
+      Application.notify({ eventName: Application.resumeEvent })
+    }
+    expect(painters).toHaveLength(2)
+    expect(painters[1]!.apply).toHaveBeenCalledOnce()
+    expect(drawing.snapshot().attached).toBe(true)
+    drawing.dispose()
+  },
+)

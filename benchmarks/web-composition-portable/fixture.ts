@@ -1,3 +1,4 @@
+import { mountDrawingRetention } from './drawing-retention.js'
 import { createApp, defineComponent, h, KeepAlive, nextTick, ref } from 'vue'
 import {
   createWebRuntime,
@@ -304,7 +305,9 @@ button('#sensor-controls', 'Dispose', () => {
   vector?.dispose()
   sensorReport()
 })
+const batch = mountDrawingRetention(runtime)
 const api = {
+  batch,
   runtime,
   lifecycle,
   behavior,

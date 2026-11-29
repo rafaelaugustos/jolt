@@ -115,10 +115,11 @@ export type {
 import type { WebParticles, WebParticleOptions, WebConfettiOptions } from './particles.js'
 import type { WebBlur, WebBlurOptions } from './blur.js'
 import type { WebShape, WebShapeOptions } from './shape.js'
-import type { Drawing, DrawingOptions } from '../core/drawing.js'
+import type { Drawing } from '../core/drawing.js'
+import type { WebDrawingOptions as DrawingOptions } from './drawing.js'
+export type { WebDrawingOptions, WebDrawingOptions as DrawingOptions } from './drawing.js'
 export type {
   Drawing,
-  DrawingOptions,
   DrawingValues,
   DrawingItem,
   DrawingStyle,

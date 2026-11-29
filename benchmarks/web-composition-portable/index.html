@@ -8,9 +8,15 @@
   <script>
     const selectedScene = new URL(location.href).searchParams.get('scene')
     if (
-      ['lifecycle', 'behaviors', 'text', 'preferences', 'rig', 'sensors'].includes(
-        selectedScene,
-      )
+      [
+        'lifecycle',
+        'drawing',
+        'behaviors',
+        'text',
+        'preferences',
+        'rig',
+        'sensors',
+      ].includes(selectedScene)
     ) {
       const style = document.createElement('style')
       style.textContent = `section[data-scene]{opacity:0}section[data-scene="${selectedScene}"]{opacity:1}`
@@ -102,6 +108,16 @@
     <small>JOLT / NATIVE + WEB CONTRACTS</small>
     <h1>Portable composition</h1>
     <p>Real browser playback · scoped ownership · explicit controls</p>
+    <section data-scene="drawing">
+      <h2>A chart that stays with you</h2>
+      <p>
+        Cache and restore the same drawing. Edits made while cached appear when it
+        returns.
+      </p>
+      <div class="stage" id="batch-stage"></div>
+      <div id="batch-controls"></div>
+      <output id="batch-status"></output>
+    </section>
     <section data-scene="lifecycle">
       <h2>A drawing, one lifetime</h2>
       <p>

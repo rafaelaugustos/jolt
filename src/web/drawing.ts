@@ -13,13 +13,25 @@ import { colorCSS } from './properties.js'
 import { parseColor } from './style.js'
 const owners = new WeakSet<HTMLElement>()
 
+export interface WebDrawingOptions extends DrawingOptions {
+  /** Keep the SVG and defer updates while detached; dispose explicitly on unmount. */
+  unload?: 'stop' | 'pause'
+}
+
 /** Ordered SVG paths preserve per-item fill/stroke and alpha compositing. */
 export function createDrawing(
   target: HTMLElement,
-  options: DrawingOptions,
+  options: WebDrawingOptions,
   host: EffectHost,
 ): Drawing {
   effectTarget(target, host)
+  if (
+    options?.unload !== undefined &&
+    options.unload !== 'stop' &&
+    options.unload !== 'pause'
+  )
+    throw new TypeError('Drawing unload must be stop or pause.')
+  const retainOnUnload = options?.unload === 'pause'
   if (owners.has(target)) throw new Error('This target already owns a drawing surface.')
   const color = (value: string) => parseColor(host.document, value)
   let state = prepareDrawing(options, color),
@@ -35,13 +47,14 @@ export function createDrawing(
   let ended = false,
     held = false
   const off: (() => void)[] = []
-  const valid = () =>
+  const intact = () =>
     !ended &&
-    target.isConnected &&
     target.ownerDocument === host.document &&
     layer.parentNode === target &&
     svg.parentNode === layer
-  const blocked = () => held || !!host?.document.hidden
+  const valid = () => intact() && target.isConnected
+  const retainDetached = () => retainOnUnload && intact() && !target.isConnected
+  const blocked = () => held || (!ended && (!target.isConnected || host.document.hidden))
   const paint = (next: DrawingState) => {
     if (blocked()) {
       state = next
@@ -107,10 +120,15 @@ export function createDrawing(
     host = undefined!
   }
   const alive = () => {
-    if (ended || !valid()) {
+    if (!valid() && !retainDetached()) {
       dispose()
       throw new Error('Drawing is disposed or detached.')
     }
+  }
+  const refresh = () => {
+    if (!valid()) {
+      if (!retainDetached()) dispose()
+    } else if (!blocked() && painted !== state) paint(state)
   }
   const drawing: Drawing = {
     get disposed() {
@@ -145,11 +163,7 @@ export function createDrawing(
     off.push(positioned(target))
     target.append(layer)
     paint(state)
-    off.push(
-      host.visibility(() => {
-        if (!ended && !blocked()) paint(state)
-      }),
-    )
+    off.push(host.visibility(refresh))
     off.push(
       host.register(
         target,
@@ -164,10 +178,9 @@ export function createDrawing(
           play: drawing.resume,
           cancel() {},
           dispose,
+          retainDetached,
         },
-        () => {
-          if (!valid()) dispose()
-        },
+        refresh,
       ),
     )
   } catch (error) {

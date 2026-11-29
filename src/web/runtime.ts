@@ -77,7 +77,7 @@ import {
 import { createBlur, type WebBlurOptions } from './blur.js'
 import { createShape, type WebShapeOptions } from './shape.js'
 import { createDrawing } from './drawing.js'
-import type { DrawingOptions } from '../core/drawing.js'
+import type { WebDrawingOptions as DrawingOptions } from './drawing.js'
 import { createLiquid, type WebLiquidOptions } from './liquid.js'
 import {
   createImageEffect,
