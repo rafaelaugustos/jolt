@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Retain Web `drawBatch` surfaces across KeepAlive with opt-in `unload: 'pause'`, preserving SVG nodes and applying cached edits on return. Keep native drawing data across unload/load, defer painter creation while paused and invalidate Android drawings when resumed after reload (#543).
+
 ## 0.1.0-rc.18.1 (2026-11-29)
 
 - Allow Web photo viewers to dispose `zoomable` synchronously from `onSettled`, including `reset(false)` and reduced-motion settling with backdrop/chrome bindings (#537).

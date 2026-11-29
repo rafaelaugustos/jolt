@@ -143,6 +143,33 @@ The immutable `viewBox` fits proportionally, centers and clips in local host bou
 <Clip name="portable-drawing-android" caption="Physical ASUS ZenFone 3, Android 8, English UI: 259 dots, targeted changes, a segmented indicator, pause/resume and remount on one native Canvas surface. Real taps, original timing." />
 <Clip name="portable-drawing-chromium" :width="900" caption="Chromium on macOS, English UI: the shared 259-dot recipe and segmented indicator on SVG, targeted changes, pause/resume and remount. Real browser interaction at original timing; SVG retains one path per item." />
 
+### Keep a drawing through caching {#drawing-retention}
+
+Unreleased (#543): Web drawings can opt into the same detach policy as `shape`. This option is not available in 0.1.0-rc.18.1.
+
+```ts
+const drawing = scope.drawBatch(element, {
+  viewBox: [0, 0, 360, 180],
+  styles: { bars: { fill: '#63e3c2', strokeWidth: 0 } },
+  items: [
+    { id: 'bar', style: 'bars', kind: 'rect', x: 20, y: 40, width: 65, height: 130 },
+  ],
+  unload: 'pause',
+})
+```
+
+The default `unload: 'stop'` still disposes a Web drawing when its host disconnects. With `'pause'`, Vue KeepAlive can cache and restore the same host, SVG layer and item nodes. Detached `set()` and `update()` calls validate and retain the latest items/styles without writing to the SVG. Reattachment paints that state unless manual suspension or document visibility still holds it. `resume()` while cached does not paint into detached DOM. This adds no render loop.
+
+Keep the drawing in its owning scope and dispose that scope on actual unmount or ref replacement. A detached DOM node alone cannot distinguish caching from permanent removal; opt-in retention requires explicit teardown. `drawing.dispose()`, scope disposal and runtime release/disposal still remove the retained surface once, including while cached.
+
+Native `drawBatch` already retains its data across `unloaded`/`loaded` and has no `unload` option. Unload releases the platform painter, and load creates one painter from the latest data. Manual suspension and application backgrounding defer its creation and updates: reloading a manually paused drawing leaves the surface empty until `resume()`. Android requests a redraw when that painter is created after layout. Native painter identity is not preserved; Web SVG node identity is. A pause without unloading keeps the existing visible drawing.
+
+<Clip name="drawing-retention-ios" :autoplay="false" caption="iPhone 16 Pro simulator, iOS 26.2, English UI: real taps cache the host, edit retained data, restore it, reload while paused, resume and dispose. Native surfaces go 1 → 0 → 1 while one drawing owner survives. Original timing; not a physical device." />
+<Clip name="drawing-retention-android" :autoplay="false" caption="Android 16 emulator, English UI: real ADB taps verify unload/load, cached edits, a blank paused reload, visible redraw on resume and final disposal. Original timing; not physical-device or performance evidence." />
+<Clip name="drawing-retention-web" :width="900" :autoplay="false" caption="Chromium on macOS, English UI: actual Vue KeepAlive tab changes preserve the drawing, apply cached edits and dispose once on unmount. Original timing. Node identity is also tested in Firefox and WebKit; those engines are not shown in this clip." />
+
+See the [retention validation and capture workflow](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/drawing-retention/README.md).
+
 ## Native regressions covered
 
 The iOS shape renderer now reads local `UIView.bounds` after transformed layout, preventing scale/rotation from changing its internal drawing size. Android and the existing Web shape contract already use local geometry. The iOS press observer no longer forwards native touches a second time, avoiding duplicate button actions; feedback resets on suspension. This reproduces and fixes duplicate taps. The original report of an action firing while already suspended was not independently reproduced.

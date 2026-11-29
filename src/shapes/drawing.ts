@@ -34,11 +34,12 @@ export function drawBatch(target: Target, options: DrawingOptions): Drawing {
     painter: DrawingPainter | undefined,
     native: object | undefined
   let disposed = false,
-    held = false
+    held = false,
+    unloaded = !view.isLoaded
   const alive = () => {
     if (disposed) throw new Error('Drawing is disposed.')
   }
-  const blocked = () => held || Application.suspended
+  const blocked = () => held || unloaded || !view?.isLoaded || Application.suspended
   const detach = () => {
     painter?.dispose()
     painter = undefined
@@ -46,16 +47,16 @@ export function drawBatch(target: Target, options: DrawingOptions): Drawing {
     native = undefined
   }
   const paint = (next: DrawingState) => {
-    const points = painter?.compact ? ([] as number[]) : undefined
-    const program = drawingProgram(next, painted, points)
     if (painter && !blocked()) {
+      const points = painter.compact ? ([] as number[]) : undefined
+      const program = drawingProgram(next, painted, points)
       painter.apply(program, points)
       painted = next
     }
     state = next
   }
   const refresh = () => {
-    if (disposed || !view?.isLoaded || !view.nativeViewProtected) return
+    if (disposed || blocked() || !view?.isLoaded || !view.nativeViewProtected) return
     if (native && native !== view.nativeViewProtected) detach()
     if (!painter) {
       const next = createDrawing(view)
@@ -74,6 +75,14 @@ export function drawBatch(target: Target, options: DrawingOptions): Drawing {
       if (!blocked() && painted !== state) paint(state)
       painter.resize()
     }
+  }
+  const load = () => {
+    unloaded = false
+    refresh()
+  }
+  const unload = () => {
+    unloaded = true
+    detach()
   }
   const drawing: Drawing = {
     get disposed() {
@@ -106,9 +115,9 @@ export function drawBatch(target: Target, options: DrawingOptions): Drawing {
       if (disposed) return
       disposed = true
       detach()
-      view?.off('loaded', refresh)
+      view?.off('loaded', load)
       view?.off('layoutChanged', refresh)
-      view?.off('unloaded', detach)
+      view?.off('unloaded', unload)
       Application.off(Application.resumeEvent, refresh)
       if (view) owners.delete(view)
       view = undefined
@@ -124,9 +133,9 @@ export function drawBatch(target: Target, options: DrawingOptions): Drawing {
   }
   owners.add(view)
   try {
-    view.on('loaded', refresh)
+    view.on('loaded', load)
     view.on('layoutChanged', refresh)
-    view.on('unloaded', detach)
+    view.on('unloaded', unload)
     Application.on(Application.resumeEvent, refresh)
     refresh()
   } catch (error) {

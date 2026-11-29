@@ -19,6 +19,14 @@ try {
     await new Promise((r) => setTimeout(r, 100))
   }
   const flows = {
+    drawing: [
+      ['Cache / restore chart', 700],
+      ['Cache / restore chart', 1000],
+      ['Cache / restore chart', 700],
+      ['Update chart', 700],
+      ['Cache / restore chart', 1400],
+      ['Unmount chart', 900],
+    ],
     lifecycle: [
       ['Draw', 700],
       ['Pause', 650],
@@ -79,6 +87,7 @@ try {
     ],
   }
   for (const [scene, flow] of Object.entries(flows)) {
+    if (process.argv[3] && process.argv[3] !== scene) continue
     const context = await browser.newContext({
       viewport: { width: 920, height: 850 },
       recordVideo: { dir: output, size: { width: 920, height: 850 } },

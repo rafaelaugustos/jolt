@@ -36,7 +36,12 @@ export function createDrawing(view: View): DrawingPainter {
       })
       layer.apply(program, values)
     },
-    resize: () => layer.setBounds(0, 0, native.getWidth(), native.getHeight()),
+    resize() {
+      layer.setBounds(0, 0, native.getWidth(), native.getHeight())
+      // A painter created on resume has not participated in layout. Drawable's
+      // setBounds invalidates its old (empty) bounds, so request the first frame.
+      layer.invalidateSelf()
+    },
     dispose() {
       native.getOverlay().remove(layer)
       layer.dispose()

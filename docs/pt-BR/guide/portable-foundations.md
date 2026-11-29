@@ -121,6 +121,33 @@ O `viewBox` imutável se ajusta proporcionalmente, centraliza e recorta nos limi
 <Clip name="portable-drawing-android" caption="ASUS ZenFone 3 físico, Android 8, interface em inglês: 259 pontos, edições direcionadas, indicador segmentado, pausa/retomada e remontagem em uma superfície Canvas nativa. Toques reais, tempo original." />
 <Clip name="portable-drawing-chromium" :width="900" caption="Chromium no macOS, interface em inglês: mesma receita de 259 pontos e indicador em SVG, edições, pausa/retomada e remontagem. Tempo original; um path SVG por item." />
 
+### Manter o desenho durante o cache {#drawing-retention}
+
+Ainda não publicado (#543): desenhos Web podem optar pela mesma política de desconexão de `shape`. A opção não está disponível na versão 0.1.0-rc.18.1.
+
+```ts
+const drawing = scope.drawBatch(element, {
+  viewBox: [0, 0, 360, 180],
+  styles: { bars: { fill: '#63e3c2', strokeWidth: 0 } },
+  items: [
+    { id: 'bar', style: 'bars', kind: 'rect', x: 20, y: 40, width: 65, height: 130 },
+  ],
+  unload: 'pause',
+})
+```
+
+O padrão `unload: 'stop'` continua descartando o desenho Web quando o host sai do documento. Com `'pause'`, o KeepAlive do Vue pode guardar e restaurar o mesmo host, camada SVG e nós dos itens. Chamadas de `set()` e `update()` durante o cache validam e guardam os itens/estilos mais recentes sem escrever no SVG. A reconexão aplica esse estado, desde que a pausa manual ou a visibilidade do documento não o mantenham suspenso. `resume()` durante o cache não escreve no DOM desconectado. Nenhum loop de renderização é adicionado.
+
+Mantenha o desenho no escopo proprietário e descarte esse escopo no unmount definitivo ou na troca da referência. Um nó desconectado não distingue cache de remoção permanente; a retenção exige descarte explícito. `drawing.dispose()`, o descarte do escopo e a liberação/descarte do runtime continuam removendo a superfície uma vez, inclusive durante o cache.
+
+O `drawBatch` nativo já mantém os dados entre `unloaded`/`loaded` e não recebe a opção `unload`. Unload libera o renderizador da plataforma; load cria um renderizador com os dados mais recentes. Pausa manual e segundo plano adiam sua criação e as atualizações: recarregar um desenho pausado deixa a superfície vazia até `resume()`. O Android solicita um redesenho quando esse renderizador é criado após o layout. A identidade do renderizador nativo não é preservada; a dos nós SVG Web é. Pausar sem unload mantém o desenho visível existente.
+
+<Clip name="drawing-retention-ios" :autoplay="false" caption="Simulador de iPhone 16 Pro, iOS 26.2, interface em inglês: toques reais guardam o host, editam os dados, restauram, recarregam pausado, retomam e descartam. Superfícies nativas passam de 1 → 0 → 1 com um único proprietário. Tempo original; não é aparelho físico." />
+<Clip name="drawing-retention-android" :autoplay="false" caption="Emulador Android 16, interface em inglês: toques reais por ADB verificam unload/load, edições em cache, recarga pausada vazia, redesenho visível ao retomar e descarte final. Tempo original; não comprova aparelho físico nem desempenho." />
+<Clip name="drawing-retention-web" :width="900" :autoplay="false" caption="Chromium no macOS, interface em inglês: trocas reais no KeepAlive do Vue preservam o desenho, aplicam edições em cache e descartam uma vez no unmount. Tempo original. A identidade dos nós também é testada no Firefox e WebKit, que não aparecem neste vídeo." />
+
+Veja a [validação da retenção e o fluxo de captura](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/drawing-retention/README.md).
+
 ## Correções nativas
 
 As formas iOS passam a ler `UIView.bounds` local após layout transformado, evitando que escala/rotação alterem o tamanho interno do desenho. Android e Web já usam geometria local. O observador de pressão iOS deixa de reenviar os toques nativos, evitando ações duplicadas; o feedback é cancelado na suspensão. A duplicação foi reproduzida e corrigida. O relato original de uma ação disparar com o app já suspenso não foi reproduzido independentemente.

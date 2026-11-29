@@ -371,6 +371,18 @@
       "bytes": 150117,
       "sha256": "b65c3bf747198e245789b7d05fb52b29094facea758d43bbff923d2dcda6d1f3"
     },
+    "drawing-retention-android.mp4": {
+      "bytes": 102835,
+      "sha256": "c659adf05e260506520e3b0b789537ea7cdf9cbbbaebaf6871aa3c64f2a6706c"
+    },
+    "drawing-retention-ios.mp4": {
+      "bytes": 79776,
+      "sha256": "ec29600a97affda231d9ac9c7c1094d8a1c26fb678e445d03aa686f22fcb382a"
+    },
+    "drawing-retention-web.mp4": {
+      "bytes": 35454,
+      "sha256": "54fc26b39abf4af38053a5122e4ff905933543913d35cdb107f66f265671a842"
+    },
     "drive-atmosphere-ios.mp4": {
       "bytes": 352789,
       "sha256": "aa1641837289fe184e89f1b0ed4833947576e840f51e8da3ed6860ec4d7f33f3"

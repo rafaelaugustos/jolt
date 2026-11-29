@@ -120,6 +120,33 @@ El `viewBox` inmutable se ajusta proporcionalmente, centra y recorta en bounds l
 <Clip name="portable-drawing-android" caption="ASUS ZenFone 3 físico, Android 8, interfaz en inglés: 259 puntos, cambios dirigidos, indicador segmentado, pausa/reanudación y remontaje en una superficie Canvas nativa. Toques reales, tiempo original." />
 <Clip name="portable-drawing-chromium" :width="900" caption="Chromium en macOS, interfaz en inglés: receta compartida de 259 puntos e indicador SVG, cambios, pausa/reanudación y remontaje. Tiempo original; un path SVG por elemento." />
 
+### Conservar el dibujo durante el caché {#drawing-retention}
+
+Aún sin publicar (#543): los dibujos Web pueden elegir la misma política de desconexión que `shape`. Esta opción no está disponible en 0.1.0-rc.18.1.
+
+```ts
+const drawing = scope.drawBatch(element, {
+  viewBox: [0, 0, 360, 180],
+  styles: { bars: { fill: '#63e3c2', strokeWidth: 0 } },
+  items: [
+    { id: 'bar', style: 'bars', kind: 'rect', x: 20, y: 40, width: 65, height: 130 },
+  ],
+  unload: 'pause',
+})
+```
+
+El valor predeterminado `unload: 'stop'` sigue descartando el dibujo Web al desconectar el host. Con `'pause'`, KeepAlive de Vue conserva y restaura el mismo host, capa SVG y nodos de los elementos. `set()` y `update()` durante el caché validan y guardan los últimos elementos/estilos sin escribir en el SVG. La reconexión aplica ese estado salvo que siga pausado manualmente o por la visibilidad del documento. `resume()` durante el caché no escribe en el DOM desconectado. No se añade un bucle de renderizado.
+
+Mantén el dibujo en su ámbito propietario y descarta ese ámbito al desmontar definitivamente o cambiar la referencia. Un nodo desconectado no distingue caché de eliminación permanente; la retención requiere limpieza explícita. `drawing.dispose()`, el descarte del ámbito y la liberación/descarte del runtime eliminan la superficie una sola vez, incluso durante el caché.
+
+El `drawBatch` nativo ya conserva datos entre `unloaded`/`loaded` y no tiene la opción `unload`. Unload libera el renderizador de plataforma; load crea uno con los últimos datos. La pausa manual y el segundo plano aplazan su creación y actualizaciones: recargar un dibujo pausado deja la superficie vacía hasta `resume()`. Android solicita un redibujado cuando ese renderizador se crea después del layout. La identidad del renderizador nativo no se conserva; la de los nodos SVG Web sí. Pausar sin unload mantiene el dibujo visible existente.
+
+<Clip name="drawing-retention-ios" :autoplay="false" caption="Simulador de iPhone 16 Pro, iOS 26.2, interfaz en inglés: toques reales guardan el host, editan datos, restauran, recargan en pausa, reanudan y descartan. Superficies nativas 1 → 0 → 1 con un propietario. Tiempo original; no es un dispositivo físico." />
+<Clip name="drawing-retention-android" :autoplay="false" caption="Emulador Android 16, interfaz en inglés: toques reales por ADB comprueban unload/load, cambios en caché, recarga pausada vacía, redibujado visible al reanudar y descarte final. Tiempo original; no demuestra rendimiento ni hardware físico." />
+<Clip name="drawing-retention-web" :width="900" :autoplay="false" caption="Chromium en macOS, interfaz en inglés: cambios reales de KeepAlive de Vue conservan el dibujo, aplican cambios en caché y descartan una vez al desmontar. Tiempo original. La identidad de los nodos también se prueba en Firefox y WebKit, que no aparecen en este vídeo." />
+
+Consulta la [validación de retención y el flujo de captura](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/drawing-retention/README.md).
+
 ## Correcciones nativas
 
 Las formas iOS usan `UIView.bounds` local después de layout transformado, para que escala/rotación no cambien su tamaño interno. Android y Web ya usan geometría local. El observador de presión iOS deja de reenviar toques nativos, evitando acciones duplicadas, y cancela feedback al suspender. Se reprodujo y corrigió la duplicación; el reporte original de una acción durante suspensión no se reprodujo independientemente.
