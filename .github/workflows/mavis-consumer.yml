@@ -122,6 +122,7 @@ jobs:
         if: always()
         with:
           name: mavis-consumer-${{ matrix.platform }}
+          include-hidden-files: true
           path: |
             .local/mavis/artifacts/mavis-consumer/
             .local/mavis/artifacts/dashboard/${{ matrix.platform }}/
