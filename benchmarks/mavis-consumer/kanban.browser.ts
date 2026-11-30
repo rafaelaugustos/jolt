@@ -26,12 +26,20 @@ test('Kanban keeps the moving card under its grip as the board widens', async ({
   }
   await waitForLayout('row')
   const target = (await destination.boundingBox())!
+  const settledGrip = (await grip.boundingBox())!
+  const contact = {
+    x: Math.round(settledGrip.x + settledGrip.width / 2),
+    y: Math.round(settledGrip.y + settledGrip.height / 2 + 15),
+  }
   await page.setViewportSize({ width: 680, height: 1100 })
   await waitForLayout('column')
   await page.setViewportSize({ width: 1440, height: 1100 })
   // Tap a real moving grip. Capture the actual down point relative to it before
   // the board's pointerdown capture listener can change any layout geometry.
-  const from = await grip.evaluate(async (handle) => {
+  // Preposition the pointer before the grip passes underneath. Moving it after
+  // sampling the frame can miss the moving button on a busy WebKit runner.
+  await page.mouse.move(contact.x, contact.y)
+  await grip.evaluate(async (handle, point) => {
     const column = handle.closest('[data-kanban-column]') as HTMLElement
     const deadline = performance.now() + 3000
     while (performance.now() < deadline) {
@@ -40,8 +48,10 @@ test('Kanban keeps the moving card under its grip as the board widens', async ({
       const m = new DOMMatrixReadOnly(getComputedStyle(column).transform)
       if (
         getComputedStyle(column.parentElement!).flexDirection !== 'row' ||
-        Math.abs(m.f) < 15 ||
-        Math.abs(m.f) > 80
+        Math.abs(m.f) < 10 ||
+        Math.abs(m.f) > 30 ||
+        Math.abs(point.y - (rect.top + rect.height / 2)) > 5 ||
+        !handle.contains(document.elementFromPoint(point.x, point.y))
       )
         continue
       document.addEventListener(
@@ -57,11 +67,10 @@ test('Kanban keeps the moving card under its grip as the board widens', async ({
         },
         { capture: true, once: true },
       )
-      return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 - 6 }
+      return
     }
     throw new Error('The responsive column did not present an in-flight translation.')
-  })
-  await page.mouse.move(from.x, from.y)
+  }, contact)
   await page.mouse.down()
   const captured = await grip.getAttribute('data-grab')
   expect(captured).toBeTruthy()
