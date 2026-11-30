@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.1.0-rc.18.3 (2026-11-30)
+
+- Let a Web bottom sheet finish its selected snap after a tap, long press or child double tap catches the moving panel. A contact that becomes a drag takes over from the displayed position (#548).
+- Keep a Web card under the pointer when dragging it from a column moving under the same Jolt runtime's translation-only layout animation. Other columns keep moving and drop targets use their current geometry (#550).
+- Gate npm publication on the exact core and native archives tested by a pinned Mavis catalog in Chromium, Firefox, WebKit, iOS Simulator and Android Emulator (#551).
+- Link CoreLocation in the optional iOS native package so NativeScript release builds resolve the coordinate functions used by the MapKit property adapters (#551).
+
 ## 0.1.0-rc.18.2 (2026-11-29)
 
 - Preserve the top and inline-start edge when `animateLayout` resizes a child with `size: false`, including RTL native layout; retain move-only animation and scale-mode behavior (#540).

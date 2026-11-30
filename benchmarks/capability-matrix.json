@@ -530,9 +530,13 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "animateLayout",
-      "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "contract": "Published API availability in RC.10. In 0.1.0-rc.18.3, a Web drag in the same runtime can hold the presented translation of its source and moving layout ancestors while sibling layout motions continue.",
+      "issues": [550],
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts",
+        "benchmarks/web-motion-contracts/layout-handoff.spec.ts"
+      ]
     },
     {
       "entry": ".",
@@ -636,9 +640,13 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "drag",
-      "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "contract": "Published API availability in RC.10. In 0.1.0-rc.18.3, a Web drag can start on a source or ancestor translated by a layout animation in the same runtime. Application transforms, rotated or scaled ancestors and zoom retain their existing restrictions.",
+      "issues": [550],
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts",
+        "benchmarks/web-motion-contracts/layout-handoff.spec.ts"
+      ]
     },
     {
       "entry": ".",
@@ -1302,9 +1310,13 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "bottomSheet",
-      "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [],
-      "evidence": ["src/bottom-sheet/index.ts", "src/web/public.ts"]
+      "contract": "Published API availability in RC.10. Web bottom sheets in 0.1.0-rc.18.3 resume the selected snap after a stationary contact or a child double tap catches the moving panel. A new drag takes control at the displayed position.",
+      "issues": [548],
+      "evidence": [
+        "src/bottom-sheet/index.ts",
+        "src/web/public.ts",
+        "benchmarks/web-motion-contracts/sheet-settlement.spec.ts"
+      ]
     },
     {
       "entry": "./reorder",

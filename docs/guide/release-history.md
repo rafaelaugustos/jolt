@@ -1,5 +1,11 @@
 # Release history
 
+## 0.1.0-rc.18.3 — Catch a sheet and drag from a moving column {#rc-18-3}
+
+A Web bottom sheet resumes its selected snap when a stationary contact lifts, including after a child handles a double tap. A drag that starts in a column moving under a translation-only Jolt layout animation follows the pointer from its displayed position. Other columns keep moving and drop targets use their live bounds. The release workflow tests the exact npm archives against a pinned Mavis catalog in Chromium, Firefox, WebKit, iOS Simulator and Android Emulator before publishing them.
+
+[Bottom sheet](./web-platforms#sheet) · [Drag from a moving column](./interaction-depth#moving-column-drag) · [Mavis acceptance](https://github.com/rafaelaugustos/jolt/tree/v0.1.0-rc.18.3/benchmarks/mavis-consumer) · [Release](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.18.3)
+
 ## 0.1.0-rc.18.2 — Drawing, layout, drag and replay continuity {#rc-18-2}
 
 RC.18.2 combines retained drawings through KeepAlive with layout, gesture and sensor replay fixes. Web `drawBatch` supports `unload: 'pause'`; native reload preserves pause and redraws Android painters. `size: false` layout keeps top/inline-start edges in LTR and RTL. Block-preempted Web drags return to rest immediately, and `dragFromPress` lets pressable carousel cards swipe without a click. Native `replaySensor` gains the Web handle, including manual clocks, per-replay stop and retained sample provenance.

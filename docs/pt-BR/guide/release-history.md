@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.1.0-rc.18.3 — Soltar o painel e arrastar um cartão de uma coluna em movimento {#rc-18-3}
+
+Na Web, o bottom sheet volta ao ponto de encaixe escolhido quando o usuário levanta o dedo sem arrastar, inclusive após um toque duplo em uma foto. Agora também é possível arrastar um cartão da posição em que ele aparece enquanto o layout do Jolt desloca a coluna. As outras colunas continuam em movimento e as áreas de destino usam a posição atual. Antes da publicação, o catálogo de uma revisão fixa do Mavis testa os mesmos arquivos npm no Chromium, Firefox, WebKit, simulador iOS e emulador Android.
+
+[Bottom sheet](./web-platforms#sheet) · [Arraste em coluna em movimento](./interaction-depth#moving-column-drag) · [Testes com o Mavis](https://github.com/rafaelaugustos/jolt/tree/v0.1.0-rc.18.3/benchmarks/mavis-consumer) · [Release](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.18.3)
+
 ## 0.1.0-rc.18.2 — Continuidade de desenho, layout, arraste e replay {#rc-18-2}
 
 A RC.18.2 reúne retenção de desenhos no KeepAlive e correções de layout, gestos e replay de sensores. O `drawBatch` Web aceita `unload: 'pause'`; a recarga nativa preserva a pausa e redesenha os renderizadores Android. O layout com `size: false` mantém topo e borda inicial em LTR/RTL. Arrastes Web interrompidos por block voltam ao repouso imediatamente, e `dragFromPress` permite deslizar cartões interativos sem clicar. O `replaySensor` nativo ganha o handle da Web, incluindo relógio manual, parada apenas do replay e origem das amostras retidas.

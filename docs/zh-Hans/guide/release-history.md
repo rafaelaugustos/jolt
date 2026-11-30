@@ -1,5 +1,11 @@
 # 版本历史
 
+## 0.1.0-rc.18.3 — 底部面板恢复吸附，支持从移动中的列拖出卡片 {#rc-18-3}
+
+在 Web 上，按住移动中的底部面板后松手，面板会继续移至已选定的吸附位置。在面板内双击照片后也会恢复吸附。如果 Jolt 布局动画仅移动列的位置，用户可以直接从卡片当前显示的位置开始拖动。其他列会继续移动，放置目标按实时边界进行判定。发布前，工作流使用固定版本的 Mavis 组件目录，在 Chromium、Firefox、WebKit、iOS 模拟器和 Android 模拟器中测试本次要发布的 npm 包。
+
+[底部面板](./web-platforms#sheet) · [从移动中的列拖动](./interaction-depth#moving-column-drag) · [Mavis 验收测试](https://github.com/rafaelaugustos/jolt/tree/v0.1.0-rc.18.3/benchmarks/mavis-consumer) · [发布记录](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.18.3)
+
 ## 0.1.0-rc.18.2 — 绘图、布局、拖动与回放连续性 {#rc-18-2}
 
 RC.18.2 将 KeepAlive 绘图保留与布局、手势及传感器回放修复一起发布。Web `drawBatch` 支持 `unload: 'pause'`；原生重新加载保留暂停状态并重绘 Android 绘制器。`size: false` 布局在 LTR/RTL 中保持顶边和起始边缘。被 block 抢占的 Web 拖动立即恢复原位置，`dragFromPress` 允许滑动交互卡片而不触发点击。原生 `replaySensor` 获得与 Web 相同的句柄，支持手动时钟、单次回放停止及保留样本的来源标识。

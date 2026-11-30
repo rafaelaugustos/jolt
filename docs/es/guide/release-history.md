@@ -1,5 +1,11 @@
 # Historial de versiones
 
+## 0.1.0-rc.18.3 — Soltar el panel y arrastrar una tarjeta desde una columna en movimiento {#rc-18-3}
+
+En la Web, el panel inferior vuelve al punto de ajuste elegido cuando el usuario levanta el dedo sin arrastrar, incluso si una foto recibe un doble toque. También se puede arrastrar una tarjeta desde su posición visible mientras una animación de Jolt desplaza la columna. Las demás columnas siguen moviéndose y los destinos de arrastre usan sus límites actuales. Antes de la publicación, el catálogo de una revisión fija de Mavis prueba los mismos archivos npm en Chromium, Firefox, WebKit, el simulador de iOS y el emulador de Android.
+
+[Panel inferior](./web-platforms#sheet) · [Arrastrar desde una columna en movimiento](./interaction-depth#moving-column-drag) · [Pruebas con Mavis](https://github.com/rafaelaugustos/jolt/tree/v0.1.0-rc.18.3/benchmarks/mavis-consumer) · [Versión](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.18.3)
+
 ## 0.1.0-rc.18.2 — Continuidad de dibujo, layout, arrastre y reproducción {#rc-18-2}
 
 RC.18.2 combina la retención de dibujos en KeepAlive con correcciones de layout, gestos y reproducción de sensores. `drawBatch` Web admite `unload: 'pause'`; la recarga nativa conserva la pausa y redibuja los renderizadores Android. El layout con `size: false` mantiene los bordes superior e inicial en LTR/RTL. Los arrastres Web interrumpidos por block vuelven al reposo inmediatamente y `dragFromPress` permite deslizar tarjetas interactivas sin clic. `replaySensor` nativo obtiene el handle Web, con reloj manual, parada individual y procedencia de muestras retenidas.
