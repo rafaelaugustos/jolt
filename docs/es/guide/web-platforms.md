@@ -17,6 +17,14 @@ La duración es siempre cero: el navegador no ofrece la curva nativa. Jolt no ca
 
 Use `open`, `snapTo`, `expand`, `collapse`, `dismiss` y `remeasure`. `safeArea` recibe píxeles CSS; `keyboard: 'none'` desactiva el seguimiento. El backdrop es un hermano del panel. `onChange` informa el destino y `onDismiss` se ejecuta una vez al terminar el cierre. `dismissible: false` impide el cierre del usuario. El handle ofrece semántica slider y flechas/Home/End/Escape; proporcione `label` localizado y, si hace falta, `returnFocus`.
 
+Un contacto inmóvil puede detener el panel mientras vuelve a su punto de ajuste. Al levantar el puntero, el panel termina el recorrido. Un doble toque puede ampliar una foto mientras el panel se ajusta. Al superar el umbral de arrastre, el gesto toma el control desde la posición actual.
+
+<Clip name="sheet-settlement-web" :width="720" caption="Chromium en macOS. El puntero detiene el panel en movimiento y lo suelta para que vuelva al ajuste de 300 px. En el segundo intento un doble toque amplía la foto mientras el panel regresa." />
+
+<Clip name="sheet-settlement-ios" caption="Simulador de iPhone 16 Pro con iOS 26.2. XCTest repliega el panel, lo lanza hacia arriba y mantiene un segundo contacto inmóvil. Al levantarlo, el panel alcanza el ajuste de 180 pt." />
+
+<Clip name="sheet-settlement-android" caption="Emulador Android API 36. Un gesto repliega el panel y un nuevo contacto detiene el lanzamiento hacia arriba. Al levantar el dedo, el panel alcanza el ajuste de 420 DIP." />
+
 <Clip name="web-sheet-platforms-chromium" :width="900" caption="Chromium en macOS, interfaz en inglés: clics, teclas y gestos reales muestran el comportamiento Web a velocidad original; no representa rendimiento de un dispositivo físico." />
 <Clip name="bottom-sheet-ios" caption="Simulador iOS, demo nativa en inglés: referencia existente revisada con interacción y animación reales, a velocidad original. No es un dispositivo físico." />
 

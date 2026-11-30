@@ -32,6 +32,14 @@ O painel deve ser filho direto de um `host` posicionado e com recorte, com um `h
 
 O controle oferece `open`, `snapTo`, `expand`, `collapse`, `dismiss`, `remeasure`, `snapPoint` e `visibleHeight`. A geometria é compartilhada com o nativo e a soltura preserva velocidade. O teclado é acompanhado, salvo `keyboard: 'none'`. Informe `safeArea.top/bottom` em pixels CSS. O `backdrop` deve ser irmão do painel; opacidade e interação são controladas até o descarte. `dismissible: false` bloqueia o fechamento pelo usuário. `onChange` informa o destino e `onDismiss` dispara uma vez após o fechamento terminar. O handle oferece semântica de slider e ações por setas, Home, End e Escape; forneça seu `label` localizado e os rótulos da aplicação. `returnFocus` pode identificar o acionador.
 
+Um toque parado pode segurar o painel durante o retorno ao ponto de encaixe. Ao soltar, o painel termina o movimento. Um toque duplo pode ampliar a foto dentro do painel enquanto ele volta. Se o movimento ultrapassar o limiar de arraste, o gesto assume o controle a partir da posição atual.
+
+<Clip name="sheet-settlement-web" :width="720" caption="Chromium no macOS. O ponteiro segura o painel em movimento e o solta para que volte ao encaixe de 300 px. Um segundo toque duplo amplia a foto enquanto o painel retorna." />
+
+<Clip name="sheet-settlement-ios" caption="Simulador de iPhone 16 Pro com iOS 26.2. O XCTest recolhe o painel nativo, lança-o para cima e mantém um segundo toque parado. Ao soltar, o painel chega ao encaixe de 180 pt." />
+
+<Clip name="sheet-settlement-android" caption="Emulador Android com API 36. A entrada do Android recolhe o painel e segura o movimento de retorno para cima. Ao soltar o toque, o painel chega ao encaixe de 420 DIP." />
+
 <Clip name="web-sheet-platforms-chromium" :width="900" caption="Chromium no macOS, interface em inglês: cliques, teclas e gestos reais demonstram o comportamento Web em velocidade original. Não representa desempenho de aparelho físico." />
 <Clip name="bottom-sheet-ios" caption="Simulador iOS, demo nativa em inglês: referência existente revisada com interação e animação reais, em velocidade original. Não é gravação de aparelho físico." />
 

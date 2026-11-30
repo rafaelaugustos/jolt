@@ -17,6 +17,14 @@
 
 控制器提供 `open`、`snapTo`、`expand`、`collapse`、`dismiss`、`remeasure`、`snapPoint` 和 `visibleHeight`。`safeArea` 使用显式 CSS 像素；`keyboard: 'none'` 禁用键盘跟随。backdrop 必须是 panel 的兄弟元素。`onChange` 报告目标，`onDismiss` 在关闭稳定后执行一次。`dismissible: false` 禁止用户关闭。handle 提供 slider 语义和方向键/Home/End/Escape 操作；应用提供本地化 `label`，必要时设置 `returnFocus`。
 
+面板返回吸附位置时，按住可以让它停在当前位置，松开后继续归位。在此期间双击子图像可以放大照片。移动超过拖动阈值时，面板从当前显示位置开始跟随指针。
+
+<Clip name="sheet-settlement-web" :width="720" caption="macOS 上的 Chromium：指针按住正在移动的面板，松开后面板回到 300 px 的吸附位置。第二次归位时，双击照片可以同时放大图像。" />
+
+<Clip name="sheet-settlement-ios" caption="iOS 26.2 的 iPhone 16 Pro 模拟器：XCTest 收起原生面板，向上甩动并再次按住。松开后面板回到 180 pt 的吸附位置。" />
+
+<Clip name="sheet-settlement-android" caption="Android API 36 模拟器：先收起面板，再向上甩动并按住。松开后面板到达 420 DIP 的吸附位置。" />
+
 <Clip name="web-sheet-platforms-chromium" :width="900" caption="macOS 上的 Chromium，英文界面：真实点击、键盘和手势展示 Web 行为，原始速度；不代表实体设备性能。" />
 <Clip name="bottom-sheet-ios" caption="iOS 模拟器，英文原生演示：已复核的现有参考视频，真实交互和动画，原始速度；不是实体设备录制。" />
 
