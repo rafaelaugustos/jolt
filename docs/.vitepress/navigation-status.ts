@@ -19,7 +19,7 @@ const markers: Record<string, Marker> = {
   'interaction-depth': {
     status: 'updated',
     edition: '0.1.0-rc.18.4',
-    availability: 'source',
+    availability: 'published',
   },
   'collections-scroll': { status: 'beta', availability: 'published' },
   'motion-contracts': { status: 'beta', availability: 'published' },
