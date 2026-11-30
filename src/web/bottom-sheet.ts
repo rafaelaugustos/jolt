@@ -110,6 +110,7 @@ export function createBottomSheet(
   const backdropStyles = options.backdrop ? new EffectStyles(options.backdrop) : undefined
   let ended = false,
     held = false,
+    contactOwnsSnap = false,
     point: SheetSnap | null = null,
     wasOpen = false
   let focus: HTMLElement | undefined, gesture: WebGestures | undefined
@@ -195,7 +196,12 @@ export function createBottomSheet(
     if (immediate) {
       gesture?.jumpTo({ y: stop?.y ?? geometry.closedY })
       settled()
-    } else gesture?.settleTo({ y: stop?.y ?? geometry.closedY })
+    } else {
+      // settleTo cancels the current recognizer synchronously. A programmatic
+      // target or an admitted drag release already owns this settlement.
+      contactOwnsSnap = false
+      gesture?.settleTo({ y: stop?.y ?? geometry.closedY })
+    }
     display()
     if (changed) callback(() => options.onChange?.(next))
   }
@@ -308,16 +314,26 @@ export function createBottomSheet(
       initial: { y: geometry.closedY },
       spring: options.spring,
       scroll: options.scrollView ? { element: options.scrollView, axis: 'y' } : undefined,
+      onContactStart() {
+        contactOwnsSnap = true
+      },
       onEnd(event) {
         move(
           releaseStop(geometry, event.y, event.velocityY, options.dismissible !== false)
             ?.point ?? null,
         )
       },
-      onCancel() {
-        queueMicrotask(() => {
-          if (!ended && !gesture?.active) move(point)
-        })
+      onContactEnd() {
+        if (!contactOwnsSnap || ended || !gesture) return
+        contactOwnsSnap = false
+        // A tap or losing recognizer can stop the spring without ever starting
+        // a drag. Resolve the current snap against the latest measurements.
+        const stop = geometry.stops.find((s) => s.point === point)
+        if (
+          gesture.y.get() !== (stop?.y ?? geometry.closedY) ||
+          (point === null && wasOpen)
+        )
+          move(point)
       },
       onSettled: settled,
     })
