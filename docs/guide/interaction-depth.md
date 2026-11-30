@@ -31,9 +31,9 @@ The accepted effect is owned until completion, cancellation, regrab, pause, targ
 
 ### Grabbing a moving column {#moving-column-drag}
 
-A Web drag can start while Jolt is animating a column’s position with `animateLayout`. When the drag begins, Jolt holds the source and its moving ancestors at their displayed translations. Other columns keep moving. Releasing or canceling frees the held translations. This applies to position changes in the same runtime. Scaling, rotation and perspective on an ancestor retain the existing drag restrictions. The application uses `onDrop` to commit an accepted move and render the card at its destination.
+A Web drag can start while Jolt is animating a column’s position with `animateLayout`. When the drag begins, Jolt holds the source and its moving ancestors at their displayed translations. If another layout pass moves the column while the pointer stays still, the card keeps its position under the pointer. Other columns continue toward their new positions. Releasing or canceling frees the held translations. Resizing the browser window cancels the active drag before a drop can commit. This applies to position changes in the same runtime. Scaling, rotation and perspective on an ancestor retain the existing drag restrictions. The application uses `onDrop` to commit an accepted move and render the card at its destination.
 
-<Clip :autoplay="false" name="layout-drag-web" caption="Chromium on macOS. The pointer picks up the release candidate during the column transition and drops it in Ready. The other column continues moving." />
+<Clip :autoplay="false" name="layout-drag-retarget-web" caption="Chromium on macOS. With the board 640 px wide, the pointer grabs the moving card. The board widens to 720 px while the pointer stays still. Ready moves, the card stays under the pointer, and one drop places it in Ready." />
 
 <Clip :autoplay="false" name="layout-drag-ios" caption="iPhone 16 Pro simulator, iOS 26.2. An XCTest touch drags Build from the moving Backlog lane into Ready. The board records one accepted move." />
 

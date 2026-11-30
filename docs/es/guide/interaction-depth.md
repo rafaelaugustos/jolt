@@ -18,9 +18,9 @@ El efecto se cancela al volver a arrastrar, pausar, eliminar el destino o destru
 
 ### Arrastrar desde una columna en movimiento {#moving-column-drag}
 
-En la Web se puede iniciar un arrastre mientras Jolt anima la posición de una columna con `animateLayout`. Al comenzar el arrastre, Jolt mantiene el elemento y sus ancestros en las posiciones que se ven en pantalla. Las otras columnas siguen moviéndose. Soltar o cancelar libera las traslaciones. Esto se aplica a cambios de posición dentro del mismo runtime. La escala, la rotación y la perspectiva de los ancestros conservan las restricciones del arrastre. Al aceptar el destino, la aplicación usa `onDrop` para confirmar el cambio y mostrar la tarjeta en su nueva columna.
+En la Web se puede iniciar un arrastre mientras Jolt anima la posición de una columna con `animateLayout`. Al comenzar el arrastre, Jolt mantiene el elemento y sus ancestros en las posiciones que se ven en pantalla. Si la columna cambia de posición otra vez mientras el puntero está quieto, la tarjeta permanece bajo el puntero. Las otras columnas continúan hacia sus nuevas posiciones. Soltar o cancelar libera las traslaciones. Cambiar el tamaño de la ventana del navegador cancela el arrastre antes de que se confirme la entrega. Esto se aplica a cambios de posición dentro del mismo runtime. La escala, la rotación y la perspectiva de los ancestros conservan las restricciones del arrastre. Al aceptar el destino, la aplicación usa `onDrop` para confirmar el cambio y mostrar la tarjeta en su nueva columna.
 
-<Clip :autoplay="false" name="layout-drag-web" caption="Chromium en macOS. El puntero toma la tarjeta durante la transición y la suelta en Ready mientras la otra columna sigue moviéndose." />
+<Clip :autoplay="false" name="layout-drag-retarget-web" caption="Chromium en macOS. Con el tablero a 640 px, el puntero toma la tarjeta en movimiento. El tablero se ensancha hasta 720 px con el puntero quieto. Ready se mueve, la tarjeta permanece bajo el puntero y al soltarla queda en Ready tras un único movimiento." />
 
 <Clip :autoplay="false" name="layout-drag-ios" caption="Simulador de iPhone 16 Pro con iOS 26.2. Un gesto de XCTest arrastra Build desde la columna Backlog en movimiento hasta Ready. El tablero registra un solo cambio." />
 

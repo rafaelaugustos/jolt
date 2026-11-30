@@ -50,10 +50,9 @@ For SwiftUI, use `benchmarks/swiftui-demo/record.py` with `motion-contracts` and
 
 The recorded interaction checks do not replace wider native CI or physical hardware validation. Mavis adoption belongs to its existing #139, #235, #352 and #354 workstreams; source availability and the eventual containing published version must be tracked separately from RC.15 history.
 
-
 ## Sheet settlement and moving-column drops
 
-The native fixture also demonstrates the existing native behavior corresponding to Web issues #548 and #550. The sheet case catches a moving panel with a stationary second contact, releases it, and checks that its height stays at a valid snap. The board case starts a single card drag during a 1.6-second layout transition and checks the accepted card's final location in Ready. NativeScript uses DIPs. Browser captures use CSS pixels and a real Playwright pointer. The sheet browser capture also verifies a double-tap on the zoomable photo.
+The native fixture also demonstrates the existing native behavior corresponding to Web issues #548 and #550. The sheet case catches a moving panel with a stationary second contact, releases it, and checks that its height stays at a valid snap. The board case starts a single card drag during a 1.6-second layout transition and checks the accepted card's final location in Ready. NativeScript uses DIPs. Browser captures use CSS pixels and a real Playwright pointer. The sheet browser capture also verifies a double-tap on the zoomable photo. The board browser capture resizes the board container twice while the browser viewport stays fixed, catches the card during the first transition, and samples every animation frame across the second resize. It verifies that the stationary pointer keeps the card within one CSS pixel while the target continues moving, then checks the card’s final bounds in Ready.
 
 After installing the motion-contracts build on dedicated devices, run each iOS case with a fresh output directory. Use the gesture-input JAR built above for Android. These commands capture the English recordings used in all four guide translations.
 

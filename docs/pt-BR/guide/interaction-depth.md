@@ -18,9 +18,9 @@ O efeito aceito termina ao concluir, cancelar, pegar novamente, pausar, remover 
 
 ### Arrastar de uma coluna em movimento {#moving-column-drag}
 
-Na Web, o arrasto pode começar enquanto o Jolt anima a posição de uma coluna com `animateLayout`. Ao iniciar o arrasto, o Jolt mantém o item e seus ancestrais móveis na posição exibida. As outras colunas continuam em movimento. Soltar ou cancelar libera as translações. Isso vale para mudanças de posição no mesmo runtime. Escala, rotação e perspectiva em ancestrais mantêm as restrições existentes do arrasto. Após a aceitação, a aplicação usa `onDrop` para confirmar a mudança e renderizar o cartão no destino.
+Na Web, o arrasto pode começar enquanto o Jolt anima a posição de uma coluna com `animateLayout`. Ao iniciar o arrasto, o Jolt mantém o item e seus ancestrais móveis na posição exibida. Se o layout da coluna mudar de novo enquanto o ponteiro estiver parado, o cartão permanece sob o ponteiro. As outras colunas continuam até suas novas posições. Soltar ou cancelar libera as translações. Redimensionar a janela do navegador cancela o arrasto antes que a aplicação confirme a soltura. Isso vale para mudanças de posição no mesmo runtime. Escala, rotação e perspectiva em ancestrais mantêm as restrições existentes do arrasto. Após a aceitação, a aplicação usa `onDrop` para confirmar a mudança e renderizar o cartão no destino.
 
-<Clip :autoplay="false" name="layout-drag-web" caption="Chromium no macOS. O ponteiro pega o cartão durante a transição e o solta em Ready enquanto a outra coluna continua se movendo." />
+<Clip :autoplay="false" name="layout-drag-retarget-web" caption="Chromium no macOS. Com o quadro a 640 px, o ponteiro pega o cartão em movimento. O quadro aumenta para 720 px com o ponteiro parado. A coluna Ready se move, o cartão permanece sob o ponteiro e a soltura o coloca em Ready uma vez." />
 
 <Clip :autoplay="false" name="layout-drag-ios" caption="Simulador de iPhone 16 Pro com iOS 26.2. Um toque via XCTest arrasta Build da coluna Backlog em movimento até Ready. O quadro registra uma única mudança." />
 
