@@ -60,7 +60,7 @@ The controller provides `open`, `snapTo`, `expand`, `collapse`, `dismiss`, `reme
 
 A stationary contact can catch a sheet while it returns to its snap. Releasing the pointer lets it finish the return. A double tap can zoom a child photo while the sheet settles. Dragging beyond the threshold takes control of the panel from its current position.
 
-<Clip name="sheet-settlement-web" :width="720" caption="Chromium on macOS. The pointer catches the moving sheet, holds it, and releases it at the 300 px snap. A second catch double-taps the photo, which zooms as the panel returns." />
+<Clip name="sheet-settlement-web" :width="720" caption="Chromium on macOS. The pointer catches the moving sheet and holds it. After release, the panel returns to its 300 px snap. A second catch double-taps the photo, which zooms as the panel returns." />
 
 <Clip name="sheet-settlement-ios" caption="iPhone 16 Pro simulator, iOS 26.2. XCTest collapses the native sheet, flings it and holds a second stationary contact. On release it reaches the 180 pt snap." />
 

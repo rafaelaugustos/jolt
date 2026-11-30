@@ -8,6 +8,7 @@ import { build } from 'esbuild'
 // Captures trusted mouse input and the live sheet's measured height at real speed.
 const root = resolve(import.meta.dirname, '../..')
 const work = resolve(root, '.local/interaction-media/web')
+mkdirSync(resolve(root, '.local/media'), { recursive: true })
 mkdirSync(work, { recursive: true })
 const photo = readFileSync(resolve(root, 'demo/src/assets/image-target.png')).toString(
   'base64',

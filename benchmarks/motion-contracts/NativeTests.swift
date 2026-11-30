@@ -46,6 +46,42 @@ final class MotionContracts: XCTestCase {
     tap("Snapshot", 0.2)
     return element("contract-status").label
   }
+  func testMovingBoard() throws {
+    continueAfterFailure = false
+    app.launch()
+    tap("Moving board")
+    let card = element("Build card").frame
+    let target = element("Ready").frame
+    let arrange = app.buttons["Arrange lanes"].frame
+    try cue("start", "layout-drag-ios")
+    XCTAssertNil(JoltNativeTap(CGPoint(x: arrange.midX, y: arrange.midY)))
+    Thread.sleep(forTimeInterval: 0.15)
+    let start = CGPoint(x: card.midX, y: card.midY + 12)
+    let delta = CGPoint(x: target.midX - start.x, y: target.midY + 18 - start.y)
+    XCTAssertNil(JoltScrollContact(start, delta, .zero, 0.2))
+    Thread.sleep(forTimeInterval: 0.7)
+    let value = status()
+    XCTAssertTrue(value.contains("Build to Ready · 1 · during layout"), value)
+    let accepted = element("Accepted build").frame
+    XCTAssertEqual(accepted.midX, target.midX, accuracy: 8)
+    try cue("stop", "layout-drag-ios")
+  }
+  func testSheetInterruption() throws {
+    continueAfterFailure = false
+    app.launch()
+    tap("Photo & sheet", 1.5)
+    XCTAssertTrue(status().contains("sheet 420"))
+    try cue("start", "sheet-settlement-ios")
+    drag("contract-photo", 0, 150)
+    XCTAssertTrue(status().contains("sheet 180"))
+    let grip = element("contract-grip").frame
+    XCTAssertNil(JoltSheetInterrupt(CGPoint(x: grip.midX, y: grip.midY)))
+    Thread.sleep(forTimeInterval: 1)
+    let value = status()
+    XCTAssertTrue(value.contains("sheet 180") || value.contains("sheet 420"), value)
+    XCTAssertEqual(value, status())
+    try cue("stop", "sheet-settlement-ios")
+  }
   func testContracts() throws {
     continueAfterFailure = false
     app.launch()

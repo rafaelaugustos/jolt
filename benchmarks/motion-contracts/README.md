@@ -49,3 +49,21 @@ For SwiftUI, use `benchmarks/swiftui-demo/record.py` with `motion-contracts` and
 - Documentation media checks, published media verification and static build.
 
 The recorded interaction checks do not replace wider native CI or physical hardware validation. Mavis adoption belongs to its existing #139, #235, #352 and #354 workstreams; source availability and the eventual containing published version must be tracked separately from RC.15 history.
+
+
+## Sheet settlement and moving-column drops
+
+The native fixture also demonstrates the existing native behavior corresponding to Web issues #548 and #550. The sheet case catches a moving panel with a stationary second contact, releases it, and checks that its height stays at a valid snap. The board case starts a single card drag during a 1.6-second layout transition and checks the accepted card's final location in Ready. NativeScript uses DIPs. Browser captures use CSS pixels and a real Playwright pointer. The sheet browser capture also verifies a double-tap on the zoomable photo.
+
+After installing the motion-contracts build on dedicated devices, run each iOS case with a fresh output directory. Use the gesture-input JAR built above for Android. These commands capture the English recordings used in all four guide translations.
+
+```sh
+python3 benchmarks/motion-contracts/record-ios.py YOUR_SIMULATOR_UUID /tmp/JoltSheetIOS testSheetInterruption
+python3 benchmarks/motion-contracts/record-ios.py YOUR_SIMULATOR_UUID /tmp/JoltBoardIOS testMovingBoard
+python3 benchmarks/motion-contracts/record-android.py emulator-PORT /tmp/JoltSheetAndroid /tmp/JoltGestureInput/gesture-input.jar sheet
+python3 benchmarks/motion-contracts/record-android.py emulator-PORT /tmp/JoltBoardAndroid /tmp/JoltGestureInput/gesture-input.jar board
+node benchmarks/web-motion-contracts/record-sheet.mjs
+node benchmarks/web-motion-contracts/record-layout-drag.mjs
+```
+
+See [Portable Web modules](../../docs/guide/web-platforms.md) and [Drop zones](../../docs/guide/interaction-depth.md) for the platform limits and reviewed clips.

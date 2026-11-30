@@ -16,6 +16,18 @@ El efecto se cancela al volver a arrastrar, pausar, eliminar el destino o destru
 <Clip :autoplay="false" name="interaction-drop-android" caption="ASUS ZenFone 3 físico, Android 8: toques reales mediante ADB. Rechazo, aceptación, botón alternativo y remontaje." />
 <Clip :autoplay="false" name="interaction-drop-web" caption="Chromium: interacción real; el inspector utiliza WebGL por software. Rechazo, aceptación, botón alternativo y remontaje." />
 
+### Arrastrar desde una columna en movimiento {#moving-column-drag}
+
+En la Web se puede iniciar un arrastre mientras Jolt anima la posición de una columna con `animateLayout`. Al comenzar el arrastre, Jolt mantiene el elemento y sus ancestros en las posiciones que se ven en pantalla. Las otras columnas siguen moviéndose. Soltar o cancelar libera las traslaciones. Esto se aplica a cambios de posición dentro del mismo runtime. La escala, la rotación y la perspectiva de los ancestros conservan las restricciones del arrastre. Al aceptar el destino, la aplicación usa `onDrop` para confirmar el cambio y mostrar la tarjeta en su nueva columna.
+
+<Clip :autoplay="false" name="layout-drag-web" caption="Chromium en macOS. El puntero toma la tarjeta durante la transición y la suelta en Ready mientras la otra columna sigue moviéndose." />
+
+<Clip :autoplay="false" name="layout-drag-ios" caption="Simulador de iPhone 16 Pro con iOS 26.2. Un gesto de XCTest arrastra Build desde la columna Backlog en movimiento hasta Ready. El tablero registra un solo cambio." />
+
+<Clip :autoplay="false" name="layout-drag-android" caption="Emulador Android API 36. Un gesto nativo toma Build durante la transición. La tarjeta termina en Ready después de un solo cambio." />
+
+<Clip :autoplay="false" name="layout-drag-mavis-web" :width="880" caption="Catálogo de Mavis en Chromium. Al ensanchar la ventana, el puntero toma Studio website mientras se mueve la columna Making. La tarjeta termina en Published." />
+
 ### Inserción ordenada {#ordered-insertion}
 
 Desde **0.1.0-rc.14** ([PR #488](https://github.com/rafaelaugustos/jolt/pull/488)). Un tablero que reordena tarjetas dentro de columnas necesita algo más que soltar sobre una columna: un asa que inicie el arrastre, la posición de la tarjeta mientras se mueve, columnas fáciles de alcanzar aunque sean cortas y una tarjeta que siga bajo el puntero mientras el tablero abre un hueco. La Web y NativeScript comparten el mismo contrato:
