@@ -205,6 +205,15 @@ export function createBottomSheet(
     display()
     if (changed) callback(() => options.onChange?.(next))
   }
+  function finishContact() {
+    if (!contactOwnsSnap || ended || held || !gesture || gesture.contacts) return
+    contactOwnsSnap = false
+    // A tap or losing recognizer can stop the spring without ever starting
+    // a drag. Resolve the current snap against the latest measurements.
+    const stop = geometry.stops.find((s) => s.point === point)
+    if (gesture.y.get() !== (stop?.y ?? geometry.closedY) || (point === null && wasOpen))
+      move(point)
+  }
   function remeasure() {
     if (ended) return
     if (
@@ -289,6 +298,7 @@ export function createBottomSheet(
         held = false
         keyboard.play()
         gesture?.play()
+        finishContact()
       }
     },
     cancel() {
@@ -323,18 +333,7 @@ export function createBottomSheet(
             ?.point ?? null,
         )
       },
-      onContactEnd() {
-        if (!contactOwnsSnap || ended || !gesture) return
-        contactOwnsSnap = false
-        // A tap or losing recognizer can stop the spring without ever starting
-        // a drag. Resolve the current snap against the latest measurements.
-        const stop = geometry.stops.find((s) => s.point === point)
-        if (
-          gesture.y.get() !== (stop?.y ?? geometry.closedY) ||
-          (point === null && wasOpen)
-        )
-          move(point)
-      },
+      onContactEnd: finishContact,
       onSettled: settled,
     })
     binding = host.bindLayer(panel, { y: gesture.y }, host.layer('sheet'))
