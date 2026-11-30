@@ -8,11 +8,21 @@ on:
       - '.github/workflows/release.yml'
       - 'benchmarks/mavis-consumer/**'
       - 'scripts/publish-packages.mjs'
+      - 'packages/native/**'
+      - 'src/bottom-sheet/**'
+      - 'src/core/drop-zones.ts'
+      - 'src/core/sensor-replay.ts'
+      - 'src/drag.ts'
+      - 'src/sensors/**'
       - 'src/web/bottom-sheet.ts'
       - 'src/web/drag.ts'
       - 'src/web/drop-zones.ts'
-      - 'src/web/gestures.ts'
+      - 'src/web/drawing.ts'
+      - 'src/web/gesture*.ts'
       - 'src/web/layout.ts'
+      - 'src/web/press.ts'
+      - 'src/web/runtime.ts'
+      - 'src/web/sensor*.ts'
 
 permissions:
   contents: read

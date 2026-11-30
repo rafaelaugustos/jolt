@@ -41,6 +41,8 @@ if (packages[0].peerDependencies[packages[1].name] !== `>=${packages[1].version}
   throw new Error('The native plugin must require the matching core release or newer.')
 
 const candidate = process.env.JOLT_TESTED_CANDIDATE
+if (!dryRun && !candidate)
+  throw new Error('Set JOLT_TESTED_CANDIDATE to the archives approved by the Mavis gate.')
 const tested = candidate ? verify(candidate) : undefined
 const destination = candidate ?? mkdtempSync(join(tmpdir(), 'jolt-publish-'))
 try {
