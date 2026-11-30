@@ -1,5 +1,11 @@
 # Historial de versiones
 
+## 0.1.0-rc.18.4 — Arrastrar una tarjeta desde su posición visible {#rc-18-4}
+
+La RC.18.4 corrige un salto en WebKit al empezar a arrastrar una tarjeta mientras Jolt desplaza su columna. Cuando el mismo runtime Web anima solo la posición, el arrastre comienza en el punto donde se pulsó la tarjeta. En el Kanban del catálogo de Mavis, la tarjeta permanece bajo el puntero inmóvil hasta el siguiente fotograma y luego se suelta en la columna elegida.
+
+[Demostración de Kanban en WebKit](./interaction-depth#moving-column-drag) · [Pruebas con Mavis](https://github.com/rafaelaugustos/jolt/tree/v0.1.0-rc.18.4/benchmarks/mavis-consumer) · [Versión](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.18.4)
+
 ## 0.1.0-rc.18.3 — Soltar el panel y arrastrar una tarjeta desde una columna en movimiento {#rc-18-3}
 
 En la Web, el panel inferior vuelve al punto de ajuste elegido cuando el usuario levanta el dedo sin arrastrar, incluso si una foto recibe un doble toque. También se puede arrastrar una tarjeta desde su posición visible mientras una animación de Jolt desplaza la columna. Las demás columnas siguen moviéndose y los destinos de arrastre usan sus límites actuales. Antes de la publicación, el catálogo de una revisión fija de Mavis prueba los mismos archivos npm en Chromium, Firefox, WebKit, el simulador de iOS y el emulador de Android.

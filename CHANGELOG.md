@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.0-rc.18.4 (2026-11-30)
+
+- When a pointer grabs a card in a column moving under Jolt’s Web layout animation, hold the translation displayed at pointer-down. This fixes a WebKit jump before the first drag movement. The pinned Mavis Kanban check compares the column’s position at contact with its position after capture (#550).
+
 ## 0.1.0-rc.18.3 (2026-11-30)
 
 - Let a Web bottom sheet finish its selected snap after a tap, long press or child double tap catches the moving panel. A contact that becomes a drag takes over from the displayed position (#548).

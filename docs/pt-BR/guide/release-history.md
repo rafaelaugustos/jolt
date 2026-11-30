@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.1.0-rc.18.4 — Arrastar um cartão a partir da posição exibida {#rc-18-4}
+
+A RC.18.4 corrige um salto no WebKit ao iniciar o arraste de um cartão enquanto o Jolt move sua coluna. Quando o mesmo runtime Web anima apenas a posição, o arraste começa no ponto em que o ponteiro pressionou o cartão. No Kanban do catálogo do Mavis, o cartão permanece sob o ponteiro parado até o quadro seguinte e depois é solto na coluna escolhida.
+
+[Demonstração de Kanban no WebKit](./interaction-depth#moving-column-drag) · [Testes com o Mavis](https://github.com/rafaelaugustos/jolt/tree/v0.1.0-rc.18.4/benchmarks/mavis-consumer) · [Release](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.18.4)
+
 ## 0.1.0-rc.18.3 — Soltar o painel e arrastar um cartão de uma coluna em movimento {#rc-18-3}
 
 Na Web, o bottom sheet volta ao ponto de encaixe escolhido quando o usuário levanta o dedo sem arrastar, inclusive após um toque duplo em uma foto. Agora também é possível arrastar um cartão da posição em que ele aparece enquanto o layout do Jolt desloca a coluna. As outras colunas continuam em movimento e as áreas de destino usam a posição atual. Antes da publicação, o catálogo de uma revisão fixa do Mavis testa os mesmos arquivos npm no Chromium, Firefox, WebKit, simulador iOS e emulador Android.
