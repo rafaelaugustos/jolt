@@ -52,7 +52,7 @@ function suite(name, filters) {
           'leaving the board',
           'a column at capacity',
         ]
-      : ['responsive Kanban']) {
+      : ['Kanban keeps the moving card']) {
       assert(
         cases.some((s) => s.title.includes(expected)),
         engine + ' missing case: ' + expected,
@@ -60,14 +60,14 @@ function suite(name, filters) {
     }
   }
 }
-suite('rc17', ['--grep-invert', 'responsive Kanban'])
+suite('rc17', ['--grep-invert', 'Kanban keeps the moving card'])
 // RC.17 cancels parent layout before calling Jolt. Exercise the proposed #425
 // adapter in a separate build, then restore the consumer's tracked sources.
 const patch = join(source, 'mavis-425.patch')
 run('git', ['apply', '--check', patch])
 run('git', ['apply', patch])
 try {
-  suite('kanban-adoption', ['--grep', 'responsive Kanban'])
+  suite('kanban-adoption', ['--grep', 'Kanban keeps the moving card'])
 } finally {
   run('git', ['apply', '--reverse', patch])
 }
