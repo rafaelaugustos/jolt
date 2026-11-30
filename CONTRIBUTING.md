@@ -10,6 +10,8 @@ Changes to the internal portable motion boundary also require `npm run build` fo
 
 Changes to package exports, peer dependencies or Web/framework entries also require `npm run package:check` after building. Install the pinned native build tools with `npm ci --prefix benchmarks/native-app` and Chromium with `npx playwright install chromium` first. The check installs the actual tarball into clean consumers, verifies Vite/SSR and declarations, and builds iOS/Android production JavaScript with NativeScript's resolver. It prints the retained candidate path for local consumers such as Mavis. See [package consumer verification](benchmarks/package-consumers.md). Add a packed framework consumer when a new Web framework entry is introduced; the check deliberately rejects an unverified entry.
 
+The [Mavis acceptance suite](benchmarks/mavis-consumer/README.md) runs the packed release candidate against a pinned Mavis catalog on three browser engines, iOS Simulator and Android emulator. Publication uses the archives that passed those checks.
+
 ## Swift package
 
 SwiftPM clones the whole Git repository of a package, including every branch, tag and pull request ref, so `JoltSwiftUI` is distributed from [`rafaelaugustos/jolt-swift`](https://github.com/rafaelaugustos/jolt-swift) instead of this repository. That repository is generated; issues and pull requests belong here. `npm run swift:package -- DIR` writes it from `Package.swift` and `packages/swiftui`: the tracked sources, resources and tests unchanged, the manifest with the `packages/swiftui/` prefix removed from each target path, the license and a README. Every target in `Package.swift` must keep its path under `packages/swiftui/`.
