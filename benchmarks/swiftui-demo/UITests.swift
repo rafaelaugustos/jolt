@@ -24,11 +24,13 @@ final class SwiftUIAcceptance: XCTestCase {
     XCTAssertTrue(wait { self.label(app, "panel-status").contains("230 pt") })
     let handle = app.descendants(matching: .any)["jolt-sheet-handle"].firstMatch
     let compact = handle.frame.midY
+    let expand = app.buttons["panel-expand"]
     let scroll = app.scrollViews["jolt-sheet-scroll"].firstMatch
     #if os(iOS)
       let start = CGPoint(x: scroll.frame.midX, y: scroll.frame.maxY - 30)
       XCTAssertNil(JoltScrollContact(start, CGPoint(x: 0, y: -420), .zero, 0.1))
     #else
+      let compactControlY = expand.frame.midY
       let start = scroll.coordinate(withNormalizedOffset: .init(dx: 0.8, dy: 0.8))
       start.press(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 0, dy: -420)), withVelocity: .slow, thenHoldForDuration: 0.2)
     #endif
@@ -36,13 +38,20 @@ final class SwiftUIAcceptance: XCTestCase {
     XCTAssertLessThan(handle.frame.midY, compact - 100)
     let expanded = handle.frame.midY
     // Content must already have scrolled during that first contact.
-    let expand = app.buttons["panel-expand"]
     XCTAssertLessThan(expand.frame.midY, handle.frame.maxY + 30)
     #if os(iOS)
       let returnStart = CGPoint(x: scroll.frame.midX, y: scroll.frame.minY + 80)
       XCTAssertNil(JoltScrollContact(returnStart, CGPoint(x: 0, y: 430), .zero, 0.1))
     #else
-      scroll.scroll(byDeltaX: 0, deltaY: 350)
+      // AppKit can coast after the upward drag. Returning the same control to its
+      // starting Y covers both the content offset and the sheet's snap distance.
+      var controlY = CGFloat.infinity
+      XCTAssertTrue(wait {
+        let current = expand.frame.midY
+        defer { controlY = current }
+        return abs(current - controlY) < 1
+      })
+      scroll.scroll(byDeltaX: 0, deltaY: compactControlY - controlY)
     #endif
     Thread.sleep(forTimeInterval: 0.7)
     XCTAssertGreaterThan(handle.frame.midY, expanded + 40)
