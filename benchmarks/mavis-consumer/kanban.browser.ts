@@ -59,10 +59,12 @@ test('Kanban keeps the moving card under its grip as the board widens', async ({
         (event) => {
           if (!event.composedPath().includes(handle)) return
           const captured = handle.getBoundingClientRect()
+          const layout = new DOMMatrixReadOnly(getComputedStyle(column).transform)
           handle.dataset.grab = JSON.stringify({
             dx: event.clientX - (captured.left + captured.width / 2),
             dy: event.clientY - (captured.top + captured.height / 2),
-            travel: Math.abs(new DOMMatrixReadOnly(getComputedStyle(column).transform).f),
+            columnX: layout.e,
+            columnY: layout.f,
           })
         },
         { capture: true, once: true },
@@ -74,8 +76,15 @@ test('Kanban keeps the moving card under its grip as the board widens', async ({
   await page.mouse.down()
   const captured = await grip.getAttribute('data-grab')
   expect(captured).toBeTruthy()
-  const { dx, dy, travel } = JSON.parse(captured!)
-  expect(travel).toBeGreaterThan(1)
+  const { dx, dy, columnX, columnY } = JSON.parse(captured!)
+  expect(Math.abs(columnY)).toBeGreaterThan(1)
+  // The card deliberately leans under drag. Measure the column independently
+  // so that decoration cannot conceal a jump when the layout changes owner.
+  const held = await source.evaluate((node) => {
+    const matrix = new DOMMatrixReadOnly(getComputedStyle(node).transform)
+    return { x: matrix.e, y: matrix.f }
+  })
+  expect(Math.hypot(held.x - columnX, held.y - columnY)).toBeLessThan(0.25)
   const x = target.x + target.width / 2,
     y = target.y + target.height / 2
   await page.mouse.move(x, y, { steps: 16 })
