@@ -67,7 +67,7 @@ export interface DragHost {
   scheduler: FrameScheduler
   error(error: unknown): void
   read(): DragPoint
-  begin(): void
+  begin(contactTime: number): void
   owns(): boolean
   write(point: DragPoint, velocity: DragPoint): void
   release(point: DragPoint, velocity: DragPoint): NonNullable<WebDrag['animation']>
@@ -342,6 +342,7 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
     }
     return { x: axis('x'), y: axis('y') }
   }
+  let contactTime = 0
   const flush = () => {
     if (!admitted) {
       const dx = latest.x - start.x,
@@ -360,7 +361,7 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
       if (
         !peer.request(() => {
           admitted = true
-          host.begin()
+          host.begin(contactTime)
           if (fromPress && pointer !== undefined) {
             if (peer.coordinated) releaseShared = coordinatedCapture(document, pointer)
             else handle.setPointerCapture(pointer)
@@ -511,9 +512,10 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
         origin[axis] = next.origin
         resistance[axis] = next.length
       }
+    contactTime = event.timeStamp
     start = latest = { x: event.clientX, y: event.clientY }
     admitted = !peer.coordinated && !fromPress
-    if (admitted) host.begin()
+    if (admitted) host.begin(contactTime)
     pointer = event.pointerId
     peer.begin(pointer)
     moved = false

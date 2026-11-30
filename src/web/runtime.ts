@@ -1618,6 +1618,7 @@ export class WebRuntime {
         geometry: (target) => this.geometryLease(target),
         basis: (target) => this.surfaces.get(target)!.layoutBasis(),
         heldForDrag: (target) => this.heldLayoutNodes.has(target),
+        dragPosition: (target) => this.drags.get(target)?.handle.position,
         scale: (target) => {
           const surface = this.surfaces.get(target)
           const at = this.document.timeline.currentTime
@@ -3168,33 +3169,45 @@ export class WebRuntime {
   }
 
   // Keep the grabbed translation at its presented pose while siblings finish their FLIP.
-  // Pending layout passes also skip this branch until its last drag releases it.
-  private holdDragLayout(target: HTMLElement) {
-    const nodes: HTMLElement[] = []
-    for (const node of renderedAncestors(target)) {
-      if (!(node instanceof this.view.HTMLElement)) continue
-      const count = this.heldLayoutNodes.get(node) ?? 0
-      this.heldLayoutNodes.set(node, count + 1)
-      nodes.push(node)
-      const animation = this.layoutFor(node)?.translation(node)
-      if (!count && animation instanceof Owner && !animation.settled) {
-        const presented = this.document.timeline.currentTime
-        this.control(animation, {
-          time: animation.time(typeof presented === 'number' ? presented : undefined),
-          paused: true,
-          pending: animation.pending,
-        })
-      }
-    }
-    return () => {
-      for (const node of nodes) {
+  // Pending or replacement passes reanchor the same branch around framework writes.
+  private holdDragLayout(target: HTMLElement, contactTime: number) {
+    const nodes = new Map<HTMLElement, HTMLElement | null>()
+    const release = () => {
+      for (const [node, parent] of nodes) {
         const count = this.heldLayoutNodes.get(node)!
         if (count > 1) this.heldLayoutNodes.set(node, count - 1)
         else {
           this.heldLayoutNodes.delete(node)
-          this.layoutFor(node)?.translation(node)?.play()
+          const current = this.layoutFor(node)
+          current?.releaseDrag(node)
+          // An accepted drop can reparent the source synchronously in onDrop.
+          if (parent && parent !== node.parentElement)
+            this.layouts.get(parent)?.releaseDrag(node)
         }
       }
+    }
+    try {
+      for (const node of renderedAncestors(target)) {
+        if (!(node instanceof this.view.HTMLElement)) continue
+        const count = this.heldLayoutNodes.get(node) ?? 0
+        this.heldLayoutNodes.set(node, count + 1)
+        nodes.set(node, node.parentElement)
+        const operation = this.layoutFor(node)
+        if (!count) operation?.claimPending(node, contactTime)
+        const animation = operation?.translation(node)
+        if (!count && animation instanceof Owner && !animation.settled) {
+          const presented = this.document.timeline.currentTime
+          this.control(animation, {
+            time: animation.time(typeof presented === 'number' ? presented : undefined),
+            paused: true,
+            pending: animation.pending,
+          })
+        }
+      }
+      return release
+    } catch (error) {
+      release()
+      throw error
     }
   }
 
@@ -3215,7 +3228,7 @@ export class WebRuntime {
       if (!(node instanceof this.view.HTMLElement)) return false
       const operation = this.layoutFor(node)
       return (
-        !!operation?.translation(node) &&
+        !!operation?.hasTranslation(node) &&
         !!this.surfaces.get(node)?.hasOnlyLayoutTransform(operation.layer)
       )
     }
@@ -3258,10 +3271,10 @@ export class WebRuntime {
       error: this.report,
       read,
       validate: () => surface.assertDrag(allowLayout),
-      begin: () => {
+      begin: (contactTime) => {
         const current = read()
         try {
-          releaseLayout = this.holdDragLayout(target)
+          releaseLayout = this.holdDragLayout(target, contactTime)
           for (const axis of axes) inputs.set(axis, this.motionValue(current[axis]))
           binding = this.bind(target, Object.fromEntries(inputs))
         } catch (error) {
