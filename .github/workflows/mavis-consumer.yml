@@ -27,6 +27,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: mavis-candidate-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   pack:
     runs-on: ubuntu-latest
@@ -61,6 +65,14 @@ jobs:
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v7
+      - name: Boot the iPad selected by the pinned Dashboard probe
+        if: matrix.platform == 'ios'
+        timeout-minutes: 5
+        run: |
+          device=$(xcrun simctl list devices available --json | jq -er 'first(.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.isAvailable and (.name | startswith("iPad"))))')
+          udid=$(jq -r .udid <<< "$device")
+          if [ "$(jq -r .state <<< "$device")" != "Booted" ]; then xcrun simctl boot "$udid"; fi
+          echo "MAVIS_IPAD=$udid" >> "$GITHUB_ENV"
       - uses: actions/checkout@v7
         with:
           repository: getcortexlabs/mavis-ui
@@ -108,6 +120,10 @@ jobs:
       - if: matrix.platform == 'ios'
         working-directory: .local/mavis/examples/catalog
         run: ns build ios --for-device false --env.dashboardCheck
+      - name: Wait for iPad first-boot data migration
+        if: matrix.platform == 'ios'
+        timeout-minutes: 12
+        run: xcrun simctl bootstatus "$MAVIS_IPAD" -b
       - if: matrix.platform == 'ios'
         working-directory: .local/mavis
         run: node scripts/check-native-jolt-ci.mjs ios --probe=dashboard

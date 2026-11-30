@@ -60,3 +60,54 @@ for (const childWins of [false, true]) {
     await expect(page.locator('#relation-photo-link')).toHaveText('photo waiting')
   })
 }
+
+test('a drag catches the opening Mavis sheet and stays in control until release', async ({
+  page,
+}) => {
+  await page.goto('/playground/#/checks/gesture-relations?lang=en')
+  const launcher = page.locator('#relation-open-photo')
+  const panel = page.locator('.m-sheet-panel')
+  const dialog = page.getByRole('dialog')
+  await launcher.click()
+  const offset = () =>
+    panel.evaluate((node) => new DOMMatrixReadOnly(getComputedStyle(node).transform).f)
+  await expect(page.locator('#relation-photo-link')).toHaveText('photo connected')
+  await expect
+    .poll(async () => {
+      const before = await offset()
+      await page.waitForTimeout(100)
+      return before === (await offset())
+    })
+    .toBe(true)
+  const rest = await offset()
+  const box = (await panel.getByRole('heading').boundingBox())!
+  const point = { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + 90) }
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await launcher.focus()
+  await page.mouse.move(point.x, point.y)
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(
+    ({ point, rest }) => {
+      const node = document.querySelector('.m-sheet-panel')
+      if (!node || !node.contains(document.elementFromPoint(point.x, point.y)))
+        return false
+      return new DOMMatrixReadOnly(getComputedStyle(node).transform).f > rest + 20
+    },
+    { point, rest },
+    { polling: 'raf', timeout: 4000 },
+  )
+  await page.mouse.down()
+  const caught = await offset()
+  expect(caught).toBeGreaterThan(rest + 1)
+  await page.mouse.move(point.x, point.y + 30, { steps: 6 })
+  await expect.poll(offset).toBeGreaterThan(caught + 12)
+  // Return slowly enough that velocity does not instruct the sheet to dismiss.
+  await page.mouse.move(point.x, point.y - 12, { steps: 6 })
+  await page.waitForTimeout(120)
+  await page.mouse.up()
+  await expect.poll(offset).toBeCloseTo(rest, 0)
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(page.locator('#relation-photo-link')).toHaveText('photo waiting')
+})

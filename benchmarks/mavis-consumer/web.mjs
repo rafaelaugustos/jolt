@@ -42,6 +42,7 @@ function suite(name, filters) {
     for (const expected of name === 'rc17'
       ? [
           'caught sheet resumes after heading',
+          'a drag catches the opening Mavis sheet',
           'caught sheet resumes after child',
           'a swipe that starts',
           'carousel keyboard and nested editor',
