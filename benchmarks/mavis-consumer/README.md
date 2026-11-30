@@ -42,6 +42,17 @@ Failures retain the trace and video in `artifacts/mavis-consumer/`. To replay
 the responsive Kanban case, apply `mavis-425.patch` before rebuilding the
 Mavis Web package and catalog.
 
+The English WebKit recording of the moving grip uses the same adoption catalog.
+Run its Vite preview and pass the local origin to the recorder from the Jolt root:
+
+```sh
+node benchmarks/mavis-consumer/record-kanban-grip.mjs http://127.0.0.1:4731
+```
+
+The dot follows trusted pointer events. The readout compares the grip center during
+capture and bubbling of the same pointerdown. The recorder also checks the next
+frame and verifies the controlled drop in Published.
+
 ## Native acceptance
 
 The iOS simulator and Android emulator run Mavis's recorded Dashboard

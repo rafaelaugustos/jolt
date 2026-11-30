@@ -28,6 +28,10 @@
 
 <Clip :autoplay="false" name="layout-drag-mavis-web" :width="880" caption="Chromium 中的 Mavis 目录。窗口变宽时，指针从正在移动的 Making 列抓住 Studio website 卡片。卡片最终出现在 Published 列中。" />
 
+如果源列仍在做弹簧位移动画，把手会以指针接触时屏幕上显示的位置为准。拖动开始后，应用仍可以让卡片抬起或倾斜。
+
+<Clip :autoplay="false" name="mavis-grip-webkit" :width="880" caption="macOS 上 WebKit 中的 Mavis 目录。橙点标出指针接触正在移动的 Studio website 把手的实际位置。读数对比同一次 pointerdown 事件处理前后的把手位置。卡片保持被拖住，最后放入 Published 列。" />
+
 ### 有序插入 {#ordered-insertion}
 
 自 **0.1.0-rc.14** 起提供（[PR #488](https://github.com/rafaelaugustos/jolt/pull/488)）。在列内重排卡片的看板，仅能放到某一列还不够：需要由拖柄开始拖动、在移动过程中知道卡片位置、让较短的列也容易命中，并在看板插入空位时让卡片保持在指针下。Web 与 NativeScript 共用同一契约：

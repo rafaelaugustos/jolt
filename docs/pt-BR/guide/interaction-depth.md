@@ -28,6 +28,10 @@ Na Web, o arrasto pode começar enquanto o Jolt anima a posição de uma coluna 
 
 <Clip :autoplay="false" name="layout-drag-mavis-web" :width="880" caption="Catálogo da Mavis no Chromium. Ao alargar a janela, o ponteiro pega Studio website enquanto a coluna Making se move. O cartão termina em Published." />
 
+Quando a mola ainda está movendo a coluna de origem, a alça usa a posição exibida no instante do contato. A aplicação ainda pode elevar ou inclinar o cartão depois que o arrasto começa.
+
+<Clip :autoplay="false" name="mavis-grip-webkit" :width="880" caption="Catálogo da Mavis no WebKit no macOS. O ponto laranja marca o contato real do ponteiro na alça de Studio website em movimento. A medição compara a posição da alça antes e depois do mesmo evento pointerdown. O cartão fica sob o ponteiro e termina em Published." />
+
 ### Inserção ordenada
 
 Desde a **0.1.0-rc.14** ([PR #488](https://github.com/rafaelaugustos/jolt/pull/488)). Um quadro que reordena cards dentro de colunas precisa de mais do que soltar sobre uma coluna: uma alça que inicia o arrasto, a posição do card enquanto ele se move, colunas fáceis de acertar mesmo quando curtas e um card que continua sob o ponteiro enquanto o quadro abre um espaço. A Web e o NativeScript compartilham o mesmo contrato:

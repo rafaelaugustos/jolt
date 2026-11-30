@@ -28,6 +28,10 @@ En la Web se puede iniciar un arrastre mientras Jolt anima la posición de una c
 
 <Clip :autoplay="false" name="layout-drag-mavis-web" :width="880" caption="Catálogo de Mavis en Chromium. Al ensanchar la ventana, el puntero toma Studio website mientras se mueve la columna Making. La tarjeta termina en Published." />
 
+Cuando el resorte aún mueve la columna de origen, el asa toma la posición que se muestra en el instante de contacto. La aplicación puede elevar o inclinar la tarjeta una vez iniciado el arrastre.
+
+<Clip :autoplay="false" name="mavis-grip-webkit" :width="880" caption="Catálogo de Mavis en WebKit sobre macOS. El punto naranja indica la posición real del puntero sobre el asa móvil de Studio website. La medición compara la posición del asa antes y después del mismo evento pointerdown. La tarjeta queda sujeta y termina en Published." />
+
 ### Inserción ordenada {#ordered-insertion}
 
 Desde **0.1.0-rc.14** ([PR #488](https://github.com/rafaelaugustos/jolt/pull/488)). Un tablero que reordena tarjetas dentro de columnas necesita algo más que soltar sobre una columna: un asa que inicie el arrastre, la posición de la tarjeta mientras se mueve, columnas fáciles de alcanzar aunque sean cortas y una tarjeta que siga bajo el puntero mientras el tablero abre un hueco. La Web y NativeScript comparten el mismo contrato:

@@ -41,6 +41,10 @@ A Web drag can start while Jolt is animating a column’s position with `animate
 
 <Clip :autoplay="false" name="layout-drag-mavis-web" :width="880" caption="Mavis catalog in Chromium. After a narrow-to-wide resize, the pointer catches Studio website in Making while its column moves. The card ends in Published." />
 
+When a spring is still translating the source column, the grip uses the position displayed at pointer contact. The application may still lift or tilt a card after the drag begins.
+
+<Clip :autoplay="false" name="mavis-grip-webkit" :width="880" caption="Mavis catalog in WebKit on macOS. The orange dot marks the real pointer on the moving Studio website grip. The readout measures the grip before and after the same pointerdown event. The card stays held, then lands in Published." />
+
 ### Ordered insertion
 
 Since **0.1.0-rc.14** ([PR #488](https://github.com/rafaelaugustos/jolt/pull/488)). A board that reorders cards inside columns needs more than a drop onto a column: a grip that starts the drag, the card's position while it moves, columns that are easy to hit when short, and a card that stays under the pointer while the board opens a gap. The Web and NativeScript share one contract for this:
