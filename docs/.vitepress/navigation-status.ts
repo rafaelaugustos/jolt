@@ -14,12 +14,12 @@ const markers: Record<string, Marker> = {
   'web-platforms': {
     status: 'updated',
     edition: '0.1.0-rc.18.3',
-    availability: 'source',
+    availability: 'published',
   },
   'interaction-depth': {
     status: 'updated',
     edition: '0.1.0-rc.18.3',
-    availability: 'source',
+    availability: 'published',
   },
   'collections-scroll': { status: 'beta', availability: 'published' },
   'motion-contracts': { status: 'beta', availability: 'published' },
