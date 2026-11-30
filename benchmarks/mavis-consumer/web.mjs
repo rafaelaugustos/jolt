@@ -49,6 +49,7 @@ function suite(name, filters) {
           'a drawing batch updates',
           'a sample tilt',
           'a manual clock',
+          'a synthetic sensor replay stops',
           'leaving the board',
           'a column at capacity',
         ]

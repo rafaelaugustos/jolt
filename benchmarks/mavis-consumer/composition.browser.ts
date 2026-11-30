@@ -1,5 +1,44 @@
 import { expect, test } from '@playwright/test'
 
+test('a synthetic sensor replay stops, is replaced, and releases its cached scene', async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto('/playground/#/checks/field?lang=en')
+  const manual = page.locator('#sensor-manual')
+  const outcome = page.locator('#sensor-outcome')
+  await manual.click()
+  await page.locator('#sensor-advance-100').click()
+  await page.locator('#sensor-stop').click()
+  await expect(outcome).toHaveText('stopped')
+  await manual.click()
+  await page.locator('#sensor-advance-300').click()
+  await expect(outcome).toHaveText('finished')
+  await manual.click()
+  await manual.click()
+  await expect(outcome).toHaveText('stopped')
+  await page.locator('#sensor-advance-300').click()
+  await expect(outcome).toHaveText('finished')
+  await expect(page.locator('#sensor-error')).toBeEmpty()
+
+  const replay = page.locator('#field-replay')
+  const toggle = page.locator('#field-check-toggle')
+  await replay.click()
+  await toggle.click()
+  await expect(replay).toHaveCount(0)
+  await toggle.click()
+  await replay.click()
+  await expect(page.locator('#field-source')).toHaveText(
+    'Source: sample, not this device',
+  )
+  await replay.click()
+  await page.locator('#field-check-leave').click()
+  await expect(page).toHaveURL(/#\/showcase$/)
+  await expect(replay).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
 test('carousel keyboard and nested editor keep their own activation and selection', async ({
   page,
   browserName,

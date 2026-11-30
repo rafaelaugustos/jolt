@@ -10,7 +10,7 @@ export default defineConfig({
     'physical-motion.browser.ts',
     'kanban-drop.browser.ts',
   ],
-  grep: /carousel keyboard and nested editor|cached drawing edits|caught sheet resumes|Kanban keeps the moving card|a swipe that starts on a pressable card|a drawing batch updates by id|a sample tilt is labelled|a manual clock, recenter|leaving the board in the middle|a column at capacity rejects/,
+  grep: /a synthetic sensor replay stops|carousel keyboard and nested editor|cached drawing edits|caught sheet resumes|Kanban keeps the moving card|a swipe that starts on a pressable card|a drawing batch updates by id|a sample tilt is labelled|a manual clock, recenter|leaving the board in the middle|a column at capacity rejects/,
   forbidOnly: true,
   retries: 0,
   workers: 2,
