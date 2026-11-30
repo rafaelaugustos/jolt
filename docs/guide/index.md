@@ -35,7 +35,7 @@ The Web APIs are **experimental**. Start with the [Web runtime](./web-runtime), 
 
 ## SwiftUI (Beta)
 
-The **0.1.0-rc.18.3 (Beta)** SwiftUI adapter runs on iOS 17+ and macOS 14+, without NativeScript or JavaScript. Install the `JoltSwiftUI` product from the [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift) package repository, tag `v0.1.0-rc.18.3`. See [installation](./swiftui), [ownership](./swiftui-motion) and [interaction/geometry](./swiftui-geometry) for platform limits.
+The **0.1.0-rc.18.4 (Beta)** SwiftUI adapter runs on iOS 17+ and macOS 14+, without NativeScript or JavaScript. Install the `JoltSwiftUI` product from the [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift) package repository, tag `v0.1.0-rc.18.4`. See [installation](./swiftui), [ownership](./swiftui-motion) and [interaction/geometry](./swiftui-geometry) for platform limits.
 
 ## Why not `view.animate()`
 

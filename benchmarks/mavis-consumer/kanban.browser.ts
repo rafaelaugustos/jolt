@@ -4,6 +4,29 @@ test('Kanban keeps the moving card under its grip as the board widens', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1100 })
+  // Run before the catalog installs any capture listeners. The second observer
+  // below runs after the layout owner in the same physical pointerdown.
+  await page.addInitScript(() => {
+    window.addEventListener(
+      'pointerdown',
+      (event) => {
+        const grip = (event.target as Element).closest<HTMLElement>(
+          '[data-kanban-handle="web"]',
+        )
+        const column = grip?.closest('[data-kanban-column]')
+        if (!grip || !column) return
+        const matrix = new DOMMatrixReadOnly(getComputedStyle(column).transform)
+        const rect = grip.getBoundingClientRect()
+        grip.dataset.grab = JSON.stringify({
+          dx: event.clientX - (rect.left + rect.width / 2),
+          dy: event.clientY - (rect.top + rect.height / 2),
+          x: matrix.e,
+          y: matrix.f,
+        })
+      },
+      true,
+    )
+  })
   await page.goto('/playground/#/preview/kanban?lang=en')
   const grip = page.locator('[data-kanban-handle="web"]')
   const source = page.locator('[data-kanban-column="making"]')
@@ -54,16 +77,12 @@ test('Kanban keeps the moving card under its grip as the board widens', async ({
         !handle.contains(document.elementFromPoint(point.x, point.y))
       )
         continue
-      document.addEventListener(
+      window.addEventListener(
         'pointerdown',
         (event) => {
           if (!event.composedPath().includes(handle)) return
-          const captured = handle.getBoundingClientRect()
-          handle.dataset.grab = JSON.stringify({
-            dx: event.clientX - (captured.left + captured.width / 2),
-            dy: event.clientY - (captured.top + captured.height / 2),
-            travel: Math.abs(new DOMMatrixReadOnly(getComputedStyle(column).transform).f),
-          })
+          const layout = new DOMMatrixReadOnly(getComputedStyle(column).transform)
+          handle.dataset.captureEnd = JSON.stringify({ x: layout.e, y: layout.f })
         },
         { capture: true, once: true },
       )
@@ -74,8 +93,34 @@ test('Kanban keeps the moving card under its grip as the board widens', async ({
   await page.mouse.down()
   const captured = await grip.getAttribute('data-grab')
   expect(captured).toBeTruthy()
-  const { dx, dy, travel } = JSON.parse(captured!)
-  expect(travel).toBeGreaterThan(1)
+  const { dx, dy, ...first } = JSON.parse(captured!)
+  const last = JSON.parse((await grip.getAttribute('data-capture-end'))!)
+  expect(Math.abs(first.y)).toBeGreaterThan(1)
+  // The card deliberately leans under drag. Measure the column independently
+  // so that decoration cannot conceal a jump when the layout changes owner.
+  const [held, next] = await source.evaluate(async (node) => {
+    const position = () => {
+      const matrix = new DOMMatrixReadOnly(getComputedStyle(node).transform)
+      return { x: matrix.e, y: matrix.f }
+    }
+    const held = position()
+    await new Promise(requestAnimationFrame)
+    return [held, position()] as const
+  })
+  // WebKit can advance its compositor between consecutive capture listeners.
+  // Check the distance to the measured capture interval, then require the
+  // adopted translation to stay still until the pointer moves.
+  const vx = last.x - first.x,
+    vy = last.y - first.y
+  const lengthSquared = vx * vx + vy * vy
+  const projection = lengthSquared
+    ? ((held.x - first.x) * vx + (held.y - first.y) * vy) / lengthSquared
+    : 0
+  const t = Math.max(0, Math.min(1, projection))
+  expect(Math.hypot(held.x - first.x - t * vx, held.y - first.y - t * vy)).toBeLessThan(
+    0.25,
+  )
+  expect(Math.hypot(next.x - held.x, next.y - held.y)).toBeLessThan(0.25)
   const x = target.x + target.width / 2,
     y = target.y + target.height / 2
   await page.mouse.move(x, y, { steps: 16 })

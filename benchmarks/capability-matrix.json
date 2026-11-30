@@ -530,12 +530,13 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "animateLayout",
-      "contract": "Published API availability in RC.10. In 0.1.0-rc.18.3, a Web drag in the same runtime can hold the presented translation of its source and moving layout ancestors while sibling layout motions continue.",
+      "contract": "Published API availability in RC.10. In 0.1.0-rc.18.3, a Web drag in the same runtime can hold the presented translation of its source and moving layout ancestors while sibling layout motions continue. RC.18.4 uses the translation displayed at pointer-down when the drag takes over the moving branch.",
       "issues": [550],
       "evidence": [
         "src/index.ts",
         "src/web/public.ts",
-        "benchmarks/web-motion-contracts/layout-handoff.spec.ts"
+        "benchmarks/web-motion-contracts/layout-handoff.spec.ts",
+        "benchmarks/mavis-consumer/kanban.browser.ts"
       ]
     },
     {
@@ -640,12 +641,13 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "drag",
-      "contract": "Published API availability in RC.10. In 0.1.0-rc.18.3, a Web drag can start on a source or ancestor translated by a layout animation in the same runtime. Application transforms, rotated or scaled ancestors and zoom retain their existing restrictions.",
+      "contract": "Published API availability in RC.10. In 0.1.0-rc.18.3, a Web drag can start on a source or ancestor translated by a layout animation in the same runtime. Application transforms, rotated or scaled ancestors and zoom retain their existing restrictions. RC.18.4 holds the translation displayed at pointer-down, including when WebKit presents a different frame before the handler finishes.",
       "issues": [550],
       "evidence": [
         "src/index.ts",
         "src/web/public.ts",
-        "benchmarks/web-motion-contracts/layout-handoff.spec.ts"
+        "benchmarks/web-motion-contracts/layout-handoff.spec.ts",
+        "benchmarks/mavis-consumer/kanban.browser.ts"
       ]
     },
     {

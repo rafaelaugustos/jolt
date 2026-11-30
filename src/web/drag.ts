@@ -67,7 +67,7 @@ export interface DragHost {
   scheduler: FrameScheduler
   error(error: unknown): void
   read(): DragPoint
-  begin(contactTime: number): void
+  begin(contactTime: number, contact?: PointerEvent): void
   owns(): boolean
   write(point: DragPoint, velocity: DragPoint): void
   release(point: DragPoint, velocity: DragPoint): NonNullable<WebDrag['animation']>
@@ -515,7 +515,8 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
     contactTime = event.timeStamp
     start = latest = { x: event.clientX, y: event.clientY }
     admitted = !peer.coordinated && !fromPress
-    if (admitted) host.begin(contactTime)
+    // A slop- or relation-gated drag samples at its later admission, not at press time.
+    if (admitted) host.begin(contactTime, event)
     pointer = event.pointerId
     peer.begin(pointer)
     moved = false

@@ -5,6 +5,7 @@ declare global {
     board: ReturnType<typeof demo.layoutHandoff>
     grab: { x: number; y: number }
     layoutEnded: boolean
+    presented: number[]
   }
 }
 async function setup(page: Page) {
@@ -141,6 +142,99 @@ for (const phase of [
     expect(await page.evaluate(() => window.board.commits)).toBe(1)
   })
 }
+
+test('a fast FLIP holds the presented column at the original pointer contact', async ({
+  page,
+}) => {
+  await setup(page)
+  const contact = await page.locator('#build').evaluate((card) => {
+    const rect = card.getBoundingClientRect()
+    card.parentElement!.style.top = '160px'
+    return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 + 12 }
+  })
+  await page.mouse.move(contact.x, contact.y)
+  await page.evaluate(async (contact) => {
+    const column = document.querySelector<HTMLElement>('#backlog')!
+    const read = () => new DOMMatrixReadOnly(getComputedStyle(column).transform).f
+    const sample = () => window.presented.push(read())
+    window.presented = []
+    // Bracket the runtime's capture listener. WebKit can advance its compositor
+    // even between consecutive listeners in the same trusted pointerdown.
+    window.addEventListener('pointerdown', sample, { capture: true, once: true })
+    window.demo.runtime.animateLayout(
+      column.parentElement!,
+      () => {
+        column.style.top = '16px'
+      },
+      { size: false, type: 'spring', duration: 270, bounce: 0.1 },
+    )
+    window.addEventListener('pointerdown', () => sample(), { capture: true, once: true })
+    window.addEventListener('pointerdown', sample, { once: true })
+    const deadline = performance.now() + 2000
+    while (performance.now() < deadline) {
+      await new Promise(requestAnimationFrame)
+      const y = read()
+      if (
+        y > 9 &&
+        y < 36 &&
+        document.elementFromPoint(contact.x, contact.y)?.closest('#build')
+      )
+        return
+    }
+    throw new Error('The moving grip did not cross the stationary pointer.')
+  }, contact)
+  await page.mouse.down()
+  expect(await page.evaluate(() => window.board.zones.dragging)).toBe(true)
+  const [before, after, held, next] = await page.evaluate(async () => {
+    await window.demo.frame()
+    const column = document.querySelector('#backlog')!
+    return [
+      ...window.presented,
+      new DOMMatrixReadOnly(getComputedStyle(column).transform).f,
+    ]
+  })
+  expect(before).toBeGreaterThan(2)
+  expect(held!).toBeGreaterThanOrEqual(Math.min(before!, after!) - 0.25)
+  expect(held!).toBeLessThanOrEqual(Math.max(before!, after!) + 0.25)
+  expect(Math.abs(next! - held!)).toBeLessThan(0.25)
+  await page.mouse.up()
+})
+
+test('a press awaiting movement slop lets the column continue until admission', async ({
+  page,
+}) => {
+  await setup(page)
+  await page.evaluate(() => {
+    window.board.zones.dispose()
+    const card = document.querySelector<HTMLElement>('#build')!
+    const button = document.createElement('button')
+    button.textContent = 'Hold to drag'
+    card.replaceChildren(button)
+    const drag = window.demo.runtime.drag(card, { dragFromPress: true })
+    button.addEventListener('pointerdown', () => {
+      card.dataset.pressed = String(drag.dragging)
+    })
+    window.board.arrange()
+  })
+  const offset = () =>
+    page
+      .locator('#backlog')
+      .evaluate((col) => new DOMMatrixReadOnly(getComputedStyle(col).transform).f)
+  await expect.poll(offset).toBeLessThan(-10)
+  const point = await center(page, '#build button')
+  await page.mouse.move(point.x, point.y)
+  await page.mouse.down()
+  await expect(page.locator('#build')).toHaveAttribute('data-pressed', 'false')
+  const pressed = await offset()
+  await expect.poll(offset).toBeGreaterThan(pressed + 8)
+  await page.mouse.move(point.x + 20, point.y)
+  await page.evaluate(() => window.demo.frame())
+  const held = await offset()
+  expect(held).toBeGreaterThan(pressed + 8)
+  await page.evaluate(() => window.demo.frame())
+  expect(Math.abs((await offset()) - held)).toBeLessThan(0.25)
+  await page.mouse.up()
+})
 
 for (const action of ['pause', 'dispose', 'remove', 'scroll', 'viewport resize'] as const)
   test(`a ${action} during layout handoff releases capture without committing`, async ({

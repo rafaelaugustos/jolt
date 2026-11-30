@@ -1,5 +1,11 @@
 # Release history
 
+## 0.1.0-rc.18.4 — Grab a moving card at its displayed position {#rc-18-4}
+
+RC.18.4 fixes a WebKit jump when a pointer grabs a card while Jolt is animating its column. For translation-only layout motion in the same Web runtime, the drag starts at the position displayed at pointer-down. In the Mavis Kanban catalog, the card stays under the stationary pointer through the next frame and then drops into the selected column.
+
+[WebKit Kanban demonstration](./interaction-depth#moving-column-drag) · [Mavis acceptance](https://github.com/rafaelaugustos/jolt/tree/v0.1.0-rc.18.4/benchmarks/mavis-consumer) · [Release](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.18.4)
+
 ## 0.1.0-rc.18.3 — Catch a sheet and drag from a moving column {#rc-18-3}
 
 A Web bottom sheet resumes its selected snap when a stationary contact lifts, including after a child handles a double tap. A drag that starts in a column moving under a translation-only Jolt layout animation follows the pointer from its displayed position. Other columns keep moving and drop targets use their live bounds. The release workflow tests the exact npm archives against a pinned Mavis catalog in Chromium, Firefox, WebKit, iOS Simulator and Android Emulator before publishing them.

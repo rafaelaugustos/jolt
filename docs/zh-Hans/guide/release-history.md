@@ -1,5 +1,11 @@
 # 版本历史
 
+## 0.1.0-rc.18.4 — 从卡片的显示位置开始拖动 {#rc-18-4}
+
+RC.18.4 修复了 WebKit 中卡片在拖动开始时跳动的问题。当同一个 Web 运行时通过 Jolt 布局动画平移列时，拖动会从指针按下时卡片的显示位置开始。在 Mavis 组件目录的看板演示中，到下一帧时卡片仍停在静止的指针下方，随后可以拖放到选定的列中。
+
+[WebKit 看板演示](./interaction-depth#moving-column-drag) · [Mavis 验收测试](https://github.com/rafaelaugustos/jolt/tree/v0.1.0-rc.18.4/benchmarks/mavis-consumer) · [发布记录](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.18.4)
+
 ## 0.1.0-rc.18.3 — 底部面板恢复吸附，支持从移动中的列拖出卡片 {#rc-18-3}
 
 在 Web 上，按住移动中的底部面板后松手，面板会继续移至已选定的吸附位置。在面板内双击照片后也会恢复吸附。如果 Jolt 布局动画仅移动列的位置，用户可以直接从卡片当前显示的位置开始拖动。其他列会继续移动，放置目标按实时边界进行判定。发布前，工作流使用固定版本的 Mavis 组件目录，在 Chromium、Firefox、WebKit、iOS 模拟器和 Android 模拟器中测试本次要发布的 npm 包。
