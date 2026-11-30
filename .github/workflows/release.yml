@@ -18,7 +18,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  mavis:
+    uses: ./.github/workflows/mavis-consumer.yml
+    permissions:
+      contents: read
+
   publish:
+    needs: mavis
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -66,8 +72,14 @@ jobs:
       - run: npm run media:verify
       - run: npm run docs:build
 
+      - uses: actions/download-artifact@v8
+        with:
+          name: jolt-candidate
+          path: ${{ runner.temp }}/candidate
+
       - name: Publish
         env:
+          JOLT_TESTED_CANDIDATE: ${{ runner.temp }}/candidate
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           DIST_TAG: ${{ steps.version.outputs.dist_tag }}
         run: node scripts/publish-packages.mjs

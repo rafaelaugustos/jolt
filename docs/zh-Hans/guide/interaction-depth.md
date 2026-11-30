@@ -16,6 +16,18 @@
 <Clip :autoplay="false" name="interaction-drop-android" caption="实体 ASUS ZenFone 3，Android 8：通过 ADB 注入真实触摸。 拒绝、接受、按钮替代与重新挂载。" />
 <Clip :autoplay="false" name="interaction-drop-web" caption="Chromium：真实浏览器输入；检查器使用软件 WebGL。 拒绝、接受、按钮替代与重新挂载。" />
 
+### 从移动中的列开始拖动 {#moving-column-drag}
+
+在 Web 上，即使 Jolt 正在通过 `animateLayout` 为列的位置变化制作动画，也可以开始拖动。拖动开始时，Jolt 将拖动项及其移动中的祖先保持在当前显示的位置，如果在指针静止时再次改变列的布局，卡片会保持在指针下方，其他列则继续移向新的位置。释放或取消拖动后，这些位移动画可以继续。调整浏览器窗口大小会取消当前拖动，应用不会提交放置操作。本行为适用于同一运行时内的位置变化。祖先元素上的缩放、旋转和透视仍受原有的拖动限制。目标接受放置时，应用通过 `onDrop` 提交移动，并在目标列中显示卡片。
+
+<Clip :autoplay="false" name="layout-drag-retarget-web" caption="macOS 上的 Chromium。指针在看板宽度为 640 px 时抓住移动中的卡片。指针保持静止，看板增宽到 720 px。Ready 列移动，卡片仍停在指针下方。松开后，卡片移入 Ready，且只提交一次。" />
+
+<Clip :autoplay="false" name="layout-drag-ios" caption="iPhone 16 Pro 模拟器，iOS 26.2。XCTest 触控将 Build 从正在移动的 Backlog 列拖入 Ready。看板记录了一次移动。" />
+
+<Clip :autoplay="false" name="layout-drag-android" caption="Android API 36 模拟器。原生触控在列移动时抓住 Build。卡片最终显示在 Ready 列，看板只记录了一次移动。" />
+
+<Clip :autoplay="false" name="layout-drag-mavis-web" :width="880" caption="Chromium 中的 Mavis 目录。窗口变宽时，指针从正在移动的 Making 列抓住 Studio website 卡片。卡片最终出现在 Published 列中。" />
+
 ### 有序插入 {#ordered-insertion}
 
 自 **0.1.0-rc.14** 起提供（[PR #488](https://github.com/rafaelaugustos/jolt/pull/488)）。在列内重排卡片的看板，仅能放到某一列还不够：需要由拖柄开始拖动、在移动过程中知道卡片位置、让较短的列也容易命中，并在看板插入空位时让卡片保持在指针下。Web 与 NativeScript 共用同一契约：

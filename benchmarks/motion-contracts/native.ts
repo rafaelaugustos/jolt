@@ -1,3 +1,4 @@
+import { movingBoard } from './moving-board'
 import {
   Application,
   Button,
@@ -215,6 +216,8 @@ export function runMotionContracts() {
               ])
             }
           })
+        } else if (mode === 'Moving board') {
+          own(movingBoard(body, report))
         } else if (mode === 'Photo & sheet') {
           const panel = surface('contract-panel')
           panel.backgroundColor = new Color('#25435b')
@@ -359,6 +362,7 @@ export function runMotionContracts() {
         'Swipe & reorder',
         'Press & carousel',
         'Paused velocity',
+        'Moving board',
       ])
         button(name, () => setup(name))
       button('Snapshot', () => report())

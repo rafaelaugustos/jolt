@@ -1,3 +1,4 @@
+import { verify } from '../benchmarks/mavis-consumer/candidate.mjs'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -39,16 +40,22 @@ if (packages[0].version !== packages[1].version)
 if (packages[0].peerDependencies[packages[1].name] !== `>=${packages[1].version}`)
   throw new Error('The native plugin must require the matching core release or newer.')
 
-const destination = mkdtempSync(join(tmpdir(), 'jolt-publish-'))
+const candidate = process.env.JOLT_TESTED_CANDIDATE
+if (!dryRun && !candidate)
+  throw new Error('Set JOLT_TESTED_CANDIDATE to the archives approved by the Mavis gate.')
+const tested = candidate ? verify(candidate) : undefined
+const destination = candidate ?? mkdtempSync(join(tmpdir(), 'jolt-publish-'))
 try {
   // Prepare and validate both artifacts before the first registry mutation.
   const artifacts = packages.map((pkg) => {
-    const [packed] = JSON.parse(
-      npm(
-        ['pack', '--json', '--silent', '--pack-destination', destination],
-        pkg.directory,
-      ),
-    )
+    const packed =
+      tested?.packages.find((p) => p.name === pkg.name) ??
+      JSON.parse(
+        npm(
+          ['pack', '--json', '--silent', '--pack-destination', destination],
+          pkg.directory,
+        ),
+      )[0]
     const spec = `${pkg.name}@${pkg.version}`
     const published = registry(spec, 'dist.integrity')
     if (published && published !== packed.integrity)
@@ -87,5 +94,5 @@ try {
     }
   }
 } finally {
-  rmSync(destination, { recursive: true, force: true })
+  if (!candidate) rmSync(destination, { recursive: true, force: true })
 }

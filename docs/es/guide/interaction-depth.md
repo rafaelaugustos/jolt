@@ -16,6 +16,18 @@ El efecto se cancela al volver a arrastrar, pausar, eliminar el destino o destru
 <Clip :autoplay="false" name="interaction-drop-android" caption="ASUS ZenFone 3 físico, Android 8: toques reales mediante ADB. Rechazo, aceptación, botón alternativo y remontaje." />
 <Clip :autoplay="false" name="interaction-drop-web" caption="Chromium: interacción real; el inspector utiliza WebGL por software. Rechazo, aceptación, botón alternativo y remontaje." />
 
+### Arrastrar desde una columna en movimiento {#moving-column-drag}
+
+En la Web se puede iniciar un arrastre mientras Jolt anima la posición de una columna con `animateLayout`. Al comenzar el arrastre, Jolt mantiene el elemento y sus ancestros en las posiciones que se ven en pantalla. Si la columna cambia de posición otra vez mientras el puntero está quieto, la tarjeta permanece bajo el puntero. Las otras columnas continúan hacia sus nuevas posiciones. Soltar o cancelar libera las traslaciones. Cambiar el tamaño de la ventana del navegador cancela el arrastre antes de que se confirme la entrega. Esto se aplica a cambios de posición dentro del mismo runtime. La escala, la rotación y la perspectiva de los ancestros conservan las restricciones del arrastre. Al aceptar el destino, la aplicación usa `onDrop` para confirmar el cambio y mostrar la tarjeta en su nueva columna.
+
+<Clip :autoplay="false" name="layout-drag-retarget-web" caption="Chromium en macOS. Con el tablero a 640 px, el puntero toma la tarjeta en movimiento. El tablero se ensancha hasta 720 px con el puntero quieto. Ready se mueve, la tarjeta permanece bajo el puntero y al soltarla queda en Ready tras un único movimiento." />
+
+<Clip :autoplay="false" name="layout-drag-ios" caption="Simulador de iPhone 16 Pro con iOS 26.2. Un gesto de XCTest arrastra Build desde la columna Backlog en movimiento hasta Ready. El tablero registra un solo cambio." />
+
+<Clip :autoplay="false" name="layout-drag-android" caption="Emulador Android API 36. Un gesto nativo toma Build durante la transición. La tarjeta termina en Ready después de un solo cambio." />
+
+<Clip :autoplay="false" name="layout-drag-mavis-web" :width="880" caption="Catálogo de Mavis en Chromium. Al ensanchar la ventana, el puntero toma Studio website mientras se mueve la columna Making. La tarjeta termina en Published." />
+
 ### Inserción ordenada {#ordered-insertion}
 
 Desde **0.1.0-rc.14** ([PR #488](https://github.com/rafaelaugustos/jolt/pull/488)). Un tablero que reordena tarjetas dentro de columnas necesita algo más que soltar sobre una columna: un asa que inicie el arrastre, la posición de la tarjeta mientras se mueve, columnas fáciles de alcanzar aunque sean cortas y una tarjeta que siga bajo el puntero mientras el tablero abre un hueco. La Web y NativeScript comparten el mismo contrato:

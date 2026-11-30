@@ -29,6 +29,18 @@ The accepted effect is owned until completion, cancellation, regrab, pause, targ
 <Clip :autoplay="false" name="interaction-drop-android" caption="Physical ASUS ZenFone 3, Android 8: real ADB swipes, rejection, acceptance and scoped remount." />
 <Clip :autoplay="false" name="interaction-drop-web" caption="Chromium: real mouse input and keyboard acceptance. No OS file drag is involved." />
 
+### Grabbing a moving column {#moving-column-drag}
+
+A Web drag can start while Jolt is animating a column’s position with `animateLayout`. When the drag begins, Jolt holds the source and its moving ancestors at their displayed translations. If another layout pass moves the column while the pointer stays still, the card keeps its position under the pointer. Other columns continue toward their new positions. Releasing or canceling frees the held translations. Resizing the browser window cancels the active drag before a drop can commit. This applies to position changes in the same runtime. Scaling, rotation and perspective on an ancestor retain the existing drag restrictions. The application uses `onDrop` to commit an accepted move and render the card at its destination.
+
+<Clip :autoplay="false" name="layout-drag-retarget-web" caption="Chromium on macOS. With the board 640 px wide, the pointer grabs the moving card. The board widens to 720 px while the pointer stays still. Ready moves, the card stays under the pointer, and one drop places it in Ready." />
+
+<Clip :autoplay="false" name="layout-drag-ios" caption="iPhone 16 Pro simulator, iOS 26.2. An XCTest touch drags Build from the moving Backlog lane into Ready. The board records one accepted move." />
+
+<Clip :autoplay="false" name="layout-drag-android" caption="Android API 36 emulator. A native swipe catches Build during the lane transition. The card ends in Ready after one accepted move." />
+
+<Clip :autoplay="false" name="layout-drag-mavis-web" :width="880" caption="Mavis catalog in Chromium. After a narrow-to-wide resize, the pointer catches Studio website in Making while its column moves. The card ends in Published." />
+
 ### Ordered insertion
 
 Since **0.1.0-rc.14** ([PR #488](https://github.com/rafaelaugustos/jolt/pull/488)). A board that reorders cards inside columns needs more than a drop onto a column: a grip that starts the drag, the card's position while it moves, columns that are easy to hit when short, and a card that stays under the pointer while the board opens a gap. The Web and NativeScript share one contract for this:

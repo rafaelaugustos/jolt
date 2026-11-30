@@ -11,6 +11,16 @@ type Marker = {
 // Curated capability changes, not page edit timestamps. Review at each release.
 // Beta describes API maturity and does not expire with a release badge.
 const markers: Record<string, Marker> = {
+  'web-platforms': {
+    status: 'updated',
+    edition: '0.1.0-rc.18.3',
+    availability: 'source',
+  },
+  'interaction-depth': {
+    status: 'updated',
+    edition: '0.1.0-rc.18.3',
+    availability: 'source',
+  },
   'collections-scroll': { status: 'beta', availability: 'published' },
   'motion-contracts': { status: 'beta', availability: 'published' },
   'values-scroll-lists': { status: 'beta', availability: 'published' },

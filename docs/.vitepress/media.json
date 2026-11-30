@@ -839,6 +839,26 @@
       "bytes": 67212,
       "sha256": "387a5ea01c3be6dc1a6ba1dd0b525984ca779baf2e0f8ca8a458eeea97e9822f"
     },
+    "layout-drag-android.mp4": {
+      "bytes": 39805,
+      "sha256": "cf9b9194dbb898ef95cd79013576ac75781ee4d4a44b3aefc3103cfdc041826e"
+    },
+    "layout-drag-ios.mp4": {
+      "bytes": 40963,
+      "sha256": "075b614e2724cc394203f2ef367ecd8c45370e435168d99d0e58309da7310c0f"
+    },
+    "layout-drag-mavis-web.mp4": {
+      "bytes": 282093,
+      "sha256": "c2e1c15945aac6582693c35511861d8c84422f508abde75f82f6e2be38e09750"
+    },
+    "layout-drag-retarget-web.mp4": {
+      "bytes": 94308,
+      "sha256": "a49d5baf23c351a17a2e17dec4e2e44c3a148ee7acafdfc01fd53562c27883e5"
+    },
+    "layout-drag-web.mp4": {
+      "bytes": 74337,
+      "sha256": "a63dee2f5daadae98dd9851bf6f5a67301b037c1fa87a0c884f95047eb81004f"
+    },
     "layout-exits-android.mp4": {
       "bytes": 218204,
       "sha256": "be8c92a285a002af810fa40e64f28936abb20fb6def88e93fbbda3db99ddeb06"
@@ -1494,6 +1514,18 @@
     "shared-navigation-pt-ios.mp4": {
       "bytes": 492718,
       "sha256": "8a405e2393eb6159eb910cfed9b94bae9634b91b15e79bcc8473d9ee77479e67"
+    },
+    "sheet-settlement-android.mp4": {
+      "bytes": 171914,
+      "sha256": "5f5c292ff43e2f9a54d53d6fe4d4083337b986ce9b12caeca278fb70817536fe"
+    },
+    "sheet-settlement-ios.mp4": {
+      "bytes": 183648,
+      "sha256": "b8694a555fc88c7fc0320b092c3796e82534cafcfd4b379a0ae5e09bc28c82f7"
+    },
+    "sheet-settlement-web.mp4": {
+      "bytes": 277891,
+      "sha256": "8d40841ebc1be5c1815d35060b937aab39cafb122ea0e7a48c07ff78d03220eb"
     },
     "shimmer.mp4": {
       "bytes": 129905,

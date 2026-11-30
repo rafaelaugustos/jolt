@@ -21,6 +21,7 @@ interface Snapshot {
   rect: DOMRect
   width: number
   height: number
+  drag?: { x: number; y: number }
 }
 export interface LayoutHost {
   scheduler: FrameScheduler
@@ -29,6 +30,8 @@ export interface LayoutHost {
   release(target: HTMLElement): void
   geometry(target: HTMLElement): WebBinding
   basis(target: HTMLElement): DOMMatrix
+  heldForDrag(target: HTMLElement): boolean
+  dragPosition(target: HTMLElement): { x: number; y: number } | undefined
   scale(target: HTMLElement): { x: number; y: number }
   set(target: HTMLElement, values: Values): void
   animate(
@@ -78,9 +81,13 @@ export class LayoutOperation implements Animation {
   private resolve!: (value: boolean) => void
   private reject!: (error: unknown) => void
   private ended = false
+  private pending = true
+  private readonly started: number
+  private held = new Map<HTMLElement, ((resume: boolean) => void) | undefined>()
   private before = new Map<HTMLElement, Snapshot>()
   private leases = new Map<HTMLElement, WebBinding>()
   private targets = new Set<HTMLElement>()
+  private translations = new Map<HTMLElement, PlaybackAnimation>()
   private exits = new Map<
     HTMLElement,
     { copy: DOMExitCopy; animation?: PlaybackAnimation }
@@ -96,12 +103,14 @@ export class LayoutOperation implements Animation {
   private options: ReturnType<typeof validateLayout>
   private task: FrameTask = { read: () => this.run() }
   constructor(
+    readonly layer: string,
     private container: HTMLElement,
     change: (() => void) | undefined,
     options: WebLayoutOptions | SpringName | undefined,
     private host: LayoutHost,
     previous?: LayoutOperation,
   ) {
+    this.started = container.ownerDocument.defaultView!.performance.now()
     this.options = validateLayout(change, options)
     this.finished = new Promise((resolve, reject) => {
       this.resolve = resolve
@@ -146,12 +155,88 @@ export class LayoutOperation implements Animation {
       const result = change?.() as unknown
       if (result && typeof (result as PromiseLike<unknown>).then === 'function')
         throw new TypeError('A layout mutation must not return a promise.')
+      // Restore an already-held branch in the same task as a synchronous reflow.
+      // The normal read below also accounts for framework writes before paint.
+      for (const [target, before] of this.before)
+        if (host.heldForDrag(target)) this.anchor(target, before)
       // A frame boundary admits framework microtasks, then measures before presentation.
       host.scheduler.add(this.task)
     } catch (error) {
       this.fail(error)
       throw error
     }
+  }
+  translation(target: HTMLElement) {
+    return this.translations.get(target)
+  }
+  hasTranslation(target: HTMLElement) {
+    return this.translations.has(target) || this.held.has(target)
+  }
+  claimPending(target: HTMLElement, contactTime: number) {
+    if (!this.pending || this.ended) return
+    let before = this.before.get(target)
+    if (!before) return
+    // A layout started by this very contact captured the pose hit by the pointer.
+    // An older pending pass must respect the geometry hit-tested at admission.
+    if (contactTime > this.started) {
+      before = this.measure(target)
+      if (!before) return
+      this.before.set(target, before)
+    }
+    this.anchor(target, before)
+  }
+  releaseDrag(target: HTMLElement) {
+    const resume = this.held.get(target)
+    this.held.delete(target)
+    const translation = this.translations.get(target)
+    if (target.parentElement !== this.container) {
+      resume?.(false)
+      if (this.targets.delete(target)) this.host.clear(target)
+      this.translations.delete(target)
+    } else if (resume) resume(true)
+    else translation?.play()
+  }
+  private anchor(target: HTMLElement, before: Snapshot) {
+    if (target.parentElement !== this.container) return false
+    if (this.held.has(target)) this.host.set(target, { x: 0, y: 0 })
+    const after = this.measure(target)
+    if (
+      !after ||
+      (this.options.size &&
+        (before.width !== after.width || before.height !== after.height))
+    )
+      return false
+    const rtl =
+      target.ownerDocument.defaultView!.getComputedStyle(target).direction === 'rtl'
+    const dx =
+      (rtl ? before.rect.right - after.rect.right : before.rect.left - after.rect.left) +
+      (after.drag?.x ?? 0) -
+      (before.drag?.x ?? 0)
+    const dy =
+      before.rect.top - after.rect.top + (after.drag?.y ?? 0) - (before.drag?.y ?? 0)
+    // Admission only supports an unscaled, unrotated rendered coordinate root.
+    this.host.set(target, { x: dx, y: dy })
+    this.targets.add(target)
+    this.held.set(target, undefined)
+    return true
+  }
+  private untilReleased(target: HTMLElement) {
+    return new Promise<boolean>((resolve, reject) => {
+      this.held.set(target, (resume) => {
+        if (!resume || !target.isConnected) return resolve(false)
+        try {
+          const motion = this.host.animate(
+            target,
+            { x: 0, y: 0 },
+            this.options.transition,
+          )
+          this.translations.set(target, motion)
+          void motion.finished.then(resolve, reject)
+        } catch (error) {
+          reject(error)
+        }
+      })
+    })
   }
   private captureExit(target: HTMLElement) {
     if (
@@ -185,10 +270,11 @@ export class LayoutOperation implements Animation {
     const rect = target.getBoundingClientRect(),
       box = borderBox(target)
     if (!rect.width || !rect.height || !box.width || !box.height) return
-    return { rect, ...box }
+    return { rect, ...box, drag: this.host.dragPosition(target) }
   }
   private run() {
     if (this.ended) return
+    this.pending = false
     this.stopRemovals?.()
     this.stopRemovals = undefined
     if (!this.container.isConnected) {
@@ -202,6 +288,7 @@ export class LayoutOperation implements Animation {
         before: this.before.get(target),
       }))
       const handles: PlaybackAnimation[] = []
+      const heldFinishes: Promise<boolean>[] = []
       for (const [target, exit] of this.exits) {
         if (target.isConnected || this.host.reduced()) {
           this.dropExit(target, exit)
@@ -223,6 +310,11 @@ export class LayoutOperation implements Animation {
       }
       for (const { target, after, before } of entries) {
         if (!after) continue
+        if (this.host.heldForDrag(target)) {
+          if (before && this.anchor(target, before))
+            heldFinishes.push(this.untilReleased(target))
+          continue
+        }
         if (!this.leases.has(target)) this.leases.set(target, this.host.geometry(target))
         if (!before) {
           if (this.options.enter) {
@@ -259,15 +351,18 @@ export class LayoutOperation implements Animation {
         if (![x, y, sx, sy].every(Number.isFinite))
           throw new Error('Layout inversion requires an invertible transform.')
         this.host.set(target, { x, y, scaleX: sx, scaleY: sy })
-        handles.push(
-          this.host.animate(
-            target,
-            { x: 0, y: 0, scaleX: 1, scaleY: 1 },
-            this.options.transition,
-          ),
+        const animation = this.host.animate(
+          target,
+          { x: 0, y: 0, scaleX: 1, scaleY: 1 },
+          this.options.transition,
         )
+        if (sx === 1 && sy === 1) this.translations.set(target, animation)
+        handles.push(animation)
       }
-      void Promise.all(handles.map((handle) => handle.finished)).then(
+      void Promise.all([
+        ...handles.map((handle) => handle.finished),
+        ...heldFinishes,
+      ]).then(
         (results) => this.finish(results.every(Boolean)),
         (error) => this.fail(error),
       )
@@ -288,6 +383,9 @@ export class LayoutOperation implements Animation {
     this.host.scheduler.remove(this.task)
     for (const target of this.targets) this.host.clear(target)
     this.targets.clear()
+    this.translations.clear()
+    for (const release of this.held.values()) release?.(false)
+    this.held.clear()
     for (const lease of this.leases.values()) lease.dispose()
     this.leases.clear()
     this.before.clear()

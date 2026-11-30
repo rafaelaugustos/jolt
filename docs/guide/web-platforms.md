@@ -58,6 +58,14 @@ Browsers do not expose the native keyboard animation curve: duration is always z
 
 The controller provides `open`, `snapTo`, `expand`, `collapse`, `dismiss`, `remeasure`, `snapPoint` and `visibleHeight`. It shares native snap/release geometry, keeps velocity on release and follows keyboard coverage unless `keyboard: 'none'`. `safeArea.top/bottom` are explicit CSS pixels supplied by the app. `backdrop` must be a sibling; its opacity and hit testing are owned until disposal. `dismissible: false` blocks user dismissal. `onChange` reports the selected target; `onDismiss` runs once after closing settles. The handle exposes slider semantics and Arrow/Home/End/Escape actions; supply its localized `label` and application labels. `returnFocus` optionally names the trigger.
 
+A stationary contact can catch a sheet while it returns to its snap. Releasing the pointer lets it finish the return. A double tap can zoom a child photo while the sheet settles. Dragging beyond the threshold takes control of the panel from its current position.
+
+<Clip name="sheet-settlement-web" :width="720" caption="Chromium on macOS. The pointer catches the moving sheet and holds it. After release, the panel returns to its 300 px snap. A second catch double-taps the photo, which zooms as the panel returns." />
+
+<Clip name="sheet-settlement-ios" caption="iPhone 16 Pro simulator, iOS 26.2. XCTest collapses the native sheet, flings it and holds a second stationary contact. On release it reaches the 180 pt snap." />
+
+<Clip name="sheet-settlement-android" caption="Android API 36 emulator. Android input collapses the panel, then catches an upward fling. The panel completes the 420 DIP snap after the stationary contact lifts." />
+
 <Clip name="web-sheet-platforms-chromium" :width="900" caption="Chromium on macOS, English UI: actual clicks, keyboard snap actions, wheel scrolling and handle dragging demonstrate open, expand, collapse and dismissal." />
 <Clip name="bottom-sheet-ios" caption="iOS simulator, English native demo: native snaps, scrolling, dragging and dismissal. Reviewed existing reference; original speed, not a physical device." />
 

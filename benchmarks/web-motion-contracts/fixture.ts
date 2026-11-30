@@ -1,3 +1,4 @@
+import { layoutHandoffStory } from './layout-handoff-fixture.js'
 import { portableStory } from './portable-fixture.js'
 import {
   createWebRuntime,
@@ -178,6 +179,7 @@ async function setup(mode: string) {
 for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-mode]'))
   button.onclick = () => void setup(button.dataset.mode!)
 export const demo = {
+  layoutHandoff: () => layoutHandoffStory(runtime),
   get runtime() {
     return runtime
   },

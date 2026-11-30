@@ -16,6 +16,18 @@ O efeito aceito termina ao concluir, cancelar, pegar novamente, pausar, remover 
 <Clip :autoplay="false" name="interaction-drop-android" caption="ASUS ZenFone 3 físico, Android 8: reprodução nativa com toques reais via ADB. Rejeição, aceitação, alternativa por botão e remount." />
 <Clip :autoplay="false" name="interaction-drop-web" caption="Chromium: interação real no navegador; o inspector usa WebGL por software. Rejeição, aceitação, alternativa por botão e remount." />
 
+### Arrastar de uma coluna em movimento {#moving-column-drag}
+
+Na Web, o arrasto pode começar enquanto o Jolt anima a posição de uma coluna com `animateLayout`. Ao iniciar o arrasto, o Jolt mantém o item e seus ancestrais móveis na posição exibida. Se o layout da coluna mudar de novo enquanto o ponteiro estiver parado, o cartão permanece sob o ponteiro. As outras colunas continuam até suas novas posições. Soltar ou cancelar libera as translações. Redimensionar a janela do navegador cancela o arrasto antes que a aplicação confirme a soltura. Isso vale para mudanças de posição no mesmo runtime. Escala, rotação e perspectiva em ancestrais mantêm as restrições existentes do arrasto. Após a aceitação, a aplicação usa `onDrop` para confirmar a mudança e renderizar o cartão no destino.
+
+<Clip :autoplay="false" name="layout-drag-retarget-web" caption="Chromium no macOS. Com o quadro a 640 px, o ponteiro pega o cartão em movimento. O quadro aumenta para 720 px com o ponteiro parado. A coluna Ready se move, o cartão permanece sob o ponteiro e a soltura o coloca em Ready uma vez." />
+
+<Clip :autoplay="false" name="layout-drag-ios" caption="Simulador de iPhone 16 Pro com iOS 26.2. Um toque via XCTest arrasta Build da coluna Backlog em movimento até Ready. O quadro registra uma única mudança." />
+
+<Clip :autoplay="false" name="layout-drag-android" caption="Emulador Android API 36. Um gesto nativo pega Build durante a transição. O cartão termina em Ready após uma única mudança." />
+
+<Clip :autoplay="false" name="layout-drag-mavis-web" :width="880" caption="Catálogo da Mavis no Chromium. Ao alargar a janela, o ponteiro pega Studio website enquanto a coluna Making se move. O cartão termina em Published." />
+
 ### Inserção ordenada
 
 Desde a **0.1.0-rc.14** ([PR #488](https://github.com/rafaelaugustos/jolt/pull/488)). Um quadro que reordena cards dentro de colunas precisa de mais do que soltar sobre uma coluna: uma alça que inicia o arrasto, a posição do card enquanto ele se move, colunas fáceis de acertar mesmo quando curtas e um card que continua sob o ponteiro enquanto o quadro abre um espaço. A Web e o NativeScript compartilham o mesmo contrato:
