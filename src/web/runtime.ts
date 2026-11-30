@@ -421,6 +421,44 @@ class Surface {
       )
     )
   }
+  paintedLayoutTime(owner: Owner, layer: string, estimate: number, captured?: string) {
+    // Browser transform interpolation can be more precise than its exposed timeline
+    // tick. Match the two painted axes to the private FLIP track before pausing it.
+    if (!this.hasOnlyLayoutTransform(layer)) return estimate
+    const css = captured ?? this.runtime.view.getComputedStyle(this.target).transform
+    const matrix = new this.runtime.view.DOMMatrix(css === 'none' ? undefined : css)
+    const axes = (['x', 'y'] as const).flatMap((axis) => {
+      const entry = this.state.entries.get(keyOf(axis, layer))
+      return entry?.owner === owner
+        ? [{ points: entry.points, painted: axis === 'x' ? matrix.e : matrix.f }]
+        : []
+    })
+    const distance = (at: number) =>
+      Math.hypot(...axes.map(({ points, painted }) => sampled(points, at) - painted))
+    let best = estimate,
+      error = distance(estimate)
+    for (const { points, painted } of axes) {
+      for (let i = 1; i < points.length; i++) {
+        const from = points[i - 1]!,
+          to = points[i]!
+        const fraction = (painted - from.value) / (to.value - from.value)
+        if (!(fraction >= 0 && fraction <= 1) || from.time === to.time) continue
+        const at = from.time + fraction * (to.time - from.time)
+        const next = distance(at)
+        // Springs may visit the same point more than once. Prefer the nearest
+        // timeline tick when the difference falls below CSS matrix precision.
+        if (
+          next < error - 0.00001 ||
+          (Math.abs(next - error) <= 0.00001 &&
+            Math.abs(at - estimate) < Math.abs(best - estimate))
+        ) {
+          best = at
+          error = next
+        }
+      }
+    }
+    return best
+  }
   assertDrag(allowTranslation: (node: Element) => boolean) {
     this.assert()
     assertDragSpace(
@@ -1006,6 +1044,22 @@ export class WebRuntime {
   private readonly sizes = new Map<HTMLElement, SizeOperation>()
   private readonly heldLayoutNodes = new WeakMap<HTMLElement, number>()
   private readonly layouts = new Map<HTMLElement, LayoutOperation>()
+  private readonly contactTransforms = new WeakMap<PointerEvent, WeakMap<Owner, string>>()
+  private readonly captureLayoutContact = (event: PointerEvent) => {
+    if (!event.isPrimary || event.button !== 0) return
+    // A consumer can create its drag in target capture. Sample the hit branch before
+    // those writes; the passive read never takes ownership of unclaimed contacts.
+    let transforms: WeakMap<Owner, string> | undefined
+    for (const node of event.composedPath()) {
+      if (!(node instanceof this.view.HTMLElement)) continue
+      const owner = this.layoutFor(node)?.translation(node)
+      if (owner instanceof Owner && !owner.paused && !owner.settled) {
+        transforms ??= new WeakMap()
+        transforms.set(owner, this.view.getComputedStyle(node).transform)
+      }
+    }
+    if (transforms) this.contactTransforms.set(event, transforms)
+  }
   private nextLayout = 0
   private nextPress = 0
   private nextInteraction = 0
@@ -1656,12 +1710,23 @@ export class WebRuntime {
         forget: () => {
           if (this.layouts.get(container) === operation) {
             this.layouts.delete(container)
+            if (!this.layouts.size)
+              this.view.removeEventListener(
+                'pointerdown',
+                this.captureLayoutContact,
+                true,
+              )
             this.observe()
           }
         },
       },
       this.layouts.get(container),
     )
+    if (!this.layouts.size)
+      this.view.addEventListener('pointerdown', this.captureLayoutContact, {
+        capture: true,
+        passive: true,
+      })
     this.layouts.set(container, operation)
     this.observe()
     return operation
@@ -3170,7 +3235,12 @@ export class WebRuntime {
 
   // Keep the grabbed translation at its presented pose while siblings finish their FLIP.
   // Pending or replacement passes reanchor the same branch around framework writes.
-  private holdDragLayout(target: HTMLElement, contactTime: number) {
+  private holdDragLayout(
+    target: HTMLElement,
+    contactTime: number,
+    contact?: PointerEvent,
+  ) {
+    const transforms = contact && this.contactTransforms.get(contact)
     const nodes = new Map<HTMLElement, HTMLElement | null>()
     const release = () => {
       for (const [node, parent] of nodes) {
@@ -3197,8 +3267,18 @@ export class WebRuntime {
         const animation = operation?.translation(node)
         if (!count && animation instanceof Owner && !animation.settled) {
           const presented = this.document.timeline.currentTime
+          const estimate = animation.time(
+            typeof presented === 'number' ? presented : undefined,
+          )
           this.control(animation, {
-            time: animation.time(typeof presented === 'number' ? presented : undefined),
+            time: this.surfaces
+              .get(node)!
+              .paintedLayoutTime(
+                animation,
+                operation!.layer,
+                estimate,
+                transforms?.get(animation),
+              ),
             paused: true,
             pending: animation.pending,
           })
@@ -3271,10 +3351,10 @@ export class WebRuntime {
       error: this.report,
       read,
       validate: () => surface.assertDrag(allowLayout),
-      begin: (contactTime) => {
+      begin: (contactTime, contact) => {
         const current = read()
         try {
-          releaseLayout = this.holdDragLayout(target, contactTime)
+          releaseLayout = this.holdDragLayout(target, contactTime, contact)
           for (const axis of axes) inputs.set(axis, this.motionValue(current[axis]))
           binding = this.bind(target, Object.fromEntries(inputs))
         } catch (error) {
