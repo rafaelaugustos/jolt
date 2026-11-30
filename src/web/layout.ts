@@ -29,6 +29,7 @@ export interface LayoutHost {
   release(target: HTMLElement): void
   geometry(target: HTMLElement): WebBinding
   basis(target: HTMLElement): DOMMatrix
+  heldForDrag(target: HTMLElement): boolean
   scale(target: HTMLElement): { x: number; y: number }
   set(target: HTMLElement, values: Values): void
   animate(
@@ -81,6 +82,7 @@ export class LayoutOperation implements Animation {
   private before = new Map<HTMLElement, Snapshot>()
   private leases = new Map<HTMLElement, WebBinding>()
   private targets = new Set<HTMLElement>()
+  private translations = new Map<HTMLElement, PlaybackAnimation>()
   private exits = new Map<
     HTMLElement,
     { copy: DOMExitCopy; animation?: PlaybackAnimation }
@@ -96,6 +98,7 @@ export class LayoutOperation implements Animation {
   private options: ReturnType<typeof validateLayout>
   private task: FrameTask = { read: () => this.run() }
   constructor(
+    readonly layer: string,
     private container: HTMLElement,
     change: (() => void) | undefined,
     options: WebLayoutOptions | SpringName | undefined,
@@ -152,6 +155,9 @@ export class LayoutOperation implements Animation {
       this.fail(error)
       throw error
     }
+  }
+  translation(target: HTMLElement) {
+    return this.translations.get(target)
   }
   private captureExit(target: HTMLElement) {
     if (
@@ -222,7 +228,7 @@ export class LayoutOperation implements Animation {
         handles.push(exit.animation)
       }
       for (const { target, after, before } of entries) {
-        if (!after) continue
+        if (!after || this.host.heldForDrag(target)) continue
         if (!this.leases.has(target)) this.leases.set(target, this.host.geometry(target))
         if (!before) {
           if (this.options.enter) {
@@ -259,13 +265,13 @@ export class LayoutOperation implements Animation {
         if (![x, y, sx, sy].every(Number.isFinite))
           throw new Error('Layout inversion requires an invertible transform.')
         this.host.set(target, { x, y, scaleX: sx, scaleY: sy })
-        handles.push(
-          this.host.animate(
-            target,
-            { x: 0, y: 0, scaleX: 1, scaleY: 1 },
-            this.options.transition,
-          ),
+        const animation = this.host.animate(
+          target,
+          { x: 0, y: 0, scaleX: 1, scaleY: 1 },
+          this.options.transition,
         )
+        if (sx === 1 && sy === 1) this.translations.set(target, animation)
+        handles.push(animation)
       }
       void Promise.all(handles.map((handle) => handle.finished)).then(
         (results) => this.finish(results.every(Boolean)),
@@ -288,6 +294,7 @@ export class LayoutOperation implements Animation {
     this.host.scheduler.remove(this.task)
     for (const target of this.targets) this.host.clear(target)
     this.targets.clear()
+    this.translations.clear()
     for (const lease of this.leases.values()) lease.dispose()
     this.leases.clear()
     this.before.clear()

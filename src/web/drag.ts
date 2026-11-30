@@ -194,7 +194,7 @@ export function dragPlans(
 export function assertDragSpace(
   target: HTMLElement,
   baselineIdentity: boolean,
-  translatedAncestors = false,
+  translatedAncestors: boolean | ((node: Element) => boolean) = false,
 ) {
   if (!baselineIdentity)
     throw new TypeError('Drag requires an identity static CSS transform baseline.')
@@ -205,9 +205,13 @@ export function assertDragSpace(
       (css.zoom && css.zoom !== '1' && css.zoom !== 'normal') ||
       css.perspective !== 'none' ||
       (node !== target &&
-        !(translatedAncestors
-          ? translationTransform(node, css)
-          : identityTransform(node, css)))
+        !identityTransform(node, css) &&
+        !(
+          translationTransform(node, css) &&
+          (typeof translatedAncestors === 'function'
+            ? translatedAncestors(node)
+            : translatedAncestors)
+        ))
     )
       throw new TypeError(
         'Drag does not support transformed or zoomed ancestors inside its rendered coordinate root. Use an untransformed drag surface inside a modal dialog/popover, or remove the affecting transform.',

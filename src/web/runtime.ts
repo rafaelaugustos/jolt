@@ -404,11 +404,29 @@ class Surface {
     }
   }
 
-  assertDrag() {
+  hasOnlyLayoutTransform(layer: string) {
+    this.assert()
+    const transform = (property: Property) =>
+      isTransform(property) && property !== 'opacity'
+    return (
+      new this.runtime.view.DOMMatrix(this.baseline).isIdentity &&
+      [...this.state.entries.values(), ...this.state.bindings.values()].every(
+        (entry) => !transform(entry.property) || entry.layer === layer,
+      ) &&
+      [...this.state.rest].every(
+        ([key, entry]) =>
+          !transform(entry.property) ||
+          key === keyOf(entry.property, layer) ||
+          entry.value === identity(entry.property),
+      )
+    )
+  }
+  assertDrag(allowTranslation: (node: Element) => boolean) {
     this.assert()
     assertDragSpace(
       this.target,
       new this.runtime.view.DOMMatrix(this.baseline).isIdentity,
+      allowTranslation,
     )
   }
   layoutBasis() {
@@ -986,6 +1004,7 @@ export class WebRuntime {
   private readonly reorderInputs = new WeakMap<HTMLElement, WebInteraction>()
   private readonly drags = new Map<HTMLElement, ReturnType<typeof createDrag>>()
   private readonly sizes = new Map<HTMLElement, SizeOperation>()
+  private readonly heldLayoutNodes = new WeakMap<HTMLElement, number>()
   private readonly layouts = new Map<HTMLElement, LayoutOperation>()
   private nextLayout = 0
   private nextPress = 0
@@ -1587,6 +1606,7 @@ export class WebRuntime {
     const layer = `jolt:layout:${++this.nextLayout}`
     let operation: LayoutOperation | undefined
     operation = new LayoutOperation(
+      layer,
       container,
       change,
       config,
@@ -1597,6 +1617,7 @@ export class WebRuntime {
         release: (target) => this.release(target),
         geometry: (target) => this.geometryLease(target),
         basis: (target) => this.surfaces.get(target)!.layoutBasis(),
+        heldForDrag: (target) => this.heldLayoutNodes.has(target),
         scale: (target) => {
           const surface = this.surfaces.get(target)
           const at = this.document.timeline.currentTime
@@ -3140,6 +3161,43 @@ export class WebRuntime {
     return handle
   }
 
+  private layoutFor(node: Element) {
+    return node instanceof this.view.HTMLElement && node.parentElement
+      ? this.layouts.get(node.parentElement)
+      : undefined
+  }
+
+  // Keep the grabbed translation at its presented pose while siblings finish their FLIP.
+  // Pending layout passes also skip this branch until its last drag releases it.
+  private holdDragLayout(target: HTMLElement) {
+    const nodes: HTMLElement[] = []
+    for (const node of renderedAncestors(target)) {
+      if (!(node instanceof this.view.HTMLElement)) continue
+      const count = this.heldLayoutNodes.get(node) ?? 0
+      this.heldLayoutNodes.set(node, count + 1)
+      nodes.push(node)
+      const animation = this.layoutFor(node)?.translation(node)
+      if (!count && animation instanceof Owner && !animation.settled) {
+        const presented = this.document.timeline.currentTime
+        this.control(animation, {
+          time: animation.time(typeof presented === 'number' ? presented : undefined),
+          paused: true,
+          pending: animation.pending,
+        })
+      }
+    }
+    return () => {
+      for (const node of nodes) {
+        const count = this.heldLayoutNodes.get(node)!
+        if (count > 1) this.heldLayoutNodes.set(node, count - 1)
+        else {
+          this.heldLayoutNodes.delete(node)
+          this.layoutFor(node)?.translation(node)?.play()
+        }
+      }
+    }
+  }
+
   drag(target: HTMLElement, options: WebDragOptions = {}) {
     this.assert()
     this.targets(target)
@@ -3153,10 +3211,19 @@ export class WebRuntime {
     // Validate spring compilation before claiming a surface or changing input styles.
     prepare({ x: 1 }, { type: 'spring', ...config.spring }, this.presets, 1)
     const surface = this.surfaces.get(target) ?? new Surface(this, target)
-    surface.assertDrag()
+    const allowLayout = (node: Element) => {
+      if (!(node instanceof this.view.HTMLElement)) return false
+      const operation = this.layoutFor(node)
+      return (
+        !!operation?.translation(node) &&
+        !!this.surfaces.get(node)?.hasOnlyLayoutTransform(operation.layer)
+      )
+    }
+    surface.assertDrag(allowLayout)
     if (!this.surfaces.has(target))
       this.transaction(new Map([[surface, clone(surface.state)]]), this.now())
     const axes = config.axis === 'both' ? (['x', 'y'] as const) : ([config.axis] as const)
+    let releaseLayout: (() => void) | undefined
     let binding: WebBinding | undefined
     const inputs = new Map<'x' | 'y', ReturnType<WebRuntime['motionValue']>>()
     const read = () => {
@@ -3182,16 +3249,19 @@ export class WebRuntime {
         current?.dispose()
       } finally {
         for (const value of values) value.dispose()
+        releaseLayout?.()
+        releaseLayout = undefined
       }
     }
     const drag = createDrag(target, config, {
       scheduler: this.scheduler,
       error: this.report,
       read,
-      validate: () => surface.assertDrag(),
+      validate: () => surface.assertDrag(allowLayout),
       begin: () => {
         const current = read()
         try {
+          releaseLayout = this.holdDragLayout(target)
           for (const axis of axes) inputs.set(axis, this.motionValue(current[axis]))
           binding = this.bind(target, Object.fromEntries(inputs))
         } catch (error) {
