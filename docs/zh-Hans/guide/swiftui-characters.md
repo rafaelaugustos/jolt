@@ -46,7 +46,7 @@ JoltReorderModel 拥有最多 1,000 个唯一稳定字符串 ID，长度 1–128
 
 固定高度仍为默认值。使用 `measuresRows: true` 启用[测量行高](./swiftui-geometry)，列表仍实现所有行。
 
-每行提供位置说明和上移/下移无障碍动作；macOS 聚焦行也支持方向键。减少动态效果仅取消预览动画，不阻止重排。暂停、禁用、后台、替换数据和销毁均取消且不提交。Web 复用 scope.reorder、已实例化 DOM 行、键盘拾取/提交/取消及边缘滚动；Web 可变行尺寸不代表 SwiftUI 虚拟化。
+每行提供位置说明和上移/下移无障碍动作，这些文本以及 `joltGestures` 和放置修饰符的操作名称都[可以替换](./accessibility-text#swiftui)；macOS 聚焦行也支持方向键。减少动态效果仅取消预览动画，不阻止重排。暂停、禁用、后台、替换数据和销毁均取消且不提交。Web 复用 scope.reorder、已实例化 DOM 行、键盘拾取/提交/取消及边缘滚动；Web 可变行尺寸不代表 SwiftUI 虚拟化。
 
 ```swift
 let order = try scope.retain(JoltReorderModel(["one", "two", "three"]) { move in

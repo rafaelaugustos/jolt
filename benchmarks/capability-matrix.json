@@ -1312,12 +1312,14 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "bottomSheet",
-      "contract": "Published API availability in RC.10. Web bottom sheets in 0.1.0-rc.18.3 resume the selected snap after a stationary contact or a child double tap catches the moving panel. A new drag takes control at the displayed position.",
-      "issues": [548],
+      "contract": "Published API availability in RC.10. Web bottom sheets in 0.1.0-rc.18.3 resume the selected snap after a stationary contact or a child double tap catches the moving panel. A new drag takes control at the displayed position. Unpublished source (#563): the Web sheet takes accessibility.label and accessibility.value(point) like the native controller, including the closed state; Expand, Collapse and Dismiss remain native actions because the Web handle is a slider with keyboard keys.",
+      "issues": [548, 563],
       "evidence": [
         "src/bottom-sheet/index.ts",
         "src/web/public.ts",
-        "benchmarks/web-motion-contracts/sheet-settlement.spec.ts"
+        "src/web/bottom-sheet.ts",
+        "benchmarks/web-motion-contracts/sheet-settlement.spec.ts",
+        "benchmarks/web-platforms/platforms.spec.ts"
       ]
     },
     {

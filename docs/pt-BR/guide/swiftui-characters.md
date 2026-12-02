@@ -46,7 +46,7 @@ JoltReorderModel possui até 1.000 IDs string únicos e estáveis, com 1–128 c
 
 Altura fixa continua sendo o padrão. Use `measuresRows: true` para [alturas medidas](./swiftui-geometry); a lista continua realizada.
 
-Cada linha expõe posição e ações acessíveis de subir/descer; macOS também aceita setas quando há foco. Movimento reduzido remove a animação da prévia sem impedir a reordenação. Pausa, desabilitação, background, substituição de dados e descarte cancelam sem commit. A Web reutiliza scope.reorder, linhas DOM realizadas, teclado e rolagem de borda; o suporte Web a tamanhos variáveis não implica virtualização SwiftUI.
+Cada linha expõe posição e ações acessíveis de subir/descer, com texto [substituível](./accessibility-text#swiftui), assim como os nomes das ações de `joltGestures` e dos modificadores de drop; macOS também aceita setas quando há foco. Movimento reduzido remove a animação da prévia sem impedir a reordenação. Pausa, desabilitação, background, substituição de dados e descarte cancelam sem commit. A Web reutiliza scope.reorder, linhas DOM realizadas, teclado e rolagem de borda; o suporte Web a tamanhos variáveis não implica virtualização SwiftUI.
 
 ```swift
 let order = try scope.retain(JoltReorderModel(["one", "two", "three"]) { move in

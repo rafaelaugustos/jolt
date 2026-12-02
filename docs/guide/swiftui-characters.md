@@ -53,7 +53,7 @@ let order = try scope.retain(JoltReorderModel(["one", "two", "three"]) { move in
 order.move("one", to: 2)
 ```
 
-Each row exposes move-up/down accessibility actions and its position. macOS also supports focused arrow commands. Reduced motion disables animated previews while preserving ordering. Pause, disable, background, data replacement and disposal cancel pending input without a commit. Web reuses the existing `scope.reorder` with realized keyed DOM rows, keyboard pickup/commit/cancel and edge scrolling; its variable-size capabilities do not imply SwiftUI virtualization.
+Each row exposes move-up/down accessibility actions and its position. That text, the action names of `joltGestures` and those of the drop modifiers are [replaceable](./accessibility-text#swiftui). macOS also supports focused arrow commands. Reduced motion disables animated previews while preserving ordering. Pause, disable, background, data replacement and disposal cancel pending input without a commit. Web reuses the existing `scope.reorder` with realized keyed DOM rows, keyboard pickup/commit/cancel and edge scrolling; its variable-size capabilities do not imply SwiftUI virtualization.
 
 `JoltDropZones` registers 1–64 unique target IDs (1–64 characters), finite priority and synchronous acceptance. Higher priority wins, ties preserve declaration order. Center hit testing includes edges; overlap requires positive area. Geometry uses actual view rectangles in a shared global coordinate space; this is in-app drop, not OS drag/file import. Rejected release springs to the origin, or returns immediately under reduced motion. `request(id)` offers a button/accessibility alternative without geometric overlap. Targets must still be mounted.
 
