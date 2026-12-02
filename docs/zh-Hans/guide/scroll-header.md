@@ -122,6 +122,15 @@ Release 检查更改并恢复真实系统字号，同时让第 36 首曲目保�
 <Clip name="scroll-header-large-text-ios" caption="iOS 26.2、iPhone 17 模拟器，英文界面：真实系统字体放大、长标题换行、曲目位置保持、拖动、原生跳转/点击及恢复。原速录制，仅为模拟器验证。" />
 <Clip name="scroll-header-large-text-android" caption="Android 16 / API 36 模拟器，英文界面：实际 font_scale 1 → 2 → 1、紧凑标题换行、复用行位置保持、拖动与精确原生跳转。真实 ADB 输入、原速录制，不代表真机性能。" />
 
+## 滚动到某一项 {#scroll-to-item}
+
+```ts
+header.scrollToItem('message-42', true)
+header.scrollToItem(3)
+```
+
+`scrollToItem(item, animated?)` 接受数据索引，也可以像 Web 一样接受 `keys()` 返回的稳定键。已发出滚动请求时返回 `true`；键不存在或组合尚未就绪时返回 `false`。无效的索引仍然抛出 `RangeError`，在没有键的组合上传入键会抛出 `TypeError`。该项会停在固定的工具栏和分区下方。开启减弱动态效果时，带动画的滚动会变为立即完成。
+
 ## 屏幕阅读器 {#screen-readers}
 
 原生适配器仅在即将隐藏的标题或工具栏拥有焦点时，才在展开标题和紧凑标题之间转移无障碍焦点。阅读其他控件时滚动列表不会把焦点拉回标题。被遮挡的封面、未启用的标题和工具栏控件退出无障碍树；完全被遮挡的已实例化行在重新显示前也会被排除。释放适配器时恢复其管理的属性。

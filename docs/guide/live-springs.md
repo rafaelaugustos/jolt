@@ -53,6 +53,19 @@ Reduced motion updates the chain directly to its current target. App suspension 
 
 The demo's touch events currently update the source from JavaScript. For native gesture input and scroll handoff, use the optional [gestures API](./gestures); `springValue()` does not make the gesture recognizer itself native. The C and Java spring kernels have matching trajectory tests, including 60/120 Hz time-step partitioning and delayed frames. Those tests do not replace performance measurements on physical devices.
 
+## Stop and jump {#stop-and-jump}
+
+```ts
+const follower = springValue(source)
+follower.stop()
+follower.play()
+follower.jump()
+```
+
+`stop()` holds the follower where it is and discards its velocity, so a later `play()` starts from rest toward the current source. `pause()` keeps the velocity instead. `jump()` settles at the source's current value at once, without the spring, and keeps following afterwards; a held follower stays held at the new value. Neither disposes the follower, and both do nothing after `dispose()`.
+
+Discarding the velocity needs a native build that includes this release. With an older installed binary, `stop()` holds like `pause()`.
+
 ## Live color and corners (RC.6) {#live-paint}
 
 Since **0.1.0-rc.6**, native playback supports `backgroundColor` and uniform `borderRadius` bindings. Rebuild the app to include the new native code.

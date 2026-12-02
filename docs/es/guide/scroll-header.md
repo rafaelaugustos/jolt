@@ -122,6 +122,15 @@ Los checks Release cambian la fuente real del sistema y la restauran mientras la
 <Clip name="scroll-header-large-text-ios" caption="iOS 26.2, simulador iPhone 17, interfaz en inglés: ampliación real de la fuente, título largo, pista anclada, arrastre, salto/toque nativo y restauración. Velocidad original; validación en simulador." />
 <Clip name="scroll-header-large-text-android" caption="Emulador Android 16 / API 36, interfaz en inglés: font_scale real 1 → 2 → 1, título compacto multilínea, fila reciclada anclada, arrastre y salto nativo exacto. Entrada ADB real a velocidad original; sin mediciones en dispositivo físico." />
 
+## Desplazarse hasta un elemento {#scroll-to-item}
+
+```ts
+header.scrollToItem('message-42', true)
+header.scrollToItem(3)
+```
+
+`scrollToItem(item, animated?)` acepta un índice de datos o, como en la Web, la clave estable del elemento que devuelve `keys()`. Devuelve `true` cuando se solicitó el desplazamiento y `false` cuando la clave es desconocida o la composición aún no está lista. Un índice inválido sigue lanzando un `RangeError`, y una clave en una composición sin claves lanza un `TypeError`. El elemento queda debajo de la barra y la sección fijadas. El desplazamiento animado pasa a ser inmediato con movimiento reducido.
+
 ## Lectores de pantalla {#screen-readers}
 
 El adaptador nativo transfiere el foco entre los títulos expandido y compacto solo cuando el título o la barra que desaparece lo tiene. Desplazar la lista mientras otro control está seleccionado no devuelve el foco al título. La portada cubierta, el título y los controles inactivos salen del árbol accesible; las filas realizadas totalmente cubiertas se excluyen hasta volver a estar expuestas. Al liberar el adaptador se restauran los atributos que controla.

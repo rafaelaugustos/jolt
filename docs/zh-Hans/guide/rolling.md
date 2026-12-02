@@ -86,3 +86,13 @@ await sequence([() => rollTo(score, 10), () => animate(badge, 'popIn')])
 返回一个`Animation`：`await`，读取`finished`，或者调用`stop()`。原生完成解析为 `true`。停止会将最终文本保留在原处并以 `false` 解析。当文本没有更改时，调用会立即解析为 `true`。在同一标签上启动另一个 `rollTo()` 会取消前一个标签，并从它所选择的文本中滚动。
 
 卸载、不同的原生视图以及应用程序对文本或样式所做的更改取消滚动并保留应用程序设置的内容。 `formattedText` 被滚动的纯文本替换。 iOS 上的“减少运动”和 Android 上的禁用动画师会立即显示最终文本并使用 `true` 进行解析。超过 256 个更改位置显示最终文本并以 `false` 解析。
+
+## 暂停与继续 {#pause-and-resume}
+
+```ts
+const roll = rollTo(balance, 2000)
+roll.pause()
+roll.play()
+```
+
+`pause()` 让数字停在当前帧，`play()` 从那里继续；`paused` 用于读取状态。暂停期间 promise 保持未完成，`stop()` 仍然可以结束动画。调用之后立刻请求的暂停会在播放开始时生效；动画结束后这两个方法不再起作用。Android 暂停原生 animator；iOS 冻结图层的时钟。用 `progress` 定位仍然只在 Web 上提供。

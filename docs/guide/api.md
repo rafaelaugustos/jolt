@@ -60,8 +60,10 @@ Available in RC.12: [interaction and depth](./interaction-depth) adds portable d
 - [`scrollHeader(list, options)`](./scroll-header) — native Core ListView composition: measured hero, parallax, title handoff, pinned section and stable item anchors. Optional native pull-to-refresh uses `onRefresh` and `ScrollHeaderSurface`.
 - [`scrollLinked(scrollView, target, keyframes, { range, axis? })`](./scroll-linked) — returns a cleanup function.
 - [`animateItems(list, keyframes | preset, options?)`](./lists) — rows as they appear, with `once`; returns a cleanup function.
+- [`viewportEnter(targets, keyframes | preset, options?)`](./lists#viewport-enter) — entrances for views scrolling into a `ScrollView`; returns a handle with `refresh()` and `dispose()`.
 - [`followKeyboard(target, options?)`](./keyboard) — moves a view with the keyboard on iOS and Android 7+; returns a cleanup function.
 - [`onKeyboard(callback)`](./keyboard#keyboard-state) — how much of the window the keyboard covers, with its timing; returns a cleanup function.
+- [`currentKeyboard()`](./keyboard#current-keyboard) — the last state `onKeyboard()` reported.
 - [`symbolEffect(image, effect, options?)`](./symbol-effects) — iOS SF Symbols.
 - [`shimmer(target, options?)`](./shimmer) — iOS loading placeholders; returns a cleanup function.
 - [`liquid(image, options?)`](./liquid) — iOS texture deformation; returns a `LiquidEffect` with `pause()`, `resume()` and `stop()`.
@@ -77,6 +79,8 @@ Available in RC.12: [interaction and depth](./interaction-depth) adds portable d
 `target` is a view or anything holding one (a template ref on an element or a component, an `ElementRef`). `animate()`, `decay()`, `stop()`, `set()` and sequence steps also accept arrays of targets.
 
 `animate()` options also accept [`haptic`](./haptics): `light`, `medium`, `heavy`, `{ style, times }`, or `false`. Feedback supports iOS and Android, respecting device settings.
+
+[`haptic(style, { view? })`](./haptics#on-request) requests one impact without an animation and returns `{ backend, status }`.
 
 ## Animations
 

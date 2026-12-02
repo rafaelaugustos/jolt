@@ -48,6 +48,16 @@ Devuelve un `Animation`: `await`, lee `finished` o llama a `stop()`. La finaliza
 
 Descargar, una vista nativa diferente o cambios en el texto/estilo, cancelar la reproducción y restaurar el texto completo; en iOS, los límites redimensionados también lo hacen. Se conservan los cambios de la aplicación en el texto y las etiquetas de accesibilidad. Reducir movimiento en iOS y Eliminar animaciones en Android (animadores deshabilitados) omiten la entrada; Al habilitar Reducir movimiento durante la reproducción, se restaura el texto completo inmediatamente y se resuelve con `true`.
 
+## Pausar y reanudar {#pause-and-resume}
+
+```ts
+const entrance = animateText(title, { by: 'word' })
+entrance.pause()
+entrance.play()
+```
+
+`pause()` detiene cada pieza en el fotograma actual y `play()` continúa desde ahí; `paused` informa el estado. La promesa sigue pendiente durante la pausa, y `stop()` sigue terminando la animación. Una pausa pedida justo después de la llamada se aplica cuando empieza la reproducción, y ambos métodos no hacen nada cuando la animación ya se asentó. Android pausa el animator nativo; iOS congela el reloj de la capa. Buscar una posición con `progress` sigue siendo exclusivo de la Web.
+
 ## Alcance {#scope}
 
 Este efecto está destinado a títulos y pasajes cortos. Por encima de 256 piezas la etiqueta mantiene su texto original y se resuelve con `false`. El texto vacío se completa inmediatamente.

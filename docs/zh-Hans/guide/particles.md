@@ -126,6 +126,22 @@ const remove = scope.use(() => particles(scene, { source: 'top', angle: 90 }))
 
 `scope.use()` 是一个订阅工厂：暂停会消除其影响，并且显式作用域恢复会调用该工厂来创建一个新的工厂。它不会恢复旧的粒子。在 Vue 中，在挂载 ref 后创建它，并让 `useMotionScope()` 在卸载时处理它。
 
+## 暂停与继续 {#pause-and-resume}
+
+这两个函数都返回一个句柄，它仍然可以作为清理函数直接调用：
+
+```ts
+const snow = particles(scene, { source: 'top', angle: 90 })
+snow.pause()
+snow.play()
+
+const burst = scope.add(confetti(button))
+```
+
+`pause()` 让粒子停在原地并停止发射；`play()` 从同一帧继续。暂停的爆发也会停止它的清理计时，因此剩余的粒子会在 `play()` 之后走完生命周期。`suspend()` 和 `resume()` 是给所有者使用的同一种保持；`paused`、`suspended` 和 `disposed` 用于读取状态。在效果附加之前请求的保持会在它开始时生效。
+
+iOS 冻结发射器图层的时钟。Android 停止发射器的帧回调，并在继续时平移它的起始时间。用 `scope.add()` 交给作用域的句柄会在作用域挂起期间暂停，而不是像 `scope.use()` 工厂那样被重新创建。应用进入后台时仍会取消这两种效果。
+
 ## 平台和时机 {#platforms-and-timing}
 
 | 能力                                                   | iOS                  | Android                      |

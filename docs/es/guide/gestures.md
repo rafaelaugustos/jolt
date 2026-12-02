@@ -101,3 +101,17 @@ En Vue, registre `GestureSurface` con `registerElement('GestureSurface', () => G
 La entrada nativa y los resortes activos aún se ejecutan en el subproceso de la interfaz de usuario. Ocupado JavaScript en ese hilo puede retrasarlos. Las devoluciones de llamada explícitas, los oyentes principales existentes y `subscribe()` conservan sus costos de JavaScript. Los inyectores multitáctiles se encuentran únicamente en el arnés de grabación; no se envían como código de aplicación.
 
 `onContactStart` y `onContactEnd` informan el primer y último contacto, incluido un toque que nunca se convierte en una panorámica. Son opcionales y requieren una reconstrucción nativa. El [receta de sábana bajera](./bottom-sheet) los utiliza para asentar un resorte interrumpido por contacto sin interceptar golpes en campos de texto.
+
+## Callbacks de movimiento {#movement-callbacks}
+
+```ts
+gestures(surface, {
+  pan: { axis: 'y' },
+  onMove: ({ y }) => arm(y > threshold),
+  onSettled: ({ y }) => commit(y),
+})
+```
+
+`onMove` informa la posición y la velocidad mientras un contacto mueve los valores, como máximo una vez por fotograma y solo cuando algún valor cambió. `onSettled` informa una vez cuando los valores quedan en reposo después de soltar, de un contacto cancelado o de un `settleTo()` animado. Un nuevo contacto durante el asentamiento lo pospone hasta que los valores reposen otra vez.
+
+Ambos son opcionales. Sin ellos, el controlador no observa fotogramas. Con ellos, Jolt lee los valores nativos en el reloj de fotogramas mientras un contacto o un asentamiento está activo y se detiene cuando reposan. Los callbacks se ejecutan en JavaScript, así que mantenlos ligeros: usa bindings para lo que sigue al dedo y `onMove` para decisiones como cruzar un umbral. No requieren recompilar la parte nativa.

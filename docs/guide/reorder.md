@@ -100,6 +100,14 @@ Handles receive native **Move up** and **Move down** accessibility actions. Supp
 
 Neighbour springs and the drop transition respect Jolt's Reduced Motion setting. Direct finger tracking and edge scrolling remain available. Configure the activation and edge behaviour with `longPress` (150–2000 ms, default 350) and `edge: { size, speed }` (defaults 72 DIPs and 640 DIPs/second).
 
+## Move to an index {#move-to}
+
+```ts
+controller.moveTo('row-7', 0)
+```
+
+`moveTo(key, index)` places an item at its final index, which is what a "send to top" action or a position picker needs. It follows the same commit contract as the other moves: `onCommit` receives the move and the app applies it. It returns `false` for a missing key, the item's current index, an index outside the list, a non-integer, or a paused controller.
+
 ## Native boundary and supported content
 
 Gesture tracking, snapshots, spring displacement and edge scrolling run in compiled UIKit/Android code. Lifecycle decisions, data changes, accessibility/keyboard moves and normal Core cell creation/binding use JavaScript. There is no Jolt pointer/frame subscription to JavaScript; this does **not** make the UI immune to JavaScript blocking its main thread.

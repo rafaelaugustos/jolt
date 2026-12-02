@@ -14,6 +14,35 @@ animate(card, { y: 0 }, { type: 'spring', haptic: 'light' })
 
 Elija `light`, `medium` o `heavy`. Los comentarios se aceptan en **iOS y Android**. Necesitas un dispositivo físico compatible para sentirlo. Un simulador/emulador puede verificar las solicitudes y los tiempos, pero no puede establecer la sensación. La configuración del dispositivo y el hardware deciden si se siente una solicitud; Los estilos no son niveles de intensidad calibrados entre dispositivos.
 
+## A petición {#on-request}
+
+Algunos momentos no tienen una animación que lleve el impacto: un interruptor que confirma, una suelta rechazada, una fila que aterriza en su nuevo lugar. Para ellos, llama a `haptic()`:
+
+```ts
+import { haptic } from '@rafaelaugusto/jolt'
+
+const result = haptic('medium', { view: card })
+if (result.status !== 'requested') showFallback()
+```
+
+Usa los mismos efectos de plataforma y las mismas condiciones que la opción de transición, y devuelve lo ocurrido con la forma que usa la llamada Web:
+
+| `status`      | Significado                                                                                                                                          |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `requested`   | la plataforma aceptó la solicitud; no demuestra que haya vibrado                                                                                     |
+| `disabled`    | el movimiento reducido está activo, o la escala de duración del Animator de Android es 0                                                             |
+| `blocked`     | la app está en segundo plano, la vista está descargada o fuera de la ventana, la ventana de Android no tiene el foco, o Android rechazó la solicitud |
+| `unavailable` | la plataforma no tiene API de respuesta háptica                                                                                                      |
+
+`backend` es `'impact'` en iOS (`UIImpactFeedbackGenerator`), `'feedback'` en Android (`View.performHapticFeedback()`) y `'none'` en el resto. Pasa la `view` a la que pertenece la respuesta: Android ejecuta la solicitud en ella y respeta su `hapticFeedbackEnabled`, e iOS comprueba que esté en una ventana. Sin vista, Jolt usa la ventana de la actividad en primer plano en Android y solo el estado de la aplicación en iOS. Un estilo distinto de `light`, `medium` o `heavy` lanza un `TypeError`.
+
+Un ámbito de movimiento ofrece la misma llamada. Responde `blocked` mientras el ámbito está suspendido y lanza un error cuando ya fue descartado:
+
+```ts
+const scope = motionScope()
+scope.haptic('light', { view: row })
+```
+
 ## Comportamiento Android {#android-behavior}
 
 Jolt llama a [`View.performHapticFeedback()`](https://developer.android.com/develop/ui/views/haptics/haptic-feedback) sin indicadores de omisión ni permiso `VIBRATE`. Respeta la configuración `hapticFeedbackEnabled` de la vista y la preferencia de retroalimentación táctil del sistema. Una solicitud rechazada no se vuelve a intentar como una vibración más fuerte.

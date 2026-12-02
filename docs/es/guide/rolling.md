@@ -86,3 +86,13 @@ await sequence([() => rollTo(score, 10), () => animate(badge, 'popIn')])
 Devuelve un `Animation`: `await`, lee `finished` o llama a `stop()`. La finalización nativa se resuelve con `true`. Al detenerlo, se deja el texto final en su lugar y se resuelve con `false`. Cuando el texto no cambia, la llamada se resuelve con `true` de inmediato. Iniciar otro `rollTo()` en la misma etiqueta cancela el anterior y se deshace del texto en el que se había asentado.
 
 Descargar, una vista nativa diferente, y los cambios que la aplicación hace en el texto o estilo cancelan el rollo y mantienen lo que la aplicación establece. Un `formattedText` se reemplaza por el texto sin formato enrollado. Reduce Motion en iOS y los animadores deshabilitados en Android muestran el texto final inmediatamente y lo resuelven con `true`. Más de 256 posiciones cambiadas muestran el texto final y se resuelven con `false`.
+
+## Pausar y reanudar {#pause-and-resume}
+
+```ts
+const roll = rollTo(balance, 2000)
+roll.pause()
+roll.play()
+```
+
+`pause()` detiene los dígitos en el fotograma actual y `play()` continúa desde ahí; `paused` informa el estado. La promesa sigue pendiente durante la pausa, y `stop()` sigue terminando la animación. Una pausa pedida justo después de la llamada se aplica cuando empieza la reproducción, y ambos métodos no hacen nada cuando la animación ya se asentó. Android pausa el animator nativo; iOS congela el reloj de la capa. Buscar una posición con `progress` sigue siendo exclusivo de la Web.

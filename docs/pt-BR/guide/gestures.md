@@ -101,3 +101,17 @@ No Vue, registre `GestureSurface` com `registerElement('GestureSurface', () => G
 Entrada nativa e springs ao vivo ainda executam na thread de UI. JavaScript ocupado nessa thread pode atrasá-los. Callbacks explícitos, listeners existentes do Core e `subscribe()` mantêm seus custos em JavaScript. Os injetores de multitoque pertencem apenas ao harness de gravação; não são distribuídos como código do aplicativo.
 
 `onContactStart` e `onContactEnd` informam o primeiro e o último contato, inclusive quando ele não vira um pan. São opcionais e exigem recompilação nativa. A [receita de bottom sheet](./bottom-sheet) os usa para concluir um spring interrompido por toque sem interceptar taps em campos de texto.
+
+## Callbacks de movimento {#movement-callbacks}
+
+```ts
+gestures(surface, {
+  pan: { axis: 'y' },
+  onMove: ({ y }) => arm(y > threshold),
+  onSettled: ({ y }) => commit(y),
+})
+```
+
+`onMove` informa a posição e a velocidade enquanto um contato move os valores, no máximo uma vez por frame e só quando algum valor mudou. `onSettled` informa uma vez quando os valores entram em repouso depois de soltar, de um contato cancelado ou de um `settleTo()` animado. Um novo contato durante o assentamento o adia até os valores repousarem de novo.
+
+Os dois são opcionais. Sem eles, o controlador não observa frames. Com eles, o Jolt lê os valores nativos no relógio de frames enquanto um contato ou um assentamento está ativo e para quando eles repousam. Os callbacks rodam em JavaScript, então mantenha-os leves: use bindings para o que acompanha o dedo e `onMove` para decisões como cruzar um limite. Não exigem rebuild nativo.

@@ -122,6 +122,15 @@ Release checks change the actual system font from normal to an enlarged setting 
 <Clip name="scroll-header-large-text-ios" caption="iOS 26.2, iPhone 17 simulator, English: actual system text enlargement, long-title wrapping, the same anchored track, drag, native jump/tap and restoration. Original speed; simulator validation only." />
 <Clip name="scroll-header-large-text-android" caption="Android 16 / API 36 emulator, English: actual font_scale 1 → 2 → 1, wrapped compact title, anchored recycled row, drag and exact native jump. Real ADB input at original speed; no physical-device performance claim." />
 
+## Scroll to an item {#scroll-to-item}
+
+```ts
+header.scrollToItem('message-42', true)
+header.scrollToItem(3)
+```
+
+`scrollToItem(item, animated?)` accepts a data index or, as on the Web, the item's stable key from `keys()`. It returns `true` when the scroll was requested and `false` when the key is unknown or the composition is not ready yet. An invalid index still throws a `RangeError`, and a key on a composition without keys throws a `TypeError`. The item lands below the pinned toolbar and section. Animated scrolling becomes immediate under reduced motion.
+
 ## Screen readers
 
 The native adapter transfers accessibility focus between the expanded and compact titles only when the disappearing title or toolbar owns it. Scrolling while reading another control does not pull focus back to the title. The covered hero, inactive title and toolbar controls leave the accessibility tree; fully covered realized rows are excluded until exposed again. Disposal restores the flags owned by the adapter.

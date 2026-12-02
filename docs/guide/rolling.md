@@ -86,3 +86,13 @@ await sequence([() => rollTo(score, 10), () => animate(badge, 'popIn')])
 Returns an `Animation`: `await` it, read `finished`, or call `stop()`. Native completion resolves with `true`. Stopping leaves the final text in place and resolves with `false`. When the text does not change, the call resolves with `true` at once. Starting another `rollTo()` on the same label cancels the previous one and rolls from the text it had settled on.
 
 Unload, a different native view, and changes the app makes to the text or style cancel the roll and keep what the app set. A `formattedText` is replaced by the rolled plain text. Reduce Motion on iOS and disabled animators on Android show the final text immediately and resolve with `true`. More than 256 changed positions show the final text and resolve with `false`.
+
+## Pause and resume {#pause-and-resume}
+
+```ts
+const roll = rollTo(balance, 2000)
+roll.pause()
+roll.play()
+```
+
+`pause()` holds the digits on the current frame and `play()` continues from there; `paused` reports the state. The promise stays pending while paused, and `stop()` still ends it. A pause requested right after the call applies when playback starts, and both methods do nothing once the animation has settled. Android pauses the native animator; iOS freezes the layer's clock. Seeking with `progress` remains Web-only.

@@ -100,6 +100,14 @@ sorting.dispose() // restore cells and remove native input/actions
 
 相邻弹簧和下降过渡遵循 Jolt 的简化运动设置。直接手指跟踪和边缘滚动仍然可用。使用 `longPress`（150–2000 毫秒，默认 350）和 `edge: { size, speed }`（默认 72 DIPs 和 640 DIPs/秒）配置激活和边缘行为。
 
+## 移动到指定索引 {#move-to}
+
+```ts
+controller.moveTo('row-7', 0)
+```
+
+`moveTo(key, index)` 把一项放到它的最终索引，适合“移到顶部”这类操作或位置选择器。它遵循与其他移动相同的提交约定：`onCommit` 收到这次移动，由应用来应用它。键不存在、索引就是该项当前的位置、索引超出列表、不是整数，或控制器处于暂停状态时，返回 `false`。
+
 ## 原生边界和支持的内容 {#native-boundary-and-supported-content}
 
 手势跟踪、快照、弹簧位移和边缘滚动在编译的 UIKit/Android 代码中运行。生命周期决策、数据更改、可访问性/键盘移动和正常的核心单元创建/绑定使用 JavaScript。没有 Jolt 指针/帧订阅到 JavaScript；这确实使 **不** 使 UI 免受 JavaScript 阻塞其主线程的影响。

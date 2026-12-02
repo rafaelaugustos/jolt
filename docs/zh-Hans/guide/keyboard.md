@@ -78,6 +78,17 @@ const off = onKeyboard(({ visible, height, duration, transition }) => {
 
 在 Vue 中，[`useKeyboard()`](./vue#keyboard) 提供了一个在组件卸载之前保持最新的引用。
 
+## 读取当前状态 {#current-keyboard}
+
+```ts
+import { currentKeyboard, onKeyboard } from '@rafaelaugusto/jolt'
+
+const off = onKeyboard(apply)
+apply(currentKeyboard())
+```
+
+`currentKeyboard()` 返回 `onKeyboard()` 最近一次报告的状态，字段相同。可以用它来布局页面，而不必等待下一次变化。它只是读取，不会安装观察器：只有在存在 `onKeyboard()` 监听器时才会跟踪状态，第一个监听器订阅时从隐藏状态开始。上文提到的 iOS 限制同样适用：已经打开的键盘要到下一次变化时才会被知道。在 Web 上，同样的读取是键盘句柄上的 `snapshot()`。
+
 ## 清理 {#cleanup}
 
 返回值消除效果：

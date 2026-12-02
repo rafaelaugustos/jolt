@@ -48,6 +48,21 @@ stopLoading() // when the content is ready
 
 显式清理也会删除侦听器并防止任何重新启动。保留该函数并在拥有的组件被释放时调用它。
 
+## 暂停与继续 {#pause-and-resume}
+
+返回的清理函数同时也是一个句柄：
+
+```ts
+const busy = loader(indicator, { style: 'dots' })
+busy.pause()
+busy.play()
+busy()
+```
+
+`pause()` 让指示器停在当前帧，`play()` 继续播放而不会重新开始循环。`suspend()` 和 `resume()` 是给所有者（例如被缓存的页面）使用的同一种保持，只有两者都没有保持时指示器才会运行。`paused`、`suspended` 和 `disposed` 用于读取状态。在目标加载之前请求的保持会在指示器创建时生效。
+
+用 `scope.add(loader(view))` 交给作用域，即可在作用域挂起期间暂停，并在销毁时移除。在不运行 loader 的 Android 上，句柄不起作用，并且已经处于 `disposed` 状态。
+
 ## Reduce Motion and platforms {#reduce-motion-and-platforms}
 
 启用“减少运动”后，点、条或环仍然可见，但没有动画。加载器在加载时响应首选项更改，如果设置被禁用，则恢复运动。

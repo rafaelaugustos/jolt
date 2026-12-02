@@ -52,3 +52,54 @@ Descarregar a lista também remove o efeito, então uma página em cache precisa
 [Receitas nativas completas](recipes.md)
 
 Cada linha também libera sua animação de entrada ao descarregar e estabiliza as propriedades que ela possui. O vínculo não retém células fora da tela até a lista inteira descarregar.
+
+## Views entrando em um ScrollView {#viewport-enter}
+
+Cards, seções e itens de uma linha do tempo dentro de um `ScrollView` comum não são linhas de lista. `viewportEnter()` toca uma entrada quando cada um deles aparece na rolagem:
+
+```ts
+import { viewportEnter } from '@rafaelaugusto/jolt'
+
+const entrance = viewportEnter(cards, 'fadeInUp', {
+  amount: 0.3,
+  transition: { type: 'spring', duration: 620, stagger: 70 },
+})
+```
+
+Os alvos são views ou refs. A animação é um conjunto de keyframes ou um preset, `fadeInUp` quando omitida. Alvos que entram na mesma passada são espaçados por `stagger`.
+
+| Opção        | Padrão                                | Significado                                                                                                  |
+| ------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `root`       | o `ScrollView` ancestral mais próximo | o ancestral rolável a observar                                                                               |
+| `once`       | `true`                                | toca só na primeira vez; `false` repete depois que o alvo sai por completo e volta                           |
+| `amount`     | `'some'`                              | fração do alvo que precisa estar dentro: de 0 a 1, `'some'` ou `'all'`                                       |
+| `margin`     | `0`                                   | DIPs somados à caixa do root, como um número ou `{ top, right, bottom, left }`; valores negativos a encolhem |
+| `transition` | nenhum                                | as opções ou o nome de spring que `animate()` aceita                                                         |
+| `disabled`   | `false`                               | começa sem observar                                                                                          |
+
+Os dois eixos contam, então um `ScrollView` horizontal funciona do mesmo jeito. Um alvo maior que o root é medido em relação à área do root.
+
+A visibilidade vem dos eventos de scroll do root e das mudanças de layout do alvo e de seus ancestrais. As posições são medidas uma vez após uma mudança de layout e, dali em diante, comparadas com o offset da rolagem; não há timer nem trabalho por frame enquanto nada se move. Um alvo que sai no meio da entrada assenta nos valores finais.
+
+Descarregar um alvo libera seus listeners, e carregá-lo de novo volta a observá-lo. Chame `refresh()` depois de mover um alvo para outro pai, ou depois que uma transformação mudou a posição dele sem layout. O handle também informa e controla o observador:
+
+```ts
+entrance.pending
+entrance.completed
+entrance.update({ disabled: true })
+entrance.refresh()
+entrance.dispose()
+```
+
+`pending` conta as entradas tocando agora e `completed` os alvos que terminaram a sua. Desativar assenta o que está tocando e conta os alvos visíveis como já entrados.
+
+Com movimento reduzido, as transformações saltam para os valores finais, então nada se desloca; a opacidade mantém o tempo, como em `animate()`.
+
+Um escopo de movimento é dono dela como dos outros helpers. A suspensão para de observar e assenta o que está tocando, a retomada mede de novo, e descartar o escopo descarta a entrada:
+
+```ts
+const scope = motionScope()
+scope.viewportEnter(cards, 'fadeInUp', { once: false })
+```
+
+Linhas recicladas de `ListView` continuam com `animateItems()`. As unidades são DIPs; o `viewportEnter()` da Web recebe margens CSS e observa elementos com `IntersectionObserver`.

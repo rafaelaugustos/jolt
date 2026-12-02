@@ -48,6 +48,16 @@ Returns an `Animation`: `await` it, read `finished`, or call `stop()`. Native co
 
 Unload, a different native view, or changes to text/style cancel playback and restore the full text; on iOS, resized bounds do too. App changes to text and accessibility labels are preserved. Reduce Motion on iOS and Remove animations on Android (animators disabled) skip the entrance; enabling Reduce Motion during playback restores the full text immediately and resolves with `true`.
 
+## Pause and resume {#pause-and-resume}
+
+```ts
+const entrance = animateText(title, { by: 'word' })
+entrance.pause()
+entrance.play()
+```
+
+`pause()` holds every piece on the current frame and `play()` continues from there; `paused` reports the state. The promise stays pending while paused, and `stop()` still ends it. A pause requested right after the call applies when playback starts, and both methods do nothing once the animation has settled. Android pauses the native animator; iOS freezes the layer's clock. Seeking with `progress` remains Web-only.
+
 ## Scope
 
 This effect is intended for titles and short passages. Above 256 pieces the label keeps its original text and resolves with `false`. Empty text completes immediately.
