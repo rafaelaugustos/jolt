@@ -1,6 +1,6 @@
 # Montaje, colecciones y scroll horizontal Web
 
-**Disponible desde 0.1.0-rc.8.** Estas adiciones resuelven #334, #336 y #337. El runtime experimental `/web` funciona directamente o con Vue, sin otro motor en los componentes.
+**Disponible desde 0.1.0-rc.8.** Estas adiciones resuelven #334, #336 y #337. El runtime `/web` funciona directamente o con Vue, sin otro motor en los componentes.
 
 ## Vue y Nuxt: esperar la conexión {#nuxt}
 

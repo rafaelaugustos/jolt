@@ -31,7 +31,7 @@ if (card) {
 
 Crie o runtime após a montagem no navegador e chame `motion.dispose()` quando a aplicação ou o componente for desmontado. O [adaptador opcional `/web/vue`](./web-vue) gerencia os recursos pelo ciclo de vida do Vue. O import principal e `/vue` atendem ao NativeScript; eles não mudam automaticamente para o DOM.
 
-As APIs Web são **experimentais**. Comece pelo [runtime Web](./web-runtime), depois explore [movimento contínuo](./web-dynamic), [gestos e rolagem](./web-gestures) e [gradientes, carregamento e texto](./web-effects). Cada guia descreve os alvos compatíveis e seus limites.
+Comece pelo [runtime Web](./web-runtime), depois explore [movimento contínuo](./web-dynamic), [gestos e rolagem](./web-gestures) e [gradientes, carregamento e texto](./web-effects). Cada guia descreve os alvos compatíveis e seus limites.
 
 ## SwiftUI (Beta)
 

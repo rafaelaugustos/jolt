@@ -4,9 +4,9 @@
 
 **Also in RC.7:** [resource scopes, pointer/viewport helpers and continuous Vue setup](./web-lifecycle), plus [overlay geometry, shared elements, complete recipes and diagnostics](./web-interactions). Mavis adoption remains separate.
 
-**Since RC.7:** [colors, borders, continuous paint, real size, FLIP and seekable scenes](./web-visual) extend this runtime. The Web APIs remain experimental; full parity is tracked in [#236](https://github.com/rafaelaugustos/jolt/issues/236).
+**Since RC.7:** [colors, borders, continuous paint, real size, FLIP and seekable scenes](./web-visual) extend this runtime. Full parity is tracked in [#236](https://github.com/rafaelaugustos/jolt/issues/236).
 
-The experimental `@rafaelaugusto/jolt/web/vue` entry ships in **0.1.0-rc.5** and connects a declared DOM ref to the [Web runtime](./web-runtime). Install Vue 3.5 separately. Native `/vue` retains its NativeScript meaning; the imperative `/web` entry does not install Vue. See [installation](./install#experimental-web-candidate).
+The `@rafaelaugusto/jolt/web/vue` entry ships since **0.1.0-rc.5** and connects a declared DOM ref to the [Web runtime](./web-runtime). Install Vue 3.5 separately. Native `/vue` retains its NativeScript meaning; the imperative `/web` entry does not install Vue. See [installation](./install#experimental-web-candidate).
 
 <Clip name="web-vue-chromium" :width="720" caption="Chromium 156 on macOS arm64: real pointer and keyboard input reverses a leave, presses the card, retargets application scale while held, replaces the surface and completes hide/show. Original-speed browser capture; not physical-device performance evidence." />
 
@@ -34,7 +34,7 @@ const motion = useWebMotion(surface, {
 </template>
 ```
 
-Call the composable synchronously in `setup`. It creates a runtime lazily for the target's document. Imports and SSR rendering do not require browser globals. `animate`, `set`, `press` and `stop` operate on the current mounted DOM ref; calling them before mounting or after scope disposal throws. `configure` uses the Web runtime policy. Framework component instances, `$el` discovery and generic compound-component refs are outside this experimental contract.
+Call the composable synchronously in `setup`. It creates a runtime lazily for the target's document. Imports and SSR rendering do not require browser globals. `animate`, `set`, `press` and `stop` operate on the current mounted DOM ref; calling them before mounting or after scope disposal throws. `configure` uses the Web runtime policy. Framework component instances, `$el` discovery and generic compound-component refs are outside this contract.
 
 The returned `transition` object supplies `css: false`, enter/leave and cancellation hooks. Bind it to Vue's `Transition`; retain application hooks such as `@before-leave` and `@after-leave`. Recipes use the same keyframes and transitions as the imperative runtime and must have finite duration. The adapter has no solver or frame loop of its own.
 

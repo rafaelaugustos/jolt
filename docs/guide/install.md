@@ -4,7 +4,7 @@
 npm install @rafaelaugusto/jolt@next
 ```
 
-RC.6 includes [continuous Web motion](./web-dynamic), with values, followers and drag/snap, plus [numeric mappings, geometry refresh and vertical scroll](./web-support). The Web APIs remain experimental.
+RC.6 includes [continuous Web motion](./web-dynamic), with values, followers and drag/snap, plus [numeric mappings, geometry refresh and vertical scroll](./web-support).
 
 This guide targets **0.1.0-rc.19**. Release candidates use the `next` tag. The native 0.1.0 feature scope is frozen while compatibility and release validation continue. NativeScript consumers require `@nativescript/core` 8.9 or later. It doesn't depend on a framework: it takes a view, or an element that holds one, so it works with NativeScript-Vue, Angular, Svelte or plain NativeScript. NativeScript-Vue apps can also import `@rafaelaugusto/jolt/vue` for [directives and a transition component](./vue).
 
@@ -12,9 +12,9 @@ Jolt includes native helpers on iOS and Android. Rebuild the native app after in
 
 The current release candidate is **0.1.0-rc.19**. To pin it, use `npm install @rafaelaugusto/jolt@0.1.0-rc.19`. For [external native property adapters](./native-properties), install matching `@rafaelaugusto/jolt-native@0.1.0-rc.19` and rebuild the native application.
 
-## Experimental Web entries {#experimental-web-candidate}
+## Web entries {#experimental-web-candidate}
 
-Starting with **0.1.0-rc.5**, the package includes experimental `/web` and `/web/vue` entries. Install the published candidate directly; add Vue only when using the Vue DOM adapter. The root import and `/vue` remain native entries.
+Starting with **0.1.0-rc.5**, the package includes `/web` and `/web/vue` entries. Install the published candidate directly; add Vue only when using the Vue DOM adapter. The root import and `/vue` remain native entries.
 
 ```sh
 npm install @rafaelaugusto/jolt@0.1.0-rc.19
@@ -80,7 +80,7 @@ NativeScript and NativeScript-Vue are optional peers at the package level so the
 
 The desktop entries have no peer dependency. `appKitMotion(view, options?)` uses the AppKit and QuartzCore globals of the host, and `windowsMotion(element, Windows, options?)` takes the `Windows` namespace as an argument; the tested runtimes are `@nativescript/macos-node-api 0.5.0-beta.0` and `@nativescript/windows-napi 1.0.0-beta.20`. Both default to `timeScale: 1` and `reducedMotion: 'user'`; the [API reference](./api#desktop-entries) lists the transition defaults.
 
-The Web API is experimental: it exposes a document-owned runtime with finite playback, continuous motion, scroll and types, without driver registration, internal diagnostics or portable component references. `/core` and deep implementation paths are not exported; every importable entry is in the [table above](#entries). DOM typings are required for the browser API; its reachable declarations do not require native globals. Coordinates use CSS pixels, rotation uses degrees, and scale uses factors. See [finite Web playback](./web-runtime) for capabilities, cleanup and CSS ownership limits.
+The Web API exposes a document-owned runtime with finite playback, continuous motion, scroll and types, without driver registration, internal diagnostics or portable component references. `/core` and deep implementation paths are not exported; every importable entry is in the [table above](#entries). DOM typings are required for the browser API; its reachable declarations do not require native globals. Coordinates use CSS pixels, rotation uses degrees, and scale uses factors. See [finite Web playback](./web-runtime) for capabilities, cleanup and CSS ownership limits.
 
 The [packed consumer checks](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/package-consumers.md) cover Vite development/production, SSR, NodeNext/Bundler types and the existing native entries. The optional Vue Web entry has its own packed consumer, covering declarations, direct/Vite SSR, real enter/leave and press in development and production.
 

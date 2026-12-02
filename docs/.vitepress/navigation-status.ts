@@ -52,7 +52,6 @@ const markers: Record<string, Marker> = {
   'swiftui-advanced': { status: 'beta', availability: 'published' },
   'web-frameworks': { status: 'beta', availability: 'published' },
   'portable-tools': { status: 'beta', availability: 'published' },
-  'web-runtime': { status: 'beta', availability: 'published' },
   swiftui: { status: 'beta', availability: 'published' },
   'swiftui-characters': { status: 'beta', availability: 'published' },
   'swiftui-geometry': { status: 'beta', availability: 'published' },

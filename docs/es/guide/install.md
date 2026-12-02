@@ -4,7 +4,7 @@
 npm install @rafaelaugusto/jolt@next
 ```
 
-RC.6 incluye [movimiento continuo Web](./web-dynamic), con valores, followers y drag/snap, además de [mapeos numéricos, geometría y scroll vertical](./web-support). Las APIs Web siguen experimentales.
+RC.6 incluye [movimiento continuo Web](./web-dynamic), con valores, followers y drag/snap, además de [mapeos numéricos, geometría y scroll vertical](./web-support).
 
 Esta guía cubre la **0.1.0-rc.19**. Las versiones candidatas usan la etiqueta `next`. El alcance nativo de 0.1.0 está congelado mientras se valida la compatibilidad y se prepara la versión estable. Los consumidores NativeScript requieren `@nativescript/core` 8.9 o posterior. Es independiente del framework: recibe una vista o un elemento que la contiene, por lo que funciona con NativeScript-Vue, Angular, Svelte o NativeScript sin framework. Las aplicaciones NativeScript-Vue también pueden importar `@rafaelaugusto/jolt/vue` para usar [directivas y un componente de transición](./vue).
 
@@ -12,9 +12,9 @@ Jolt incluye código auxiliar nativo en iOS y Android. Vuelve a compilar la apli
 
 La versión candidata actual es **0.1.0-rc.19**. Para fijar esa versión, usa `npm install @rafaelaugusto/jolt@0.1.0-rc.19`. Si utilizas [adaptadores de propiedades nativas externas](./native-properties), instala también `@rafaelaugusto/jolt-native@0.1.0-rc.19` y vuelve a compilar la aplicación nativa.
 
-## Entradas Web experimentales {#experimental-web-candidate}
+## Entradas Web {#experimental-web-candidate}
 
-Desde **0.1.0-rc.5**, el paquete incluye las entradas experimentales `/web` y `/web/vue`. Instala directamente la candidata publicada; añade Vue solo para el adapter Vue DOM. La raíz y `/vue` siguen siendo entradas nativas.
+Desde **0.1.0-rc.5**, el paquete incluye las entradas `/web` y `/web/vue`. Instala directamente la candidata publicada; añade Vue solo para el adapter Vue DOM. La raíz y `/vue` siguen siendo entradas nativas.
 
 ```sh
 npm install @rafaelaugusto/jolt@0.1.0-rc.19
@@ -80,7 +80,7 @@ NativeScript y NativeScript-Vue son peers opcionales del paquete para evitar su 
 
 Las entradas de escritorio no tienen peer dependency. `appKitMotion(view, options?)` usa los globales de AppKit y QuartzCore del host, y `windowsMotion(element, Windows, options?)` recibe el namespace `Windows` como argumento; los runtimes probados son `@nativescript/macos-node-api 0.5.0-beta.0` y `@nativescript/windows-napi 1.0.0-beta.20`. Ambas usan `timeScale: 1` y `reducedMotion: 'user'` de forma predeterminada; la [referencia de la API](./api#desktop-entries) indica los valores predeterminados de las transiciones.
 
-La API Web es experimental: expone un runtime por documento con reproducción finita, movimiento continuo, scroll y tipos, sin registro de drivers, diagnósticos internos ni referencias portátiles de componentes. No exporta `/core` ni rutas internas; cada entrada importable está en la [tabla anterior](#entries). La API del navegador requiere tipos DOM; sus declaraciones no requieren globals nativos. Las coordenadas usan píxeles CSS, la rotación usa grados y la escala usa factores. Consulta [reproducción Web finita](./web-runtime) para capacidades, limpieza y límites del control de CSS.
+La API Web expone un runtime por documento con reproducción finita, movimiento continuo, scroll y tipos, sin registro de drivers, diagnósticos internos ni referencias portátiles de componentes. No exporta `/core` ni rutas internas; cada entrada importable está en la [tabla anterior](#entries). La API del navegador requiere tipos DOM; sus declaraciones no requieren globals nativos. Las coordenadas usan píxeles CSS, la rotación usa grados y la escala usa factores. Consulta [reproducción Web finita](./web-runtime) para capacidades, limpieza y límites del control de CSS.
 
 Los [checks del paquete instalado](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/package-consumers.md) cubren Vite en desarrollo/producción, SSR, tipos NodeNext/Bundler y las entradas nativas existentes. La entrada Vue Web opcional tiene su propio consumidor del tarball, con tipos, SSR directo/Vite, entrada/salida y pulsación reales en desarrollo y producción.
 

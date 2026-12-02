@@ -16,7 +16,7 @@
 
 ## O que roda de verdade
 
-Todos os previews usam o runtime experimental Jolt Web existente. Só o experimento selecionado fica montado. Sair do viewport suspende seu escopo; voltar o recria. Trocar de demo ou sair da página descarta listeners, efeitos e vínculos com o DOM. Redimensionar recalcula os limites geométricos. As preferências de movimento reduzido do site e do sistema continuam respeitadas.
+Todos os previews usam o runtime Jolt Web existente. Só o experimento selecionado fica montado. Sair do viewport suspende seu escopo; voltar o recria. Trocar de demo ou sair da página descarta listeners, efeitos e vínculos com o DOM. Redimensionar recalcula os limites geométricos. As preferências de movimento reduzido do site e do sistema continuam respeitadas.
 
 Os trechos mostram a integração principal e pressupõem refs DOM já montadas. O guia da API detalha a estrutura, o ciclo de vida e os limites. A navegação compartilhada troca uma cena local da demo; o aplicativo continua responsável pelas rotas. O adaptador Vue está em [Integração Web](./web-vue). Alvos de drop, eventos nomeados, trajetórias, rotação 3D e canais de sombra estão em [Interação e profundidade](./interaction-depth); grupos de propriedades e desenho em lote estão em [Base portátil](./portable-foundations).
 

@@ -1,6 +1,6 @@
 # Press
 
-For the experimental browser API, see [Web press feedback](./web-press). This page documents native press.
+For the browser API, see [Web press feedback](./web-press). This page documents native press.
 
 ```ts
 const remove = press(button) // scales to 0.96 while pressed

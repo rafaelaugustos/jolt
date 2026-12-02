@@ -1,6 +1,6 @@
 # Partículas y confeti {#particles-and-confetti}
 
-Equivalente Web experimental: [partículas, superficies e imágenes](./web-surfaces). Disponible desde RC.10.
+Equivalente Web: [partículas, superficies e imágenes](./web-surfaces). Disponible desde RC.10.
 
 ## Confeti {#confetti}
 

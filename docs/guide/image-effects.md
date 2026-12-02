@@ -1,6 +1,6 @@
 # Image effects
 
-Experimental Web equivalent: see [Web particles, surfaces and images](./web-surfaces). Available since RC.10.
+Web equivalent: see [Web particles, surfaces and images](./web-surfaces). Available since RC.10.
 
 `imageEffect()` adds ripple, touch distortion, dissolve and liquid masks to a NativeScript `Image`. These APIs require a native rebuild after installing the package. They operate on loaded raster images, with optional local video textures on iOS. Arbitrary view trees, SVG and animated images remain unsupported.
 

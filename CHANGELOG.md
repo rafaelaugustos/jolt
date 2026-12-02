@@ -14,6 +14,7 @@
 - Bring the guides back in step with the source, list every public entry in the install table and the API reference, and fail the docs build when a guide names an entry that is not exported or an older release in an install command (#565).
 - Return callable handles with `pause`, `play`, `suspend` and `resume` from native `shimmer`, `loader`, `particles` and `confetti`; pause and resume `animateText` and `rollTo`; add `springValue.stop()` and `jump()`, `gestures()` `onMove` and `onSettled`, `reorder().moveTo()`, key-based `scrollToItem` and an exported `currentKeyboard()` (#566).
 - Preview a bottom sheet dismissal with the Android 14 back gesture through the `predictiveBack` option. A back with nothing to preview still reaches `activityBackPressedEvent` listeners (#567).
+- The Web runtime (`/web`) and its Vue adapter (`/web/vue`) are no longer marked experimental in the guides. The React DOM, Angular, Svelte and Solid Web adapters and the inspection and replay tools remain Beta.
 
 ## 0.1.0-rc.18.4 (2026-11-30)
 

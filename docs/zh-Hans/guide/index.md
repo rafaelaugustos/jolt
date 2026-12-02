@@ -31,7 +31,7 @@ if (card) {
 
 在浏览器挂载后创建运行时，并在应用或组件卸载时调用 `motion.dispose()`。[可选的 `/web/vue` 适配器](./web-vue)通过 Vue 生命周期管理资源。包的主入口和 `/vue` 面向 NativeScript，不会自动切换到 DOM。
 
-Web API 仍处于**实验阶段**。从 [Web 运行时](./web-runtime)开始，再了解[连续运动](./web-dynamic)、[手势与滚动](./web-gestures)以及[渐变、加载与文本](./web-effects)。各指南分别说明支持的目标和限制。
+从 [Web 运行时](./web-runtime)开始，再了解[连续运动](./web-dynamic)、[手势与滚动](./web-gestures)以及[渐变、加载与文本](./web-effects)。各指南分别说明支持的目标和限制。
 
 ## SwiftUI（测试版）{#swiftui-beta}
 
