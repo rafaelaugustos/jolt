@@ -133,6 +133,7 @@ public enum JoltGestureContact: Hashable, Sendable { case pan, pinch, rotation }
 }
 private struct GestureMotion: ViewModifier {
   @ObservedObject var model: JoltGestureModel
+  let accessibility: JoltGestureAccessibility
   @JoltSceneActivity private var sceneActive
   @Environment(\.isEnabled) private var enabled
   @Environment(\.accessibilityReduceMotion) private var reduced
@@ -219,13 +220,13 @@ private struct GestureMotion: ViewModifier {
         magnification: direction == .increment ? 1.2 : 1 / 1.2,
         around: .init(x: model.position.x, y: model.position.y))
     }
-    .accessibilityAction(named: Text("Rotate left")) {
+    .accessibilityAction(named: Text(accessibility.rotateLeft)) {
       try? model.change(rotation: -15, around: .init(x: model.position.x, y: model.position.y))
     }
-    .accessibilityAction(named: Text("Rotate right")) {
+    .accessibilityAction(named: Text(accessibility.rotateRight)) {
       try? model.change(rotation: 15, around: .init(x: model.position.x, y: model.position.y))
     }
-    .accessibilityAction(named: Text("Reset transform")) {
+    .accessibilityAction(named: Text(accessibility.reset)) {
       try? model.settle(to: .init(), reducedMotion: reduced || appReduced)
     }
     .onAppear {
@@ -253,7 +254,9 @@ private struct PlatformGesture<Input: Gesture>: ViewModifier {
   }
 }
 extension View {
-  public func joltGestures(_ model: JoltGestureModel) -> some View {
-    modifier(GestureMotion(model: model))
+  public func joltGestures(
+    _ model: JoltGestureModel, accessibility: JoltGestureAccessibility = .init()
+  ) -> some View {
+    modifier(GestureMotion(model: model, accessibility: accessibility))
   }
 }
