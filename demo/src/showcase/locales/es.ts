@@ -123,6 +123,10 @@ export const spanish: Record<string, string> = {
   'Back to the cover': 'Volver a la portada',
   'Pull down for fresh tracks.': 'Desliza hacia abajo para actualizar.',
   'Refreshing…': 'Actualizando…',
+  'Ring: classic': 'Anillo: clásico',
+  'Ring: night': 'Anillo: nocturno',
+  'Ring: yours': 'Anillo: el tuyo',
+  'Release to refresh': 'Suelta para actualizar',
   'Refresh cancelled.': 'Actualización cancelada.',
   'Fresh tracks. Your place stays.': 'Nuevas canciones. Tu posición se mantiene.',
   'Could not refresh. Pull to try again.':
