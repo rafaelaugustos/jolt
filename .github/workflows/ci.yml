@@ -85,6 +85,8 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             benchmarks/native-app/package-lock.json
+      # The consumer fixtures resolve their dependencies without a lockfile; npm 10 crashes on that tree.
+      - run: npm install --global npm@11
       - run: npm ci && npm ci --prefix benchmarks/angular-tools
       - run: npm ci
         working-directory: benchmarks/native-app
