@@ -607,12 +607,11 @@ it('compiles delayed XAML keyframes and follows the Windows animation setting', 
   class TranslateTransform {}
   class TransformGroup {}
   let settings!: { AnimationsEnabled: boolean; AnimationsEnabledChanged?: unknown }
+  const initial = { X: 0, Y: 0 }
   const element = {
     Opacity: 0,
     RenderTransform: undefined as unknown,
-    ActualWidth: 200,
-    ActualHeight: 80,
-    SizeChanged: undefined as (() => void) | null | undefined,
+    RenderTransformOrigin: initial,
   }
   vi.stubGlobal('performance', { now: () => 0 })
   const owner = windowsMotion(element, {
@@ -676,23 +675,25 @@ it('compiles delayed XAML keyframes and follows the Windows animation setting', 
   owner.animate({ scale: 1.5 }, 'snappy')
   expect(stories).toHaveLength(2)
   expect([transform.ScaleX, transform.ScaleY]).toEqual([1.5, 1.5])
-  expect([transform.CenterX, transform.CenterY]).toEqual([100, 40])
-  element.ActualWidth = 300
-  element.ActualHeight = 120
-  element.SizeChanged!()
-  expect([transform.CenterX, transform.CenterY]).toEqual([150, 60])
+  expect(element.RenderTransformOrigin).toEqual({ X: 0.5, Y: 0.5 })
+  expect([transform.CenterX, transform.CenterY]).toEqual([0, 0])
   owner.configure({ origin: { x: 0, y: 1 } })
-  expect([transform.CenterX, transform.CenterY]).toEqual([0, 120])
-  element.ActualHeight = 100
+  expect(element.RenderTransformOrigin).toEqual({ X: 0, Y: 1 })
   owner.animate({ rotate: 90 })
-  expect([transform.CenterX, transform.CenterY]).toEqual([0, 100])
+  expect([transform.CenterX, transform.CenterY]).toEqual([0, 0])
   expect(transform.TranslateY).toBe(0)
+  expect(initial).toEqual({ X: 0, Y: 0 })
   owner.dispose()
   expect(settings.AnimationsEnabledChanged).toBeNull()
-  expect(element.SizeChanged).toBeNull()
+  expect(element.RenderTransformOrigin).toEqual({ X: 0, Y: 0 })
+  expect(Object.keys(element)).toEqual([
+    'Opacity',
+    'RenderTransform',
+    'RenderTransformOrigin',
+  ])
 })
 
-it('centres the XAML composite it adds beside an existing translation', () => {
+it('leaves XAML composite centres alone and restores the host origin', () => {
   class CompositeTransform {
     CenterX = 0
     CenterY = 0
@@ -716,39 +717,48 @@ it('centres the XAML composite it adds beside an existing translation', () => {
   const element = {
     Opacity: 1,
     RenderTransform: translation as unknown,
-    ActualWidth: 120,
-    ActualHeight: 40,
+    RenderTransformOrigin: { X: 0.25, Y: 0.75 },
   }
   vi.stubGlobal('performance', { now: () => 0 })
-  const owner = windowsMotion(
-    element,
-    {
-      UI: {
-        Xaml: {
-          Markup: { XamlReader: { Load: () => ({}) } },
-          Media: {
-            TranslateTransform,
-            CompositeTransform,
-            TransformGroup,
-            Animation: { Storyboard: { SetTarget() {} } },
-          },
-        },
-        ViewManagement: {
-          UISettings: class {
-            AnimationsEnabled = false
-          },
+  const runtime = {
+    UI: {
+      Xaml: {
+        Markup: { XamlReader: { Load: () => ({}) } },
+        Media: {
+          TranslateTransform,
+          CompositeTransform,
+          TransformGroup,
+          Animation: { Storyboard: { SetTarget() {} } },
         },
       },
-    } as never,
-    { origin: { x: 1, y: 0.5 } },
-  )
+      ViewManagement: {
+        UISettings: class {
+          AnimationsEnabled = false
+        },
+      },
+    },
+  } as never
+  const owner = windowsMotion(element, runtime, { origin: { x: 1, y: 0.5 } })
+  expect(element.RenderTransformOrigin).toEqual({ X: 1, Y: 0.5 })
   owner.animate({ x: 60 })
   expect(element.RenderTransform).toBe(translation)
   owner.animate({ scale: 0.5 })
   const group = element.RenderTransform as TransformGroup
   const composite = group.Children.list[0] as CompositeTransform
   expect(group.Children.list[1]).toBe(translation)
-  expect([composite.ScaleX, composite.CenterX, composite.CenterY]).toEqual([0.5, 120, 20])
+  expect([composite.ScaleX, composite.CenterX, composite.CenterY]).toEqual([0.5, 0, 0])
   expect(translation.X).toBe(60)
   owner.dispose()
+  expect(element.RenderTransformOrigin).toEqual({ X: 0.25, Y: 0.75 })
+
+  const own = new CompositeTransform()
+  own.CenterX = 7
+  own.CenterY = 9
+  const hosted = { Opacity: 1, RenderTransform: own as unknown }
+  const second = windowsMotion(hosted, runtime)
+  second.animate({ rotate: 30, scale: 2 })
+  expect([own.Rotation, own.ScaleX, own.CenterX, own.CenterY]).toEqual([30, 2, 7, 9])
+  expect(hosted).toMatchObject({ RenderTransformOrigin: { X: 0.5, Y: 0.5 } })
+  second.dispose()
+  expect(hosted).toMatchObject({ RenderTransformOrigin: { X: 0, Y: 0 } })
 })

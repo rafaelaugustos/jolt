@@ -32,12 +32,14 @@ interface XamlRuntime {
     }
   }
 }
+interface XamlPoint {
+  X: number
+  Y: number
+}
 interface Element {
   Opacity: number
   RenderTransform: any
-  ActualWidth?: number
-  ActualHeight?: number
-  SizeChanged?: (() => void) | null
+  RenderTransformOrigin?: XamlPoint
 }
 const installed = new WeakMap<Element, { root: any; translation: any; composite: any }>()
 
@@ -48,20 +50,7 @@ export function windowsMotion(
 ) {
   const xaml = windows.UI.Xaml
   const settings = new windows.UI.ViewManagement.UISettings()
-  let origin = { x: 0.5, y: 0.5 }
-  function center() {
-    const current = element.RenderTransform
-    const owned = installed.get(element)
-    const composite =
-      owned && current === owned.root
-        ? owned.composite
-        : current instanceof xaml.Media.CompositeTransform
-          ? current
-          : undefined
-    if (!composite) return
-    composite.CenterX = origin.x * (element.ActualWidth || 0)
-    composite.CenterY = origin.y * (element.ActualHeight || 0)
-  }
+  let previous: XamlPoint | undefined
   function transform(property: string) {
     const current = element.RenderTransform
     const owned = installed.get(element)
@@ -105,7 +94,6 @@ export function windowsMotion(
     element,
     (property) => {
       const part = property === 'opacity' ? undefined : transform(property)
-      center()
       const translation = (property === 'x' || property === 'y') && part?.translation
       const target = part ? translation || part.composite : element
       const key = translation
@@ -164,34 +152,26 @@ export function windowsMotion(
     () => !settings.AnimationsEnabled,
     options,
     (changed) => {
-      const listen = (attach: () => void, detach: () => void) => {
-        try {
-          attach()
-          return () => {
-            try {
-              detach()
-            } catch {}
-          }
-        } catch {
-          return () => {}
-        }
+      let watching = true
+      try {
+        settings.AnimationsEnabledChanged = () => changed()
+      } catch {
+        watching = false
       }
-      const resized = listen(
-        () => (element.SizeChanged = () => center()),
-        () => (element.SizeChanged = null),
-      )
-      const preference = listen(
-        () => (settings.AnimationsEnabledChanged = () => changed()),
-        () => (settings.AnimationsEnabledChanged = null),
-      )
       return () => {
-        resized()
-        preference()
+        if (previous) element.RenderTransformOrigin = previous
+        if (!watching) return
+        try {
+          settings.AnimationsEnabledChanged = null
+        } catch {}
       }
     },
-    (next) => {
-      origin = next
-      center()
+    (origin) => {
+      if (!previous) {
+        const current = element.RenderTransformOrigin
+        previous = { X: Number(current?.X ?? 0), Y: Number(current?.Y ?? 0) }
+      }
+      element.RenderTransformOrigin = { X: origin.x, Y: origin.y }
     },
   )
 }

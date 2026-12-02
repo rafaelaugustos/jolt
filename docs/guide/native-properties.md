@@ -178,7 +178,7 @@ owner.configure({ origin: { x: 0, y: 0 } })
 Changing the origin does not move the view; the next scale or rotation turns around the new point.
 
 - **AppKit** moves the layer's `anchorPoint` and shifts `position` by the same amount, so the frame stays where it was. AppKit puts the anchor back at the frame origin and clears the layer transform when a layer-backed view's frame changes, so the owner observes `NSViewFrameDidChangeNotification` and restores the anchor and the transform it last applied. A view resized while scaled keeps its scale and pivots on its new centre; a running track keeps playing. The owner turns on `postsFrameChangedNotifications` for the view. If something resets the anchor without changing the frame, the next `animate()` restores it. The vertical fraction is converted for flipped and unflipped superviews.
-- **Windows** sets `CenterX` and `CenterY` of the `CompositeTransform` it animates from the element's `ActualWidth` and `ActualHeight`, and updates them on `SizeChanged`.
+- **Windows** sets the element's `RenderTransformOrigin`, which is relative to its rendered size and follows a resize without an event. The owner restores the previous value on `dispose()` and leaves the `CenterX` and `CenterY` of a host `CompositeTransform` alone.
 
 <Clip name="desktop-origin-appkit" caption="macOS 26.6, AppKit, real window: scaleX, scale and a 90° rotation around the centre dot, a resize to 300 × 120 while scaled that keeps the scale on the new centre, then a top-left origin. Windows is covered by unit tests and its CI workflow, not this recording." />
 

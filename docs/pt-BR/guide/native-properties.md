@@ -176,7 +176,7 @@ owner.configure({ origin: { x: 0, y: 0 } })
 Trocar a origem não move a view; a próxima escala ou rotação gira em torno do novo ponto.
 
 - **AppKit** move o `anchorPoint` da layer e desloca `position` na mesma medida, de modo que o frame fica onde estava. O AppKit devolve a âncora à origem do frame e limpa o transform da layer quando o frame de uma view com layer muda; por isso o controlador observa `NSViewFrameDidChangeNotification` e restaura a âncora e o último transform que aplicou. Uma view redimensionada com escala aplicada mantém a escala e gira em torno do novo centro; um canal em execução continua tocando. O controlador liga `postsFrameChangedNotifications` na view. Se algo redefinir a âncora sem mudar o frame, o próximo `animate()` a restaura. A fração vertical é convertida para superviews com e sem flip.
-- **Windows** define `CenterX` e `CenterY` do `CompositeTransform` que anima a partir de `ActualWidth` e `ActualHeight` do elemento e os atualiza em `SizeChanged`.
+- **Windows** define o `RenderTransformOrigin` do elemento, que é relativo ao tamanho renderizado e acompanha um redimensionamento sem evento. O controlador restaura o valor anterior em `dispose()` e não altera `CenterX` e `CenterY` de um `CompositeTransform` do host.
 
 <Clip name="desktop-origin-appkit" caption="macOS 26.6, AppKit, janela real: scaleX, scale e rotação de 90° em torno do ponto central, redimensionamento para 300 × 120 com escala aplicada mantendo o novo centro e, por fim, origem no canto superior esquerdo. O Windows é coberto por testes unitários e pelo workflow de CI, não por esta gravação." />
 

@@ -178,7 +178,7 @@ owner.configure({ origin: { x: 0, y: 0 } })
 更改 origin 不会移动视图；之后的缩放或旋转会围绕新的点进行。
 
 - **AppKit** 移动 layer 的 `anchorPoint`，并按相同距离调整 `position`，使 frame 保持原位。带 layer 的视图在 frame 变化时，AppKit 会把锚点重置到 frame 原点并清除 layer 的 transform，因此控制器监听 `NSViewFrameDidChangeNotification`，恢复锚点和它最后应用的 transform。带缩放时调整视图大小，缩放保持不变并围绕新的中心；正在播放的通道继续播放。控制器会为视图开启 `postsFrameChangedNotifications`。如果有其他操作在 frame 不变的情况下重置了锚点，下一次 `animate()` 会将其恢复。纵向比例会根据父视图是否 flipped 进行换算。
-- **Windows** 根据元素的 `ActualWidth` 和 `ActualHeight` 设置其所动画的 `CompositeTransform` 的 `CenterX` 和 `CenterY`，并在 `SizeChanged` 时更新。
+- **Windows** 设置元素的 `RenderTransformOrigin`，它相对于渲染尺寸，无需事件即可跟随尺寸变化。控制器在 `dispose()` 时恢复原值，并且不修改宿主 `CompositeTransform` 的 `CenterX` 和 `CenterY`。
 
 <Clip name="desktop-origin-appkit" caption="macOS 26.6，AppKit 真实窗口：围绕中心点的 scaleX、scale 和 90° 旋转；在已缩放时把视图调整为 300 × 120，缩放保持并围绕新的中心；最后切换到左上角枢轴。Windows 由单元测试和 CI 工作流覆盖，不在此录屏中。" />
 
