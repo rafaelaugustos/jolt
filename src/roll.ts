@@ -1,6 +1,7 @@
 import { Application, Label, Utils, isAndroid, isIOS } from '@nativescript/core'
 import { toView } from './animate.js'
-import type { Animation } from './engine.js'
+import type { PausableAnimation } from './core/playback.js'
+import { holdLayer, releaseLayer } from './effect-handle.js'
 import { reducedMotion } from './config.js'
 import { completion, forgetCompletion, watchLabel } from './label.js'
 import { diffFromEnd, type Grapheme } from './roll-diff.js'
@@ -63,7 +64,7 @@ export function rollTo(
   target: Target,
   value: number | string,
   options: RollOptions = {},
-): Animation {
+): PausableAnimation {
   const config = resolveOptions(options)
   const view = toView(target)
   if (!(view instanceof Label)) throw new TypeError('Expected a NativeScript Label.')
@@ -183,10 +184,11 @@ function tabularFont(font: UIFont): UIFont {
   return UIFont.fontWithDescriptorSize(descriptor, font.pointSize)
 }
 
-class RollAnimation implements Animation {
+class RollAnimation implements PausableAnimation {
   readonly finished: Promise<boolean>
   private resolve!: (finished: boolean) => void
   private settled = false
+  private held = false
   private queued = false
   private started = false
   private unwatch: (() => void) | undefined
@@ -239,6 +241,21 @@ class RollAnimation implements Animation {
   }
   /** Cancels the roll. The label keeps its final text. */
   stop = () => this.end(false)
+  get paused() {
+    return this.held
+  }
+  pause() {
+    if (this.settled || this.held) return
+    this.held = true
+    this.roll?.pause()
+    if (this.container) holdLayer(this.container)
+  }
+  play() {
+    if (this.settled || !this.held) return
+    this.held = false
+    this.roll?.resume()
+    if (this.container) releaseLayer(this.container)
+  }
   private changed = () => this.end(false)
   private motionChanged = () => {
     if (reducedMotion()) this.end(true)
@@ -369,6 +386,7 @@ class RollAnimation implements Animation {
       }
       for (const [index, step] of exiting) roll(oldPieces[index]!, step, false)
       for (const [index, step] of entering) roll(newPieces[index]!, step, true)
+      if (this.held) holdLayer(container)
       this.observer = Application.ios.addNotificationObserver(
         UIAccessibilityReduceMotionStatusDidChangeNotification,
         this.motionChanged,
@@ -479,6 +497,7 @@ class RollAnimation implements Animation {
     if (!roll.isSupported()) return this.end(false)
     this.roll = roll
     roll.start()
+    if (this.held) this.roll?.pause()
   }
   private end(finished: boolean) {
     if (this.settled) return

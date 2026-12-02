@@ -48,6 +48,16 @@ await sequence([() => animateText(title), () => animate(button, 'fadeIn')])
 
 卸载、不同的原生视图或更改文本/样式取消播放并恢复全文；在 iOS 上，调整边界大小也是如此。应用程序对文本和辅助功能标签的更改将被保留。在 iOS 上减少运动并在 Android 上删除动画（禁用动画师）跳过入口；在播放期间启用“减少运动”会立即恢复全文并解析为 `true`。
 
+## 暂停与继续 {#pause-and-resume}
+
+```ts
+const entrance = animateText(title, { by: 'word' })
+entrance.pause()
+entrance.play()
+```
+
+`pause()` 让每个片段停在当前帧，`play()` 从那里继续；`paused` 用于读取状态。暂停期间 promise 保持未完成，`stop()` 仍然可以结束动画。调用之后立刻请求的暂停会在播放开始时生效；动画结束后这两个方法不再起作用。Android 暂停原生 animator；iOS 冻结图层的时钟。用 `progress` 定位仍然只在 Web 上提供。
+
 ## 范围 {#scope}
 
 此效果适用于标题和短段落。超过 256 件标签保留其原始文本并解析为 `false`。空文本立即完成。

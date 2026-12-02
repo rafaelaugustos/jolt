@@ -225,6 +225,12 @@ export function reorder<T, K extends ReorderKey = ReorderKey>(
       const before = beforeKey === null ? current.length : current.indexOf(beforeKey)
       return before < 0 ? false : moveTo(key, before > from ? before - 1 : before)
     },
+    moveTo(key, index) {
+      if (disposed || paused || !Number.isInteger(index)) return false
+      const current = read()
+      if (!current.includes(key) || index < 0 || index >= current.length) return false
+      return moveTo(key, index)
+    },
     moveUp(key) {
       if (disposed || paused) return false
       return moveTo(key, read().indexOf(key) - 1)

@@ -6,6 +6,8 @@ import { press } from './press.js'
 import { drag } from './drag.js'
 import { dropZones } from './drop-zones.js'
 import { gradient } from './gradient.js'
+import { haptic, hapticBackend } from './haptics.js'
+import { viewportEnter } from './viewport.js'
 import { animateLayout, type LayoutOptions } from './layout.js'
 import { animateSize, type SizeDimensions, type SizeOptions } from './size.js'
 import type { SpringName } from './transition.js'
@@ -46,6 +48,10 @@ export interface MotionScope {
   readonly size: number
   renderActivity: typeof renderActivity
   pointerFollow: typeof pointerFollow
+  /** Observes until reset or disposal; suspension settles running entrances. */
+  viewportEnter: typeof viewportEnter
+  /** Requests nothing and reports `blocked` while the scope is suspended. */
+  haptic: typeof haptic
   animateLayout: typeof animateLayout
   animateSize: typeof animateSize
   animate: typeof animate
@@ -269,6 +275,13 @@ export function motionScope(): MotionScope {
     renderActivity: (adapter) => scope.resource(() => renderActivity(adapter)),
     pointerFollow: (target, options) =>
       scope.resource(() => pointerFollow(target, options)),
+    viewportEnter: (...args) => scope.resource(() => viewportEnter(...args)),
+    haptic(style, options) {
+      assertAlive()
+      return scope.suspended
+        ? { backend: hapticBackend(), status: 'blocked' }
+        : haptic(style, options)
+    },
     get disposed() {
       return disposed
     },

@@ -48,6 +48,21 @@ Calls made before loading wait for a window and a nonzero layout. Unloading, inc
 
 Explicit cleanup removes the listeners too and prevents any restart. Keep the function and call it when the owning component is disposed.
 
+## Pause and resume {#pause-and-resume}
+
+The returned cleanup is also a handle:
+
+```ts
+const busy = loader(indicator, { style: 'dots' })
+busy.pause()
+busy.play()
+busy()
+```
+
+`pause()` holds the indicator on its current frame and `play()` continues without restarting the cycle. `suspend()` and `resume()` are the same hold for an owner such as a cached screen, and the indicator runs only when neither holds it. `paused`, `suspended` and `disposed` report the state. A hold requested before the target loads applies when the indicator is created.
+
+Adopt it with `scope.add(loader(view))` to pause it during a scope suspension and remove it on disposal. On Android, where loaders do not run, the handle is inert and already `disposed`.
+
 ## Reduce Motion and platforms
 
 With Reduce Motion enabled, the dots, bars or ring remain visible without animation. The loader responds to preference changes while it is loaded, resuming motion if the setting is disabled.

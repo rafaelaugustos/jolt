@@ -48,6 +48,16 @@ Retorna uma `Animation`: você pode usar `await`, ler `finished` ou chamar `stop
 
 Unload, troca da view nativa ou mudanças no texto/estilo cancelam a reprodução e restauram o texto inteiro; no iOS, redimensionar os bounds também. Mudanças do app no texto e no rótulo acessível são preservadas. Reduzir Movimento no iOS e Remover animações no Android (animators desativados) pulam a entrada; ativar Reduzir Movimento durante a reprodução restaura o texto inteiro imediatamente e resolve com `true`.
 
+## Pausar e retomar {#pause-and-resume}
+
+```ts
+const entrance = animateText(title, { by: 'word' })
+entrance.pause()
+entrance.play()
+```
+
+`pause()` segura cada pedaço no frame atual e `play()` continua dali; `paused` informa o estado. A promise fica pendente durante a pausa, e `stop()` continua encerrando a animação. Uma pausa pedida logo após a chamada vale quando a reprodução começa, e os dois métodos não fazem nada depois que a animação assentou. O Android pausa o animator nativo; o iOS congela o relógio da camada. Buscar uma posição com `progress` continua exclusivo da Web.
+
 ## Escopo
 
 O efeito foi pensado para títulos e trechos curtos. Acima de 256 partes, a Label mantém o texto original e resolve com `false`. Texto vazio conclui imediatamente.

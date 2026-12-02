@@ -122,6 +122,15 @@ Os checks em Release mudam a fonte real do sistema e voltam ao tamanho normal ma
 <Clip name="scroll-header-large-text-ios" caption="iOS 26.2, simulador iPhone 17, interface em inglês: ampliação real da fonte do sistema, título longo, mesma faixa ancorada, arrasto, salto/toque nativo e restauração. Velocidade original; validação em simulador." />
 <Clip name="scroll-header-large-text-android" caption="Emulador Android 16 / API 36, interface em inglês: font_scale real 1 → 2 → 1, título compacto com quebra de linha, faixa reciclada ancorada, arrasto e salto nativo exato. Entrada ADB real em velocidade original; sem medição de desempenho em aparelho físico." />
 
+## Rolar até um item {#scroll-to-item}
+
+```ts
+header.scrollToItem('message-42', true)
+header.scrollToItem(3)
+```
+
+`scrollToItem(item, animated?)` aceita um índice de dados ou, como na Web, a chave estável do item vinda de `keys()`. Retorna `true` quando a rolagem foi pedida e `false` quando a chave é desconhecida ou a composição ainda não está pronta. Um índice inválido continua lançando `RangeError`, e uma chave em uma composição sem chaves lança `TypeError`. O item para abaixo da toolbar e da seção fixadas. A rolagem animada vira imediata com movimento reduzido.
+
 ## Leitores de tela
 
 O adaptador nativo transfere o foco entre os títulos expandido e compacto somente quando o título ou a barra que desaparece tem o foco. Rolar enquanto outro controle está selecionado não leva o foco de volta ao título. A capa encoberta, o título e os controles inativos saem da árvore acessível; linhas realizadas totalmente encobertas ficam excluídas até reaparecerem. O descarte restaura os atributos controlados pelo adaptador.

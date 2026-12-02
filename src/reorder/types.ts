@@ -39,6 +39,8 @@ export interface Reorder<K extends ReorderKey = ReorderKey> {
   readonly disposed: boolean
   /** A keyboard/button alternative. Returns false for a missing key or unchanged order. */
   move(key: K, beforeKey: K | null): boolean
+  /** Places the key at a zero-based position in the current order. */
+  moveTo(key: K, index: number): boolean
   moveUp(key: K): boolean
   moveDown(key: K): boolean
   cancel(): void

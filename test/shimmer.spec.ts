@@ -20,6 +20,12 @@ class Layer {
   bounds = rect(0, 0, 200, 40)
   frame = rect(0, 0, 0, 0)
   mask: Layer | null = null
+  speed = 1
+  timeOffset = 0
+  beginTime = 0
+  convertTimeFromLayer(time: number) {
+    return (time - this.beginTime) * this.speed + this.timeOffset
+  }
   animations = new Map<string, Record<string, any>>()
   additions = 0
   addAnimationForKey(animation: Record<string, any>, key: string) {
@@ -32,6 +38,7 @@ class Layer {
 }
 
 let reduced = false
+let media = 40
 const cleanups: (() => void)[] = []
 const gradients: Layer[] = []
 function start(...args: Parameters<typeof shimmer>) {
@@ -89,6 +96,8 @@ beforeEach(() => {
   vi.stubGlobal('NSArray', { arrayWithArray: (values: unknown[]) => values })
   vi.stubGlobal('CGPointMake', (x: number, y: number) => ({ x, y }))
   vi.stubGlobal('CGRectMake', rect)
+  media = 40
+  vi.stubGlobal('CACurrentMediaTime', () => media)
 })
 
 afterEach(() => {
@@ -351,5 +360,51 @@ describe('shimmer fallbacks', () => {
     expect(layer.mask).toBeNull()
     expect(view.listenerCount('loaded')).toBe(0)
     expect(Application.ios.observers.size).toBe(0)
+  })
+})
+
+describe('shimmer handle', () => {
+  it('holds the sweep where it is and continues from the same point', () => {
+    const { view, layer } = target()
+    const handle = start(view)
+    const gradient = layer.mask!
+    media = 41
+    handle.pause()
+    expect(handle.paused).toBe(true)
+    expect(gradient.speed).toBe(0)
+    expect(gradient.animations.has('jolt:shimmer')).toBe(true)
+    media = 47
+    expect(gradient.convertTimeFromLayer(media)).toBe(41)
+    handle.play()
+    expect(gradient.speed).toBe(1)
+    expect(gradient.convertTimeFromLayer(media)).toBe(41)
+    handle()
+    expect(handle.disposed).toBe(true)
+    expect(layer.mask).toBeNull()
+  })
+  it('keeps a hold requested before layout and across a reload', async () => {
+    const { view, layer } = target(false)
+    const handle = start(view)
+    handle.suspend()
+    Object.assign(view, { isLoaded: true })
+    view.notify({ eventName: 'loaded', object: view })
+    await Promise.resolve()
+    expect(layer.mask!.speed).toBe(0)
+    view.notify({ eventName: 'unloaded', object: view })
+    expect(layer.mask).toBeNull()
+    view.notify({ eventName: 'loaded', object: view })
+    await Promise.resolve()
+    expect(layer.mask!.speed).toBe(0)
+    handle.resume()
+    expect(layer.mask!.speed).toBe(1)
+    expect(handle.suspended).toBe(false)
+  })
+  it('returns an inert handle on Android', () => {
+    platform.isIOS = false
+    const handle = start(target().view)
+    handle.pause()
+    handle.play()
+    expect(handle.disposed).toBe(true)
+    expect(handle.paused).toBe(false)
   })
 })

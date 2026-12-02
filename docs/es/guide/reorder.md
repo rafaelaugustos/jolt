@@ -100,6 +100,14 @@ Los identificadores reciben acciones de accesibilidad nativas **Subir** y **Move
 
 Los resortes vecinos y la transición de caída respetan la configuración de Movimiento reducido de Jolt. El seguimiento directo de los dedos y el desplazamiento de bordes siguen estando disponibles. Configure la activación y el comportamiento del flanco con `longPress` (150–2000 ms, valor predeterminado 350) y `edge: { size, speed }` (valor predeterminado 72 DIPs y 640 DIPs/segundo).
 
+## Mover a un índice {#move-to}
+
+```ts
+controller.moveTo('row-7', 0)
+```
+
+`moveTo(key, index)` coloca un elemento en su índice final, que es lo que necesita una acción "enviar arriba" o un selector de posición. Sigue el mismo contrato de commit que los demás movimientos: `onCommit` recibe el movimiento y la app lo aplica. Devuelve `false` para una clave inexistente, el índice actual del elemento, un índice fuera de la lista, un número no entero o un controlador en pausa.
+
 ## Límite nativo y contenido admitido {#native-boundary-and-supported-content}
 
 Seguimiento de gestos, instantáneas, desplazamiento de resorte y desplazamiento de borde se ejecutan en código compilado UIKit/Android. Decisiones sobre el ciclo de vida, cambios de datos, accesibilidad/movimientos de teclado y creación/vinculación normal de células centrales utilizan JavaScript. No hay ninguna suscripción de puntero/trama Jolt a JavaScript; esto hace que **no** haga que la interfaz de usuario sea inmune a que JavaScript bloquee su hilo principal.

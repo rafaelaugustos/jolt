@@ -3,6 +3,12 @@ import { toView } from './animate.js'
 import type { Target } from './types.js'
 import { onReducedMotion, reducedMotion } from './config.js'
 import { androidParticles } from './driver/android-particles.js'
+import {
+  effectHandle,
+  holdLayer,
+  releaseLayer,
+  type EffectHandle,
+} from './effect-handle.js'
 
 export interface ConfettiOptions {
   /** Approximate number of particles in the burst. Defaults to 80. */
@@ -50,8 +56,8 @@ const textures = new Map<Settings['shape'], UIImage>()
 const radians = (degrees: number) => (degrees * Math.PI) / 180
 const BURST_DURATION = 200
 
-/** Bursts from the target's center into its window. Returns immediate cleanup. */
-export function confetti(target: Target, options: ConfettiOptions = {}): () => void {
+/** Bursts from the target's center into its window. Returns a cleanup with pause controls. */
+export function confetti(target: Target, options: ConfettiOptions = {}): EffectHandle {
   const count = number('count', options.count ?? 80, 0, 10000)
   if (!Number.isInteger(count)) throw new RangeError('Particle count must be an integer.')
   const settings = resolve(
@@ -74,19 +80,19 @@ export function confetti(target: Target, options: ConfettiOptions = {}): () => v
   return start(target, settings, true)
 }
 
-/** Adds a native particle emitter to the target. Returns immediate cleanup. */
-export function particles(target: Target, options: ParticleOptions = {}): () => void {
+/** Adds a native particle emitter to the target. Returns a cleanup with pause controls. */
+export function particles(target: Target, options: ParticleOptions = {}): EffectHandle {
   return start(target, resolve(options), false)
 }
 
-function start(target: Target, settings: Settings, overlay: boolean): () => void {
+function start(target: Target, settings: Settings, overlay: boolean): EffectHandle {
   const view = toView(target)
   const running = overlay ? bursts : emitters
   running.get(view)?.()
-  if (settings.rate === 0 || reducedMotion()) return () => {}
-  if (isAndroid) return androidParticles(view, settings, overlay, running)
-  if (!isIOS) return () => {}
-  return new Emitter(view, settings, overlay, running).stop
+  if (settings.rate === 0 || reducedMotion()) return effectHandle()
+  if (isAndroid) return effectHandle(androidParticles(view, settings, overlay, running))
+  if (!isIOS) return effectHandle()
+  return effectHandle(new Emitter(view, settings, overlay, running))
 }
 
 function resolve(options: ParticleOptions, burst = false): Settings {
@@ -148,6 +154,9 @@ class Emitter {
   private window: UIWindow | undefined
   private timer: ReturnType<typeof setTimeout> | undefined
   private unwatch: (() => void) | undefined
+  private held = false
+  private expires = 0
+  private remaining: number | undefined
 
   constructor(
     private readonly view: View,
@@ -178,6 +187,32 @@ class Emitter {
     this.layer?.removeFromSuperlayer()
     this.layer = this.native = this.window = undefined
     this.timer = this.unwatch = undefined
+  }
+
+  get ended() {
+    return this.stopped
+  }
+
+  hold(held: boolean) {
+    if (this.stopped || this.held === held) return
+    this.held = held
+    if (!this.layer) return
+    if (held) {
+      holdLayer(this.layer)
+      if (this.timer === undefined) return
+      clearTimeout(this.timer)
+      this.timer = undefined
+      this.remaining = Math.max(0, this.expires - Date.now())
+    } else {
+      releaseLayer(this.layer)
+      if (this.remaining !== undefined) this.expire(this.remaining)
+    }
+  }
+
+  private expire(after: number) {
+    this.remaining = undefined
+    this.expires = Date.now() + after
+    this.timer = setTimeout(this.stop, after)
   }
 
   private schedule = () => {
@@ -246,10 +281,11 @@ class Emitter {
           emission.toValue = 1
           emission.duration = this.settings.duration / 1000
           layer.addAnimationForKey(emission, 'jolt:emission')
-          this.timer = setTimeout(
-            this.stop,
-            this.settings.duration + this.settings.lifetime + 50,
-          )
+          this.expire(this.settings.duration + this.settings.lifetime + 50)
+        }
+        if (this.held) {
+          this.held = false
+          this.hold(true)
         }
       }
       if (!this.overlay) {

@@ -248,6 +248,22 @@ describe('scrollHeader geometry and ownership', () => {
     owner.scrollToItem(3)
     expect(offset).toBe(480)
   })
+  it('scrolls to an item by its stable key', async () => {
+    const s = scene()
+    const owner = s.start()
+    expect(owner.scrollToItem('d')).toBe(false)
+    await layouts()
+    expect(owner.scrollToItem(3)).toBe(true)
+    const byIndex = offset
+    offset = 0
+    expect(owner.scrollToItem('d')).toBe(true)
+    expect(offset).toBe(byIndex)
+    expect(owner.scrollToItem('missing')).toBe(false)
+    expect(offset).toBe(byIndex)
+    s.keys(['x', 'a', 'b', 'c', 'd', 'e'])
+    expect(owner.scrollToItem('d')).toBe(true)
+    expect(offset).toBeGreaterThan(byIndex)
+  })
   it('anchors late title sizing while collapsed and keeps the top at the top', async () => {
     const s = scene()
     const owner = s.start()

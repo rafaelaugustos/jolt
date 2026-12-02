@@ -53,6 +53,19 @@ El movimiento reducido actualiza la cadena directamente a su objetivo actual. La
 
 Los eventos táctiles de la demostración actualmente actualizan la fuente de JavaScript. Para la entrada de gestos nativos y la transferencia de desplazamiento, utilice el [API de gestos](./gestures) opcional; `springValue()` no convierte el reconocedor de gestos en nativo. Los kernels de resorte de C y Java tienen pruebas de trayectoria coincidentes, incluida la partición en pasos de tiempo de 60/120 Hz y fotogramas retrasados. Esas pruebas no reemplazan las mediciones de rendimiento en dispositivos físicos.
 
+## Detener y saltar {#stop-and-jump}
+
+```ts
+const follower = springValue(source)
+follower.stop()
+follower.play()
+follower.jump()
+```
+
+`stop()` retiene el seguidor donde está y descarta su velocidad, así que un `play()` posterior parte del reposo hacia la fuente actual. `pause()`, en cambio, conserva la velocidad. `jump()` se asienta de inmediato en el valor actual de la fuente, sin el muelle, y sigue a la fuente después; un seguidor retenido sigue retenido en el nuevo valor. Ninguno descarta el seguidor, y ambos no hacen nada después de `dispose()`.
+
+Descartar la velocidad requiere un build nativo que incluya esta versión. Con un binario instalado más antiguo, `stop()` retiene como `pause()`.
+
 ## RC.6: color y esquinas en vivo {#live-paint}
 
 Desde **0.1.0-rc.6**, el nativo ofrece bindings de `backgroundColor` y `borderRadius` uniforme. Recompila la aplicación para incluir el código nativo.

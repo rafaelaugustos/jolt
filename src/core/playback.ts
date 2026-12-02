@@ -9,6 +9,14 @@ export interface Animation extends PromiseLike<boolean> {
   stop(): void
 }
 
+/** A one-shot effect that can be held where it is and continued. */
+export interface PausableAnimation extends Animation {
+  /** Holds the effect in place. A settled effect stays settled. */
+  pause(): void
+  play(): void
+  readonly paused: boolean
+}
+
 /** Controls returned by animate() and decay(). Effects expose the base Animation. */
 export interface PlaybackAnimation extends Animation {
   /** Pauses only the properties owned by this animation. */

@@ -53,6 +53,19 @@ A redução de movimento leva a cadeia diretamente ao alvo atual. A suspensão d
 
 Nesta demo, os eventos de toque ainda atualizam a fonte pelo JavaScript. Para entrada de gestos nativa e transferência para rolagem, use a [API opcional de gestos](./gestures); `springValue()` não transforma o reconhecedor de gestos em nativo. Os núcleos C e Java têm testes de trajetórias equivalentes, incluindo passos de 60/120 Hz e frames atrasados. Esses testes não substituem medições de desempenho em aparelhos físicos.
 
+## Parar e saltar {#stop-and-jump}
+
+```ts
+const follower = springValue(source)
+follower.stop()
+follower.play()
+follower.jump()
+```
+
+`stop()` segura o seguidor onde ele está e descarta a velocidade, então um `play()` posterior parte do repouso em direção à fonte atual. `pause()`, por sua vez, mantém a velocidade. `jump()` assenta de imediato no valor atual da fonte, sem a mola, e continua seguindo depois; um seguidor retido continua retido no novo valor. Nenhum dos dois descarta o seguidor, e ambos não fazem nada depois de `dispose()`.
+
+Descartar a velocidade exige um build nativo que inclua esta versão. Com um binário instalado mais antigo, `stop()` segura como `pause()`.
+
 ## RC.6: cores e cantos ao vivo {#live-paint}
 
 Desde **0.1.0-rc.6**, o nativo oferece bindings de `backgroundColor` e `borderRadius` uniforme. Recompile o app para incluir o código nativo.

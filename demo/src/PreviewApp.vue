@@ -44,6 +44,8 @@ onLaunch(() => {
     'scene-camera',
     'opacity-rotation',
     'size-lab',
+    'viewport-lab',
+    'effect-handles',
     'live-springs',
     'native-capabilities',
     'gesture-lab',

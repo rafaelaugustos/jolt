@@ -3,7 +3,8 @@ import { Application, Label, Utils, isAndroid, isIOS } from '@nativescript/core'
 import { textProperty, formattedTextProperty } from '@nativescript/core/ui/text-base'
 import { toView } from './animate.js'
 import { reducedMotion, timeScale } from './config.js'
-import type { Animation } from './engine.js'
+import type { PausableAnimation } from './core/playback.js'
+import { holdLayer, releaseLayer } from './effect-handle.js'
 import { completion, forgetCompletion, watchLabel } from './label.js'
 import { textLayer } from './text-layout.js'
 import type { Target } from './types.js'
@@ -24,7 +25,10 @@ type Options = Required<TextOptions>
 const running = new WeakMap<Label, TextAnimation>()
 
 /** Reveals the text of a Label without splitting its layout or accessibility element. */
-export function animateText(target: Target, options: TextOptions = {}): Animation {
+export function animateText(
+  target: Target,
+  options: TextOptions = {},
+): PausableAnimation {
   const config: Options = {
     by: options.by ?? 'letter',
     duration: options.duration ?? 400,
@@ -45,10 +49,11 @@ export function animateText(target: Target, options: TextOptions = {}): Animatio
   return new TextAnimation(view, config)
 }
 
-class TextAnimation implements Animation {
+class TextAnimation implements PausableAnimation {
   readonly finished: Promise<boolean>
   private resolve!: (finished: boolean) => void
   private settled = false
+  private held = false
   private queued = false
   private native: UILabel | android.widget.TextView | undefined
   private reveal: org.rafaelaugusto.jolt.TextReveal | undefined
@@ -94,6 +99,21 @@ class TextAnimation implements Animation {
   }
   /** Cancels the entrance and restores the full text. */
   stop = () => this.end(false)
+  get paused() {
+    return this.held
+  }
+  pause() {
+    if (this.settled || this.held) return
+    this.held = true
+    this.reveal?.pause()
+    if (this.layer) holdLayer(this.layer)
+  }
+  play() {
+    if (this.settled || !this.held) return
+    this.held = false
+    this.reveal?.resume()
+    if (this.layer) releaseLayer(this.layer)
+  }
   private changed = () => this.end(false, true)
   private motionChanged = () => {
     if (reducedMotion()) this.end(true)
@@ -189,6 +209,7 @@ class TextAnimation implements Animation {
           this.delegate = group.delegate = completion((finished) => this.end(finished))
         piece.addAnimationForKey(group, 'jolt:text')
       }
+      if (this.held) holdLayer(this.layer)
       this.observer = Application.ios.addNotificationObserver(
         UIAccessibilityReduceMotionStatusDidChangeNotification,
         this.motionChanged,
@@ -226,6 +247,7 @@ class TextAnimation implements Animation {
     this.native = native
     this.reveal = reveal
     reveal.start()
+    if (this.held) this.reveal?.pause()
   }
   private end(finished: boolean, refresh = false) {
     if (this.settled) return

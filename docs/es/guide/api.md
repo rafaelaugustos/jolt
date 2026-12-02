@@ -100,8 +100,10 @@ Todas las entradas públicas del paquete y lo que cada una exporta en runtime. L
 - [`scrollHeader(list, options)`](./scroll-header) — Composición nativa de Core ListView: héroe medido, paralaje, transferencia de título, sección fijada y anclajes de elementos estables. Actualización nativa opcional con `onRefresh` y `ScrollHeaderSurface`.
 - [`scrollLinked(scrollView, target, keyframes, { range, axis? })`](./scroll-linked) — devuelve una función de limpieza.
 - [`animateItems(list, keyframes | preset, options?)`](./lists) — filas tal como aparecen, con `once`; devuelve una función de limpieza.
+- [`viewportEnter(targets, keyframes | preset, options?)`](./lists#viewport-enter) — entradas para vistas que aparecen al desplazar un `ScrollView`; devuelve un handle con `refresh()` y `dispose()`.
 - [`followKeyboard(target, options?)`](./keyboard) — mueve una vista con el teclado en iOS y Android 7+; devuelve una función de limpieza.
 - [`onKeyboard(callback)`](./keyboard#keyboard-state) — qué parte de la ventana cubre el teclado, con su sincronización; devuelve una función de limpieza.
+- [`currentKeyboard()`](./keyboard#current-keyboard) — el último estado que informó `onKeyboard()`.
 - [`symbolEffect(image, effect, options?)`](./symbol-effects) — iOS SF Symbols.
 - [`shimmer(target, options?)`](./shimmer) — iOS cargando marcadores de posición; devuelve una función de limpieza.
 - [`liquid(image, options?)`](./liquid) — iOS deformación de textura; devuelve un `LiquidEffect` con `pause()`, `resume()` y `stop()`.
@@ -116,6 +118,8 @@ Todas las entradas públicas del paquete y lo que cada una exporta en runtime. L
 `target` es una vista o cualquier cosa que contenga una (una referencia de plantilla en un elemento o en un componente, un `ElementRef`). `animate()`, `decay()`, `stop()`, `set()` y los pasos de secuencia también aceptan matrices de objetivos.
 
 Las opciones `animate()` también aceptan [`haptic`](./haptics): `light`, `medium`, `heavy`, `{ style, times }` o `false`. Los comentarios son compatibles con iOS y Android, respetando la configuración del dispositivo.
+
+[`haptic(style, { view? })`](./haptics#on-request) solicita un impacto sin animación y devuelve `{ backend, status }`.
 
 ## Animaciones {#animations}
 

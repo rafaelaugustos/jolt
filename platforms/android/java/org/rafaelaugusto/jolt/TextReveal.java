@@ -93,6 +93,14 @@ public final class TextReveal {
         animator.start();
     }
 
+    public void pause() {
+        if (animator != null) animator.pause();
+    }
+
+    public void resume() {
+        if (animator != null) animator.resume();
+    }
+
     public void cancel() {
         settle(false);
     }

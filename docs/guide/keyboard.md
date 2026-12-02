@@ -78,6 +78,17 @@ On iOS the keyboard moves on a spring that Core Animation plays critically dampe
 
 In Vue, [`useKeyboard()`](./vue#keyboard) gives a ref that stays up to date until the component unmounts.
 
+## Reading the current state {#current-keyboard}
+
+```ts
+import { currentKeyboard, onKeyboard } from '@rafaelaugusto/jolt'
+
+const off = onKeyboard(apply)
+apply(currentKeyboard())
+```
+
+`currentKeyboard()` returns the last state `onKeyboard()` reported, with the same fields. Use it to lay out a screen without waiting for the next change. It is a read and installs no observer: the state is tracked only while an `onKeyboard()` listener is attached, and it starts hidden when the first one subscribes. The iOS limit above applies, so a keyboard that was already open is known at its next change. On the Web the same read is `snapshot()` on the keyboard handle.
+
 ## Cleanup
 
 The return value removes the effect:

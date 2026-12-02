@@ -544,7 +544,7 @@ function toKeyframes(
   return frames
 }
 
-function staggerDelay(stagger: Options['stagger'], index: number, count: number) {
+export function staggerDelay(stagger: Options['stagger'], index: number, count: number) {
   if (stagger === undefined) return 0
   const { each, from = 'first' } =
     typeof stagger === 'number' ? { each: stagger } : stagger

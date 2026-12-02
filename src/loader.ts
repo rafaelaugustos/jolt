@@ -3,6 +3,12 @@ import { toView } from './animate.js'
 import type { Target } from './types.js'
 import { reducedMotion } from './config.js'
 import { loaderDefinition, type LoaderStyle } from './core/loading.js'
+import {
+  effectHandle,
+  holdLayer,
+  releaseLayer,
+  type EffectHandle,
+} from './effect-handle.js'
 
 export type { LoaderStyle }
 
@@ -21,11 +27,12 @@ const running = new WeakMap<View, () => void>()
 const key = 'jolt:loader'
 
 /**
- * Adds a centered native iOS loading indicator. Returns an idempotent cleanup.
+ * Adds a centered native iOS loading indicator. Returns an idempotent cleanup
+ * that can also `pause()`/`play()` and `suspend()`/`resume()` the cycle.
  * Unloading releases native resources; loading resumes until explicitly stopped.
  * Reduce Motion keeps the indicator static. Android is a no-op.
  */
-export function loader(target: Target, options: LoaderOptions = {}): () => void {
+export function loader(target: Target, options: LoaderOptions = {}): EffectHandle {
   const settings: Required<LoaderOptions> = {
     style: options.style ?? loaderDefinition.style,
     color: options.color ?? loaderDefinition.color,
@@ -41,12 +48,13 @@ export function loader(target: Target, options: LoaderOptions = {}): () => void 
       throw new RangeError(`Loader ${name} must be a positive finite number.`)
   const view = toView(target)
   running.get(view)?.()
-  if (!isIOS) return () => {}
-  return new Loader(view, settings).stop
+  if (!isIOS) return effectHandle()
+  return effectHandle(new Loader(view, settings))
 }
 
 class Loader {
   private stopped = false
+  private held = false
   private queued = false
   private waitingForLoad: boolean
   private native: UIView | undefined
@@ -75,6 +83,17 @@ class Loader {
     this.view.off('unloaded', this.unloaded)
     if (running.get(this.view) === this.stop) running.delete(this.view)
     this.unloaded()
+  }
+
+  get ended() {
+    return this.stopped
+  }
+
+  hold(held: boolean) {
+    this.held = held
+    if (!this.layer) return
+    if (held) holdLayer(this.layer)
+    else releaseLayer(this.layer)
   }
 
   private loaded = () => {
@@ -191,6 +210,7 @@ class Loader {
         item.addAnimationForKey(animation, key)
         this.animating = true
       }
+      if (this.held) holdLayer(layer)
     } finally {
       CATransaction.commit()
     }

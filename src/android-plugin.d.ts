@@ -289,6 +289,7 @@ declare namespace org.rafaelaugusto.jolt {
     setTarget(value: number): void
     setReduced(value: boolean): void
     setPaused(value: boolean): void
+    rest(): void
     bind(view: android.view.View, property: string, mappings: string): LiveSpring.Binding
     dispose(): void
   }
@@ -321,6 +322,9 @@ declare namespace org.rafaelaugusto.jolt {
       listener: ParticleEmitter.Listener,
     )
     start(): void
+    pause(): void
+    resume(): void
+    isPaused(): boolean
     refresh(cornerPixels: number): void
     stop(): void
     static getActiveCount(): number
@@ -551,6 +555,8 @@ declare namespace org.rafaelaugusto.jolt {
     )
     isSupported(): boolean
     start(): void
+    pause(): void
+    resume(): void
     cancel(): void
   }
   namespace TextReveal {
@@ -577,6 +583,8 @@ declare namespace org.rafaelaugusto.jolt {
     )
     isSupported(): boolean
     start(): void
+    pause(): void
+    resume(): void
     cancel(): void
   }
   namespace NumberRoll {

@@ -86,8 +86,11 @@ export interface ScrollHeader {
   cancelRefresh(): void
   remeasure(): Promise<void>
   preserveAnchor(change: () => void | Promise<void>): Promise<void>
-  /** Data index, excluding spacer. Aligns below the compact toolbar and pinned section. */
-  scrollToItem(index: number, animated?: boolean): void
+  /**
+   * A data index (excluding the spacer) or a key from `keys()`/`items()`. Aligns below the
+   * compact toolbar and pinned section. False for an unknown key or before the first layout.
+   */
+  scrollToItem(item: number | string, animated?: boolean): boolean
   scrollToTop(animated?: boolean): void
   pause(): void
   play(): void
@@ -742,26 +745,34 @@ export function scrollHeader(
         queueMeasure()
       }
     },
-    scrollToItem(index, animated = false) {
+    scrollToItem(item, animated = false) {
+      let index = item as number
+      if (typeof item === 'string') {
+        if (!options.keys)
+          throw new TypeError('Scrolling to a key requires keys() or keyed items().')
+        index = options.keys().indexOf(item)
+        if (index < 0) return false
+      }
       if (!Number.isSafeInteger(index) || index < 0)
         throw new RangeError('Use a nonnegative data-item index.')
-      if (geometry)
-        native?.scroll(
-          scroll
-            ? Math.max(
-                0,
-                (realized()[index]?.top ??
-                  (() => {
-                    throw new RangeError('Scroll item index is out of range.')
-                  })()) -
-                  geometry.minimum -
-                  geometry.section,
-              )
-            : geometry.range +
-                geometry.divider +
-                index * (geometry.rowHeight + geometry.divider),
-          animated && !reducedMotion(),
-        )
+      if (!geometry || !native) return false
+      native.scroll(
+        scroll
+          ? Math.max(
+              0,
+              (realized()[index]?.top ??
+                (() => {
+                  throw new RangeError('Scroll item index is out of range.')
+                })()) -
+                geometry.minimum -
+                geometry.section,
+            )
+          : geometry.range +
+              geometry.divider +
+              index * (geometry.rowHeight + geometry.divider),
+        animated && !reducedMotion(),
+      )
+      return true
     },
     scrollToTop(animated = false) {
       native?.scroll(0, animated && !reducedMotion())

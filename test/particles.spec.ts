@@ -27,6 +27,8 @@ class Layer {
   emitterSize = { width: 0, height: 0 }
   birthRate = 1
   beginTime = 0
+  speed = 1
+  timeOffset = 0
   addSublayer(layer: Layer) {
     this.sublayers.push(layer)
     layer.superlayer = this
@@ -472,5 +474,43 @@ describe('particle lifecycle and validation', () => {
     scope.dispose()
     expect(native.layer.sublayers).toHaveLength(0)
     expect(driver.watchers.size).toBe(0)
+  })
+})
+
+describe('particle handles', () => {
+  it('freezes a burst and its cleanup timer, then finishes the remaining time', async () => {
+    const { view, window } = target()
+    const handle = burst(view)
+    await flush()
+    const layer = created[0]!
+    vi.advanceTimersByTime(1000)
+    handle.pause()
+    expect(layer.speed).toBe(0)
+    expect(layer.timeOffset).toBe(10)
+    expect(vi.getTimerCount()).toBe(0)
+    vi.advanceTimersByTime(60000)
+    expect(window.layer.sublayers).toHaveLength(1)
+    handle.play()
+    expect(layer.speed).toBe(1)
+    vi.advanceTimersByTime(1449)
+    expect(handle.disposed).toBe(false)
+    vi.advanceTimersByTime(1)
+    expect(handle.disposed).toBe(true)
+    expect(window.layer.sublayers).toHaveLength(0)
+  })
+  it('holds a continuous emitter, including a hold requested before it starts', async () => {
+    const { view, native } = target()
+    const handle = start(view)
+    handle.suspend()
+    await flush()
+    const layer = created[0]!
+    expect(layer.speed).toBe(0)
+    handle.resume()
+    expect(layer.speed).toBe(1)
+    expect(handle.suspended).toBe(false)
+    handle.cancel()
+    expect(native.layer.sublayers).toHaveLength(0)
+    handle.pause()
+    expect(handle.paused).toBe(false)
   })
 })

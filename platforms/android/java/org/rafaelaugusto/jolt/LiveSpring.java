@@ -145,6 +145,7 @@ public final class LiveSpring {
         inputHeld = false; state.velocity = velocity; setTarget(target);
     }
     public void setReduced(boolean value) { reduced = value; wake(); }
+    public void rest() { state.velocity = 0; }
     public void setPaused(boolean value) {
         paused = value;
         if (value) moving = false; else wake();

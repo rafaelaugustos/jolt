@@ -53,6 +53,21 @@ onUnmounted(() => stop?.())
 
 Máscaras existentes, incluindo clip paths do NativeScript, continuam no lugar. A limpeza remove só o gradiente do Jolt. Shimmer não muda a opacidade, o transform, a interação ou as propriedades de acessibilidade da view. Use `stopShimmer()` para pará-lo; `stop(view)` controla as animações do `animate()`.
 
+## Pausar e retomar {#pause-and-resume}
+
+A função de limpeza retornada também é um handle, então a varredura pode esperar enquanto a tela está em cache ou coberta:
+
+```ts
+const placeholder = shimmer(card)
+placeholder.pause()
+placeholder.play()
+placeholder()
+```
+
+`pause()` segura a varredura no frame atual e `play()` continua dali. `suspend()` e `resume()` são a mesma retenção para um dono, como uma tela em cache; a varredura só roda quando nenhum dos dois a segura. `paused`, `suspended` e `disposed` informam o estado, e `cancel()` e `dispose()` fazem o mesmo que chamar o handle. Uma retenção pedida antes de a view carregar vale quando a varredura começa e sobrevive a descarregar e recarregar.
+
+`scope.add(shimmer(view))` deixa um escopo de movimento pausar a varredura durante a suspensão e removê-la no descarte. No Android, onde o shimmer não roda, o handle é inerte e já está `disposed`.
+
 ## Compatibilidade
 
 Esta primeira implementação é **só para iOS**. No Android, o placeholder permanece igual e a função de limpeza não faz nada.

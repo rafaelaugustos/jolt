@@ -100,8 +100,10 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 - [`scrollHeader(list, options)`](./scroll-header) — 原生核心 ListView 组成：测量英雄、视差、标题切换、固定部分和稳定项目锚点。 可通过 `onRefresh` 与 `ScrollHeaderSurface` 启用原生下拉刷新。
 - [`scrollLinked(scrollView, target, keyframes, { range, axis? })`](./scroll-linked) — 返回清理函数。
 - [`animateItems(list, keyframes | preset, options?)`](./lists) — 出现的行，带有 `once`；返回一个清理函数。
+- [`viewportEnter(targets, keyframes | preset, options?)`](./lists#viewport-enter) — 视图滚动进入 `ScrollView` 可视区域时的入场动画；返回带有 `refresh()` 和 `dispose()` 的句柄。
 - [`followKeyboard(target, options?)`](./keyboard) — 在 iOS 和 Android 7+ 上使用键盘移动视图；返回一个清理函数。
 - [`onKeyboard(callback)`](./keyboard#keyboard-state) — 键盘覆盖的窗口大小及其计时；返回一个清理函数。
+- [`currentKeyboard()`](./keyboard#current-keyboard) — `onKeyboard()` 最近一次报告的状态。
 - [`symbolEffect(image, effect, options?)`](./symbol-effects) — iOS SF Symbols.
 - [`shimmer(target, options?)`](./shimmer) — iOS 加载占位符；返回一个清理函数。
 - [`liquid(image, options?)`](./liquid) — iOS 纹理变形；返回 `LiquidEffect` 以及 `pause()`、`resume()` 和 `stop()`。
@@ -116,6 +118,8 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 `target` 是一个视图或任何持有视图的东西（元素或组件上的模板引用、`ElementRef`）。 `animate()`、`decay()`、`stop()`、`set()` 和序列步骤也接受目标数组。
 
 `animate()` 选项还接受 [`haptic`](./haptics)：`light`、`medium`、`heavy`、`{ style, times }` 或 `false`。反馈支持 iOS 和 Android，尊重设备设置。
+
+[`haptic(style, { view? })`](./haptics#on-request) 在没有动画的情况下请求一次触感，并返回 `{ backend, status }`。
 
 ## 动画 {#animations}
 

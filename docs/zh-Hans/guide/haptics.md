@@ -14,6 +14,35 @@ animate(card, { y: 0 }, { type: 'spring', haptic: 'light' })
 
 选择 `light`、`medium` 或 `heavy`。在 **iOS 和 Android** 上可选择加入反馈。您需要有受支持的真机才能感受到它。模拟器/仿真器可以验证请求和计时，但无法建立感觉。设备设置和硬件决定是否感受到请求；这些样式不是跨设备校准的强度级别。
 
+## 按需调用 {#on-request}
+
+有些时刻没有动画可以承载触感：确认的开关、被拒绝的放置、落到新位置的行。这些场景可以直接调用 `haptic()`：
+
+```ts
+import { haptic } from '@rafaelaugusto/jolt'
+
+const result = haptic('medium', { view: card })
+if (result.status !== 'requested') showFallback()
+```
+
+它使用与过渡选项相同的平台效果和相同的条件，并以 Web 调用的结构返回结果：
+
+| `status`      | 含义                                                                            |
+| ------------- | ------------------------------------------------------------------------------- |
+| `requested`   | 平台已接受请求；这并不证明设备发生了振动                                        |
+| `disabled`    | 已开启减弱动态效果，或 Android 的 Animator 时长缩放为 0                         |
+| `blocked`     | 应用在后台、视图已卸载或不在窗口中、Android 窗口没有焦点，或 Android 拒绝了请求 |
+| `unavailable` | 平台没有反馈 API                                                                |
+
+`backend` 在 iOS 上是 `'impact'`（`UIImpactFeedbackGenerator`），在 Android 上是 `'feedback'`（`View.performHapticFeedback()`），其他平台是 `'none'`。请传入反馈所属的 `view`：Android 在该视图上执行请求并遵守它的 `hapticFeedbackEnabled`，iOS 会检查它是否位于窗口中。不传视图时，Jolt 在 Android 上使用前台 Activity 的窗口，在 iOS 上只检查应用状态。`light`、`medium`、`heavy` 之外的样式会抛出 `TypeError`。
+
+动效作用域提供同样的调用。作用域挂起期间它返回 `blocked`，作用域销毁后则抛出错误：
+
+```ts
+const scope = motionScope()
+scope.haptic('light', { view: row })
+```
+
 ## Android 行为 {#android-behavior}
 
 Jolt 调用 [`View.performHapticFeedback()`](https://developer.android.com/develop/ui/views/haptics/haptic-feedback)，无需旁路标志或 `VIBRATE` 权限。它尊重视图的 `hapticFeedbackEnabled` 设置和系统的触摸反馈首选项。被拒绝的请求不会因为更强的振动而重试。
