@@ -738,8 +738,8 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "loader",
-      "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [566],
+      "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits. Pending release after RC.18.4 (#557): NativeScript Android draws dots, bars and the ring with a native overlay drawable and animator instead of returning an inert handle.",
+      "issues": [566, 557],
       "evidence": ["src/index.ts", "src/web/public.ts"]
     },
     {
@@ -944,8 +944,8 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "shimmer",
-      "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [566],
+      "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits. Pending release after RC.18.4 (#557): NativeScript Android draws the sweep with a native overlay drawable and animator instead of returning an inert handle.",
+      "issues": [566, 557],
       "evidence": ["src/index.ts", "src/web/public.ts"]
     },
     {

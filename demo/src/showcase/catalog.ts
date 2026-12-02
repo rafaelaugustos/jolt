@@ -449,7 +449,7 @@ export const examples = [
     description: 'Make the wait feel lighter.',
     component: markRaw(Shimmer),
     full: false,
-    ios: true,
+    ios: false,
   },
   {
     id: 'particles',
@@ -467,7 +467,7 @@ export const examples = [
     description: 'Keep the anticipation moving.',
     component: markRaw(Loaders),
     full: false,
-    ios: true,
+    ios: false,
   },
   {
     id: 'reveal',

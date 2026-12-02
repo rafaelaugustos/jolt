@@ -328,7 +328,7 @@ describe('loader', () => {
     },
   )
 
-  it('is a no-op on Android without accessing iOS globals or subscribing', async () => {
+  it('is a no-op without a native backend, accessing no iOS globals', async () => {
     platform.isIOS = false
     vi.unstubAllGlobals()
     const { view, layer } = target()

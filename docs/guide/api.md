@@ -105,11 +105,11 @@ Every public entry of the package and what it exports at runtime. Platforms and 
 - [`onKeyboard(callback)`](./keyboard#keyboard-state) — how much of the window the keyboard covers, with its timing; returns a cleanup function.
 - [`currentKeyboard()`](./keyboard#current-keyboard) — the last state `onKeyboard()` reported.
 - [`symbolEffect(image, effect, options?)`](./symbol-effects) — iOS SF Symbols.
-- [`shimmer(target, options?)`](./shimmer) — iOS loading placeholders; returns a cleanup function.
+- [`shimmer(target, options?)`](./shimmer) — loading placeholders on iOS and Android; returns a cleanup function.
 - [`liquid(image, options?)`](./liquid) — iOS texture deformation; returns a `LiquidEffect` with `pause()`, `resume()` and `stop()`.
 - [`imageEffect(image, name, options?)`](./image-effects) — native ripple, touch distortion and deterministic dissolve; playback controls and explicit compatibility fallback.
 - [`zoomable(image, options?)`](./photo-zoom) — native photo pinch, double-tap zoom, bounded pan and optional dismissal intents.
-- [`loader(target, options?)`](./loaders) — iOS dots, bars and ring indicators; returns a cleanup function.
+- [`loader(target, options?)`](./loaders) — dots, bars and ring indicators on iOS and Android; returns a cleanup function.
 - [`reveal(target, options?)`, `conceal(target, options?)`](./reveal) — circular visibility transitions on iOS and Android; return an `Animation`.
 - [`animateText(label, options?)`](./text) — letter-by-letter or word-by-word entrances on iOS and Android; returns an `Animation`.
 - [`rollTo(label, value, options?)`](./rolling) — rolling digits on iOS and Android; returns an `Animation`.

@@ -24,7 +24,7 @@ const stopShimmer = shimmer(placeholder, { duration: 2000 })
 
 `duration` 是每次扫描的毫秒数，包括进入和离开视图的波段。默认值为 `1500`。它必须是一个正有限数。
 
-在iOS上，`CAGradientLayer`蒙版在Core Animation中为其`locations`设置动画。本地重复播放，每帧没有 JavaScript 回调。布局更改会调整蒙版的大小，而无需重新启动扫描。
+在iOS上，`CAGradientLayer`蒙版在Core Animation中为其`locations`设置动画。在 Android 上，视图 overlay 中的 drawable 使用由 `ValueAnimator` 移动的 `LinearGradient` 应用同样的蒙版。两个平台都以原生方式重复播放，每帧没有 JavaScript 回调。布局更改会调整蒙版的大小，而无需重新启动扫描。
 
 ## 清理 {#cleanup}
 
@@ -66,12 +66,20 @@ placeholder()
 
 <Clip name="effect-handles-ios" caption="iPhone 17 Pro 模拟器，iOS 26.2：Pause 让微光、加载指示、文字入场和滚动数字停在同一帧；Play 让它们继续。" />
 
+<Clip name="effect-handles-android" caption="Android 16（API 36）模拟器：Pause 让微光、加载指示、文字入场和滚动数字停在同一帧；Play 让它们继续。通过 ADB 的真实点击，原速播放；不是真机证据。" />
+
 `pause()` 让扫光停在当前帧，`play()` 从那里继续。`suspend()` 和 `resume()` 是给所有者（例如被缓存的页面）使用的同一种保持；只有两者都没有保持时扫光才会运行。`paused`、`suspended` 和 `disposed` 用于读取状态，`cancel()` 和 `dispose()` 与直接调用句柄的效果相同。在视图加载之前请求的保持会在扫光开始时生效，并在卸载和重新加载后保留。
 
-`scope.add(shimmer(view))` 让动效作用域在挂起期间暂停扫光，并在销毁时移除它。在不运行 shimmer 的 Android 上，句柄不起作用，并且已经处于 `disposed` 状态。
+`scope.add(shimmer(view))` 让动效作用域在挂起期间暂停扫光，并在销毁时移除它。iOS 冻结蒙版的时钟，Android 暂停其 animator。
 
 ## 兼容性 {#compatibility}
 
-第一个实现是 **仅 iOS**。在 Android 上，占位符保持不变，清理功能不执行任何操作。
+**RC.18.4 之后的源码更新，尚未发布。** 应用使用此版本的原生代码重新构建后，Android 以相同的选项和默认值绘制同样的扫光。没有这部分代码时，`shimmer()` 返回一个已经处于 `disposed` 状态的无效句柄。
+
+<Clip name="shimmer-android" caption="Android 16（API 36）模拟器：光带扫过骨架卡片并跟随尺寸变化，Stop 让卡片恢复原样，Start 重新开始扫光。通过 ADB 的真实点击，原速播放；不是真机证据。" />
+
+光带绘制在视图的 overlay 中，因此视图会保留背景 drawable、前景、边框、裁剪以及任何 `RenderEffect`。不会替换任何内容；模糊类的 `RenderEffect` 也会柔化光带，因为它作用于视图绘制的全部内容。蒙版需要视图内容位于离屏层中：图层类型为 none 的视图在扫光期间获得硬件层，清理、卸载或“减少动态效果”会将其恢复。已经具有硬件层或软件层的视图保持不变。
+
+视图未被绘制时（隐藏、分离或所在 activity 已停止），animator 会停止。卸载（应用进入后台时 NativeScript 也会卸载）会移除 overlay，重新加载后开始新的扫光。动画时长缩放为零（移除动画）等同于“减少动态效果”，扫光期间开启也同样生效。
 
 启用“减少运动”后，占位符将以其正常的不透明度保持静态。在微光处于活动状态时更改该首选项会自动删除或恢复扫描。

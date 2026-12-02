@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import { usePreviewI18n } from '../showcase/i18n'
-import { isIOS } from '@nativescript/core'
 import { onMounted, onUnmounted, ref } from 'nativescript-vue'
 import { loader } from '@rafaelaugusto/jolt'
 const { t } = usePreviewI18n()
@@ -26,9 +25,7 @@ function start() {
   ]
   running.value = true
 }
-onMounted(() => {
-  if (isIOS) start()
-})
+onMounted(start)
 onUnmounted(stop)
 defineProps<{ embedded?: boolean }>()
 </script>
@@ -87,7 +84,7 @@ defineProps<{ embedded?: boolean }>()
     ></StackLayout>
   </StackLayout>
   <template v-else>
-    <StackLayout v-if="isIOS" class="section">
+    <StackLayout class="section">
       <Label class="heading" :text="t('Loaders')" />
       <Label
         class="muted"
