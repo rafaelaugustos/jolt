@@ -163,6 +163,27 @@ AppKit 和 Windows XAML 支持独立的 `scaleX`、`scaleY`（正比例，1 表�
 
 <Clip :autoplay="false" name="desktop-transforms-windows" caption="Windows Server 2025 · XAML — 独立变换、暂停与剩余轨迹的播放。" />
 
+## 枢轴 {#desktop-origin}
+
+缩放和旋转围绕视图或元素的中心进行，与其他平台上的 `transformOrigin` 一致。`origin` 选项用于移动枢轴：`'center'`（默认）或点 `{ x, y }`，以宽度和高度的比例表示，从左上角起算，与 NativeScript 的 `originX`、`originY` 使用相同的单位坐标。超出 0–1 的值会把枢轴放在边界之外。
+
+```ts
+const owner = appKitMotion(nsView) // origin: 'center'
+owner.animate('scaleX', 0.5) // 向中心收窄
+
+// 以左上角为枢轴。也可以传给 appKitMotion() 或 windowsMotion()。
+owner.configure({ origin: { x: 0, y: 0 } })
+```
+
+更改 origin 不会移动视图；之后的缩放或旋转会围绕新的点进行。
+
+- **AppKit** 移动 layer 的 `anchorPoint`，并按相同距离调整 `position`，使 frame 保持原位。带 layer 的视图在 frame 变化时，AppKit 会把锚点重置到 frame 原点并清除 layer 的 transform，因此控制器监听 `NSViewFrameDidChangeNotification`，恢复锚点和它最后应用的 transform。带缩放时调整视图大小，缩放保持不变并围绕新的中心；正在播放的通道继续播放。控制器会为视图开启 `postsFrameChangedNotifications`。如果有其他操作在 frame 不变的情况下重置了锚点，下一次 `animate()` 会将其恢复。纵向比例会根据父视图是否 flipped 进行换算。
+- **Windows** 根据元素的 `ActualWidth` 和 `ActualHeight` 设置其所动画的 `CompositeTransform` 的 `CenterX` 和 `CenterY`，并在 `SizeChanged` 时更新。
+
+<Clip name="desktop-origin-appkit" caption="macOS 26.6，AppKit 真实窗口：围绕中心点的 scaleX、scale 和 90° 旋转；在已缩放时把视图调整为 300 × 120，缩放保持并围绕新的中心；最后切换到左上角枢轴。Windows 由单元测试和 CI 工作流覆盖，不在此录屏中。" />
+
+AppKit 用例通过 `benchmarks/desktop-motion/appkit-origin.mjs` 在 macOS 26.6 的真实窗口中运行，播放期间每 12 毫秒读取一次 layer 的呈现 frame。位于 (100, 100) 的 200 × 80 视图在 `scaleX` 0.5 之后为 [150, 100, 100, 80]，`scale` 0.5 之后为 [150, 120, 100, 40]，`rotate` 90 之后为 [160, 40, 80, 200]；在缩放 0.5 时调整为 300 × 120 后为 [175, 130, 150, 60]。Windows 的枢轴由使用模拟 XAML 宿主的单元测试，以及 Windows Server 2025 工作流中的 `windows-origin.mjs` 覆盖；未在本地 Windows 主机上运行。在 Web 上，枢轴是元素的 CSS `transform-origin`，其初始值为中心。
+
 ## 弹簧、分组与时间 {#desktop-springs}
 
 传入一个对象，即可用同一个句柄和同一个 `finished` 同时驱动多个属性。第二个参数是过渡配置或弹簧名称，与其他平台的 `animate()` 一致。曲线由共享编译器生成，因此为移动端或 Web 编写的配方在这里会得到相同的关键帧。
@@ -196,6 +217,7 @@ owner.animate({ x: 240 }, 'bouncy')
 | `delay`、`repeat`        | 0                                                                                                                                     |
 | `timeScale`              | 1                                                                                                                                     |
 | `reducedMotion`          | `'user'`                                                                                                                              |
+| `origin`                 | `'center'`                                                                                                                            |
 
 启用减少动态效果时，平移、缩放和旋转直接跳到终值，透明度保持其时长，与[移动端和 Web](./configure#reduced-motion) 一致。`reducedMotion: 'user'` 跟随系统设置，并在控制器存续期间持续监听：AppKit 监听 workspace 的辅助功能通知，Windows 监听 `UISettings.AnimationsEnabledChanged`，两者还会在每次 `animate()`、`play()` 和 `resume()` 时重新读取该设置。播放期间发生变化时，正在播放的空间通道在终值结束，透明度继续播放。`'always'` 和 `'never'` 会覆盖系统设置。在某次调用中传入 `reducedMotion: true`，会不经播放直接应用该调用的所有值，包括透明度。
 

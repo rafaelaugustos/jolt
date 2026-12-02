@@ -163,6 +163,27 @@ AppKit and Windows XAML also animate `scaleX`, `scaleY` (positive factors, 1 is 
 
 <Clip :autoplay="false" name="desktop-transforms-windows" caption="Windows Server 2025 · XAML — independent transforms, held rotation and remaining playback." />
 
+## Pivot {#desktop-origin}
+
+Scale and rotation pivot on the centre of the view or element, as `transformOrigin` does on the other surfaces. The `origin` option moves the pivot: `'center'` (the default) or a point `{ x, y }` in fractions of the width and height, measured from the top-left corner, the same unit coordinates as NativeScript's `originX` and `originY`. Values outside 0–1 put the pivot outside the bounds.
+
+```ts
+const owner = appKitMotion(nsView) // origin: 'center'
+owner.animate('scaleX', 0.5) // narrows towards the centre
+
+// Pivot on the top-left corner. Pass it to appKitMotion() or windowsMotion() too.
+owner.configure({ origin: { x: 0, y: 0 } })
+```
+
+Changing the origin does not move the view; the next scale or rotation turns around the new point.
+
+- **AppKit** moves the layer's `anchorPoint` and shifts `position` by the same amount, so the frame stays where it was. AppKit puts the anchor back at the frame origin and clears the layer transform when a layer-backed view's frame changes, so the owner observes `NSViewFrameDidChangeNotification` and restores the anchor and the transform it last applied. A view resized while scaled keeps its scale and pivots on its new centre; a running track keeps playing. The owner turns on `postsFrameChangedNotifications` for the view. If something resets the anchor without changing the frame, the next `animate()` restores it. The vertical fraction is converted for flipped and unflipped superviews.
+- **Windows** sets `CenterX` and `CenterY` of the `CompositeTransform` it animates from the element's `ActualWidth` and `ActualHeight`, and updates them on `SizeChanged`.
+
+<Clip name="desktop-origin-appkit" caption="macOS 26.6, AppKit, real window: scaleX, scale and a 90° rotation around the centre dot, a resize to 300 × 120 while scaled that keeps the scale on the new centre, then a top-left origin. Windows is covered by unit tests and its CI workflow, not this recording." />
+
+The AppKit cases ran in a real window on macOS 26.6 with `benchmarks/desktop-motion/appkit-origin.mjs`, which reads the presented layer frame every 12 ms while the track plays. A 200 × 80 view at (100, 100) measures [150, 100, 100, 80] after `scaleX` 0.5, [150, 120, 100, 40] after `scale` 0.5 and [160, 40, 80, 200] after `rotate` 90; resized to 300 × 120 at scale 0.5 it measures [175, 130, 150, 60]. The Windows pivot is covered by unit tests with a fake XAML host and by `windows-origin.mjs` in the Windows Server 2025 workflow; it was not run on a local Windows host. On the Web the pivot is the element's CSS `transform-origin`, whose initial value is the centre.
+
 ## Springs, groups and timing {#desktop-springs}
 
 Pass an object to move several properties under one handle with one `finished`. The second argument is a transition or a spring name, as in `animate()` on the other surfaces. The shared compiler builds the curves, so a recipe written for mobile or the Web produces the same keyframes here.
@@ -196,6 +217,7 @@ owner.animate({ x: 240 }, 'bouncy')
 | `delay`, `repeat`         | 0                                                                                                                                                          |
 | `timeScale`               | 1                                                                                                                                                          |
 | `reducedMotion`           | `'user'`                                                                                                                                                   |
+| `origin`                  | `'center'`                                                                                                                                                 |
 
 Under reduced motion, translation, scale and rotation jump to their end values and opacity keeps its duration, as on [mobile and the Web](./configure#reduced-motion). `reducedMotion: 'user'` follows the system setting and observes it while the owner is alive: AppKit listens for the workspace accessibility notification and Windows for `UISettings.AnimationsEnabledChanged`, and both read the setting again at every `animate()`, `play()` and `resume()`. A change during playback finishes the running spatial tracks at their end values; opacity continues. `'always'` and `'never'` override the setting. `reducedMotion: true` in one call places all of its values, opacity included, without playback.
 
