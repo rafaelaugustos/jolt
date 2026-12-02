@@ -26,6 +26,9 @@ test('loops and reverses until stopped, matching the shared track', async ({ pag
         { timeScale, reducedMotion: false },
       )
       const duration = h.duration
+      const prepared = (
+        target.getAnimations()[0]!.effect as KeyframeEffect
+      ).getKeyframes().length
       const errors: string[] = []
       for (const read of [() => h.progress, () => (h.progress = 0.5)])
         try {
@@ -35,7 +38,7 @@ test('loops and reverses until stopped, matching the shared track', async ({ pag
         }
       const seen: number[] = []
       const until = performance.now() + 620
-      while (performance.now() < until) {
+      while (performance.now() < until || seen.length < 24) {
         await frame()
         seen.push(x())
       }
@@ -51,7 +54,7 @@ test('loops and reverses until stopped, matching the shared track', async ({ pag
       h.stop()
       const stopped = await h
       rt.release(target)
-      return { duration, errors, seen, samples, settled, stopped }
+      return { duration, prepared, errors, seen, samples, settled, stopped }
     }
     return {
       loop: await run({ duration: 180, ease: 'linear', repeat: Infinity }),
@@ -76,6 +79,8 @@ test('loops and reverses until stopped, matching the shared track', async ({ pag
   })
   for (const run of Object.values(result)) {
     expect(run.duration).toBe(Infinity)
+    expect(run.prepared).toBeGreaterThan(3)
+    expect(run.prepared).toBeLessThanOrEqual(257)
     expect(run.errors).toEqual(['RangeError', 'RangeError'])
     expect(run.settled).toBe('running')
     expect(run.stopped).toBe(false)
@@ -159,11 +164,18 @@ test('plays an endless loop without a frame loop or style writes, and renews its
 test('pause and play hold the phase and continue from it', async ({ page }) => {
   const result = await page.evaluate(async () => {
     const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
-    const read = () => ({
-      x: new DOMMatrix(getComputedStyle(target).transform).e,
-      opacity: Number(getComputedStyle(target).opacity),
-      time: rt.inspect(target).tracks![0]!.time,
-    })
+    const read = () => {
+      const before = performance.now()
+      const time = rt.inspect(target).tracks![0]!.time
+      return {
+        before,
+        time,
+        after: performance.now(),
+        x: new DOMMatrix(getComputedStyle(target).transform).e,
+        opacity: Number(getComputedStyle(target).opacity),
+      }
+    }
+    const pose = ({ x, opacity, time }: ReturnType<typeof read>) => ({ x, opacity, time })
     const h = rt.animate(
       target,
       { x: [0, 200], opacity: [1, 0.2] },
@@ -175,7 +187,9 @@ test('pause and play hold the phase and continue from it', async ({ page }) => {
       info = rt.inspect(target)
     await wait(300)
     const later = read()
+    const played = [performance.now()]
     h.play()
+    played.push(performance.now())
     const resumed = read()
     await wait(120)
     const moving = read()
@@ -187,9 +201,13 @@ test('pause and play hold the phase and continue from it', async ({ page }) => {
     const again = read()
     h.stop()
     return {
-      held,
-      later,
-      resumed,
+      held: pose(held),
+      later: pose(later),
+      resumed: [resumed, moving].map((sample) => ({
+        advanced: sample.time - held.time,
+        least: sample.before - played[1]!,
+        most: sample.after - played[0]!,
+      })),
       moving,
       again,
       paused: { effects: info.effects, timers: info.timers },
@@ -200,10 +218,11 @@ test('pause and play hold the phase and continue from it', async ({ page }) => {
   expect(result.later).toEqual(result.held)
   expect(result.held.x).toBeGreaterThan(20)
   expect(result.held.opacity).toBeLessThan(0.95)
-  expect(result.resumed.time - result.held.time).toBeLessThan(12)
-  expect(result.resumed.time).toBeGreaterThanOrEqual(result.held.time)
-  expect(result.moving.time - result.held.time).toBeGreaterThan(100)
-  expect(result.moving.time - result.held.time).toBeLessThan(260)
+  for (const sample of result.resumed) {
+    expect(sample.advanced).toBeGreaterThanOrEqual(sample.least - 0.01)
+    expect(sample.advanced).toBeLessThanOrEqual(sample.most + 0.01)
+  }
+  expect(result.resumed[1]!.advanced).toBeGreaterThan(100)
   expect(result.moving.x).not.toBeCloseTo(result.held.x, 0)
   expect(result.again.time).toBeGreaterThan(result.moving.time + 40)
   expect(result.finished).toBe(false)
@@ -277,10 +296,12 @@ test('a hidden document and a suspended scope stop the loop and resume it', asyn
     }
     await wait(400)
     const held = { x: x(other), rebuilds: rt.inspect(other).rebuilds! }
+    const before = performance.now()
     scope.resume()
     const resumed = {
       paused: owned.paused,
       time: rt.inspect(other).tracks![0]!.time,
+      within: performance.now() - before,
       rebuilds: rt.inspect(other).rebuilds,
     }
     const resumedMoves = await moves(other)
@@ -317,7 +338,9 @@ test('a hidden document and a suspended scope stop the loop and resume it', asyn
   expect(result.suspended).toMatchObject({ paused: true, effects: 0, timers: 0 })
   expect(result.held.x).toBeCloseTo(result.suspended.x, 5)
   expect(result.resumed.paused).toBe(false)
-  expect(result.resumed.time - result.suspended.time).toBeLessThan(12)
+  expect(result.resumed.time - result.suspended.time).toBeLessThanOrEqual(
+    result.resumed.within + 0.01,
+  )
   expect(result.resumed.time).toBeGreaterThanOrEqual(result.suspended.time)
   expect(result.resumed.rebuilds).toBe(result.held.rebuilds + 1)
   expect(result.resumedMoves).toBe(true)
@@ -510,9 +533,14 @@ test('keeps endless repeats to animate(), presets and numeric values', async ({
     const preset = rt.animate(target, 'breathe')
     const value = rt.motionValue(0)
     const seen: number[] = []
-    const off = value.subscribe((next) => seen.push(next))
+    let wrapped!: () => void
+    const twice = new Promise<void>((resolve) => (wrapped = resolve))
+    const off = value.subscribe((next) => {
+      seen.push(next)
+      if (seen.filter((n, i) => i > 0 && n < seen[i - 1]!).length >= 2) wrapped()
+    })
     const numeric = rt.animate(value, [0, 10], { ...loop, ease: 'linear' })
-    await wait(360)
+    await Promise.race([twice, wait(10000)])
     const durations = [preset.duration, numeric.duration]
     const scale = rt.inspect(target).tracks!.map((t) => t.property)
     preset.stop()

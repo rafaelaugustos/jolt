@@ -253,6 +253,8 @@ interface Entry {
   renew?: number
 }
 const LOOP_WINDOW = 30_000
+// WebKit's cost of starting an effect grows with the square of its keyframes.
+const LOOP_KEYFRAMES = 256
 const clockTiming = (end: number) =>
   Number.isFinite(end)
     ? { duration: end, iterations: 1 }
@@ -3690,7 +3692,7 @@ export class WebRuntime {
       } else running.push([entry, time])
     }
     if (!running.length) return
-    const room = Math.max(0, (this.maxKeyframes >> 1) - finite)
+    const room = Math.min(LOOP_KEYFRAMES, Math.max(0, (this.maxKeyframes >> 1) - finite))
     let length = LOOP_WINDOW
     while (
       length > 1 &&
@@ -3716,7 +3718,17 @@ export class WebRuntime {
       for (const entry of surface.state.entries.values())
         if (entry.renew !== undefined) {
           wait = Math.min(wait, entry.renew - entry.owner.time(at))
-          if (this.document.hidden && surface.path === 'finite') surface.effect?.pause()
+          const effect = surface.effect
+          if (
+            this.document.hidden &&
+            surface.path === 'finite' &&
+            typeof effect?.startTime === 'number'
+          ) {
+            // A pending pause keeps advancing until the next frame; a seek completes it now.
+            const time = at - effect.startTime
+            effect.pause()
+            effect.currentTime = time
+          }
         }
     if (wait < Infinity && !this.document.hidden)
       this.loopTimer = this.timers.after(Math.max(0, wait), () => {
