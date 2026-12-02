@@ -17,6 +17,8 @@ import SceneCamera from './components/SceneCamera.vue'
 import SceneShader from './components/SceneShader.vue'
 import OpacityRotation from './components/OpacityRotation.vue'
 import SizeLab from './components/SizeLab.vue'
+import ViewportLab from './components/ViewportLab.vue'
+import EffectHandlesLab from './components/EffectHandlesLab.vue'
 import LiveSprings from './components/LiveSprings.vue'
 import NativeCapabilities from './components/NativeCapabilities.vue'
 import GestureLab from './components/GestureLab.vue'
@@ -46,6 +48,8 @@ const sceneShader = ref(false)
 const sceneCamera = ref(false)
 const opacityRotation = ref(false)
 const sizeLab = ref(false)
+const viewportLab = ref(false)
+const effectHandles = ref(false)
 const liveSprings = ref(false)
 const nativeCapabilities = ref(false)
 const gestureLab = ref(false)
@@ -79,6 +83,8 @@ onLaunch(() => {
   sceneCamera.value = launchArgument('scene-camera') !== undefined
   opacityRotation.value = launchArgument('opacity-rotation') !== undefined
   sizeLab.value = launchArgument('size-lab') !== undefined
+  viewportLab.value = launchArgument('viewport-lab') !== undefined
+  effectHandles.value = launchArgument('effect-handles') !== undefined
   liveSprings.value = launchArgument('live-springs') !== undefined
   nativeCapabilities.value = launchArgument('native-capabilities') !== undefined
   gestureLab.value = launchArgument('gesture-lab') !== undefined
@@ -163,6 +169,8 @@ defineExpose({ assistant })
         @back="backToPlayground"
       />
       <SizeLab v-else-if="launched && sizeLab" @back="backToPlayground" />
+      <ViewportLab v-else-if="launched && viewportLab" />
+      <EffectHandlesLab v-else-if="launched && effectHandles" />
       <OpacityRotation v-else-if="launched && opacityRotation" />
       <ScrollView v-else-if="launched && sceneShader"
         ><SceneShader @back="backToPlayground"
