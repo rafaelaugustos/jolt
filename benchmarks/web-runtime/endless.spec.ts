@@ -544,3 +544,37 @@ test('keeps endless repeats to animate(), presets and numeric values', async ({
   expect(result.range[1]).toBeLessThanOrEqual(10)
   expect(result.finished).toEqual([false, false])
 })
+
+test('loops a color and restores the inline style on release', async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+    const h = rt.animate(
+      target,
+      { backgroundColor: ['#ff0000', '#0000ff'] },
+      { duration: 200, ease: 'linear', repeat: Infinity, repeatType: 'reverse' },
+    )
+    const seen: number[] = []
+    for (let i = 0; i < 12; i++) {
+      await wait(50)
+      seen.push(Number(getComputedStyle(target).backgroundColor.match(/\d+/)![0]))
+    }
+    const duration = h.duration
+    h.stop()
+    const finished = await h.finished
+    rt.release(target)
+    return {
+      turns: seen.filter(
+        (red, i) => i > 1 && red - seen[i - 1]! > 0 !== seen[i - 1]! - seen[i - 2]! > 0,
+      ).length,
+      duration,
+      finished,
+      style: target.style.backgroundColor,
+      effects: target.getAnimations().length,
+    }
+  })
+  expect(result.turns).toBeGreaterThanOrEqual(2)
+  expect(result.duration).toBe(Infinity)
+  expect(result.finished).toBe(false)
+  expect(result.style).toBe('')
+  expect(result.effects).toBe(0)
+})
