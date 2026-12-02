@@ -1,5 +1,11 @@
 # Historial de versiones
 
+## 0.1.0-rc.19 — Reveal en Android, vista previa del retroceso en la hoja, repeticiones sin fin en la Web y springs en escritorio {#rc-19}
+
+La RC.19 cierra diez diferencias encontradas al comparar cada guía con el código. Android ejecuta `reveal()` y `conceal()`, y la hoja inferior sigue el gesto de retroceso de Android antes de confirmarlo. El entry de NativeScript gana `haptic()` invocable, `viewportEnter` para vistas dentro de un `ScrollView`, handles de efecto que se pueden pausar y los métodos de controlador que la Web ya tenía. El `animate()` de la Web acepta `repeat: Infinity`, y los owners de AppKit y Windows reproducen springs, propiedades agrupadas y delays. El anillo de pull-to-refresh se puede recolorear o sustituir, el texto de accesibilidad integrado de la hoja Web y de los componentes SwiftUI se puede traducir, y el build de la documentación comprueba los entries y las versiones que citan las guías. El runtime Web y su adapter Vue dejan de estar marcados como experimentales; los adaptadores React DOM, Angular, Svelte y Solid y las herramientas de inspección y replay siguen en Beta.
+
+[Reveal en Android](./reveal#android) · [Vista previa del retroceso](./bottom-sheet#android-predictive-back) · [Indicador de refresh](./scroll-header#refresh-indicator) · [Entradas en el viewport](./lists#viewport-enter) · [Repeticiones sin fin](./web-runtime#endless-repeats) · [Springs en escritorio](./native-properties#desktop-springs) · [Texto de accesibilidad](./accessibility-text) · [Release](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.19)
+
 ## 0.1.0-rc.18.4 — Arrastrar una tarjeta desde su posición visible {#rc-18-4}
 
 La RC.18.4 corrige un salto en WebKit al empezar a arrastrar una tarjeta mientras Jolt desplaza su columna. Cuando el mismo runtime Web anima solo la posición, el arrastre comienza en el punto donde se pulsó la tarjeta. En el Kanban del catálogo de Mavis, la tarjeta permanece bajo el puntero inmóvil hasta el siguiente fotograma y luego se suelta en la columna elegida.

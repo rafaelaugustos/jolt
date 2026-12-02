@@ -6,7 +6,7 @@ A [home do Jolt](/pt-BR/) e a [coleção de receitas](/pt-BR/recipes/) combinam 
 
 ## Experimente no navegador
 
-A abertura combina tipografia grande com uma escultura cromada que acompanha o ponteiro, gira por clique ou teclado e mantém a inércia após um arraste horizontal. O pequeno renderizador WebGL pertence ao site; o Jolt fornece valores de movimento, springs, acompanhamento do ponteiro e arraste com inércia. Uma escultura vetorial continua disponível quando WebGL não está disponível ou perde o contexto. A renderização pausa fora da área visível ou quando o documento está oculto. Os dois aparelhos do Morrow acompanham a rolagem, e a ação principal responde ao ponteiro. O playground usa o runtime experimental Jolt Web existente. O showcase usa o mesmo runtime nos projetos vinculados ao scroll. Os guias carregam uma interação pequena do Jolt para a entrada do título e o progresso de leitura, descartada ao navegar.
+A abertura combina tipografia grande com uma escultura cromada que acompanha o ponteiro, gira por clique ou teclado e mantém a inércia após um arraste horizontal. O pequeno renderizador WebGL pertence ao site; o Jolt fornece valores de movimento, springs, acompanhamento do ponteiro e arraste com inércia. Uma escultura vetorial continua disponível quando WebGL não está disponível ou perde o contexto. A renderização pausa fora da área visível ou quando o documento está oculto. Os dois aparelhos do Morrow acompanham a rolagem, e a ação principal responde ao ponteiro. O playground usa o runtime Jolt Web existente. O showcase usa o mesmo runtime nos projetos vinculados ao scroll. Os guias carregam uma interação pequena do Jolt para a entrada do título e o progresso de leitura, descartada ao navegar.
 
 <Clip name="motion-site-chromium" :width="960" caption="Chromium no macOS arm64: interação real de ponteiro e teclado com o site do Jolt, incluindo escultura cromada com inércia, aparelhos do Morrow ligados à rolagem e reprodução, preview nativo, interrupção de spring, stagger, drag/snap, busca e cópia. Gravação do navegador na velocidade original. Os vídeos das receitas vêm do simulador iOS; Morrow é uma captura iOS fornecida pelo criador, sem identificação do aparelho de captura. Esta gravação do navegador não comprova desempenho nativo. Inclui o showcase animado de Morrow e Jolt Drive, o visual compartilhado da documentação, progresso de leitura e temas claro e escuro." />
 
@@ -28,7 +28,7 @@ A receita de revelação circular mantém a duração de 1600 ms selecionada na 
 
 ## Código e prompts
 
-Cada trecho da API é extraído do guia versionado durante o build. Ele demonstra a API de animação; a demo nativa vinculada contém as views, os controles e o ciclo de vida. Os prompts incluem versão do pacote, import documentado, referência ao código, limites da captura, movimento reduzido e descarte de recursos. A API nativa e a API Web experimental não são intercambiáveis.
+Cada trecho da API é extraído do guia versionado durante o build. Ele demonstra a API de animação; a demo nativa vinculada contém as views, os controles e o ciclo de vida. Os prompts incluem versão do pacote, import documentado, referência ao código, limites da captura, movimento reduzido e descarte de recursos. A API nativa e a API Web não são intercambiáveis.
 
 A coleção e suas páginas estão disponíveis em inglês, português brasileiro, espanhol e chinês simplificado. A busca e os filtros ficam representados na URL. A troca de idioma mantém a receita selecionada.
 

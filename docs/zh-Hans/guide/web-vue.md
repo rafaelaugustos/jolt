@@ -4,9 +4,9 @@
 
 **RC.7 同时提供：**[作用域、指针/视口与 Vue 持续配置](./web-lifecycle)，以及[浮层几何、共享元素、完整示例与诊断](./web-interactions)。Mavis 集成另行推进。
 
-**自 RC.7 起：**[颜色、边框、连续绘制、真实尺寸、FLIP 与可定位场景](./web-visual)扩展此运行时。Web API 仍为实验性功能；完整对等由 [#236](https://github.com/rafaelaugustos/jolt/issues/236) 跟踪。
+**自 RC.7 起：**[颜色、边框、连续绘制、真实尺寸、FLIP 与可定位场景](./web-visual)扩展此运行时。完整对等由 [#236](https://github.com/rafaelaugustos/jolt/issues/236) 跟踪。
 
-实验性 `@rafaelaugusto/jolt/web/vue` 入口已包含在 **0.1.0-rc.5** 中，将声明的 DOM ref 连接到 [Web 运行时](./web-runtime)。请单独安装 Vue 3.5。原生 `/vue` 仍表示 NativeScript 集成；命令式 `/web` 不会安装 Vue。参见[安装](./install#experimental-web-candidate)。
+`@rafaelaugusto/jolt/web/vue` 入口自 **0.1.0-rc.5** 起可用，将声明的 DOM ref 连接到 [Web 运行时](./web-runtime)。请单独安装 Vue 3.5。原生 `/vue` 仍表示 NativeScript 集成；命令式 `/web` 不会安装 Vue。参见[安装](./install#experimental-web-candidate)。
 
 <Clip name="web-vue-chromium" :width="720" caption="macOS arm64 上的 Chromium 156：真实鼠标和键盘输入反转离场、按住卡片、在按住时改变应用缩放、替换表面并完成隐藏与显示。原速浏览器录制；不代表实体设备性能。" />
 
@@ -34,7 +34,7 @@ const motion = useWebMotion(surface, {
 </template>
 ```
 
-在 `setup` 中同步调用 composable。它按需为目标所属的 document 创建运行时。导入和 SSR 渲染不需要浏览器全局对象。`animate`、`set`、`press` 和 `stop` 操作当前已挂载的 DOM ref；挂载前或作用域销毁后调用会抛出错误。`configure` 遵循 Web 策略。组件实例、通过 `$el` 查找目标以及通用复合组件 ref 不在此实验性合同之内。
+在 `setup` 中同步调用 composable。它按需为目标所属的 document 创建运行时。导入和 SSR 渲染不需要浏览器全局对象。`animate`、`set`、`press` 和 `stop` 操作当前已挂载的 DOM ref；挂载前或作用域销毁后调用会抛出错误。`configure` 遵循 Web 策略。组件实例、通过 `$el` 查找目标以及通用复合组件 ref 不在此合同之内。
 
 返回的 `transition` 对象提供 `css: false`、进场、离场和取消钩子。将其绑定到 Vue `Transition`，同时保留 `@before-leave`、`@after-leave` 等应用钩子。配方采用命令式运行时相同的 keyframes 和 transition，且必须具有有限时长。适配器不会增加物理解算器或逐帧循环。
 

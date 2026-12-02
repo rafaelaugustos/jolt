@@ -49,7 +49,7 @@ Recording platform: ${recipe.value.platform}. ${t(recipe.value.caption)}
 ${recipe.value.project ? 'Versioned source file from the project:' : 'Core API example from the versioned guide (supply the mounted views and surrounding UI):'}
 ${example.value.code}
 
-Inspect the project before editing. Use only documented APIs and the correct package entry points. Preserve existing styling and navigation. Match the interaction in the native recording. Use mounted NativeScript view refs; handle unload/remount and dispose owned animations, gesture controllers and effects on teardown. Respect reduced motion. Explain platform-specific limits and dependencies. Do not assume the native API and the experimental /web API are interchangeable. Validate actual input and interruption in the native demo, record the result, and document it in English and Portuguese. Respond in ${locale.value}.`,
+Inspect the project before editing. Use only documented APIs and the correct package entry points. Preserve existing styling and navigation. Match the interaction in the native recording. Use mounted NativeScript view refs; handle unload/remount and dispose owned animations, gesture controllers and effects on teardown. Respect reduced motion. Explain platform-specific limits and dependencies. Do not assume the native API and the /web API are interchangeable. Validate actual input and interruption in the native demo, record the result, and document it in English and Portuguese. Respond in ${locale.value}.`,
 )
 async function copy(kind: 'code' | 'prompt') {
   const value = kind === 'code' ? example.value.code : prompt.value

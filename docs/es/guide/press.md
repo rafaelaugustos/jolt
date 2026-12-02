@@ -1,6 +1,6 @@
 # Pulsación {#press}
 
-Para la API experimental del navegador, consulte [Pulsación en Web](./web-press). Esta página documenta el press nativo.
+Para la API del navegador, consulte [Pulsación en Web](./web-press). Esta página documenta el press nativo.
 
 ```ts
 const remove = press(button) // scales to 0.96 while pressed

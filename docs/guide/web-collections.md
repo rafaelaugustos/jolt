@@ -1,6 +1,6 @@
 # Web attachment, collections and horizontal scroll
 
-**Available since 0.1.0-rc.8.** These additions address #334, #336 and #337. Use the experimental `/web` runtime directly or through Vue; framework components do not need their own animation engine.
+**Available since 0.1.0-rc.8.** These additions address #334, #336 and #337. Use the `/web` runtime directly or through Vue; framework components do not need their own animation engine.
 
 ## Vue and Nuxt: wait for attachment {#nuxt}
 

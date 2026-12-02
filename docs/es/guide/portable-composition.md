@@ -1,6 +1,6 @@
 # Composición portable
 
-Disponible en `0.1.0-rc.12.1`, mediante [PR #428](https://github.com/rafaelaugustos/jolt/pull/428) (#424–#427, #386 y #385). Los contratos nativos existentes comparten definiciones, políticas y ciclo de vida con adaptadores de navegador. Instala paquetes de la misma versión y recompila las apps nativas. Las APIs Web siguen experimentales. #385 ahora tiene aceptación emulada aprobada; la entrega y precisión físicas siguen sin verificarse.
+Disponible en `0.1.0-rc.12.1`, mediante [PR #428](https://github.com/rafaelaugustos/jolt/pull/428) (#424–#427, #386 y #385). Los contratos nativos existentes comparten definiciones, políticas y ciclo de vida con adaptadores de navegador. Instala paquetes de la misma versión y recompila las apps nativas. #385 ahora tiene aceptación emulada aprobada; la entrega y precisión físicas siguen sin verificarse.
 
 ## Recursos retenidos {#lifecycle}
 

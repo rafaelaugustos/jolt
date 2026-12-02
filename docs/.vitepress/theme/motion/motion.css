@@ -382,11 +382,6 @@
   color: #505444;
   font-weight: 300;
 }
-.hero-bottomline sup {
-  font: 6px var(--vp-font-family-mono);
-  margin-left: 4px;
-  color: var(--acid);
-}
 .hero-bottomline > a {
   font-size: 20px;
   color: #afb394;
@@ -1583,9 +1578,6 @@
   }
   .hero-bottomline > a {
     font-size: 16px;
-  }
-  .hero-bottomline sup {
-    display: none;
   }
   .home-collection {
     padding-block: 65px;

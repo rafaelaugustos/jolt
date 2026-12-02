@@ -31,11 +31,11 @@ if (card) {
 
 Crea el runtime después del montaje en el navegador y llama a `motion.dispose()` al desmontar su aplicación o componente. El [adaptador opcional `/web/vue`](./web-vue) gestiona los recursos mediante el ciclo de vida de Vue. La entrada principal y `/vue` corresponden a NativeScript; no cambian automáticamente al DOM.
 
-Las APIs Web son **experimentales**. Empieza por el [runtime Web](./web-runtime) y explora [movimiento continuo](./web-dynamic), [gestos y desplazamiento](./web-gestures) y [gradientes, carga y texto](./web-effects). Cada guía describe los elementos compatibles y sus límites.
+Empieza por el [runtime Web](./web-runtime) y explora [movimiento continuo](./web-dynamic), [gestos y desplazamiento](./web-gestures) y [gradientes, carga y texto](./web-effects). Cada guía describe los elementos compatibles y sus límites.
 
 ## SwiftUI (Beta)
 
-El adaptador SwiftUI de la **0.1.0-rc.18.4 (Beta)** funciona en iOS 17+ y macOS 14+, sin NativeScript ni JavaScript. Instale el producto `JoltSwiftUI` desde la etiqueta `v0.1.0-rc.18.4` del repositorio de paquete [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift). Consulte [instalación](./swiftui), [ciclo de vida](./swiftui-motion) e [interacción/geometría](./swiftui-geometry) para los límites.
+El adaptador SwiftUI de la **0.1.0-rc.19 (Beta)** funciona en iOS 17+ y macOS 14+, sin NativeScript ni JavaScript. Instale el producto `JoltSwiftUI` desde la etiqueta `v0.1.0-rc.19` del repositorio de paquete [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift). Consulte [instalación](./swiftui), [ciclo de vida](./swiftui-motion) e [interacción/geometría](./swiftui-geometry) para los límites.
 
 ## ¿Por qué no? `view.animate()` {#why-not-view-animate}
 

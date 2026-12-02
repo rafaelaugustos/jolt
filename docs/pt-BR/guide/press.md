@@ -1,6 +1,6 @@
 # Press
 
-Para a API experimental do navegador, veja [Press na Web](./web-press). Esta página documenta o press nativo.
+Para a API do navegador, veja [Press na Web](./web-press). Esta página documenta o press nativo.
 
 ```ts
 const remove = press(button) // escala para 0.96 enquanto pressionado

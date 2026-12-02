@@ -101,7 +101,7 @@ Pausar, ir ao background, descarregar a lista, substituir ou descartar o control
 
 ### Cores, indicador próprio e anúncios {#refresh-indicator}
 
-**Código posterior à RC.18.4, ainda não publicado.** As cores do anel são opções e podem mudar sem recriar o controlador:
+**Desde a 0.1.0-rc.19.** As cores do anel são opções e podem mudar sem recriar o controlador:
 
 ```ts
 const page = scrollHeader(list, {

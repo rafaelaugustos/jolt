@@ -56,7 +56,7 @@ Desde a **0.1.0-rc.4**, os insets de safe area vêm do host, em DIP. O Core já 
 
 ## Voltar preditivo do Android {#android-predictive-back}
 
-**Código posterior à RC.18.4, ainda não publicado.** No Android 14 (API 34) ou superior, um sheet que pode ser fechado acompanha o gesto de voltar do sistema antes da confirmação. O app precisa ativar o voltar preditivo no manifest e ser recompilado com o código nativo desta versão:
+**Desde a 0.1.0-rc.19.** No Android 14 (API 34) ou superior, um sheet que pode ser fechado acompanha o gesto de voltar do sistema antes da confirmação. O app precisa ativar o voltar preditivo no manifest e ser recompilado com o código nativo desta versão:
 
 ```xml
 <application android:enableOnBackInvokedCallback="true">

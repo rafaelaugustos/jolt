@@ -56,7 +56,7 @@ Desde **0.1.0-rc.4**, los insets del área segura provienen del host, en DIP. Co
 
 ## Retroceso predictivo de Android {#android-predictive-back}
 
-**Código posterior a RC.18.4, aún no publicado.** En Android 14 (API 34) o posterior, una hoja que puede cerrarse sigue el gesto de retroceso del sistema antes de que se confirme. La app debe activar el retroceso predictivo en su manifest y recompilarse con el código nativo de esta versión:
+**Desde 0.1.0-rc.19.** En Android 14 (API 34) o posterior, una hoja que puede cerrarse sigue el gesto de retroceso del sistema antes de que se confirme. La app debe activar el retroceso predictivo en su manifest y recompilarse con el código nativo de esta versión:
 
 ```xml
 <application android:enableOnBackInvokedCallback="true">

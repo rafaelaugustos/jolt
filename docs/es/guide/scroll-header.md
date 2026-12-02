@@ -101,7 +101,7 @@ Pausar, pasar a segundo plano, descargar la lista, reemplazar, desechar o llamar
 
 ### Colores, indicador propio y anuncios {#refresh-indicator}
 
-**Código posterior a RC.18.4, aún no publicado.** Los colores del anillo son opciones y pueden cambiar sin recrear el controlador:
+**Desde 0.1.0-rc.19.** Los colores del anillo son opciones y pueden cambiar sin recrear el controlador:
 
 ```ts
 const page = scrollHeader(list, {
