@@ -105,11 +105,11 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 - [`onKeyboard(callback)`](./keyboard#keyboard-state) — 键盘覆盖的窗口大小及其计时；返回一个清理函数。
 - [`currentKeyboard()`](./keyboard#current-keyboard) — `onKeyboard()` 最近一次报告的状态。
 - [`symbolEffect(image, effect, options?)`](./symbol-effects) — iOS SF Symbols.
-- [`shimmer(target, options?)`](./shimmer) — iOS 加载占位符；返回一个清理函数。
+- [`shimmer(target, options?)`](./shimmer) — iOS 与 Android 上的加载占位符；返回一个清理函数。
 - [`liquid(image, options?)`](./liquid) — iOS 纹理变形；返回 `LiquidEffect` 以及 `pause()`、`resume()` 和 `stop()`。
 - [`imageEffect(image, name, options?)`](./image-effects) — 原生波纹、触摸失真和确定性溶解；播放控制和显式兼容性回退。
 - [`zoomable(image, options?)`](./photo-zoom) - 原生照片捏合、双击缩放、有界平移和可选的消除意图。
-- [`loader(target, options?)`](./loaders) — iOS 点、条和环指示器；返回一个清理函数。
+- [`loader(target, options?)`](./loaders) — iOS 与 Android 上的点、条和环指示器；返回一个清理函数。
 - [`reveal(target, options?)`, `conceal(target, options?)`](./reveal) — iOS 与 Android 上的圆形可见性过渡；返回 `Animation`。
 - [`animateText(label, options?)`](./text) — iOS 和 Android 上的逐字或逐词入口；返回 `Animation`。
 - [`rollTo(label, value, options?)`](./rolling) — iOS 和 Android 上的滚动数字；返回 `Animation`。
@@ -158,6 +158,6 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 
 ## 桌面入口 {#desktop-entries}
 
-- 来自 `@rafaelaugusto/jolt/appkit` 的 [`appKitMotion(view, options?)`](./native-properties#desktop-motion) 和来自 `@rafaelaugusto/jolt/windows` 的 [`windowsMotion(element, Windows, options?)`](./native-properties#desktop-motion) — 实验性；每个带 layer 的 `NSView` 或 XAML `UIElement` 对应一个控制器。选项：`timeScale`（默认 `1`）和 `reducedMotion: 'user' | 'always' | 'never'`（默认 `'user'`）。
+- 来自 `@rafaelaugusto/jolt/appkit` 的 [`appKitMotion(view, options?)`](./native-properties#desktop-motion) 和来自 `@rafaelaugusto/jolt/windows` 的 [`windowsMotion(element, Windows, options?)`](./native-properties#desktop-motion) — 实验性；每个带 layer 的 `NSView` 或 XAML `UIElement` 对应一个控制器。选项：`timeScale`（默认 `1`）、`reducedMotion: 'user' | 'always' | 'never'`（默认 `'user'`）以及 [`origin`](./native-properties#desktop-origin)：`'center'` 或从左上角起算的单位点 `{ x, y }`（默认 `'center'`）。
 - [`owner.animate(values, transition?)`](./native-properties#desktop-springs) — 用同一个句柄驱动 `opacity`、`x`、`y`、`scale`、`scaleX`、`scaleY` 和 `rotate`。`transition` 可为弹簧名称、弹簧或补间，并支持 `delay` 和有限的 `repeat`。默认值：透明度和关键帧列表使用 300 毫秒 `easeOut` 补间，平移、缩放和旋转使用 stiffness 170、damping 26、mass 1 的弹簧，`delay` 为 0，`repeat` 为 0。`owner.animate(property, to, transition?)` 保持 240 毫秒 `easeOut` 的默认值。
 - 句柄提供 `finished`、`paused`、`pause()`、`play()`/`resume()` 和 `stop()`/`cancel()`。控制器提供 `configure(options)`、`suspend()`、`resume()`、`stop(properties?)`、`dispose()` 和只读的 `suspended`。

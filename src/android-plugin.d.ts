@@ -832,3 +832,51 @@ declare namespace org.rafaelaugusto.jolt {
     }
   }
 }
+
+declare namespace org.rafaelaugusto.jolt {
+  class LoopLayer extends android.graphics.drawable.Drawable {
+    static getActiveCount(): number
+    setAnimated(value: boolean): void
+    setHeld(value: boolean): void
+    dispose(): void
+    isAnimated(): boolean
+    isHeld(): boolean
+    isIdle(): boolean
+    isDisposed(): boolean
+    getPhase(): number
+    getFrameCount(): number
+    getDrawCount(): number
+  }
+  class ShimmerMask extends LoopLayer {
+    constructor(
+      target: android.view.View,
+      duration: number,
+      opacity: number,
+      from: number,
+      to: number,
+      band: number,
+    )
+    ownsLayer(): boolean
+  }
+  class LoaderLayer extends LoopLayer {
+    static SCALE: number
+    static SCALE_Y: number
+    static OPACITY: number
+    constructor(
+      target: android.view.View,
+      duration: number,
+      color: number,
+      size: number,
+      ring: boolean,
+      count: number,
+      width: number,
+      height: number,
+      stagger: number,
+      property: number,
+      values: native.Array<number>,
+      times: native.Array<number>,
+      rest: number,
+    )
+    getSide(): number
+  }
+}

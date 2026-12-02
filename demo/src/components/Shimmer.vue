@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import { usePreviewI18n } from '../showcase/i18n'
-import { isIOS } from '@nativescript/core'
 import { onMounted, onUnmounted, ref } from 'nativescript-vue'
 import { shimmer } from '@rafaelaugusto/jolt'
 const { t } = usePreviewI18n()
@@ -16,9 +15,7 @@ function toggle() {
   running.value = !running.value
 }
 
-onMounted(() => {
-  if (isIOS) toggle()
-})
+onMounted(toggle)
 onUnmounted(() => stop?.())
 defineProps<{ embedded?: boolean }>()
 </script>
@@ -81,7 +78,7 @@ defineProps<{ embedded?: boolean }>()
     />
   </StackLayout>
   <template v-else>
-    <StackLayout v-if="isIOS" class="section">
+    <StackLayout class="section">
       <Label class="heading" :text="t('Shimmer')" />
       <Label class="muted" :text="t('const stop = shimmer(placeholder)')" />
 

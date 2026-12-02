@@ -5,11 +5,19 @@ export type {
   DesktopMotion,
   DesktopMotionOptions,
   DesktopOptions,
+  DesktopOrigin,
   DesktopProperty,
   DesktopTransition,
   DesktopValues,
 } from './finite.js'
+interface AppKitPoint {
+  x: number
+  y: number
+}
 interface AppKitLayer {
+  anchorPoint: AppKitPoint
+  position: AppKitPoint
+  bounds: { size: { width: number; height: number } }
   valueForKeyPath(key: string): number
   setValueForKeyPath(value: number, key: string): void
   presentationLayer(): AppKitLayer | null
@@ -25,6 +33,17 @@ interface AppKitGlobals {
     commit(): void
   }
   NSArray: { arrayWithArray(values: readonly number[]): unknown }
+  NSNotificationCenter: {
+    defaultCenter: {
+      addObserverForNameObjectQueueUsingBlock(
+        name: string,
+        object: unknown,
+        queue: null,
+        block: () => void,
+      ): unknown
+      removeObserver(observer: unknown): void
+    }
+  }
   NSWorkspace: {
     sharedWorkspace: {
       accessibilityDisplayShouldReduceMotion: boolean
@@ -41,7 +60,12 @@ interface AppKitGlobals {
   }
 }
 export function appKitMotion(
-  view: { wantsLayer: boolean; layer: AppKitLayer },
+  view: {
+    wantsLayer: boolean
+    layer: AppKitLayer
+    postsFrameChangedNotifications: boolean
+    superview?: { flipped: boolean } | null
+  },
   options?: DesktopMotionOptions,
 ) {
   const api = globalThis as unknown as AppKitGlobals
@@ -58,9 +82,36 @@ export function appKitMotion(
       api.CATransaction.commit()
     }
   }
+  const model = new Map<string, number>()
+  let origin = { x: 0.5, y: 0.5 }
+  function set(value: number, key: string) {
+    if (key !== 'opacity') model.set(key, value)
+    layer.setValueForKeyPath(value, key)
+  }
+  // AppKit puts the anchor back at the frame origin and clears the layer transform
+  // whenever the frame of a layer-backed view changes.
+  function settle(changed = false) {
+    const anchor = { x: origin.x, y: view.superview?.flipped ? origin.y : 1 - origin.y }
+    const current = layer.anchorPoint
+    const moved = current.x !== anchor.x || current.y !== anchor.y
+    if (!moved && !changed) return
+    transaction(() => {
+      if (moved) {
+        const { width, height } = layer.bounds.size
+        const position = layer.position
+        layer.anchorPoint = anchor
+        layer.position = {
+          x: position.x + (anchor.x - current.x) * width,
+          y: position.y + (anchor.y - current.y) * height,
+        }
+      }
+      for (const [key, value] of model) layer.setValueForKeyPath(value, key)
+    })
+  }
   return finiteMotion(
     view,
     (property) => {
+      settle()
       const key = {
         opacity: 'opacity',
         x: 'transform.translation.x',
@@ -75,8 +126,7 @@ export function appKitMotion(
         Number((layer.presentationLayer() ?? layer).valueForKeyPath(key)) / factor
       return {
         read,
-        write: (value) =>
-          transaction(() => layer.setValueForKeyPath(value * factor, key)),
+        write: (value) => transaction(() => set(value * factor, key)),
         play(track, done) {
           const animation = api.CAKeyframeAnimation.animationWithKeyPath(key)
           animation.values = api.NSArray.arrayWithArray(
@@ -85,14 +135,14 @@ export function appKitMotion(
           animation.keyTimes = api.NSArray.arrayWithArray(track.times)
           animation.duration = track.duration / 1000
           transaction(() => {
-            layer.setValueForKeyPath(track.to * factor, key)
+            set(track.to * factor, key)
             api.CATransaction.setCompletionBlock(done)
             layer.addAnimationForKey(animation, animationKey)
           })
           return () => {
             const current = read()
             transaction(() => {
-              layer.setValueForKeyPath(current * factor, key)
+              set(current * factor, key)
               layer.removeAnimationForKey(animationKey)
             })
           }
@@ -102,15 +152,29 @@ export function appKitMotion(
     () => Boolean(api.NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion),
     options,
     (changed) => {
+      const frames = api.NSNotificationCenter.defaultCenter
+      view.postsFrameChangedNotifications = true
+      const resized = frames.addObserverForNameObjectQueueUsingBlock(
+        'NSViewFrameDidChangeNotification',
+        view,
+        null,
+        () => settle(true),
+      )
       const center = api.NSWorkspace.sharedWorkspace.notificationCenter
-      if (!center) return
-      const observer = center.addObserverForNameObjectQueueUsingBlock(
+      const observer = center?.addObserverForNameObjectQueueUsingBlock(
         'NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification',
         null,
         null,
         () => changed(),
       )
-      return () => center.removeObserver(observer)
+      return () => {
+        frames.removeObserver(resized)
+        if (observer !== undefined) center!.removeObserver(observer)
+      }
+    },
+    (next) => {
+      origin = next
+      settle()
     },
   )
 }

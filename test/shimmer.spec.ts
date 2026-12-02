@@ -350,7 +350,7 @@ describe('shimmer fallbacks', () => {
     expect(clip.mask).toBeNull()
   })
 
-  it('does not access iOS globals or subscribe to events on Android', () => {
+  it('does not access iOS globals or subscribe to events without a native backend', () => {
     platform.isIOS = false
     vi.unstubAllGlobals()
     const { view, layer } = target()
@@ -399,7 +399,7 @@ describe('shimmer handle', () => {
     expect(layer.mask!.speed).toBe(1)
     expect(handle.suspended).toBe(false)
   })
-  it('returns an inert handle on Android', () => {
+  it('returns an inert handle without a native backend', () => {
     platform.isIOS = false
     const handle = start(target().view)
     handle.pause()

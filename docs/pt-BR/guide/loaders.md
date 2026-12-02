@@ -19,7 +19,7 @@ const stopLoading = loader(slot, {
 stopLoading() // quando o conteúdo estiver pronto
 ```
 
-O indicador fica centralizado no alvo. Um `CAReplicatorLayer` repete uma única camada animada: três bolinhas pulsando, cinco barras de equalizador ou doze bolinhas com variação de opacidade ao redor de um anel. O Core Animation executa o loop sem callbacks JavaScript por frame nem views extras do NativeScript.
+O indicador fica centralizado no alvo. Um `CAReplicatorLayer` repete uma única camada animada: três bolinhas pulsando, cinco barras de equalizador ou doze bolinhas com variação de opacidade ao redor de um anel. O Core Animation executa o loop sem callbacks JavaScript por frame nem views extras do NativeScript. No Android, um único drawable no overlay do alvo desenha todas as cópias com a mesma geometria, e um `ValueAnimator` conduz o ciclo, também sem callbacks JavaScript por frame nem views extras.
 
 ## Opções
 
@@ -66,10 +66,12 @@ busy()
 
 `pause()` segura o indicador no frame atual e `play()` continua sem reiniciar o ciclo. `suspend()` e `resume()` são a mesma retenção para um dono, como uma tela em cache, e o indicador só roda quando nenhum dos dois o segura. `paused`, `suspended` e `disposed` informam o estado. Uma retenção pedida antes de o alvo carregar vale quando o indicador é criado.
 
-Adote-o com `scope.add(loader(view))` para pausá-lo durante a suspensão do escopo e removê-lo no descarte. No Android, onde os loaders não rodam, o handle é inerte e já está `disposed`.
+Adote-o com `scope.add(loader(view))` para pausá-lo durante a suspensão do escopo e removê-lo no descarte. O iOS congela o relógio do replicador e o Android pausa o animator.
 
 ## Reduzir Movimento e plataformas
 
 Com Reduzir Movimento ativado, as bolinhas, barras ou o anel continuam visíveis, sem animação. O loader acompanha mudanças nessa preferência enquanto está carregado e retoma a animação se ela for desativada.
 
-Esta implementação é **somente para iOS**. No Android, retorna uma função de limpeza sem efeito e não desenha um indicador.
+**Código posterior à RC.18.4, ainda não publicado.** O Android desenha bolinhas, barras e o anel com as mesmas opções e os mesmos padrões depois que o app é recompilado com o código nativo desta versão; sem esse código, `loader()` retorna um handle inerte que já está `disposed`. O indicador é desenhado no overlay do alvo, acima dos filhos, e o alvo mantém o drawable de fundo, o foreground, o tipo de camada e qualquer `RenderEffect`. O animator para enquanto o alvo não é desenhado: oculto, desanexado ou numa activity parada. Uma escala de duração de animação igual a zero (Remover animações) conta como Reduzir Movimento, inclusive quando é ativada com o loader rodando.
+
+<Clip name="loaders-android" caption="Emulador Android 16 (API 36): bolinhas, barras e anel nas cores pedidas, ajustados a espaços de 28 DIPs e de volta, depois parados e iniciados de novo. Toques reais via ADB, velocidade original; não é evidência de aparelho físico." />

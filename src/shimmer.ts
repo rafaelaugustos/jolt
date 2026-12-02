@@ -1,8 +1,9 @@
-import { Application, isIOS, type View } from '@nativescript/core'
+import { Application, isAndroid, isIOS, type View } from '@nativescript/core'
 import { toView } from './animate.js'
 import type { Target } from './types.js'
 import { reducedMotion } from './config.js'
 import { shimmerDefinition } from './core/loading.js'
+import { androidLoop, androidLoopAvailable } from './driver/android-loading.js'
 import {
   effectHandle,
   holdLayer,
@@ -22,10 +23,10 @@ const key = 'jolt:shimmer'
 type MaskedView = UIView & { originalMask?: CALayer | null }
 
 /**
- * Sweeps a native gradient mask across an iOS placeholder until stopped.
+ * Sweeps a native gradient mask across a placeholder until stopped.
  * Waits for layout, respects Reduce Motion and pauses while the view is unloaded.
- * Android is a no-op. Returns an idempotent cleanup function that can also
- * `pause()`/`play()` and `suspend()`/`resume()` the sweep.
+ * Returns an idempotent cleanup function that can also `pause()`/`play()` and
+ * `suspend()`/`resume()` the sweep.
  */
 export function shimmer(target: Target, options: ShimmerOptions = {}): EffectHandle {
   const view = toView(target)
@@ -33,8 +34,26 @@ export function shimmer(target: Target, options: ShimmerOptions = {}): EffectHan
   if (!Number.isFinite(duration) || duration <= 0)
     throw new RangeError('Shimmer duration must be a positive finite number.')
   running.get(view)?.()
-  if (!isIOS) return effectHandle()
-  return effectHandle(new Shimmer(view, duration))
+  if (isIOS) return effectHandle(new Shimmer(view, duration))
+  if (!isAndroid || !androidLoopAvailable('ShimmerMask')) return effectHandle()
+  const { opacity, from, to } = shimmerDefinition.mask
+  // The iOS mask spans three widths starting one width before the view.
+  const center = (stops: readonly number[]) => stops[1]! * 3 - 1
+  return effectHandle(
+    androidLoop(
+      view,
+      running,
+      (native) =>
+        new org.rafaelaugusto.jolt.ShimmerMask(
+          native,
+          duration,
+          opacity,
+          center(from),
+          center(to),
+          (from[1] - from[0]) * 3,
+        ),
+    ),
+  )
 }
 
 class Shimmer {

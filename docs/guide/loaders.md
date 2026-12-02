@@ -19,7 +19,7 @@ const stopLoading = loader(slot, {
 stopLoading() // when the content is ready
 ```
 
-The indicator stays centered in the target. It uses a `CAReplicatorLayer` with one animated source layer: three pulsing dots, five equalizer bars, or twelve fading dots around a ring. Core Animation plays the loop without JavaScript callbacks per frame or additional NativeScript views.
+The indicator stays centered in the target. It uses a `CAReplicatorLayer` with one animated source layer: three pulsing dots, five equalizer bars, or twelve fading dots around a ring. Core Animation plays the loop without JavaScript callbacks per frame or additional NativeScript views. On Android, one drawable in the target's overlay draws every copy from the same geometry, and a `ValueAnimator` drives the cycle, also without JavaScript callbacks per frame or additional views.
 
 ## Options
 
@@ -61,10 +61,12 @@ busy()
 
 `pause()` holds the indicator on its current frame and `play()` continues without restarting the cycle. `suspend()` and `resume()` are the same hold for an owner such as a cached screen, and the indicator runs only when neither holds it. `paused`, `suspended` and `disposed` report the state. A hold requested before the target loads applies when the indicator is created.
 
-Adopt it with `scope.add(loader(view))` to pause it during a scope suspension and remove it on disposal. On Android, where loaders do not run, the handle is inert and already `disposed`.
+Adopt it with `scope.add(loader(view))` to pause it during a scope suspension and remove it on disposal. iOS freezes the replicator's clock and Android pauses its animator.
 
 ## Reduce Motion and platforms
 
 With Reduce Motion enabled, the dots, bars or ring remain visible without animation. The loader responds to preference changes while it is loaded, resuming motion if the setting is disabled.
 
-This implementation is **iOS only**. Android returns a no-op cleanup function and does not draw an indicator.
+**Source follow-up to RC.18.4, not yet published.** Android draws dots, bars and the ring with the same options and defaults once the app is rebuilt with this version's native code; without that code, `loader()` returns an inert handle that is already `disposed`. The indicator is drawn in the target's overlay, above its children, and the target keeps its background drawable, foreground, layer type and any `RenderEffect`. The animator stops while the target is not drawn: hidden, detached or in a stopped activity. An animator duration scale of zero (Remove animations) counts as Reduce Motion, including when it is switched on while the loader runs.
+
+<Clip name="loaders-android" caption="Android 16 (API 36) emulator: dots, bars and ring in their requested colors, fitted into 28 DIP slots and back, then stopped and started again. Real ADB taps, original speed; not physical-device evidence." />

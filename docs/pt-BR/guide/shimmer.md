@@ -24,7 +24,7 @@ const stopShimmer = shimmer(placeholder, { duration: 2000 })
 
 `duration` é o tempo em milissegundos de cada passagem, incluindo a entrada e a saída da faixa. O padrão é `1500`. Precisa ser um número positivo e finito.
 
-No iOS, uma máscara `CAGradientLayer` anima suas `locations` pelo Core Animation. A repetição é nativa, sem callback JavaScript por frame. Mudanças de layout redimensionam a máscara sem reiniciar a passagem.
+No iOS, uma máscara `CAGradientLayer` anima suas `locations` pelo Core Animation. No Android, um drawable no overlay da view aplica a mesma máscara com um `LinearGradient` movido por um `ValueAnimator`. Nas duas plataformas a repetição é nativa, sem callback JavaScript por frame. Mudanças de layout redimensionam a máscara sem reiniciar a passagem.
 
 ## Limpeza
 
@@ -66,12 +66,20 @@ placeholder()
 
 <Clip name="effect-handles-ios" caption="Simulador do iPhone 17 Pro, iOS 26.2: Pause segura o shimmer, o loader, a entrada do texto e o número rolando no mesmo quadro; Play continua de onde pararam." />
 
+<Clip name="effect-handles-android" caption="Emulador Android 16 (API 36): Pause segura o shimmer, o loader, a entrada do texto e o número rolando no mesmo quadro; Play continua de onde pararam. Toques reais via ADB, velocidade original; não é evidência de aparelho físico." />
+
 `pause()` segura a varredura no frame atual e `play()` continua dali. `suspend()` e `resume()` são a mesma retenção para um dono, como uma tela em cache; a varredura só roda quando nenhum dos dois a segura. `paused`, `suspended` e `disposed` informam o estado, e `cancel()` e `dispose()` fazem o mesmo que chamar o handle. Uma retenção pedida antes de a view carregar vale quando a varredura começa e sobrevive a descarregar e recarregar.
 
-`scope.add(shimmer(view))` deixa um escopo de movimento pausar a varredura durante a suspensão e removê-la no descarte. No Android, onde o shimmer não roda, o handle é inerte e já está `disposed`.
+`scope.add(shimmer(view))` deixa um escopo de movimento pausar a varredura durante a suspensão e removê-la no descarte. O iOS congela o relógio da máscara e o Android pausa o animator.
 
 ## Compatibilidade
 
-Esta primeira implementação é **só para iOS**. No Android, o placeholder permanece igual e a função de limpeza não faz nada.
+**Código posterior à RC.18.4, ainda não publicado.** O Android desenha a mesma passagem, com a mesma opção e o mesmo padrão, depois que o app é recompilado com o código nativo desta versão. Sem esse código, `shimmer()` retorna um handle inerte que já está `disposed`.
+
+<Clip name="shimmer-android" caption="Emulador Android 16 (API 36): a faixa percorre o card de esqueleto, acompanha um redimensionamento, Stop devolve o card ao normal e Start recomeça a passagem. Toques reais via ADB, velocidade original; não é evidência de aparelho físico." />
+
+A faixa é desenhada no overlay da view, então a view mantém o drawable de fundo, o foreground, as bordas, o recorte e qualquer `RenderEffect`. Nada é substituído; um `RenderEffect` de desfoque também suaviza a faixa, porque vale para tudo o que a view desenha. A máscara precisa do conteúdo da view numa camada offscreen: uma view sem tipo de camada recebe uma camada de hardware enquanto a passagem roda, e a limpeza, o unload ou o Reduzir Movimento a devolvem ao estado anterior. Uma view que já tem camada de hardware ou de software a mantém.
+
+O animator para enquanto a view não é desenhada: oculta, desanexada ou numa activity parada. O unload, que o NativeScript também faz quando o app vai para o background, remove o overlay, e o load começa uma nova passagem. Uma escala de duração de animação igual a zero (Remover animações) conta como Reduzir Movimento, inclusive quando é ativada durante a passagem.
 
 Com Reduzir Movimento ativado, o placeholder fica estático na opacidade normal. Mudar essa preferência durante o shimmer remove ou retoma a faixa automaticamente.

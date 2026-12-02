@@ -5,6 +5,7 @@ export type {
   DesktopMotion,
   DesktopMotionOptions,
   DesktopOptions,
+  DesktopOrigin,
   DesktopProperty,
   DesktopTransition,
   DesktopValues,
@@ -31,9 +32,14 @@ interface XamlRuntime {
     }
   }
 }
+interface XamlPoint {
+  X: number
+  Y: number
+}
 interface Element {
   Opacity: number
   RenderTransform: any
+  RenderTransformOrigin?: XamlPoint
 }
 const installed = new WeakMap<Element, { root: any; translation: any; composite: any }>()
 
@@ -44,6 +50,7 @@ export function windowsMotion(
 ) {
   const xaml = windows.UI.Xaml
   const settings = new windows.UI.ViewManagement.UISettings()
+  let previous: XamlPoint | undefined
   function transform(property: string) {
     const current = element.RenderTransform
     const owned = installed.get(element)
@@ -145,16 +152,26 @@ export function windowsMotion(
     () => !settings.AnimationsEnabled,
     options,
     (changed) => {
+      let watching = true
       try {
         settings.AnimationsEnabledChanged = () => changed()
       } catch {
-        return
+        watching = false
       }
       return () => {
+        if (previous) element.RenderTransformOrigin = previous
+        if (!watching) return
         try {
           settings.AnimationsEnabledChanged = null
         } catch {}
       }
+    },
+    (origin) => {
+      if (!previous) {
+        const current = element.RenderTransformOrigin
+        previous = { X: Number(current?.X ?? 0), Y: Number(current?.Y ?? 0) }
+      }
+      element.RenderTransformOrigin = { X: origin.x, Y: origin.y }
     },
   )
 }

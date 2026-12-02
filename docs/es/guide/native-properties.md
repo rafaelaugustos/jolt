@@ -163,6 +163,27 @@ AppKit y Windows XAML también animan `scaleX`, `scaleY` (factores positivos, co
 
 <Clip :autoplay="false" name="desktop-transforms-windows" caption="Windows Server 2025 · XAML — transformaciones independientes, pausa y reproducción restante." />
 
+## Pivote {#desktop-origin}
+
+La escala y la rotación giran alrededor del centro de la vista o del elemento, como `transformOrigin` en las demás superficies. La opción `origin` mueve el pivote: `'center'` (el valor predeterminado) o un punto `{ x, y }` en fracciones del ancho y del alto, medidas desde la esquina superior izquierda, las mismas coordenadas unitarias que `originX` y `originY` en NativeScript. Los valores fuera de 0–1 sitúan el pivote fuera de los límites.
+
+```ts
+const owner = appKitMotion(nsView) // origin: 'center'
+owner.animate('scaleX', 0.5) // se estrecha hacia el centro
+
+// Pivote en la esquina superior izquierda. También se puede pasar a appKitMotion() o windowsMotion().
+owner.configure({ origin: { x: 0, y: 0 } })
+```
+
+Cambiar el origen no mueve la vista; la siguiente escala o rotación gira alrededor del nuevo punto.
+
+- **AppKit** mueve el `anchorPoint` de la layer y desplaza `position` en la misma medida, de modo que el frame queda donde estaba. AppKit devuelve el ancla al origen del frame y borra el transform de la layer cuando cambia el frame de una vista con layer; por eso el controlador observa `NSViewFrameDidChangeNotification` y restaura el ancla y el último transform que aplicó. Una vista redimensionada con escala aplicada conserva la escala y gira alrededor de su nuevo centro; un canal en ejecución sigue reproduciéndose. El controlador activa `postsFrameChangedNotifications` en la vista. Si algo restablece el ancla sin cambiar el frame, el siguiente `animate()` la restaura. La fracción vertical se convierte para supervistas con y sin flip.
+- **Windows** define el `RenderTransformOrigin` del elemento, que es relativo a su tamaño renderizado y sigue un redimensionado sin evento. El controlador restaura el valor anterior en `dispose()` y no modifica `CenterX` ni `CenterY` de un `CompositeTransform` del host.
+
+<Clip name="desktop-origin-appkit" caption="macOS 26.6, AppKit, ventana real: scaleX, scale y una rotación de 90° alrededor del punto central, un redimensionado a 300 × 120 con escala aplicada que conserva el nuevo centro y, por último, el origen en la esquina superior izquierda. Windows se cubre con pruebas unitarias y su workflow de CI, no con esta grabación." />
+
+Los casos de AppKit se ejecutaron en una ventana real en macOS 26.6 con `benchmarks/desktop-motion/appkit-origin.mjs`, que lee el frame presentado de la layer cada 12 ms durante la reproducción. Una vista de 200 × 80 en (100, 100) mide [150, 100, 100, 80] tras `scaleX` 0,5, [150, 120, 100, 40] tras `scale` 0,5 y [160, 40, 80, 200] tras `rotate` 90; redimensionada a 300 × 120 con escala 0,5, mide [175, 130, 150, 60]. El pivote en Windows se cubre con pruebas unitarias con un host XAML falso y con `windows-origin.mjs` en el workflow de Windows Server 2025; no se ejecutó en un host Windows local. En la Web, el pivote es el `transform-origin` CSS del elemento, cuyo valor inicial es el centro.
+
 ## Springs, grupos y tiempo {#desktop-springs}
 
 Pasa un objeto para mover varias propiedades bajo un único control, con un único `finished`. El segundo argumento es una transición o el nombre de un spring, como en `animate()` en las demás superficies. Las curvas vienen del compilador compartido, así que una receta escrita para móvil o Web genera los mismos keyframes aquí.
@@ -196,6 +217,7 @@ owner.animate({ x: 240 }, 'bouncy')
 | `delay`, `repeat`            | 0                                                                                                                                                                          |
 | `timeScale`                  | 1                                                                                                                                                                          |
 | `reducedMotion`              | `'user'`                                                                                                                                                                   |
+| `origin`                     | `'center'`                                                                                                                                                                 |
 
 Con movimiento reducido, la traslación, la escala y la rotación saltan a sus valores finales y la opacidad conserva su duración, como en [móvil y Web](./configure#reduced-motion). `reducedMotion: 'user'` sigue el ajuste del sistema y lo observa mientras el controlador existe: AppKit escucha la notificación de accesibilidad del workspace y Windows escucha `UISettings.AnimationsEnabledChanged`, y ambos vuelven a leer el ajuste en cada `animate()`, `play()` y `resume()`. Un cambio durante la reproducción termina los canales espaciales en ejecución en sus valores finales; la opacidad continúa. `'always'` y `'never'` reemplazan el ajuste. `reducedMotion: true` en una llamada aplica todos sus valores, incluida la opacidad, sin reproducción.
 
