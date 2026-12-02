@@ -149,7 +149,7 @@ const move = owner.animate('x', 80, { duration: 350, ease: 'easeOut' })
 const completed = await move.finished
 ```
 
-每个目标创建一个控制器。替换动画从屏幕上的当前值开始。取消或挂起会保留该值。正常完成时 finished 返回 true，中断时返回 false。系统的减少动态效果设置及显式选项均可立即应用目标值。宿主挂起时调用 suspend，移除视图或关闭窗口时调用 dispose。
+每个目标创建一个控制器。替换动画从屏幕上的当前值开始。取消会保留该值。正常完成时 finished 返回 true，中断时返回 false。控制器遵循系统的减少动态效果设置；在某次调用中传入 `reducedMotion: true` 会不经播放直接应用其目标值。宿主挂起时调用 `suspend()`，窗口恢复时调用 `resume()`，移除视图或关闭窗口时调用 `dispose()`。
 
 <Clip name="appkit-desktop-motion" caption="macOS AppKit 窗口。按钮移动、更改目标、保持透明度，然后恢复。" />
 
@@ -157,8 +157,48 @@ const completed = await move.finished
 
 ## 缩放、旋转与播放控制
 
-AppKit 和 Windows XAML 支持独立的 `scaleX`、`scaleY`（正比例，1 表示原始大小）和 `rotate`（度）。替换旋转不会影响平移及两个缩放通道。对返回的句柄调用 `pause()` 可保持当前显示值，再用 `resume()` 按剩余时长和原曲线继续。原有 `finished` 在完成或中断时返回。调用 `owner.suspend()` 会取消所有通道，包括已暂停的动画。请遵循系统的减少动态效果设置。
+AppKit 和 Windows XAML 支持独立的 `scaleX`、`scaleY`（正比例，1 表示原始大小）和 `rotate`（度）。替换旋转不会影响平移及两个缩放通道。对返回的句柄调用 `pause()` 可保持当前显示值，再用 `resume()` 按剩余时长和原曲线继续。原有 `finished` 在完成或中断时返回。`owner.suspend()` 会保持所有正在播放的通道，`owner.resume()` 让它们继续；用 `pause()` 暂停的句柄在 `resume()` 之后仍保持暂停。
 
 <Clip :autoplay="false" name="desktop-transforms-appkit" caption="macOS · AppKit — 独立变换、暂停与剩余轨迹的播放。" />
 
 <Clip :autoplay="false" name="desktop-transforms-windows" caption="Windows Server 2025 · XAML — 独立变换、暂停与剩余轨迹的播放。" />
+
+## 弹簧、分组与时间 {#desktop-springs}
+
+传入一个对象，即可用同一个句柄和同一个 `finished` 同时驱动多个属性。第二个参数是过渡配置或弹簧名称，与其他平台的 `animate()` 一致。曲线由共享编译器生成，因此为移动端或 Web 编写的配方在这里会得到相同的关键帧。
+
+```ts
+const owner = appKitMotion(nsView, { timeScale: 1, reducedMotion: 'user' })
+
+// 显现：opacity 与 y 一起，在延迟之后播放。
+const reveal = owner.animate(
+  { opacity: 1, y: 0 },
+  { duration: 300, delay: 80, ease: [0.2, 0, 0, 1] },
+)
+await reveal.finished
+
+// 以弹簧释放按压。scale 同时设置 scaleX 和 scaleY。
+owner.animate({ scale: 1 }, { duration: 350, bounce: 0.35 })
+owner.animate({ x: 240 }, 'bouncy')
+```
+
+- **弹簧**：`'smooth'`、`'snappy'`、`'bouncy'`、`{ duration, bounce }` 或 `{ stiffness, damping, mass }`。替换正在播放的通道时，弹簧从当前显示的值和速度开始。
+- **补间**：`duration` 以毫秒为单位，`ease` 可为任意[核心缓动](./transitions#tweens)名称或三次贝塞尔元组 `[x1, y1, x2, y2]`。
+- **时间**：`delay`，以及 0 到 1,000 的 `repeat`，可搭配 `repeatType` 和 `repeatDelay`。`repeat: Infinity` 与 `type: 'gravity'` 会被拒绝。
+- **值**：一个数字，或关键帧数组，其中 `null` 表示当前显示的值。`scale` 同时设置两个轴；同一次调用中显式的 `scaleX` 或 `scaleY` 优先。
+
+| 设置                     | 默认值                                                                                                                                |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 分组调用且未指定曲线     | `opacity`：300 毫秒 `easeOut` 补间。平移、缩放和旋转：stiffness 170、damping 26、mass 1 的弹簧。关键帧列表：300 毫秒 `easeOut` 补间。 |
+| 位置参数调用且未指定曲线 | 240 毫秒 `easeOut` 补间，保持不变。                                                                                                   |
+| `delay`、`repeat`        | 0                                                                                                                                     |
+| `timeScale`              | 1                                                                                                                                     |
+| `reducedMotion`          | `'user'`                                                                                                                              |
+
+启用减少动态效果时，平移、缩放和旋转直接跳到终值，透明度保持其时长，与[移动端和 Web](./configure#reduced-motion) 一致。`reducedMotion: 'user'` 跟随系统设置，并在控制器存续期间持续监听：AppKit 监听 workspace 的辅助功能通知，Windows 监听 `UISettings.AnimationsEnabledChanged`，两者还会在每次 `animate()`、`play()` 和 `resume()` 时重新读取该设置。播放期间发生变化时，正在播放的空间通道在终值结束，透明度继续播放。`'always'` 和 `'never'` 会覆盖系统设置。在某次调用中传入 `reducedMotion: true`，会不经播放直接应用该调用的所有值，包括透明度。
+
+`timeScale` 是控制器选项：`0.5` 以一半速度播放通道。`owner.configure({ timeScale, reducedMotion })` 可修改其中任意一项；新的时间尺度只作用于之后创建的通道。移动端的 `configure()` 不与桌面入口共享。
+
+`owner.suspend()` 把每个正在播放的通道保持在当前显示值，`owner.resume()` 播放各自剩余的时间。挂起期间创建的通道会等待 `resume()`。用 `pause()` 暂停的句柄保持暂停。通道被保持期间 `finished` 保持未决。`owner.stop()` 取消所有通道，`owner.stop(['x', 'scale'])` 取消列出的通道，`dispose()` 取消全部通道并移除系统监听。
+
+上述 AppKit 用例通过 `benchmarks/desktop-motion/appkit-recipes.mjs` 在 macOS 26.6 的真实窗口中运行，并在播放期间读取呈现层。播放期间的减少动态效果由 `configure({ reducedMotion: 'always' })` 触发；切换系统设置本身未做自动化。Windows 用例由驱动单元测试覆盖，并通过 `windows-recipes.mjs` 在 Windows Server 2025 工作流中运行；未在本地 Windows 主机上执行。数值、手势、布局和 presence 不属于桌面入口。

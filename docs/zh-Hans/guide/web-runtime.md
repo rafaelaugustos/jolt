@@ -58,7 +58,30 @@ motion.dispose()
 
 中断会将已解析的源起始时间投影到命令发生时的 document performance 时钟，并使用同一时间戳锚定组合和新播放。位置、速度来自源模型；暂停或待激活运动传递零速度。这避免了在长任务期间使用过时的渲染 tick。浏览器呈现和数值曲线精度分别验证，包括在 WebKit 中繁忙 JavaScript 任务之后以 2,000 px/s 中断的测试。
 
-`reducedMotion: 'user'` 实时跟随浏览器偏好。启用时，活动 transform 通道到达终值，透明度继续播放。关闭后允许未来运动，不重播已结束通道。`'always'`、`'never'` 按上下文覆盖偏好。`timeScale` 只影响未来 track。有限循环/反向重复支持 0–1,000 次重复，无限播放不在此阶段范围。每条 track/组合表面的默认准备预算为 6,001 个关键帧，可配置为 2–60,001；超过预算将拒绝整个事务。
+`reducedMotion: 'user'` 实时跟随浏览器偏好。启用时，活动 transform 通道到达终值，透明度继续播放。关闭后允许未来运动，不重播已结束通道。`'always'`、`'never'` 按上下文覆盖偏好。`timeScale` 只影响未来 track。循环/反向重复支持 0–1,000 次重复，`animate()` 还接受 `repeat: Infinity`（见[无限重复](#endless-repeats)）。每条 track/组合表面的默认准备预算为 6,001 个关键帧，可配置为 2–60,001；超过预算将拒绝整个事务。
+
+## 无限重复 {#endless-repeats}
+
+`runtime.animate()` 和 scope 的 `animate()` 接受 `repeat: Infinity`，并可搭配 `repeatType` 与 `repeatDelay`。自定义 preset 和数值 `motionValue()` 同样支持。
+
+```ts
+const pulse = motion.animate(
+  badge,
+  { scale: [1, 1.12], opacity: [1, 0.7] },
+  { duration: 800, ease: 'easeInOut', repeat: Infinity, repeatType: 'reverse' },
+)
+pulse.pause() // 保持当前相位
+pulse.play() // 从该相位继续
+pulse.stop() // 结束循环；finished 以 false 结束
+```
+
+循环会一直播放，直到调用 `stop()`、其他动画接管其通道、调用 `release()` 或运行时被销毁。这些操作都不会留下循环的 effect、定时器或内联样式：`stop()` 与其他播放一样保持当前采样值，`release()` 恢复原始内联样式。与原生一致，`duration` 为 `Infinity`，读取或设置 `progress` 会抛出 `RangeError`，循环运行期间 `finished` 保持未决。
+
+循环由浏览器播放。运行时在时钟之前准备若干完整周期（最多 30 秒，且不少于两个周期），并在用完之前通过一个定时器续期；仍然没有帧循环，也没有逐帧样式写入。这些周期计入准备关键帧预算；容纳不下两个周期的循环会被拒绝。文档隐藏时 effect 暂停且不调度定时器。文档恢复可见后，循环从其时钟在此期间到达的相位继续。被挂起的 scope 会把循环保持在当前相位，直到调用 `resume()`。
+
+启用减少动态效果时，transform 停在第一个关键帧，`finished` 以 `true` 结束。透明度继续循环，与原生一致。在循环播放期间开启该偏好，会以同样方式让其 transform 通道静止。
+
+`sequence()`、`timeline()`、`press()` 和 `viewportEnter()` 仍为有限播放，并拒绝 `repeat: Infinity`。浏览器测试套件在 macOS 上的 Chromium、Firefox 和 WebKit 中覆盖 transform、透明度、一种颜色和一个数值。它不测量长时间播放下的耗电或合成器行为。
 
 ## 表面策略与限制 {#surface-policy-and-limits}
 
@@ -66,7 +89,7 @@ motion.dispose()
 
 支持的尺寸与二维枢轴变化可通过[RC.6 几何 API](./web-support#geometry)保留 ownership；其他外部样式变化仍需释放并重建。
 
-本指南介绍有限播放。数值、弹簧与 drag/snap 见[连续运动](./web-dynamic)，映射、几何刷新和垂直滚动见 [Web 支持](./web-support)。Pan/pinch/旋转、图片缩放、滚动协调、折叠头部/刷新与交互排序见 [Web 手势与滚动](./web-gestures)。原生专有属性和其他框架 adapter 不属于本指南范围。尚未建立稳定的可移植引用 API，也未完成 Mavis 集成。仅使用 WAAPI 并不能证明合成器加速或保证 FPS。
+本指南介绍有限播放与无限重复。数值、弹簧与 drag/snap 见[连续运动](./web-dynamic)，映射、几何刷新和垂直滚动见 [Web 支持](./web-support)。Pan/pinch/旋转、图片缩放、滚动协调、折叠头部/刷新与交互排序见 [Web 手势与滚动](./web-gestures)。原生专有属性和其他框架 adapter 不属于本指南范围。尚未建立稳定的可移植引用 API，也未完成 Mavis 集成。仅使用 WAAPI 并不能证明合成器加速或保证 FPS。
 
 ## 原生参考与验证 {#native-reference-and-validation}
 

@@ -1,12 +1,39 @@
 import { createTrack, type Track } from '../core/track.js'
-import { resolveTransition } from '../core/transition.js'
+import {
+  hasCurve,
+  resolveTransition,
+  springs,
+  type Spring,
+  type SpringName,
+  type Transition,
+  type Tween,
+} from '../core/transition.js'
 
 const properties = ['opacity', 'x', 'y', 'scaleX', 'scaleY', 'rotate'] as const
 export type DesktopProperty = (typeof properties)[number]
-export interface DesktopOptions {
-  duration?: number
-  ease?: 'linear' | 'easeIn' | 'easeOut' | 'easeInOut'
+/** A target, or keyframes where `null` stands for the presented value. */
+export type DesktopKeyframes = number | readonly (number | null)[]
+export type DesktopValues = Partial<Record<DesktopProperty | 'scale', DesktopKeyframes>>
+export type DesktopTransition = (Tween | Spring) & {
+  /** Place every property of this call at its end value without playback. */
   reducedMotion?: boolean
+}
+export type DesktopOptions = DesktopTransition
+export interface DesktopMotionOptions {
+  /** Playback speed of tracks created afterwards. Default 1. */
+  timeScale?: number
+  /** `user` follows the system setting. Default `user`. */
+  reducedMotion?: 'user' | 'always' | 'never'
+}
+export interface DesktopAnimation {
+  /** True when every property reached its end, false when any was interrupted. */
+  readonly finished: Promise<boolean>
+  readonly paused: boolean
+  pause(): void
+  play(): void
+  stop(): void
+  resume(): void
+  cancel(): void
 }
 type Segment = Pick<Track, 'duration' | 'times' | 'values' | 'to'>
 interface NativeChannel {
@@ -14,9 +41,37 @@ interface NativeChannel {
   write(value: number): void
   play(track: Segment, done: () => void): () => void
 }
+interface Run {
+  readonly property: DesktopProperty
+  user: boolean
+  parked: boolean
+  cancel(): void
+  jump(): void
+  hold(): void
+  release(): void
+  position(): number
+  velocity(): number
+}
 
 declare const performance: { now(): number }
 const owners = new WeakSet<object>()
+const preferences = ['user', 'always', 'never']
+const timing = new Set([
+  'type',
+  'duration',
+  'ease',
+  'times',
+  'easeTrack',
+  'stiffness',
+  'damping',
+  'mass',
+  'bounce',
+  'velocity',
+  'delay',
+  'repeat',
+  'repeatType',
+  'repeatDelay',
+])
 
 // Keep the original sample times and easing for the rest of the track.
 function remainder(track: Segment, elapsed: number, held: number): Segment {
@@ -31,120 +86,379 @@ function remainder(track: Segment, elapsed: number, held: number): Segment {
   }
 }
 
+/** The delay and every repeat as one native keyframe list. */
+function segmentOf(track: Track): Segment {
+  const fit = (value: number) =>
+    track.property === 'opacity' ? Math.min(1, Math.max(0, value)) : value
+  const to = fit(track.to)
+  if (track.end === 0) return { duration: 0, to, times: [0, 1], values: [to, to] }
+  const times = [0],
+    values = [fit(track.values[0]!)]
+  for (let cycle = 0; cycle <= track.repeat; cycle++) {
+    const backward = track.reverse && cycle % 2 === 1
+    for (let i = 0; i < track.times.length; i++) {
+      const index = backward ? track.times.length - 1 - i : i
+      const offset = backward ? 1 - track.times[index]! : track.times[index]!
+      const time = Math.min(
+        1,
+        (track.delay + track.duration * (cycle + offset)) / track.end,
+      )
+      const value = fit(track.values[index]!)
+      if (time === times.at(-1) && value === values.at(-1)) continue
+      times.push(time)
+      values.push(value)
+    }
+  }
+  return { duration: track.end, to, times, values }
+}
+
+function configured(
+  options: DesktopMotionOptions,
+  current: Required<DesktopMotionOptions>,
+): Required<DesktopMotionOptions> {
+  if (options === null || typeof options !== 'object')
+    throw new TypeError('Desktop motion options must be an object.')
+  const timeScale = options.timeScale ?? current.timeScale,
+    reducedMotion = options.reducedMotion ?? current.reducedMotion
+  if (!Number.isFinite(timeScale) || timeScale <= 0)
+    throw new RangeError('timeScale must be positive and finite.')
+  if (!preferences.includes(reducedMotion))
+    throw new TypeError("reducedMotion must be 'user', 'always' or 'never'.")
+  return { timeScale, reducedMotion }
+}
+
+function curveOf(
+  transition: DesktopTransition | SpringName | undefined,
+  positional: boolean,
+): { config: Transition; immediate: boolean } {
+  if (typeof transition === 'string') {
+    if (!Object.hasOwn(springs, transition))
+      throw new TypeError(`Unknown spring "${transition}".`)
+    return { config: { ...springs[transition] }, immediate: false }
+  }
+  if (transition != null && (typeof transition !== 'object' || Array.isArray(transition)))
+    throw new TypeError('A desktop transition is an object or a spring name.')
+  const { reducedMotion, ...config } = transition ?? {}
+  if ((config as { type?: string }).type === 'gravity')
+    throw new TypeError('Desktop motion plays tweens and springs.')
+  for (const key of Object.keys(config))
+    if (!timing.has(key))
+      throw new TypeError(`Unsupported desktop transition option "${key}".`)
+  return {
+    config:
+      positional && !hasCurve(config)
+        ? { duration: 240, ease: 'easeOut', ...config }
+        : config,
+    immediate: !!reducedMotion,
+  }
+}
+
 /** One explicit owner per surface. Call dispose when its native window or view is removed. */
 export function finiteMotion(
   target: object,
   channel: (property: DesktopProperty) => NativeChannel,
   reduced: () => boolean,
+  options: DesktopMotionOptions = {},
+  watch?: (changed: () => void) => (() => void) | void,
 ) {
   if (owners.has(target))
     throw new Error('This desktop target already has a motion owner.')
+  let settings = configured(options, { timeScale: 1, reducedMotion: 'user' })
   owners.add(target)
-  const active = new Map<DesktopProperty, { cancel(): void; position(): number }>()
-  let disposed = false
-  function suspend() {
-    for (const handle of [...active.values()]) handle.cancel()
+  const active = new Map<DesktopProperty, Run>()
+  let disposed = false,
+    suspended = false
+  const reduce = () =>
+    settings.reducedMotion === 'always' ||
+    (settings.reducedMotion === 'user' && reduced())
+  let reducing = reduce()
+  function preference() {
+    if (disposed) return
+    const next = reduce()
+    if (next === reducing) return
+    reducing = next
+    if (next)
+      for (const run of [...active.values()]) if (run.property !== 'opacity') run.jump()
   }
-  return {
-    animate(property: DesktopProperty, to: number, options: DesktopOptions = {}) {
-      if (disposed) throw new Error('Desktop motion owner was disposed.')
-      if (!properties.includes(property))
-        throw new TypeError('Unsupported desktop property.')
-      if (
-        !Number.isFinite(to) ||
-        (property === 'opacity' && (to < 0 || to > 1)) ||
-        ((property === 'scaleX' || property === 'scaleY') && to <= 0)
+  const unwatch = watch?.(preference)
+
+  function frames(property: DesktopProperty, value: DesktopKeyframes, from: number) {
+    const list: unknown[] =
+      typeof value === 'number'
+        ? [from, value]
+        : Array.isArray(value)
+          ? value.map((frame) => (frame === null ? from : frame))
+          : []
+    if (list.length === 1) list.unshift(from)
+    if (
+      list.length < 2 ||
+      list.some(
+        (frame) =>
+          typeof frame !== 'number' ||
+          !Number.isFinite(frame) ||
+          (property === 'opacity' && (frame < 0 || frame > 1)) ||
+          ((property === 'scaleX' || property === 'scaleY') && frame <= 0),
       )
-        throw new RangeError(
-          'Expected a finite target, positive scale and opacity between zero and one.',
-        )
-      const transition = resolveTransition(
-        { duration: options.duration ?? 240, ease: options.ease ?? 'easeOut' },
-        property,
-        2,
+    )
+      throw new RangeError(
+        'Expected a finite target, positive scale and opacity between zero and one.',
       )
-      const port = channel(property),
-        previous = active.get(property)
-      const track = createTrack(
-        property,
-        [previous?.position() ?? port.read(), to],
-        transition,
-        0,
-        { timeScale: 1, reducedMotion: false },
-      )
-      const instant = reduced() || options.reducedMotion || track.duration === 0
-      previous?.cancel()
-      let settle!: (finished: boolean) => void
-      const finished = new Promise<boolean>((resolve) => {
-        settle = resolve
-      })
-      let stop: (() => void) | undefined,
-        elapsed = 0,
-        started = 0,
-        generation = 0,
-        held: number | undefined
-      const owner = { cancel, position: () => held ?? port.read() }
-      const current = () => active.get(property) === owner
-      function finish(completed: boolean) {
-        if (!current()) return
-        generation++
-        active.delete(property)
-        settle(completed)
+    return list as number[]
+  }
+
+  function start(
+    property: DesktopProperty,
+    port: NativeChannel,
+    track: Track,
+    immediate: boolean,
+    done: (completed: boolean) => void,
+  ) {
+    const whole = segmentOf(track)
+    let stop: (() => void) | undefined,
+      elapsed = 0,
+      started = 0,
+      generation = 0,
+      held: number | undefined
+    const current = () => active.get(property) === run
+    function finish(completed: boolean) {
+      if (!current()) return
+      generation++
+      active.delete(property)
+      done(completed)
+    }
+    function play(segment: Segment, instant: boolean) {
+      const ticket = ++generation
+      try {
+        if (instant || segment.duration <= 0) {
+          port.write(whole.to)
+          finish(true)
+        } else {
+          started = performance.now()
+          stop = port.play(segment, () => {
+            if (ticket === generation) finish(true)
+          })
+        }
+      } catch (error) {
+        finish(false)
+        throw error
       }
-      function cancel() {
+    }
+    const run: Run = {
+      property,
+      user: false,
+      parked: suspended,
+      cancel() {
         if (!current()) return
         finish(false)
         stop?.()
         stop = undefined
-      }
-      function start(segment: Segment, immediate: boolean) {
-        const ticket = ++generation
-        try {
-          if (immediate || segment.duration <= 0) {
-            port.write(to)
-            finish(true)
-          } else {
-            started = performance.now()
-            stop = port.play(segment, () => {
-              if (ticket === generation) finish(true)
-            })
-          }
-        } catch (error) {
-          finish(false)
-          throw error
-        }
-      }
-      function pause() {
+      },
+      jump() {
+        if (!current()) return
+        generation++
+        stop?.()
+        stop = undefined
+        play(whole, true)
+      },
+      hold() {
         if (!current() || held !== undefined) return
         held = port.read()
         elapsed = Math.min(
-          track.duration,
+          whole.duration,
           elapsed + Math.max(0, performance.now() - started),
         )
         generation++
         stop?.()
         stop = undefined
-      }
-      function resume() {
-        if (!current() || held === undefined) return
+      },
+      release() {
+        if (!current() || held === undefined || run.user || run.parked) return
         const value = held
         held = undefined
-        if (elapsed >= track.duration || reduced()) start(track, true)
-        else start(remainder(track, elapsed, value), false)
+        if (elapsed >= whole.duration || (reducing && property !== 'opacity'))
+          play(whole, true)
+        else play(remainder(whole, elapsed, value), false)
+      },
+      position: () => held ?? port.read(),
+      velocity: () =>
+        held !== undefined || !stop
+          ? 0
+          : track.velocityAt(elapsed + Math.max(0, performance.now() - started)),
+    }
+    active.set(property, run)
+    if (suspended && !immediate && whole.duration > 0) held = port.read()
+    else play(whole, immediate)
+    return run
+  }
+
+  function animate(
+    property: DesktopProperty,
+    to: number,
+    options?: DesktopTransition | SpringName,
+  ): DesktopAnimation
+  function animate(
+    values: DesktopValues,
+    transition?: DesktopTransition | SpringName,
+  ): DesktopAnimation
+  function animate(
+    input: DesktopProperty | DesktopValues,
+    second?: number | DesktopTransition | SpringName,
+    third?: DesktopTransition | SpringName,
+  ): DesktopAnimation {
+    if (disposed) throw new Error('Desktop motion owner was disposed.')
+    const positional = typeof input === 'string'
+    if (!positional && (input === null || typeof input !== 'object'))
+      throw new TypeError('Expected a desktop property or an object of properties.')
+    const requested = new Map<DesktopProperty, DesktopKeyframes>()
+    if (positional) {
+      if (!properties.includes(input))
+        throw new TypeError('Unsupported desktop property.')
+      requested.set(input, second as number)
+    } else {
+      for (const [key, value] of Object.entries(input)) {
+        if (value === undefined) continue
+        if (key === 'scale') {
+          for (const axis of ['scaleX', 'scaleY'] as const)
+            if (input[axis] === undefined) requested.set(axis, value)
+        } else if (properties.includes(key as DesktopProperty))
+          requested.set(key as DesktopProperty, value)
+        else throw new TypeError('Unsupported desktop property.')
       }
-      active.set(property, owner)
-      start(track, !!instant)
-      return { finished, cancel, pause, resume }
+      if (!requested.size) throw new TypeError('Expected at least one desktop property.')
+    }
+    const { config, immediate } = curveOf(
+      (positional ? third : second) as DesktopTransition | SpringName | undefined,
+      positional,
+    )
+    preference()
+    const compiled = [...requested].map(([property, value]) => {
+      const port = channel(property),
+        previous = active.get(property)
+      const keyframes = frames(property, value, previous?.position() ?? port.read())
+      const transition = resolveTransition(config, property, keyframes.length)
+      if (
+        !Number.isFinite(transition.delay) ||
+        !Number.isSafeInteger(transition.repeat) ||
+        transition.repeat > 1000 ||
+        (transition.curve.type === 'tween' && !Number.isFinite(transition.curve.duration))
+      )
+        throw new RangeError(
+          'Desktop motion requires a finite duration and delay and 0–1000 integer repeats.',
+        )
+      return {
+        property,
+        port,
+        previous,
+        track: createTrack(property, keyframes, transition, previous?.velocity() ?? 0, {
+          timeScale: settings.timeScale,
+          reducedMotion: reducing,
+        }),
+      }
+    })
+    let remaining = compiled.length,
+      complete = true,
+      settle!: (finished: boolean) => void
+    const finished = new Promise<boolean>((resolve) => {
+      settle = resolve
+    })
+    const done = (completed: boolean) => {
+      complete &&= completed
+      if (--remaining === 0) settle(complete)
+    }
+    for (const { previous } of compiled) previous?.cancel()
+    const runs: Run[] = []
+    let failure: { error: unknown } | undefined
+    for (const { property, port, track } of compiled) {
+      if (failure) {
+        done(false)
+        continue
+      }
+      try {
+        runs.push(start(property, port, track, immediate, done))
+      } catch (error) {
+        failure = { error }
+        for (const run of runs) run.cancel()
+      }
+    }
+    if (failure) throw failure.error
+    const live = () => runs.filter((run) => active.get(run.property) === run)
+    const pause = () => {
+      for (const run of live()) {
+        run.user = true
+        run.hold()
+      }
+    }
+    const play = () => {
+      preference()
+      for (const run of live()) {
+        run.user = false
+        run.release()
+      }
+    }
+    const stop = () => {
+      for (const run of live()) run.cancel()
+    }
+    return {
+      finished,
+      get paused() {
+        return live().some((run) => run.user)
+      },
+      pause,
+      play,
+      stop,
+      resume: play,
+      cancel: stop,
+    }
+  }
+
+  return {
+    animate,
+    get suspended() {
+      return suspended
     },
-    suspend,
+    configure(next: DesktopMotionOptions) {
+      if (disposed) throw new Error('Desktop motion owner was disposed.')
+      settings = configured(next, settings)
+      preference()
+    },
+    /** Hold every running track at its presented value until resume(). */
+    suspend() {
+      if (disposed || suspended) return
+      suspended = true
+      for (const run of [...active.values()]) {
+        run.parked = true
+        run.hold()
+      }
+    },
+    resume() {
+      if (disposed || !suspended) return
+      suspended = false
+      preference()
+      for (const run of [...active.values()]) {
+        run.parked = false
+        run.release()
+      }
+    },
+    /** Cancel all tracks, or those of the listed properties, at their presented values. */
+    stop(selected?: readonly (DesktopProperty | 'scale')[]) {
+      for (const run of [...active.values()])
+        if (
+          !selected ||
+          selected.includes(run.property) ||
+          (selected.includes('scale') && run.property.startsWith('scale'))
+        )
+          run.cancel()
+    },
     dispose() {
       if (disposed) return
       disposed = true
       try {
-        suspend()
+        unwatch?.()
+        for (const run of [...active.values()]) run.cancel()
       } finally {
         owners.delete(target)
       }
     },
   }
 }
+export type DesktopMotion = ReturnType<typeof finiteMotion>

@@ -23,7 +23,7 @@ win.contentView.addSubview(card)
 const label = NSTextField.labelWithString('Ready')
 label.frame = rect(32, 48, 460, 32)
 win.contentView.addSubview(label)
-const motion = appKitMotion(card)
+const motion = appKitMotion(card, { reducedMotion: 'never' })
 let movement
 class JoltDemoAction extends NSObject {
   static ObjCExposedMethods = {
@@ -99,10 +99,14 @@ try {
   const fade = motion.animate('opacity', 0.15, { duration: 900 })
   await wait(420)
   motion.suspend()
-  assert.equal(await fade.finished, false)
   const held = Number(card.layer.opacity)
   assert(held > 0.15 && held < 1)
   await wait(650)
+  assert(Math.abs(card.layer.opacity - held) < 0.01)
+  assert.equal(await Promise.race([fade.finished, wait(20).then(() => null)]), null)
+  fade.cancel()
+  motion.resume()
+  assert.equal(await fade.finished, false)
   assert(Math.abs(card.layer.opacity - held) < 0.01)
   label.stringValue = 'Reduce motion · restored'
   await motion.animate('opacity', 1, { reducedMotion: true }).finished

@@ -155,3 +155,9 @@ What `animate()`, `decay()`, `sequence()` and the steps of a sequence return: `a
 ## Portable foundations (RC.12 work)
 
 [Portable foundations (RC.12 work)](./portable-foundations): Pointer presence, coordinated property groups, renderer activity, bounded drawings and native press/shape fixes.
+
+## Desktop entries {#desktop-entries}
+
+- [`appKitMotion(view, options?)`](./native-properties#desktop-motion) from `@rafaelaugusto/jolt/appkit` and [`windowsMotion(element, Windows, options?)`](./native-properties#desktop-motion) from `@rafaelaugusto/jolt/windows` — experimental; one owner per layer-backed `NSView` or XAML `UIElement`. Options: `timeScale` (default `1`) and `reducedMotion: 'user' | 'always' | 'never'` (default `'user'`).
+- [`owner.animate(values, transition?)`](./native-properties#desktop-springs) — `opacity`, `x`, `y`, `scale`, `scaleX`, `scaleY` and `rotate` under one handle. `transition` is a spring name, a spring or a tween, with `delay` and a finite `repeat`. Defaults: a 300 ms `easeOut` tween for opacity and keyframe lists, a spring with stiffness 170, damping 26 and mass 1 for translation, scale and rotation, `delay` 0 and `repeat` 0. `owner.animate(property, to, transition?)` keeps its 240 ms `easeOut` default.
+- The handle has `finished`, `paused`, `pause()`, `play()`/`resume()` and `stop()`/`cancel()`. The owner has `configure(options)`, `suspend()`, `resume()`, `stop(properties?)`, `dispose()` and readonly `suspended`.

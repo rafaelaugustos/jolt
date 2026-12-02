@@ -192,7 +192,7 @@ test('rolls back invalid plans and keyframe budgets without stealing ownership',
     for (const operation of [
       () =>
         rt.animate(target, { x: 200 }, { type: 'spring', bounce: 0.5, duration: 1000 }),
-      () => rt.animate(target, { opacity: 0.2 }, { repeat: Infinity }),
+      () => rt.animate(target, { opacity: 0.2 }, { repeat: 1001 }),
       () => rt.animate([target, lab.makeTarget('transform: rotateY(30deg)')], { x: 200 }),
       () => rt.animate(target, { x: [0, NaN] }),
     ]) {

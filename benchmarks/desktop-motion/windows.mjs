@@ -110,10 +110,14 @@ try {
   const fading = motion.animate('opacity', 0.2, { duration: 700 })
   await wait(200)
   motion.suspend()
-  assert.equal(await fading.finished, false)
   const held = card.Opacity
   assert(held > 0.2 && held < 1)
   await wait(650)
+  assert(Math.abs(card.Opacity - held) < 0.01)
+  assert.equal(await Promise.race([fading.finished, wait(20).then(() => null)]), null)
+  fading.cancel()
+  motion.resume()
+  assert.equal(await fading.finished, false)
   assert(Math.abs(card.Opacity - held) < 0.01)
   status.Text = 'Reduce motion · restored'
   await motion.animate('opacity', 1, { reducedMotion: true }).finished

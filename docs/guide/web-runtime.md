@@ -58,7 +58,30 @@ Detached targets are released automatically, including targets in shadow roots. 
 
 Interruption projects the resolved source start time onto the document's performance clock at the command, then uses that same timestamp for composition and new playback. Position and velocity come from the source model. Paused or pending motion transfers zero velocity. This avoids using a stale rendering tick during a long input task. Browser presentation and numerical curve accuracy are tested separately, including a 2,000 px/s interruption after a busy JavaScript task in WebKit.
 
-`reducedMotion: 'user'` follows the live browser preference. Enabling reduction finishes active transform channels at their final values; opacity continues. Disabling it allows future motion without replaying finished channels. `'always'` and `'never'` override the preference per context. `timeScale` affects future tracks. Finite loop/reverse repeats support 0–1,000 repetitions; infinite playback is outside this slice. The default prepared-keyframe budget is 6,001 per track/composed surface, configurable from 2 to 60,001; exceeding it rejects the transaction.
+`reducedMotion: 'user'` follows the live browser preference. Enabling reduction finishes active transform channels at their final values; opacity continues. Disabling it allows future motion without replaying finished channels. `'always'` and `'never'` override the preference per context. `timeScale` affects future tracks. Loop/reverse repeats support 0–1,000 repetitions, and `animate()` also takes `repeat: Infinity` ([endless repeats](#endless-repeats)). The default prepared-keyframe budget is 6,001 per track/composed surface, configurable from 2 to 60,001; exceeding it rejects the transaction.
+
+## Endless repeats {#endless-repeats}
+
+`runtime.animate()` and a scope's `animate()` accept `repeat: Infinity`, with `repeatType` and `repeatDelay`. Custom presets and a numeric `motionValue()` take it too.
+
+```ts
+const pulse = motion.animate(
+  badge,
+  { scale: [1, 1.12], opacity: [1, 0.7] },
+  { duration: 800, ease: 'easeInOut', repeat: Infinity, repeatType: 'reverse' },
+)
+pulse.pause() // holds the phase
+pulse.play() // continues from it
+pulse.stop() // ends the loop; finished resolves to false
+```
+
+The loop runs until `stop()`, a takeover of its channels by another animation, `release()` or disposal. None of them leaves an effect, a timer or an inline style of the loop behind: `stop()` holds the sampled values like any other playback and `release()` restores the original inline styles. As on native, `duration` is `Infinity`, reading or setting `progress` throws a `RangeError`, and `finished` stays pending while the loop runs.
+
+The browser plays the loop. The runtime prepares whole cycles ahead of the clock, up to 30 seconds and never fewer than two, and renews them with one timer before they run out, so there is still no frame loop and no style write per frame. Those cycles count against the prepared-keyframe budget; a loop without room for two cycles is rejected. While the document is hidden the effect is paused and no timer is scheduled. When the document is visible again the loop continues at the phase its clock reached in the meantime. A suspended scope holds its loops at their phase until `resume()`.
+
+Under reduced motion, transforms rest at their first keyframe and `finished` resolves to `true`. Opacity keeps looping, as on native. Turning the preference on during a loop settles its transform channels the same way.
+
+`sequence()`, `timeline()`, `press()` and `viewportEnter()` stay finite and reject `repeat: Infinity`. The browser suite covers transforms, opacity, a color and a numeric value in Chromium, Firefox and WebKit on macOS. It does not measure battery use or compositor behaviour over hours of playback.
 
 ## Surface policy and limits {#surface-policy-and-limits}
 
@@ -66,7 +89,7 @@ The runtime owns `transform` and `opacity` on a mounted, transformable HTML box.
 
 Supported size and 2D pivot changes can preserve this ownership using the RC.6 [geometry refresh API](./web-support#geometry); other external-style changes retain the release/recreate rule.
 
-This guide covers finite playback. See [continuous motion](./web-dynamic) for values, springs and drag/snap, and [Web support](./web-support) for mappings, geometry and vertical scroll. Pan/pinch/rotation, image zoom, scroll coordination, headers/refresh and interactive reorder are documented in [Web gestures and scroll](./web-gestures). Native-only properties and other framework adapters remain outside this guide. It does not establish a stable portable-reference API or complete Mavis integration. WAAPI playback alone does not establish compositor acceleration or an FPS guarantee.
+This guide covers finite playback and endless repeats. See [continuous motion](./web-dynamic) for values, springs and drag/snap, and [Web support](./web-support) for mappings, geometry and vertical scroll. Pan/pinch/rotation, image zoom, scroll coordination, headers/refresh and interactive reorder are documented in [Web gestures and scroll](./web-gestures). Native-only properties and other framework adapters remain outside this guide. It does not establish a stable portable-reference API or complete Mavis integration. WAAPI playback alone does not establish compositor acceleration or an FPS guarantee.
 
 ## Native reference and validation {#native-reference-and-validation}
 
