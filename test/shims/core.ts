@@ -365,6 +365,7 @@ export const Utils = {
   layout: {
     getDisplayDensity: () => 1,
     toDeviceIndependentPixels: (value: number) => value,
+    toDevicePixels: (value: number) => value,
   },
   android: { getApplicationContext: () => ({ getContentResolver: () => 'resolver' }) },
 }
