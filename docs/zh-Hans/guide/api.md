@@ -33,7 +33,7 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 - [`motionValue(initial)`, `bind(target, bindings)`](./motion-values) — 一个值驱动多个属性和视图； `animate()`、`set()` 和 `stop()` 也取值。 [`scrollValue(scrollView, { axis? })`](./motion-values#scroll-offsets) 是一个滚动偏移值。
 - [`springValue(source, options?)`](./live-springs) - 保留具有位置/速度连续性、本地链、数字映射和变换/不透明层的本地追随者。使用其所属范围处置订阅。
 - [`gestures(surface, options?)`](./gestures) 和 `GestureSurface` — 来自可选 `@rafaelaugusto/jolt/gestures` 入口点的原生平移/捏合/旋转、点击关系和核心 ScrollView 切换。
-- [`bottomSheet(panel, options)`](./bottom-sheet) — 可选页内工作表，具有原生滚动切换、动态捕捉、键盘跟随和可访问操作。
+- [`bottomSheet(panel, options)`](./bottom-sheet) — 可选页内工作表，具有原生滚动切换、动态捕捉、键盘跟随、可访问操作和 Android 预测性返回预览。
 - [`reorder(list, options)`](./reorder) — 可选的扁平核心 ListView 重新排序，具有稳定的按键、可变高度、原生边缘滚动和键盘/辅助功能移动。
 - [`value.subscribe(listener, { immediate? })`](./motion-values#observing-outside-views) — 观察 JavaScript 中的数字、派生颜色和滚动值；返回取消订阅。
 - [`animate(value, target, { layer })`, `stop(value, { layer })`](./motion-values#layers-on-a-value) — 映射之前的加性标量层。

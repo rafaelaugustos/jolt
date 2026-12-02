@@ -15,7 +15,7 @@ Ative no aplicativo que usa a biblioteca:
 <application android:enableOnBackInvokedCallback="true" ...>
 ```
 
-Crie o handle quando a view estiver anexada e seu ciclo de vida iniciado, por exemplo no `navigatedTo` da Page. Use um container dedicado, sem outra animação ou binding escrevendo suas transformações.
+Crie o handle quando a view estiver anexada e seu ciclo de vida iniciado, por exemplo no `navigatedTo` da Page. Use um container dedicado, sem outra animação ou binding escrevendo suas transformações. O painel de um `bottomSheet()` não é um deles; o sheet [faz a prévia do próprio fechamento](./bottom-sheet#android-predictive-back).
 
 ```ts
 import { predictiveBack } from '@rafaelaugusto/jolt/predictive-back'

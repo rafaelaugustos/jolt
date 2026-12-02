@@ -54,6 +54,37 @@ Desde **0.1.0-rc.4**, los insets del área segura provienen del host, en DIP. Co
 
 <Clip name="bottom-sheet-safe-area-ios" caption="Entrada real de XCTest en un simulador de iPhone 17 Pro (iOS 26.0) con un host de ventana completa: el snap de contenido termina en el borde de la ventana con sus filas por encima del indicador de inicio, el snap completo empieza debajo de la barra de estado y el panel sigue al teclado. Grabación de simulador, no evidencia de dispositivo físico." />
 
+## Retroceso predictivo de Android {#android-predictive-back}
+
+**Código posterior a RC.18.4, aún no publicado.** En Android 14 (API 34) o posterior, una hoja que puede cerrarse sigue el gesto de retroceso del sistema antes de que se confirme. La app debe activar el retroceso predictivo en su manifest y recompilarse con el código nativo de esta versión:
+
+```xml
+<application android:enableOnBackInvokedCallback="true">
+```
+
+```ts
+const sheet = bottomSheet(panel, {
+  backdrop,
+  predictiveBack: { distance: 72 }, // DIPs. El valor predeterminado, `true`, usa 56.
+})
+```
+
+El progreso del gesto mueve el panel hacia su posición cerrada como máximo `distance`, sin superar el recorrido que queda hasta cerrarse. El fondo se atenúa en la misma proporción de ese recorrido. Cada evento de retroceso se aplica de forma nativa, sin una llamada JavaScript por muestra. Cancelar el gesto devuelve el panel al snap en el que estaba, con el resorte de la hoja. Confirmarlo continúa el cierre normal desde la posición de la vista previa: `onChange(null)` y después un único `onDismiss()` cuando el panel se asienta.
+
+El retroceso cierra la hoja de una vez, como antes, cuando no hay nada que anticipar:
+
+- por debajo de API 34, sin la opción en el manifest o sin el código nativo de esta versión;
+- con Reducir movimiento, incluida una escala de duración de animación igual a cero;
+- cuando el sistema no informa progreso, como al pulsar la tecla de retroceso;
+- cuando el gesto empieza mientras el panel se arrastra o todavía se asienta;
+- con `predictiveBack: false`.
+
+`dismissible: false` no instala ningún callback de retroceso: no hay vista previa, la hoja no se cierra y la página gestiona el retroceso, como antes. Con el teclado visible, el callback queda desactivado, así que el primer retroceso cierra el teclado. Una hoja en pausa tampoco muestra vista previa.
+
+En API 34 o posterior, la hoja abierta responde al retroceso mediante el `OnBackPressedDispatcher` de la activity, por delante de los callbacks registrados antes de abrirse. Un retroceso cierra solo la hoja abierta más recientemente, y los listeners de `activityBackPressedEvent` no reciben notificación en ese caso.
+
+El [`bottomSheet`](./web-platforms#sheet) de Web no tiene equivalente. Los navegadores informan de una navegación hacia atrás cuando ya ocurrió y no exponen a la página el progreso del gesto del sistema. [`predictiveBack()`](./predictive-back) sigue siendo la API para las superficies que pertenecen a la app.
+
 ## Accesibilidad y propiedad {#accessibility-and-ownership}
 
 Desde **0.1.0-rc.4** el identificador recibe acciones personalizadas nativas: expandir cuando existe un stop mayor, contraer cuando existe uno menor y descartar cuando la hoja puede cerrarse, así que una hoja de un solo snap ofrece solo descartar y el conjunto sigue al stop seleccionado. Se conservan las acciones personalizadas existentes. Localícelas con `accessibility: { label, expand, collapse, dismiss, value }`, donde `value(point)` formatea el valor hablado de cada stop y de `null` al cerrar; sin él se habla el nombre del stop, y nada con un solo stop; El reverso nativo solo se intercepta mientras la hoja está abierta y cargada. `returnFocus` identifica al abridor al que enfocarse después de un descarte completo. Sin él, la receta captura el enfoque nativo actual. Reduced Motion sigue la configuración de Jolt y la preferencia de plataforma.
