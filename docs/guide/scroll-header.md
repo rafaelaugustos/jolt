@@ -99,6 +99,84 @@ Pause, backgrounding, list unload, replacement, disposal and `cancelRefresh()` i
 <Clip name="scroll-header-refresh-ios" caption="Physical iPhone 17 Pro, iOS 27.2, English: actual pull/release, native loading, retry after failure, scroll during loading with the current row preserved, Reduce Motion and short/empty lists. Native XCTest recording at original speed; bundled demo data, no network or frame-rate benchmark." />
 <Clip name="scroll-header-refresh-android" caption="Android 16 / API 36 emulator, English: real ADB pulls, one active update, error/retry, scrolling during loading with stable rows, Reduce Motion and short/empty content. Original speed; touch indicators show actual input. Emulator correctness, not physical-device performance." />
 
+### Theme, replace and announce the indicator {#refresh-indicator}
+
+**Source follow-up to RC.18.4, not yet published.** The ring's colors are options, and they can change without recreating the controller:
+
+```ts
+const page = scrollHeader(list, {
+  // ...
+  refreshIndicator: { color: '#D7EDA8', backgroundColor: '#10261F' },
+  refreshAnnouncements: {
+    started: 'Refreshing',
+    succeeded: 'Tracklist updated',
+    failed: 'Could not refresh',
+  },
+})
+
+// On a theme switch. Omitted colors keep their value.
+page.setRefreshIndicator({ color: '#193D34', backgroundColor: '#F4F0E7' })
+```
+
+`color` paints the ring and `backgroundColor` the disc behind it. Both take a CSS color string or a Core `Color`; the defaults remain `#193D34` on `#F4F0E7`. `setRefreshIndicator()` repaints the existing ring, without recreating the controller or interrupting a refresh in progress.
+
+`refreshIndicator: false`, or `setRefreshIndicator(false)`, hides the native ring and keeps the gesture, the threshold and the refresh lifecycle. `state.pull` is the current pull distance in DIPs. While the ring is hidden, `onState` is also called for each change of that value, so the app can draw its own indicator from `state.pull`, `refreshThreshold` and `state.refresh`:
+
+```ts
+scrollHeader(list, {
+  // ...
+  refreshIndicator: false,
+  refreshThreshold: 80,
+  onState(state) {
+    mark.text =
+      state.refresh === 'refreshing'
+        ? 'Refreshing…'
+        : state.refresh === 'armed'
+          ? 'Release to refresh'
+          : state.pull > 0
+            ? `Pull ${Math.round((state.pull / 80) * 100)}%`
+            : ''
+  },
+})
+```
+
+Those callbacks run on the JavaScript thread, one per pull sample. With the native ring visible, `onState` keeps reporting state transitions only.
+
+#### What a screen reader hears {#refresh-announcements}
+
+The ring is decorative and hidden from assistive technology, and Jolt does not choose words for the app. Without `refreshAnnouncements`, VoiceOver and TalkBack say nothing when a refresh starts or ends. Each text that is present is posted as a native announcement:
+
+| Text        | Spoken when                                                             |
+| ----------- | ----------------------------------------------------------------------- |
+| `started`   | A pull is released past the threshold, or `refresh()` starts a request. |
+| `succeeded` | `onRefresh` completed without an error.                                 |
+| `failed`    | `onRefresh` threw or rejected, after `onRefreshError`.                  |
+
+Cancellation is silent. Announcements use `UIAccessibilityAnnouncementNotification` on iOS and `announceForAccessibility` on Android, and are spoken only while a screen reader is running. An app that prefers to speak for itself calls Core's `view.accessibilityAnnouncement(text)` at the same moments: at the start of `onRefresh`, after `commit()` and in `onRefreshError`. Pulling needs a gesture that is not always available with a screen reader, so keep a button that calls `refresh()`.
+
+#### Web {#refresh-web}
+
+The Web [`scrollHeader`](./web-gestures#header) draws no indicator, so there is nothing to recolor or hide. `header.state.pull`, in CSS pixels, and `header.state.refreshing` describe the pull; the page draws its own indicator and themes it with CSS. It announces through a live region it owns:
+
+```html
+<p id="refresh-status" role="status" aria-live="polite"></p>
+```
+
+```ts
+scope.scrollHeader(scroller, {
+  // ...
+  async onRefresh(context) {
+    status.textContent = 'Refreshing'
+    const next = await fetchRows()
+    const done = await context.commit(() => replaceRows(next))
+    if (done) status.textContent = 'Tracklist updated'
+  },
+  onRefreshError() {
+    status.textContent = 'Could not refresh'
+  },
+})
+```
+
 ## Offset, geometry and anchors
 
 The hero height is measured after layout; the toolbar supplies its minimum height. Explicit `expandedHeight` and `minimumHeight` override these measurements. The collapse range is `expanded − minimum`, and row zero occupies `expanded + section`. The section moves from the hero's bottom to the toolbar's bottom. Once pinned, scrolling continues through the virtualized list without a second scroll owner.

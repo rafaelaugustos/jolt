@@ -73,7 +73,7 @@ Todos os entries públicos do pacote e o que cada um exporta em runtime. Platafo
 - [`motionValue(initial)`, `bind(target, bindings)`](./motion-values) — um valor controlando várias propriedades e views; `animate()`, `set()` e `stop()` também aceitam um valor. [`scrollValue(scrollView, { axis? })`](./motion-values#offsets-de-rolagem) é um offset de rolagem como valor.
 - [`springValue(source, options?)`](./live-springs) — seguidores nativos com continuidade de posição/velocidade, cadeias, mapeamentos numéricos e camadas de transformação/opacidade. Descarte a assinatura com seu escopo.
 - [`gestures(surface, options?)`](./gestures) e `GestureSurface` — pan/pinch/rotação nativos, relações entre taps e transferência para ScrollView do core, no entry point opcional `@rafaelaugusto/jolt/gestures`.
-- [`bottomSheet(panel, options)`](./bottom-sheet) — sheet opcional dentro da página, com transferência nativa para scroll, snaps dinâmicos, teclado e ações acessíveis.
+- [`bottomSheet(panel, options)`](./bottom-sheet) — sheet opcional dentro da página, com transferência nativa para scroll, snaps dinâmicos, teclado, ações acessíveis e prévia do voltar preditivo do Android.
 - [`reorder(list, options)`](./reorder) — reordenação opcional de ListView do Core com chaves estáveis, alturas variáveis, rolagem nativa nas bordas e movimentos por teclado/acessibilidade.
 - [`value.subscribe(listener, { immediate? })`](./motion-values#observando-fora-das-views) — observa números, cores derivadas e valores de scroll em JavaScript; retorna a função para cancelar a assinatura.
 - [`animate(value, target, { layer })`, `stop(value, { layer })`](./motion-values#camadas-em-um-valor) — camadas escalares aditivas antes dos mapeamentos.
@@ -97,7 +97,7 @@ Todos os entries públicos do pacote e o que cada um exporta em runtime. Platafo
 - [`world.attach()` / `world.snapTo()`](./physics-attachments) — molas para âncoras e encaixe nativo na soltura.
 - [`world.spring(id, options | null)`](./physics-attachments#body-springs) — molas entre os centros de círculos.
 - [`sensor(kind, options)`](./device-sensors) — fontes nativas opcionais de rotação/gravidade para valores, bindings e springs.
-- [`scrollHeader(list, options)`](./scroll-header) — composição nativa para ListView do Core: capa medida, paralaxe, troca de título, seção fixa e preservação da posição dos itens. Pull-to-refresh nativo opcional com `onRefresh` e `ScrollHeaderSurface`.
+- [`scrollHeader(list, options)`](./scroll-header) — composição nativa para ListView do Core: capa medida, paralaxe, troca de título, seção fixa e preservação da posição dos itens. Pull-to-refresh nativo opcional com `onRefresh` e `ScrollHeaderSurface`; `refreshIndicator` define as cores do anel ou o oculta.
 - [`scrollLinked(scrollView, target, keyframes, { range, axis? })`](./scroll-linked) — retorna uma função de limpeza.
 - [`animateItems(list, keyframes | preset, options?)`](./lists) — linhas conforme aparecem, com `once`; retorna uma função de limpeza.
 - [`viewportEnter(targets, keyframes | preset, options?)`](./lists#viewport-enter) — entradas para views que aparecem na rolagem de um `ScrollView`; retorna um handle com `refresh()` e `dispose()`.
@@ -110,7 +110,7 @@ Todos os entries públicos do pacote e o que cada um exporta em runtime. Platafo
 - [`imageEffect(image, name, options?)`](./image-effects) — ripple, distorção por toque e dissolve determinístico, com controles e fallback explícito.
 - [`zoomable(image, options?)`](./photo-zoom) — pinch, zoom por toque duplo, pan com limites e intenções de fechamento nativos.
 - [`loader(target, options?)`](./loaders) — indicadores de bolinhas, barras e anel no iOS; retorna uma função de limpeza.
-- [`reveal(target, options?)`, `conceal(target, options?)`](./reveal) — transições circulares de visibilidade no iOS; retornam uma `Animation`.
+- [`reveal(target, options?)`, `conceal(target, options?)`](./reveal) — transições circulares de visibilidade no iOS e no Android; retornam uma `Animation`.
 - [`animateText(label, options?)`](./text) — entrada de texto por letra ou palavra no iOS e no Android; retorna uma `Animation`.
 - [`rollTo(label, value, options?)`](./rolling) — dígitos rolando no iOS e no Android; retorna uma `Animation`.
 - [`confetti(target, options?)`, `particles(target, options?)`](./particles) — efeitos nativos de partículas no iOS e Android; retornam funções de limpeza.

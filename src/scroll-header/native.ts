@@ -9,6 +9,8 @@ export interface ScrollHeaderSnapshot {
   maximumOffset: number
   phase: 'expanded' | 'between' | 'collapsed'
   refresh: 'idle' | 'pulling' | 'armed' | 'refreshing'
+  /** Pull distance in DIPs while `refresh` is 'pulling' or 'armed'; zero otherwise. */
+  pull: number
   refreshRequests: number
   updates: number
   callbacks: number
@@ -16,12 +18,30 @@ export interface ScrollHeaderSnapshot {
   visible: number
   total: number
 }
+export interface ScrollHeaderIndicatorSettings {
+  indicator: boolean
+  /** ARGB. */
+  color?: number
+  background?: number
+}
+export interface ScrollHeaderRefreshSettings extends Partial<ScrollHeaderIndicatorSettings> {
+  enabled: boolean
+  threshold: number
+}
+const ringColor = 0xff193d34
+const discColor = 0xfff4f0e7
+export function announce(view: View, text: string): void {
+  if (isIOS)
+    UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification, text)
+  else (view.nativeViewProtected as android.view.View)?.announceForAccessibility(text)
+}
 export interface ScrollHeaderDriver {
   snapshot(): ScrollHeaderSnapshot
   configure(geometry: ScrollHeaderGeometry, reduced: boolean): void
   scroll(offset: number, animated: boolean): void
   enabled(value: boolean): void
   refreshing(value: boolean): void
+  indicator(settings: ScrollHeaderIndicatorSettings): void
   rows(views: readonly View[]): void
   dispose(): void
 }
@@ -38,7 +58,7 @@ export function createScrollHeaderDriver(
   geometry: ScrollHeaderGeometry,
   reduced: boolean,
   onState: () => void,
-  refresh = { enabled: false, threshold: 80 },
+  refresh: ScrollHeaderRefreshSettings = { enabled: false, threshold: 80 },
 ): ScrollHeaderDriver {
   const input = liveValueInput(value),
     node = nativeLiveNode(input.node)
@@ -52,6 +72,9 @@ export function createScrollHeaderDriver(
       reduced,
       refresh: refresh.enabled,
       refreshThreshold: refresh.threshold,
+      refreshIndicator: refresh.indicator !== false,
+      refreshColor: refresh.color ?? ringColor,
+      refreshBackground: refresh.background ?? discColor,
     })
   if (isIOS) {
     if (typeof JoltScrollHeader === 'undefined')
@@ -78,6 +101,14 @@ export function createScrollHeaderDriver(
       scroll: (offset, animated) => native.scrollAnimated(offset, animated),
       enabled: (value) => native.setEnabled(value),
       refreshing: (value) => native.setRefreshing(value),
+      indicator: (next) => {
+        refresh = { ...refresh, ...next }
+        native.setIndicatorVisibleColorBackground(
+          refresh.indicator !== false,
+          refresh.color ?? ringColor,
+          refresh.background ?? discColor,
+        )
+      },
       rows: (views) =>
         native.setRows(
           NSArray.arrayWithArray(views.map((view) => view.nativeViewProtected)),
@@ -109,6 +140,14 @@ export function createScrollHeaderDriver(
     scroll: (offset, animated) => native.scroll(offset, animated),
     enabled: (value) => native.setEnabled(value),
     refreshing: (value) => native.setRefreshing(value),
+    indicator: (next) => {
+      refresh = { ...refresh, ...next }
+      native.setIndicator(
+        refresh.indicator !== false,
+        (refresh.color ?? ringColor) | 0,
+        (refresh.background ?? discColor) | 0,
+      )
+    },
     rows: (views) => {
       const rows = Array.create('android.view.View', views.length)
       views.forEach((view, index) => {

@@ -1,9 +1,10 @@
-import { Application, isIOS, type View } from '@nativescript/core'
+import { Application, Utils, isAndroid, isIOS, type View } from '@nativescript/core'
 import { toView } from './animate.js'
 import { resolveEasing } from './easing.js'
 import type { Animation } from './engine.js'
 import type { Target } from './types.js'
-import { reducedMotion } from './config.js'
+import { onReducedMotion, reducedMotion } from './config.js'
+import { timingCurves } from './core/easing.js'
 import { revealDefinition } from './core/loading.js'
 
 export interface RevealOptions {
@@ -23,18 +24,28 @@ export interface ConcealOptions {
 type Circle = { x: number; y: number; radius: number }
 type MaskedView = UIView & { originalMask?: CALayer | null; maskType?: unknown }
 type Snapshot = { circle: Circle; native: UIView; bounds: CGRect }
-const running = new WeakMap<View, CircularAnimation>()
+type AndroidSnapshot = {
+  circle: Circle
+  native: android.view.View
+  width: number
+  height: number
+}
+type Running = Animation & {
+  readonly originalVisibility: View['visibility']
+  snapshot(): Snapshot | AndroidSnapshot | undefined
+}
+const running = new WeakMap<View, Running>()
 const callbacks = new WeakMap<NSObject, (finished: boolean) => void>()
 const ease = resolveEasing(revealDefinition.ease)
 const key = 'jolt:reveal'
 let Delegate: typeof NSObject | undefined
 
-/** Reveals an iOS view through an expanding circle, then removes the temporary mask. */
+/** Reveals a view through an expanding circle, then removes the temporary clip. */
 export function reveal(target: Target, options: RevealOptions = {}): Animation {
   return start(target, true, options.from, options.duration ?? revealDefinition.duration)
 }
 
-/** Contracts an iOS view to a point, then sets visibility to 'hidden' without collapsing layout. */
+/** Contracts a view to a point, then sets visibility to 'hidden' without collapsing layout. */
 export function conceal(target: Target, options: ConcealOptions = {}): Animation {
   return start(target, false, options.to, options.duration ?? revealDefinition.duration)
 }
@@ -57,13 +68,33 @@ function start(
   const snapshot = previous?.snapshot()
   const original = previous?.originalVisibility ?? view.visibility
   previous?.stop()
+  if (isAndroid)
+    return new AndroidCircularAnimation(
+      view,
+      opening,
+      point && { ...point },
+      duration,
+      original,
+      snapshot as AndroidSnapshot | undefined,
+    )
   return new CircularAnimation(
     view,
     opening,
     point && { ...point },
     duration,
     original,
-    snapshot,
+    snapshot as Snapshot | undefined,
+  )
+}
+
+function animatorScale(): number {
+  if (android.os.Build.VERSION.SDK_INT >= 30)
+    return android.animation.ValueAnimator.getDurationScale()
+  const { Global } = android.provider.Settings
+  return Global.getFloat(
+    Utils.android.getApplicationContext().getContentResolver(),
+    Global.ANIMATOR_DURATION_SCALE,
+    1,
   )
 }
 
@@ -370,6 +401,213 @@ class CircularAnimation implements Animation {
       )
     }
     this.native = this.wrapper = this.shape = this.delegate = this.observer = undefined
+    this.resolve(finished)
+  }
+}
+
+class AndroidCircularAnimation implements Animation {
+  readonly finished: Promise<boolean>
+  private resolve!: (finished: boolean) => void
+  private settled = false
+  private queued = false
+  private changingVisibility = false
+  private waitingForLoad: boolean
+  private native: android.view.View | undefined
+  private animator: android.animation.Animator | undefined
+  private offMotion: (() => void) | undefined
+  private width = 0
+  private height = 0
+  private from: Circle | undefined
+  private to: Circle | undefined
+  private startedAt = 0
+  private length = 0
+
+  constructor(
+    private readonly view: View,
+    private readonly opening: boolean,
+    private readonly point: { x: number; y: number } | undefined,
+    private readonly duration: number,
+    readonly originalVisibility: View['visibility'],
+    private readonly inherited?: AndroidSnapshot,
+  ) {
+    this.finished = new Promise((resolve) => {
+      this.resolve = resolve
+    })
+    this.waitingForLoad = !view.isLoaded
+    running.set(view, this)
+    view.on('loaded', this.loaded)
+    view.on('layoutChanged', this.layoutChanged)
+    view.on('unloaded', this.stop)
+    view.style.on('visibilityChange', this.visibilityChanged)
+    if (opening && view.visibility === 'collapse') this.visibility('hidden')
+    this.schedule()
+  }
+
+  then<A = boolean, B = never>(
+    onfulfilled?: ((finished: boolean) => A | PromiseLike<A>) | null,
+    onrejected?: ((reason: unknown) => B | PromiseLike<B>) | null,
+  ): Promise<A | B> {
+    return this.finished.then(onfulfilled, onrejected)
+  }
+
+  stop = () => this.end(false)
+
+  snapshot(): AndroidSnapshot | undefined {
+    if (!this.animator || !this.native || !this.from || !this.to) return
+    const elapsed = android.os.SystemClock.uptimeMillis() - this.startedAt
+    const progress =
+      this.length > 0 ? ease(Math.max(0, Math.min(1, elapsed / this.length))) : 1
+    return {
+      circle: {
+        x: this.to.x,
+        y: this.to.y,
+        radius: this.from.radius + (this.to.radius - this.from.radius) * progress,
+      },
+      native: this.native,
+      width: this.width,
+      height: this.height,
+    }
+  }
+
+  private visibility(value: View['visibility']) {
+    this.changingVisibility = true
+    try {
+      this.view.visibility = value
+    } finally {
+      this.changingVisibility = false
+    }
+  }
+
+  private visibilityChanged = () => {
+    if (!this.changingVisibility) this.end(false, true)
+  }
+
+  private loaded = () => {
+    this.waitingForLoad = false
+    this.schedule()
+  }
+
+  private layoutChanged = () => {
+    if (this.animator) {
+      const native = this.view.nativeViewProtected as android.view.View | undefined
+      if (
+        native !== this.native ||
+        !native?.isAttachedToWindow() ||
+        native.getWidth() !== this.width ||
+        native.getHeight() !== this.height
+      ) {
+        this.stop()
+        return
+      }
+    }
+    this.schedule()
+  }
+
+  private schedule = () => {
+    if (this.settled || this.queued) return
+    this.queued = true
+    void Promise.resolve().then(() => {
+      this.queued = false
+      if (this.settled) return
+      try {
+        this.update()
+      } catch (error) {
+        this.stop()
+        throw error
+      }
+    })
+  }
+
+  private update() {
+    if (!this.opening && !this.inherited && this.view.visibility !== 'visible')
+      return this.end(true, true)
+    if (this.duration === 0 || reducedMotion()) return this.end(true)
+    if (this.waitingForLoad || !this.view.isLoaded) return
+    const native = this.view.nativeViewProtected as android.view.View | undefined
+    if (this.animator) {
+      if (native !== this.native) this.stop()
+      return
+    }
+    if (!native?.isAttachedToWindow()) return
+    const width = native.getWidth(),
+      height = native.getHeight()
+    if (width <= 0 || height <= 0) return
+    const inherited =
+      this.inherited?.native === native &&
+      this.inherited.width === width &&
+      this.inherited.height === height
+        ? this.inherited.circle
+        : undefined
+    const x = Math.round(
+      this.point
+        ? Utils.layout.toDevicePixels(this.point.x)
+        : (inherited?.x ?? width / 2),
+    )
+    const y = Math.round(
+      this.point
+        ? Utils.layout.toDevicePixels(this.point.y)
+        : (inherited?.y ?? height / 2),
+    )
+    const radius =
+      Math.hypot(
+        Math.max(Math.abs(x), Math.abs(x - width)),
+        Math.max(Math.abs(y), Math.abs(y - height)),
+      ) + 1
+    this.from = { x, y, radius: inherited?.radius ?? (this.opening ? 0 : radius) }
+    this.to = { x, y, radius: this.opening ? radius : 0 }
+    this.native = native
+    this.width = width
+    this.height = height
+    const animator = android.view.ViewAnimationUtils.createCircularReveal(
+      native,
+      x,
+      y,
+      this.from.radius,
+      this.to.radius,
+    )
+    animator.setDuration(this.duration)
+    animator.setInterpolator(
+      new android.view.animation.PathInterpolator(...timingCurves.easeInOut),
+    )
+    let cancelled = false
+    animator.addListener(
+      new android.animation.Animator.AnimatorListener({
+        onAnimationStart() {},
+        onAnimationRepeat() {},
+        onAnimationCancel() {
+          cancelled = true
+        },
+        onAnimationEnd: () => {
+          if (this.animator === animator) this.end(!cancelled)
+        },
+      }),
+    )
+    this.animator = animator
+    this.visibility('visible')
+    this.startedAt = android.os.SystemClock.uptimeMillis()
+    this.length = this.duration * animatorScale()
+    animator.start()
+    this.offMotion = onReducedMotion((reduced) => {
+      if (reduced) this.end(true)
+    })
+  }
+
+  private end(finished: boolean, keepVisibility = false) {
+    if (this.settled) return
+    this.settled = true
+    const { view, animator } = this
+    view.off('loaded', this.loaded)
+    view.off('layoutChanged', this.layoutChanged)
+    view.off('unloaded', this.stop)
+    view.style.off('visibilityChange', this.visibilityChanged)
+    if (running.get(view) === this) running.delete(view)
+    this.offMotion?.()
+    this.offMotion = this.animator = this.native = undefined
+    if (!keepVisibility)
+      this.visibility(
+        finished ? (this.opening ? 'visible' : 'hidden') : this.originalVisibility,
+      )
+    if (animator?.isRunning()) animator.cancel()
     this.resolve(finished)
   }
 }

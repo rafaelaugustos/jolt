@@ -164,6 +164,7 @@ declare namespace org.rafaelaugusto.jolt {
   }
   class ScrollHeader {
     setRefreshing(value: boolean): void
+    setIndicator(visible: boolean, ring: number, disc: number): void
     setRows(views: native.Array<android.view.View>): void
     constructor(
       list: android.view.ViewGroup,
@@ -718,6 +719,38 @@ declare namespace org.rafaelaugusto.jolt {
       constructor(implementation: {
         onState(state: number, progress: number, velocity: number, edge: number): void
       })
+    }
+  }
+}
+
+declare namespace org.rafaelaugusto.jolt {
+  class SheetBackPreview {
+    static attach(
+      panel: android.view.View,
+      backdrop: android.view.View | null,
+      listener: SheetBackPreview.Listener,
+    ): SheetBackPreview | null
+    static callbackCount(): number
+    static progressEventCount(): number
+    getOffset(): number
+    configure(
+      distance: number,
+      travel: number,
+      stiffness: number,
+      damping: number,
+      mass: number,
+      reduced: boolean,
+      timeScale: number,
+    ): void
+    setActive(value: boolean): void
+    suppress(): void
+    adopt(): void
+    reset(): void
+    dispose(): void
+  }
+  namespace SheetBackPreview {
+    class Listener {
+      constructor(implementation: { onState(state: number, offset: number): void })
     }
   }
 }

@@ -54,6 +54,37 @@ scope.dispose()
 
 <Clip name="bottom-sheet-safe-area-ios" caption="在 iPhone 17 Pro 模拟器（iOS 26.0）上使用整窗宿主的真实 XCTest 输入：内容吸附点止于窗口边缘且各行位于 Home 指示条之上，完整吸附点从状态栏下方开始，面板跟随键盘。模拟器录制，不是真机证据。" />
 
+## Android 预测性返回 {#android-predictive-back}
+
+**RC.18.4 之后的源码更新，尚未发布。** 在 Android 14（API 34）及更高版本上，可关闭的工作表会在返回手势提交之前跟随它移动。应用需要在清单中启用预测性返回，并使用此版本的原生代码重新构建：
+
+```xml
+<application android:enableOnBackInvokedCallback="true">
+```
+
+```ts
+const sheet = bottomSheet(panel, {
+  backdrop,
+  predictiveBack: { distance: 72 }, // DIPs。默认值 `true` 使用 56。
+})
+```
+
+返回进度会把面板朝关闭位置移动，最多移动 `distance`，且不会超过到关闭位置的剩余行程。背景按该行程的相同比例变淡。每个返回事件都在原生侧应用，不会为每个采样调用 JavaScript。取消手势时，面板使用工作表的弹簧回到原来的吸附点。提交后，从预览位置继续正常的关闭流程：先 `onChange(null)`，面板稳定后调用一次 `onDismiss()`。
+
+在没有可预览内容时，返回仍像以前一样一次性关闭工作表：
+
+- 低于 API 34、清单未启用，或缺少此版本的原生代码；
+- 启用“减少动态效果”，包括动画时长缩放为零；
+- 系统不报告进度，例如按下返回键；
+- 手势开始时面板正在被拖动或仍在回弹；
+- 设置 `predictiveBack: false`。
+
+`dismissible: false` 不会安装返回回调：没有预览，工作表不会关闭，返回仍由页面处理，与之前一致。键盘可见时回调被禁用，因此第一次返回会关闭键盘。暂停的工作表同样不显示预览。
+
+在 API 34 及更高版本上，打开的工作表通过 activity 的 `OnBackPressedDispatcher` 响应返回，优先于它打开之前注册的回调。一次返回只关闭最近打开的工作表，此时不会通知 `activityBackPressedEvent` 监听器。
+
+Web 的 [`bottomSheet`](./web-platforms#sheet) 没有对应功能。浏览器只在返回导航发生之后才通知页面，不会向页面暴露系统手势的进度。对于应用自己拥有的表面，仍使用 [`predictiveBack()`](./predictive-back)。
+
 ## 可访问性和所有权 {#accessibility-and-ownership}
 
 自 **0.1.0-rc.4** 起，句柄接收原生自定义操作：存在更大的停靠点时提供展开，存在更小的停靠点时提供折叠，可关闭时提供关闭，因此单一吸附点的工作表只提供关闭，并且操作集合随所选停靠点变化。现有的自定义操作将被保留。使用 `accessibility: { label, expand, collapse, dismiss, value }` 本地化它们，其中 `value(point)` 为每个停靠点以及关闭时的 `null` 生成朗读值（各平台的默认值见[无障碍文本](./accessibility-text)）；未提供时朗读停靠点名称，单一停靠点则不朗读；原生返回仅在工作表打开并加载时被拦截。 `returnFocus` 在完成解雇后确定要关注的开场球员。如果没有它，配方就会抓住当前的本地焦点。减少运动遵循 Jolt 的配置和平台偏好。

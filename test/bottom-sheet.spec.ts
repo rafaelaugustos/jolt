@@ -18,6 +18,10 @@ const mocks = vi.hoisted(() => ({
   offKeyboard: vi.fn(),
   releaseActions: vi.fn(),
   insets: { top: 0, bottom: 0 },
+  backPreview: vi.fn(),
+  reduced: false,
+  motion: undefined as undefined | (() => void),
+  offMotion: vi.fn(),
 }))
 vi.mock('@nativescript/core', async (original) => {
   const core = await original<typeof import('./shims/core.js')>()
@@ -40,6 +44,14 @@ vi.mock('../src/gestures/index.js', async () => {
   return { GestureSurface: class extends GridLayout {}, gestures: mocks.gestures }
 })
 vi.mock('../src/motion-value.js', () => ({ bind: mocks.bind }))
+vi.mock('../src/config.js', () => ({
+  reducedMotion: () => mocks.reduced,
+  timeScale: () => 1,
+  onReducedMotion: (callback: () => void) => {
+    mocks.motion = callback
+    return mocks.offMotion
+  },
+}))
 vi.mock('../src/keyboard.js', () => ({
   currentKeyboard: () => ({ visible: false, height: 0 }),
   onKeyboard: (callback: typeof mocks.keyboard) => {
@@ -54,6 +66,7 @@ vi.mock('../src/bottom-sheet/native.js', () => ({
   revealFocusedField: mocks.reveal,
   dismissKeyboard: mocks.dismissKeyboard,
   sheetActions: mocks.actions,
+  backPreview: mocks.backPreview,
 }))
 
 type Input = ReturnType<typeof makeInput>
@@ -76,6 +89,9 @@ function makeInput(y: number, callbacks: Record<string, Function>) {
         input.active = false
         callbacks.onCancel?.()
       }
+    }),
+    jumpTo: vi.fn((next: { y: number }) => {
+      y = next.y
     }),
     updateBounds: vi.fn(),
     pause: vi.fn(() => {
@@ -117,6 +133,8 @@ const controls: BottomSheet[] = []
 let inputs: Input[]
 beforeEach(() => {
   mocks.insets = { top: 0, bottom: 0 }
+  mocks.reduced = false
+  mocks.motion = undefined
   vi.useFakeTimers()
   vi.clearAllMocks()
   inputs = []
@@ -178,6 +196,24 @@ function fixture(extra: Partial<Parameters<typeof bottomSheet>[1]> = {}) {
   }
 }
 const notify = (view: View, eventName: string) => view.notify({ eventName, object: view })
+type BackState = (state: 'started' | 'cancelled' | 'committed', offset: number) => void
+function backFixture(extra: Partial<Parameters<typeof bottomSheet>[1]> = {}) {
+  const preview = {
+    configure: vi.fn(),
+    active: vi.fn(),
+    suppress: vi.fn(),
+    adopt: vi.fn(),
+    reset: vi.fn(),
+    dispose: vi.fn(),
+  }
+  let emit!: BackState
+  mocks.backPreview.mockImplementation((_panel, _backdrop, onState: BackState) => {
+    emit = onState
+    return preview
+  })
+  const parts = fixture(extra)
+  return { ...parts, preview, emit: (...args: Parameters<BackState>) => emit(...args) }
+}
 
 describe('bottom sheet lifecycle and coordination', () => {
   it('does not restore focus or emit dismissal for an interrupted close', () => {
@@ -421,5 +457,99 @@ describe('bottom sheet handle actions', () => {
     sheet.open('content')
     expect(handle.accessibilityValue).toBe('Em content')
     expect(value).toHaveBeenLastCalledWith('content')
+  })
+
+  it('previews Android back natively and dismisses once from the previewed position', () => {
+    const onDismiss = vi.fn()
+    const { sheet, input, preview, emit, panel, backdrop } = backFixture({ onDismiss })
+    expect(mocks.backPreview).not.toHaveBeenCalled()
+    sheet.open('50%')
+    expect(mocks.backPreview).toHaveBeenCalledWith(panel, backdrop, expect.any(Function))
+    expect(mocks.backPreview).toHaveBeenCalledTimes(1)
+    const rest = input.settleTo.mock.calls.at(-1)![0].y
+    const closed = mocks.gestures.mock.calls.at(-1)![1].initial.y
+    input.advance(rest)
+    expect(preview.configure).toHaveBeenLastCalledWith(
+      56,
+      closed - rest,
+      expect.objectContaining({
+        stiffness: expect.any(Number),
+        mass: expect.any(Number),
+      }),
+      false,
+      1,
+    )
+    expect(preview.active).toHaveBeenLastCalledWith(true)
+    emit('started', 0)
+    expect(preview.suppress).not.toHaveBeenCalled()
+    emit('cancelled', 0)
+    expect(sheet.snapPoint).toBe('50%')
+    emit('started', 0)
+    emit('committed', 24)
+    expect(input.jumpTo).toHaveBeenCalledWith({ y: rest + 24 })
+    expect(preview.adopt).toHaveBeenCalledTimes(1)
+    expect(input.settleTo).toHaveBeenLastCalledWith({ y: closed })
+    expect(sheet.isOpen).toBe(false)
+    expect(preview.active).toHaveBeenLastCalledWith(false)
+    input.advance(closed)
+    expect(onDismiss).toHaveBeenCalledTimes(1)
+    emit('committed', 0)
+    expect(onDismiss).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the panel still when back starts mid-motion and commits without a jump', () => {
+    const { sheet, input, preview, emit } = backFixture()
+    sheet.open('50%')
+    emit('started', 0)
+    expect(preview.suppress).toHaveBeenCalledTimes(1)
+    emit('committed', 0)
+    expect(input.jumpTo).not.toHaveBeenCalled()
+    expect(preview.adopt).not.toHaveBeenCalled()
+    expect(sheet.isOpen).toBe(false)
+  })
+
+  it('yields back while paused or behind the keyboard and follows reduced motion', () => {
+    const { sheet, input, preview } = backFixture({ predictiveBack: { distance: 32 } })
+    sheet.open('90%')
+    input.advance(input.settleTo.mock.calls.at(-1)![0].y)
+    expect(preview.configure.mock.calls.at(-1)![0]).toBe(32)
+    sheet.pause()
+    expect(preview.active).toHaveBeenLastCalledWith(false)
+    sheet.play()
+    expect(preview.active).toHaveBeenLastCalledWith(true)
+    mocks.keyboard!({ visible: true, height: 300 })
+    expect(preview.active).toHaveBeenLastCalledWith(false)
+    mocks.keyboard!({ visible: false, height: 0 })
+    expect(preview.active).toHaveBeenLastCalledWith(true)
+    mocks.reduced = true
+    mocks.motion!()
+    expect(preview.configure.mock.calls.at(-1)![3]).toBe(true)
+    input.contactStart()
+    expect(preview.reset).toHaveBeenCalled()
+    sheet.dispose()
+    expect(preview.dispose).toHaveBeenCalledTimes(1)
+    expect(mocks.offMotion).toHaveBeenCalledTimes(1)
+  })
+
+  it('attaches no back preview when it is disabled or the sheet cannot be dismissed', () => {
+    mocks.backPreview.mockReturnValue(undefined)
+    fixture({ predictiveBack: false }).sheet.open('50%')
+    fixture({ dismissible: false }).sheet.open('50%')
+    expect(mocks.backPreview).not.toHaveBeenCalled()
+    const { sheet } = fixture()
+    sheet.open('50%')
+    expect(mocks.backPreview).toHaveBeenCalled()
+    const event = {
+      eventName: 'activityBackPressed',
+      object: Application.android,
+      cancel: false,
+    }
+    Application.android.notify(event)
+    expect(event.cancel).toBe(true)
+    expect(sheet.isOpen).toBe(false)
+    for (const predictiveBack of [{ distance: 0 }, { distance: Infinity }, 'yes', null])
+      expect(() => fixture({ predictiveBack: predictiveBack as never })).toThrow(
+        'predictiveBack',
+      )
   })
 })

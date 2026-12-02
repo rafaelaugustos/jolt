@@ -218,3 +218,62 @@ export function sheetActions(
     ids.forEach((id) => compat.removeAccessibilityAction(native, id))
   }
 }
+
+export interface SheetBackPreview {
+  configure(
+    distance: number,
+    travel: number,
+    spring: { stiffness: number; damping: number; mass: number },
+    reduced: boolean,
+    timeScale: number,
+  ): void
+  active(value: boolean): void
+  suppress(): void
+  adopt(): void
+  reset(): void
+  dispose(): void
+}
+
+/** Android 14+ only: undefined elsewhere, without the native plugin or a dispatcher owner. */
+export function backPreview(
+  panel: View,
+  backdrop: View | undefined,
+  onState: (state: 'started' | 'cancelled' | 'committed', offset: number) => void,
+): SheetBackPreview | undefined {
+  if (
+    isIOS ||
+    android.os.Build.VERSION.SDK_INT < 34 ||
+    typeof org === 'undefined' ||
+    !org.rafaelaugusto?.jolt?.SheetBackPreview ||
+    !panel.nativeViewProtected
+  )
+    return undefined
+  const Native = org.rafaelaugusto.jolt.SheetBackPreview
+  const native = Native.attach(
+    panel.nativeViewProtected,
+    backdrop?.nativeViewProtected ?? null,
+    new Native.Listener({
+      onState(code, offset) {
+        onState(code === 1 ? 'started' : code === 2 ? 'cancelled' : 'committed', offset)
+      },
+    }),
+  )
+  if (!native) return undefined
+  return {
+    configure: (distance, travel, spring, reduced, scale) =>
+      native.configure(
+        distance,
+        travel,
+        spring.stiffness,
+        spring.damping,
+        spring.mass,
+        reduced,
+        scale,
+      ),
+    active: (value) => native.setActive(value),
+    suppress: () => native.suppress(),
+    adopt: () => native.adopt(),
+    reset: () => native.reset(),
+    dispose: () => native.dispose(),
+  }
+}

@@ -54,6 +54,37 @@ Since **0.1.0-rc.4**, safe-area insets come from the host, in DIPs. Core already
 
 <Clip name="bottom-sheet-safe-area-ios" caption="Real XCTest input on an iPhone 17 Pro simulator (iOS 26.0) with a full-window host: the content snap ends at the window edge with its rows above the home indicator, the full snap starts below the status bar, and the panel follows the keyboard. Simulator recording, not physical-device evidence." />
 
+## Android predictive back {#android-predictive-back}
+
+**Source follow-up to RC.18.4, not yet published.** On Android 14 (API 34) and later, a dismissible sheet follows the system back gesture before it commits. The app opts in to predictive back in its manifest and must be rebuilt with this version's native code:
+
+```xml
+<application android:enableOnBackInvokedCallback="true">
+```
+
+```ts
+const sheet = bottomSheet(panel, {
+  backdrop,
+  predictiveBack: { distance: 72 }, // DIPs. The default, `true`, uses 56.
+})
+```
+
+Back progress moves the panel toward its dismissed position by at most `distance`, and never past the travel left to the closed position. The backdrop fades by the same share of that travel. Each back event is applied natively, without a JavaScript call per sample. Cancelling the gesture springs the panel back to the snap point it was on, with the sheet's spring. Committing continues the normal dismissal from the previewed position: `onChange(null)`, then a single `onDismiss()` once the panel settles.
+
+Back dismisses the sheet in one step, as before, when there is nothing to preview:
+
+- below API 34, without the manifest opt-in or without this version's native code;
+- under Reduce Motion, including an animator duration scale of zero;
+- when the system reports no progress, such as a back key press;
+- when the gesture starts while the panel is being dragged or is still settling;
+- with `predictiveBack: false`.
+
+`dismissible: false` installs no back callback: there is no preview, the sheet is not dismissed and back is handled by the page, as before. While the keyboard is visible the callback is disabled, so the first back closes the keyboard. A paused sheet shows no preview either.
+
+On API 34 and later the open sheet answers back through the activity's `OnBackPressedDispatcher`, ahead of callbacks registered before it opened. One back dismisses only the most recently opened sheet, and `activityBackPressedEvent` listeners are not notified for it.
+
+The Web [`bottomSheet`](./web-platforms#sheet) has no equivalent. Browsers report a back navigation after it has happened and do not expose the progress of the system gesture to the page. [`predictiveBack()`](./predictive-back) remains the API for surfaces the application owns.
+
 ## Accessibility and ownership
 
 Since **0.1.0-rc.4** the handle receives native custom actions: Expand where a larger stop exists, Collapse where a smaller one exists, and Dismiss when the sheet is dismissible, so a single-snap sheet offers only Dismiss and the set follows the selected stop. Existing custom actions are preserved. Localize them with `accessibility: { label, expand, collapse, dismiss, value }`, where `value(point)` formats the spoken value for each stop and for `null` when closed ([accessibility text](./accessibility-text) lists the defaults on every platform); without it the stop name is spoken, and nothing for a single stop; native back is only intercepted while the sheet is open and loaded. `returnFocus` identifies the opener to focus after a completed dismissal. Without it, the recipe captures the current native focus. Reduced Motion follows Jolt's configuration and the platform preference.

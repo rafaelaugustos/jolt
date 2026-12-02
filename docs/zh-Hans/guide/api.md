@@ -73,7 +73,7 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 - [`motionValue(initial)`, `bind(target, bindings)`](./motion-values) — 一个值驱动多个属性和视图； `animate()`、`set()` 和 `stop()` 也取值。 [`scrollValue(scrollView, { axis? })`](./motion-values#scroll-offsets) 是一个滚动偏移值。
 - [`springValue(source, options?)`](./live-springs) - 保留具有位置/速度连续性、本地链、数字映射和变换/不透明层的本地追随者。使用其所属范围处置订阅。
 - [`gestures(surface, options?)`](./gestures) 和 `GestureSurface` — 来自可选 `@rafaelaugusto/jolt/gestures` 入口点的原生平移/捏合/旋转、点击关系和核心 ScrollView 切换。
-- [`bottomSheet(panel, options)`](./bottom-sheet) — 可选页内工作表，具有原生滚动切换、动态捕捉、键盘跟随和可访问操作。
+- [`bottomSheet(panel, options)`](./bottom-sheet) — 可选页内工作表，具有原生滚动切换、动态捕捉、键盘跟随、可访问操作和 Android 预测性返回预览。
 - [`reorder(list, options)`](./reorder) — 可选的扁平核心 ListView 重新排序，具有稳定的按键、可变高度、原生边缘滚动和键盘/辅助功能移动。
 - [`value.subscribe(listener, { immediate? })`](./motion-values#observing-outside-views) — 观察 JavaScript 中的数字、派生颜色和滚动值；返回取消订阅。
 - [`animate(value, target, { layer })`, `stop(value, { layer })`](./motion-values#layers-on-a-value) — 映射之前的加性标量层。
@@ -97,7 +97,7 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 - [`world.attach()` / `world.snapTo()`](./physics-attachments) — 原生锚定弹簧和释放卡扣点。
 - [`world.spring(id, options | null)`](./physics-attachments#body-springs) — 圆形物体中心之间的弹簧连接。
 - [`sensor(kind, options)`](./device-sensors) — 用于动画值、绑定和弹簧的可选原生旋转/重力源。
-- [`scrollHeader(list, options)`](./scroll-header) — 原生核心 ListView 组成：测量英雄、视差、标题切换、固定部分和稳定项目锚点。 可通过 `onRefresh` 与 `ScrollHeaderSurface` 启用原生下拉刷新。
+- [`scrollHeader(list, options)`](./scroll-header) — 原生核心 ListView 组成：测量英雄、视差、标题切换、固定部分和稳定项目锚点。 可通过 `onRefresh` 与 `ScrollHeaderSurface` 启用原生下拉刷新；`refreshIndicator` 可设置圆环颜色或将其隐藏。
 - [`scrollLinked(scrollView, target, keyframes, { range, axis? })`](./scroll-linked) — 返回清理函数。
 - [`animateItems(list, keyframes | preset, options?)`](./lists) — 出现的行，带有 `once`；返回一个清理函数。
 - [`viewportEnter(targets, keyframes | preset, options?)`](./lists#viewport-enter) — 视图滚动进入 `ScrollView` 可视区域时的入场动画；返回带有 `refresh()` 和 `dispose()` 的句柄。
@@ -110,7 +110,7 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 - [`imageEffect(image, name, options?)`](./image-effects) — 原生波纹、触摸失真和确定性溶解；播放控制和显式兼容性回退。
 - [`zoomable(image, options?)`](./photo-zoom) - 原生照片捏合、双击缩放、有界平移和可选的消除意图。
 - [`loader(target, options?)`](./loaders) — iOS 点、条和环指示器；返回一个清理函数。
-- [`reveal(target, options?)`, `conceal(target, options?)`](./reveal) — iOS 圆形可见性过渡；返回 `Animation`。
+- [`reveal(target, options?)`, `conceal(target, options?)`](./reveal) — iOS 与 Android 上的圆形可见性过渡；返回 `Animation`。
 - [`animateText(label, options?)`](./text) — iOS 和 Android 上的逐字或逐词入口；返回 `Animation`。
 - [`rollTo(label, value, options?)`](./rolling) — iOS 和 Android 上的滚动数字；返回 `Animation`。
 - [`confetti(target, options?)`, `particles(target, options?)`](./particles) — 原生 iOS/Android 粒子效果；返回清理函数。每帧没有 JS 模拟或绘制回调； Android绘图共享UI线程。

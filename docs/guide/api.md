@@ -73,7 +73,7 @@ Every public entry of the package and what it exports at runtime. Platforms and 
 - [`motionValue(initial)`, `bind(target, bindings)`](./motion-values) — one value driving several properties and views; `animate()`, `set()` and `stop()` take a value too. [`scrollValue(scrollView, { axis? })`](./motion-values#scroll-offsets) is a scroll offset as a value.
 - [`springValue(source, options?)`](./live-springs) — retained native followers with position/velocity continuity, native chains, numeric mappings and transform/opacity layers. Dispose the subscription with its owning scope.
 - [`gestures(surface, options?)`](./gestures) and `GestureSurface` — native pan/pinch/rotation, tap relationships and core ScrollView handoff, from the optional `@rafaelaugusto/jolt/gestures` entry point.
-- [`bottomSheet(panel, options)`](./bottom-sheet) — optional in-page sheet with native scroll handoff, dynamic snaps, keyboard following and accessible actions.
+- [`bottomSheet(panel, options)`](./bottom-sheet) — optional in-page sheet with native scroll handoff, dynamic snaps, keyboard following, accessible actions and an Android predictive back preview.
 - [`reorder(list, options)`](./reorder) — optional flat Core ListView reordering with stable keys, variable heights, native edge scrolling and keyboard/accessibility moves.
 - [`value.subscribe(listener, { immediate? })`](./motion-values#observing-outside-views) — observe numbers, derived colors and scroll values in JavaScript; returns unsubscribe.
 - [`animate(value, target, { layer })`, `stop(value, { layer })`](./motion-values#layers-on-a-value) — additive scalar layers before mappings.
@@ -97,7 +97,7 @@ Every public entry of the package and what it exports at runtime. Platforms and 
 - [`world.attach()` / `world.snapTo()`](./physics-attachments) — native anchor springs and release snap points.
 - [`world.spring(id, options | null)`](./physics-attachments#body-springs) — elastic links between circle centers.
 - [`sensor(kind, options)`](./device-sensors) — optional native rotation/gravity sources for motion values, bindings and springs.
-- [`scrollHeader(list, options)`](./scroll-header) — native Core ListView composition: measured hero, parallax, title handoff, pinned section and stable item anchors. Optional native pull-to-refresh uses `onRefresh` and `ScrollHeaderSurface`.
+- [`scrollHeader(list, options)`](./scroll-header) — native Core ListView composition: measured hero, parallax, title handoff, pinned section and stable item anchors. Optional native pull-to-refresh uses `onRefresh` and `ScrollHeaderSurface`; `refreshIndicator` themes or hides its ring.
 - [`scrollLinked(scrollView, target, keyframes, { range, axis? })`](./scroll-linked) — returns a cleanup function.
 - [`animateItems(list, keyframes | preset, options?)`](./lists) — rows as they appear, with `once`; returns a cleanup function.
 - [`viewportEnter(targets, keyframes | preset, options?)`](./lists#viewport-enter) — entrances for views scrolling into a `ScrollView`; returns a handle with `refresh()` and `dispose()`.
@@ -110,7 +110,7 @@ Every public entry of the package and what it exports at runtime. Platforms and 
 - [`imageEffect(image, name, options?)`](./image-effects) — native ripple, touch distortion and deterministic dissolve; playback controls and explicit compatibility fallback.
 - [`zoomable(image, options?)`](./photo-zoom) — native photo pinch, double-tap zoom, bounded pan and optional dismissal intents.
 - [`loader(target, options?)`](./loaders) — iOS dots, bars and ring indicators; returns a cleanup function.
-- [`reveal(target, options?)`, `conceal(target, options?)`](./reveal) — iOS circular visibility transitions; return an `Animation`.
+- [`reveal(target, options?)`, `conceal(target, options?)`](./reveal) — circular visibility transitions on iOS and Android; return an `Animation`.
 - [`animateText(label, options?)`](./text) — letter-by-letter or word-by-word entrances on iOS and Android; returns an `Animation`.
 - [`rollTo(label, value, options?)`](./rolling) — rolling digits on iOS and Android; returns an `Animation`.
 - [`confetti(target, options?)`, `particles(target, options?)`](./particles) — native iOS/Android particle effects; return cleanup functions. No JS simulation or paint callback per frame; Android drawing shares the UI thread.

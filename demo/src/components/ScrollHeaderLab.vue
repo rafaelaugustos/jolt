@@ -65,7 +65,19 @@ const cover = shallowRef<string | ImageSource>('~/assets/studio/cove.png'),
   status = ref('A little room to drift.'),
   debug = ref(false),
   reduced = ref(false),
-  refreshStatus = ref('Pull down for fresh tracks.')
+  refreshStatus = ref('Pull down for fresh tracks.'),
+  indicator = ref(0),
+  ownMark = ref('')
+const indicators = [
+  { label: 'Ring: classic', ring: { color: '#193D34', backgroundColor: '#F4F0E7' } },
+  { label: 'Ring: night', ring: { color: '#D7EDA8', backgroundColor: '#10261F' } },
+  { label: 'Ring: yours', ring: false },
+] as const
+function nextIndicator() {
+  indicator.value = (indicator.value + 1) % indicators.length
+  ownMark.value = ''
+  owner?.setRefreshIndicator(indicators[indicator.value]!.ring)
+}
 const auditEnabled = launchArgument('scroll-header-audit') !== undefined
 let list: ListView | undefined,
   owner: ScrollHeader | undefined,
@@ -297,7 +309,22 @@ function setup() {
       list?.refresh()
     },
     keys: () => tracks.value.map((item) => item.key),
-    onState: (state) => audit('phase', state.phase),
+    refreshAnnouncements: {
+      started: t('Refreshing…'),
+      succeeded: t('Fresh tracks. Your place stays.'),
+      failed: t('Could not refresh. Pull to try again.'),
+    },
+    onState(state) {
+      audit('phase', state.phase)
+      ownMark.value =
+        indicators[indicator.value]!.ring !== false || state.refresh === 'idle'
+          ? ''
+          : state.refresh === 'refreshing'
+            ? 'Refreshing…'
+            : state.refresh === 'armed'
+              ? 'Release to refresh'
+              : `Pull ${Math.round(Math.min(1, state.pull / 80) * 100)}%`
+    },
     async onRefresh(context) {
       const request = ++refreshRequests,
         fail = failRefresh
@@ -657,6 +684,21 @@ onUnmounted(() => {
           @tap="top"
         />
       </GridLayout>
+      <Label
+        v-if="ownMark"
+        :text="t(ownMark)"
+        horizontalAlignment="center"
+        verticalAlignment="top"
+        marginTop="64"
+        padding="8 16"
+        borderRadius="18"
+        fontSize="12"
+        fontWeight="700"
+        color="#10261F"
+        backgroundColor="#D7EDA8"
+        isUserInteractionEnabled="false"
+        automationText="scroll-header-own-mark"
+      />
     </ScrollHeaderViewport>
     <Label
       row="1"
@@ -667,7 +709,7 @@ onUnmounted(() => {
       padding="6 18"
       automationText="scroll-header-refresh-status"
     />
-    <GridLayout row="2" columns="*,*,*,auto" padding="8 16" backgroundColor="#E7E8D9">
+    <GridLayout row="2" columns="*,*,*,*,auto" padding="8 16" backgroundColor="#E7E8D9">
       <Label
         :text="t('New cover')"
         automationText="scroll-header-cover"
@@ -711,6 +753,20 @@ onUnmounted(() => {
       />
       <Label
         col="3"
+        :text="t(indicators[indicator]!.label)"
+        automationText="scroll-header-indicator"
+        color="#193D34"
+        fontSize="12"
+        textWrap="true"
+        fontWeight="600"
+        padding="10"
+        accessibilityRole="button"
+        accessible="true"
+        textAlignment="center"
+        @tap="nextIndicator"
+      />
+      <Label
+        col="4"
         text="ⓘ"
         fontSize="22"
         color="#193D34"

@@ -15,7 +15,7 @@
 <application android:enableOnBackInvokedCallback="true" ...>
 ```
 
-在附加视图并启动其生命周期时创建句柄，例如在页面的 `navigatedTo` 处理程序中。使用专用容器，其变换不会由其他动画或绑定写入。
+在附加视图并启动其生命周期时创建句柄，例如在页面的 `navigatedTo` 处理程序中。使用专用容器，其变换不会由其他动画或绑定写入。`bottomSheet()` 的面板不属于这种容器；工作表会[预览自己的关闭](./bottom-sheet#android-predictive-back)。
 
 ```ts
 import { predictiveBack } from '@rafaelaugusto/jolt/predictive-back'

@@ -15,7 +15,7 @@ Opt in on the host application, not on the library's behalf:
 <application android:enableOnBackInvokedCallback="true" ...>
 ```
 
-Create the handle when the view is attached and its lifecycle is started, for example in the Page's `navigatedTo` handler. Use a dedicated container whose transforms are not also being written by another animation or binding.
+Create the handle when the view is attached and its lifecycle is started, for example in the Page's `navigatedTo` handler. Use a dedicated container whose transforms are not also being written by another animation or binding. A `bottomSheet()` panel is not one; the sheet [previews its own dismissal](./bottom-sheet#android-predictive-back).
 
 ```ts
 import { predictiveBack } from '@rafaelaugusto/jolt/predictive-back'

@@ -73,7 +73,7 @@ Todas las entradas públicas del paquete y lo que cada una exporta en runtime. L
 - [`motionValue(initial)`, `bind(target, bindings)`](./motion-values) — un valor que impulsa varias propiedades y vistas; `animate()`, `set()` y `stop()` también toman un valor. [`scrollValue(scrollView, { axis? })`](./motion-values#scroll-offsets) es un desplazamiento de desplazamiento como valor.
 - [`springValue(source, options?)`](./live-springs): seguidores nativos retenidos con continuidad de posición/velocidad, cadenas nativas, asignaciones numéricas y capas de transformación/opacidad. Disponer de la suscripción con su ámbito de propiedad.
 - [`gestures(surface, options?)`](./gestures) y `GestureSurface`: panorámica/pellizco/rotación nativa, relaciones de derivación y transferencia central ScrollView, desde el punto de entrada opcional `@rafaelaugusto/jolt/gestures`.
-- [`bottomSheet(panel, options)`](./bottom-sheet): hoja en página opcional con transferencia de desplazamiento nativo, instantáneas dinámicas, seguimiento del teclado y acciones accesibles.
+- [`bottomSheet(panel, options)`](./bottom-sheet): hoja en página opcional con transferencia de desplazamiento nativo, instantáneas dinámicas, seguimiento del teclado, acciones accesibles y vista previa del retroceso predictivo de Android.
 - [`reorder(list, options)`](./reorder): reordenamiento opcional de Core ListView plano con teclas estables, alturas variables, desplazamiento de borde nativo y movimientos de teclado/accesibilidad.
 - [`value.subscribe(listener, { immediate? })`](./motion-values#observing-outside-views) — observar números, colores derivados y valores de desplazamiento en JavaScript; devuelve darse de baja.
 - [`animate(value, target, { layer })`, `stop(value, { layer })`](./motion-values#layers-on-a-value) — capas escalares aditivas antes de las asignaciones.
@@ -97,7 +97,7 @@ Todas las entradas públicas del paquete y lo que cada una exporta en runtime. L
 - [`world.attach()` / `world.snapTo()`](./physics-attachments) — resortes de anclaje nativos y puntos de liberación.
 - [`world.spring(id, options | null)`](./physics-attachments#body-springs) — resortes entre centros de círculos.
 - [`sensor(kind, options)`](./device-sensors): fuentes nativas opcionales de rotación/gravedad para valores de movimiento, fijaciones y resortes.
-- [`scrollHeader(list, options)`](./scroll-header) — Composición nativa de Core ListView: héroe medido, paralaje, transferencia de título, sección fijada y anclajes de elementos estables. Actualización nativa opcional con `onRefresh` y `ScrollHeaderSurface`.
+- [`scrollHeader(list, options)`](./scroll-header) — Composición nativa de Core ListView: héroe medido, paralaje, transferencia de título, sección fijada y anclajes de elementos estables. Actualización nativa opcional con `onRefresh` y `ScrollHeaderSurface`; `refreshIndicator` define los colores del anillo o lo oculta.
 - [`scrollLinked(scrollView, target, keyframes, { range, axis? })`](./scroll-linked) — devuelve una función de limpieza.
 - [`animateItems(list, keyframes | preset, options?)`](./lists) — filas tal como aparecen, con `once`; devuelve una función de limpieza.
 - [`viewportEnter(targets, keyframes | preset, options?)`](./lists#viewport-enter) — entradas para vistas que aparecen al desplazar un `ScrollView`; devuelve un handle con `refresh()` y `dispose()`.
@@ -110,7 +110,7 @@ Todas las entradas públicas del paquete y lo que cada una exporta en runtime. L
 - [`imageEffect(image, name, options?)`](./image-effects) — ondulación nativa, distorsión táctil y disolución determinista; controles de reproducción y respaldo de compatibilidad explícito.
 - [`zoomable(image, options?)`](./photo-zoom): pellizco de foto nativo, zoom con doble toque, panorámica limitada e intentos de descarte opcionales.
 - [`loader(target, options?)`](./loaders) — iOS indicadores de puntos, barras y anillos; devuelve una función de limpieza.
-- [`reveal(target, options?)`, `conceal(target, options?)`](./reveal) — iOS transiciones de visibilidad circular; devolver un `Animation`.
+- [`reveal(target, options?)`, `conceal(target, options?)`](./reveal) — transiciones circulares de visibilidad en iOS y Android; devuelven una `Animation`.
 - [`animateText(label, options?)`](./text) — entradas letra por letra o palabra por palabra en iOS y Android; devuelve un `Animation`.
 - [`rollTo(label, value, options?)`](./rolling) — dígitos continuos en iOS y Android; devuelve un `Animation`.
 - [`confetti(target, options?)`, `particles(target, options?)`](./particles) — efectos de partículas nativas iOS/Android; funciones de limpieza de retorno. Sin simulación JS ni devolución de llamada de pintura por cuadro; El dibujo Android comparte el hilo de la interfaz de usuario.

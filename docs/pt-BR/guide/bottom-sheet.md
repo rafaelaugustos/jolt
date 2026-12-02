@@ -54,6 +54,37 @@ Desde a **0.1.0-rc.4**, os insets de safe area vêm do host, em DIP. O Core já 
 
 <Clip name="bottom-sheet-safe-area-ios" caption="Entrada real via XCTest num simulador de iPhone 17 Pro (iOS 26.0) com host de janela inteira: o snap de conteúdo termina na borda da janela com as linhas acima do indicador de home, o snap total começa abaixo da barra de status e o painel acompanha o teclado. Gravação de simulador, não evidência de aparelho físico." />
 
+## Voltar preditivo do Android {#android-predictive-back}
+
+**Código posterior à RC.18.4, ainda não publicado.** No Android 14 (API 34) ou superior, um sheet que pode ser fechado acompanha o gesto de voltar do sistema antes da confirmação. O app precisa ativar o voltar preditivo no manifest e ser recompilado com o código nativo desta versão:
+
+```xml
+<application android:enableOnBackInvokedCallback="true">
+```
+
+```ts
+const sheet = bottomSheet(panel, {
+  backdrop,
+  predictiveBack: { distance: 72 }, // DIPs. O padrão, `true`, usa 56.
+})
+```
+
+O progresso do gesto move o painel em direção à posição fechada por no máximo `distance`, sem passar do percurso que resta até fechar. O backdrop esmaece na mesma proporção desse percurso. Cada evento de voltar é aplicado nativamente, sem uma chamada JavaScript por amostra. Cancelar o gesto devolve o painel ao snap em que ele estava, com a mola do sheet. Confirmar continua o fechamento normal a partir da posição da prévia: `onChange(null)` e depois um único `onDismiss()` quando o painel assenta.
+
+O voltar fecha o sheet de uma vez, como antes, quando não há o que antecipar:
+
+- abaixo da API 34, sem a opção no manifest ou sem o código nativo desta versão;
+- com Reduzir Movimento, incluindo escala de duração de animação igual a zero;
+- quando o sistema não informa progresso, como ao pressionar a tecla de voltar;
+- quando o gesto começa com o painel sendo arrastado ou ainda assentando;
+- com `predictiveBack: false`.
+
+`dismissible: false` não instala callback de voltar: não há prévia, o sheet não é fechado e o voltar é tratado pela página, como antes. Com o teclado visível, o callback fica desativado, então o primeiro voltar fecha o teclado. Um sheet pausado também não mostra prévia.
+
+Na API 34 ou superior, o sheet aberto responde ao voltar pelo `OnBackPressedDispatcher` da activity, à frente dos callbacks registrados antes de ele abrir. Um voltar fecha apenas o sheet aberto mais recentemente, e os listeners de `activityBackPressedEvent` não são notificados nesse caso.
+
+O [`bottomSheet`](./web-platforms#sheet) da Web não tem equivalente. Os navegadores informam uma navegação de volta depois que ela aconteceu e não expõem à página o progresso do gesto do sistema. [`predictiveBack()`](./predictive-back) continua sendo a API para superfícies que pertencem ao app.
+
 ## Acessibilidade e ciclo de vida
 
 Desde a **0.1.0-rc.4** o handle recebe ações nativas: Expand quando existe um stop maior, Collapse quando existe um menor e Dismiss quando o sheet pode ser fechado, então um sheet de um snap só oferece Dismiss e o conjunto acompanha o stop selecionado. Ações existentes são preservadas. Traduza os textos com `accessibility: { label, expand, collapse, dismiss, value }`, em que `value(point)` formata o valor falado de cada stop e de `null` quando fechado ([texto de acessibilidade](./accessibility-text) lista os padrões de cada plataforma); sem ele o nome do stop é falado, e nada para um único stop. O voltar nativo só é interceptado enquanto o sheet está aberto e carregado. `returnFocus` indica o controle que deve recuperar o foco após o fechamento; sem ele, a receita captura o foco nativo atual. Reduced Motion segue a configuração do Jolt e a preferência do sistema.

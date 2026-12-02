@@ -13,7 +13,7 @@ await reveal(details, { from: { x: 40, y: 40 }, duration: 500 })
 await conceal(details, { to: { x: 40, y: 40 }, duration: 500 })
 ```
 
-这两个函数都接受视图或持有视图的引用。在 iOS 上，临时 `CAShapeLayer` 蒙版在 Core Animation 中为其圆形路径设置动画，每帧无需 JavaScript 工作。圆圈增长得足以覆盖每个角落，包括视图之外的原点。
+这两个函数都接受视图或持有视图的引用。在 iOS 上，临时 `CAShapeLayer` 蒙版在 Core Animation 中为其圆形路径设置动画。在 Android 上，`ViewAnimationUtils.createCircularReveal` 在渲染线程上为裁剪设置动画。两者都无需逐帧 JavaScript 工作。圆圈增长得足以覆盖每个角落，包括视图之外的原点。
 
 ## 选项 {#options}
 
@@ -60,4 +60,13 @@ await closing // true if it reached the hidden state
 
 启用“减少运动”后，将立即应用最终可见性，结果为 `true`。在播放期间启用它也会立即完成效果，如果稍后禁用它，则不会重播。
 
-这个实现是**仅 iOS**。 Android 调用可通过 `false` 进行解析，而无需更改视图。
+在 Android 上，动画时长缩放为零等同于“减少运动”。其他缩放值会拉长或缩短效果，与平台的其他 animator 一致。
+
+## Android {#android}
+
+**RC.18.4 之后的源码更新，尚未发布。** Android 通过 `ViewAnimationUtils.createCircularReveal` 以相同的选项运行这两个函数，无需额外的原生代码。裁剪由平台 animator 持有，因此有几处细节不同：
+
+- 每次动画的圆心固定。中断时不传入点，会从屏幕上当前的圆继续；传入新的点，则以当前半径从该点开始。
+- animator 结束或被取消时，平台会移除裁剪。`stop()`、后续调用、尺寸变化、原生视图被替换以及卸载都会以 `false` 解析，并且不会在视图上留下裁剪。
+- 效果运行期间，圆形裁剪会取代视图自身的轮廓裁剪，因此被圆角裁剪的内容在效果结束前只受圆形裁剪。如果这一点可见，请把圆角容器放在被揭示的视图之外。
+- 背景和裁剪样式的变化不会取消效果。animator 会继续裁剪视图绘制的内容。

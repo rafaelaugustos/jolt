@@ -122,6 +122,10 @@ export const portuguese: Record<string, string> = {
   'Back to the cover': 'Voltar à capa',
   'Pull down for fresh tracks.': 'Puxe para atualizar as faixas.',
   'Refreshing…': 'Atualizando…',
+  'Ring: classic': 'Anel: clássico',
+  'Ring: night': 'Anel: noturno',
+  'Ring: yours': 'Anel: o seu',
+  'Release to refresh': 'Solte para atualizar',
   'Refresh cancelled.': 'Atualização cancelada.',
   'Fresh tracks. Your place stays.': 'Novas faixas. Sua posição foi mantida.',
   'Could not refresh. Pull to try again.':

@@ -859,7 +859,7 @@
       "webStatus": "published",
       "counterpart": "reveal",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [],
+      "issues": [558],
       "evidence": ["src/index.ts", "src/web/public.ts"]
     },
     {
@@ -879,7 +879,7 @@
       "webStatus": "published",
       "counterpart": "scrollHeader",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [566],
+      "issues": [562, 566],
       "evidence": ["src/index.ts", "src/web/public.ts"]
     },
     {
@@ -1355,7 +1355,7 @@
       "webStatus": "published",
       "counterpart": "bottomSheet",
       "contract": "Published API availability in RC.10. Web bottom sheets in 0.1.0-rc.18.3 resume the selected snap after a stationary contact or a child double tap catches the moving panel. A new drag takes control at the displayed position. Unpublished source (#563): the Web sheet takes accessibility.label and accessibility.value(point) like the native controller, including the closed state; Expand, Collapse and Dismiss remain native actions because the Web handle is a slider with keyboard keys.",
-      "issues": [548, 563],
+      "issues": [548, 563, 567],
       "evidence": [
         "src/bottom-sheet/index.ts",
         "src/web/public.ts",
