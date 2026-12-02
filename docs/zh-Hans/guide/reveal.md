@@ -70,3 +70,5 @@ await closing // true if it reached the hidden state
 - animator 结束或被取消时，平台会移除裁剪。`stop()`、后续调用、尺寸变化、原生视图被替换以及卸载都会以 `false` 解析，并且不会在视图上留下裁剪。
 - 效果运行期间，圆形裁剪会取代视图自身的轮廓裁剪，因此被圆角裁剪的内容在效果结束前只受圆形裁剪。如果这一点可见，请把圆角容器放在被揭示的视图之外。
 - 背景和裁剪样式的变化不会取消效果。animator 会继续裁剪视图绘制的内容。
+
+<Clip name="reveal-android" caption="Android 16（API 36）模拟器：从左上角的点隐藏和显示，较慢的一次在中途反向，随后 Stop 不留下裁剪。真实 ADB 点击，原始速度。" />

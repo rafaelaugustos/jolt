@@ -66,6 +66,10 @@ const entrance = viewportEnter(cards, 'fadeInUp', {
 })
 ```
 
+<Clip name="viewport-enter-ios" caption="Simulador de iPhone 17 Pro, iOS 26.2: las tarjetas entran mientras la demo desplaza el ScrollView por código y repiten la entrada al volver con once: false. Sin dedo." />
+
+<Clip name="viewport-enter-android" caption="Emulador Android 16 (API 36): las mismas tarjetas entrando con deslizamientos reales por ADB y repitiendo la entrada al volver con once: false. Velocidad original." />
+
 Los objetivos son vistas o refs. La animación son keyframes o un preset, `fadeInUp` si se omite. Los objetivos que entran en la misma pasada se separan con `stagger`.
 
 | Opción       | Por defecto                          | Significado                                                                                                         |

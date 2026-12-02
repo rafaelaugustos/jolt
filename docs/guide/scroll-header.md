@@ -142,6 +142,10 @@ scrollHeader(list, {
 
 Those callbacks run on the JavaScript thread, one per pull sample. With the native ring visible, `onState` keeps reporting state transitions only.
 
+<Clip name="scroll-header-indicator-android" caption="Android 16 (API 36) emulator: the default ring, the ring recoloured in place, then refreshIndicator: false with the app's own mark. Real ADB input, original speed." />
+
+<Clip name="scroll-header-indicator-ios" caption="iPhone 17 Pro simulator, iOS 26.2: the same three states, each started with owner.refresh() by the demo's launch arguments. No pull gesture or finger is involved." />
+
 #### What a screen reader hears {#refresh-announcements}
 
 The ring is decorative and hidden from assistive technology, and Jolt does not choose words for the app. Without `refreshAnnouncements`, VoiceOver and TalkBack say nothing when a refresh starts or ends. Each text that is present is posted as a native announcement:

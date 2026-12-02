@@ -142,6 +142,10 @@ scrollHeader(list, {
 
 这些回调在 JavaScript 线程上运行，每个下拉采样一次。原生圆环可见时，`onState` 仍然只报告状态切换。
 
+<Clip name="scroll-header-indicator-android" caption="Android 16（API 36）模拟器：默认圆环、原地换色的圆环，然后是 refreshIndicator: false 与应用自绘的标记。真实 ADB 输入，原始速度。" />
+
+<Clip name="scroll-header-indicator-ios" caption="iPhone 17 Pro 模拟器，iOS 26.2：同样的三种状态，均由演示的启动参数通过 owner.refresh() 触发。不涉及下拉手势或手指。" />
+
 #### 屏幕阅读器会读出什么 {#refresh-announcements}
 
 圆环只是装饰，对辅助技术隐藏，Jolt 也不会替应用决定措辞。未设置 `refreshAnnouncements` 时，刷新开始或结束时 VoiceOver 和 TalkBack 都不会朗读任何内容。提供的每段文本都会作为原生播报发出：

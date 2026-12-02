@@ -75,6 +75,8 @@ pulse.play() // continua a partir dela
 pulse.stop() // encerra o loop; finished resolve com false
 ```
 
+<Clip name="web-endless-repeat-chromium" caption="Chromium no macOS, reprodução real no navegador: um pulso com reverse, uma flutuação com reverse e um marquee em loop. Pause segura todos os loops, Play continua da fase em que pararam e Stop restaura os estilos originais." />
+
 O loop roda até `stop()`, até outra animação assumir seus canais, até `release()` ou até o descarte. Nenhum deles deixa efeito, timer ou estilo inline do loop para trás: `stop()` mantém os valores amostrados como em qualquer playback e `release()` restaura os estilos inline originais. Como no nativo, `duration` é `Infinity`, ler ou definir `progress` lança `RangeError` e `finished` continua pendente enquanto o loop roda.
 
 Quem toca o loop é o navegador. O runtime prepara ciclos inteiros à frente do relógio, até 30 segundos e nunca menos de dois, e os renova com um único timer antes que acabem; continua sem loop de frames e sem escrita de estilo por frame. Esses ciclos contam no orçamento de keyframes preparados; um loop sem espaço para dois ciclos é rejeitado. Com o documento oculto, o efeito fica pausado e nenhum timer é agendado. Quando o documento volta a ficar visível, o loop continua na fase que seu relógio alcançou nesse intervalo. Um scope suspenso mantém seus loops na fase em que estavam até `resume()`.

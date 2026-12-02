@@ -66,6 +66,10 @@ const entrance = viewportEnter(cards, 'fadeInUp', {
 })
 ```
 
+<Clip name="viewport-enter-ios" caption="iPhone 17 Pro 模拟器，iOS 26.2：演示以代码滚动 ScrollView 时卡片入场，once: false 时返回途中再次播放。不涉及手指。" />
+
+<Clip name="viewport-enter-android" caption="Android 16（API 36）模拟器：同样的卡片在真实 ADB 滑动下入场，once: false 时返回途中再次播放。原始速度。" />
+
 目标可以是视图或 ref。动画可以是关键帧或预设，省略时为 `fadeInUp`。同一次判定中进入的目标按 `stagger` 依次错开。
 
 | 选项         | 默认值                   | 含义                                                                                    |

@@ -64,6 +64,8 @@ placeholder.play()
 placeholder()
 ```
 
+<Clip name="effect-handles-ios" caption="Simulador do iPhone 17 Pro, iOS 26.2: Pause segura o shimmer, o loader, a entrada do texto e o número rolando no mesmo quadro; Play continua de onde pararam." />
+
 `pause()` segura a varredura no frame atual e `play()` continua dali. `suspend()` e `resume()` são a mesma retenção para um dono, como uma tela em cache; a varredura só roda quando nenhum dos dois a segura. `paused`, `suspended` e `disposed` informam o estado, e `cancel()` e `dispose()` fazem o mesmo que chamar o handle. Uma retenção pedida antes de a view carregar vale quando a varredura começa e sobrevive a descarregar e recarregar.
 
 `scope.add(shimmer(view))` deixa um escopo de movimento pausar a varredura durante a suspensão e removê-la no descarte. No Android, onde o shimmer não roda, o handle é inerte e já está `disposed`.

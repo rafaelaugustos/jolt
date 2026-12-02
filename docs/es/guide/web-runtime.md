@@ -75,6 +75,8 @@ pulse.play() // continúa desde ella
 pulse.stop() // termina el bucle; finished se resuelve con false
 ```
 
+<Clip name="web-endless-repeat-chromium" caption="Chromium en macOS, reproducción real en el navegador: un pulso con reverse, una flotación con reverse y un marquee en bucle. Pause detiene todos los bucles, Play continúa desde la fase retenida y Stop restaura los estilos originales." />
+
 El bucle se reproduce hasta `stop()`, hasta que otra animación toma sus canales, hasta `release()` o hasta la eliminación. Ninguno deja un efecto, un timer o un estilo inline del bucle: `stop()` mantiene los valores muestreados como en cualquier reproducción y `release()` restaura los estilos inline originales. Como en nativo, `duration` es `Infinity`, leer o asignar `progress` lanza `RangeError` y `finished` sigue pendiente mientras el bucle se reproduce.
 
 El navegador reproduce el bucle. El runtime prepara ciclos completos por delante del reloj, hasta 30 segundos y nunca menos de dos, y los renueva con un único timer antes de que se agoten; sigue sin haber bucle de frames ni escrituras de estilo por frame. Esos ciclos cuentan en el presupuesto de keyframes preparados; un bucle sin espacio para dos ciclos se rechaza. Con el documento oculto, el efecto queda en pausa y no se programa ningún timer. Cuando el documento vuelve a ser visible, el bucle continúa en la fase que alcanzó su reloj en ese intervalo. Un scope suspendido mantiene sus bucles en su fase hasta `resume()`.

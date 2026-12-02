@@ -69,6 +69,8 @@ const sheet = bottomSheet(panel, {
 })
 ```
 
+<Clip name="bottom-sheet-predictive-back-android" caption="Emulador Android 16 (API 36): o gesto de voltar desloca o sheet em direção ao fechamento e o fundo acompanha; cancelar devolve o painel ao ponto de 50% e um segundo gesto confirma. Gestos de sistema injetados, velocidade original." />
+
 O progresso do gesto move o painel em direção à posição fechada por no máximo `distance`, sem passar do percurso que resta até fechar. O backdrop esmaece na mesma proporção desse percurso. Cada evento de voltar é aplicado nativamente, sem uma chamada JavaScript por amostra. Cancelar o gesto devolve o painel ao snap em que ele estava, com a mola do sheet. Confirmar continua o fechamento normal a partir da posição da prévia: `onChange(null)` e depois um único `onDismiss()` quando o painel assenta.
 
 O voltar fecha o sheet de uma vez, como antes, quando não há o que antecipar:

@@ -182,6 +182,8 @@ owner.animate({ scale: 1 }, { duration: 350, bounce: 0.35 })
 owner.animate({ x: 240 }, 'bouncy')
 ```
 
+<Clip name="desktop-springs-appkit" caption="macOS 26.6，AppKit，真实窗口：延迟后的成组显示、具名弹簧、弹簧接管移动中的按钮、scale、owner 的 suspend 与 resume、减弱动态效果切换以及 0.5 倍 time scale。未展示 Windows owner。" />
+
 - **弹簧**：`'smooth'`、`'snappy'`、`'bouncy'`、`{ duration, bounce }` 或 `{ stiffness, damping, mass }`。替换正在播放的通道时，弹簧从当前显示的值和速度开始。
 - **补间**：`duration` 以毫秒为单位，`ease` 可为任意[核心缓动](./transitions#tweens)名称或三次贝塞尔元组 `[x1, y1, x2, y2]`。
 - **时间**：`delay`，以及 0 到 1,000 的 `repeat`，可搭配 `repeatType` 和 `repeatDelay`。`repeat: Infinity` 与 `type: 'gravity'` 会被拒绝。

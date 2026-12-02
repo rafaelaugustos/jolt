@@ -64,6 +64,8 @@ placeholder.play()
 placeholder()
 ```
 
+<Clip name="effect-handles-ios" caption="iPhone 17 Pro simulator, iOS 26.2: Pause holds the shimmer, the loader, the text entrance and the rolling number on the same frame; Play continues them." />
+
 `pause()` holds the sweep on its current frame and `play()` continues from there. `suspend()` and `resume()` are the same hold for an owner such as a cached screen; the sweep runs only when neither holds it. `paused`, `suspended` and `disposed` report the state, and `cancel()` and `dispose()` do what calling the handle does. A hold requested before the view loads applies when the sweep starts and survives an unload and reload.
 
 `scope.add(shimmer(view))` lets a motion scope pause the sweep during suspension and remove it on disposal. On Android, where shimmer does not run, the handle is inert and already `disposed`.

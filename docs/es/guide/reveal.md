@@ -70,3 +70,5 @@ En Android, una escala de duración de animación igual a cero cuenta como Reduc
 - La plataforma elimina el recorte cuando el animator termina o se cancela. `stop()`, una llamada posterior, un cambio de tamaño, el reemplazo de la vista nativa y la descarga se resuelven con `false` y no dejan recorte en la vista.
 - Durante el efecto, el recorte circular ocupa el lugar del recorte de contorno de la propia vista. El contenido recortado por esquinas redondeadas queda recortado solo por el círculo hasta que termina el efecto. Mantén el contenedor redondeado fuera de la vista revelada cuando eso se note.
 - Los cambios de fondo y de estilo de recorte no cancelan el efecto. El animator sigue recortando lo que dibuje la vista.
+
+<Clip name="reveal-android" caption="Emulador Android 16 (API 36): ocultación y revelación desde el punto superior izquierdo, una ejecución más lenta invertida a mitad de camino y luego Stop sin dejar recorte. Toques reales por ADB, velocidad original." />

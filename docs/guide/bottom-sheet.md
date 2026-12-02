@@ -69,6 +69,8 @@ const sheet = bottomSheet(panel, {
 })
 ```
 
+<Clip name="bottom-sheet-predictive-back-android" caption="Android 16 (API 36) emulator: a back swipe moves the sheet toward dismissal and the backdrop follows, cancelling springs the panel back to the 50% snap, and a second swipe commits. Injected system gestures, original speed." />
+
 Back progress moves the panel toward its dismissed position by at most `distance`, and never past the travel left to the closed position. The backdrop fades by the same share of that travel. Each back event is applied natively, without a JavaScript call per sample. Cancelling the gesture springs the panel back to the snap point it was on, with the sheet's spring. Committing continues the normal dismissal from the previewed position: `onChange(null)`, then a single `onDismiss()` once the panel settles.
 
 Back dismisses the sheet in one step, as before, when there is nothing to preview:

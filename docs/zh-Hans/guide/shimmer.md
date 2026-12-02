@@ -64,6 +64,8 @@ placeholder.play()
 placeholder()
 ```
 
+<Clip name="effect-handles-ios" caption="iPhone 17 Pro 模拟器，iOS 26.2：Pause 让微光、加载指示、文字入场和滚动数字停在同一帧；Play 让它们继续。" />
+
 `pause()` 让扫光停在当前帧，`play()` 从那里继续。`suspend()` 和 `resume()` 是给所有者（例如被缓存的页面）使用的同一种保持；只有两者都没有保持时扫光才会运行。`paused`、`suspended` 和 `disposed` 用于读取状态，`cancel()` 和 `dispose()` 与直接调用句柄的效果相同。在视图加载之前请求的保持会在扫光开始时生效，并在卸载和重新加载后保留。
 
 `scope.add(shimmer(view))` 让动效作用域在挂起期间暂停扫光，并在销毁时移除它。在不运行 shimmer 的 Android 上，句柄不起作用，并且已经处于 `disposed` 状态。

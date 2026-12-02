@@ -70,3 +70,5 @@ No Android, uma escala de duração de animação igual a zero conta como Reduzi
 - A plataforma remove o recorte quando o animator termina ou é cancelado. `stop()`, uma nova chamada, uma mudança de tamanho, a troca da view nativa e o unload resolvem com `false` e não deixam recorte na view.
 - Durante o efeito, o recorte circular ocupa o lugar do recorte de contorno da própria view. Conteúdo recortado por cantos arredondados fica recortado apenas pelo círculo até o efeito terminar. Mantenha o contêiner arredondado fora da view revelada quando isso ficar visível.
 - Mudanças de fundo e de estilo de recorte não cancelam o efeito. O animator continua recortando o que a view desenhar.
+
+<Clip name="reveal-android" caption="Emulador Android 16 (API 36): ocultação e revelação a partir do ponto superior esquerdo, uma execução mais lenta invertida no meio e depois Stop sem deixar recorte. Toques reais via ADB, velocidade original." />

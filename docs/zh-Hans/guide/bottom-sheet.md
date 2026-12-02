@@ -69,6 +69,8 @@ const sheet = bottomSheet(panel, {
 })
 ```
 
+<Clip name="bottom-sheet-predictive-back-android" caption="Android 16（API 36）模拟器：返回手势带动面板向关闭位置移动，背景随之变化；取消后面板弹回 50% 停靠点，第二次手势完成关闭。注入的系统手势，原始速度。" />
+
 返回进度会把面板朝关闭位置移动，最多移动 `distance`，且不会超过到关闭位置的剩余行程。背景按该行程的相同比例变淡。每个返回事件都在原生侧应用，不会为每个采样调用 JavaScript。取消手势时，面板使用工作表的弹簧回到原来的吸附点。提交后，从预览位置继续正常的关闭流程：先 `onChange(null)`，面板稳定后调用一次 `onDismiss()`。
 
 在没有可预览内容时，返回仍像以前一样一次性关闭工作表：

@@ -66,6 +66,10 @@ const entrance = viewportEnter(cards, 'fadeInUp', {
 })
 ```
 
+<Clip name="viewport-enter-ios" caption="iPhone 17 Pro simulator, iOS 26.2: cards enter as the demo scrolls the ScrollView programmatically and replay on the way back with once: false. No finger is involved." />
+
+<Clip name="viewport-enter-android" caption="Android 16 (API 36) emulator: the same cards entering under real ADB swipes and replaying on the way back with once: false. Original speed." />
+
 The targets are views or refs. The animation is keyframes or a preset, `fadeInUp` when omitted. Targets that enter in the same pass are spaced by `stagger`.
 
 | Option       | Default                       | Meaning                                                                                                  |

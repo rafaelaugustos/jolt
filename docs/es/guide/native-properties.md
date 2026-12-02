@@ -182,6 +182,8 @@ owner.animate({ scale: 1 }, { duration: 350, bounce: 0.35 })
 owner.animate({ x: 240 }, 'bouncy')
 ```
 
+<Clip name="desktop-springs-appkit" caption="macOS 26.6, AppKit, ventana real: revelación agrupada tras un delay, spring por nombre, spring que toma un botón en movimiento, scale, suspend y resume del owner, el cambio de reduced motion y medio time scale. El owner de Windows no aparece." />
+
 - **Springs**: `'smooth'`, `'snappy'`, `'bouncy'`, `{ duration, bounce }` o `{ stiffness, damping, mass }`. Un spring que reemplaza un canal en ejecución parte del valor y la velocidad mostrados.
 - **Tweens**: `duration` en milisegundos, con `ease` como cualquier nombre de [easing del core](./transitions#tweens) o una tupla cubic-bezier `[x1, y1, x2, y2]`.
 - **Tiempo**: `delay`, y `repeat` de 0 a 1.000 con `repeatType` y `repeatDelay`. `repeat: Infinity` y `type: 'gravity'` se rechazan.

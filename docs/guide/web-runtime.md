@@ -75,6 +75,8 @@ pulse.play() // continues from it
 pulse.stop() // ends the loop; finished resolves to false
 ```
 
+<Clip name="web-endless-repeat-chromium" caption="Chromium on macOS, real browser playback: a reversing pulse, a reversing float and a looping marquee. Pause holds every loop, Play continues from the held phase and Stop restores the original styles." />
+
 The loop runs until `stop()`, a takeover of its channels by another animation, `release()` or disposal. None of them leaves an effect, a timer or an inline style of the loop behind: `stop()` holds the sampled values like any other playback and `release()` restores the original inline styles. As on native, `duration` is `Infinity`, reading or setting `progress` throws a `RangeError`, and `finished` stays pending while the loop runs.
 
 The browser plays the loop. The runtime prepares whole cycles ahead of the clock, up to 30 seconds and never fewer than two, and renews them with one timer before they run out, so there is still no frame loop and no style write per frame. Those cycles count against the prepared-keyframe budget; a loop without room for two cycles is rejected. While the document is hidden the effect is paused and no timer is scheduled. When the document is visible again the loop continues at the phase its clock reached in the meantime. A suspended scope holds its loops at their phase until `resume()`.

@@ -142,6 +142,10 @@ scrollHeader(list, {
 
 Esos callbacks se ejecutan en el hilo de JavaScript, uno por muestra del arrastre. Con el anillo nativo visible, `onState` sigue informando solo de las transiciones de estado.
 
+<Clip name="scroll-header-indicator-android" caption="Emulador Android 16 (API 36): el anillo predeterminado, el anillo recoloreado sin recrear el controlador y luego refreshIndicator: false con la marca dibujada por la app. Entrada real por ADB, velocidad original." />
+
+<Clip name="scroll-header-indicator-ios" caption="Simulador de iPhone 17 Pro, iOS 26.2: los mismos tres estados, cada uno iniciado con owner.refresh() mediante los argumentos de inicio de la demo. Sin gesto de arrastre ni dedo." />
+
 #### Qué oye un lector de pantalla {#refresh-announcements}
 
 El anillo es decorativo y queda oculto para las tecnologías de asistencia, y Jolt no elige las palabras por la app. Sin `refreshAnnouncements`, VoiceOver y TalkBack no dicen nada cuando una actualización empieza o termina. Cada texto presente se publica como anuncio nativo:

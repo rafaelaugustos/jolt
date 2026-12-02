@@ -69,6 +69,8 @@ const sheet = bottomSheet(panel, {
 })
 ```
 
+<Clip name="bottom-sheet-predictive-back-android" caption="Emulador Android 16 (API 36): el gesto de retroceso desplaza la hoja hacia el cierre y el fondo lo acompaña; al cancelar, el panel vuelve al punto del 50% y un segundo gesto confirma. Gestos del sistema inyectados, velocidad original." />
+
 El progreso del gesto mueve el panel hacia su posición cerrada como máximo `distance`, sin superar el recorrido que queda hasta cerrarse. El fondo se atenúa en la misma proporción de ese recorrido. Cada evento de retroceso se aplica de forma nativa, sin una llamada JavaScript por muestra. Cancelar el gesto devuelve el panel al snap en el que estaba, con el resorte de la hoja. Confirmarlo continúa el cierre normal desde la posición de la vista previa: `onChange(null)` y después un único `onDismiss()` cuando el panel se asienta.
 
 El retroceso cierra la hoja de una vez, como antes, cuando no hay nada que anticipar:

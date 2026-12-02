@@ -70,3 +70,5 @@ An Android animator duration scale of zero counts as Reduce Motion. Other scales
 - The platform removes the clip when the animator ends or is cancelled. `stop()`, a superseding call, a size change, a replaced native view and unloading all resolve `false` and leave no clip on the view.
 - While it runs, the reveal clip takes the place of the view's own outline clip, so content clipped to rounded corners is clipped by the circle alone until the effect ends. Keep the rounded container outside the revealed view when that would show.
 - Background and clip-style changes do not cancel the effect. The animator keeps clipping whatever the view draws.
+
+<Clip name="reveal-android" caption="Android 16 (API 36) emulator: conceal and reveal from the top-left point, a slower run reversed midway, then Stop with no clip left. Real ADB taps, original speed." />
