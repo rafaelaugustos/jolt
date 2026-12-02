@@ -58,7 +58,30 @@ Los targets retirados se liberan automáticamente, incluso en shadow roots. Los 
 
 La interrupción proyecta el inicio resuelto del reloj de origen sobre el reloj de performance del documento en el instante del comando. Ese timestamp ancla la composición y la nueva reproducción. Posición y velocidad proceden del modelo de origen; los movimientos pausados o pendientes transfieren velocidad cero. Esto evita usar un tick antiguo durante tareas largas. Presentación del navegador y precisión numérica se verifican por separado, incluida una interrupción a 2.000 px/s después de una tarea JavaScript ocupada en WebKit.
 
-`reducedMotion: 'user'` sigue la preferencia activa del navegador. Activarla finaliza los canales de transform en sus valores finales; la opacidad continúa. Desactivarla permite movimientos futuros sin repetir canales terminados. `'always'` y `'never'` reemplazan la preferencia por contexto. `timeScale` afecta a tracks futuras. Las repeticiones finitas normales/inversas aceptan 0–1.000 repeticiones; la reproducción infinita queda fuera de esta etapa. El presupuesto predeterminado es de 6.001 keyframes preparados por track/superficie compuesta, configurable entre 2 y 60.001; superarlo rechaza la transacción.
+`reducedMotion: 'user'` sigue la preferencia activa del navegador. Activarla finaliza los canales de transform en sus valores finales; la opacidad continúa. Desactivarla permite movimientos futuros sin repetir canales terminados. `'always'` y `'never'` reemplazan la preferencia por contexto. `timeScale` afecta a tracks futuras. Las repeticiones normales/inversas aceptan 0–1.000 repeticiones, y `animate()` también acepta `repeat: Infinity` ([repeticiones sin fin](#endless-repeats)). El presupuesto predeterminado es de 6.001 keyframes preparados por track/superficie compuesta, configurable entre 2 y 60.001; superarlo rechaza la transacción.
+
+## Repeticiones sin fin {#endless-repeats}
+
+`runtime.animate()` y el `animate()` de un scope aceptan `repeat: Infinity`, con `repeatType` y `repeatDelay`. Los presets personalizados y un `motionValue()` numérico también lo aceptan.
+
+```ts
+const pulse = motion.animate(
+  badge,
+  { scale: [1, 1.12], opacity: [1, 0.7] },
+  { duration: 800, ease: 'easeInOut', repeat: Infinity, repeatType: 'reverse' },
+)
+pulse.pause() // mantiene la fase
+pulse.play() // continúa desde ella
+pulse.stop() // termina el bucle; finished se resuelve con false
+```
+
+El bucle se reproduce hasta `stop()`, hasta que otra animación toma sus canales, hasta `release()` o hasta la eliminación. Ninguno deja un efecto, un timer o un estilo inline del bucle: `stop()` mantiene los valores muestreados como en cualquier reproducción y `release()` restaura los estilos inline originales. Como en nativo, `duration` es `Infinity`, leer o asignar `progress` lanza `RangeError` y `finished` sigue pendiente mientras el bucle se reproduce.
+
+El navegador reproduce el bucle. El runtime prepara ciclos completos por delante del reloj, hasta 30 segundos y nunca menos de dos, y los renueva con un único timer antes de que se agoten; sigue sin haber bucle de frames ni escrituras de estilo por frame. Esos ciclos cuentan en el presupuesto de keyframes preparados; un bucle sin espacio para dos ciclos se rechaza. Con el documento oculto, el efecto queda en pausa y no se programa ningún timer. Cuando el documento vuelve a ser visible, el bucle continúa en la fase que alcanzó su reloj en ese intervalo. Un scope suspendido mantiene sus bucles en su fase hasta `resume()`.
+
+Con movimiento reducido, los transforms quedan en reposo en su primer keyframe y `finished` se resuelve con `true`. La opacidad sigue en bucle, como en nativo. Activar la preferencia durante un bucle asienta sus canales de transform del mismo modo.
+
+`sequence()`, `timeline()`, `press()` y `viewportEnter()` siguen siendo finitos y rechazan `repeat: Infinity`. La suite de navegador cubre transforms, opacidad, un color y un valor numérico en Chromium, Firefox y WebKit en macOS. No mide el consumo de batería ni el comportamiento del compositor durante horas de reproducción.
 
 ## Política de superficie y límites {#surface-policy-and-limits}
 
@@ -66,7 +89,7 @@ El runtime controla `transform` y `opacity` de una caja HTML montada y transform
 
 Los cambios admitidos de tamaño y pivote 2D conservan ownership con la [API de geometría de RC.6](./web-support#geometry); otros cambios externos siguen exigiendo release/recreación.
 
-Esta guía cubre reproducción finita. Consulta [movimiento continuo](./web-dynamic) para valores, springs y drag/snap, y [soporte Web](./web-support) para mapeos, geometría y scroll vertical. Pan/pinch/rotación, zoom de imágenes, coordinación de scroll, encabezados/refresh y reorder interactivo están en [Gestos y scroll Web](./web-gestures). Las propiedades exclusivas del nativo y otros adapters quedan fuera de esta guía. Todavía no establece una API estable de referencias portátiles ni completa Mavis. WAAPI por sí sola no demuestra aceleración por compositor ni garantiza FPS.
+Esta guía cubre reproducción finita y repeticiones sin fin. Consulta [movimiento continuo](./web-dynamic) para valores, springs y drag/snap, y [soporte Web](./web-support) para mapeos, geometría y scroll vertical. Pan/pinch/rotación, zoom de imágenes, coordinación de scroll, encabezados/refresh y reorder interactivo están en [Gestos y scroll Web](./web-gestures). Las propiedades exclusivas del nativo y otros adapters quedan fuera de esta guía. Todavía no establece una API estable de referencias portátiles ni completa Mavis. WAAPI por sí sola no demuestra aceleración por compositor ni garantiza FPS.
 
 ## Referencia nativa y validación {#native-reference-and-validation}
 
