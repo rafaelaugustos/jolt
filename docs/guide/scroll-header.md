@@ -101,7 +101,7 @@ Pause, backgrounding, list unload, replacement, disposal and `cancelRefresh()` i
 
 ### Theme, replace and announce the indicator {#refresh-indicator}
 
-**Source follow-up to RC.18.4, not yet published.** The ring's colors are options, and they can change without recreating the controller:
+**Since 0.1.0-rc.19.** The ring's colors are options, and they can change without recreating the controller:
 
 ```ts
 const page = scrollHeader(list, {

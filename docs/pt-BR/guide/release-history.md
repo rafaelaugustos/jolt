@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.1.0-rc.19 — Reveal no Android, prévia do voltar no sheet, repetições sem fim na Web e springs no desktop {#rc-19}
+
+A RC.19 fecha dez lacunas encontradas ao comparar cada guia com o código. O Android executa `reveal()` e `conceal()`, e o bottom sheet acompanha o gesto de voltar do Android antes de confirmá-lo. O entry NativeScript ganha `haptic()` chamável, `viewportEnter` para views dentro de um `ScrollView`, handles de efeito que pausam e os métodos de controller que a Web já tinha. O `animate()` da Web aceita `repeat: Infinity`, e os owners de AppKit e Windows tocam springs, propriedades agrupadas e delays. O anel de pull-to-refresh pode ser recolorido ou substituído, o texto de acessibilidade embutido do sheet Web e dos componentes SwiftUI pode ser traduzido, e o build da documentação confere os entries e as versões citados nos guias.
+
+[Reveal no Android](./reveal#android) · [Prévia do voltar no sheet](./bottom-sheet#android-predictive-back) · [Indicador de refresh](./scroll-header#refresh-indicator) · [Entradas no viewport](./lists#viewport-enter) · [Repetições sem fim](./web-runtime#endless-repeats) · [Springs no desktop](./native-properties#desktop-springs) · [Texto de acessibilidade](./accessibility-text) · [Release](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.19)
+
 ## 0.1.0-rc.18.4 — Arrastar um cartão a partir da posição exibida {#rc-18-4}
 
 A RC.18.4 corrige um salto no WebKit ao iniciar o arraste de um cartão enquanto o Jolt move sua coluna. Quando o mesmo runtime Web anima apenas a posição, o arraste começa no ponto em que o ponteiro pressionou o cartão. No Kanban do catálogo do Mavis, o cartão permanece sob o ponteiro parado até o quadro seguinte e depois é solto na coluna escolhida.

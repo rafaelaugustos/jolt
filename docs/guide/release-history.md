@@ -1,5 +1,11 @@
 # Release history
 
+## 0.1.0-rc.19 — Android reveal, sheet back preview, endless Web repeats and desktop springs {#rc-19}
+
+RC.19 closes ten gaps found by reading every guide against the source. Android runs `reveal()` and `conceal()`, and a bottom sheet follows the Android back gesture before it commits. The NativeScript entry gains a callable `haptic()`, `viewportEnter` for views inside a `ScrollView`, pausable effect handles and the controller methods the Web already had. The Web `animate()` accepts `repeat: Infinity`, and the AppKit and Windows owners play springs, grouped properties and delays. The pull-to-refresh ring can be recoloured or replaced, the built-in accessibility text of the Web sheet and of the SwiftUI components can be translated, and the docs build checks the entries and versions the guides name.
+
+[Reveal on Android](./reveal#android) · [Sheet back preview](./bottom-sheet#android-predictive-back) · [Refresh indicator](./scroll-header#refresh-indicator) · [Viewport entrances](./lists#viewport-enter) · [Endless repeats](./web-runtime#endless-repeats) · [Desktop springs](./native-properties#desktop-springs) · [Accessibility text](./accessibility-text) · [Release](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.19)
+
 ## 0.1.0-rc.18.4 — Grab a moving card at its displayed position {#rc-18-4}
 
 RC.18.4 fixes a WebKit jump when a pointer grabs a card while Jolt is animating its column. For translation-only layout motion in the same Web runtime, the drag starts at the position displayed at pointer-down. In the Mavis Kanban catalog, the card stays under the stationary pointer through the next frame and then drops into the selected column.

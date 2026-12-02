@@ -2,7 +2,7 @@
 
 Some controllers give the element they manage a label, a spoken value or named actions. Each of those strings has an English default and an option that replaces it, so a translated app does not speak English in the middle of a screen and "Half open" can stand in for `50%`. Text the app passes itself, such as a sheet `label` or a drop target's `label`, is spoken as given.
 
-The NativeScript options exist since **0.1.0-beta.17**, and the sheet's `value` since **0.1.0-rc.4**. The Web sheet `accessibility` option and the SwiftUI parameters come after **0.1.0-rc.18.4** ([#563](https://github.com/rafaelaugustos/jolt/issues/563)); until then the defaults in the tables are what those two surfaces speak.
+The NativeScript options exist since **0.1.0-beta.17**, and the sheet's `value` since **0.1.0-rc.4**. The Web sheet `accessibility` option and the SwiftUI parameters exist since **0.1.0-rc.19** ([#563](https://github.com/rafaelaugustos/jolt/issues/563)); until then the defaults in the tables are what those two surfaces speak.
 
 ## NativeScript {#nativescript}
 
