@@ -14,6 +14,46 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 
 - [**createMotionInspector**](./motion-inspector) — 可选的开发检查、本地批次、所有权、绑定图和可重复的弹簧调整。
 
+## 入口 {#entries}
+
+软件包的所有公开入口及其运行时导出。平台与 peer 依赖见[安装表格](./install#entries)。
+
+- `@rafaelaugusto/jolt` — 本页列出的函数，除非另行注明入口。
+- [`@rafaelaugusto/jolt/vue`](./vue) — `JoltTransition`、`JoltTransitionGroup`、`install`、`transitionHooks`、`useBinding`、`useKeyboard`、`useMotionScope`、`useMotionValue`、`useReducedMotion`、`useScrollValue`、`useShape`、`vAnimate`、`vGradient`、`vPress`。
+- [`@rafaelaugusto/jolt/gestures`](./gestures) — `GestureSurface`、`gestureRelations`、`gestures`、`scrollHandoff`。
+- [`@rafaelaugusto/jolt/appkit`](./native-properties#desktop-motion) — `appKitMotion`。
+- [`@rafaelaugusto/jolt/windows`](./native-properties#desktop-motion) — `windowsMotion`。
+- [`@rafaelaugusto/jolt/native`](./native-properties) — `checkNativeProperty`、`mapKitCamera`、`mapKitCoordinate`、`mapLibreCamera`、`mapLibreCoordinate`、`propertyGroup`、`registerNativeProperty`、`sceneKitEnvironmentIntensity`、`sceneKitFieldOfView`、`sceneKitLightColor`、`sceneKitLightIntensity`、`sceneKitMaterialDiffuse`、`sceneKitMaterialEmission`、`sceneKitMaterialTransparency`、`sceneKitPose`、`sceneKitUniform`。
+- [`@rafaelaugusto/jolt/bottom-sheet`](./bottom-sheet) — `GestureSurface`、`bottomSheet`。
+- [`@rafaelaugusto/jolt/reorder`](./reorder) — `ReorderHandle`、`ReorderSurface`、`collectionViewReorderAdapter`、`coreListAdapter`、`realizedRowsAdapter`、`reorder`。
+- [`@rafaelaugusto/jolt/shared-layout`](./shared-layout) — `sharedLayout`。
+- [`@rafaelaugusto/jolt/testing`](./interaction-replay) — `parseTrace`、`recordInteraction`、`replayInteraction`、`replayPlot`、`replaySensor`、`scrollHandoffTraceGraph`、`traceRandom`。
+- [`@rafaelaugusto/jolt/testing/native`](./interaction-replay) — `ReplayClock`、`motionTraceGraph`、`nativeScrollHandoffTraceGraph`、`nativeTracePosition`、`observeScrollHandoffInputs`、`observeTraceInputs`、`replayPan`、`replayWithDriver`、`traceMetadata`、`traceNow`、`traceSettings`。
+- [`@rafaelaugusto/jolt/inspector`](./motion-inspector) — `createMotionInspector`、`inspectorPlot`、`inspectorSpring`、`springCode`。
+- [`@rafaelaugusto/jolt/shared-navigation`](./shared-navigation) — `resolveListTarget`、`sharedNavigation`、`sharedNavigationEntry`。
+- [`@rafaelaugusto/jolt/interactive-navigation`](./interactive-navigation) — `interactiveModal`、`interactiveNavigation`。
+- [`@rafaelaugusto/jolt/predictive-back`](./predictive-back) — `predictiveBack`。
+- [`@rafaelaugusto/jolt/sensors`](./device-sensors) — `sensor`。
+- [`@rafaelaugusto/jolt/physics`](./circle-physics) — `physicsWorld`。
+- [`@rafaelaugusto/jolt/shapes`](./shapes) — `drawBatch`、`drawingLimits`、`shape`。
+- [`@rafaelaugusto/jolt/rig`](./native-composition) — `rig2d`。
+- [`@rafaelaugusto/jolt/blur`](./blur) — `blur`。
+- [`@rafaelaugusto/jolt/glass`](./glass) — `GlassContainer`、`GlassView`、`supportsLiquidGlass`。
+- [`@rafaelaugusto/jolt/web`](./web-runtime) — `createPreset`、`createWebRuntime`、`cubicBezier`、`drawingLimits`、`gestureRelations`、`listTransferOptions`、`listTransferScroll`、`origamiSpring`、`presets`、`resolveListTarget`、`springs`。 Web 运行时的方法还通过 `createWebRuntime()` 返回的对象提供。
+- [`@rafaelaugusto/jolt/web/vue`](./web-vue) — `JoltTransitionGroup`、`createViewportEnterDirective`、`useReducedMotion`、`useShape`、`useWebMotion`。
+- [`@rafaelaugusto/jolt/react`](./frameworks) — `useAnimate`、`usePress`。
+- [`@rafaelaugusto/jolt/svelte`](./frameworks) — `animate`、`press`。
+- [`@rafaelaugusto/jolt/solid`](./frameworks) — `animate`、`press`。
+- [`@rafaelaugusto/jolt/angular`](./frameworks) — `JoltAnimateDirective`、`JoltIfDirective`、`JoltPressDirective`。
+- [`@rafaelaugusto/jolt/audio`](./interaction-depth) — `audioCue`。
+- [`@rafaelaugusto/jolt/web/audio`](./interaction-depth) — `audioCue`。
+- [`@rafaelaugusto/jolt/web/inspector`](./portable-tools) — `createMotionInspector`、`inspectorPlot`、`inspectorSpring`、`springCode`。
+- [`@rafaelaugusto/jolt/web/testing`](./portable-tools) — `parseTrace`、`recordInteraction`、`replayInteraction`、`replayPlot`、`replaySensor`、`traceRandom`。
+- [`@rafaelaugusto/jolt/web/react`](./web-frameworks) — `useAnimate`、`useMotion`、`usePresence`、`usePress`。
+- [`@rafaelaugusto/jolt/web/angular`](./web-frameworks) — `JoltAnimateDirective`、`JoltIfDirective`、`JoltMotionDirective`、`JoltPressDirective`。
+- [`@rafaelaugusto/jolt/web/svelte`](./web-frameworks) — `animate`、`createActions`、`createPresence`、`motion`、`press`。
+- [`@rafaelaugusto/jolt/web/solid`](./web-frameworks) — `animate`、`createDirectives`、`createPresence`、`motion`、`press`。
+
 ## 动画 {#animating}
 
 - [**recordInteraction / replayInteraction**](./interaction-replay) — 可选的开发跟踪、受控时钟重放和原生回归探针。自 beta.18 起可用。
@@ -70,7 +110,6 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 - [`loader(target, options?)`](./loaders) — iOS 点、条和环指示器；返回一个清理函数。
 - [`reveal(target, options?)`, `conceal(target, options?)`](./reveal) — iOS 圆形可见性过渡；返回 `Animation`。
 - [`animateText(label, options?)`](./text) — iOS 和 Android 上的逐字或逐词入口；返回 `Animation`。
-- [`animateText(label, options?)`](./text) — iOS 逐字母或逐字入口；返回 `Animation`。
 - [`rollTo(label, value, options?)`](./rolling) — iOS 和 Android 上的滚动数字；返回 `Animation`。
 - [`confetti(target, options?)`, `particles(target, options?)`](./particles) — 原生 iOS/Android 粒子效果；返回清理函数。每帧没有 JS 模拟或绘制回调； Android绘图共享UI线程。
 
@@ -97,6 +136,8 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 
 `definePreset(name, preset)`、`presets`、`springs`、[`origamiSpring({ friction, tension })`](./react-native#springs)、`cubicBezier`、`toView(target)`。`toView()` 返回任何可接受目标背后的 NativeScript 视图，供接受与 `animate()` 相同目标的辅助函数使用。有关注册和键入的名称，请参阅 [自定义预设](./presets#custom-presets)。
 
+[`configure({ timeScale, reducedMotion })`](./configure) 为随后启动的动画设置全局播放速度和简化运动首选项（`'user'`、`'always'` 或 `'never'`）。 [`reducedMotion()` and `onReducedMotion(callback)`](./configure#reading-the-preference) 阅读并观察该偏好。
+
 ## Vue {#vue}
 
 `@rafaelaugusto/jolt/vue` 是 NativeScript-Vue 3 的单独入口点：`vAnimate` (`v-animate`)、`vPress` (`v-press`)、`JoltTransition`、`transitionHooks(props)`、 `useMotionScope()`、`useReducedMotion()`、`useKeyboard()`、`useMotionValue()`、`useBinding()`、`useScrollValue()` 和 `install(app)`，也是 `app.use()` 的默认导出。型号：`AnimateValue`、`PressValue`、`TransitionProps`。请参阅 [Vue 指南](./vue)。
@@ -104,10 +145,6 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 ## 类型 {#types}
 
 `Step`、`SequenceOptions`、`SequencePosition`、`JoltConfig`、`KeyframeProperty`、`ScrollLinkedOptions`、`KeyboardOptions`、`ItemsOptions`、`ColorValue`、 `ColorKeyframes`、`Keyframes`、`Transition`、`Spring`、`Tween`、`Preset`、`Presets`、`PresetName`、`SpringName`、`Easing`、 `Animation`、`Target`、`DecayVelocity`、`DecayOptions`、`SymbolEffect`、`SymbolEffectName`、`SymbolEffectOptions`、`ShimmerOptions`、`LiquidOptions`、`LiquidEffect`、 `LoaderOptions`、`LoaderStyle`、`TextOptions`、`RollOptions`、`RevealOptions`、`ConcealOptions`、`Haptic`、`HapticOptions`、`HapticStyle`、`ConfettiOptions`、 `ParticleOptions` 和其余的从包中导出。
-[`configure({ timeScale })`](./configure) 设置随后开始的动画的全局播放速度。
-[`configure({ timeScale, reducedMotion })`](./configure) 为随后启动的动画设置全局播放速度和简化运动首选项（`'user'`、`'always'` 或 `'never'`）。 [`reducedMotion()` and `onReducedMotion(callback)`](./configure#reading-the-preference) 阅读并观察该偏好。
-
-## 类型 {#types-1}
 
 - [SceneKit 环境和着色器输入](./scene-shaders) — 原生照明和类型标量/矢量uniform 参数。
 

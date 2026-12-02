@@ -45,7 +45,7 @@ scrollLinked(
 )
 ```
 
-Os dois argumentos aceitam views nativas ou wrappers de frameworks, como `animate()`. A origem precisa conter um `ScrollView` do NativeScript; o helper não se conecta a ListView nem a um scroller nativo personalizado. O offset atual é aplicado imediatamente e atualizado no carregamento, sem exigir um novo gesto para refletir uma posição restaurada. Chamadas anteriores ao carregamento do alvo guardam o progresso mais recente.
+Os dois argumentos aceitam views nativas ou wrappers de frameworks, como `animate()`. A origem é um `ScrollView` do NativeScript. Desde a **0.1.0-rc.15**, keyframes de transformação, opacidade e pintura usam o [caminho nativo de scroll](./values-scroll-lists#native-scroll-sources), que também acompanha um Core ListView; listas no Android precisam de `rowHeight`, a altura fixa da linha em DIPs. Outras propriedades e `execution: 'javascript'` continuam restritas ao ScrollView. O offset atual é aplicado imediatamente e atualizado no carregamento, sem exigir um novo gesto para refletir uma posição restaurada. Chamadas anteriores ao carregamento do alvo guardam o progresso mais recente.
 
 ## Limpeza e interrupção
 

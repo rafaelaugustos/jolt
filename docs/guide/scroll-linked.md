@@ -45,7 +45,7 @@ scrollLinked(
 )
 ```
 
-Both arguments accept native views or framework wrappers, just like `animate()`. The source must hold a NativeScript `ScrollView`; this helper does not attach to a ListView or a custom native scroller. The current offset is applied immediately and refreshed on load, so a restored scroll position does not need a new gesture to update the target. Calls made before the target loads remember the latest progress.
+Both arguments accept native views or framework wrappers, just like `animate()`. The source is a NativeScript `ScrollView`. Since **0.1.0-rc.15**, transform, opacity and paint keyframes take the [native scroll path](./values-scroll-lists#native-scroll-sources), which also follows a Core ListView; Android lists need `rowHeight`, the fixed row height in DIPs. Other properties and `execution: 'javascript'` stay limited to a ScrollView. The current offset is applied immediately and refreshed on load, so a restored scroll position does not need a new gesture to update the target. Calls made before the target loads remember the latest progress.
 
 ## Cleanup and interruption
 

@@ -14,6 +14,46 @@ Available in RC.12: [interaction and depth](./interaction-depth) adds portable d
 
 - [**createMotionInspector**](./motion-inspector) — optional development inspection, native batches, ownership, binding graphs and reproducible spring tuning.
 
+## Entry points {#entries}
+
+Every public entry of the package and what it exports at runtime. Platforms and peer dependencies are in the [install table](./install#entries).
+
+- `@rafaelaugusto/jolt` — the functions on this page, unless another entry is named.
+- [`@rafaelaugusto/jolt/vue`](./vue) — `JoltTransition`, `JoltTransitionGroup`, `install`, `transitionHooks`, `useBinding`, `useKeyboard`, `useMotionScope`, `useMotionValue`, `useReducedMotion`, `useScrollValue`, `useShape`, `vAnimate`, `vGradient`, `vPress`.
+- [`@rafaelaugusto/jolt/gestures`](./gestures) — `GestureSurface`, `gestureRelations`, `gestures`, `scrollHandoff`.
+- [`@rafaelaugusto/jolt/appkit`](./native-properties#desktop-motion) — `appKitMotion`.
+- [`@rafaelaugusto/jolt/windows`](./native-properties#desktop-motion) — `windowsMotion`.
+- [`@rafaelaugusto/jolt/native`](./native-properties) — `checkNativeProperty`, `mapKitCamera`, `mapKitCoordinate`, `mapLibreCamera`, `mapLibreCoordinate`, `propertyGroup`, `registerNativeProperty`, `sceneKitEnvironmentIntensity`, `sceneKitFieldOfView`, `sceneKitLightColor`, `sceneKitLightIntensity`, `sceneKitMaterialDiffuse`, `sceneKitMaterialEmission`, `sceneKitMaterialTransparency`, `sceneKitPose`, `sceneKitUniform`.
+- [`@rafaelaugusto/jolt/bottom-sheet`](./bottom-sheet) — `GestureSurface`, `bottomSheet`.
+- [`@rafaelaugusto/jolt/reorder`](./reorder) — `ReorderHandle`, `ReorderSurface`, `collectionViewReorderAdapter`, `coreListAdapter`, `realizedRowsAdapter`, `reorder`.
+- [`@rafaelaugusto/jolt/shared-layout`](./shared-layout) — `sharedLayout`.
+- [`@rafaelaugusto/jolt/testing`](./interaction-replay) — `parseTrace`, `recordInteraction`, `replayInteraction`, `replayPlot`, `replaySensor`, `scrollHandoffTraceGraph`, `traceRandom`.
+- [`@rafaelaugusto/jolt/testing/native`](./interaction-replay) — `ReplayClock`, `motionTraceGraph`, `nativeScrollHandoffTraceGraph`, `nativeTracePosition`, `observeScrollHandoffInputs`, `observeTraceInputs`, `replayPan`, `replayWithDriver`, `traceMetadata`, `traceNow`, `traceSettings`.
+- [`@rafaelaugusto/jolt/inspector`](./motion-inspector) — `createMotionInspector`, `inspectorPlot`, `inspectorSpring`, `springCode`.
+- [`@rafaelaugusto/jolt/shared-navigation`](./shared-navigation) — `resolveListTarget`, `sharedNavigation`, `sharedNavigationEntry`.
+- [`@rafaelaugusto/jolt/interactive-navigation`](./interactive-navigation) — `interactiveModal`, `interactiveNavigation`.
+- [`@rafaelaugusto/jolt/predictive-back`](./predictive-back) — `predictiveBack`.
+- [`@rafaelaugusto/jolt/sensors`](./device-sensors) — `sensor`.
+- [`@rafaelaugusto/jolt/physics`](./circle-physics) — `physicsWorld`.
+- [`@rafaelaugusto/jolt/shapes`](./shapes) — `drawBatch`, `drawingLimits`, `shape`.
+- [`@rafaelaugusto/jolt/rig`](./native-composition) — `rig2d`.
+- [`@rafaelaugusto/jolt/blur`](./blur) — `blur`.
+- [`@rafaelaugusto/jolt/glass`](./glass) — `GlassContainer`, `GlassView`, `supportsLiquidGlass`.
+- [`@rafaelaugusto/jolt/web`](./web-runtime) — `createPreset`, `createWebRuntime`, `cubicBezier`, `drawingLimits`, `gestureRelations`, `listTransferOptions`, `listTransferScroll`, `origamiSpring`, `presets`, `resolveListTarget`, `springs`. The Web runtime also exposes its methods on the object returned by `createWebRuntime()`.
+- [`@rafaelaugusto/jolt/web/vue`](./web-vue) — `JoltTransitionGroup`, `createViewportEnterDirective`, `useReducedMotion`, `useShape`, `useWebMotion`.
+- [`@rafaelaugusto/jolt/react`](./frameworks) — `useAnimate`, `usePress`.
+- [`@rafaelaugusto/jolt/svelte`](./frameworks) — `animate`, `press`.
+- [`@rafaelaugusto/jolt/solid`](./frameworks) — `animate`, `press`.
+- [`@rafaelaugusto/jolt/angular`](./frameworks) — `JoltAnimateDirective`, `JoltIfDirective`, `JoltPressDirective`.
+- [`@rafaelaugusto/jolt/audio`](./interaction-depth) — `audioCue`.
+- [`@rafaelaugusto/jolt/web/audio`](./interaction-depth) — `audioCue`.
+- [`@rafaelaugusto/jolt/web/inspector`](./portable-tools) — `createMotionInspector`, `inspectorPlot`, `inspectorSpring`, `springCode`.
+- [`@rafaelaugusto/jolt/web/testing`](./portable-tools) — `parseTrace`, `recordInteraction`, `replayInteraction`, `replayPlot`, `replaySensor`, `traceRandom`.
+- [`@rafaelaugusto/jolt/web/react`](./web-frameworks) — `useAnimate`, `useMotion`, `usePresence`, `usePress`.
+- [`@rafaelaugusto/jolt/web/angular`](./web-frameworks) — `JoltAnimateDirective`, `JoltIfDirective`, `JoltMotionDirective`, `JoltPressDirective`.
+- [`@rafaelaugusto/jolt/web/svelte`](./web-frameworks) — `animate`, `createActions`, `createPresence`, `motion`, `press`.
+- [`@rafaelaugusto/jolt/web/solid`](./web-frameworks) — `animate`, `createDirectives`, `createPresence`, `motion`, `press`.
+
 ## Animating
 
 - [**recordInteraction / replayInteraction**](./interaction-replay) — optional development traces, controlled-clock replay and native regression probes. Available since beta.18.
@@ -70,7 +110,6 @@ Available in RC.12: [interaction and depth](./interaction-depth) adds portable d
 - [`loader(target, options?)`](./loaders) — iOS dots, bars and ring indicators; returns a cleanup function.
 - [`reveal(target, options?)`, `conceal(target, options?)`](./reveal) — iOS circular visibility transitions; return an `Animation`.
 - [`animateText(label, options?)`](./text) — letter-by-letter or word-by-word entrances on iOS and Android; returns an `Animation`.
-- [`animateText(label, options?)`](./text) — iOS letter-by-letter or word-by-word entrances; returns an `Animation`.
 - [`rollTo(label, value, options?)`](./rolling) — rolling digits on iOS and Android; returns an `Animation`.
 - [`confetti(target, options?)`, `particles(target, options?)`](./particles) — native iOS/Android particle effects; return cleanup functions. No JS simulation or paint callback per frame; Android drawing shares the UI thread.
 
@@ -97,6 +136,8 @@ What `animate()`, `decay()`, `sequence()` and the steps of a sequence return: `a
 
 `definePreset(name, preset)`, `presets`, `springs`, [`origamiSpring({ friction, tension })`](./react-native#springs), `cubicBezier`, `toView(target)`. `toView()` returns the NativeScript view behind any accepted target, for helpers that take the same targets as `animate()`. See [custom presets](./presets#custom-presets) for registration and typed names.
 
+[`configure({ timeScale, reducedMotion })`](./configure) sets the global playback speed and the reduced-motion preference (`'user'`, `'always'` or `'never'`) for animations started afterwards. [`reducedMotion()` and `onReducedMotion(callback)`](./configure#reading-the-preference) read and watch that preference.
+
 ## Vue
 
 `@rafaelaugusto/jolt/vue` is a separate entry point for NativeScript-Vue 3: `vAnimate` (`v-animate`), `vPress` (`v-press`), `JoltTransition`, `transitionHooks(props)`, `useMotionScope()`, `useReducedMotion()`, `useKeyboard()`, `useMotionValue()`, `useBinding()`, `useScrollValue()` and `install(app)`, also the default export for `app.use()`. Types: `AnimateValue`, `PressValue`, `TransitionProps`. See the [Vue guide](./vue).
@@ -104,10 +145,6 @@ What `animate()`, `decay()`, `sequence()` and the steps of a sequence return: `a
 ## Types
 
 `Step`, `SequenceOptions`, `SequencePosition`, `JoltConfig`, `KeyframeProperty`, `ScrollLinkedOptions`, `KeyboardOptions`, `ItemsOptions`, `ColorValue`, `ColorKeyframes`, `Keyframes`, `Transition`, `Spring`, `Tween`, `Preset`, `Presets`, `PresetName`, `SpringName`, `Easing`, `Animation`, `Target`, `DecayVelocity`, `DecayOptions`, `SymbolEffect`, `SymbolEffectName`, `SymbolEffectOptions`, `ShimmerOptions`, `LiquidOptions`, `LiquidEffect`, `LoaderOptions`, `LoaderStyle`, `TextOptions`, `RollOptions`, `RevealOptions`, `ConcealOptions`, `Haptic`, `HapticOptions`, `HapticStyle`, `ConfettiOptions`, `ParticleOptions` and the rest exported from the package.
-[`configure({ timeScale })`](./configure) sets global playback speed for animations started afterwards.
-[`configure({ timeScale, reducedMotion })`](./configure) sets the global playback speed and the reduced-motion preference (`'user'`, `'always'` or `'never'`) for animations started afterwards. [`reducedMotion()` and `onReducedMotion(callback)`](./configure#reading-the-preference) read and watch that preference.
-
-## Types
 
 - [SceneKit environment and shader inputs](./scene-shaders) — native illumination and typed scalar/vector uniforms.
 

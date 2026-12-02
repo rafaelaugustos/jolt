@@ -45,7 +45,7 @@ scrollLinked(
 )
 ```
 
-两个参数都接受原生视图或框架包装器，就像 `animate()` 一样。源必须持有 NativeScript `ScrollView`；此助手不附加到 ListView 或自定义原生滚动条。当前偏移量会立即应用并在加载时刷新，因此恢复的滚动位置不需要新的手势来更新目标。在目标加载之前进行的调用会记住最新的进度。
+两个参数都接受原生视图或框架包装器，就像 `animate()` 一样。滚动源是 NativeScript `ScrollView`。自 **0.1.0-rc.15** 起，变换、不透明度和绘制关键帧走[原生滚动路径](./values-scroll-lists#native-scroll-sources)，它也可以跟随 Core ListView；Android 列表需要 `rowHeight`，即以 DIP 表示的固定行高。其他属性和 `execution: 'javascript'` 仍只支持 ScrollView。当前偏移量会立即应用并在加载时刷新，因此恢复的滚动位置不需要新的手势来更新目标。在目标加载之前进行的调用会记住最新的进度。
 
 ## 清理和中断 {#cleanup-and-interruption}
 

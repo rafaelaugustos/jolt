@@ -29,7 +29,7 @@ Web 使用同一个 runtime 的 `motionValue()`、`bind()` 和 `animate()`；Web
 <Clip name="values-scroll-android" caption="Android 模拟器：组合值和原生滚动。审计只统计 Jolt 回调；Core 仍可能发送自身的 JavaScript 事件。" />
 <Clip name="combined-values-web" caption="Chromium：两个动画输入、中断，以及真实浏览器滚动驱动进度条。" />
 
-## 原生滚动源
+## 原生滚动源 {#native-scroll-sources}
 
 ```ts
 const offset = scrollValue(scrollView, { axis: 'y', execution: 'native' })
@@ -43,7 +43,7 @@ Android 偏移使用 DIP，iOS 使用点。iOS 归一化 adjusted leading inset 
 
 Web 复用 `runtime.scrollValue()` 与 `scrollLinked()`。共享非负范围的直接、数值、clamped `.to()` binding 可以使用 ScrollTimeline；代数、不同范围、浏览器不支持或非正 scale 端点使用共享 scheduler。浏览器的像素、回弹与线程不保证与原生相同。
 
-## 退场与 Vue 分组
+## 退场与 Vue 分组 {#exits-and-vue-groups}
 
 ```ts
 animateLayout(container, () => container.removeChild(card), {
@@ -84,7 +84,7 @@ changes.update(nextItems)
 // scope.add(changes)，或所有者销毁时 changes.dispose()
 ```
 
-首个原生适配器支持平面 Core ListView，要求固定正行高。`rowHeight` 设置 DIP 行高；未传入时读取加载后的属性。更新需要已加载且高度解析完成的列表。通过 `update()` 提交不可变数组，键为唯一字符串或有限数字。diff 检查全部数据，只动画化已实现且可见的行，保留第一可见项的键和行内偏移；该键被删除时采用最近剩余索引。中途更新从屏幕上的当前位置开始；回收仅清理由该操作持有的属性。已有项从屏外出现不播放入场。分节、网格、CollectionView transitions 和跨列表移动不在首版范围内。
+内置原生适配器支持平面 Core ListView。`rowHeight` 设置以 DIP 表示的固定行高，自 **0.1.0-rc.18** 起也可传入 `'auto'` 使用测量行高；未传入时列表保留自身的尺寸设置。更新需要已加载的列表。`adapter` 可为其他原生列表替换内置适配器，例如 [`collectionViewListAdapter`](./collections-scroll#collections)。通过 `update()` 提交不可变数组，键为唯一字符串或有限数字。diff 检查全部数据，只动画化已实现且可见的行，保留第一可见项的键和行内偏移；该键被删除时采用最近剩余索引。中途更新从屏幕上的当前位置开始；回收仅清理由该操作持有的属性。已有项从屏外出现不播放入场。分节和跨列表移动不在此适配器范围内；网格和轮播通过 [CollectionView 适配器](./collections-scroll)处理。
 
 `stop()` 取消动画但保留已提交数据；`pause()` 让之后的更新立即完成，直到 `play()`。原生 unload 会销毁控制器，重新加载后需创建新实例。后台/减少动态效果取消装饰性动画。兼容模板中，焦点根据幸存的可见键与子节点路径恢复；已删除/屏外项不强制抢焦点。
 

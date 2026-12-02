@@ -58,7 +58,7 @@ Ofereça botões ou ações de acessibilidade para zoom, reset e fechar, como na
 
 `onDismiss` recebe `{ state, velocity, cancel, complete }`. Velocidade é vertical, em DIPs/s. `cancel()` retorna ao mínimo; `complete()` libera o controlador depois da decisão do roteador. Ambos retornam `false` se a intenção ficou obsoleta; só navegue após uma conclusão aceita. Sem callback, o fechamento é cancelado automaticamente. Intenções antigas ficam inativas depois de reset, substituição ou descarte.
 
-Esta API entrega a interação da imagem. Transições de elementos compartilhados entre rotas continuam como [trabalho separado](./not-there-yet). `nativeController` expõe o objeto nativo para adaptadores; a rota deve assumir a propriedade explicitamente e usar o estado final se quiser continuar a pose ao descartar o controlador.
+Esta API entrega a interação da imagem. Transições de elementos compartilhados entre rotas ficam com a [navegação compartilhada](./shared-navigation); a [galeria conectada](./gallery) devolve a foto ampliada à célula da grade. `nativeController` expõe o objeto nativo para adaptadores; a rota deve assumir a propriedade explicitamente e usar o estado final se quiser continuar a pose ao descartar o controlador.
 
 Se a transição anima um ancestral do viewer, mantenha a intenção pendente: a foto continua na pose em que foi solta. Ao aceitar, oculte/remova a rota antes de chamar `complete()`; ao cancelar, restaure o ancestral e chame `cancel()`. Completar antes da transição visível restaura a foto cedo demais. Um adaptador que anime a transformação da própria imagem precisa assumir a pose nativa explicitamente; veja a [receita completa da galeria](./gallery) para a transferência da pose mantida com `returnToSource()`.
 

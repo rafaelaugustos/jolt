@@ -30,7 +30,7 @@ Derived values borrow their inputs. Disposing an input disposes dependent graphs
 <Clip name="values-scroll-android" caption="Android 16 emulator: combined values, interruption and a native ScrollView source. The audit counts Jolt callbacks separately from NativeScript Core callbacks." />
 <Clip name="combined-values-web" caption="Chromium on macOS: combined inputs, interruption and real wheel scrolling. Browser playback, not a native threading or performance comparison." />
 
-## Native scroll sources
+## Native scroll sources {#native-scroll-sources}
 
 ```ts
 const offset = scrollValue(scrollView, { execution: 'native' })
@@ -45,7 +45,7 @@ Offsets use DIPs on Android and points on iOS. iOS normalizes the adjusted leadi
 
 Web reuses `runtime.scrollValue()` and `scrollLinked()`. A direct clamped numeric `.to()` binding with a shared nonnegative range can use ScrollTimeline where supported. Algebra, mixed ranges, unsupported browser features and nonpositive scale endpoints use the shared scheduler. Browser offsets, clipping, overscroll and hardware behavior need not match native pixels.
 
-## Exits and Vue groups
+## Exits and Vue groups {#exits-and-vue-groups}
 
 ```ts
 animateLayout(
@@ -89,7 +89,7 @@ const animation = changes.update(nextItems)
 // scope.add(changes), or changes.dispose() when the owner is destroyed
 ```
 
-The first native adapter is a flat Core ListView with fixed positive row height. The `rowHeight` option sets that property in DIPs; otherwise it is read after the list loads. Data updates require a loaded list with a resolved fixed height. Commit immutable arrays through `update()`; keys are unique strings or finite numbers. Diff all keys, animate only realized visible rows, and preserve the first visible key's intra-row offset. If that key was removed, use the nearest remaining index. New updates start from displayed positions; recycling resets only properties owned by this operation. Off-screen existing keys do not play entrances. Sections, grids, CollectionView transitions and cross-list moves remain outside this first adapter.
+The built-in native adapter is a flat Core ListView. `rowHeight` sets a fixed height in DIPs or, since **0.1.0-rc.18**, `'auto'` for measured rows; without it the list keeps its own sizing. Data updates require a loaded list. An `adapter` replaces the built-in one for other native lists, such as [`collectionViewListAdapter`](./collections-scroll#collections). Commit immutable arrays through `update()`; keys are unique strings or finite numbers. Diff all keys, animate only realized visible rows, and preserve the first visible key's intra-row offset. If that key was removed, use the nearest remaining index. New updates start from displayed positions; recycling resets only properties owned by this operation. Off-screen existing keys do not play entrances. Sections and cross-list moves remain outside this adapter; grids and carousels go through the [CollectionView adapter](./collections-scroll).
 
 `stop()` cancels current motion and settles into the committed data. `pause()` makes subsequent updates immediate until `play()`; it does not roll data back. Unload disposes the native controller, so create a new owner on a later load. Background/reduced motion cancels active decorative transitions. Focus restoration follows a surviving visible key and its descendant path where the native template stays compatible; removed/off-screen keys do not force a focus jump.
 

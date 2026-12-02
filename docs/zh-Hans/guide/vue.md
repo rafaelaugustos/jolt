@@ -66,7 +66,7 @@ const sheet = useBinding({ y: progress.to([0, 1], [200, 0]) })
 
 ## 注册中 {#registering}
 
-`app.use(Jolt)` 为每个模板注册三个指令和组件。组件还可以只导入它所使用的内容。在 `<script setup>` 中，以这些名称导入 `vAnimate`、`vPress` 和 `vGradient` 将使 `v-animate`、`v-press` 和 `v-gradient` 在该模板中可用：
+`app.use(Jolt)` 为每个模板注册三个指令以及 `JoltTransition` 和 `JoltTransitionGroup`。组件还可以只导入它所使用的内容。在 `<script setup>` 中，以这些名称导入 `vAnimate`、`vPress` 和 `vGradient` 将使 `v-animate`、`v-press` 和 `v-gradient` 在该模板中可用：
 
 ```vue
 <script setup lang="ts">
@@ -132,6 +132,25 @@ import { JoltTransition, vAnimate, vGradient, vPress } from '@rafaelaugusto/jolt
 | `mode`   | `out-in` 在插入前等待离开，`in-out` 则相反。 |
 
 引擎发生中断。在休假仍在运行时显示子级会取消休假，并且从视图所在的位置开始输入。取消的输入仍会释放 Vue，因此没有任何内容会卡在半可见状态。离开页面会取消该页面上正在运行的任何内容。
+
+## JoltTransitionGroup {#jolttransitiongroup}
+
+```vue
+<JoltTransitionGroup tag="StackLayout" leave="fadeOut" move="snappy">
+  <Label v-for="item in items" :key="item.id" :text="item.title" />
+</JoltTransitionGroup>
+```
+
+自 **0.1.0-rc.15** 起，`JoltTransitionGroup` 为带 key 的直接子元素列表添加动画。每次更新前，它会在容器上启动 [`animateLayout()`](./layout)：保留的子元素移动到新位置，新增的子元素淡入，被移除的子元素通过静态副本退场。
+
+| Prop    | 含义                                                                                                                       |
+| ------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `tag`   | 容器元素，默认为 `StackLayout`。                                                                                           |
+| `enter` | `false` 表示新增子元素不淡入，默认为 `true`。                                                                              |
+| `leave` | `'fadeOut'`（默认）、`false` 或 `{ opacity, x, y, scale }`，即[布局退场](./values-scroll-lists#exits-and-vue-groups)约定。 |
+| `move`  | spring 名称，或用于保留子元素的 `animateLayout()` 选项，默认为 `'snappy'`。                                                |
+
+为每个子元素提供稳定的 `key`。停用或卸载组件会停止正在进行的操作。录像和退场副本的限制见[退场与 Vue 分组](./values-scroll-lists#exits-and-vue-groups)。
 
 ## 页面转换 {#page-transitions}
 

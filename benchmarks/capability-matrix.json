@@ -1,8 +1,8 @@
 {
   "baseline": {
-    "version": "0.1.0-rc.10",
-    "commit": "9e4d8c868aa1d5aa912c0826738fce40b48507da",
-    "audited": "2026-11-03",
+    "version": "0.1.0-rc.18.4",
+    "commit": "dcdace22bcfa628657a3ff903fb5403fb58a2e2b",
+    "audited": "2026-12-02",
     "scope": "Runtime exports, WebRuntime and native/Web keyframe properties. Type-only exports and nested options still need behavioral conformance; inventory coverage does not prove full parity.",
     "acceptanceScope": "Maintainer selected simulators/emulators only for this delivery on 2026-11-03. Physical hardware remains unverified, not an access blocker."
   },

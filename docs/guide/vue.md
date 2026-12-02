@@ -66,7 +66,7 @@ const sheet = useBinding({ y: progress.to([0, 1], [200, 0]) })
 
 ## Registering
 
-`app.use(Jolt)` registers the three directives and the component for every template. A component can also import just what it uses. In `<script setup>`, importing `vAnimate`, `vPress` and `vGradient` under those names makes `v-animate`, `v-press` and `v-gradient` available in that template:
+`app.use(Jolt)` registers the three directives, `JoltTransition` and `JoltTransitionGroup` for every template. A component can also import just what it uses. In `<script setup>`, importing `vAnimate`, `vPress` and `vGradient` under those names makes `v-animate`, `v-press` and `v-gradient` available in that template:
 
 ```vue
 <script setup lang="ts">
@@ -132,6 +132,25 @@ The same as [`gradient()`](./gradients#scopes-and-vue): a native gradient behind
 | `mode`   | `out-in` waits for the leave before inserting, `in-out` the reverse.      |
 
 Interruptions follow the engine. Showing a child while its leave is still running cancels the leave, and the enter starts from where the view is. An enter that is cancelled still releases Vue, so nothing stays stuck half-visible. Leaving a page cancels whatever is running on it.
+
+## JoltTransitionGroup
+
+```vue
+<JoltTransitionGroup tag="StackLayout" leave="fadeOut" move="snappy">
+  <Label v-for="item in items" :key="item.id" :text="item.title" />
+</JoltTransitionGroup>
+```
+
+`JoltTransitionGroup` animates a keyed list of direct children, since **0.1.0-rc.15**. Before each update it starts [`animateLayout()`](./layout) on its container: children that stay move to their new places, new children fade in and removed children leave through a static copy.
+
+| Prop    | Meaning                                                                                                                                |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `tag`   | The container element. Defaults to `StackLayout`.                                                                                      |
+| `enter` | `false` inserts new children without the fade. Defaults to `true`.                                                                     |
+| `leave` | `'fadeOut'` (default), `false`, or `{ opacity, x, y, scale }`: the [layout exit](./values-scroll-lists#exits-and-vue-groups) contract. |
+| `move`  | A spring name or `animateLayout()` options for the children that stay. Defaults to `'snappy'`.                                         |
+
+Give every child a stable `key`. Deactivating or unmounting the component stops the running operation. The recordings and the limits of exit copies are in [exits and Vue groups](./values-scroll-lists#exits-and-vue-groups).
 
 ## Page transitions
 

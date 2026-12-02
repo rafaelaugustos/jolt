@@ -330,7 +330,7 @@ export const JoltTransitionGroup = defineComponent({
   },
 })
 
-/** Registers `v-animate`, `v-press`, `v-gradient` and `JoltTransition` on the app. */
+/** Registers `v-animate`, `v-press`, `v-gradient`, `JoltTransition` and `JoltTransitionGroup`. */
 export function install(app: App) {
   app.directive('animate', vAnimate)
   app.directive('press', vPress)

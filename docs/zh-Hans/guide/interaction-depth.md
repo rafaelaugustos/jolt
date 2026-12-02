@@ -54,7 +54,7 @@ const drop = scope.dropZones(card, {
 
 **移动中的位置。** `onMove({ id, source, bounds, method: 'drag' })` 在每次拖动移动、完成命中测试之后调用：`id` 是悬停的目标或 `undefined`，`bounds` 是源在目标坐标系中视觉边界的副本。应用无需自行监听指针即可放置插入点。`request()`、`refresh()` 和松手不会报告移动；取消、暂停、挂起或销毁之后也不会再报告。NativeScript 还会报告 pan 的第一个采样。`onMove` 抛出的错误会像其他回调一样取消拖动。
 
-**命中内边距。** 目标的 `padding` 用一个数值或按边（`{ top, right, bottom, left }`）扩大命中范围：Web 为 CSS 像素，NativeScript 为 DIP。每条边必须为 0–1,000 的有限值；其他值会在创建放置区域时抛出 `RangeError`。`center` 与 `overlap` 都使用扩大后的矩形，边界为空的目标仍不会命中。内边距不可见；需要让用户看到时请自行绘制。导出的 `dropHits(source, target, policy, padding)` 使用相同规则。
+**命中内边距。** 目标的 `padding` 用一个数值或按边（`{ top, right, bottom, left }`）扩大命中范围：Web 为 CSS 像素，NativeScript 为 DIP。每条边必须为 0–1,000 的有限值；其他值会在创建放置区域时抛出 `RangeError`。`center` 与 `overlap` 都使用扩大后的矩形，边界为空的目标仍不会命中。内边距不可见；需要让用户看到时请自行绘制。Web、NativeScript 和 SwiftUI 的放置区域都使用这一规则；命中测试属于内部实现，不是导出的函数。
 
 **跨越容器。** 源在移动时必须保持可见，而 NativeScript 布局默认会裁剪子视图。在 iOS 上，对源经过的容器设置 `clipToBounds = false`，否则它会移出视野。在 Android 上 `clipToBounds` 不起作用：对这些 `ViewGroup` 及其父视图调用 `setClipChildren(false)` 和 `setClipToPadding(false)`，因为 Android 会把被祖先裁剪的源视为隐藏，Jolt 随即取消拖动。之后绘制的视图会盖住源，因此请最后绘制包含源的容器，就像 demo 看板那样。在 Web 上，当后面的内容会盖住源时，用 `z-index` 提升它。
 

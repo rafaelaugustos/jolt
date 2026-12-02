@@ -32,17 +32,53 @@ await animation.finished
 motion.dispose() // 应用结束或组件卸载时释放
 ```
 
-| 导入                          | 平台与依赖                                                          |
-| ----------------------------- | ------------------------------------------------------------------- |
-| `@rafaelaugusto/jolt`         | NativeScript；需要 `@nativescript/core >=8.9.0`。                   |
-| `@rafaelaugusto/jolt/native`  | 原生属性 adapter；需要 NativeScript。                               |
-| `@rafaelaugusto/jolt/vue`     | NativeScript-Vue；另需 `nativescript-vue >=3.0.0`。                 |
-| `@rafaelaugusto/jolt/web`     | 命令式 DOM 运行时；无需安装 NativeScript、Vue 或 React。            |
-| `@rafaelaugusto/jolt/web/vue` | 可选 Vue DOM 适配器；需要 `vue ^3.5.0`。参见 [Vue Web](./web-vue)。 |
+## 入口 {#entries}
+
+这里列出了 `package.json` 导出的全部入口。
+
+| 导入                                         | 运行环境                  | 提供的内容与依赖                                                                                                                     |
+| -------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `@rafaelaugusto/jolt`                        | NativeScript              | 核心 API；需要 `@nativescript/core >=8.9.0`。                                                                                        |
+| `@rafaelaugusto/jolt/vue`                    | NativeScript-Vue          | [指令、组合式函数和过渡组件](./vue)；另需 `nativescript-vue >=3.0.0`。                                                               |
+| `@rafaelaugusto/jolt/gestures`               | NativeScript              | [平移、捏合和旋转](./gestures)，以及 `gestureRelations` 和 `scrollHandoff`。                                                         |
+| `@rafaelaugusto/jolt/appkit`                 | macOS AppKit              | [`appKitMotion`](./native-properties#desktop-motion)；实验性，通过 `@nativescript/macos-node-api` 加载。                             |
+| `@rafaelaugusto/jolt/windows`                | Windows XAML              | [`windowsMotion`](./native-properties#desktop-motion)；实验性，通过 `@nativescript/windows-napi` 加载。                              |
+| `@rafaelaugusto/jolt/native`                 | NativeScript              | [原生属性注册表与 adapter](./native-properties)；已编译的 adapter 来自 `@rafaelaugusto/jolt-native`。                                |
+| `@rafaelaugusto/jolt/bottom-sheet`           | NativeScript              | [`bottomSheet`](./bottom-sheet)。                                                                                                    |
+| `@rafaelaugusto/jolt/reorder`                | NativeScript              | [`reorder`](./reorder) 及其列表 adapter。                                                                                            |
+| `@rafaelaugusto/jolt/shared-layout`          | NativeScript              | [`sharedLayout`](./shared-layout)。                                                                                                  |
+| `@rafaelaugusto/jolt/testing`                | NativeScript，测试        | [交互 trace 与回放](./interaction-replay)。                                                                                          |
+| `@rafaelaugusto/jolt/testing/native`         | NativeScript，测试        | [受控 driver 与原生回放 adapter](./interaction-replay)。                                                                             |
+| `@rafaelaugusto/jolt/inspector`              | NativeScript，开发环境    | [`createMotionInspector`](./motion-inspector)。                                                                                      |
+| `@rafaelaugusto/jolt/shared-navigation`      | NativeScript              | [`sharedNavigation`](./shared-navigation)、[`sharedNavigationEntry`](./shared-gestures) 和 [`resolveListTarget`](./return-targets)。 |
+| `@rafaelaugusto/jolt/interactive-navigation` | NativeScript              | [`interactiveNavigation`](./interactive-navigation)（iOS 边缘滑动）和 `interactiveModal`。                                           |
+| `@rafaelaugusto/jolt/predictive-back`        | NativeScript，Android 14+ | [`predictiveBack`](./predictive-back)。                                                                                              |
+| `@rafaelaugusto/jolt/sensors`                | NativeScript              | [`sensor`](./device-sensors)。                                                                                                       |
+| `@rafaelaugusto/jolt/physics`                | NativeScript              | [`physicsWorld`](./circle-physics)。                                                                                                 |
+| `@rafaelaugusto/jolt/shapes`                 | NativeScript              | [`shape` 和 `drawBatch`](./shapes)。                                                                                                 |
+| `@rafaelaugusto/jolt/rig`                    | NativeScript              | [`rig2d`](./native-composition)。                                                                                                    |
+| `@rafaelaugusto/jolt/blur`                   | NativeScript              | [`blur`](./blur)。                                                                                                                   |
+| `@rafaelaugusto/jolt/glass`                  | NativeScript，iOS 26      | [`GlassContainer` 和 `GlassView`](./glass)。                                                                                         |
+| `@rafaelaugusto/jolt/web`                    | 浏览器 DOM                | [命令式运行时](./web-runtime)；无需安装 NativeScript、Vue 或 React。                                                                 |
+| `@rafaelaugusto/jolt/web/vue`                | Vue 3 DOM                 | [Vue Web](./web-vue)；需要 `vue ^3.5.0`。                                                                                            |
+| `@rafaelaugusto/jolt/react`                  | React NativeScript        | [`useAnimate` 和 `usePress`](./frameworks)；需要 `react`。                                                                           |
+| `@rafaelaugusto/jolt/svelte`                 | Svelte Native             | [`animate` 和 `press` action](./frameworks)；需要 `svelte`。                                                                         |
+| `@rafaelaugusto/jolt/solid`                  | Solid（DOMiNATIVE）       | [`animate` 和 `press` 指令](./frameworks)；需要 `solid-js`。                                                                         |
+| `@rafaelaugusto/jolt/angular`                | NativeScript Angular      | [动画、按压和存在指令](./frameworks)；需要 `@angular/core ^22.2.4`。                                                                 |
+| `@rafaelaugusto/jolt/audio`                  | NativeScript              | [`audioCue`](./interaction-depth)。                                                                                                  |
+| `@rafaelaugusto/jolt/web/audio`              | 浏览器 DOM                | [`audioCue`](./interaction-depth)。                                                                                                  |
+| `@rafaelaugusto/jolt/web/inspector`          | 浏览器，开发环境          | [`createMotionInspector`](./portable-tools)。                                                                                        |
+| `@rafaelaugusto/jolt/web/testing`            | 浏览器，测试              | [trace 与回放](./portable-tools)。                                                                                                   |
+| `@rafaelaugusto/jolt/web/react`              | React DOM                 | [Hooks](./web-frameworks)；需要 `react`。                                                                                            |
+| `@rafaelaugusto/jolt/web/angular`            | Angular                   | [指令](./web-frameworks)；需要 `@angular/core ^22.2.4`。                                                                             |
+| `@rafaelaugusto/jolt/web/svelte`             | Svelte                    | [Action](./web-frameworks)；需要 `svelte`。                                                                                          |
+| `@rafaelaugusto/jolt/web/solid`              | Solid                     | [指令](./web-frameworks)；需要 `solid-js`。                                                                                          |
+
+peer 版本范围和已测试的框架组合见[框架版本兼容性](#framework-versions)。
 
 NativeScript 和 NativeScript-Vue 在包级别为可选 peer，以避免 Web 消费者安装它们。使用相应原生入口时仍必须安装。缺少 peer 的解析错误会明确指出 `@nativescript/core` 或 `nativescript-vue`；请在原生应用中安装所指依赖。Web 应用必须导入 `/web`，SSR 也一样。根入口和 `/vue` 不会自动切换平台。
 
-Web API 仍是实验性的：提供 document 所有的 runtime，包含有限播放、连续运动、滚动及类型，不公开 driver 注册、内部诊断或可移植组件引用。`/core`、内部实现路径和 `/web/react` 均未导出。浏览器 API 需要 DOM 类型，但其可达声明不需要原生 globals。坐标使用 CSS 像素，旋转使用度，缩放使用倍率。能力、清理和 CSS 所有权限制见[Web 有限播放](./web-runtime)。
+Web API 仍是实验性的：提供 document 所有的 runtime，包含有限播放、连续运动、滚动及类型，不公开 driver 注册、内部诊断或可移植组件引用。`/core` 和内部实现路径未导出；所有可导入的入口见[上方表格](#entries)。浏览器 API 需要 DOM 类型，但其可达声明不需要原生 globals。坐标使用 CSS 像素，旋转使用度，缩放使用倍率。能力、清理和 CSS 所有权限制见[Web 有限播放](./web-runtime)。
 
 [安装包消费者检查](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/package-consumers.md)覆盖 Vite 开发/生产、SSR、NodeNext/Bundler 类型和现有原生入口。可选 Vue Web 入口已有独立 tarball 消费者，验证类型、直接/Vite SSR，以及开发和生产构建中的真实进出场与按压。
 

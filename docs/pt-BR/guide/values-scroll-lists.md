@@ -29,7 +29,7 @@ Entradas temporais finitas compilam tracks nativas; entradas vivas usam o avalia
 <Clip name="values-scroll-android" caption="Emulador Android: valores combinados e scroll nativo. A auditoria conta callbacks do Jolt; o Core pode emitir seus próprios eventos JavaScript." />
 <Clip name="combined-values-web" caption="Chromium: duas entradas animadas, interrupção e barra ligada ao scroll real do navegador." />
 
-## Fontes nativas de scroll
+## Fontes nativas de scroll {#native-scroll-sources}
 
 ```ts
 const offset = scrollValue(scrollView, { axis: 'y', execution: 'native' })
@@ -44,7 +44,7 @@ Offsets usam DIPs no Android e pontos no iOS. O iOS normaliza o inset inicial aj
 
 Na Web, reutilizamos `runtime.scrollValue()` e `scrollLinked()`. Um `.to()` numérico direto e limitado, com intervalo não negativo compartilhado, pode usar ScrollTimeline. Álgebra, intervalos diferentes, falta de suporte e escala com extremos não positivos usam o scheduler compartilhado. Isso não promete pixels, overscroll ou execução em threads iguais aos nativos.
 
-## Saídas e grupos Vue
+## Saídas e grupos Vue {#exits-and-vue-groups}
 
 ```ts
 animateLayout(container, () => container.removeChild(card), {
@@ -85,7 +85,7 @@ const animation = changes.update(nextItems)
 // scope.add(changes), ou changes.dispose() ao destruir o dono
 ```
 
-O primeiro adaptador atende Core ListView plano com altura fixa positiva. `rowHeight` configura a propriedade em DIPs; sem essa opção, a altura é lida após carregar a lista. Atualizações exigem uma lista carregada com altura resolvida. Envie arrays imutáveis a `update()` com chaves únicas string ou número finito. O diff considera todos os dados, anima apenas linhas realizadas e visíveis e mantém a chave/posição interna da primeira linha visível. Se ela foi removida, usa o índice remanescente mais próximo. Atualizações interrompidas partem da apresentação atual; reciclagem limpa apenas propriedades pertencentes à operação. Itens existentes que chegam de fora da tela não recebem animação de entrada. Seções, grids, transições de CollectionView e movimentos entre listas ficam fora desta primeira versão.
+O adaptador nativo embutido atende Core ListView plano. `rowHeight` define uma altura fixa em DIPs ou, desde a **0.1.0-rc.18**, `'auto'` para linhas medidas; sem a opção, a lista mantém o próprio dimensionamento. Atualizações exigem uma lista carregada. Um `adapter` substitui o embutido em outras listas nativas, como o [`collectionViewListAdapter`](./collections-scroll#collections). Envie arrays imutáveis a `update()` com chaves únicas string ou número finito. O diff considera todos os dados, anima apenas linhas realizadas e visíveis e mantém a chave/posição interna da primeira linha visível. Se ela foi removida, usa o índice remanescente mais próximo. Atualizações interrompidas partem da apresentação atual; reciclagem limpa apenas propriedades pertencentes à operação. Itens existentes que chegam de fora da tela não recebem animação de entrada. Seções e movimentos entre listas ficam fora deste adaptador; grids e carrosséis passam pelo [adaptador de CollectionView](./collections-scroll).
 
 `stop()` cancela movimento e mantém os dados já aplicados. `pause()` torna atualizações seguintes imediatas até `play()`. Unload descarta o controlador nativo; crie outro no próximo carregamento. Background e movimento reduzido cancelam transições decorativas. A restauração de foco procura a chave visível sobrevivente e o caminho de descendentes quando o template permanece compatível. Itens removidos/fora da tela não forçam mudança de foco.
 
