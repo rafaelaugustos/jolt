@@ -114,3 +114,9 @@ Lo que devuelve `animate()`, `decay()`, `sequence()` y los pasos de una secuenci
 ## Bases portables (trabajo de RC.12)
 
 [Bases portables (trabajo de RC.12)](./portable-foundations): Presencia del puntero, grupos de propiedades, actividad del renderer, dibujos acotados y correcciones nativas de press/shape.
+
+## Entradas de escritorio {#desktop-entries}
+
+- [`appKitMotion(view, options?)`](./native-properties#desktop-motion) de `@rafaelaugusto/jolt/appkit` y [`windowsMotion(element, Windows, options?)`](./native-properties#desktop-motion) de `@rafaelaugusto/jolt/windows` — experimentales; un controlador por `NSView` con layer o `UIElement` XAML. Opciones: `timeScale` (predeterminado `1`) y `reducedMotion: 'user' | 'always' | 'never'` (predeterminado `'user'`).
+- [`owner.animate(values, transition?)`](./native-properties#desktop-springs) — `opacity`, `x`, `y`, `scale`, `scaleX`, `scaleY` y `rotate` bajo un único control. `transition` es el nombre de un spring, un spring o un tween, con `delay` y `repeat` finito. Valores predeterminados: tween de 300 ms con `easeOut` para la opacidad y las listas de keyframes, spring con stiffness 170, damping 26 y mass 1 para traslación, escala y rotación, `delay` 0 y `repeat` 0. `owner.animate(property, to, transition?)` conserva su valor predeterminado de 240 ms con `easeOut`.
+- El control tiene `finished`, `paused`, `pause()`, `play()`/`resume()` y `stop()`/`cancel()`. El controlador tiene `configure(options)`, `suspend()`, `resume()`, `stop(properties?)`, `dispose()` y `suspended` de solo lectura.

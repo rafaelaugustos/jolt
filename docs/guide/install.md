@@ -32,15 +32,19 @@ await animation.finished
 motion.dispose() // release on application/component teardown
 ```
 
-| Import                        | Platform and dependencies                                                         |
-| ----------------------------- | --------------------------------------------------------------------------------- |
-| `@rafaelaugusto/jolt`         | NativeScript; requires `@nativescript/core >=8.9.0`.                              |
-| `@rafaelaugusto/jolt/native`  | Native property adapters; requires NativeScript.                                  |
-| `@rafaelaugusto/jolt/vue`     | NativeScript-Vue; also requires `nativescript-vue >=3.0.0`.                       |
-| `@rafaelaugusto/jolt/web`     | Imperative DOM runtime; no NativeScript, Vue or React installation required.      |
-| `@rafaelaugusto/jolt/web/vue` | Optional Vue DOM adapter; requires `vue ^3.5.0`. See [Vue Web motion](./web-vue). |
+| Import                        | Platform and dependencies                                                                                                           |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `@rafaelaugusto/jolt`         | NativeScript; requires `@nativescript/core >=8.9.0`.                                                                                |
+| `@rafaelaugusto/jolt/native`  | Native property adapters; requires NativeScript.                                                                                    |
+| `@rafaelaugusto/jolt/vue`     | NativeScript-Vue; also requires `nativescript-vue >=3.0.0`.                                                                         |
+| `@rafaelaugusto/jolt/web`     | Imperative DOM runtime; no NativeScript, Vue or React installation required.                                                        |
+| `@rafaelaugusto/jolt/web/vue` | Optional Vue DOM adapter; requires `vue ^3.5.0`. See [Vue Web motion](./web-vue).                                                   |
+| `@rafaelaugusto/jolt/appkit`  | Experimental AppKit owner; the host loads AppKit and QuartzCore. See [desktop motion](./native-properties#desktop-motion).          |
+| `@rafaelaugusto/jolt/windows` | Experimental Windows XAML owner; the host passes its `Windows` namespace. See [desktop motion](./native-properties#desktop-motion). |
 
 NativeScript and NativeScript-Vue are optional peers at the package level so the Web consumer does not install them. They remain required when using their respective native entries. Missing peers produce resolver errors naming `@nativescript/core` or `nativescript-vue`; install the named dependency in the native app. A Web app must import `/web`, including during SSR. The root and `/vue` do not automatically switch platforms.
+
+The desktop entries have no peer dependency. `appKitMotion(view, options?)` uses the AppKit and QuartzCore globals of the host, and `windowsMotion(element, Windows, options?)` takes the `Windows` namespace as an argument; the tested runtimes are `@nativescript/macos-node-api 0.5.0-beta.0` and `@nativescript/windows-napi 1.0.0-beta.20`. Both default to `timeScale: 1` and `reducedMotion: 'user'`; the [API reference](./api#desktop-entries) lists the transition defaults.
 
 The Web API is experimental: it exposes a document-owned runtime with finite playback, continuous motion, scroll and types, without driver registration, internal diagnostics or portable component references. `/core`, deep implementation paths and `/web/react` are not exported. DOM typings are required for the browser API; its reachable declarations do not require native globals. Coordinates use CSS pixels, rotation uses degrees, and scale uses factors. See [finite Web playback](./web-runtime) for capabilities, cleanup and CSS ownership limits.
 

@@ -32,15 +32,19 @@ await animation.finished
 motion.dispose() // 应用结束或组件卸载时释放
 ```
 
-| 导入                          | 平台与依赖                                                          |
-| ----------------------------- | ------------------------------------------------------------------- |
-| `@rafaelaugusto/jolt`         | NativeScript；需要 `@nativescript/core >=8.9.0`。                   |
-| `@rafaelaugusto/jolt/native`  | 原生属性 adapter；需要 NativeScript。                               |
-| `@rafaelaugusto/jolt/vue`     | NativeScript-Vue；另需 `nativescript-vue >=3.0.0`。                 |
-| `@rafaelaugusto/jolt/web`     | 命令式 DOM 运行时；无需安装 NativeScript、Vue 或 React。            |
-| `@rafaelaugusto/jolt/web/vue` | 可选 Vue DOM 适配器；需要 `vue ^3.5.0`。参见 [Vue Web](./web-vue)。 |
+| 导入                          | 平台与依赖                                                                                                      |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `@rafaelaugusto/jolt`         | NativeScript；需要 `@nativescript/core >=8.9.0`。                                                               |
+| `@rafaelaugusto/jolt/native`  | 原生属性 adapter；需要 NativeScript。                                                                           |
+| `@rafaelaugusto/jolt/vue`     | NativeScript-Vue；另需 `nativescript-vue >=3.0.0`。                                                             |
+| `@rafaelaugusto/jolt/web`     | 命令式 DOM 运行时；无需安装 NativeScript、Vue 或 React。                                                        |
+| `@rafaelaugusto/jolt/web/vue` | 可选 Vue DOM 适配器；需要 `vue ^3.5.0`。参见 [Vue Web](./web-vue)。                                             |
+| `@rafaelaugusto/jolt/appkit`  | 实验性 AppKit 控制器；由宿主加载 AppKit 与 QuartzCore。参见[桌面动画](./native-properties#desktop-motion)。     |
+| `@rafaelaugusto/jolt/windows` | 实验性 Windows XAML 控制器；由宿主传入 `Windows` 命名空间。参见[桌面动画](./native-properties#desktop-motion)。 |
 
 NativeScript 和 NativeScript-Vue 在包级别为可选 peer，以避免 Web 消费者安装它们。使用相应原生入口时仍必须安装。缺少 peer 的解析错误会明确指出 `@nativescript/core` 或 `nativescript-vue`；请在原生应用中安装所指依赖。Web 应用必须导入 `/web`，SSR 也一样。根入口和 `/vue` 不会自动切换平台。
+
+桌面入口没有 peer dependency。`appKitMotion(view, options?)` 使用宿主提供的 AppKit 与 QuartzCore 全局对象，`windowsMotion(element, Windows, options?)` 以参数形式接收 `Windows` 命名空间；已测试的运行时为 `@nativescript/macos-node-api 0.5.0-beta.0` 和 `@nativescript/windows-napi 1.0.0-beta.20`。两者默认使用 `timeScale: 1` 和 `reducedMotion: 'user'`；过渡的默认值见 [API 参考](./api#desktop-entries)。
 
 Web API 仍是实验性的：提供 document 所有的 runtime，包含有限播放、连续运动、滚动及类型，不公开 driver 注册、内部诊断或可移植组件引用。`/core`、内部实现路径和 `/web/react` 均未导出。浏览器 API 需要 DOM 类型，但其可达声明不需要原生 globals。坐标使用 CSS 像素，旋转使用度，缩放使用倍率。能力、清理和 CSS 所有权限制见[Web 有限播放](./web-runtime)。
 

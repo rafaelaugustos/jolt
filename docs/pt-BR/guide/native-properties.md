@@ -147,7 +147,7 @@ const move = owner.animate('x', 80, { duration: 350, ease: 'easeOut' })
 const completed = await move.finished
 ```
 
-Crie um controlador por alvo. Uma substituição começa no valor que está na tela. Cancelar ou suspender mantém o valor atual. A promessa finished resolve para false em uma interrupção e true ao concluir. A preferência do sistema por movimento reduzido e a opção explícita aplicam o destino imediatamente. Chame suspend ao suspender o host e dispose ao remover a janela ou a view.
+Crie um controlador por alvo. Uma substituição começa no valor que está na tela. Cancelar mantém o valor atual. A promessa finished resolve para false em uma interrupção e true ao concluir. O controlador segue a preferência do sistema por movimento reduzido; `reducedMotion: true` em uma chamada aplica seus valores sem reprodução. Chame `suspend()` ao suspender o host, `resume()` quando a janela voltar e `dispose()` ao remover a janela ou a view.
 
 <Clip name="appkit-desktop-motion" caption="Janela AppKit no macOS. O botão se move, troca de destino, mantém a opacidade interrompida e volta à opacidade total." />
 
@@ -155,8 +155,48 @@ Crie um controlador por alvo. Uma substituição começa no valor que está na t
 
 ## Escala, rotação e controles de reprodução
 
-AppKit e Windows XAML também animam `scaleX`, `scaleY` (fatores positivos, com 1 para o tamanho original) e `rotate` (graus). Cada propriedade tem seu canal. Substituir a rotação preserva a translação e ambas as escalas. Use `pause()` no controle retornado para segurar o valor exibido e `resume()` para continuar pela duração e pela curva restantes. A mesma promessa `finished` resolve ao concluir ou interromper. `owner.suspend()` cancela inclusive os canais pausados. Respeite a preferência de movimento reduzido do sistema.
+AppKit e Windows XAML também animam `scaleX`, `scaleY` (fatores positivos, com 1 para o tamanho original) e `rotate` (graus). Cada propriedade tem seu canal. Substituir a rotação preserva a translação e ambas as escalas. Use `pause()` no controle retornado para segurar o valor exibido e `resume()` para continuar pela duração e pela curva restantes. A mesma promessa `finished` resolve ao concluir ou interromper. `owner.suspend()` segura todos os canais em execução e `owner.resume()` continua cada um; um controle pausado com `pause()` continua pausado depois de `resume()`.
 
 <Clip :autoplay="false" name="desktop-transforms-appkit" caption="macOS · AppKit — transformações independentes, pausa e retomada pela duração restante." />
 
 <Clip :autoplay="false" name="desktop-transforms-windows" caption="Windows Server 2025 · XAML — transformações independentes, pausa e retomada pela duração restante." />
+
+## Springs, grupos e tempo {#desktop-springs}
+
+Passe um objeto para mover várias propriedades sob um único controle, com um único `finished`. O segundo argumento é uma transição ou o nome de uma spring, como em `animate()` nas outras superfícies. As curvas vêm do compilador compartilhado, então uma receita escrita para mobile ou Web gera os mesmos keyframes aqui.
+
+```ts
+const owner = appKitMotion(nsView, { timeScale: 1, reducedMotion: 'user' })
+
+// Um reveal: opacity e y juntos, depois de um delay.
+const reveal = owner.animate(
+  { opacity: 1, y: 0 },
+  { duration: 300, delay: 80, ease: [0.2, 0, 0, 1] },
+)
+await reveal.finished
+
+// Um press solto em uma spring. scale define scaleX e scaleY.
+owner.animate({ scale: 1 }, { duration: 350, bounce: 0.35 })
+owner.animate({ x: 240 }, 'bouncy')
+```
+
+- **Springs**: `'smooth'`, `'snappy'`, `'bouncy'`, `{ duration, bounce }` ou `{ stiffness, damping, mass }`. Uma spring que substitui um canal em execução parte do valor e da velocidade exibidos.
+- **Tweens**: `duration` em milissegundos, com `ease` sendo qualquer nome de [easing do core](./transitions#tweens) ou uma tupla cubic-bezier `[x1, y1, x2, y2]`.
+- **Tempo**: `delay`, e `repeat` de 0 a 1.000 com `repeatType` e `repeatDelay`. `repeat: Infinity` e `type: 'gravity'` são rejeitados.
+- **Valores**: um número, ou keyframes em que `null` representa o valor exibido. `scale` define os dois eixos; um `scaleX` ou `scaleY` explícito na mesma chamada prevalece.
+
+| Configuração                 | Padrão                                                                                                                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chamada agrupada sem curva   | `opacity`: tween de 300 ms com `easeOut`. Translação, escala e rotação: spring com stiffness 170, damping 26, mass 1. Listas de keyframes: tween de 300 ms com `easeOut`. |
+| Chamada posicional sem curva | Tween de 240 ms com `easeOut`, sem mudança.                                                                                                                               |
+| `delay`, `repeat`            | 0                                                                                                                                                                         |
+| `timeScale`                  | 1                                                                                                                                                                         |
+| `reducedMotion`              | `'user'`                                                                                                                                                                  |
+
+Com movimento reduzido, translação, escala e rotação saltam para os valores finais e a opacidade mantém sua duração, como em [mobile e Web](./configure). `reducedMotion: 'user'` segue a configuração do sistema e a observa enquanto o controlador existe: o AppKit escuta a notificação de acessibilidade do workspace e o Windows escuta `UISettings.AnimationsEnabledChanged`, e os dois leem a configuração de novo a cada `animate()`, `play()` e `resume()`. Uma mudança durante a reprodução conclui os canais espaciais em execução nos valores finais; a opacidade continua. `'always'` e `'never'` substituem a configuração. `reducedMotion: true` em uma chamada aplica todos os valores dela, inclusive a opacidade, sem reprodução.
+
+`timeScale` é uma opção do controlador: `0.5` reproduz os canais na metade da velocidade. `owner.configure({ timeScale, reducedMotion })` altera qualquer uma das duas; uma nova escala de tempo vale para os canais criados depois. O `configure()` do mobile não é compartilhado com as entradas de desktop.
+
+`owner.suspend()` segura cada canal em execução no valor exibido e `owner.resume()` reproduz o tempo restante de cada um. Canais criados durante a suspensão esperam por `resume()`. Um controle pausado com `pause()` continua pausado. `finished` continua pendente enquanto um canal está seguro. `owner.stop()` cancela todos os canais, `owner.stop(['x', 'scale'])` cancela os listados, e `dispose()` cancela tudo e remove o observador do sistema.
+
+Os casos de AppKit acima rodaram em uma janela real no macOS 26.6 com `benchmarks/desktop-motion/appkit-recipes.mjs`, lendo a camada de apresentação durante a reprodução. A redução durante a reprodução foi acionada com `configure({ reducedMotion: 'always' })`; a troca da configuração do sistema em si não foi automatizada. Os casos de Windows são cobertos por testes unitários do driver e rodam no workflow do Windows Server 2025 com `windows-recipes.mjs`; não foram executados em um host Windows local. Valores, gestos, layout e presença não fazem parte das entradas de desktop.
