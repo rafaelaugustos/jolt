@@ -808,9 +808,11 @@ final class SwiftUIAcceptance: XCTestCase {
     click(open)
     let handle = app.descendants(matching: .any)["jolt-sheet-handle"].firstMatch
     XCTAssertTrue(wait { self.label(app, "panel-status").contains("230 pt") })
+    XCTAssertTrue(wait { handle.value as? String == "Compact" })
     let compactY = handle.frame.midY
     click(app.buttons["panel-expand"])
     XCTAssertTrue(wait { handle.frame.midY < compactY - 100 })
+    XCTAssertTrue(wait { handle.value as? String == "Mostly open" })
     click(app.buttons["panel-expand"])
     Thread.sleep(forTimeInterval: 0.5)
     let expandedY = handle.frame.midY
