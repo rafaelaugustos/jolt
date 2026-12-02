@@ -137,6 +137,7 @@ export function prepare(
   options: AnimateOptions | SpringName | undefined,
   presets: ReadonlyMap<string, Preset>,
   count: number,
+  endless = false,
 ): Plan[][] {
   const preset = typeof animation === 'string' ? presets.get(animation) : undefined
   if (typeof animation === 'string' && !preset)
@@ -235,14 +236,18 @@ export function prepare(
           'Named layers compose transforms and opacity; paint properties have independent base ownership.',
         )
       transition.delay += staggerDelay(user.stagger ?? own.stagger, index, count)
+      const repeats =
+        Number.isSafeInteger(transition.repeat) &&
+        transition.repeat >= 0 &&
+        transition.repeat <= 1000
       if (
         !Number.isFinite(transition.delay) ||
-        !Number.isSafeInteger(transition.repeat) ||
-        transition.repeat < 0 ||
-        transition.repeat > 1000
+        !(repeats || (endless && transition.repeat === Infinity))
       )
         throw new RangeError(
-          'Web playback requires a finite delay and 0–1000 integer repeats.',
+          endless
+            ? 'Web playback requires a finite delay and 0–1000 integer repeats or Infinity.'
+            : 'Web playback requires a finite delay and 0–1000 integer repeats; only animate() repeats endlessly.',
         )
       if (
         transition.curve.type === 'tween' &&
