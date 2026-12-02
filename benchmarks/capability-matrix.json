@@ -2757,12 +2757,13 @@
       "symbol": "appKitMotion",
       "webStatus": "platform-specific",
       "counterpart": "WebRuntime.animate",
-      "issues": [516, 531, 532, 559],
-      "contract": "Experimental AppKit Core Animation entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. Source after RC.18.4 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule with the system setting observed, and suspension that holds tracks until resume. Values, gestures, layout and presence are not part of the entry. Web uses its existing DOM animation entry.",
+      "issues": [516, 531, 532, 559, 570],
+      "contract": "Experimental AppKit Core Animation entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. Source after RC.18.4 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule with the system setting observed, and suspension that holds tracks until resume. Scale and rotation pivot on the centre by default; an origin option takes a unit point, and the anchor is restored after frame changes. Values, gestures, layout and presence are not part of the entry. Web uses its existing DOM animation entry.",
       "evidence": [
         "src/desktop/finite.ts",
         "benchmarks/desktop-motion/appkit.mjs",
         "benchmarks/desktop-motion/appkit-recipes.mjs",
+        "benchmarks/desktop-motion/appkit-origin.mjs",
         "test/desktop-motion.spec.ts",
         "docs/guide/native-properties.md"
       ]
@@ -2772,12 +2773,13 @@
       "symbol": "windowsMotion",
       "webStatus": "platform-specific",
       "counterpart": "WebRuntime.animate",
-      "issues": [519, 531, 532, 559],
-      "contract": "Experimental Windows XAML Storyboard entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. Source after RC.18.4 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule and suspension that holds tracks until resume. The new cases run in the Windows workflow and in driver unit tests, not on a local Windows host. Values, gestures, layout and presence are not part of the entry. Web uses its existing DOM animation entry.",
+      "issues": [519, 531, 532, 559, 570],
+      "contract": "Experimental Windows XAML Storyboard entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. Source after RC.18.4 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule and suspension that holds tracks until resume. Scale and rotation pivot on the centre by default through RenderTransformOrigin, restored on dispose; an origin option takes a unit point. The new cases run in the Windows workflow and in driver unit tests, not on a local Windows host. Values, gestures, layout and presence are not part of the entry. Web uses its existing DOM animation entry.",
       "evidence": [
         "src/desktop/finite.ts",
         "benchmarks/desktop-motion/windows.mjs",
         "benchmarks/desktop-motion/windows-recipes.mjs",
+        "benchmarks/desktop-motion/windows-origin.mjs",
         "test/desktop-motion.spec.ts",
         "docs/guide/native-properties.md"
       ]
