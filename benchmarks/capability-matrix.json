@@ -2713,11 +2713,12 @@
       "symbol": "appKitMotion",
       "webStatus": "platform-specific",
       "counterpart": "WebRuntime.animate",
-      "issues": [516, 531, 532],
-      "contract": "Experimental AppKit Core Animation entry in RC.18. One owner per native control supports finite opacity, translation, independent scale factors and rotation in degrees. Each handle can pause and resume its remaining track. Suspension cancels all tracks. Web uses its existing DOM animation entry.",
+      "issues": [516, 531, 532, 559],
+      "contract": "Experimental AppKit Core Animation entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. Source after RC.18.4 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule with the system setting observed, and suspension that holds tracks until resume. Values, gestures, layout and presence are not part of the entry. Web uses its existing DOM animation entry.",
       "evidence": [
         "src/desktop/finite.ts",
         "benchmarks/desktop-motion/appkit.mjs",
+        "benchmarks/desktop-motion/appkit-recipes.mjs",
         "test/desktop-motion.spec.ts",
         "docs/guide/native-properties.md"
       ]
@@ -2727,11 +2728,12 @@
       "symbol": "windowsMotion",
       "webStatus": "platform-specific",
       "counterpart": "WebRuntime.animate",
-      "issues": [519, 531, 532],
-      "contract": "Experimental Windows XAML Storyboard entry in RC.18. One owner per native control supports finite opacity, translation, independent scale factors and rotation in degrees. Each handle can pause and resume its remaining track. Suspension cancels all tracks. Web uses its existing DOM animation entry.",
+      "issues": [519, 531, 532, 559],
+      "contract": "Experimental Windows XAML Storyboard entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. Source after RC.18.4 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule and suspension that holds tracks until resume. The new cases run in the Windows workflow and in driver unit tests, not on a local Windows host. Values, gestures, layout and presence are not part of the entry. Web uses its existing DOM animation entry.",
       "evidence": [
         "src/desktop/finite.ts",
         "benchmarks/desktop-motion/windows.mjs",
+        "benchmarks/desktop-motion/windows-recipes.mjs",
         "test/desktop-motion.spec.ts",
         "docs/guide/native-properties.md"
       ]
@@ -3109,6 +3111,18 @@
         "docs/guide/native-properties.md"
       ],
       "status": "published-with-limits"
+    },
+    {
+      "id": "web-endless-repeat",
+      "issues": [564],
+      "status": "local-unpublished",
+      "limit": "Source after RC.18.4. Web animate(), the scope's animate, presets and numeric motion values accept repeat: Infinity with repeatType and repeatDelay, as native animate() does. The browser plays a window of whole cycles that one timer renews; a hidden document or a suspended scope pauses it. duration is Infinity and progress throws, as on native. Under reduced motion transforms rest at their first keyframe and opacity keeps looping. Sequences, timelines, press and viewport animations stay finite on the Web. A loop needs room for two cycles in the keyframe budget.",
+      "evidence": [
+        "src/web/runtime.ts",
+        "src/web/curve.ts",
+        "benchmarks/web-runtime/endless.spec.ts",
+        "docs/guide/web-runtime.md"
+      ]
     },
     {
       "id": "mobile-keyboard-and-anchor-rc18",
