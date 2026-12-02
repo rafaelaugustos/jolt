@@ -7,6 +7,7 @@ import { Frame, isIOS, type EventData, type View } from '@nativescript/core'
 import { followKeyboard, configure } from '@rafaelaugusto/jolt'
 import { useRoute, useRouter } from 'vue-router-ns'
 import { examples } from './catalog'
+import { runLaunchTaps } from '../launch'
 const { t, locale } = usePreviewI18n()
 const inputTheme = useThemedInput()
 const route = useRoute(),
@@ -46,11 +47,17 @@ function leave() {
   mounted.value = false
   clean()
 }
-onUnmounted(clean)
+let stopTaps: (() => void) | undefined
+onUnmounted(() => {
+  stopTaps?.()
+  clean()
+})
 const themeReveal = useThemeReveal()
-function enter() {
+function enter(event: EventData) {
   mounted.value = true
   themeReveal.enter()
+  stopTaps?.()
+  stopTaps = runLaunchTaps(event.object as View)
 }
 </script>
 <template>
