@@ -106,6 +106,14 @@ public final class NumberRoll {
         animator.start();
     }
 
+    public void pause() {
+        if (animator != null && !ended) animator.pause();
+    }
+
+    public void resume() {
+        if (animator != null && !ended) animator.resume();
+    }
+
     public void cancel() {
         finish(false);
         if (animator != null) animator.cancel();

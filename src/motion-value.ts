@@ -483,11 +483,11 @@ class Root extends Derived {
       // Acceleration and velocity belong to the value's units, not normalized progress.
       const track = createTrack('x', frames, resolved, velocity)
       this.halt(key)
-      return track.end === 0 ? this.jump(track.to, key) : this.start(track, 0, 1, key)
+      return track.end === 0 ? this.settleAt(track.to, key) : this.start(track, 0, 1, key)
     }
     if (span === 0) {
       this.halt(key)
-      return this.jump(frames.at(-1)!, key)
+      return this.settleAt(frames.at(-1)!, key)
     }
 
     // Sampled in the value's own range so springs settle relative to the distance.
@@ -499,17 +499,17 @@ class Root extends Derived {
     )
     this.halt(key)
     return track.end === 0
-      ? this.jump(base + span * track.to, key)
+      ? this.settleAt(base + span * track.to, key)
       : this.start(track, base, span, key)
   }
 
   /** Plays a track sampled in the value's own units, such as a drag release. */
   playTrack(track: Track): PlaybackAnimation {
     this.halt('')
-    return track.end === 0 ? this.jump(track.to, '') : this.start(track, 0, 1, '')
+    return track.end === 0 ? this.settleAt(track.to, '') : this.start(track, 0, 1, '')
   }
 
-  private jump(value: number, key: string): PlaybackAnimation {
+  private settleAt(value: number, key: string): PlaybackAnimation {
     this.rests.set(key, value)
     this.sync()
     const animation = new TimedAnimation(
@@ -814,6 +814,10 @@ export interface SpringValue extends DerivedValue {
   pause(): void
   /** Resume from the held state toward the current source. */
   play(): void
+  /** Hold the current position with zero velocity until `play()`. */
+  stop(): void
+  /** Settle immediately at the source's current value. A held follower stays held. */
+  jump(): void
   /** Current velocity in source units per second. */
   getVelocity(): number
   dispose(): void
@@ -862,6 +866,7 @@ class SpringRoot extends Root {
   private ended = false
   private held = false
   private background = false
+  private readonly instant: boolean
   private suspend = () => {
     this.background = true
     this.updatePause()
@@ -898,6 +903,7 @@ class SpringRoot extends Root {
     if (options.bounce !== undefined && !Number.isFinite(options.bounce))
       throw new RangeError('springValue bounce must be finite.')
     super(initial)
+    this.instant = instant
     const root = source.root
     const graphLease =
       root instanceof GraphRoot && root.live ? root.nativeLease() : undefined
@@ -991,6 +997,23 @@ class SpringRoot extends Root {
       this.held = false
       this.updatePause()
     }
+  }
+  override stop() {
+    if (this.ended) return
+    this.held = true
+    this.node.paused(true)
+    this.node.rest?.()
+    this.demandChanged()
+    this.notify()
+  }
+  jump() {
+    if (this.ended) return
+    const frozen = this.held || this.background
+    if (frozen) this.node.paused(false)
+    this.node.reduced(true)
+    this.node.reduced(this.instant || reducedMotion())
+    if (frozen) this.node.paused(true)
+    this.notify()
   }
   private updatePause() {
     this.node.paused(this.held || this.background)

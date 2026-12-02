@@ -21,6 +21,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)releaseInput:(double)target velocity:(double)velocity;
 - (void)setReduced:(BOOL)value;
 - (void)setPaused:(BOOL)value;
+- (void)rest;
 - (JoltLiveSpringBinding *)bind:(UIView *)view property:(NSString *)property mappings:(NSString *)mappings;
 - (JoltLiveSpringBinding *)bindImage:(JoltImageEffect *)effect parameter:(NSString *)parameter;
 - (void)dispose;

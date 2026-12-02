@@ -32,8 +32,8 @@ public final class ParticleEmitter extends Drawable implements Choreographer.Fra
         @Override public void onChange(boolean selfChange) { if (disabled()) stop(); }
     };
     private Listener listener;
-    private boolean started, stopped, observing;
-    private long began, lastFrame, frames, draws, workNanos, drawNanos;
+    private boolean started, stopped, observing, paused;
+    private long began, pausedAt, lastFrame, frames, draws, workNanos, drawNanos;
     private float originX, originY, corner;
     private final Runnable expire = new Runnable() { @Override public void run() { stop(); } };
     private final long deadline;
@@ -89,13 +89,29 @@ public final class ParticleEmitter extends Drawable implements Choreographer.Fra
         choreographer.postFrameCallback(this);
     }
 
+    /** Holds the simulation and its deadline; live particles stay drawn where they are. */
+    public void pause() {
+        if (!started || stopped || paused) return;
+        paused = true; pausedAt = SystemClock.uptimeMillis();
+        choreographer.removeFrameCallback(this);
+        handler.removeCallbacks(expire);
+    }
+    public void resume() {
+        if (!paused || stopped) return;
+        paused = false; lastFrame = 0;
+        began += SystemClock.uptimeMillis() - pausedAt;
+        if (deadline >= 0) handler.postDelayed(expire, Math.max(0, deadline - (SystemClock.uptimeMillis() - began)));
+        choreographer.postFrameCallback(this);
+    }
+    public boolean isPaused() { return paused; }
+
     /** Layout/identity checks at JS boundaries; moving views otherwise stay in their native overlay. */
     public void refresh(float cornerPixels) {
         corner = Math.max(0, cornerPixels);
         if (!stopped && started && !valid()) stop();
     }
     @Override public void doFrame(long frameTimeNanos) {
-        if (stopped) return;
+        if (stopped || paused) return;
         long workStart = System.nanoTime();
         if (!valid()) { stop(); return; }
         if (lastFrame != 0) intervals[(int)((frames - 1) % intervals.length)] = frameTimeNanos - lastFrame;

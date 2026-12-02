@@ -54,6 +54,8 @@ export interface LiveNode {
   inputs(rest: number, inputs: readonly LiveInput[]): void
   reduced(value: boolean): void
   paused(value: boolean): void
+  /** Drops the velocity where the node is. Absent on a binary built before it existed. */
+  rest?(): void
   bind(view: View, property: LiveProperty, maps: readonly LiveMapping[]): LiveBinding
   dispose(): void
 }
@@ -176,6 +178,7 @@ const nativeDriver: LiveSpringDriver = {
         inputs: (rest, inputs) => native.setInputs(rest, JSON.stringify(inputs)),
         reduced: (value) => native.setReduced(value),
         paused: (value) => native.setPaused(value),
+        rest: () => native.rest?.(),
         bind(view, property, maps) {
           const binding = native.bind(
             view.nativeViewProtected,
@@ -227,6 +230,7 @@ const nativeDriver: LiveSpringDriver = {
       inputs: (rest, inputs) => native.setInputsRest(JSON.stringify(inputs), rest),
       reduced: (value) => native.setReduced(value),
       paused: (value) => native.setPaused(value),
+      rest: () => native.rest?.(),
       bind(view, property, maps) {
         if (isLivePaint(property)) {
           if (typeof JoltLivePaint === 'undefined')

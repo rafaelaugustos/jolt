@@ -3,6 +3,12 @@ import { toView } from './animate.js'
 import type { Target } from './types.js'
 import { reducedMotion } from './config.js'
 import { shimmerDefinition } from './core/loading.js'
+import {
+  effectHandle,
+  holdLayer,
+  releaseLayer,
+  type EffectHandle,
+} from './effect-handle.js'
 
 export interface ShimmerOptions {
   /** Milliseconds per sweep. Defaults to 1500. */
@@ -18,20 +24,22 @@ type MaskedView = UIView & { originalMask?: CALayer | null }
 /**
  * Sweeps a native gradient mask across an iOS placeholder until stopped.
  * Waits for layout, respects Reduce Motion and pauses while the view is unloaded.
- * Android is a no-op. Returns an idempotent cleanup function.
+ * Android is a no-op. Returns an idempotent cleanup function that can also
+ * `pause()`/`play()` and `suspend()`/`resume()` the sweep.
  */
-export function shimmer(target: Target, options: ShimmerOptions = {}): () => void {
+export function shimmer(target: Target, options: ShimmerOptions = {}): EffectHandle {
   const view = toView(target)
   const duration = options.duration ?? shimmerDefinition.duration
   if (!Number.isFinite(duration) || duration <= 0)
     throw new RangeError('Shimmer duration must be a positive finite number.')
   running.get(view)?.()
-  if (!isIOS) return () => {}
-  return new Shimmer(view, duration).stop
+  if (!isIOS) return effectHandle()
+  return effectHandle(new Shimmer(view, duration))
 }
 
 class Shimmer {
   private stopped = false
+  private held = false
   private queued = false
   private waitingForLoad: boolean
   private native: MaskedView | undefined
@@ -62,6 +70,17 @@ class Shimmer {
     view.style.off('backgroundInternalChange', this.schedule)
     if (running.get(view) === this.stop) running.delete(view)
     this.unloaded()
+  }
+
+  get ended() {
+    return this.stopped
+  }
+
+  hold(held: boolean) {
+    this.held = held
+    if (!this.gradient) return
+    if (held) holdLayer(this.gradient)
+    else releaseLayer(this.gradient)
   }
 
   private loaded = () => {
@@ -132,6 +151,7 @@ class Shimmer {
         area.size.width * 3,
         area.size.height,
       )
+      if (this.held) holdLayer(gradient)
     } finally {
       CATransaction.commit()
     }
