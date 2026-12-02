@@ -56,7 +56,7 @@ Since **0.1.0-rc.4**, safe-area insets come from the host, in DIPs. Core already
 
 ## Android predictive back {#android-predictive-back}
 
-**Source follow-up to RC.18.4, not yet published.** On Android 14 (API 34) and later, a dismissible sheet follows the system back gesture before it commits. The app opts in to predictive back in its manifest and must be rebuilt with this version's native code:
+**Since 0.1.0-rc.19.** On Android 14 (API 34) and later, a dismissible sheet follows the system back gesture before it commits. The app opts in to predictive back in its manifest and must be rebuilt with this version's native code:
 
 ```xml
 <application android:enableOnBackInvokedCallback="true">

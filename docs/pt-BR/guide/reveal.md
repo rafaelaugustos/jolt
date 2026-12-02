@@ -64,7 +64,7 @@ No Android, uma escala de duração de animação igual a zero conta como Reduzi
 
 ## Android
 
-**Código posterior à RC.18.4, ainda não publicado.** O Android executa as duas funções com as mesmas opções por meio de `ViewAnimationUtils.createCircularReveal`, sem código nativo adicional. O animator da plataforma é o dono do recorte, o que muda alguns detalhes:
+**Desde a 0.1.0-rc.19.** O Android executa as duas funções com as mesmas opções por meio de `ViewAnimationUtils.createCircularReveal`, sem código nativo adicional. O animator da plataforma é o dono do recorte, o que muda alguns detalhes:
 
 - O centro é fixo em cada animação. Interromper sem informar um ponto continua a partir do círculo que está na tela. Informar um novo ponto começa nele com o raio atual.
 - A plataforma remove o recorte quando o animator termina ou é cancelado. `stop()`, uma nova chamada, uma mudança de tamanho, a troca da view nativa e o unload resolvem com `false` e não deixam recorte na view.

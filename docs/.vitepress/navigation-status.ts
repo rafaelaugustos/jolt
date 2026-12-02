@@ -11,6 +11,18 @@ type Marker = {
 // Curated capability changes, not page edit timestamps. Review at each release.
 // Beta describes API maturity and does not expire with a release badge.
 const markers: Record<string, Marker> = {
+  reveal: { status: 'updated', edition: '0.1.0-rc.19', availability: 'source' },
+  'bottom-sheet': { status: 'updated', edition: '0.1.0-rc.19', availability: 'source' },
+  'scroll-header': { status: 'updated', edition: '0.1.0-rc.19', availability: 'source' },
+  haptics: { status: 'updated', edition: '0.1.0-rc.19', availability: 'source' },
+  lists: { status: 'updated', edition: '0.1.0-rc.19', availability: 'source' },
+  shimmer: { status: 'updated', edition: '0.1.0-rc.19', availability: 'source' },
+  'native-properties': {
+    status: 'updated',
+    edition: '0.1.0-rc.19',
+    availability: 'source',
+  },
+  'accessibility-text': { status: 'new', edition: '0.1.0-rc.19', availability: 'source' },
   'web-platforms': {
     status: 'updated',
     edition: '0.1.0-rc.18.3',
@@ -36,12 +48,10 @@ const markers: Record<string, Marker> = {
   },
   gestures: { status: 'updated', edition: '0.1.0-rc.16', availability: 'published' },
   reorder: { status: 'updated', edition: '0.1.0-rc.16', availability: 'published' },
-  lists: { status: 'updated', edition: '0.1.0-rc.16', availability: 'published' },
   'swiftui-motion': { status: 'beta', availability: 'published' },
   'swiftui-advanced': { status: 'beta', availability: 'published' },
   'web-frameworks': { status: 'beta', availability: 'published' },
   'portable-tools': { status: 'beta', availability: 'published' },
-  'web-runtime': { status: 'beta', availability: 'published' },
   swiftui: { status: 'beta', availability: 'published' },
   'swiftui-characters': { status: 'beta', availability: 'published' },
   'swiftui-geometry': { status: 'beta', availability: 'published' },

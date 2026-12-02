@@ -31,11 +31,11 @@ if (card) {
 
 Create the runtime after browser mounting and call `motion.dispose()` when its application or component is torn down. The optional [`/web/vue` adapter](./web-vue) manages resources through Vue's lifecycle. The root import and `/vue` target NativeScript; they do not switch automatically to the DOM.
 
-The Web APIs are **experimental**. Start with the [Web runtime](./web-runtime), then explore [continuous motion](./web-dynamic), [gestures and scroll](./web-gestures), and [gradients, loading and text](./web-effects). Each guide documents its supported targets and limits.
+Start with the [Web runtime](./web-runtime), then explore [continuous motion](./web-dynamic), [gestures and scroll](./web-gestures), and [gradients, loading and text](./web-effects). Each guide documents its supported targets and limits.
 
 ## SwiftUI (Beta)
 
-The **0.1.0-rc.18.4 (Beta)** SwiftUI adapter runs on iOS 17+ and macOS 14+, without NativeScript or JavaScript. Install the `JoltSwiftUI` product from the [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift) package repository, tag `v0.1.0-rc.18.4`. See [installation](./swiftui), [ownership](./swiftui-motion) and [interaction/geometry](./swiftui-geometry) for platform limits.
+The **0.1.0-rc.19 (Beta)** SwiftUI adapter runs on iOS 17+ and macOS 14+, without NativeScript or JavaScript. Install the `JoltSwiftUI` product from the [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift) package repository, tag `v0.1.0-rc.19`. See [installation](./swiftui), [ownership](./swiftui-motion) and [interaction/geometry](./swiftui-geometry) for platform limits.
 
 ## Why not `view.animate()`
 

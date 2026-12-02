@@ -1,6 +1,6 @@
 # Composição portável
 
-Disponível em `0.1.0-rc.12.1`, pelo [PR #428](https://github.com/rafaelaugustos/jolt/pull/428) (#424–#427, #386 e #385). Os contratos nativos existentes compartilham definições, políticas e ciclo de vida com adaptadores de navegador. Instale os pacotes na mesma versão e recompile os apps nativos. As APIs Web continuam experimentais. A #385 agora tem aceite emulado aprovado; entrega e precisão físicas continuam sem validação.
+Disponível em `0.1.0-rc.12.1`, pelo [PR #428](https://github.com/rafaelaugustos/jolt/pull/428) (#424–#427, #386 e #385). Os contratos nativos existentes compartilham definições, políticas e ciclo de vida com adaptadores de navegador. Instale os pacotes na mesma versão e recompile os apps nativos. A #385 agora tem aceite emulado aprovado; entrega e precisão físicas continuam sem validação.
 
 ## Recursos retidos {#lifecycle}
 

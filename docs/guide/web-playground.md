@@ -16,7 +16,7 @@
 
 ## What actually runs
 
-All previews use the existing experimental Jolt Web runtime. Only the selected experiment is mounted. Leaving the viewport suspends its scope; returning recreates it. Switching demos or leaving the page disposes listeners, effects and DOM ownership. Resizing rebuilds geometry-dependent bounds. The site and operating system reduced-motion preferences remain respected.
+All previews use the existing Jolt Web runtime. Only the selected experiment is mounted. Leaving the viewport suspends its scope; returning recreates it. Switching demos or leaving the page disposes listeners, effects and DOM ownership. Resizing rebuilds geometry-dependent bounds. The site and operating system reduced-motion preferences remain respected.
 
 Code snippets show the core integration and assume mounted DOM refs. The linked API guide supplies markup requirements, lifecycle details and limitations. Shared navigation changes a local demo scene; the application still owns its routes. The Vue adapter is documented in [Web integration](./web-vue). Drop targets, named cues, motion paths, 3D rotation and shadow channels are covered in [Interaction and depth](./interaction-depth); property groups and drawing batches are covered in [Portable foundation](./portable-foundations).
 

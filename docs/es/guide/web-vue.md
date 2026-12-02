@@ -4,9 +4,9 @@ La [composición portable](./portable-composition), disponible en `0.1.0-rc.12.1
 
 **También en RC.7:** [ámbitos, puntero/viewport y configuración continua Vue](./web-lifecycle), además de [geometría de overlays, elementos compartidos, recetas y diagnóstico](./web-interactions). La adopción en Mavis sigue separada.
 
-**Desde RC.7:** [colores, bordes, pintura continua, tamaño real, FLIP y escenas con seek](./web-visual) amplían este runtime. Las APIs Web siguen experimentales; la paridad completa continúa en [#236](https://github.com/rafaelaugustos/jolt/issues/236).
+**Desde RC.7:** [colores, bordes, pintura continua, tamaño real, FLIP y escenas con seek](./web-visual) amplían este runtime. La paridad completa continúa en [#236](https://github.com/rafaelaugustos/jolt/issues/236).
 
-La entrada experimental `@rafaelaugusto/jolt/web/vue` se incluye en **0.1.0-rc.5** y conecta una ref DOM declarada al [runtime Web](./web-runtime). Instala Vue 3.5 por separado. `/vue` conserva su significado NativeScript; `/web` imperativo no instala Vue. Consulta la [instalación](./install#experimental-web-candidate).
+La entrada `@rafaelaugusto/jolt/web/vue` está disponible desde **0.1.0-rc.5** y conecta una ref DOM declarada al [runtime Web](./web-runtime). Instala Vue 3.5 por separado. `/vue` conserva su significado NativeScript; `/web` imperativo no instala Vue. Consulta la [instalación](./install#experimental-web-candidate).
 
 <Clip name="web-vue-chromium" :width="720" caption="Chromium 156 en macOS arm64: entrada real de puntero y teclado invierte una salida, presiona la tarjeta, cambia la escala de la aplicación durante la pulsación, sustituye la superficie y completa ocultar/mostrar. Captura del navegador a velocidad original; no mide un dispositivo físico." />
 
@@ -34,7 +34,7 @@ const motion = useWebMotion(surface, {
 </template>
 ```
 
-Llama al composable sincrónicamente en `setup`. Crea el runtime bajo demanda para el documento del destino. La importación y el renderizado SSR no necesitan globals del navegador. `animate`, `set`, `press` y `stop` usan la ref DOM montada actual; antes del montaje o después de destruir el scope lanzan un error. `configure` sigue la política Web. Las instancias de componentes, la búsqueda mediante `$el` y las refs genéricas de componentes compuestos quedan fuera del contrato experimental.
+Llama al composable sincrónicamente en `setup`. Crea el runtime bajo demanda para el documento del destino. La importación y el renderizado SSR no necesitan globals del navegador. `animate`, `set`, `press` y `stop` usan la ref DOM montada actual; antes del montaje o después de destruir el scope lanzan un error. `configure` sigue la política Web. Las instancias de componentes, la búsqueda mediante `$el` y las refs genéricas de componentes compuestos quedan fuera de este contrato.
 
 El objeto `transition` proporciona `css: false`, entrada, salida y cancelación. Vincúlalo a `Transition` de Vue y conserva hooks de aplicación como `@before-leave` y `@after-leave`. Las recetas usan los mismos keyframes y transiciones del runtime imperativo y deben tener duración finita. El adaptador no añade otro solver ni bucle por frame.
 

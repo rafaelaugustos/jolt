@@ -2,7 +2,7 @@
 
 有些控制器会为它管理的元素提供标签、朗读值或具名操作。这些字符串都有英文默认值，也都有可以替换它的选项：翻译后的应用不会在界面中间读出英文，也可以用“半开”代替 `50%`。应用自己传入的文本（例如面板的 `label` 或放置目标的 `label`）会按原样朗读。
 
-NativeScript 的选项自 **0.1.0-beta.17** 起提供，面板的 `value` 自 **0.1.0-rc.4** 起提供。Web 面板的 `accessibility` 选项和 SwiftUI 参数在 **0.1.0-rc.18.4** 之后提供（[#563](https://github.com/rafaelaugustos/jolt/issues/563)）；在此之前，这两个平台朗读表格中的默认值。
+NativeScript 的选项自 **0.1.0-beta.17** 起提供，面板的 `value` 自 **0.1.0-rc.4** 起提供。Web 面板的 `accessibility` 选项和 SwiftUI 参数自 **0.1.0-rc.19** 起提供（[#563](https://github.com/rafaelaugustos/jolt/issues/563)）；在此之前，这两个平台朗读表格中的默认值。
 
 ## NativeScript {#nativescript}
 

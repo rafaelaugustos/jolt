@@ -16,7 +16,7 @@
 
 ## Qué se ejecuta
 
-Los previews usan el runtime experimental Jolt Web existente. Solo se monta el experimento seleccionado. Fuera del viewport se suspende su scope; al volver se recrea. Cambiar de demo o salir libera listeners, efectos y vínculos DOM. Redimensionar recalcula los límites. Se respetan las preferencias de movimiento reducido del sitio y del sistema.
+Los previews usan el runtime Jolt Web existente. Solo se monta el experimento seleccionado. Fuera del viewport se suspende su scope; al volver se recrea. Cambiar de demo o salir libera listeners, efectos y vínculos DOM. Redimensionar recalcula los límites. Se respetan las preferencias de movimiento reducido del sitio y del sistema.
 
 Los fragmentos muestran la integración principal con refs DOM ya montadas. La guía de API detalla estructura, ciclo de vida y límites. La navegación compartida cambia una escena local; las rutas pertenecen a la aplicación. El adaptador Vue está en [Integración Web](./web-vue). Los destinos de drop, eventos con nombre, trayectorias, rotación 3D y canales de sombra están en [Interacción y profundidad](./interaction-depth); los grupos de propiedades y el dibujo por lotes están en [Base portátil](./portable-foundations).
 

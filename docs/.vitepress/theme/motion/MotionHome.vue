@@ -136,8 +136,7 @@ async function copyInstall() {
         }}</span>
         <div>
           <span>NativeScript</span><span class="hero-divider">/</span><span>iOS</span
-          ><span>Android</span><span class="hero-divider">/</span
-          ><span>Web <sup>EXPERIMENTAL</sup></span>
+          ><span>Android</span><span class="hero-divider">/</span><span>Web</span>
         </div>
         <a href="#collection" :aria-label="t(labels.explore)">↓</a>
       </div>

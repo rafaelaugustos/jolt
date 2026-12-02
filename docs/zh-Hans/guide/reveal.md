@@ -64,7 +64,7 @@ await closing // true if it reached the hidden state
 
 ## Android {#android}
 
-**RC.18.4 之后的源码更新，尚未发布。** Android 通过 `ViewAnimationUtils.createCircularReveal` 以相同的选项运行这两个函数，无需额外的原生代码。裁剪由平台 animator 持有，因此有几处细节不同：
+**自 0.1.0-rc.19 起提供。** Android 通过 `ViewAnimationUtils.createCircularReveal` 以相同的选项运行这两个函数，无需额外的原生代码。裁剪由平台 animator 持有，因此有几处细节不同：
 
 - 每次动画的圆心固定。中断时不传入点，会从屏幕上当前的圆继续；传入新的点，则以当前半径从该点开始。
 - animator 结束或被取消时，平台会移除裁剪。`stop()`、后续调用、尺寸变化、原生视图被替换以及卸载都会以 `false` 解析，并且不会在视图上留下裁剪。
