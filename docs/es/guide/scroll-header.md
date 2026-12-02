@@ -99,6 +99,84 @@ Pausar, pasar a segundo plano, descargar la lista, reemplazar, desechar o llamar
 <Clip name="scroll-header-refresh-ios" caption="iPhone 17 Pro físico, iOS 27.2, interfaz en inglés: gesto real, indicador nativo, error y reintento, desplazamiento durante la carga con posición conservada, Reducir movimiento y listas cortas/vacías. Grabación nativa de XCTest a velocidad original, datos locales; sin medición de FPS." />
 <Clip name="scroll-header-refresh-android" caption="Emulador Android 16 / API 36, interfaz en inglés: gestos ADB reales, una actualización activa, error/reintento, posición estable durante la carga, Reducir movimiento y listas cortas/vacías. Velocidad original; indicadores de toque reales. Validación funcional en emulador." />
 
+### Colores, indicador propio y anuncios {#refresh-indicator}
+
+**Código posterior a RC.18.4, aún no publicado.** Los colores del anillo son opciones y pueden cambiar sin recrear el controlador:
+
+```ts
+const page = scrollHeader(list, {
+  // ...
+  refreshIndicator: { color: '#D7EDA8', backgroundColor: '#10261F' },
+  refreshAnnouncements: {
+    started: 'Actualizando',
+    succeeded: 'Lista actualizada',
+    failed: 'No se pudo actualizar',
+  },
+})
+
+// Al cambiar de tema. Los colores omitidos conservan su valor.
+page.setRefreshIndicator({ color: '#193D34', backgroundColor: '#F4F0E7' })
+```
+
+`color` pinta el anillo y `backgroundColor` el disco que hay detrás. Ambos aceptan una cadena de color CSS o un `Color` de Core; los valores predeterminados siguen siendo `#193D34` sobre `#F4F0E7`. `setRefreshIndicator()` repinta el anillo existente, sin recrear el controlador ni interrumpir una actualización en curso.
+
+`refreshIndicator: false`, o `setRefreshIndicator(false)`, oculta el anillo nativo y conserva el gesto, el umbral y el ciclo de actualización. `state.pull` es la distancia actual del arrastre en DIPs. Con el anillo oculto, `onState` también se llama en cada cambio de ese valor, para que la app dibuje su propio indicador con `state.pull`, `refreshThreshold` y `state.refresh`:
+
+```ts
+scrollHeader(list, {
+  // ...
+  refreshIndicator: false,
+  refreshThreshold: 80,
+  onState(state) {
+    mark.text =
+      state.refresh === 'refreshing'
+        ? 'Actualizando…'
+        : state.refresh === 'armed'
+          ? 'Suelta para actualizar'
+          : state.pull > 0
+            ? `Desliza ${Math.round((state.pull / 80) * 100)}%`
+            : ''
+  },
+})
+```
+
+Esos callbacks se ejecutan en el hilo de JavaScript, uno por muestra del arrastre. Con el anillo nativo visible, `onState` sigue informando solo de las transiciones de estado.
+
+#### Qué oye un lector de pantalla {#refresh-announcements}
+
+El anillo es decorativo y queda oculto para las tecnologías de asistencia, y Jolt no elige las palabras por la app. Sin `refreshAnnouncements`, VoiceOver y TalkBack no dicen nada cuando una actualización empieza o termina. Cada texto presente se publica como anuncio nativo:
+
+| Texto       | Se pronuncia cuando                                                           |
+| ----------- | ----------------------------------------------------------------------------- |
+| `started`   | Se suelta un arrastre más allá del umbral, o `refresh()` inicia una petición. |
+| `succeeded` | `onRefresh` terminó sin error.                                                |
+| `failed`    | `onRefresh` lanzó o rechazó, después de `onRefreshError`.                     |
+
+La cancelación es silenciosa. Los anuncios usan `UIAccessibilityAnnouncementNotification` en iOS y `announceForAccessibility` en Android, y solo se pronuncian con un lector de pantalla activo. Una app que prefiera anunciarlo por su cuenta llama a `view.accessibilityAnnouncement(texto)` de Core en los mismos momentos: al inicio de `onRefresh`, después de `commit()` y en `onRefreshError`. Deslizar requiere un gesto que no siempre está disponible con un lector de pantalla, así que conserva un botón que llame a `refresh()`.
+
+#### Web {#refresh-web}
+
+El [`scrollHeader`](./web-gestures#header) de Web no dibuja ningún indicador, así que no hay nada que recolorear ni ocultar. `header.state.pull`, en píxeles CSS, y `header.state.refreshing` describen el arrastre; la página dibuja su propio indicador y le da estilo con CSS. El anuncio sale de una región viva de la propia página:
+
+```html
+<p id="refresh-status" role="status" aria-live="polite"></p>
+```
+
+```ts
+scope.scrollHeader(scroller, {
+  // ...
+  async onRefresh(context) {
+    status.textContent = 'Actualizando'
+    const next = await fetchRows()
+    const done = await context.commit(() => replaceRows(next))
+    if (done) status.textContent = 'Lista actualizada'
+  },
+  onRefreshError() {
+    status.textContent = 'No se pudo actualizar'
+  },
+})
+```
+
 ## Offset, geometría y anclajes {#offset-geometry-and-anchors}
 
 La altura del héroe se mide después del diseño; la barra de herramientas proporciona su altura mínima. Los `expandedHeight` y `minimumHeight` explícitos anulan estas mediciones. El rango de colapso es `expanded − minimum` y la fila cero ocupa `expanded + section`. La sección se mueve desde la parte inferior del héroe hasta la parte inferior de la barra de herramientas. Una vez fijado, el desplazamiento continúa a través de la lista virtualizada sin un segundo propietario de desplazamiento.

@@ -847,7 +847,7 @@
       "webStatus": "published",
       "counterpart": "scrollHeader",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [],
+      "issues": [562],
       "evidence": ["src/index.ts", "src/web/public.ts"]
     },
     {

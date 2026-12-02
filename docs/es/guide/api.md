@@ -57,7 +57,7 @@ Disponible en RC.12: [interacción y profundidad](./interaction-depth) añade dr
 - [`world.attach()` / `world.snapTo()`](./physics-attachments) — resortes de anclaje nativos y puntos de liberación.
 - [`world.spring(id, options | null)`](./physics-attachments#body-springs) — resortes entre centros de círculos.
 - [`sensor(kind, options)`](./device-sensors): fuentes nativas opcionales de rotación/gravedad para valores de movimiento, fijaciones y resortes.
-- [`scrollHeader(list, options)`](./scroll-header) — Composición nativa de Core ListView: héroe medido, paralaje, transferencia de título, sección fijada y anclajes de elementos estables. Actualización nativa opcional con `onRefresh` y `ScrollHeaderSurface`.
+- [`scrollHeader(list, options)`](./scroll-header) — Composición nativa de Core ListView: héroe medido, paralaje, transferencia de título, sección fijada y anclajes de elementos estables. Actualización nativa opcional con `onRefresh` y `ScrollHeaderSurface`; `refreshIndicator` define los colores del anillo o lo oculta.
 - [`scrollLinked(scrollView, target, keyframes, { range, axis? })`](./scroll-linked) — devuelve una función de limpieza.
 - [`animateItems(list, keyframes | preset, options?)`](./lists) — filas tal como aparecen, con `once`; devuelve una función de limpieza.
 - [`followKeyboard(target, options?)`](./keyboard) — mueve una vista con el teclado en iOS y Android 7+; devuelve una función de limpieza.

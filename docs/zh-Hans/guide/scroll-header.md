@@ -99,6 +99,84 @@ page.cancelRefresh()
 <Clip name="scroll-header-refresh-ios" caption="实体 iPhone 17 Pro，iOS 27.2，英文界面：真实下拉松手、原生加载、失败重试、加载期间滚动并保持当前位置、减少动态效果及短列表和空列表。XCTest 原生录屏，原速，本地示例数据；非帧率测试。" />
 <Clip name="scroll-header-refresh-android" caption="Android 16 / API 36 模拟器，英文界面：真实 ADB 手势、单个更新、失败重试、加载期间保持行位置、减少动态效果及短列表和空列表。原速，触摸标记来自真实输入；仅验证模拟器功能。" />
 
+### 指示器的颜色、自绘与播报 {#refresh-indicator}
+
+**RC.18.4 之后的源码更新，尚未发布。** 圆环的颜色是选项，可以在不重建控制器的情况下更改：
+
+```ts
+const page = scrollHeader(list, {
+  // ...
+  refreshIndicator: { color: '#D7EDA8', backgroundColor: '#10261F' },
+  refreshAnnouncements: {
+    started: '正在刷新',
+    succeeded: '列表已更新',
+    failed: '刷新失败',
+  },
+})
+
+// 切换主题时调用。省略的颜色保持原值。
+page.setRefreshIndicator({ color: '#193D34', backgroundColor: '#F4F0E7' })
+```
+
+`color` 绘制圆环，`backgroundColor` 绘制其后的圆盘。两者都接受 CSS 颜色字符串或 Core 的 `Color`；默认值仍为 `#F4F0E7` 上的 `#193D34`。`setRefreshIndicator()` 会重绘现有圆环，不会重建控制器，也不会打断正在进行的刷新。
+
+`refreshIndicator: false` 或 `setRefreshIndicator(false)` 会隐藏原生圆环，手势、阈值和刷新生命周期保持不变。`state.pull` 是当前下拉距离，单位为 DIP。圆环隐藏时，该值每次变化也会调用 `onState`，应用可以根据 `state.pull`、`refreshThreshold` 和 `state.refresh` 绘制自己的指示器：
+
+```ts
+scrollHeader(list, {
+  // ...
+  refreshIndicator: false,
+  refreshThreshold: 80,
+  onState(state) {
+    mark.text =
+      state.refresh === 'refreshing'
+        ? '正在刷新…'
+        : state.refresh === 'armed'
+          ? '松手刷新'
+          : state.pull > 0
+            ? `下拉 ${Math.round((state.pull / 80) * 100)}%`
+            : ''
+  },
+})
+```
+
+这些回调在 JavaScript 线程上运行，每个下拉采样一次。原生圆环可见时，`onState` 仍然只报告状态切换。
+
+#### 屏幕阅读器会读出什么 {#refresh-announcements}
+
+圆环只是装饰，对辅助技术隐藏，Jolt 也不会替应用决定措辞。未设置 `refreshAnnouncements` 时，刷新开始或结束时 VoiceOver 和 TalkBack 都不会朗读任何内容。提供的每段文本都会作为原生播报发出：
+
+| 文本        | 朗读时机                                           |
+| ----------- | -------------------------------------------------- |
+| `started`   | 下拉超过阈值后松手，或 `refresh()` 发起请求。      |
+| `succeeded` | `onRefresh` 正常完成。                             |
+| `failed`    | `onRefresh` 抛出或拒绝，在 `onRefreshError` 之后。 |
+
+取消时不播报。播报在 iOS 上使用 `UIAccessibilityAnnouncementNotification`，在 Android 上使用 `announceForAccessibility`，只有屏幕阅读器运行时才会朗读。希望自行播报的应用可以在相同的时机调用 Core 的 `view.accessibilityAnnouncement(text)`：`onRefresh` 开始时、`commit()` 之后以及 `onRefreshError` 中。下拉需要屏幕阅读器用户不一定能完成的手势，因此请保留一个调用 `refresh()` 的按钮。
+
+#### Web {#refresh-web}
+
+Web 的 [`scrollHeader`](./web-gestures#header) 不绘制指示器，因此没有可以改色或隐藏的内容。`header.state.pull`（CSS 像素）和 `header.state.refreshing` 描述下拉状态；页面自行绘制指示器并用 CSS 设置样式。播报来自页面自己的实时区域：
+
+```html
+<p id="refresh-status" role="status" aria-live="polite"></p>
+```
+
+```ts
+scope.scrollHeader(scroller, {
+  // ...
+  async onRefresh(context) {
+    status.textContent = '正在刷新'
+    const next = await fetchRows()
+    const done = await context.commit(() => replaceRows(next))
+    if (done) status.textContent = '列表已更新'
+  },
+  onRefreshError() {
+    status.textContent = '刷新失败'
+  },
+})
+```
+
 ## 偏移、几何形状和锚点 {#offset-geometry-and-anchors}
 
 布局后测量英雄高度；工具栏提供其最小高度。显式 `expandedHeight` 和 `minimumHeight` 会覆盖这些测量值。折叠范围为`expanded − minimum`，第0行占据`expanded + section`。该部分从英雄的底部移动到工具栏的底部。一旦固定，滚动将继续浏览虚拟列表，而无需第二个滚动所有者。
