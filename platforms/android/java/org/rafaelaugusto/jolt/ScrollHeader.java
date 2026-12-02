@@ -41,7 +41,8 @@ public final class ScrollHeader implements ViewTreeObserver.OnScrollChangedListe
     private final WeakHashMap<View,Integer> coveredRows=new WeakHashMap<>();
     private boolean enabled, disposed;
     private ScrollHeaderSurface surface;
-    private boolean refreshEnabled, reduced, eligible, pulling;
+    private boolean refreshEnabled, reduced, eligible, pulling, indicatorVisible=true;
+    private int ringColor=0xff193d34, discColor=0xfff4f0e7;
     private float startX, startY;
     private double pull, refreshThreshold=80;
     private int refreshState, refreshRequests, refreshDraws;
@@ -60,6 +61,7 @@ public final class ScrollHeader implements ViewTreeObserver.OnScrollChangedListe
     public void configure(String options) {
         try {JSONObject c=new JSONObject(options);handoff=c.getDouble(c.optBoolean("reduced")?"handoff":"focusHandoff");range=c.getDouble("range");spacer=c.getDouble("spacer");rowHeight=c.getDouble("rowHeight");fadeStart=c.getJSONArray("toolbarFade").getDouble(0)*range;
             reduced=c.optBoolean("reduced");refreshEnabled=c.optBoolean("refresh");refreshThreshold=c.optDouble("refreshThreshold",80);
+            indicatorVisible=c.optBoolean("refreshIndicator",true);ringColor=(int)c.optLong("refreshColor",0xff193d34L);discColor=(int)c.optLong("refreshBackground",0xfff4f0e7L);
             if(refreshEnabled && surface==null && scroll==null){
                 if(!(source.getParent() instanceof ScrollHeaderSurface))throw new IllegalArgumentException("Pull-to-refresh requires ScrollHeaderSurface");
                 surface=(ScrollHeaderSurface)source.getParent();surface.attach(this);
@@ -153,7 +155,7 @@ public final class ScrollHeader implements ViewTreeObserver.OnScrollChangedListe
         // listener runs. Read the same position the visible rows currently occupy.
         double position = scroll != null && enabled ? current() : (Double.isFinite(offset) ? offset : 0);
         try {return new JSONObject().put("minimumOffset",Math.min(minimumOffset,position)).put("maximumOffset",Math.max(maximumOffset,position)).put("offset",position).put("phase",new String[]{"expanded","between","collapsed"}[phaseAt(position)])
-            .put("refresh",new String[]{"idle","pulling","armed","refreshing"}[refreshState]).put("refreshRequests",refreshRequests).put("refreshDraws",refreshDraws).put("updates",updates).put("callbacks",callbacks).put("first",first).put("visible",visible).put("total",total).toString();}
+            .put("refresh",new String[]{"idle","pulling","armed","refreshing"}[refreshState]).put("pull",refreshState==1||refreshState==2?pull:0).put("refreshRequests",refreshRequests).put("refreshDraws",refreshDraws).put("updates",updates).put("callbacks",callbacks).put("first",first).put("visible",visible).put("total",total).toString();}
         catch(Exception error){throw new IllegalStateException(error);}
     }
     public void scroll(double target,boolean animated) {
@@ -175,6 +177,15 @@ public final class ScrollHeader implements ViewTreeObserver.OnScrollChangedListe
         if(state==3)refreshRequests++;
         invalidateRefresh();
         callbacks++;if(listener!=null)listener.changed();
+    }
+    public void setIndicator(boolean visible, int ring, int disc) {
+        if(disposed)return;
+        indicatorVisible=visible;ringColor=ring;discColor=disc;invalidateRefresh();
+    }
+    private void pulled() {
+        int previous=refreshState;
+        refreshState(pull>=refreshThreshold?2:1);
+        if(!indicatorVisible && previous==refreshState){callbacks++;if(listener!=null)listener.changed();}
     }
     public void setRows(View[] next) {
         if(disposed)return;
@@ -210,7 +221,7 @@ public final class ScrollHeader implements ViewTreeObserver.OnScrollChangedListe
                     float dx=event.getRawX()-startX,dy=event.getRawY()-startY;
                     int slop=ViewConfiguration.get(source.getContext()).getScaledTouchSlop();
                     if(!pulling){if(Math.abs(dx)>slop && Math.abs(dx)>=Math.abs(dy) || dy < -slop){eligible=false;return false;}if(dy<=slop || source.canScrollVertically(-1))return false;pulling=true;}
-                    pull=Math.max(0,(dy-slop)/(2*density));refreshState(pull>=refreshThreshold?2:1);invalidateRefresh();
+                    pull=Math.max(0,(dy-slop)/(2*density));pulled();invalidateRefresh();
                 }
                 boolean owned=pulling;
                 if(action==MotionEvent.ACTION_UP){boolean trigger=pulling && refreshState==2;cancelPull();if(trigger)setRefreshing(true);}
@@ -249,7 +260,7 @@ public final class ScrollHeader implements ViewTreeObserver.OnScrollChangedListe
                 if(surface.getParent()!=null)surface.getParent().requestDisallowInterceptTouchEvent(true);
             }
             pull=Math.max(0,(dy-slop)/(2*density));
-            refreshState(pull>=refreshThreshold?2:1);
+            pulled();
             surface.invalidate();
         }
     }
@@ -262,11 +273,11 @@ public final class ScrollHeader implements ViewTreeObserver.OnScrollChangedListe
         } else if(action==MotionEvent.ACTION_CANCEL)cancelPull();
     }
     void drawRefresh(Canvas canvas,Paint paint,int width) {
-        if(disposed || !enabled || refreshState==0)return;
+        if(disposed || !enabled || !indicatorVisible || refreshState==0)return;
         float x=width*.5f, y=(scroll!=null?0:source.getTop())+(refreshState==3?32:(float)Math.min(60,pull)*.6f+16)*density;
         float radius=18*density;
-        paint.setStyle(Paint.Style.FILL);paint.setColor(0xfff4f0e7);canvas.drawCircle(x,y,radius,paint);
-        paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(3*density);paint.setStrokeCap(Paint.Cap.ROUND);paint.setColor(0xff193d34);
+        paint.setStyle(Paint.Style.FILL);paint.setColor(discColor);canvas.drawCircle(x,y,radius,paint);
+        paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(3*density);paint.setStrokeCap(Paint.Cap.ROUND);paint.setColor(ringColor);
         float turn=refreshState==3&&!reduced?(SystemClock.uptimeMillis()%900)*.4f:-90;
         float sweep=refreshState==3?270:(float)(Math.max(.08,Math.min(1,pull/refreshThreshold))*330);
         float r=11*density;canvas.drawArc(x-r,y-r,x+r,y+r,turn,sweep,false,paint);

@@ -164,6 +164,7 @@ declare namespace org.rafaelaugusto.jolt {
   }
   class ScrollHeader {
     setRefreshing(value: boolean): void
+    setIndicator(visible: boolean, ring: number, disc: number): void
     setRows(views: native.Array<android.view.View>): void
     constructor(
       list: android.view.ViewGroup,

@@ -54,6 +54,8 @@ export type {
   ScrollViewHeaderOptions,
   ScrollHeaderItem,
   ScrollHeaderRefreshContext,
+  ScrollHeaderRefreshIndicator,
+  ScrollHeaderRefreshAnnouncements,
   ScrollHeaderGeometry,
   ScrollHeaderSnapshot,
 } from './scroll-header/index.js'
