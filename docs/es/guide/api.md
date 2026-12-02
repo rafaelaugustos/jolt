@@ -105,11 +105,11 @@ Todas las entradas públicas del paquete y lo que cada una exporta en runtime. L
 - [`onKeyboard(callback)`](./keyboard#keyboard-state) — qué parte de la ventana cubre el teclado, con su sincronización; devuelve una función de limpieza.
 - [`currentKeyboard()`](./keyboard#current-keyboard) — el último estado que informó `onKeyboard()`.
 - [`symbolEffect(image, effect, options?)`](./symbol-effects) — iOS SF Symbols.
-- [`shimmer(target, options?)`](./shimmer) — iOS cargando marcadores de posición; devuelve una función de limpieza.
+- [`shimmer(target, options?)`](./shimmer) — marcadores de carga en iOS y Android; devuelve una función de limpieza.
 - [`liquid(image, options?)`](./liquid) — iOS deformación de textura; devuelve un `LiquidEffect` con `pause()`, `resume()` y `stop()`.
 - [`imageEffect(image, name, options?)`](./image-effects) — ondulación nativa, distorsión táctil y disolución determinista; controles de reproducción y respaldo de compatibilidad explícito.
 - [`zoomable(image, options?)`](./photo-zoom): pellizco de foto nativo, zoom con doble toque, panorámica limitada e intentos de descarte opcionales.
-- [`loader(target, options?)`](./loaders) — iOS indicadores de puntos, barras y anillos; devuelve una función de limpieza.
+- [`loader(target, options?)`](./loaders) — indicadores de puntos, barras y anillo en iOS y Android; devuelve una función de limpieza.
 - [`reveal(target, options?)`, `conceal(target, options?)`](./reveal) — transiciones circulares de visibilidad en iOS y Android; devuelven una `Animation`.
 - [`animateText(label, options?)`](./text) — entradas letra por letra o palabra por palabra en iOS y Android; devuelve un `Animation`.
 - [`rollTo(label, value, options?)`](./rolling) — dígitos continuos en iOS y Android; devuelve un `Animation`.

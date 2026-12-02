@@ -19,7 +19,7 @@ const stopLoading = loader(slot, {
 stopLoading() // when the content is ready
 ```
 
-El indicador permanece centrado en el objetivo. Utiliza un `CAReplicatorLayer` con una capa fuente animada: tres puntos pulsantes, cinco barras de ecualizador o doce puntos que se desvanecen alrededor de un anillo. Core Animation reproduce el bucle sin devoluciones de llamada JavaScript por fotograma ni vistas NativeScript adicionales.
+El indicador permanece centrado en el objetivo. Utiliza un `CAReplicatorLayer` con una capa fuente animada: tres puntos pulsantes, cinco barras de ecualizador o doce puntos que se desvanecen alrededor de un anillo. Core Animation reproduce el bucle sin devoluciones de llamada JavaScript por fotograma ni vistas NativeScript adicionales. En Android, un único drawable en el overlay del objetivo dibuja todas las copias con la misma geometría y un `ValueAnimator` impulsa el ciclo, también sin callbacks JavaScript por fotograma ni vistas adicionales.
 
 ## Opciones {#options}
 
@@ -61,10 +61,12 @@ busy()
 
 `pause()` detiene el indicador en su fotograma actual y `play()` continúa sin reiniciar el ciclo. `suspend()` y `resume()` son la misma retención para un propietario, como una pantalla en caché, y el indicador solo corre cuando ninguno lo retiene. `paused`, `suspended` y `disposed` informan el estado. Una retención pedida antes de que el objetivo cargue se aplica cuando se crea el indicador.
 
-Adóptalo con `scope.add(loader(view))` para pausarlo durante la suspensión del ámbito y quitarlo al descartarse. En Android, donde los loaders no se ejecutan, el handle es inerte y ya está `disposed`.
+Adóptalo con `scope.add(loader(view))` para pausarlo durante la suspensión del ámbito y quitarlo al descartarse. iOS congela el reloj del replicador y Android pausa su animator.
 
 ## Reducir movimiento y plataformas {#reduce-motion-and-platforms}
 
 Con Reducir movimiento habilitado, los puntos, barras o anillos permanecen visibles sin animación. El cargador responde a los cambios de preferencias mientras está cargado y reanuda el movimiento si la configuración está desactivada.
 
-Esta implementación es **Solo iOS**. Android devuelve una función de limpieza no operativa y no dibuja un indicador.
+**Código posterior a RC.18.4, aún no publicado.** Android dibuja puntos, barras y el anillo con las mismas opciones y valores predeterminados una vez que la app se recompila con el código nativo de esta versión; sin ese código, `loader()` devuelve un handle inerte que ya está `disposed`. El indicador se dibuja en el overlay del objetivo, por encima de sus hijos, y el objetivo conserva su drawable de fondo, el foreground, el tipo de capa y cualquier `RenderEffect`. El animator se detiene mientras el objetivo no se dibuja: oculto, desacoplado o en una activity detenida. Una escala de duración de animación igual a cero (Quitar animaciones) cuenta como Reducir movimiento, también cuando se activa con el loader en marcha.
+
+<Clip name="loaders-android" caption="Emulador Android 16 (API 36): puntos, barras y anillo en los colores pedidos, ajustados a espacios de 28 DIPs y de vuelta, y luego detenidos e iniciados de nuevo. Toques reales por ADB, velocidad original; no es evidencia de un dispositivo físico." />
