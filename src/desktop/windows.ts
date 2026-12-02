@@ -5,6 +5,7 @@ export type {
   DesktopMotion,
   DesktopMotionOptions,
   DesktopOptions,
+  DesktopOrigin,
   DesktopProperty,
   DesktopTransition,
   DesktopValues,
@@ -34,6 +35,9 @@ interface XamlRuntime {
 interface Element {
   Opacity: number
   RenderTransform: any
+  ActualWidth?: number
+  ActualHeight?: number
+  SizeChanged?: (() => void) | null
 }
 const installed = new WeakMap<Element, { root: any; translation: any; composite: any }>()
 
@@ -44,6 +48,20 @@ export function windowsMotion(
 ) {
   const xaml = windows.UI.Xaml
   const settings = new windows.UI.ViewManagement.UISettings()
+  let origin = { x: 0.5, y: 0.5 }
+  function center() {
+    const current = element.RenderTransform
+    const owned = installed.get(element)
+    const composite =
+      owned && current === owned.root
+        ? owned.composite
+        : current instanceof xaml.Media.CompositeTransform
+          ? current
+          : undefined
+    if (!composite) return
+    composite.CenterX = origin.x * (element.ActualWidth || 0)
+    composite.CenterY = origin.y * (element.ActualHeight || 0)
+  }
   function transform(property: string) {
     const current = element.RenderTransform
     const owned = installed.get(element)
@@ -87,6 +105,7 @@ export function windowsMotion(
     element,
     (property) => {
       const part = property === 'opacity' ? undefined : transform(property)
+      center()
       const translation = (property === 'x' || property === 'y') && part?.translation
       const target = part ? translation || part.composite : element
       const key = translation
@@ -145,16 +164,34 @@ export function windowsMotion(
     () => !settings.AnimationsEnabled,
     options,
     (changed) => {
-      try {
-        settings.AnimationsEnabledChanged = () => changed()
-      } catch {
-        return
-      }
-      return () => {
+      const listen = (attach: () => void, detach: () => void) => {
         try {
-          settings.AnimationsEnabledChanged = null
-        } catch {}
+          attach()
+          return () => {
+            try {
+              detach()
+            } catch {}
+          }
+        } catch {
+          return () => {}
+        }
       }
+      const resized = listen(
+        () => (element.SizeChanged = () => center()),
+        () => (element.SizeChanged = null),
+      )
+      const preference = listen(
+        () => (settings.AnimationsEnabledChanged = () => changed()),
+        () => (settings.AnimationsEnabledChanged = null),
+      )
+      return () => {
+        resized()
+        preference()
+      }
+    },
+    (next) => {
+      origin = next
+      center()
     },
   )
 }
