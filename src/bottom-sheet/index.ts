@@ -12,6 +12,9 @@ import { bind, type SpringValueOptions } from '../motion-value.js'
 import { GestureSurface, gestures, type Gestures } from '../gestures/index.js'
 import { handoffSource, type ScrollHandoffSource } from '../scroll-handoff.js'
 import { currentKeyboard, onKeyboard } from '../keyboard.js'
+import { onReducedMotion, reducedMotion, timeScale } from '../config.js'
+import { springPhysics } from '../spring.js'
+import { springs } from '../transition.js'
 import {
   releaseStop,
   sheetGeometry,
@@ -20,12 +23,14 @@ import {
   type SheetSnap,
 } from './geometry.js'
 import {
+  backPreview,
   captureFocus,
   dismissKeyboard,
   hostInsets,
   revealFocusedField,
   sheetActions,
   windowHeight,
+  type SheetBackPreview,
 } from './native.js'
 
 export { GestureSurface }
@@ -46,6 +51,12 @@ export interface BottomSheetOptions {
   keyboard?: 'follow' | 'none'
   /** Whether dragging, the backdrop, back and accessibility can dismiss. Defaults to true. */
   dismissible?: boolean
+  /**
+   * Android 14+ with `android:enableOnBackInvokedCallback="true"`: the system back gesture
+   * moves a dismissible sheet toward its closed position before it commits. `distance` caps
+   * that travel in DIPs and defaults to 56. `false` keeps back as a single dismissal.
+   */
+  predictiveBack?: boolean | { distance?: number }
   /**
    * Overrides the host's safe-area insets, in DIPs. Core already lays the host's children
    * out inside its insets, so a top override only adds to that placement.
@@ -150,6 +161,18 @@ export function bottomSheet(
       throw new RangeError('Safe-area insets must be finite and nonnegative.')
   if (options.dismissible !== undefined && typeof options.dismissible !== 'boolean')
     throw new TypeError('dismissible must be boolean.')
+  const back = options.predictiveBack
+  if (
+    back !== undefined &&
+    typeof back !== 'boolean' &&
+    (!back ||
+      typeof back !== 'object' ||
+      (back.distance !== undefined &&
+        (!Number.isFinite(back.distance) || back.distance <= 0)))
+  )
+    throw new TypeError(
+      'predictiveBack must be boolean or have a positive finite distance.',
+    )
   for (const callback of [options.onChange, options.onDismiss])
     if (callback !== undefined && typeof callback !== 'function')
       throw new TypeError('Sheet callbacks must be functions.')
@@ -189,8 +212,11 @@ export function bottomSheet(
     releaseActions = () => {},
     releaseKeyboard = () => {}
   let releaseClose = () => {},
-    restoreFocus = () => {}
+    restoreFocus = () => {},
+    releaseMotion = () => {}
+  let preview: SheetBackPreview | undefined
   const dismissible = options.dismissible !== false
+  const backDistance = (typeof back === 'object' ? back.distance : undefined) ?? 56
   const followKeyboard = options.keyboard !== 'none'
   const labels = options.accessibility
   const spoken = (next: SheetSnap | null) =>
@@ -239,6 +265,40 @@ export function bottomSheet(
         : geometry!.stops.find((stop) => stop.point === point)!.y
   const minimum = () =>
     keyboardOpen() ? 0 : Math.min(...geometry!.stops.map((stop) => stop.y))
+  function syncBack() {
+    const active = opened && !held && !ended && !!geometry && !!input && !keyboard.visible
+    if (active && !preview && isAndroid && dismissible && back !== false) {
+      preview = backPreview(panel, backdrop, previewed)
+      if (preview) releaseMotion = onReducedMotion(syncBack)
+    }
+    if (!preview) return
+    if (active)
+      preview.configure(
+        backDistance,
+        geometry!.closedY - targetY(),
+        { ...springPhysics(springs.smooth), ...options.spring },
+        reducedMotion(),
+        timeScale(),
+      )
+    preview.active(active)
+  }
+  function previewed(state: 'started' | 'cancelled' | 'committed', offset: number) {
+    if (ended || !input || !geometry || !opened) return
+    if (state === 'started') {
+      if (input.active || Math.abs(input.y.get() - targetY()) > 0.5) preview?.suppress()
+    } else if (state === 'committed') {
+      if (offset > 0) {
+        changing = true
+        try {
+          input.jumpTo({ y: targetY() + offset })
+        } finally {
+          changing = false
+        }
+        preview?.adopt()
+      }
+      setTarget(null)
+    }
+  }
 
   function finishClose() {
     releaseClose()
@@ -312,7 +372,9 @@ export function bottomSheet(
     }
     announce(opened ? point : null)
     installActions()
+    preview?.reset()
     move()
+    syncBack()
     if (changed) report(() => options.onChange?.(next))
   }
   function adjacent(expand: boolean) {
@@ -385,6 +447,7 @@ export function bottomSheet(
         spring: options.spring,
         onContactStart() {
           const wasOpen = opened
+          preview?.reset()
           contactSettled = false
           releaseClose()
           releaseClose = () => {}
@@ -439,6 +502,7 @@ export function bottomSheet(
         })
     }
     if (opened && keyboardOpen()) revealFocusedField(panel, scroll)
+    syncBack()
   }
   function queueMeasure() {
     if (ended || timer !== undefined) return
@@ -447,7 +511,7 @@ export function bottomSheet(
       remeasure()
     }, 0)
   }
-  function back(event: { cancel: boolean }) {
+  function backPressed(event: { cancel: boolean }) {
     if (opened && panel.isLoaded && dismissible) {
       event.cancel = true
       setTarget(null)
@@ -491,6 +555,10 @@ export function bottomSheet(
     installed = undefined
     releaseKeyboard()
     releaseKeyboard = () => {}
+    releaseMotion()
+    releaseMotion = () => {}
+    preview?.dispose()
+    preview = undefined
     releasePanel()
     releasePanel = () => {}
     releaseBackdrop()
@@ -528,12 +596,14 @@ export function bottomSheet(
     pause() {
       held = true
       input?.pause()
+      syncBack()
     },
     play() {
       if (ended) return
       held = false
       input?.play()
       move()
+      syncBack()
     },
     dispose() {
       if (ended) return
@@ -551,7 +621,7 @@ export function bottomSheet(
         view.off('layoutChanged', queueMeasure)
       backdrop?.off('tap', backdropTap)
       if (isAndroid)
-        Application.android.off(Application.android.activityBackPressedEvent, back)
+        Application.android.off(Application.android.activityBackPressedEvent, backPressed)
       if (content) content.verticalAlignment = original.contentAlignment!
       panel.height = original.height
       panel.iosIgnoreSafeArea = original.ignoreSafeArea
@@ -598,7 +668,7 @@ export function bottomSheet(
     view.on('layoutChanged', queueMeasure)
   backdrop?.on('tap', backdropTap)
   if (isAndroid)
-    Application.android.on(Application.android.activityBackPressedEvent, back)
+    Application.android.on(Application.android.activityBackPressedEvent, backPressed)
   try {
     attach()
   } catch (error) {

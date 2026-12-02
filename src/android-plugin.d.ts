@@ -715,6 +715,38 @@ declare namespace org.rafaelaugusto.jolt {
 }
 
 declare namespace org.rafaelaugusto.jolt {
+  class SheetBackPreview {
+    static attach(
+      panel: android.view.View,
+      backdrop: android.view.View | null,
+      listener: SheetBackPreview.Listener,
+    ): SheetBackPreview | null
+    static callbackCount(): number
+    static progressEventCount(): number
+    getOffset(): number
+    configure(
+      distance: number,
+      travel: number,
+      stiffness: number,
+      damping: number,
+      mass: number,
+      reduced: boolean,
+      timeScale: number,
+    ): void
+    setActive(value: boolean): void
+    suppress(): void
+    adopt(): void
+    reset(): void
+    dispose(): void
+  }
+  namespace SheetBackPreview {
+    class Listener {
+      constructor(implementation: { onState(state: number, offset: number): void })
+    }
+  }
+}
+
+declare namespace org.rafaelaugusto.jolt {
   class SharedNavigationScene {
     getFailureReason(): string
     pixels(): number
