@@ -83,7 +83,7 @@ Back dismisses the sheet in one step, as before, when there is nothing to previe
 
 `dismissible: false` installs no back callback: there is no preview, the sheet is not dismissed and back is handled by the page, as before. While the keyboard is visible the callback is disabled, so the first back closes the keyboard. A paused sheet shows no preview either.
 
-On API 34 and later the open sheet answers back through the activity's `OnBackPressedDispatcher`, ahead of callbacks registered before it opened. One back dismisses only the most recently opened sheet, and `activityBackPressedEvent` listeners are not notified for it.
+On API 34 and later the open sheet answers back through the activity's `OnBackPressedDispatcher`, ahead of callbacks registered before it opened. One back dismisses only the most recently opened sheet. A back that showed a preview is committed by the sheet, and `activityBackPressedEvent` listeners are not notified for it. A back with nothing to preview is passed on to the previous handler, so those listeners run as before.
 
 The Web [`bottomSheet`](./web-platforms#sheet) has no equivalent. Browsers report a back navigation after it has happened and do not expose the progress of the system gesture to the page. [`predictiveBack()`](./predictive-back) remains the API for surfaces the application owns.
 

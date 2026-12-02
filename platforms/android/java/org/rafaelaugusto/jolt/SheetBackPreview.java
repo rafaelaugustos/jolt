@@ -20,7 +20,7 @@ public final class SheetBackPreview extends OnBackPressedCallback implements
     private final float density;
     private Listener listener;
     private double distance, travel, stiffness = 300, damping = 30, mass = 1, speed = 1, offset;
-    private boolean reduced, captured, tracking, settling, suppressed, scheduled, disposed;
+    private boolean reduced, captured, tracking, settling, suppressed, scheduled, disposed, wanted, forwarding;
     private float baseY, baseAlpha;
     private long lastAt, previousFrame, settleAt;
     private static int callbacks, progressEvents;
@@ -50,7 +50,9 @@ public final class SheetBackPreview extends OnBackPressedCallback implements
     }
     /** The most recently activated sheet answers back first. */
     public void setActive(boolean value) {
-        if (disposed || value == isEnabled()) return;
+        if (disposed) return;
+        wanted = value;
+        if (forwarding || value == isEnabled()) return;
         if (value) { remove(); owner.getOnBackPressedDispatcher().addCallback(owner, this); }
         else reset();
         setEnabled(value);
@@ -75,6 +77,7 @@ public final class SheetBackPreview extends OnBackPressedCallback implements
     @Override public void handleOnBackStarted(BackEventCompat event) {
         if (disposed) return;
         reset();
+        if (reduced) return;
         baseY = panel.getTranslationY(); baseAlpha = backdrop == null ? 1 : backdrop.getAlpha();
         captured = tracking = true; spring.position = 0; spring.velocity = 0;
         lastAt = SystemClock.uptimeMillis();
@@ -100,9 +103,19 @@ public final class SheetBackPreview extends OnBackPressedCallback implements
     @Override public void handleOnBackPressed() {
         if (disposed) return;
         unschedule(); tracking = settling = false;
+        if (!captured) { forward(); return; }
         if (listener == null) { reset(); return; }
-        emit(3, captured ? offset : 0);
-        if (captured) reset();
+        emit(3, offset);
+        reset();
+    }
+    private void forward() {
+        forwarding = true;
+        setEnabled(false);
+        try { owner.getOnBackPressedDispatcher().onBackPressed(); }
+        finally {
+            forwarding = false;
+            if (!disposed && wanted) setEnabled(true);
+        }
     }
     private void schedule() {
         if (scheduled || disposed || !settling) return;

@@ -83,7 +83,7 @@ El retroceso cierra la hoja de una vez, como antes, cuando no hay nada que antic
 
 `dismissible: false` no instala ningún callback de retroceso: no hay vista previa, la hoja no se cierra y la página gestiona el retroceso, como antes. Con el teclado visible, el callback queda desactivado, así que el primer retroceso cierra el teclado. Una hoja en pausa tampoco muestra vista previa.
 
-En API 34 o posterior, la hoja abierta responde al retroceso mediante el `OnBackPressedDispatcher` de la activity, por delante de los callbacks registrados antes de abrirse. Un retroceso cierra solo la hoja abierta más recientemente, y los listeners de `activityBackPressedEvent` no reciben notificación en ese caso.
+En API 34 o posterior, la hoja abierta responde al retroceso mediante el `OnBackPressedDispatcher` de la activity, por delante de los callbacks registrados antes de abrirse. Un retroceso cierra solo la hoja abierta más recientemente. Un retroceso que mostró vista previa lo confirma la propia hoja, y los listeners de `activityBackPressedEvent` no reciben notificación en ese caso. Un retroceso sin vista previa se pasa al handler anterior, así que esos listeners se ejecutan como antes.
 
 El [`bottomSheet`](./web-platforms#sheet) de Web no tiene equivalente. Los navegadores informan de una navegación hacia atrás cuando ya ocurrió y no exponen a la página el progreso del gesto del sistema. [`predictiveBack()`](./predictive-back) sigue siendo la API para las superficies que pertenecen a la app.
 

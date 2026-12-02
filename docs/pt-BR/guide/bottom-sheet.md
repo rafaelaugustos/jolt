@@ -83,7 +83,7 @@ O voltar fecha o sheet de uma vez, como antes, quando não há o que antecipar:
 
 `dismissible: false` não instala callback de voltar: não há prévia, o sheet não é fechado e o voltar é tratado pela página, como antes. Com o teclado visível, o callback fica desativado, então o primeiro voltar fecha o teclado. Um sheet pausado também não mostra prévia.
 
-Na API 34 ou superior, o sheet aberto responde ao voltar pelo `OnBackPressedDispatcher` da activity, à frente dos callbacks registrados antes de ele abrir. Um voltar fecha apenas o sheet aberto mais recentemente, e os listeners de `activityBackPressedEvent` não são notificados nesse caso.
+Na API 34 ou superior, o sheet aberto responde ao voltar pelo `OnBackPressedDispatcher` da activity, à frente dos callbacks registrados antes de ele abrir. Um voltar fecha apenas o sheet aberto mais recentemente. Um voltar que mostrou prévia é confirmado pelo próprio sheet, e os listeners de `activityBackPressedEvent` não são notificados nesse caso. Um voltar sem prévia é repassado ao handler anterior, então esses listeners rodam como antes.
 
 O [`bottomSheet`](./web-platforms#sheet) da Web não tem equivalente. Os navegadores informam uma navegação de volta depois que ela aconteceu e não expõem à página o progresso do gesto do sistema. [`predictiveBack()`](./predictive-back) continua sendo a API para superfícies que pertencem ao app.
 

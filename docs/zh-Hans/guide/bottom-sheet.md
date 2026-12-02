@@ -83,7 +83,7 @@ const sheet = bottomSheet(panel, {
 
 `dismissible: false` 不会安装返回回调：没有预览，工作表不会关闭，返回仍由页面处理，与之前一致。键盘可见时回调被禁用，因此第一次返回会关闭键盘。暂停的工作表同样不显示预览。
 
-在 API 34 及更高版本上，打开的工作表通过 activity 的 `OnBackPressedDispatcher` 响应返回，优先于它打开之前注册的回调。一次返回只关闭最近打开的工作表，此时不会通知 `activityBackPressedEvent` 监听器。
+在 API 34 及更高版本上，打开的工作表通过 activity 的 `OnBackPressedDispatcher` 响应返回，优先于它打开之前注册的回调。一次返回只关闭最近打开的工作表。显示过预览的返回由工作表自行提交，此时不会通知 `activityBackPressedEvent` 监听器。没有预览的返回会交给之前的处理程序，这些监听器照常运行。
 
 Web 的 [`bottomSheet`](./web-platforms#sheet) 没有对应功能。浏览器只在返回导航发生之后才通知页面，不会向页面暴露系统手势的进度。对于应用自己拥有的表面，仍使用 [`predictiveBack()`](./predictive-back)。
 
