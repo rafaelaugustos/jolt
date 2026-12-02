@@ -1,8 +1,16 @@
-import { Application, Color, isIOS, type View } from '@nativescript/core'
+import {
+  Application,
+  Color,
+  Utils,
+  isAndroid,
+  isIOS,
+  type View,
+} from '@nativescript/core'
 import { toView } from './animate.js'
 import type { Target } from './types.js'
 import { reducedMotion } from './config.js'
 import { loaderDefinition, type LoaderStyle } from './core/loading.js'
+import { androidLoop, androidLoopAvailable } from './driver/android-loading.js'
 import {
   effectHandle,
   holdLayer,
@@ -27,10 +35,10 @@ const running = new WeakMap<View, () => void>()
 const key = 'jolt:loader'
 
 /**
- * Adds a centered native iOS loading indicator. Returns an idempotent cleanup
+ * Adds a centered native loading indicator. Returns an idempotent cleanup
  * that can also `pause()`/`play()` and `suspend()`/`resume()` the cycle.
  * Unloading releases native resources; loading resumes until explicitly stopped.
- * Reduce Motion keeps the indicator static. Android is a no-op.
+ * Reduce Motion keeps the indicator static.
  */
 export function loader(target: Target, options: LoaderOptions = {}): EffectHandle {
   const settings: Required<LoaderOptions> = {
@@ -48,8 +56,36 @@ export function loader(target: Target, options: LoaderOptions = {}): EffectHandl
       throw new RangeError(`Loader ${name} must be a positive finite number.`)
   const view = toView(target)
   running.get(view)?.()
-  if (!isIOS) return effectHandle()
-  return effectHandle(new Loader(view, settings))
+  if (isIOS) return effectHandle(new Loader(view, settings))
+  if (!isAndroid || !androidLoopAvailable('LoaderLayer')) return effectHandle()
+  const kind = loaderDefinition.kinds[settings.style]
+  const floats = (source: readonly number[]) => {
+    const array = Array.create('float', source.length)
+    source.forEach((value, i) => (array[i] = value))
+    return array
+  }
+  return effectHandle(
+    androidLoop(
+      view,
+      running,
+      (native) =>
+        new org.rafaelaugusto.jolt.LoaderLayer(
+          native,
+          settings.duration,
+          new Color(settings.color).argb | 0,
+          Utils.layout.toDevicePixels(settings.size),
+          settings.style === 'ring',
+          kind.count,
+          kind.width,
+          kind.height,
+          kind.stagger,
+          kind.property === 'scale' ? 0 : kind.property === 'scaleY' ? 1 : 2,
+          floats(kind.values),
+          floats(kind.times),
+          kind.rest,
+        ),
+    ),
+  )
 }
 
 class Loader {

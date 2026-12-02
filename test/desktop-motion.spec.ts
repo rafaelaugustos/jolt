@@ -26,6 +26,7 @@ function surface(
   const stops: DesktopProperty[] = []
   let changed = () => {}
   const unwatch = vi.fn()
+  const pivots: { x: number; y: number }[] = []
   const owner = finiteMotion(
     {},
     (property) => ({
@@ -45,6 +46,7 @@ function surface(
       changed = callback
       return unwatch
     },
+    (origin) => pivots.push(origin),
   )
   return {
     owner,
@@ -52,6 +54,7 @@ function surface(
     plays,
     writes,
     stops,
+    pivots,
     unwatch,
     changed: () => changed(),
     at(ms: number) {
@@ -411,20 +414,58 @@ it('suspends running tracks and resumes them along their remaining time', async 
   expect(s.owner.suspended).toBe(false)
 })
 
-it('observes the AppKit reduce-motion notification until disposal', () => {
-  let reduce = false
-  const observers: { name: string; block: () => void }[] = []
+it('pivots on the centre by default and takes a unit origin', () => {
+  const s = surface()
+  expect(s.pivots).toEqual([{ x: 0.5, y: 0.5 }])
+  s.owner.configure({ timeScale: 2 })
+  s.owner.configure({ origin: 'center' })
+  expect(s.pivots).toHaveLength(1)
+  s.owner.configure({ origin: { x: 0, y: 1 } })
+  s.owner.configure({ origin: { x: 0, y: 1 } })
+  expect(s.pivots).toEqual([
+    { x: 0.5, y: 0.5 },
+    { x: 0, y: 1 },
+  ])
+  for (const origin of ['top', { x: 0 }, { x: NaN, y: 0 }, { x: 0, y: Infinity }])
+    expect(() => s.owner.configure({ origin: origin as never })).toThrow(TypeError)
+  expect(s.pivots).toHaveLength(2)
+  expect(surface(undefined, { origin: { x: 1, y: 0.25 } }).pivots).toEqual([
+    { x: 1, y: 0.25 },
+  ])
+  expect(() => surface(undefined, { origin: { x: 0 } })).toThrow(TypeError)
+})
+
+function appKit(flipped = false) {
+  const state = { reduce: false }
+  const frame = { x: 100, y: 100, width: 200, height: 80 }
+  const observers: { name: string; object: unknown; block: () => void }[] = []
   const removed: unknown[] = []
-  const values: Record<string, number> = { 'transform.translation.x': 0, opacity: 1 }
+  const values: Record<string, number> = {}
   const animations: { key: string; duration: number; values: number[] }[] = []
   const layer = {
-    valueForKeyPath: (key: string) => values[key]!,
+    anchorPoint: { x: 0, y: 0 },
+    position: { x: frame.x, y: frame.y },
+    bounds: { size: { width: frame.width, height: frame.height } },
+    valueForKeyPath: (key: string) =>
+      values[key] ?? (key === 'opacity' || key.includes('scale') ? 1 : 0),
     setValueForKeyPath: (value: number, key: string) => {
       values[key] = value
     },
     presentationLayer: () => null,
     addAnimationForKey: (animation: never) => animations.push(animation),
     removeAnimationForKey: () => {},
+  }
+  const center = {
+    addObserverForNameObjectQueueUsingBlock(
+      name: string,
+      object: unknown,
+      _queue: null,
+      block: () => void,
+    ) {
+      observers.push({ name, object, block })
+      return observers.length
+    },
+    removeObserver: (observer: unknown) => removed.push(observer),
   }
   vi.stubGlobal('CAKeyframeAnimation', {
     animationWithKeyPath: (key: string) => ({ key }),
@@ -436,42 +477,120 @@ it('observes the AppKit reduce-motion notification until disposal', () => {
     commit() {},
   })
   vi.stubGlobal('NSArray', { arrayWithArray: (list: number[]) => list })
+  vi.stubGlobal('NSNotificationCenter', { defaultCenter: center })
   vi.stubGlobal('NSWorkspace', {
     sharedWorkspace: {
       get accessibilityDisplayShouldReduceMotion() {
-        return reduce
+        return state.reduce
       },
-      notificationCenter: {
-        addObserverForNameObjectQueueUsingBlock(
-          name: string,
-          _object: null,
-          _queue: null,
-          block: () => void,
-        ) {
-          observers.push({ name, block })
-          return observers.length
-        },
-        removeObserver: (observer: unknown) => removed.push(observer),
-      },
+      notificationCenter: center,
     },
   })
   vi.stubGlobal('performance', { now: () => 0 })
-  const owner = appKitMotion({ wantsLayer: false, layer }, { timeScale: 2 })
-  expect(observers.map((observer) => observer.name)).toEqual([
+  const view = {
+    wantsLayer: false,
+    layer,
+    postsFrameChangedNotifications: false,
+    superview: { flipped },
+  }
+  return {
+    state,
+    view,
+    layer,
+    values,
+    animations,
+    removed,
+    observers,
+    notify: (name: string) =>
+      observers.find((observer) => observer.name === name)!.block(),
+    // What AppKit does to the layer of a layer-backed view when its frame changes.
+    setFrame(x: number, y: number, width: number, height: number) {
+      Object.assign(frame, { x, y, width, height })
+      layer.anchorPoint = { x: 0, y: 0 }
+      layer.position = { x, y }
+      layer.bounds = { size: { width, height } }
+      for (const key of Object.keys(values))
+        if (key.startsWith('transform.')) delete values[key]
+      if (view.postsFrameChangedNotifications)
+        for (const observer of observers)
+          if (observer.name === 'NSViewFrameDidChangeNotification') observer.block()
+    },
+    // The untransformed frame the anchor and position describe.
+    frame: () => [
+      layer.position.x - layer.anchorPoint.x * layer.bounds.size.width,
+      layer.position.y - layer.anchorPoint.y * layer.bounds.size.height,
+      layer.bounds.size.width,
+      layer.bounds.size.height,
+    ],
+  }
+}
+
+it('observes the AppKit reduce-motion notification until disposal', () => {
+  const kit = appKit()
+  const { values, animations } = kit
+  const owner = appKitMotion(kit.view, { timeScale: 2 })
+  expect(kit.observers.map((observer) => observer.name)).toEqual([
+    'NSViewFrameDidChangeNotification',
     'NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification',
   ])
   owner.animate({ x: 120, opacity: 0.4 }, { duration: 600, delay: 200 })
   expect(animations.map((animation) => animation.duration)).toEqual([0.4, 0.4])
   expect(values['transform.translation.x']).toBe(120)
   values['transform.translation.x'] = 60
-  reduce = true
-  observers[0]!.block()
+  kit.state.reduce = true
+  kit.notify('NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification')
   expect(values['transform.translation.x']).toBe(120)
   owner.animate({ x: 0 }, 'bouncy')
   expect(animations).toHaveLength(2)
   expect(values['transform.translation.x']).toBe(0)
   owner.dispose()
-  expect(removed).toEqual([1])
+  expect(kit.removed).toEqual([1, 2])
+})
+
+it('moves the AppKit anchor to the origin and restores it after a frame change', () => {
+  const kit = appKit()
+  const { layer, values } = kit
+  const owner = appKitMotion(kit.view, { reducedMotion: 'always' })
+  expect(kit.view.postsFrameChangedNotifications).toBe(true)
+  expect(kit.observers[0]!.object).toBe(kit.view)
+  expect(layer.anchorPoint).toEqual({ x: 0.5, y: 0.5 })
+  expect(layer.position).toEqual({ x: 200, y: 140 })
+  expect(kit.frame()).toEqual([100, 100, 200, 80])
+
+  owner.animate({ scale: 0.5, rotate: 90, x: 12 })
+  expect(values['transform.scale.x']).toBe(0.5)
+  kit.setFrame(100, 100, 300, 120)
+  expect(layer.anchorPoint).toEqual({ x: 0.5, y: 0.5 })
+  expect(layer.position).toEqual({ x: 250, y: 160 })
+  expect(kit.frame()).toEqual([100, 100, 300, 120])
+  expect(values).toMatchObject({
+    'transform.scale.x': 0.5,
+    'transform.scale.y': 0.5,
+    'transform.translation.x': 12,
+  })
+  expect(values['transform.rotation.z']).toBeCloseTo(Math.PI / 2, 12)
+
+  owner.configure({ origin: { x: 0, y: 0 } })
+  expect(layer.anchorPoint).toEqual({ x: 0, y: 1 })
+  expect(kit.frame()).toEqual([100, 100, 300, 120])
+  kit.view.superview.flipped = true
+  owner.animate({ scale: 1 })
+  expect(layer.anchorPoint).toEqual({ x: 0, y: 0 })
+  expect(kit.frame()).toEqual([100, 100, 300, 120])
+  owner.configure({ origin: { x: 1, y: 0.25 } })
+  expect(layer.anchorPoint).toEqual({ x: 1, y: 0.25 })
+  expect(kit.frame()).toEqual([100, 100, 300, 120])
+
+  kit.view.postsFrameChangedNotifications = false
+  kit.setFrame(40, 20, 200, 80)
+  expect(layer.anchorPoint).toEqual({ x: 0, y: 0 })
+  owner.animate({ opacity: 0.5 })
+  expect(layer.anchorPoint).toEqual({ x: 1, y: 0.25 })
+  expect(kit.frame()).toEqual([40, 20, 200, 80])
+  expect(values['transform.translation.x']).toBe(12)
+
+  owner.dispose()
+  expect(kit.removed).toEqual([1, 2])
 })
 
 it('compiles delayed XAML keyframes and follows the Windows animation setting', async () => {
@@ -482,11 +601,18 @@ it('compiles delayed XAML keyframes and follows the Windows animation setting', 
     ScaleX = 1
     ScaleY = 1
     Rotation = 0
+    CenterX = 0
+    CenterY = 0
   }
   class TranslateTransform {}
   class TransformGroup {}
   let settings!: { AnimationsEnabled: boolean; AnimationsEnabledChanged?: unknown }
-  const element = { Opacity: 0, RenderTransform: undefined as unknown }
+  const initial = { X: 0, Y: 0 }
+  const element = {
+    Opacity: 0,
+    RenderTransform: undefined as unknown,
+    RenderTransformOrigin: initial,
+  }
   vi.stubGlobal('performance', { now: () => 0 })
   const owner = windowsMotion(element, {
     UI: {
@@ -549,6 +675,90 @@ it('compiles delayed XAML keyframes and follows the Windows animation setting', 
   owner.animate({ scale: 1.5 }, 'snappy')
   expect(stories).toHaveLength(2)
   expect([transform.ScaleX, transform.ScaleY]).toEqual([1.5, 1.5])
+  expect(element.RenderTransformOrigin).toEqual({ X: 0.5, Y: 0.5 })
+  expect([transform.CenterX, transform.CenterY]).toEqual([0, 0])
+  owner.configure({ origin: { x: 0, y: 1 } })
+  expect(element.RenderTransformOrigin).toEqual({ X: 0, Y: 1 })
+  owner.animate({ rotate: 90 })
+  expect([transform.CenterX, transform.CenterY]).toEqual([0, 0])
+  expect(transform.TranslateY).toBe(0)
+  expect(initial).toEqual({ X: 0, Y: 0 })
   owner.dispose()
   expect(settings.AnimationsEnabledChanged).toBeNull()
+  expect(element.RenderTransformOrigin).toEqual({ X: 0, Y: 0 })
+  expect(Object.keys(element)).toEqual([
+    'Opacity',
+    'RenderTransform',
+    'RenderTransformOrigin',
+  ])
+})
+
+it('leaves XAML composite centres alone and restores the host origin', () => {
+  class CompositeTransform {
+    CenterX = 0
+    CenterY = 0
+    ScaleX = 1
+    ScaleY = 1
+    Rotation = 0
+  }
+  class TranslateTransform {
+    X = 24
+    Y = 0
+  }
+  class TransformGroup {
+    Children = {
+      list: [] as unknown[],
+      Append(child: unknown) {
+        this.list.push(child)
+      },
+    }
+  }
+  const translation = new TranslateTransform()
+  const element = {
+    Opacity: 1,
+    RenderTransform: translation as unknown,
+    RenderTransformOrigin: { X: 0.25, Y: 0.75 },
+  }
+  vi.stubGlobal('performance', { now: () => 0 })
+  const runtime = {
+    UI: {
+      Xaml: {
+        Markup: { XamlReader: { Load: () => ({}) } },
+        Media: {
+          TranslateTransform,
+          CompositeTransform,
+          TransformGroup,
+          Animation: { Storyboard: { SetTarget() {} } },
+        },
+      },
+      ViewManagement: {
+        UISettings: class {
+          AnimationsEnabled = false
+        },
+      },
+    },
+  } as never
+  const owner = windowsMotion(element, runtime, { origin: { x: 1, y: 0.5 } })
+  expect(element.RenderTransformOrigin).toEqual({ X: 1, Y: 0.5 })
+  owner.animate({ x: 60 })
+  expect(element.RenderTransform).toBe(translation)
+  owner.animate({ scale: 0.5 })
+  const group = element.RenderTransform as TransformGroup
+  const composite = group.Children.list[0] as CompositeTransform
+  expect(group.Children.list[1]).toBe(translation)
+  expect([composite.ScaleX, composite.CenterX, composite.CenterY]).toEqual([0.5, 0, 0])
+  expect(translation.X).toBe(60)
+  owner.dispose()
+  expect(element.RenderTransformOrigin).toEqual({ X: 0.25, Y: 0.75 })
+
+  const own = new CompositeTransform()
+  own.CenterX = 7
+  own.CenterY = 9
+  const hosted = { Opacity: 1, RenderTransform: own as unknown }
+  const second = windowsMotion(hosted, runtime)
+  second.animate({ rotate: 30, scale: 2 })
+  expect([own.Rotation, own.ScaleX, own.CenterX, own.CenterY]).toEqual([30, 2, 7, 9])
+  expect(hosted).toMatchObject({ RenderTransformOrigin: { X: 0.5, Y: 0.5 } })
+  second.dispose()
+  expect(hosted).toMatchObject({ RenderTransformOrigin: { X: 0, Y: 0 } })
 })

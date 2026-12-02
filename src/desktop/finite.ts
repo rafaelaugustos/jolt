@@ -19,11 +19,15 @@ export type DesktopTransition = (Tween | Spring) & {
   reducedMotion?: boolean
 }
 export type DesktopOptions = DesktopTransition
+/** Fractions of the width and height from the top-left corner; `center` is `{ x: 0.5, y: 0.5 }`. */
+export type DesktopOrigin = 'center' | { readonly x: number; readonly y: number }
 export interface DesktopMotionOptions {
   /** Playback speed of tracks created afterwards. Default 1. */
   timeScale?: number
   /** `user` follows the system setting. Default `user`. */
   reducedMotion?: 'user' | 'always' | 'never'
+  /** The point scale and rotation pivot on. Default `center`. */
+  origin?: DesktopOrigin
 }
 export interface DesktopAnimation {
   /** True when every property reached its end, false when any was interrupted. */
@@ -119,13 +123,24 @@ function configured(
   if (options === null || typeof options !== 'object')
     throw new TypeError('Desktop motion options must be an object.')
   const timeScale = options.timeScale ?? current.timeScale,
-    reducedMotion = options.reducedMotion ?? current.reducedMotion
+    reducedMotion = options.reducedMotion ?? current.reducedMotion,
+    origin = options.origin ?? current.origin
   if (!Number.isFinite(timeScale) || timeScale <= 0)
     throw new RangeError('timeScale must be positive and finite.')
   if (!preferences.includes(reducedMotion))
     throw new TypeError("reducedMotion must be 'user', 'always' or 'never'.")
-  return { timeScale, reducedMotion }
+  if (
+    origin !== 'center' &&
+    (origin === null ||
+      typeof origin !== 'object' ||
+      !Number.isFinite(origin.x) ||
+      !Number.isFinite(origin.y))
+  )
+    throw new TypeError("origin must be 'center' or a point with finite x and y.")
+  return { timeScale, reducedMotion, origin }
 }
+const pointOf = (origin: DesktopOrigin) =>
+  origin === 'center' ? { x: 0.5, y: 0.5 } : { x: origin.x, y: origin.y }
 
 function curveOf(
   transition: DesktopTransition | SpringName | undefined,
@@ -160,10 +175,16 @@ export function finiteMotion(
   reduced: () => boolean,
   options: DesktopMotionOptions = {},
   watch?: (changed: () => void) => (() => void) | void,
+  pivot?: (origin: { x: number; y: number }) => void,
 ) {
   if (owners.has(target))
     throw new Error('This desktop target already has a motion owner.')
-  let settings = configured(options, { timeScale: 1, reducedMotion: 'user' })
+  let settings = configured(options, {
+    timeScale: 1,
+    reducedMotion: 'user',
+    origin: 'center',
+  })
+  pivot?.(pointOf(settings.origin))
   owners.add(target)
   const active = new Map<DesktopProperty, Run>()
   let disposed = false,
@@ -418,7 +439,10 @@ export function finiteMotion(
     },
     configure(next: DesktopMotionOptions) {
       if (disposed) throw new Error('Desktop motion owner was disposed.')
+      const before = pointOf(settings.origin)
       settings = configured(next, settings)
+      const origin = pointOf(settings.origin)
+      if (origin.x !== before.x || origin.y !== before.y) pivot?.(origin)
       preference()
     },
     /** Hold every running track at its presented value until resume(). */

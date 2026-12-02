@@ -105,11 +105,11 @@ Every public entry of the package and what it exports at runtime. Platforms and 
 - [`onKeyboard(callback)`](./keyboard#keyboard-state) — how much of the window the keyboard covers, with its timing; returns a cleanup function.
 - [`currentKeyboard()`](./keyboard#current-keyboard) — the last state `onKeyboard()` reported.
 - [`symbolEffect(image, effect, options?)`](./symbol-effects) — iOS SF Symbols.
-- [`shimmer(target, options?)`](./shimmer) — iOS loading placeholders; returns a cleanup function.
+- [`shimmer(target, options?)`](./shimmer) — loading placeholders on iOS and Android; returns a cleanup function.
 - [`liquid(image, options?)`](./liquid) — iOS texture deformation; returns a `LiquidEffect` with `pause()`, `resume()` and `stop()`.
 - [`imageEffect(image, name, options?)`](./image-effects) — native ripple, touch distortion and deterministic dissolve; playback controls and explicit compatibility fallback.
 - [`zoomable(image, options?)`](./photo-zoom) — native photo pinch, double-tap zoom, bounded pan and optional dismissal intents.
-- [`loader(target, options?)`](./loaders) — iOS dots, bars and ring indicators; returns a cleanup function.
+- [`loader(target, options?)`](./loaders) — dots, bars and ring indicators on iOS and Android; returns a cleanup function.
 - [`reveal(target, options?)`, `conceal(target, options?)`](./reveal) — circular visibility transitions on iOS and Android; return an `Animation`.
 - [`animateText(label, options?)`](./text) — letter-by-letter or word-by-word entrances on iOS and Android; returns an `Animation`.
 - [`rollTo(label, value, options?)`](./rolling) — rolling digits on iOS and Android; returns an `Animation`.
@@ -158,6 +158,6 @@ What `animate()`, `decay()`, `sequence()` and the steps of a sequence return: `a
 
 ## Desktop entries {#desktop-entries}
 
-- [`appKitMotion(view, options?)`](./native-properties#desktop-motion) from `@rafaelaugusto/jolt/appkit` and [`windowsMotion(element, Windows, options?)`](./native-properties#desktop-motion) from `@rafaelaugusto/jolt/windows` — experimental; one owner per layer-backed `NSView` or XAML `UIElement`. Options: `timeScale` (default `1`) and `reducedMotion: 'user' | 'always' | 'never'` (default `'user'`).
+- [`appKitMotion(view, options?)`](./native-properties#desktop-motion) from `@rafaelaugusto/jolt/appkit` and [`windowsMotion(element, Windows, options?)`](./native-properties#desktop-motion) from `@rafaelaugusto/jolt/windows` — experimental; one owner per layer-backed `NSView` or XAML `UIElement`. Options: `timeScale` (default `1`), `reducedMotion: 'user' | 'always' | 'never'` (default `'user'`) and [`origin`](./native-properties#desktop-origin): `'center'` or a unit point `{ x, y }` from the top-left corner (default `'center'`).
 - [`owner.animate(values, transition?)`](./native-properties#desktop-springs) — `opacity`, `x`, `y`, `scale`, `scaleX`, `scaleY` and `rotate` under one handle. `transition` is a spring name, a spring or a tween, with `delay` and a finite `repeat`. Defaults: a 300 ms `easeOut` tween for opacity and keyframe lists, a spring with stiffness 170, damping 26 and mass 1 for translation, scale and rotation, `delay` 0 and `repeat` 0. `owner.animate(property, to, transition?)` keeps its 240 ms `easeOut` default.
 - The handle has `finished`, `paused`, `pause()`, `play()`/`resume()` and `stop()`/`cancel()`. The owner has `configure(options)`, `suspend()`, `resume()`, `stop(properties?)`, `dispose()` and readonly `suspended`.

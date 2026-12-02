@@ -19,7 +19,7 @@ const stopLoading = loader(slot, {
 stopLoading() // when the content is ready
 ```
 
-指示器保持在目标中心。它使用带有一个动画源层的 `CAReplicatorLayer`：三个脉冲点、五个均衡器条或环周围的十二个淡入淡出点。 Core Animation 播放循环，无需每帧 JavaScript 回调或附加 NativeScript 视图。
+指示器保持在目标中心。它使用带有一个动画源层的 `CAReplicatorLayer`：三个脉冲点、五个均衡器条或环周围的十二个淡入淡出点。 Core Animation 播放循环，无需每帧 JavaScript 回调或附加 NativeScript 视图。在 Android 上，目标 overlay 中的一个 drawable 按相同的几何绘制所有副本，由 `ValueAnimator` 驱动循环，同样没有每帧 JavaScript 回调或附加视图。
 
 ## 选项 {#options}
 
@@ -61,10 +61,12 @@ busy()
 
 `pause()` 让指示器停在当前帧，`play()` 继续播放而不会重新开始循环。`suspend()` 和 `resume()` 是给所有者（例如被缓存的页面）使用的同一种保持，只有两者都没有保持时指示器才会运行。`paused`、`suspended` 和 `disposed` 用于读取状态。在目标加载之前请求的保持会在指示器创建时生效。
 
-用 `scope.add(loader(view))` 交给作用域，即可在作用域挂起期间暂停，并在销毁时移除。在不运行 loader 的 Android 上，句柄不起作用，并且已经处于 `disposed` 状态。
+用 `scope.add(loader(view))` 交给作用域，即可在作用域挂起期间暂停，并在销毁时移除。iOS 冻结复制层的时钟，Android 暂停其 animator。
 
 ## Reduce Motion and platforms {#reduce-motion-and-platforms}
 
 启用“减少运动”后，点、条或环仍然可见，但没有动画。加载器在加载时响应首选项更改，如果设置被禁用，则恢复运动。
 
-这个实现是**仅 iOS**。 Android 返回一个无操作清理函数并且不绘制指标。
+**RC.18.4 之后的源码更新，尚未发布。** 应用使用此版本的原生代码重新构建后，Android 以相同的选项和默认值绘制点、条和环；没有这部分代码时，`loader()` 返回一个已经处于 `disposed` 状态的无效句柄。指示器绘制在目标的 overlay 中、位于子视图之上，目标保留其背景 drawable、前景、图层类型以及任何 `RenderEffect`。目标未被绘制时（隐藏、分离或所在 activity 已停止），animator 会停止。动画时长缩放为零（移除动画）等同于“减少动态效果”，加载指示运行期间开启也同样生效。
+
+<Clip name="loaders-android" caption="Android 16（API 36）模拟器：点、条和环使用请求的颜色，缩小到 28 DIP 的槽位后恢复，然后停止并重新开始。通过 ADB 的真实点击，原速播放；不是真机证据。" />

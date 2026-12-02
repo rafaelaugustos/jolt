@@ -299,6 +299,10 @@
       "bytes": 151544,
       "sha256": "5cd19a7acf8ca106d9f5d8a046dbe1017ed02decdb239d2db19c6d5709dbeabb"
     },
+    "desktop-origin-appkit.mp4": {
+      "bytes": 60227,
+      "sha256": "248a922123ebdc9ec2778d6d8a0eb9dbc2f371944882a3dec666e20810b9ac97"
+    },
     "desktop-springs-appkit.mp4": {
       "bytes": 57428,
       "sha256": "2546732d4b7a48c54928102ceee3cc655486f560ad1e7ce0c0220132a3c94558"
@@ -422,6 +426,10 @@
     "easing-curves-ios.mp4": {
       "bytes": 50498,
       "sha256": "595988266831e269e421c0e299bb64d067e329e5fb8920a0f9b2ad0e9c84cb2c"
+    },
+    "effect-handles-android.mp4": {
+      "bytes": 108291,
+      "sha256": "8145209da275dffe34676f2707625dbc89cf971c2fd3b13068e9b47ae6f77adf"
     },
     "effect-handles-ios.mp4": {
       "bytes": 79130,
@@ -954,6 +962,10 @@
     "live-springs-ios.mp4": {
       "bytes": 168401,
       "sha256": "5dc08d5354aaa031d1937766213d0ab7e4ae27fcb9a18ecdc9391a632ac5ab4a"
+    },
+    "loaders-android.mp4": {
+      "bytes": 87271,
+      "sha256": "449fc7c00ed6c2d4f83f5a9fcdf80ceadb6de9ba70d7e06ae514dc5e3dfeeb40"
     },
     "loaders.mp4": {
       "bytes": 119816,
@@ -1554,6 +1566,10 @@
     "sheet-settlement-web.mp4": {
       "bytes": 277891,
       "sha256": "8d40841ebc1be5c1815d35060b937aab39cafb122ea0e7a48c07ff78d03220eb"
+    },
+    "shimmer-android.mp4": {
+      "bytes": 90247,
+      "sha256": "ba9a7b23a09aa51a2f2b9bc98f193712b15f051bd06921d459d7486c7024002d"
     },
     "shimmer.mp4": {
       "bytes": 129905,
