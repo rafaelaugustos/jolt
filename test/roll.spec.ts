@@ -51,6 +51,12 @@ class Layer {
   children: Layer[] = []
   parent: Layer | undefined
   animations = new Map<string, any>()
+  speed = 1
+  timeOffset = 0
+  beginTime = 0
+  convertTimeFromLayer(time: number) {
+    return (time - this.beginTime) * this.speed + this.timeOffset
+  }
   get sublayers() {
     const items = this.children
     return { count: items.length, objectAtIndex: (i: number) => items[i]! }
@@ -175,10 +181,17 @@ class NumberRoll {
   }
   started = false
   cancelled = false
+  held = false
   readonly args: unknown[]
   constructor(...args: unknown[]) {
     this.args = args
     NumberRoll.instances.push(this)
+  }
+  pause() {
+    this.held = true
+  }
+  resume() {
+    this.held = false
   }
   isSupported() {
     return NumberRoll.supported
@@ -676,6 +689,19 @@ describe('rolling numbers on Android', () => {
     expect(await handle).toBe(true)
     expect(instance!.cancelled).toBe(true)
   })
+  it('pauses and resumes the native roll', async () => {
+    const { view } = androidTarget('1')
+    const handle = roll(view, 2)
+    handle.pause()
+    await flush()
+    const [instance] = NumberRoll.instances
+    expect(instance!.held).toBe(true)
+    handle.play()
+    expect(instance!.held).toBe(false)
+    expect(handle.paused).toBe(false)
+    instance!.callback.onEnd(true)
+    expect(await handle).toBe(true)
+  })
   it('cancels the native roll on stop and on app changes', async () => {
     const { view } = androidTarget('1')
     const handle = roll(view, 2, { direction: 'down' })
@@ -710,5 +736,26 @@ describe('rolling numbers on Android', () => {
     driver.reduced = false
     expect(await roll(view, '')).toBe(true)
     expect(NumberRoll.instances).toHaveLength(0)
+  })
+})
+
+describe('rolling number handle on iOS', () => {
+  it('holds the digits mid-roll and continues from the same frame', async () => {
+    const { view, native } = target()
+    const handle = roll(view, 1250)
+    await flush()
+    const { container } = pieces(native)
+    handle.pause()
+    expect(handle.paused).toBe(true)
+    expect(container!.speed).toBe(0)
+    expect(container!.timeOffset).toBe(100)
+    expect(view.text).toBe('1250')
+    handle.play()
+    expect(container!.speed).toBe(1)
+    expect(container!.convertTimeFromLayer(100)).toBe(100)
+    complete(native)
+    expect(await handle).toBe(true)
+    handle.pause()
+    expect(handle.paused).toBe(false)
   })
 })

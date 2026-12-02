@@ -207,6 +207,32 @@ describe('reorder ownership and identities', () => {
       toIndex: 199,
     })
   })
+  it('moves a key to an index and rejects indexes outside the list', () => {
+    const f = fixture()
+    expect(f.control.moveTo('row-2', 5)).toBe(true)
+    expect(f.commits).toHaveBeenLastCalledWith({
+      key: 'row-2',
+      beforeKey: 'row-6',
+      fromIndex: 2,
+      toIndex: 5,
+    })
+    expect(f.control.moveTo('row-5', 0)).toBe(true)
+    expect(f.commits).toHaveBeenLastCalledWith({
+      key: 'row-5',
+      beforeKey: 'row-0',
+      fromIndex: 5,
+      toIndex: 0,
+    })
+    f.commits.mockClear()
+    expect(f.control.moveTo('row-3', 3)).toBe(false)
+    expect(f.control.moveTo('row-3', -1)).toBe(false)
+    expect(f.control.moveTo('row-3', 200)).toBe(false)
+    expect(f.control.moveTo('row-3', 1.5)).toBe(false)
+    expect(f.control.moveTo('missing', 1)).toBe(false)
+    f.control.pause()
+    expect(f.control.moveTo('row-3', 1)).toBe(false)
+    expect(f.commits).not.toHaveBeenCalled()
+  })
   it('supports synchronous application-owned reorder and repeated accessible moves', () => {
     const f = fixture()
     f.commits.mockImplementation(({ key, beforeKey }) => {

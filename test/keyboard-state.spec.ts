@@ -1,7 +1,6 @@
 import { Utils } from '@nativescript/core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { onKeyboard, type KeyboardState } from '../src/index.js'
-import { currentKeyboard } from '../src/keyboard.js'
+import { currentKeyboard, onKeyboard, type KeyboardState } from '../src/index.js'
 import { resolveTransition } from '../src/transition.js'
 import { createTrack } from '../src/track.js'
 import { Application } from './shims/core.js'
