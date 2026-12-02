@@ -4,11 +4,14 @@ Build the Jolt package from the repository root, then install the optional platf
 
 On a macOS GUI session with Node 22, run `node benchmarks/desktop-motion/appkit.mjs`. Supply a fresh MOV path to record the AppKit window. The host imports AppKit and QuartzCore before constructing a layer-backed view.
 
+`appkit-recipes.mjs` and `windows-recipes.mjs` cover the grouped call. Each places a control without playback, reveals opacity and `y` under one handle after a delay with a cubic-bezier easing, reads the overshoot of a named spring, catches a moving track with a spring and checks that it keeps the incoming velocity, sets both scale axes, suspends and resumes the owner, switches reduced motion on during playback and halves the time scale. They take the same optional recording path. The AppKit script also posts the real `NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification` to the workspace notification centre before and after disposal.
+
 The Windows example needs Node 22, Windows XAML Islands and a prepared host executable. From the repository root on Windows run the following commands.
 
 ```powershell
 node benchmarks/desktop-motion/windows-host.mjs .local/runtime/node.exe
 .local/runtime/node.exe benchmarks/desktop-motion/windows.mjs
+.local/runtime/node.exe benchmarks/desktop-motion/windows-recipes.mjs
 ```
 
 The hosted Windows workflow enables client animations on its disposable runner and supplies FFmpeg to capture the window. It also exercises immediate placement with reduced motion. Applications should respect the user's system preference.
