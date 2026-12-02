@@ -2,7 +2,7 @@
 
 已包含在 **0.1.0-rc.16** 中。手势/速度与 SwiftUI 扩展见[动效约定](./motion-contracts)；连续交接、CollectionView 与水平/RTL 排序见[集合与滚动](./collections-scroll)。
 
-**0.1.0-rc.16（测试版）**支持 iOS 17+ 和 macOS 14+，无需 NativeScript 或 JavaScript。从软件包仓库 [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift) 的标签 `v0.1.0-rc.16` 安装 `JoltSwiftUI` 产品。平台限制请参阅[安装](./swiftui)、[生命周期](./swiftui-motion)和[交互与几何](./swiftui-geometry)。
+自 **0.1.0-rc.13（测试版）**起支持 iOS 17+ 和 macOS 14+，无需 NativeScript 或 JavaScript。从软件包仓库 [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift) 的当前版本安装 `JoltSwiftUI` 产品。平台限制请参阅[安装](./swiftui)、[生命周期](./swiftui-motion)和[交互与几何](./swiftui-geometry)。
 
 ## 应用内停靠面板
 
@@ -26,7 +26,7 @@ JoltBottomSheet(panel, label: "Details", returnFocus: { openerFocused = true }) 
 
 `open`、`snapTo`、`expand`、`collapse`、`dismiss` 选择逻辑停靠点；首次布局前也可请求打开。无效输入在替换动画前报错。`dismissible: false` 禁止程序和手势关闭。拖动中断当前采样弹簧；内容先展开面板再滚动，从滚动起点向下拖动会交给面板。改变停靠点后，请抬手并开始新接触来滚动。暂不支持滚动与弹簧之间连续传递惯性。
 
-手柄仅提供当前可用的辅助功能操作；macOS 支持聚焦后的方向键和 Escape。iOS 在容器坐标中测量底边键盘遮挡，避免 SwiftUI 已缩小容器时重复扣除。浮动键盘不算底部遮挡；不承诺 macOS 软键盘行为。内容、容器或键盘变化取消接触并保持逻辑停靠点。
+手柄仅提供当前可用的辅助功能操作，其名称和朗读值可通过[参数](./accessibility-text#swiftui)替换；macOS 支持聚焦后的方向键和 Escape。iOS 在容器坐标中测量底边键盘遮挡，避免 SwiftUI 已缩小容器时重复扣除。浮动键盘不算底部遮挡；不承诺 macOS 软键盘行为。内容、容器或键盘变化取消接触并保持逻辑停靠点。
 
 手动暂停在场景挂起后保留；`cancel` 冻结当前位置。移除视图会挂起，保留模型可重新挂载，也可用 `JoltScope` 随功能销毁。减少动态效果会直接到达程序目标，同时保留直接输入。`dispose` 清理订阅并禁止再次打开。
 

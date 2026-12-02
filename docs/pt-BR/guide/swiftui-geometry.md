@@ -2,7 +2,7 @@
 
 Disponível na **0.1.0-rc.16**. Consulte [contratos de movimento](./motion-contracts) para gestos/velocidade e adições SwiftUI, e [coleções e scroll](./collections-scroll) para transferência contínua, CollectionView e reordenação horizontal/RTL.
 
-Disponível na **0.1.0-rc.16 (Beta)** para iOS 17+ e macOS 14+, sem NativeScript ou JavaScript. Instale o produto `JoltSwiftUI` pela tag `v0.1.0-rc.16` do repositório de pacote [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift). Consulte [instalação](./swiftui), [ciclo de vida](./swiftui-motion) e [interação/geometria](./swiftui-geometry) para os limites.
+Disponível desde a **0.1.0-rc.13 (Beta)** para iOS 17+ e macOS 14+, sem NativeScript ou JavaScript. Instale o produto `JoltSwiftUI` pelo repositório de pacote [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift), na release atual. Consulte [instalação](./swiftui), [ciclo de vida](./swiftui-motion) e [interação/geometria](./swiftui-geometry) para os limites.
 
 ## Painéis com pontos de parada
 
@@ -26,7 +26,7 @@ JoltBottomSheet(panel, label: "Details", returnFocus: { openerFocused = true }) 
 
 `open`, `snapTo`, `expand`, `collapse` e `dismiss` escolhem paradas lógicas; abrir antes da primeira medição é permitido. Entradas inválidas falham antes de substituir o movimento. `dismissible: false` impede fechamento por gesto e por código. Arrastar interrompe a mola na posição amostrada. O conteúdo expande o painel antes de rolar; um contato descendente no início do scroll passa ao painel. Após mudar a parada, levante e inicie outro contato para rolar. Não há transferência contínua de inércia entre scroll e mola.
 
-A alça oferece ações acessíveis aplicáveis de expandir/recolher/fechar; no macOS, setas com foco e Escape. No iOS, a sobreposição real do teclado na borda inferior é medida no contêiner, evitando desconto duplo quando SwiftUI já reduziu sua altura. Teclados flutuantes não contam como sobreposição inferior. Mudanças de conteúdo, teclado ou contêiner cancelam o contato e mantêm a parada lógica. Não há promessa de teclado virtual no macOS.
+A alça oferece ações acessíveis aplicáveis de expandir/recolher/fechar, com nomes e valor falado definidos por [parâmetros](./accessibility-text#swiftui); no macOS, setas com foco e Escape. No iOS, a sobreposição real do teclado na borda inferior é medida no contêiner, evitando desconto duplo quando SwiftUI já reduziu sua altura. Teclados flutuantes não contam como sobreposição inferior. Mudanças de conteúdo, teclado ou contêiner cancelam o contato e mantêm a parada lógica. Não há promessa de teclado virtual no macOS.
 
 Pausa manual sobrevive à suspensão da cena. `cancel` congela a posição; remoção suspende a view. Retenha o modelo para remontar ou use `JoltScope` para destruí-lo com o recurso. Movimento reduzido assenta mudanças programáticas e mantém entrada direta. `dispose` remove assinaturas e impede novas aberturas.
 

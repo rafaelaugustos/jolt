@@ -6,7 +6,7 @@ RC.13 corrige la geometría Web tras FLIP seguido de cambios de altura del texto
 
 Sostenga un identificador de fila, muévalo a través de una lista y suéltelo. Los vecinos hacen espacio mientras la lista se desplaza cerca de sus bordes. La fila elevada permanece en una instantánea nativa incluso después de que su celda original abandone la ventana gráfica reciclada.
 
-Disponible desde **0.1.0-beta.17**, en el paquete principal. Instale `@rafaelaugusto/jolt@0.1.0-rc.2` y reconstruya la aplicación nativa para incluir las clases de entrada y representación. No se necesita ningún complemento opcional de propiedad nativa.
+Disponible desde **0.1.0-beta.17**, en el paquete principal. Después de [instalar o actualizar](./install), reconstruya la aplicación nativa para incluir las clases de entrada y representación. No se necesita ningún complemento opcional de propiedad nativa.
 
 <Clip name="reorder-ios" caption="Simulador de iOS, entrada real de XCTest: arrastra entre filas de altura desigual, muévete con botones y mantén presionado en el borde inferior para continuar a través de celdas recicladas. Sincronización original; sin reclamo de dispositivo físico." />
 
@@ -99,6 +99,14 @@ Una caída sin cambios no emite ninguna confirmación. `onStart(key)` y `onCance
 Los identificadores reciben acciones de accesibilidad nativas **Subir** y **Mover hacia abajo**. Suministro de etiquetas traducidas a través de `accessibility: { moveUp, moveDown }`. Un `ReorderHandle` enfocado admite **Opción/Alt + ↑/↓**. El controlador también expone `moveUp(key)`, `moveDown(key)` y `move(key, beforeKey)`, por lo que una aplicación puede ofrecer botones normales enfocables en el teclado sin necesidad de arrastrar. Estos siguen el mismo contrato de confirmación y devuelven `false` para un elemento faltante o sin cambios.
 
 Los resortes vecinos y la transición de caída respetan la configuración de Movimiento reducido de Jolt. El seguimiento directo de los dedos y el desplazamiento de bordes siguen estando disponibles. Configure la activación y el comportamiento del flanco con `longPress` (150–2000 ms, valor predeterminado 350) y `edge: { size, speed }` (valor predeterminado 72 DIPs y 640 DIPs/segundo).
+
+## Mover a un índice {#move-to}
+
+```ts
+controller.moveTo('row-7', 0)
+```
+
+`moveTo(key, index)` coloca un elemento en su índice final, que es lo que necesita una acción "enviar arriba" o un selector de posición. Sigue el mismo contrato de commit que los demás movimientos: `onCommit` recibe el movimiento y la app lo aplica. Devuelve `false` para una clave inexistente, el índice actual del elemento, un índice fuera de la lista, un número no entero o un controlador en pausa.
 
 ## Límite nativo y contenido admitido {#native-boundary-and-supported-content}
 

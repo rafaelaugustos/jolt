@@ -53,6 +53,23 @@ onUnmounted(() => stop?.())
 
 现有遮罩，包括 NativeScript 剪辑路径，保持在原位。清理仅删除 Jolt 的渐变。 Shimmer 不会更改视图的不透明度、变换、交互或可访问性属性。使用`stopShimmer()`来停止它； `stop(view)` 控制 `animate()` 轨道。
 
+## 暂停与继续 {#pause-and-resume}
+
+返回的清理函数同时也是一个句柄，因此当所在页面被缓存或被遮挡时，可以让扫光等待：
+
+```ts
+const placeholder = shimmer(card)
+placeholder.pause()
+placeholder.play()
+placeholder()
+```
+
+<Clip name="effect-handles-ios" caption="iPhone 17 Pro 模拟器，iOS 26.2：Pause 让微光、加载指示、文字入场和滚动数字停在同一帧；Play 让它们继续。" />
+
+`pause()` 让扫光停在当前帧，`play()` 从那里继续。`suspend()` 和 `resume()` 是给所有者（例如被缓存的页面）使用的同一种保持；只有两者都没有保持时扫光才会运行。`paused`、`suspended` 和 `disposed` 用于读取状态，`cancel()` 和 `dispose()` 与直接调用句柄的效果相同。在视图加载之前请求的保持会在扫光开始时生效，并在卸载和重新加载后保留。
+
+`scope.add(shimmer(view))` 让动效作用域在挂起期间暂停扫光，并在销毁时移除它。在不运行 shimmer 的 Android 上，句柄不起作用，并且已经处于 `disposed` 状态。
+
 ## 兼容性 {#compatibility}
 
 第一个实现是 **仅 iOS**。在 Android 上，占位符保持不变，清理功能不执行任何操作。

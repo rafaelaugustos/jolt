@@ -10,6 +10,7 @@ private struct SheetHeightKey: PreferenceKey {
 public struct JoltBottomSheet<Background: View, Content: View>: View {
   @ObservedObject private var model: JoltSheetModel
   private let label: String
+  private let accessibility: JoltSheetAccessibility
   private let background: () -> Background
   private let content: () -> Content
   private let returnFocus: () -> Void
@@ -27,12 +28,14 @@ public struct JoltBottomSheet<Background: View, Content: View>: View {
   @Environment(\.joltReduceMotion) private var appReduced
   public init(
     _ model: JoltSheetModel, label: String,
+    accessibility: JoltSheetAccessibility = .init(),
     returnFocus: @escaping () -> Void = {},
     @ViewBuilder background: @escaping () -> Background,
     @ViewBuilder content: @escaping () -> Content
   ) {
     self.model = model
     self.label = label
+    self.accessibility = accessibility
     self.returnFocus = returnFocus
     self.background = background
     self.content = content
@@ -86,11 +89,13 @@ public struct JoltBottomSheet<Background: View, Content: View>: View {
             }.buttonStyle(.plain).highPriorityGesture(handleGesture)
               .accessibilityIdentifier("jolt-sheet-handle")
               .accessibilityLabel(label)
-              .accessibilityValue("\(Int(model.visibleHeight)) points")
+              .accessibilityValue(
+                accessibility.value(model.snapPoint, model.visibleHeight)
+              )
               .accessibilityActions {
-                if model.canExpand { Button("Expand") { model.expand() } }
-                if model.canCollapse { Button("Collapse") { model.collapse() } }
-                if model.dismissible { Button("Dismiss") { model.dismiss() } }
+                if model.canExpand { Button(accessibility.expand) { model.expand() } }
+                if model.canCollapse { Button(accessibility.collapse) { model.collapse() } }
+                if model.dismissible { Button(accessibility.dismiss) { model.dismiss() } }
               }
               .focusable().focused($handleFocused).accessibilityFocused($accessibilityFocused)
               .modifier(SheetKeys(model: model))

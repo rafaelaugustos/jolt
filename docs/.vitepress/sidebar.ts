@@ -370,6 +370,15 @@ export function sidebar(
         ['Reference', 'Referência', 'Referencia', '参考'],
         [
           page('api', 'api'),
+          localized(
+            [
+              'Accessibility text',
+              'Texto de acessibilidade',
+              'Texto de accesibilidad',
+              '无障碍文本',
+            ],
+            'accessibility-text',
+          ),
           page('internals', 'how-it-works'),
           page('limits', 'not-there-yet'),
         ],

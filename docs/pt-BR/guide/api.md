@@ -14,6 +14,46 @@ Disponível na RC.12: [interação e profundidade](./interaction-depth) acrescen
 
 - [**createMotionInspector**](./motion-inspector) — inspeção opcional de desenvolvimento, lotes nativos, donos, grafo de vínculos e ajustes reproduzíveis de springs.
 
+## Pontos de entrada {#entries}
+
+Todos os entries públicos do pacote e o que cada um exporta em runtime. Plataformas e dependências peer estão na [tabela de instalação](./install#entries).
+
+- `@rafaelaugusto/jolt` — as funções desta página, salvo quando outro entry é indicado.
+- [`@rafaelaugusto/jolt/vue`](./vue) — `JoltTransition`, `JoltTransitionGroup`, `install`, `transitionHooks`, `useBinding`, `useKeyboard`, `useMotionScope`, `useMotionValue`, `useReducedMotion`, `useScrollValue`, `useShape`, `vAnimate`, `vGradient`, `vPress`.
+- [`@rafaelaugusto/jolt/gestures`](./gestures) — `GestureSurface`, `gestureRelations`, `gestures`, `scrollHandoff`.
+- [`@rafaelaugusto/jolt/appkit`](./native-properties#desktop-motion) — `appKitMotion`.
+- [`@rafaelaugusto/jolt/windows`](./native-properties#desktop-motion) — `windowsMotion`.
+- [`@rafaelaugusto/jolt/native`](./native-properties) — `checkNativeProperty`, `mapKitCamera`, `mapKitCoordinate`, `mapLibreCamera`, `mapLibreCoordinate`, `propertyGroup`, `registerNativeProperty`, `sceneKitEnvironmentIntensity`, `sceneKitFieldOfView`, `sceneKitLightColor`, `sceneKitLightIntensity`, `sceneKitMaterialDiffuse`, `sceneKitMaterialEmission`, `sceneKitMaterialTransparency`, `sceneKitPose`, `sceneKitUniform`.
+- [`@rafaelaugusto/jolt/bottom-sheet`](./bottom-sheet) — `GestureSurface`, `bottomSheet`.
+- [`@rafaelaugusto/jolt/reorder`](./reorder) — `ReorderHandle`, `ReorderSurface`, `collectionViewReorderAdapter`, `coreListAdapter`, `realizedRowsAdapter`, `reorder`.
+- [`@rafaelaugusto/jolt/shared-layout`](./shared-layout) — `sharedLayout`.
+- [`@rafaelaugusto/jolt/testing`](./interaction-replay) — `parseTrace`, `recordInteraction`, `replayInteraction`, `replayPlot`, `replaySensor`, `scrollHandoffTraceGraph`, `traceRandom`.
+- [`@rafaelaugusto/jolt/testing/native`](./interaction-replay) — `ReplayClock`, `motionTraceGraph`, `nativeScrollHandoffTraceGraph`, `nativeTracePosition`, `observeScrollHandoffInputs`, `observeTraceInputs`, `replayPan`, `replayWithDriver`, `traceMetadata`, `traceNow`, `traceSettings`.
+- [`@rafaelaugusto/jolt/inspector`](./motion-inspector) — `createMotionInspector`, `inspectorPlot`, `inspectorSpring`, `springCode`.
+- [`@rafaelaugusto/jolt/shared-navigation`](./shared-navigation) — `resolveListTarget`, `sharedNavigation`, `sharedNavigationEntry`.
+- [`@rafaelaugusto/jolt/interactive-navigation`](./interactive-navigation) — `interactiveModal`, `interactiveNavigation`.
+- [`@rafaelaugusto/jolt/predictive-back`](./predictive-back) — `predictiveBack`.
+- [`@rafaelaugusto/jolt/sensors`](./device-sensors) — `sensor`.
+- [`@rafaelaugusto/jolt/physics`](./circle-physics) — `physicsWorld`.
+- [`@rafaelaugusto/jolt/shapes`](./shapes) — `drawBatch`, `drawingLimits`, `shape`.
+- [`@rafaelaugusto/jolt/rig`](./native-composition) — `rig2d`.
+- [`@rafaelaugusto/jolt/blur`](./blur) — `blur`.
+- [`@rafaelaugusto/jolt/glass`](./glass) — `GlassContainer`, `GlassView`, `supportsLiquidGlass`.
+- [`@rafaelaugusto/jolt/web`](./web-runtime) — `createPreset`, `createWebRuntime`, `cubicBezier`, `drawingLimits`, `gestureRelations`, `listTransferOptions`, `listTransferScroll`, `origamiSpring`, `presets`, `resolveListTarget`, `springs`. O runtime Web também expõe seus métodos no objeto retornado por `createWebRuntime()`.
+- [`@rafaelaugusto/jolt/web/vue`](./web-vue) — `JoltTransitionGroup`, `createViewportEnterDirective`, `useReducedMotion`, `useShape`, `useWebMotion`.
+- [`@rafaelaugusto/jolt/react`](./frameworks) — `useAnimate`, `usePress`.
+- [`@rafaelaugusto/jolt/svelte`](./frameworks) — `animate`, `press`.
+- [`@rafaelaugusto/jolt/solid`](./frameworks) — `animate`, `press`.
+- [`@rafaelaugusto/jolt/angular`](./frameworks) — `JoltAnimateDirective`, `JoltIfDirective`, `JoltPressDirective`.
+- [`@rafaelaugusto/jolt/audio`](./interaction-depth) — `audioCue`.
+- [`@rafaelaugusto/jolt/web/audio`](./interaction-depth) — `audioCue`.
+- [`@rafaelaugusto/jolt/web/inspector`](./portable-tools) — `createMotionInspector`, `inspectorPlot`, `inspectorSpring`, `springCode`.
+- [`@rafaelaugusto/jolt/web/testing`](./portable-tools) — `parseTrace`, `recordInteraction`, `replayInteraction`, `replayPlot`, `replaySensor`, `traceRandom`.
+- [`@rafaelaugusto/jolt/web/react`](./web-frameworks) — `useAnimate`, `useMotion`, `usePresence`, `usePress`.
+- [`@rafaelaugusto/jolt/web/angular`](./web-frameworks) — `JoltAnimateDirective`, `JoltIfDirective`, `JoltMotionDirective`, `JoltPressDirective`.
+- [`@rafaelaugusto/jolt/web/svelte`](./web-frameworks) — `animate`, `createActions`, `createPresence`, `motion`, `press`.
+- [`@rafaelaugusto/jolt/web/solid`](./web-frameworks) — `animate`, `createDirectives`, `createPresence`, `motion`, `press`.
+
 ## Animando
 
 - [**recordInteraction / replayInteraction**](./interaction-replay) — traces opcionais de desenvolvimento, replay com relógio controlado e probes nativos de regressão. Disponível desde a beta.18.
@@ -33,7 +73,7 @@ Disponível na RC.12: [interação e profundidade](./interaction-depth) acrescen
 - [`motionValue(initial)`, `bind(target, bindings)`](./motion-values) — um valor controlando várias propriedades e views; `animate()`, `set()` e `stop()` também aceitam um valor. [`scrollValue(scrollView, { axis? })`](./motion-values#offsets-de-rolagem) é um offset de rolagem como valor.
 - [`springValue(source, options?)`](./live-springs) — seguidores nativos com continuidade de posição/velocidade, cadeias, mapeamentos numéricos e camadas de transformação/opacidade. Descarte a assinatura com seu escopo.
 - [`gestures(surface, options?)`](./gestures) e `GestureSurface` — pan/pinch/rotação nativos, relações entre taps e transferência para ScrollView do core, no entry point opcional `@rafaelaugusto/jolt/gestures`.
-- [`bottomSheet(panel, options)`](./bottom-sheet) — sheet opcional dentro da página, com transferência nativa para scroll, snaps dinâmicos, teclado e ações acessíveis.
+- [`bottomSheet(panel, options)`](./bottom-sheet) — sheet opcional dentro da página, com transferência nativa para scroll, snaps dinâmicos, teclado, ações acessíveis e prévia do voltar preditivo do Android.
 - [`reorder(list, options)`](./reorder) — reordenação opcional de ListView do Core com chaves estáveis, alturas variáveis, rolagem nativa nas bordas e movimentos por teclado/acessibilidade.
 - [`value.subscribe(listener, { immediate? })`](./motion-values#observando-fora-das-views) — observa números, cores derivadas e valores de scroll em JavaScript; retorna a função para cancelar a assinatura.
 - [`animate(value, target, { layer })`, `stop(value, { layer })`](./motion-values#camadas-em-um-valor) — camadas escalares aditivas antes dos mapeamentos.
@@ -57,26 +97,29 @@ Disponível na RC.12: [interação e profundidade](./interaction-depth) acrescen
 - [`world.attach()` / `world.snapTo()`](./physics-attachments) — molas para âncoras e encaixe nativo na soltura.
 - [`world.spring(id, options | null)`](./physics-attachments#body-springs) — molas entre os centros de círculos.
 - [`sensor(kind, options)`](./device-sensors) — fontes nativas opcionais de rotação/gravidade para valores, bindings e springs.
-- [`scrollHeader(list, options)`](./scroll-header) — composição nativa para ListView do Core: capa medida, paralaxe, troca de título, seção fixa e preservação da posição dos itens. Pull-to-refresh nativo opcional com `onRefresh` e `ScrollHeaderSurface`.
+- [`scrollHeader(list, options)`](./scroll-header) — composição nativa para ListView do Core: capa medida, paralaxe, troca de título, seção fixa e preservação da posição dos itens. Pull-to-refresh nativo opcional com `onRefresh` e `ScrollHeaderSurface`; `refreshIndicator` define as cores do anel ou o oculta.
 - [`scrollLinked(scrollView, target, keyframes, { range, axis? })`](./scroll-linked) — retorna uma função de limpeza.
 - [`animateItems(list, keyframes | preset, options?)`](./lists) — linhas conforme aparecem, com `once`; retorna uma função de limpeza.
+- [`viewportEnter(targets, keyframes | preset, options?)`](./lists#viewport-enter) — entradas para views que aparecem na rolagem de um `ScrollView`; retorna um handle com `refresh()` e `dispose()`.
 - [`followKeyboard(target, options?)`](./keyboard) — move uma view junto com o teclado no iOS e no Android 7+; retorna uma função de limpeza.
 - [`onKeyboard(callback)`](./keyboard#estado-do-teclado) — quanto da janela o teclado cobre, com o timing dele; retorna uma função de limpeza.
+- [`currentKeyboard()`](./keyboard#current-keyboard) — o último estado informado por `onKeyboard()`.
 - [`symbolEffect(image, effect, options?)`](./symbol-effects) — SF Symbols no iOS.
 - [`shimmer(target, options?)`](./shimmer) — placeholders de carregamento no iOS; retorna uma função de limpeza.
 - [`liquid(image, options?)`](./liquid) — deformação de textura no iOS; retorna um `LiquidEffect` com `pause()`, `resume()` e `stop()`.
 - [`imageEffect(image, name, options?)`](./image-effects) — ripple, distorção por toque e dissolve determinístico, com controles e fallback explícito.
 - [`zoomable(image, options?)`](./photo-zoom) — pinch, zoom por toque duplo, pan com limites e intenções de fechamento nativos.
 - [`loader(target, options?)`](./loaders) — indicadores de bolinhas, barras e anel no iOS; retorna uma função de limpeza.
-- [`reveal(target, options?)`, `conceal(target, options?)`](./reveal) — transições circulares de visibilidade no iOS; retornam uma `Animation`.
+- [`reveal(target, options?)`, `conceal(target, options?)`](./reveal) — transições circulares de visibilidade no iOS e no Android; retornam uma `Animation`.
 - [`animateText(label, options?)`](./text) — entrada de texto por letra ou palavra no iOS e no Android; retorna uma `Animation`.
-- [`animateText(label, options?)`](./text) — entrada de texto por letra ou palavra no iOS; retorna uma `Animation`.
 - [`rollTo(label, value, options?)`](./rolling) — dígitos rolando no iOS e no Android; retorna uma `Animation`.
 - [`confetti(target, options?)`, `particles(target, options?)`](./particles) — efeitos nativos de partículas no iOS e Android; retornam funções de limpeza.
 
 `target` é uma view ou qualquer coisa que contenha uma (um template ref em um elemento ou em um componente, um `ElementRef`). `animate()`, `decay()`, `stop()`, `set()` e os passos de uma sequência também aceitam arrays de alvos.
 
 As opções de `animate()` também aceitam [`haptic`](./haptics): `light`, `medium`, `heavy`, `{ style, times }` ou `false`. O feedback funciona no iOS e no Android, respeitando as configurações do aparelho.
+
+[`haptic(style, { view? })`](./haptics#on-request) pede um impacto sem animação e retorna `{ backend, status }`.
 
 ## Animações
 
@@ -97,6 +140,8 @@ O que `animate()`, `decay()`, `sequence()` e os passos de uma sequência retorna
 
 `definePreset(name, preset)`, `presets`, `springs`, [`origamiSpring({ friction, tension })`](./react-native#molas), `cubicBezier`, `toView(target)`. `toView()` devolve a view NativeScript por trás de qualquer alvo aceito, para helpers que recebem os mesmos alvos de `animate()`. Veja como registrar [presets personalizados](./presets#presets-personalizados) com nomes tipados.
 
+[`configure({ timeScale, reducedMotion })`](./configure) define a velocidade global e a preferência de redução de movimento (`'user'`, `'always'` ou `'never'`) das animações iniciadas depois da chamada. [`reducedMotion()` e `onReducedMotion(callback)`](./configure#lendo-a-preferencia) leem e acompanham essa preferência.
+
 ## Vue
 
 `@rafaelaugusto/jolt/vue` é um ponto de entrada separado para o NativeScript-Vue 3: `vAnimate` (`v-animate`), `vPress` (`v-press`), `JoltTransition`, `transitionHooks(props)`, `useMotionScope()`, `useReducedMotion()`, `useKeyboard()`, `useMotionValue()`, `useBinding()`, `useScrollValue()` e `install(app)`, também a exportação padrão para `app.use()`. Tipos: `AnimateValue`, `PressValue`, `TransitionProps`. Veja o [guia do Vue](./vue).
@@ -104,13 +149,15 @@ O que `animate()`, `decay()`, `sequence()` e os passos de uma sequência retorna
 ## Tipos
 
 `Step`, `SequenceOptions`, `SequencePosition`, `JoltConfig`, `KeyframeProperty`, `ScrollLinkedOptions`, `KeyboardOptions`, `ItemsOptions`, `ColorValue`, `ColorKeyframes`, `Keyframes`, `Transition`, `Spring`, `Tween`, `Preset`, `Presets`, `PresetName`, `SpringName`, `Easing`, `Animation`, `Target`, `DecayVelocity`, `DecayOptions`, `SymbolEffect`, `SymbolEffectName`, `SymbolEffectOptions`, `ShimmerOptions`, `LiquidOptions`, `LiquidEffect`, `LoaderOptions`, `LoaderStyle`, `TextOptions`, `RollOptions`, `RevealOptions`, `ConcealOptions`, `Haptic`, `HapticOptions`, `HapticStyle`, `ConfettiOptions`, `ParticleOptions` e o resto exportado pelo pacote.
-[`configure({ timeScale })`](./configure) define a velocidade global das animações iniciadas depois da chamada.
-[`configure({ timeScale, reducedMotion })`](./configure) define a velocidade global e a preferência de redução de movimento (`'user'`, `'always'` ou `'never'`) das animações iniciadas depois da chamada. [`reducedMotion()` e `onReducedMotion(callback)`](./configure#lendo-a-preferencia) leem e acompanham essa preferência.
-
-## Tipos
 
 - [Ambiente e parâmetros de shader SceneKit](./scene-shaders) — iluminação nativa e uniforms escalares/vetoriais tipados.
 
 ## Bases portáveis (trabalho da RC.12)
 
 [Bases portáveis (trabalho da RC.12)](./portable-foundations): Presença do ponteiro, grupos de propriedades, atividade do renderer, desenhos com limites e correções nativas de press/shape.
+
+## Entradas de desktop {#desktop-entries}
+
+- [`appKitMotion(view, options?)`](./native-properties#desktop-motion) de `@rafaelaugusto/jolt/appkit` e [`windowsMotion(element, Windows, options?)`](./native-properties#desktop-motion) de `@rafaelaugusto/jolt/windows` — experimentais; um controlador por `NSView` com layer ou `UIElement` XAML. Opções: `timeScale` (padrão `1`) e `reducedMotion: 'user' | 'always' | 'never'` (padrão `'user'`).
+- [`owner.animate(values, transition?)`](./native-properties#desktop-springs) — `opacity`, `x`, `y`, `scale`, `scaleX`, `scaleY` e `rotate` sob um único controle. `transition` é o nome de uma spring, uma spring ou um tween, com `delay` e `repeat` finito. Padrões: tween de 300 ms com `easeOut` para opacidade e listas de keyframes, spring com stiffness 170, damping 26 e mass 1 para translação, escala e rotação, `delay` 0 e `repeat` 0. `owner.animate(property, to, transition?)` mantém o padrão de 240 ms com `easeOut`.
+- O controle tem `finished`, `paused`, `pause()`, `play()`/`resume()` e `stop()`/`cancel()`. O controlador tem `configure(options)`, `suspend()`, `resume()`, `stop(properties?)`, `dispose()` e `suspended` somente leitura.

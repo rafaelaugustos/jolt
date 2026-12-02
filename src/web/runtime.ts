@@ -199,7 +199,7 @@ import {
   type WebBindings,
   type WebBinding,
 } from './value.js'
-import { flatten, sampled, type Point } from './curve.js'
+import { cyclesFor, endless, flatten, sampled, span, type Point } from './curve.js'
 import { prepare, type Plan } from './plan.js'
 import { readProperty, resolveProperty, parseColor } from './style.js'
 import {
@@ -249,7 +249,16 @@ interface Entry {
   track: Track
   points: Point[]
   token?: symbol
+  /** Owner time at which a running endless track needs its next cycles. */
+  renew?: number
 }
+const LOOP_WINDOW = 30_000
+// WebKit's cost of starting an effect grows with the square of its keyframes.
+const LOOP_KEYFRAMES = 256
+const clockTiming = (end: number) =>
+  Number.isFinite(end)
+    ? { duration: end, iterations: 1 }
+    : { duration: 1000, iterations: Infinity }
 interface LiveEntry {
   layer?: string
   property: Property
@@ -909,7 +918,7 @@ class Owner implements PlaybackAnimation {
     if (!this.duration) return undefined
     const clock = new this.runtime.view.Animation(
       new this.runtime.view.KeyframeEffect(null, [], {
-        duration: this.end,
+        ...clockTiming(this.end),
         fill: 'both',
       }),
       this.runtime.document.timeline,
@@ -983,7 +992,7 @@ class Owner implements PlaybackAnimation {
     this.scheduleArrival()
     if (!this.entries.size) this.settle(this.complete, at)
     else {
-      this.clock?.effect?.updateTiming({ duration: this.end })
+      this.clock?.effect?.updateTiming(clockTiming(this.end))
       this.watch()
       if (!this.paused && !this.pending && this.time(at) >= this.end)
         queueMicrotask(() => {
@@ -1100,7 +1109,10 @@ export class WebRuntime {
     this.scheduler.hidden(this.document.hidden)
     this.timers.visibilityChanged()
     for (const change of this.groupVisibility) change()
+    if (this.document.hidden) this.scheduleLoops()
+    else this.renewLoops(true)
   }
+  private loopTimer?: () => void
   private readonly report = (error: unknown) => this.view.reportError(error)
 
   constructor(
@@ -1564,7 +1576,7 @@ export class WebRuntime {
     if (!name || Object.hasOwn(builtins, name))
       throw new TypeError('A custom preset needs a new nonempty name.')
     const copied = this.copyPreset(preset)
-    prepare(copied.keyframes, copied.transition, this.presets, 1)
+    prepare(copied.keyframes, copied.transition, this.presets, 1, true)
     this.presets.set(name, copied)
   }
 
@@ -2128,6 +2140,9 @@ export class WebRuntime {
       target as HTMLElement | readonly HTMLElement[],
       animation as Keyframes | string,
       options as AnimateOptions | SpringName,
+      undefined,
+      undefined,
+      true,
     )
   }
 
@@ -2714,7 +2729,11 @@ export class WebRuntime {
               reducedMotion: this.reduced(),
             })
         const bounded = limitRigTrack(track, plan.range)
-        return { plan, track: bounded, points: flatten(bounded, this.maxKeyframes) }
+        return {
+          plan,
+          track: bounded,
+          points: endless(bounded) ? [] : flatten(bounded, this.maxKeyframes),
+        }
       })
       compiled.push({ surface, plans: tracks })
     }
@@ -2727,10 +2746,12 @@ export class WebRuntime {
     options?: AnimateOptions | SpringName,
     privateLayer?: string,
     prepared?: Plan[][],
+    loops = false,
   ): PlaybackAnimation & { readonly ready: Promise<void> } {
     this.assert()
     const targets = this.targets(target)
-    const plans = prepared ?? prepare(animation, options, this.presets, targets.length)
+    const plans =
+      prepared ?? prepare(animation, options, this.presets, targets.length, loops)
     if (privateLayer !== undefined)
       for (const tracks of plans) for (const plan of tracks) plan.layer = privateLayer
     const feedback = resolveHaptic(
@@ -3542,8 +3563,10 @@ export class WebRuntime {
     const prepared = new Map<Surface, ReturnType<Surface['prepare']>>()
     const clocks = new Map<Owner, globalThis.Animation | undefined>()
     try {
-      for (const [surface, state] of proposals)
+      for (const [surface, state] of proposals) {
+        this.windowLoops(state, at, controls)
         prepared.set(surface, surface.prepare(state, at, controls))
+      }
       // Construct and validate every effect before changing ownership or old playback.
       for (const data of prepared.values())
         if (data.animation) {
@@ -3643,9 +3666,96 @@ export class WebRuntime {
     }
     this.observe()
     this.schedulePending()
+    this.scheduleLoops()
     for (const drag of this.drags.values()) drag.refresh()
     for (const links of [...this.scrollLinks.values()])
       for (const link of [...links]) if (!link.owns()) link.dispose()
+  }
+
+  /** Give every endless track of a surface the cycles ahead of its clock that fit the budget. */
+  private windowLoops(state: State, at: number, controls: Map<Owner, Control>) {
+    const running: [Entry, number][] = []
+    let finite = 0
+    for (const entry of state.entries.values()) {
+      const control = controls.get(entry.owner)
+      const held = control
+        ? control.paused || !!control.pending
+        : entry.owner.paused || entry.owner.pending
+      if (!endless(entry.track)) {
+        if (!held) finite += entry.points.length
+        continue
+      }
+      const time = control?.time ?? entry.owner.time(at)
+      if (held) {
+        entry.points = span(entry.track, time, 0, this.maxKeyframes)
+        entry.renew = undefined
+      } else running.push([entry, time])
+    }
+    if (!running.length) return
+    const room = Math.min(LOOP_KEYFRAMES, Math.max(0, (this.maxKeyframes >> 1) - finite))
+    let length = LOOP_WINDOW
+    while (
+      length > 1 &&
+      running.reduce(
+        (sum, [entry, time]) =>
+          sum + entry.track.times.length * cyclesFor(entry.track, time, length),
+        0,
+      ) > room
+    )
+      length /= 2
+    for (const [entry, time] of running) {
+      entry.points = span(entry.track, time, length, this.maxKeyframes)
+      entry.renew = (time + entry.points.at(-1)!.time) / 2
+    }
+  }
+  private scheduleLoops() {
+    this.loopTimer?.()
+    this.loopTimer = undefined
+    if (this.disposed) return
+    const at = this.now()
+    let wait = Infinity
+    for (const surface of this.surfaces.values())
+      for (const entry of surface.state.entries.values())
+        if (entry.renew !== undefined) {
+          wait = Math.min(wait, entry.renew - entry.owner.time(at))
+          const effect = surface.effect
+          if (
+            this.document.hidden &&
+            surface.path === 'finite' &&
+            typeof effect?.startTime === 'number'
+          ) {
+            // A pending pause keeps advancing until the next frame; a seek completes it now.
+            const time = at - effect.startTime
+            effect.pause()
+            effect.currentTime = time
+          }
+        }
+    if (wait < Infinity && !this.document.hidden)
+      this.loopTimer = this.timers.after(Math.max(0, wait), () => {
+        this.loopTimer = undefined
+        this.renewLoops()
+      })
+  }
+  private renewLoops(all = false) {
+    if (this.disposed) return
+    const at = this.now(),
+      proposals = new Map<Surface, State>()
+    for (const surface of this.surfaces.values())
+      if (
+        [...surface.state.entries.values()].some(
+          (e) => e.renew !== undefined && (all || e.owner.time(at) >= e.renew - 1),
+        )
+      )
+        proposals.set(surface, clone(surface.state))
+    if (!proposals.size) {
+      this.scheduleLoops()
+      return
+    }
+    try {
+      this.transaction(proposals, at)
+    } catch {
+      for (const surface of proposals.keys()) this.release(surface.target)
+    }
   }
 
   control(owner: Owner, control: Control) {
@@ -3938,6 +4048,7 @@ export class WebRuntime {
     this.surfaces.delete(target)
     for (const owner of affected) owner.refresh(at)
     this.observe()
+    this.scheduleLoops()
   }
 
   forget(owner: Owner) {

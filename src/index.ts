@@ -54,14 +54,25 @@ export type {
   ScrollViewHeaderOptions,
   ScrollHeaderItem,
   ScrollHeaderRefreshContext,
+  ScrollHeaderRefreshIndicator,
+  ScrollHeaderRefreshAnnouncements,
   ScrollHeaderGeometry,
   ScrollHeaderSnapshot,
 } from './scroll-header/index.js'
 export { animateItems } from './items.js'
 export type { ItemsOptions } from './items.js'
-export { followKeyboard, onKeyboard } from './keyboard.js'
+export { viewportEnter } from './viewport.js'
+export type { ViewportEntrance, ViewportMargin, ViewportOptions } from './viewport.js'
+export { currentKeyboard, followKeyboard, onKeyboard } from './keyboard.js'
 export type { KeyboardOptions, KeyboardState } from './keyboard.js'
-export type { Haptic, HapticOptions, HapticStyle } from './haptics.js'
+export { haptic } from './haptics.js'
+export type {
+  Haptic,
+  HapticOptions,
+  HapticRequestOptions,
+  HapticResult,
+  HapticStyle,
+} from './haptics.js'
 export { confetti, particles } from './particles.js'
 export type { ConfettiOptions, ParticleOptions } from './particles.js'
 export { shimmer } from './shimmer.js'
@@ -131,7 +142,8 @@ export type {
 } from './transition.js'
 export { cubicBezier } from './easing.js'
 export type { CubicBezier, Easing, EasingFunction, EasingName } from './easing.js'
-export type { PlaybackAnimation } from './playback.js'
+export type { PausableAnimation, PlaybackAnimation } from './playback.js'
+export type { EffectHandle } from './effect-handle.js'
 export type { Animation } from './engine.js'
 export type { ColorValue, ColorKeyframes } from './color.js'
 export type * from './types.js'

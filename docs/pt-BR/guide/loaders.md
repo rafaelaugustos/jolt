@@ -53,6 +53,21 @@ Chamadas feitas antes do carregamento esperam uma janela e um layout com tamanho
 
 A limpeza explícita também remove os listeners e impede qualquer reinício. Guarde a função e chame quando o componente responsável for desmontado.
 
+## Pausar e retomar {#pause-and-resume}
+
+A função de limpeza retornada também é um handle:
+
+```ts
+const busy = loader(indicator, { style: 'dots' })
+busy.pause()
+busy.play()
+busy()
+```
+
+`pause()` segura o indicador no frame atual e `play()` continua sem reiniciar o ciclo. `suspend()` e `resume()` são a mesma retenção para um dono, como uma tela em cache, e o indicador só roda quando nenhum dos dois o segura. `paused`, `suspended` e `disposed` informam o estado. Uma retenção pedida antes de o alvo carregar vale quando o indicador é criado.
+
+Adote-o com `scope.add(loader(view))` para pausá-lo durante a suspensão do escopo e removê-lo no descarte. No Android, onde os loaders não rodam, o handle é inerte e já está `disposed`.
+
 ## Reduzir Movimento e plataformas
 
 Com Reduzir Movimento ativado, as bolinhas, barras ou o anel continuam visíveis, sem animação. O loader acompanha mudanças nessa preferência enquanto está carregado e retoma a animação se ela for desativada.

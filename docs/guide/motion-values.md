@@ -167,7 +167,7 @@ const toggle = (open: boolean) => animate(progress, open ? 1 : 0, 'snappy')
 
 ## Scroll offsets
 
-`scrollValue(scrollView)` is a ScrollView's offset as a value, in DIPs. Bind it like any motion value; each scroll event writes the bound properties directly, with no animation in between:
+`scrollValue(scrollView)` is a ScrollView's offset as a value, in DIPs. Bind it like any motion value. Since **0.1.0-rc.15** the offset comes from a [native scroll source](./values-scroll-lists#native-scroll-sources) by default, and native bindings follow the scroll without a Jolt JavaScript call per event; `{ execution: 'javascript' }` keeps the earlier path, where each Core scroll event writes the bound properties. With `rowHeight`, a Core ListView or a linear Android collection can be the source too:
 
 ```ts
 import { bind, scrollValue } from '@rafaelaugusto/jolt'

@@ -167,7 +167,7 @@ const toggle = (open: boolean) => animate(progress, open ? 1 : 0, 'snappy')
 
 ## Desplazamientos de desplazamiento {#scroll-offsets}
 
-`scrollValue(scrollView)` es un desplazamiento de ScrollView como valor, en DIPs. Vincúlelo como cualquier valor de movimiento; cada evento de desplazamiento escribe las propiedades enlazadas directamente, sin animación intermedia:
+`scrollValue(scrollView)` es un desplazamiento de ScrollView como valor, en DIPs. Vincúlelo como cualquier valor de movimiento. Desde **0.1.0-rc.15**, el desplazamiento proviene por defecto de una [fuente nativa de scroll](./values-scroll-lists#native-scroll-sources), y los enlaces nativos siguen el scroll sin una llamada JavaScript de Jolt por evento; `{ execution: 'javascript' }` conserva la ruta anterior, en la que cada evento de scroll de Core escribe las propiedades enlazadas. Con `rowHeight`, un Core ListView o una colección lineal de Android también puede ser la fuente:
 
 ```ts
 import { bind, scrollValue } from '@rafaelaugusto/jolt'

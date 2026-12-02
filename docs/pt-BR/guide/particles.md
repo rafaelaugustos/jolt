@@ -126,6 +126,22 @@ const remove = scope.use(() => particles(scene, { source: 'top', angle: 90 }))
 
 `scope.use()` recebe uma fábrica de assinatura: a suspensão remove o efeito e uma retomada explícita do scope executa a fábrica para criar outro. Não retoma as partículas antigas. No Vue, crie o efeito depois que o ref estiver montado e deixe `useMotionScope()` descartá-lo ao desmontar.
 
+## Pausar e retomar {#pause-and-resume}
+
+As duas funções retornam um handle que continua podendo ser chamado como limpeza:
+
+```ts
+const snow = particles(scene, { source: 'top', angle: 90 })
+snow.pause()
+snow.play()
+
+const burst = scope.add(confetti(button))
+```
+
+`pause()` congela as partículas onde estão e para a emissão; `play()` continua do mesmo frame. Um burst pausado também para o relógio de limpeza, então as partículas restantes terminam sua vida depois de `play()`. `suspend()` e `resume()` são a mesma retenção para um dono; `paused`, `suspended` e `disposed` informam o estado. Uma retenção pedida antes de o efeito ser anexado vale quando ele começa.
+
+O iOS congela o relógio da camada emissora. O Android para o callback de frame do emissor e desloca o tempo inicial ao retomar. Um handle adotado com `scope.add()` pausa durante a suspensão do escopo, em vez de ser recriado como uma fábrica de `scope.use()`. Ir para segundo plano continua cancelando os dois efeitos.
+
 ## Plataformas e tempo
 
 | Recurso                                                                       | iOS                               | Android                                    |

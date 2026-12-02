@@ -1,5 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { animate, definePreset, sequence, stop, type Haptic } from '../src/index.js'
+import {
+  animate,
+  configure,
+  definePreset,
+  haptic,
+  motionScope,
+  sequence,
+  stop,
+  type Haptic,
+} from '../src/index.js'
 import { createView, driver, flush } from './helpers.js'
 
 const platform = vi.hoisted(() => ({ isIOS: true }))
@@ -374,5 +383,80 @@ describe('haptics with playback controls', () => {
     driver.advance(900)
     expect(impacts).toHaveLength(1)
     expect(await animation).toBe(true)
+  })
+})
+
+describe('haptic()', () => {
+  it('requests one prepared impact through the view and reports it', () => {
+    expect(haptic('medium', { view: target() })).toEqual({
+      backend: 'impact',
+      status: 'requested',
+    })
+    expect(impacts).toEqual([{ at: 1000, style: 1 }])
+    expect(allocations).toBe(1)
+  })
+  it('uses the foreground window when no view is given', () => {
+    expect(haptic('light').status).toBe('requested')
+    app.applicationState = 2
+    expect(haptic('light').status).toBe('blocked')
+    expect(impacts).toEqual([{ at: 1000, style: 0 }])
+  })
+  it.each(['inactive', 'windowless', 'unloaded', 'replaced'])(
+    'reports blocked for a %s view without requesting',
+    (situation) => {
+      const view = target()
+      if (situation === 'inactive') app.applicationState = 1
+      else if (situation === 'windowless') view.nativeViewProtected = {}
+      else if (situation === 'unloaded') view.unload()
+      const request = () => haptic('heavy', { view })
+      if (situation === 'replaced') {
+        view.isLoaded = false
+        expect(request().status).toBe('blocked')
+        view.isLoaded = true
+        view.nativeViewProtected = { window: {} }
+        expect(request().status).toBe('requested')
+        return
+      }
+      expect(request()).toEqual({ backend: 'impact', status: 'blocked' })
+      expect(impacts).toHaveLength(0)
+    },
+  )
+  it('is disabled under reduced motion, from the platform or from configure()', () => {
+    driver.reduced = true
+    expect(haptic('light', { view: target() }).status).toBe('disabled')
+    configure({ reducedMotion: 'never' })
+    expect(haptic('light', { view: target() }).status).toBe('requested')
+    driver.reduced = false
+    configure({ reducedMotion: 'always' })
+    expect(haptic('light', { view: target() }).status).toBe('disabled')
+    expect(impacts).toHaveLength(1)
+  })
+  it('reports an unavailable backend instead of throwing', () => {
+    vi.stubGlobal('UIImpactFeedbackGenerator', undefined)
+    expect(haptic('light')).toEqual({ backend: 'none', status: 'unavailable' })
+    platform.isIOS = false
+    expect(haptic('light', { view: target() }).backend).toBe('none')
+  })
+  it('validates the style, the options and the view before requesting', () => {
+    expect(() => haptic('soft' as never)).toThrow(TypeError)
+    expect(() => haptic({ style: 'light' } as never)).toThrow(TypeError)
+    expect(() => haptic('light', null as never)).toThrow(TypeError)
+    expect(() => haptic('light', { view: 'card' as never })).toThrow(TypeError)
+    expect(impacts).toHaveLength(0)
+  })
+  it('is owned by a motion scope: suspension blocks and disposal rejects', () => {
+    const scope = motionScope()
+    const view = target()
+    expect(scope.haptic('light', { view }).status).toBe('requested')
+    scope.suspend()
+    expect(scope.haptic('light', { view })).toEqual({
+      backend: 'impact',
+      status: 'blocked',
+    })
+    scope.resume()
+    expect(scope.haptic('heavy', { view }).status).toBe('requested')
+    expect(impacts.map((impact) => impact.style)).toEqual([0, 2])
+    scope.dispose()
+    expect(() => scope.haptic('light')).toThrow(/disposed/)
   })
 })

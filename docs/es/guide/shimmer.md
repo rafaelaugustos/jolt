@@ -53,6 +53,23 @@ onUnmounted(() => stop?.())
 
 Las máscaras existentes, incluidas las rutas de clip NativeScript, permanecen en su lugar. La limpieza elimina solo el gradiente de Jolt. Shimmer no cambia las propiedades de opacidad, transformación, interacción o accesibilidad de la vista. Utilice `stopShimmer()` para detenerlo; `stop(view)` controla las orugas `animate()`.
 
+## Pausar y reanudar {#pause-and-resume}
+
+La función de limpieza devuelta también es un handle, así que el barrido puede esperar mientras su pantalla está en caché o cubierta:
+
+```ts
+const placeholder = shimmer(card)
+placeholder.pause()
+placeholder.play()
+placeholder()
+```
+
+<Clip name="effect-handles-ios" caption="Simulador de iPhone 17 Pro, iOS 26.2: Pause detiene el shimmer, el loader, la entrada del texto y el número rodante en el mismo fotograma; Play los continúa." />
+
+`pause()` detiene el barrido en su fotograma actual y `play()` continúa desde ahí. `suspend()` y `resume()` son la misma retención para un propietario, como una pantalla en caché; el barrido solo corre cuando ninguno lo retiene. `paused`, `suspended` y `disposed` informan el estado, y `cancel()` y `dispose()` hacen lo mismo que llamar al handle. Una retención pedida antes de que la vista cargue se aplica cuando el barrido empieza y sobrevive a descargar y recargar.
+
+`scope.add(shimmer(view))` permite que un ámbito de movimiento pause el barrido durante la suspensión y lo quite al descartarse. En Android, donde el shimmer no se ejecuta, el handle es inerte y ya está `disposed`.
+
 ## Compatibilidad {#compatibility}
 
 Esta primera implementación es **Solo iOS**. En Android, el marcador de posición permanece sin cambios y la función de limpieza no hace nada.

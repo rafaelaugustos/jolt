@@ -13,9 +13,12 @@ import { set } from '../animate.js'
 import { ScrollHeaderSurface } from './surface.js'
 import { reducedMotion, onReducedMotion } from '../config.js'
 import { getDriver } from '../driver/index.js'
+import { parseColor, type ColorValue } from '../color.js'
 import {
+  announce,
   createScrollHeaderDriver,
   type ScrollHeaderDriver,
+  type ScrollHeaderIndicatorSettings,
   type ScrollHeaderSnapshot,
 } from './native.js'
 import {
@@ -31,6 +34,18 @@ export interface ScrollHeaderRefreshContext {
   readonly cancelled: boolean
   /** Apply loaded data at the current keyed scroll anchor. Stale commits are ignored. */
   commit(change: () => void | Promise<void>): Promise<boolean>
+}
+
+export interface ScrollHeaderRefreshIndicator {
+  /** The ring. */
+  color?: ColorValue
+  /** The disc behind the ring. */
+  backgroundColor?: ColorValue
+}
+export interface ScrollHeaderRefreshAnnouncements {
+  started?: string
+  succeeded?: string
+  failed?: string
 }
 
 export interface ScrollHeaderOptions {
@@ -62,6 +77,13 @@ export interface ScrollHeaderOptions {
   onRefreshError?: (error: unknown) => void
   /** Native pull distance in DIPs; defaults to 80. */
   refreshThreshold?: number
+  /**
+   * Colors of the native pull-to-refresh ring. `false` hides it: `onState` then also
+   * reports every change of `pull`, so the app can draw its own.
+   */
+  refreshIndicator?: boolean | ScrollHeaderRefreshIndicator
+  /** Spoken by the screen reader at each moment that has text. Nothing is spoken otherwise. */
+  refreshAnnouncements?: ScrollHeaderRefreshAnnouncements
   diagnostic?: Label
   onState?: (state: ScrollHeaderSnapshot) => void
 }
@@ -84,10 +106,15 @@ export interface ScrollHeader {
   /** Coalesces concurrent calls. Resolves false on failure, cancellation or unavailable input. */
   refresh(): Promise<boolean>
   cancelRefresh(): void
+  /** Recolors, hides or shows the native ring in place. Omitted colors keep their value. */
+  setRefreshIndicator(indicator: boolean | ScrollHeaderRefreshIndicator): void
   remeasure(): Promise<void>
   preserveAnchor(change: () => void | Promise<void>): Promise<void>
-  /** Data index, excluding spacer. Aligns below the compact toolbar and pinned section. */
-  scrollToItem(index: number, animated?: boolean): void
+  /**
+   * A data index (excluding the spacer) or a key from `keys()`/`items()`. Aligns below the
+   * compact toolbar and pinned section. False for an unknown key or before the first layout.
+   */
+  scrollToItem(item: number | string, animated?: boolean): boolean
   scrollToTop(animated?: boolean): void
   pause(): void
   play(): void
@@ -105,6 +132,7 @@ const initialState = (): ScrollHeaderSnapshot => ({
   maximumOffset: 0,
   phase: 'expanded',
   refresh: 'idle',
+  pull: 0,
   refreshRequests: 0,
   updates: 0,
   callbacks: 0,
@@ -112,6 +140,22 @@ const initialState = (): ScrollHeaderSnapshot => ({
   visible: 0,
   total: 0,
 })
+
+function indicatorSettings(
+  input: boolean | ScrollHeaderRefreshIndicator | undefined,
+): ScrollHeaderIndicatorSettings {
+  if (input === undefined || typeof input === 'boolean')
+    return { indicator: input !== false }
+  if (!input || typeof input !== 'object')
+    throw new TypeError('refreshIndicator must be boolean or an object with colors.')
+  return {
+    indicator: true,
+    ...(input.color !== undefined ? { color: parseColor(input.color) } : {}),
+    ...(input.backgroundColor !== undefined
+      ? { background: parseColor(input.backgroundColor) }
+      : {}),
+  }
+}
 
 /** Core ListView adapter: one spacer, fixed data rows, retained header/toolbar/section. */
 export function scrollHeader(list: ListView, options: ScrollHeaderOptions): ScrollHeader
@@ -222,6 +266,20 @@ export function scrollHeader(
   ])
     if (callback !== undefined && typeof callback !== 'function')
       throw new TypeError('Scroll header callbacks must be functions.')
+  let indicator = indicatorSettings(options.refreshIndicator)
+  const spoken = options.refreshAnnouncements
+  if (
+    spoken !== undefined &&
+    (!spoken ||
+      typeof spoken !== 'object' ||
+      [spoken.started, spoken.succeeded, spoken.failed].some(
+        (text) => text !== undefined && typeof text !== 'string',
+      ))
+  )
+    throw new TypeError('refreshAnnouncements takes started, succeeded and failed text.')
+  const say = (text: string | undefined) => {
+    if (text && list.isLoaded) announce(list, text)
+  }
   if (options.onRefresh && !options.keys)
     throw new TypeError('Pull-to-refresh requires keys() for current-item anchoring.')
   if (
@@ -511,7 +569,11 @@ export function scrollHeader(
           () => {
             void Promise.resolve().then(notify)
           },
-          { enabled: !!options.onRefresh, threshold: options.refreshThreshold ?? 80 },
+          {
+            enabled: !!options.onRefresh,
+            threshold: options.refreshThreshold ?? 80,
+            ...indicator,
+          },
         )
       if (scroll) native.rows(realized().map((row) => row.target))
       if (offset !== undefined) {
@@ -603,6 +665,7 @@ export function scrollHeader(
       }
       refreshRun = run
       native.refreshing(true)
+      say(spoken?.started)
       const context: ScrollHeaderRefreshContext = {
         get cancelled() {
           return run.cancelled
@@ -648,11 +711,16 @@ export function scrollHeader(
         if (refreshRun !== run) return
         refreshRun = undefined
         native?.refreshing(false)
+        say(success ? spoken?.succeeded : spoken?.failed)
         run.settle(success)
       }
       return run.promise
     },
     cancelRefresh,
+    setRefreshIndicator(next) {
+      indicator = { ...indicator, ...indicatorSettings(next) }
+      if (!ended) native?.indicator(indicator)
+    },
     remeasure() {
       invalidated = true
       if (measuring) return measuring
@@ -742,26 +810,34 @@ export function scrollHeader(
         queueMeasure()
       }
     },
-    scrollToItem(index, animated = false) {
+    scrollToItem(item, animated = false) {
+      let index = item as number
+      if (typeof item === 'string') {
+        if (!options.keys)
+          throw new TypeError('Scrolling to a key requires keys() or keyed items().')
+        index = options.keys().indexOf(item)
+        if (index < 0) return false
+      }
       if (!Number.isSafeInteger(index) || index < 0)
         throw new RangeError('Use a nonnegative data-item index.')
-      if (geometry)
-        native?.scroll(
-          scroll
-            ? Math.max(
-                0,
-                (realized()[index]?.top ??
-                  (() => {
-                    throw new RangeError('Scroll item index is out of range.')
-                  })()) -
-                  geometry.minimum -
-                  geometry.section,
-              )
-            : geometry.range +
-                geometry.divider +
-                index * (geometry.rowHeight + geometry.divider),
-          animated && !reducedMotion(),
-        )
+      if (!geometry || !native) return false
+      native.scroll(
+        scroll
+          ? Math.max(
+              0,
+              (realized()[index]?.top ??
+                (() => {
+                  throw new RangeError('Scroll item index is out of range.')
+                })()) -
+                geometry.minimum -
+                geometry.section,
+            )
+          : geometry.range +
+              geometry.divider +
+              index * (geometry.rowHeight + geometry.divider),
+        animated && !reducedMotion(),
+      )
+      return true
     },
     scrollToTop(animated = false) {
       native?.scroll(0, animated && !reducedMotion())

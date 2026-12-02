@@ -32,17 +32,55 @@ await animation.finished
 motion.dispose() // release on application/component teardown
 ```
 
-| Import                        | Platform and dependencies                                                         |
-| ----------------------------- | --------------------------------------------------------------------------------- |
-| `@rafaelaugusto/jolt`         | NativeScript; requires `@nativescript/core >=8.9.0`.                              |
-| `@rafaelaugusto/jolt/native`  | Native property adapters; requires NativeScript.                                  |
-| `@rafaelaugusto/jolt/vue`     | NativeScript-Vue; also requires `nativescript-vue >=3.0.0`.                       |
-| `@rafaelaugusto/jolt/web`     | Imperative DOM runtime; no NativeScript, Vue or React installation required.      |
-| `@rafaelaugusto/jolt/web/vue` | Optional Vue DOM adapter; requires `vue ^3.5.0`. See [Vue Web motion](./web-vue). |
+## Entry points {#entries}
+
+Every entry that `package.json` exports is listed here.
+
+| Import                                       | Runs on                   | Provides and requires                                                                                                                |
+| -------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `@rafaelaugusto/jolt`                        | NativeScript              | The core API; requires `@nativescript/core >=8.9.0`.                                                                                 |
+| `@rafaelaugusto/jolt/vue`                    | NativeScript-Vue          | [Directives, composables and transition components](./vue); also requires `nativescript-vue >=3.0.0`.                                |
+| `@rafaelaugusto/jolt/gestures`               | NativeScript              | [Pan, pinch and rotation](./gestures), `gestureRelations` and `scrollHandoff`.                                                       |
+| `@rafaelaugusto/jolt/appkit`                 | macOS AppKit              | [`appKitMotion`](./native-properties#desktop-motion); experimental, loaded through `@nativescript/macos-node-api`.                   |
+| `@rafaelaugusto/jolt/windows`                | Windows XAML              | [`windowsMotion`](./native-properties#desktop-motion); experimental, loaded through `@nativescript/windows-napi`.                    |
+| `@rafaelaugusto/jolt/native`                 | NativeScript              | [Native property registry and adapters](./native-properties); the compiled adapters come from `@rafaelaugusto/jolt-native`.          |
+| `@rafaelaugusto/jolt/bottom-sheet`           | NativeScript              | [`bottomSheet`](./bottom-sheet).                                                                                                     |
+| `@rafaelaugusto/jolt/reorder`                | NativeScript              | [`reorder`](./reorder) and its list adapters.                                                                                        |
+| `@rafaelaugusto/jolt/shared-layout`          | NativeScript              | [`sharedLayout`](./shared-layout).                                                                                                   |
+| `@rafaelaugusto/jolt/testing`                | NativeScript, tests       | [Interaction traces and replay](./interaction-replay).                                                                               |
+| `@rafaelaugusto/jolt/testing/native`         | NativeScript, tests       | [Controlled driver and native replay adapters](./interaction-replay).                                                                |
+| `@rafaelaugusto/jolt/inspector`              | NativeScript, development | [`createMotionInspector`](./motion-inspector).                                                                                       |
+| `@rafaelaugusto/jolt/shared-navigation`      | NativeScript              | [`sharedNavigation`](./shared-navigation), [`sharedNavigationEntry`](./shared-gestures) and [`resolveListTarget`](./return-targets). |
+| `@rafaelaugusto/jolt/interactive-navigation` | NativeScript              | [`interactiveNavigation`](./interactive-navigation), the iOS edge swipe, and `interactiveModal`.                                     |
+| `@rafaelaugusto/jolt/predictive-back`        | NativeScript, Android 14+ | [`predictiveBack`](./predictive-back).                                                                                               |
+| `@rafaelaugusto/jolt/sensors`                | NativeScript              | [`sensor`](./device-sensors).                                                                                                        |
+| `@rafaelaugusto/jolt/physics`                | NativeScript              | [`physicsWorld`](./circle-physics).                                                                                                  |
+| `@rafaelaugusto/jolt/shapes`                 | NativeScript              | [`shape` and `drawBatch`](./shapes).                                                                                                 |
+| `@rafaelaugusto/jolt/rig`                    | NativeScript              | [`rig2d`](./native-composition).                                                                                                     |
+| `@rafaelaugusto/jolt/blur`                   | NativeScript              | [`blur`](./blur).                                                                                                                    |
+| `@rafaelaugusto/jolt/glass`                  | NativeScript, iOS 26      | [`GlassContainer` and `GlassView`](./glass).                                                                                         |
+| `@rafaelaugusto/jolt/web`                    | Browser DOM               | [Imperative runtime](./web-runtime); no NativeScript, Vue or React installation required.                                            |
+| `@rafaelaugusto/jolt/web/vue`                | Vue 3 DOM                 | [Vue Web motion](./web-vue); requires `vue ^3.5.0`.                                                                                  |
+| `@rafaelaugusto/jolt/react`                  | React NativeScript        | [`useAnimate` and `usePress`](./frameworks); requires `react`.                                                                       |
+| `@rafaelaugusto/jolt/svelte`                 | Svelte Native             | [`animate` and `press` actions](./frameworks); requires `svelte`.                                                                    |
+| `@rafaelaugusto/jolt/solid`                  | Solid with DOMiNATIVE     | [`animate` and `press` directives](./frameworks); requires `solid-js`.                                                               |
+| `@rafaelaugusto/jolt/angular`                | NativeScript Angular      | [Animate, press and presence directives](./frameworks); requires `@angular/core ^22.2.4`.                                            |
+| `@rafaelaugusto/jolt/audio`                  | NativeScript              | [`audioCue`](./interaction-depth).                                                                                                   |
+| `@rafaelaugusto/jolt/web/audio`              | Browser DOM               | [`audioCue`](./interaction-depth).                                                                                                   |
+| `@rafaelaugusto/jolt/web/inspector`          | Browser, development      | [`createMotionInspector`](./portable-tools).                                                                                         |
+| `@rafaelaugusto/jolt/web/testing`            | Browser, tests            | [Traces and replay](./portable-tools).                                                                                               |
+| `@rafaelaugusto/jolt/web/react`              | React DOM                 | [Hooks](./web-frameworks); requires `react`.                                                                                         |
+| `@rafaelaugusto/jolt/web/angular`            | Angular                   | [Directives](./web-frameworks); requires `@angular/core ^22.2.4`.                                                                    |
+| `@rafaelaugusto/jolt/web/svelte`             | Svelte                    | [Actions](./web-frameworks); requires `svelte`.                                                                                      |
+| `@rafaelaugusto/jolt/web/solid`              | Solid                     | [Directives](./web-frameworks); requires `solid-js`.                                                                                 |
+
+Peer ranges and the tested framework pairs are in [framework version compatibility](#framework-versions).
 
 NativeScript and NativeScript-Vue are optional peers at the package level so the Web consumer does not install them. They remain required when using their respective native entries. Missing peers produce resolver errors naming `@nativescript/core` or `nativescript-vue`; install the named dependency in the native app. A Web app must import `/web`, including during SSR. The root and `/vue` do not automatically switch platforms.
 
-The Web API is experimental: it exposes a document-owned runtime with finite playback, continuous motion, scroll and types, without driver registration, internal diagnostics or portable component references. `/core`, deep implementation paths and `/web/react` are not exported. DOM typings are required for the browser API; its reachable declarations do not require native globals. Coordinates use CSS pixels, rotation uses degrees, and scale uses factors. See [finite Web playback](./web-runtime) for capabilities, cleanup and CSS ownership limits.
+The desktop entries have no peer dependency. `appKitMotion(view, options?)` uses the AppKit and QuartzCore globals of the host, and `windowsMotion(element, Windows, options?)` takes the `Windows` namespace as an argument; the tested runtimes are `@nativescript/macos-node-api 0.5.0-beta.0` and `@nativescript/windows-napi 1.0.0-beta.20`. Both default to `timeScale: 1` and `reducedMotion: 'user'`; the [API reference](./api#desktop-entries) lists the transition defaults.
+
+The Web API is experimental: it exposes a document-owned runtime with finite playback, continuous motion, scroll and types, without driver registration, internal diagnostics or portable component references. `/core` and deep implementation paths are not exported; every importable entry is in the [table above](#entries). DOM typings are required for the browser API; its reachable declarations do not require native globals. Coordinates use CSS pixels, rotation uses degrees, and scale uses factors. See [finite Web playback](./web-runtime) for capabilities, cleanup and CSS ownership limits.
 
 The [packed consumer checks](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/package-consumers.md) cover Vite development/production, SSR, NodeNext/Bundler types and the existing native entries. The optional Vue Web entry has its own packed consumer, covering declarations, direct/Vite SSR, real enter/leave and press in development and production.
 

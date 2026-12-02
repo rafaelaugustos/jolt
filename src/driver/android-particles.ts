@@ -1,5 +1,6 @@
 import { Application, Color, Utils, type View } from '@nativescript/core'
 import { onReducedMotion, reducedMotion } from '../config.js'
+import type { EffectSource } from '../effect-handle.js'
 import type { ParticleSettings } from '../particles.js'
 
 type NativeEmitter = org.rafaelaugusto.jolt.ParticleEmitter
@@ -15,9 +16,10 @@ export function androidParticles(
   settings: ParticleSettings,
   overlay: boolean,
   owners: WeakMap<View, () => void>,
-): () => void {
+): EffectSource {
   let stopped = false,
-    queued = false
+    queued = false,
+    held = false
   let emitter: NativeEmitter | undefined,
     target: android.view.View | undefined,
     unwatch: (() => void) | undefined
@@ -89,6 +91,7 @@ export function androidParticles(
         Utils.layout.getDisplayDensity(),
     )
     emitter.start()
+    if (held) emitter?.pause()
   }
   function schedule() {
     if (stopped || queued) return
@@ -114,5 +117,16 @@ export function androidParticles(
     if (reduced) stop()
   })
   schedule()
-  return stop
+  return {
+    get ended() {
+      return stopped
+    },
+    stop,
+    hold(next) {
+      if (stopped || held === next) return
+      held = next
+      if (next) emitter?.pause()
+      else emitter?.resume()
+    },
+  }
 }

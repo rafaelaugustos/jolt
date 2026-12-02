@@ -66,7 +66,7 @@ const sheet = useBinding({ y: progress.to([0, 1], [200, 0]) })
 
 ## Registrando {#registering}
 
-`app.use(Jolt)` registra las tres directivas y el componente para cada plantilla. Un componente también puede importar sólo lo que utiliza. En `<script setup>`, importar `vAnimate`, `vPress` y `vGradient` con esos nombres hace que `v-animate`, `v-press` y `v-gradient` estén disponibles en esa plantilla:
+`app.use(Jolt)` registra las tres directivas, `JoltTransition` y `JoltTransitionGroup` para cada plantilla. Un componente también puede importar sólo lo que utiliza. En `<script setup>`, importar `vAnimate`, `vPress` y `vGradient` con esos nombres hace que `v-animate`, `v-press` y `v-gradient` estén disponibles en esa plantilla:
 
 ```vue
 <script setup lang="ts">
@@ -132,6 +132,25 @@ Lo mismo que [`gradient()`](./gradients#scopes-and-vue): un degradado nativo det
 | `mode`    | `out-in` espera la salida antes de insertar, `in-out` al revés.                                 |
 
 Las interrupciones siguen al motor. Mostrar a un elemento hijo mientras su permiso aún está activo cancela el permiso y la entrada comienza desde donde está la vista. Una entrada cancelada aún libera Vue, por lo que nada permanece atascado medio visible. Al abandonar una página se cancela todo lo que se esté ejecutando en ella.
+
+## JoltTransitionGroup {#jolttransitiongroup}
+
+```vue
+<JoltTransitionGroup tag="StackLayout" leave="fadeOut" move="snappy">
+  <Label v-for="item in items" :key="item.id" :text="item.title" />
+</JoltTransitionGroup>
+```
+
+`JoltTransitionGroup` anima una lista de hijos directos con clave, desde **0.1.0-rc.15**. Antes de cada actualización inicia [`animateLayout()`](./layout) en su contenedor: los hijos que permanecen se mueven a su nuevo lugar, los nuevos entran con un fundido y los eliminados salen mediante una copia estática.
+
+| Prop    | Significado                                                                                                                                     |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tag`   | El elemento contenedor. Por defecto, `StackLayout`.                                                                                             |
+| `enter` | `false` inserta los hijos nuevos sin el fundido. Por defecto, `true`.                                                                           |
+| `leave` | `'fadeOut'` (por defecto), `false` o `{ opacity, x, y, scale }`: el contrato de [salida de layout](./values-scroll-lists#exits-and-vue-groups). |
+| `move`  | Un nombre de spring u opciones de `animateLayout()` para los hijos que permanecen. Por defecto, `'snappy'`.                                     |
+
+Dé a cada hijo una `key` estable. Desactivar o desmontar el componente detiene la operación en curso. Las grabaciones y los límites de las copias de salida están en [salidas y grupos Vue](./values-scroll-lists#exits-and-vue-groups).
 
 ## Transiciones de página {#page-transitions}
 

@@ -52,3 +52,58 @@ unlink() // stop listening and settle every row at its end values
 [完整原生示例](recipes.md)
 
 单个行卸载时也会释放入场动画并稳定其拥有的属性。绑定不会将屏幕外的原生单元格一直保留到整个列表卸载。
+
+## 进入 ScrollView 可视区域的视图 {#viewport-enter}
+
+普通 `ScrollView` 里的卡片、分区和时间线条目并不是列表行。`viewportEnter()` 会在每个视图滚动进入可视区域时播放入场动画：
+
+```ts
+import { viewportEnter } from '@rafaelaugusto/jolt'
+
+const entrance = viewportEnter(cards, 'fadeInUp', {
+  amount: 0.3,
+  transition: { type: 'spring', duration: 620, stagger: 70 },
+})
+```
+
+<Clip name="viewport-enter-ios" caption="iPhone 17 Pro 模拟器，iOS 26.2：演示以代码滚动 ScrollView 时卡片入场，once: false 时返回途中再次播放。不涉及手指。" />
+
+<Clip name="viewport-enter-android" caption="Android 16（API 36）模拟器：同样的卡片在真实 ADB 滑动下入场，once: false 时返回途中再次播放。原始速度。" />
+
+目标可以是视图或 ref。动画可以是关键帧或预设，省略时为 `fadeInUp`。同一次判定中进入的目标按 `stagger` 依次错开。
+
+| 选项         | 默认值                   | 含义                                                                                    |
+| ------------ | ------------------------ | --------------------------------------------------------------------------------------- |
+| `root`       | 最近的 `ScrollView` 祖先 | 要观察的滚动祖先                                                                        |
+| `once`       | `true`                   | 只在第一次播放；设为 `false` 时，目标完全离开后再回来会重新播放                         |
+| `amount`     | `'some'`                 | 目标需要进入的比例：0 到 1、`'some'` 或 `'all'`                                         |
+| `margin`     | `0`                      | 加到 root 边框上的 DIP，可以是一个数字或 `{ top, right, bottom, left }`；负值会缩小范围 |
+| `transition` | 无                       | `animate()` 接受的选项或弹簧名称                                                        |
+| `disabled`   | `false`                  | 创建时不观察                                                                            |
+
+两个轴都会计算，所以水平 `ScrollView` 的用法相同。比 root 更大的目标按 root 的面积来计算比例。
+
+可见性来自 root 的滚动事件，以及目标及其祖先的布局变化。位置只在布局变化后测量一次，之后与滚动偏移量比较；内容静止时没有定时器，也没有逐帧工作。在入场途中离开的目标会直接停在结束值。
+
+目标卸载时会释放它的监听器，再次加载后会重新观察。把目标移到另一个父视图之后，或者变换在没有布局的情况下改变了它的位置之后，请调用 `refresh()`。句柄还可以读取和控制观察器：
+
+```ts
+entrance.pending
+entrance.completed
+entrance.update({ disabled: true })
+entrance.refresh()
+entrance.dispose()
+```
+
+`pending` 是正在播放的入场数量，`completed` 是已经播放完的目标数量。禁用时会让正在播放的动画停在结束值，并把可见的目标记为已入场。
+
+开启减弱动态效果时，变换会直接跳到最终值，不会有位移；不透明度保留原有时序，与 `animate()` 一致。
+
+动效作用域像管理其他辅助函数一样管理它。挂起时停止观察并让正在播放的动画停在结束值，恢复时重新测量，销毁作用域时一并销毁该入场：
+
+```ts
+const scope = motionScope()
+scope.viewportEnter(cards, 'fadeInUp', { once: false })
+```
+
+可回收的 `ListView` 行仍然使用 `animateItems()`。单位是 DIP；Web 的 `viewportEnter()` 接受 CSS 边距，并通过 `IntersectionObserver` 观察元素。

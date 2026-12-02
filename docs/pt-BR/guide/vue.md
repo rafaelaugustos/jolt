@@ -66,7 +66,7 @@ const sheet = useBinding({ y: progress.to([0, 1], [200, 0]) })
 
 ## Registro
 
-`app.use(Jolt)` registra as três diretivas e o componente para todos os templates. Um componente também pode importar só o que usa. Em `<script setup>`, importar `vAnimate`, `vPress` e `vGradient` com esses nomes deixa `v-animate`, `v-press` e `v-gradient` disponíveis naquele template:
+`app.use(Jolt)` registra as três diretivas, `JoltTransition` e `JoltTransitionGroup` para todos os templates. Um componente também pode importar só o que usa. Em `<script setup>`, importar `vAnimate`, `vPress` e `vGradient` com esses nomes deixa `v-animate`, `v-press` e `v-gradient` disponíveis naquele template:
 
 ```vue
 <script setup lang="ts">
@@ -132,6 +132,25 @@ O mesmo que [`gradient()`](./gradients#escopos-e-vue): um gradiente nativo atrá
 | `mode`   | `out-in` espera a saída antes de inserir, `in-out` faz o contrário.        |
 
 As interrupções seguem o motor. Mostrar um filho enquanto sua saída ainda toca cancela a saída, e a entrada começa de onde a view está. Uma entrada cancelada ainda libera o Vue, então nada fica travado pela metade. Sair de uma página cancela o que estiver tocando nela.
+
+## JoltTransitionGroup
+
+```vue
+<JoltTransitionGroup tag="StackLayout" leave="fadeOut" move="snappy">
+  <Label v-for="item in items" :key="item.id" :text="item.title" />
+</JoltTransitionGroup>
+```
+
+`JoltTransitionGroup` anima uma lista de filhos diretos com chave, desde a **0.1.0-rc.15**. Antes de cada atualização ele inicia [`animateLayout()`](./layout) no contêiner: os filhos que ficam se movem para o novo lugar, os novos entram com fade e os removidos saem por uma cópia estática.
+
+| Prop    | Significado                                                                                                                               |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `tag`   | O elemento contêiner. O padrão é `StackLayout`.                                                                                           |
+| `enter` | `false` insere os novos filhos sem o fade. O padrão é `true`.                                                                             |
+| `leave` | `'fadeOut'` (padrão), `false` ou `{ opacity, x, y, scale }`: o contrato de [saída de layout](./values-scroll-lists#exits-and-vue-groups). |
+| `move`  | Um nome de spring ou opções de `animateLayout()` para os filhos que ficam. O padrão é `'snappy'`.                                         |
+
+Dê a cada filho uma `key` estável. Desativar ou desmontar o componente interrompe a operação em andamento. As gravações e os limites das cópias de saída estão em [saídas e grupos Vue](./values-scroll-lists#exits-and-vue-groups).
 
 ## Transições de página
 

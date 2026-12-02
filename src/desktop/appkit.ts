@@ -1,5 +1,14 @@
-import { finiteMotion } from './finite.js'
-export type { DesktopOptions, DesktopProperty } from './finite.js'
+import { finiteMotion, type DesktopMotionOptions } from './finite.js'
+export type {
+  DesktopAnimation,
+  DesktopKeyframes,
+  DesktopMotion,
+  DesktopMotionOptions,
+  DesktopOptions,
+  DesktopProperty,
+  DesktopTransition,
+  DesktopValues,
+} from './finite.js'
 interface AppKitLayer {
   valueForKeyPath(key: string): number
   setValueForKeyPath(value: number, key: string): void
@@ -16,9 +25,25 @@ interface AppKitGlobals {
     commit(): void
   }
   NSArray: { arrayWithArray(values: readonly number[]): unknown }
-  NSWorkspace: { sharedWorkspace: { accessibilityDisplayShouldReduceMotion: boolean } }
+  NSWorkspace: {
+    sharedWorkspace: {
+      accessibilityDisplayShouldReduceMotion: boolean
+      notificationCenter?: {
+        addObserverForNameObjectQueueUsingBlock(
+          name: string,
+          object: null,
+          queue: null,
+          block: () => void,
+        ): unknown
+        removeObserver(observer: unknown): void
+      }
+    }
+  }
 }
-export function appKitMotion(view: { wantsLayer: boolean; layer: AppKitLayer }) {
+export function appKitMotion(
+  view: { wantsLayer: boolean; layer: AppKitLayer },
+  options?: DesktopMotionOptions,
+) {
   const api = globalThis as unknown as AppKitGlobals
   if (!api.CAKeyframeAnimation)
     throw new Error('Load AppKit and QuartzCore before creating a desktop motion owner.')
@@ -75,5 +100,17 @@ export function appKitMotion(view: { wantsLayer: boolean; layer: AppKitLayer }) 
       }
     },
     () => Boolean(api.NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion),
+    options,
+    (changed) => {
+      const center = api.NSWorkspace.sharedWorkspace.notificationCenter
+      if (!center) return
+      const observer = center.addObserverForNameObjectQueueUsingBlock(
+        'NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification',
+        null,
+        null,
+        () => changed(),
+      )
+      return () => center.removeObserver(observer)
+    },
   )
 }

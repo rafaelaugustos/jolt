@@ -30,6 +30,8 @@ class Layer {
   sublayers: Layer[] = []
   animations = new Map<string, Record<string, any>>()
   additions = 0
+  speed = 1
+  timeOffset = 0
   addSublayer(layer: Layer) {
     layer.superlayer = this
     this.sublayers.push(layer)
@@ -335,5 +337,38 @@ describe('loader', () => {
     expect(layer.sublayers).toHaveLength(0)
     expect(view.listenerCount('loaded')).toBe(0)
     expect(Application.ios.observers.size).toBe(0)
+  })
+})
+
+describe('loader handle', () => {
+  it('holds the indicator and continues it without restarting the animation', async () => {
+    const { view, layer } = target()
+    const handle = start(view)
+    await Promise.resolve()
+    const copies = indicator(layer)
+    const source = item(layer)
+    handle.pause()
+    expect(handle.paused).toBe(true)
+    expect(copies.speed).toBe(0)
+    expect(copies.timeOffset).toBe(90)
+    handle.play()
+    expect(copies.speed).toBe(1)
+    expect(copies.timeOffset).toBe(0)
+    expect(indicator(layer)).toBe(copies)
+    expect(source.additions).toBe(1)
+    expect(vi.getTimerCount()).toBe(0)
+    handle.dispose()
+    expect(handle.disposed).toBe(true)
+    expect(layer.sublayers).toHaveLength(0)
+  })
+  it('applies a hold requested before the indicator exists', async () => {
+    const { view, layer } = target(false)
+    const handle = start(view)
+    handle.suspend()
+    Object.assign(view, { isLoaded: true })
+    await event(view, 'loaded')
+    expect(indicator(layer).speed).toBe(0)
+    handle.resume()
+    expect(indicator(layer).speed).toBe(1)
   })
 })

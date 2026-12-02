@@ -53,6 +53,19 @@ animate(card, { x: [0, -12, 12, 0] }, { layer: 'feedback', duration: 500 })
 
 演示的触摸事件当前更新来自 JavaScript 的源。对于原生手势输入和滚动切换，请使用可选的 [手势API](./gestures)； `springValue()` 并不使手势识别器本身成为原生。 C 和 Java spring 内核具有匹配的轨迹测试，包括 60/120 Hz 时间步划分和延迟帧。这些测试不会取代真机上的性能测量。
 
+## 停止与跳转 {#stop-and-jump}
+
+```ts
+const follower = springValue(source)
+follower.stop()
+follower.play()
+follower.jump()
+```
+
+`stop()` 让跟随值停在当前位置并丢弃速度，之后的 `play()` 会从静止开始朝当前源值运动。`pause()` 则会保留速度。`jump()` 不经过弹簧，立即停到源的当前值，之后继续跟随；处于保持状态的跟随值会在新值上继续保持。两者都不会销毁跟随值，`dispose()` 之后调用也不会有任何效果。
+
+丢弃速度需要包含此版本的原生构建。如果安装的是较旧的二进制，`stop()` 的保持方式与 `pause()` 相同。
+
 ## RC.6：实时颜色与圆角 {#live-paint}
 
 **0.1.0-rc.6**增加 `backgroundColor` 和统一 `borderRadius` 绑定。升级后需要重新编译应用。

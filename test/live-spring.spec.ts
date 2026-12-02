@@ -75,8 +75,16 @@ class Node implements LiveNode {
   }
   reduced(value: boolean) {
     this.reduce = value
+    const target = this.updates.at(-1)
+    if (!value || !target) return
+    this.value = target.value
+    this.speed = 0
+    this.active = false
   }
   paused = vi.fn()
+  rest = vi.fn(() => {
+    this.speed = 0
+  })
   bind(
     view: View,
     property: Parameters<LiveNode['bind']>[1],
@@ -434,5 +442,77 @@ describe('live spring control plane', () => {
     old()
     expect(nodes[0]!.bindings.at(-1)!.handle.cancel).not.toHaveBeenCalled()
     latest()
+  })
+})
+
+describe('spring value stop and jump', () => {
+  it('holds the current position with zero velocity until play', () => {
+    const target = motionValue(0)
+    const spring = follower(target)
+    set(target, 100)
+    const [node] = nodes
+    node!.value = 40
+    node!.speed = 300
+    spring.stop()
+    expect(node!.paused).toHaveBeenLastCalledWith(true)
+    expect(node!.rest).toHaveBeenCalledOnce()
+    expect(spring.paused).toBe(true)
+    expect(spring.get()).toBe(40)
+    expect(spring.getVelocity()).toBe(0)
+    spring.play()
+    expect(node!.paused).toHaveBeenLastCalledWith(false)
+    expect(spring.paused).toBe(false)
+    expect(node!.updates.at(-1)!.value).toBe(100)
+  })
+  it('settles at the source value at once and keeps following afterwards', () => {
+    const target = motionValue(0)
+    const spring = follower(target)
+    set(target, 100)
+    const [node] = nodes
+    node!.value = 40
+    node!.speed = 300
+    spring.jump()
+    expect(spring.get()).toBe(100)
+    expect(spring.getVelocity()).toBe(0)
+    expect(node!.reduce).toBe(false)
+    set(target, 20)
+    expect(node!.updates.at(-1)!.value).toBe(20)
+    expect(spring.get()).toBe(100)
+  })
+  it('keeps a held follower held through a jump', () => {
+    const target = motionValue(0)
+    const spring = follower(target)
+    set(target, 60)
+    const [node] = nodes
+    spring.pause()
+    node!.paused.mockClear()
+    spring.jump()
+    expect(node!.paused.mock.calls).toEqual([[false], [true]])
+    expect(spring.paused).toBe(true)
+    expect(spring.get()).toBe(60)
+  })
+  it('keeps the reduced and zero-duration modes after a jump', () => {
+    const target = motionValue(0)
+    const instant = follower(target, { duration: 0 })
+    const reduced = follower(target)
+    configure({ reducedMotion: 'always' })
+    instant.jump()
+    reduced.jump()
+    expect(nodes.map((node) => node.reduce)).toEqual([true, true])
+    configure({ reducedMotion: 'never' })
+    reduced.jump()
+    expect(nodes.map((node) => node.reduce)).toEqual([true, false])
+  })
+  it('ignores both calls after dispose', () => {
+    const target = motionValue(0)
+    const spring = follower(target)
+    spring.dispose()
+    const [node] = nodes
+    node!.paused.mockClear()
+    node!.rest.mockClear()
+    spring.stop()
+    spring.jump()
+    expect(node!.paused).not.toHaveBeenCalled()
+    expect(node!.rest).not.toHaveBeenCalled()
   })
 })

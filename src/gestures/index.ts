@@ -3,6 +3,7 @@ import { handoffSource, type ScrollHandoffSource } from '../scroll-handoff.js'
 export { scrollHandoff } from '../scroll-handoff.js'
 export type { ScrollHandoffAdapter, ScrollHandoffSource } from '../scroll-handoff.js'
 import { registerGestureEndpoints } from '../core/gesture-relations.js'
+import { getDriver } from '../driver/index.js'
 export { gestureRelations } from '../core/gesture-relations.js'
 export type { GestureRelation, GestureRelations } from '../core/gesture-relations.js'
 import {
@@ -64,6 +65,10 @@ export interface GesturesOptions {
   /** Last contact released or cancelled, including a touch that never becomes a pan. */
   onContactEnd?: (event: GestureEvent) => void
   onStart?: (event: GestureEvent) => void
+  /** Once per frame in which a recognized gesture changed the position. Opts into frame reads. */
+  onMove?: (event: GestureEvent) => void
+  /** After a release, a cancellation or `settleTo()`, once every value is at rest. */
+  onSettled?: (event: GestureEvent) => void
   onEnd?: (event: GestureEvent) => void
   onCancel?: (event: GestureEvent) => void
   onTap?: (event: GestureEvent) => void
@@ -118,6 +123,8 @@ function settings(options: GesturesOptions): GestureSettings {
     throw new TypeError('Gesture rotate must be boolean.')
   for (const key of [
     'onStart',
+    'onMove',
+    'onSettled',
     'onEnd',
     'onCancel',
     'onTap',
@@ -209,19 +216,10 @@ export function gestures(
     scale: values[2]!.get(),
     rotate: values[3]!.get(),
   })
-  const callback = (state: number, velocityX: number, velocityY: number) => {
-    if (ended) return
-    const event = { ...position(), velocityX, velocityY }
-    const handler = [
-      undefined,
-      options.onStart,
-      options.onEnd,
-      options.onCancel,
-      options.onTap,
-      options.onDoubleTap,
-      options.onContactStart,
-      options.onContactEnd,
-    ][state]
+  const emit = (
+    handler: ((event: GestureEvent) => void) | undefined,
+    event: GestureEvent,
+  ) => {
     try {
       handler?.(event)
     } catch (error) {
@@ -231,6 +229,60 @@ export function gestures(
         Trace.messageType.error,
       )
     }
+  }
+  const sample = (): GestureEvent => ({
+    ...position(),
+    velocityX: values[0]!.getVelocity(),
+    velocityY: values[1]!.getVelocity(),
+  })
+  let cancelWatch: (() => void) | undefined,
+    settling = false,
+    reported: GesturePosition | undefined
+  const watch = () => {
+    if (ended || cancelWatch) return
+    cancelWatch = getDriver().frame(() => {
+      cancelWatch = undefined
+      if (ended) return
+      if (options.onMove && driver?.active) {
+        const event = sample()
+        if (reported && keys.some((key) => event[key] !== reported![key]))
+          emit(options.onMove, event)
+        reported = event
+        return watch()
+      }
+      reported = undefined
+      if (!settling) return
+      if (driver?.active || values.some((value) => value.moving)) return watch()
+      settling = false
+      emit(options.onSettled, sample())
+    })
+  }
+  const callback = (state: number, velocityX: number, velocityY: number) => {
+    if (ended) return
+    const event = { ...position(), velocityX, velocityY }
+    if (state === 1) {
+      settling = false
+      if (options.onMove) {
+        reported = event
+        watch()
+      }
+    } else if ((state === 2 || state === 3) && options.onSettled) {
+      settling = true
+      watch()
+    }
+    emit(
+      [
+        undefined,
+        options.onStart,
+        options.onEnd,
+        options.onCancel,
+        options.onTap,
+        options.onDoubleTap,
+        options.onContactStart,
+        options.onContactEnd,
+      ][state],
+      event,
+    )
   }
   const detach = () => {
     const previous = driver
@@ -301,6 +353,10 @@ export function gestures(
       keys.map((key) => target[key]),
       animated,
     )
+    if (animated && options.onSettled) {
+      settling = true
+      watch()
+    }
   }
   const control: Gestures = {
     x: values[0]!,
@@ -350,6 +406,8 @@ export function gestures(
       disposing = true
       detach()
       ended = true
+      cancelWatch?.()
+      cancelWatch = undefined
       surface.off('loaded', attach)
       surface.off('unloaded', detach)
       surface.off('isEnabledChange', refreshEnabled)

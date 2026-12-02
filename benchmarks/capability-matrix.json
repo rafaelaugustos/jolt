@@ -1,8 +1,8 @@
 {
   "baseline": {
-    "version": "0.1.0-rc.10",
-    "commit": "9e4d8c868aa1d5aa912c0826738fce40b48507da",
-    "audited": "2026-11-03",
+    "version": "0.1.0-rc.18.4",
+    "commit": "dcdace22bcfa628657a3ff903fb5403fb58a2e2b",
+    "audited": "2026-12-02",
     "scope": "Runtime exports, WebRuntime and native/Web keyframe properties. Type-only exports and nested options still need behavioral conformance; inventory coverage does not prove full parity.",
     "acceptanceScope": "Maintainer selected simulators/emulators only for this delivery on 2026-11-03. Physical hardware remains unverified, not an access blocker."
   },
@@ -25,6 +25,7 @@
           "configure",
           "createPreset",
           "cubicBezier",
+          "currentKeyboard",
           "decay",
           "definePreset",
           "drag",
@@ -33,6 +34,7 @@
           "gestureRelations",
           "gradient",
           "gradientText",
+          "haptic",
           "imageEffect",
           "interactionSurface",
           "liquid",
@@ -70,6 +72,7 @@
           "symbolEffect",
           "timeline",
           "toView",
+          "viewportEnter",
           "withTimelineCues",
           "zoomable"
         ]
@@ -490,6 +493,35 @@
   "exports": [
     {
       "entry": ".",
+      "symbol": "currentKeyboard",
+      "nativeStatus": "pending",
+      "webStatus": "published",
+      "counterpart": "WebRuntime.onKeyboard().snapshot",
+      "contract": "Pending release after RC.18.4: the last state reported while a keyboard listener is attached. The Web counterpart is the listener handle snapshot; an iOS keyboard already open before the first listener is reported at its next change.",
+      "issues": [566],
+      "evidence": [
+        "src/keyboard.ts",
+        "src/web/keyboard.ts",
+        "test/keyboard-state.spec.ts"
+      ]
+    },
+    {
+      "entry": ".",
+      "symbol": "haptic",
+      "nativeStatus": "pending",
+      "webStatus": "published",
+      "counterpart": "WebRuntime.haptic",
+      "contract": "Pending release after RC.18.4: callable impact request sharing the transition option gating. Returns backend and status like the Web call; native backends are impact (iOS) and feedback (Android). A requested status is not proof of vibration.",
+      "issues": [560],
+      "evidence": [
+        "src/haptics.ts",
+        "src/web/haptics.ts",
+        "test/haptics.spec.ts",
+        "test/haptics-android.spec.ts"
+      ]
+    },
+    {
+      "entry": ".",
       "symbol": "ScrollHeaderSurface",
       "nativeStatus": "published",
       "webStatus": "platform-specific",
@@ -556,7 +588,7 @@
       "webStatus": "published",
       "counterpart": "animateText",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [],
+      "issues": [566],
       "evidence": ["src/index.ts", "src/web/public.ts"]
     },
     {
@@ -592,7 +624,7 @@
       "webStatus": "published",
       "counterpart": "confetti",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [],
+      "issues": [566],
       "evidence": ["src/index.ts", "src/web/public.ts"]
     },
     {
@@ -707,7 +739,7 @@
       "webStatus": "published",
       "counterpart": "loader",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [],
+      "issues": [566],
       "evidence": ["src/index.ts", "src/web/public.ts"]
     },
     {
@@ -777,7 +809,7 @@
       "webStatus": "published",
       "counterpart": "particles",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [],
+      "issues": [566],
       "evidence": ["src/index.ts", "src/web/public.ts"]
     },
     {
@@ -827,7 +859,7 @@
       "webStatus": "published",
       "counterpart": "reveal",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [],
+      "issues": [558],
       "evidence": ["src/index.ts", "src/web/public.ts"]
     },
     {
@@ -837,7 +869,7 @@
       "webStatus": "published",
       "counterpart": "rollTo",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [],
+      "issues": [566],
       "evidence": ["src/index.ts", "src/web/public.ts"]
     },
     {
@@ -847,7 +879,7 @@
       "webStatus": "published",
       "counterpart": "scrollHeader",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [],
+      "issues": [562, 566],
       "evidence": ["src/index.ts", "src/web/public.ts"]
     },
     {
@@ -913,7 +945,7 @@
       "webStatus": "published",
       "counterpart": "shimmer",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [],
+      "issues": [566],
       "evidence": ["src/index.ts", "src/web/public.ts"]
     },
     {
@@ -923,7 +955,7 @@
       "webStatus": "published",
       "counterpart": "springValue",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [],
+      "issues": [566],
       "evidence": ["src/index.ts", "src/web/public.ts"]
     },
     {
@@ -981,6 +1013,16 @@
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
       "evidence": ["src/index.ts"]
+    },
+    {
+      "entry": ".",
+      "symbol": "viewportEnter",
+      "nativeStatus": "pending",
+      "webStatus": "published",
+      "counterpart": "WebRuntime.viewportEnter",
+      "contract": "Pending release after RC.18.4: entrances for views inside a Core ScrollView from scroll and layout events, in DIPs. The Web version observes elements with IntersectionObserver and CSS margins; recycled list rows keep animateItems.",
+      "issues": [561],
+      "evidence": ["src/viewport.ts", "src/web/viewport.ts", "test/viewport.spec.ts"]
     },
     {
       "entry": ".",
@@ -1143,7 +1185,7 @@
       "webStatus": "published",
       "counterpart": "gestures",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [],
+      "issues": [566],
       "evidence": ["src/gestures/index.ts", "src/web/public.ts"]
     },
     {
@@ -1312,12 +1354,14 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "bottomSheet",
-      "contract": "Published API availability in RC.10. Web bottom sheets in 0.1.0-rc.18.3 resume the selected snap after a stationary contact or a child double tap catches the moving panel. A new drag takes control at the displayed position.",
-      "issues": [548],
+      "contract": "Published API availability in RC.10. Web bottom sheets in 0.1.0-rc.18.3 resume the selected snap after a stationary contact or a child double tap catches the moving panel. A new drag takes control at the displayed position. Unpublished source (#563): the Web sheet takes accessibility.label and accessibility.value(point) like the native controller, including the closed state; Expand, Collapse and Dismiss remain native actions because the Web handle is a slider with keyboard keys.",
+      "issues": [548, 563, 567],
       "evidence": [
         "src/bottom-sheet/index.ts",
         "src/web/public.ts",
-        "benchmarks/web-motion-contracts/sheet-settlement.spec.ts"
+        "src/web/bottom-sheet.ts",
+        "benchmarks/web-motion-contracts/sheet-settlement.spec.ts",
+        "benchmarks/web-platforms/platforms.spec.ts"
       ]
     },
     {
@@ -1367,7 +1411,7 @@
       "webStatus": "published",
       "counterpart": "reorder",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [],
+      "issues": [566],
       "evidence": ["src/reorder/index.ts", "src/web/public.ts"]
     },
     {
@@ -2713,11 +2757,12 @@
       "symbol": "appKitMotion",
       "webStatus": "platform-specific",
       "counterpart": "WebRuntime.animate",
-      "issues": [516, 531, 532],
-      "contract": "Experimental AppKit Core Animation entry in RC.18. One owner per native control supports finite opacity, translation, independent scale factors and rotation in degrees. Each handle can pause and resume its remaining track. Suspension cancels all tracks. Web uses its existing DOM animation entry.",
+      "issues": [516, 531, 532, 559],
+      "contract": "Experimental AppKit Core Animation entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. Source after RC.18.4 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule with the system setting observed, and suspension that holds tracks until resume. Values, gestures, layout and presence are not part of the entry. Web uses its existing DOM animation entry.",
       "evidence": [
         "src/desktop/finite.ts",
         "benchmarks/desktop-motion/appkit.mjs",
+        "benchmarks/desktop-motion/appkit-recipes.mjs",
         "test/desktop-motion.spec.ts",
         "docs/guide/native-properties.md"
       ]
@@ -2727,11 +2772,12 @@
       "symbol": "windowsMotion",
       "webStatus": "platform-specific",
       "counterpart": "WebRuntime.animate",
-      "issues": [519, 531, 532],
-      "contract": "Experimental Windows XAML Storyboard entry in RC.18. One owner per native control supports finite opacity, translation, independent scale factors and rotation in degrees. Each handle can pause and resume its remaining track. Suspension cancels all tracks. Web uses its existing DOM animation entry.",
+      "issues": [519, 531, 532, 559],
+      "contract": "Experimental Windows XAML Storyboard entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. Source after RC.18.4 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule and suspension that holds tracks until resume. The new cases run in the Windows workflow and in driver unit tests, not on a local Windows host. Values, gestures, layout and presence are not part of the entry. Web uses its existing DOM animation entry.",
       "evidence": [
         "src/desktop/finite.ts",
         "benchmarks/desktop-motion/windows.mjs",
+        "benchmarks/desktop-motion/windows-recipes.mjs",
         "test/desktop-motion.spec.ts",
         "docs/guide/native-properties.md"
       ]
@@ -3111,6 +3157,18 @@
       "status": "published-with-limits"
     },
     {
+      "id": "web-endless-repeat",
+      "issues": [564],
+      "status": "local-unpublished",
+      "limit": "Source after RC.18.4. Web animate(), the scope's animate, presets and numeric motion values accept repeat: Infinity with repeatType and repeatDelay, as native animate() does. The browser plays a window of whole cycles that one timer renews; a hidden document or a suspended scope pauses it. duration is Infinity and progress throws, as on native. Under reduced motion transforms rest at their first keyframe and opacity keeps looping. Sequences, timelines, press and viewport animations stay finite on the Web. A loop needs room for two cycles in the keyframe budget.",
+      "evidence": [
+        "src/web/runtime.ts",
+        "src/web/curve.ts",
+        "benchmarks/web-runtime/endless.spec.ts",
+        "docs/guide/web-runtime.md"
+      ]
+    },
+    {
       "id": "mobile-keyboard-and-anchor-rc18",
       "issues": [533, 534],
       "status": "published-with-limits",
@@ -3120,6 +3178,23 @@
         "benchmarks/platform-regressions/KeyboardTests.swift",
         "benchmarks/platform-regressions/anchor-android.py",
         "test/keyboard.spec.ts"
+      ]
+    },
+    {
+      "id": "native-handle-parity",
+      "issues": [560, 561, 566],
+      "status": "local-unpublished",
+      "limit": "Pending release after RC.18.4. NativeScript gains callable haptic(), viewportEnter() and currentKeyboard(). Native shimmer, loader, particles and confetti return a callable handle with pause, play, suspend and resume; animateText and rollTo gain pause and play, without the Web progress control. springValue gains stop() and jump(); gestures() gains onMove and onSettled, observed on the frame clock only when supplied; reorder() gains moveTo(key, index); scrollHeader().scrollToItem accepts a stable key and keeps the native index form. Shimmer and loaders remain iOS-only. iOS acceptance used an iPhone simulator. Android pause paths have unit coverage and compile; emulator acceptance is pending.",
+      "evidence": [
+        "src/effect-handle.ts",
+        "src/haptics.ts",
+        "src/viewport.ts",
+        "test/effect-handle.spec.ts",
+        "test/viewport.spec.ts",
+        "test/live-spring.spec.ts",
+        "test/gestures.spec.ts",
+        "test/reorder.spec.ts",
+        "test/scroll-header.spec.ts"
       ]
     }
   ]

@@ -403,6 +403,97 @@ test('sheet owns initial backdrop presentation and does not lose paused work on 
   })
   expect(initial).toEqual({ opacity: '0', restored: '1' })
 })
+test('sheet speaks the replaced label and value for each stop and the closed state', async ({
+  page,
+}) => {
+  const result = await page.evaluate(async () => {
+    const f = window.fixture
+    f.sheet.dispose()
+    const handle = f.el('sheet-handle')
+    const base = { host: f.el('stage'), handle, snap: [160, '75%'] as const }
+    const read = () => [
+      handle.getAttribute('aria-label'),
+      handle.getAttribute('aria-valuetext'),
+    ]
+    const defaults = f.runtime.bottomSheet(f.el('sheet'), base)
+    const untouched = read()
+    defaults.dispose()
+    const legacy = f.runtime.bottomSheet(f.el('sheet'), { ...base, label: 'Painel' })
+    const legacyLabel = read()[0]
+    legacy.dispose()
+    let locale = 'pt'
+    const names: Record<string, Record<string, string>> = {
+      pt: { closed: 'Fechado', 160: 'Recolhido', '75%': 'Meio aberto' },
+      es: { closed: 'Cerrado', 160: 'Plegado', '75%': 'Medio abierto' },
+    }
+    const owner = f.runtime.bottomSheet(f.el('sheet'), {
+      ...base,
+      label: 'Painel',
+      accessibility: {
+        label: 'Altura do painel',
+        value: (point) => names[locale]![point ?? 'closed'],
+      },
+    })
+    const closed = read()
+    owner.open('75%')
+    const open = read()
+    owner.snapTo(160)
+    const collapsed = read()
+    locale = 'es'
+    owner.remeasure()
+    const relabelled = read()[1]
+    owner.dismiss()
+    const dismissed = read()[1]
+    owner.dispose()
+    const restored = read()
+    const numeric = f.runtime.bottomSheet(f.el('sheet'), {
+      ...base,
+      accessibility: { value: () => undefined },
+    })
+    numeric.open()
+    const omitted = handle.hasAttribute('aria-valuetext')
+    const now = handle.getAttribute('aria-valuenow')
+    numeric.dispose()
+    const rejected = [{ label: 1 }, { value: 'Open' }, { expand: 'Expand' }].filter(
+      (accessibility) => {
+        try {
+          f.runtime
+            .bottomSheet(f.el('sheet'), { ...base, accessibility } as never)
+            .dispose()
+          return false
+        } catch {
+          return true
+        }
+      },
+    ).length
+    return {
+      untouched,
+      legacyLabel,
+      closed,
+      open,
+      collapsed,
+      relabelled,
+      dismissed,
+      restored,
+      omitted,
+      now: now !== null,
+      rejected,
+    }
+  })
+  expect(result).toEqual({
+    untouched: ['Sheet height', 'Closed'],
+    legacyLabel: 'Painel',
+    closed: ['Altura do painel', 'Fechado'],
+    open: ['Altura do painel', 'Meio aberto'],
+    collapsed: ['Altura do painel', 'Recolhido'],
+    relabelled: 'Plegado',
+    dismissed: 'Cerrado',
+    restored: [null, null],
+    omitted: false,
+    now: true,
+    rejected: 3,
+  })
+})
 test('navigation missing target falls back and invalid timeout cannot claim the container', async ({
   page,
 }) => {

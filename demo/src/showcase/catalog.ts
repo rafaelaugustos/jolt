@@ -476,7 +476,7 @@ export const examples = [
     description: 'Let the next thing unfold.',
     component: markRaw(Reveal),
     full: false,
-    ios: true,
+    ios: false,
   },
   {
     id: 'image-lab',

@@ -1,6 +1,6 @@
 # SwiftUI: keyframes, interacción y personajes
 
-Disponible en **0.1.0-rc.16 (Beta)** para iOS 17+ y macOS 14+, sin NativeScript ni JavaScript. Instale el producto `JoltSwiftUI` desde la etiqueta `v0.1.0-rc.16` del repositorio de paquete [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift). Consulte [instalación](./swiftui), [ciclo de vida](./swiftui-motion) e [interacción/geometría](./swiftui-geometry) para los límites.
+Disponible desde **0.1.0-rc.13 (Beta)** para iOS 17+ y macOS 14+, sin NativeScript ni JavaScript. Instale el producto `JoltSwiftUI` desde el repositorio de paquete [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift), en la versión actual. Consulte [instalación](./swiftui), [ciclo de vida](./swiftui-motion) e [interacción/geometría](./swiftui-geometry) para los límites.
 
 ## Keyframes finitos
 
@@ -46,7 +46,7 @@ JoltReorderModel posee hasta 1.000 IDs string únicos y estables de 1–128 cara
 
 Altura fija sigue siendo el valor predeterminado. Usa `measuresRows: true` para [alturas medidas](./swiftui-geometry); la lista sigue realizada.
 
-Cada fila expone posición y acciones accesibles para subir/bajar; macOS acepta flechas con foco. Movimiento reducido elimina animación de la vista previa sin impedir la operación. Pausa, deshabilitación, background, nuevos datos y descarte cancelan sin commit. Web reutiliza scope.reorder, filas DOM realizadas, teclado y desplazamiento de borde. Sus filas variables no implican virtualización SwiftUI.
+Cada fila expone posición y acciones accesibles para subir/bajar, con texto [sustituible](./accessibility-text#swiftui), igual que los nombres de las acciones de `joltGestures` y de los modificadores de drop; macOS acepta flechas con foco. Movimiento reducido elimina animación de la vista previa sin impedir la operación. Pausa, deshabilitación, background, nuevos datos y descarte cancelan sin commit. Web reutiliza scope.reorder, filas DOM realizadas, teclado y desplazamiento de borde. Sus filas variables no implican virtualización SwiftUI.
 
 ```swift
 let order = try scope.retain(JoltReorderModel(["one", "two", "three"]) { move in

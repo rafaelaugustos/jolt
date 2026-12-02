@@ -1,6 +1,6 @@
 # SwiftUI: keyframes, interação e personagens
 
-Disponível na **0.1.0-rc.16 (Beta)** para iOS 17+ e macOS 14+, sem NativeScript ou JavaScript. Instale o produto `JoltSwiftUI` pela tag `v0.1.0-rc.16` do repositório de pacote [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift). Consulte [instalação](./swiftui), [ciclo de vida](./swiftui-motion) e [interação/geometria](./swiftui-geometry) para os limites.
+Disponível desde a **0.1.0-rc.13 (Beta)** para iOS 17+ e macOS 14+, sem NativeScript ou JavaScript. Instale o produto `JoltSwiftUI` pelo repositório de pacote [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift), na release atual. Consulte [instalação](./swiftui), [ciclo de vida](./swiftui-motion) e [interação/geometria](./swiftui-geometry) para os limites.
 
 ## Keyframes finitos
 
@@ -46,7 +46,7 @@ JoltReorderModel possui até 1.000 IDs string únicos e estáveis, com 1–128 c
 
 Altura fixa continua sendo o padrão. Use `measuresRows: true` para [alturas medidas](./swiftui-geometry); a lista continua realizada.
 
-Cada linha expõe posição e ações acessíveis de subir/descer; macOS também aceita setas quando há foco. Movimento reduzido remove a animação da prévia sem impedir a reordenação. Pausa, desabilitação, background, substituição de dados e descarte cancelam sem commit. A Web reutiliza scope.reorder, linhas DOM realizadas, teclado e rolagem de borda; o suporte Web a tamanhos variáveis não implica virtualização SwiftUI.
+Cada linha expõe posição e ações acessíveis de subir/descer, com texto [substituível](./accessibility-text#swiftui), assim como os nomes das ações de `joltGestures` e dos modificadores de drop; macOS também aceita setas quando há foco. Movimento reduzido remove a animação da prévia sem impedir a reordenação. Pausa, desabilitação, background, substituição de dados e descarte cancelam sem commit. A Web reutiliza scope.reorder, linhas DOM realizadas, teclado e rolagem de borda; o suporte Web a tamanhos variáveis não implica virtualização SwiftUI.
 
 ```swift
 let order = try scope.retain(JoltReorderModel(["one", "two", "three"]) { move in

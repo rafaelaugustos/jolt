@@ -45,7 +45,7 @@ scrollLinked(
 )
 ```
 
-Ambos argumentos aceptan vistas nativas o contenedores de marco, al igual que `animate()`. La fuente debe contener un NativeScript `ScrollView`; Este asistente no se adjunta a un ListView ni a un desplazador nativo personalizado. El desplazamiento actual se aplica inmediatamente y se actualiza al cargar, por lo que una posición de desplazamiento restaurada no necesita un nuevo gesto para actualizar el objetivo. Las llamadas realizadas antes de que se cargue el objetivo recuerdan el último progreso.
+Ambos argumentos aceptan vistas nativas o contenedores de marco, al igual que `animate()`. La fuente es un `ScrollView` de NativeScript. Desde **0.1.0-rc.15**, los keyframes de transformación, opacidad y pintura usan la [ruta nativa de scroll](./values-scroll-lists#native-scroll-sources), que también sigue un Core ListView; las listas en Android necesitan `rowHeight`, la altura fija de fila en DIPs. Las demás propiedades y `execution: 'javascript'` siguen limitadas al ScrollView. El desplazamiento actual se aplica inmediatamente y se actualiza al cargar, por lo que una posición de desplazamiento restaurada no necesita un nuevo gesto para actualizar el objetivo. Las llamadas realizadas antes de que se cargue el objetivo recuerdan el último progreso.
 
 ## Limpieza e interrupción {#cleanup-and-interruption}
 

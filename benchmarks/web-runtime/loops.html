@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jolt Web runtime · endless repeats</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 36px;
+      background: #10121a;
+      color: #f4f3fc;
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 960px;
+      margin: auto;
+    }
+    small {
+      color: #cba7ff;
+      letter-spacing: 0.13em;
+    }
+    h1 {
+      margin: 10px 0;
+      font-size: 32px;
+    }
+    p {
+      color: #b9c3dc;
+    }
+    .stage {
+      position: relative;
+      height: 300px;
+      border: 1px solid #3b425d;
+      border-radius: 22px;
+      background: linear-gradient(140deg, #24283f, #151923);
+      margin: 24px 0;
+      overflow: hidden;
+    }
+    .label {
+      position: absolute;
+      top: 196px;
+      width: 200px;
+      text-align: center;
+      color: #aab6d2;
+      font-size: 13px;
+    }
+    #badge {
+      position: absolute;
+      left: 110px;
+      top: 76px;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: #ff7a9c;
+      color: #33101c;
+      display: grid;
+      place-content: center;
+      font-weight: 700;
+    }
+    #float {
+      position: absolute;
+      left: 372px;
+      top: 70px;
+      width: 168px;
+      height: 108px;
+      border-radius: 22px;
+      background: #d8b5ff;
+      color: #211033;
+      display: grid;
+      place-content: center;
+      font-weight: 700;
+      font-size: 22px;
+    }
+    .strip {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 48px;
+      overflow: hidden;
+      border-top: 1px solid #3b425d;
+      background: #171b29;
+    }
+    #marquee {
+      display: flex;
+      width: max-content;
+      line-height: 48px;
+      color: #8fe3c0;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    #marquee span {
+      padding: 0 28px;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      background: #293145;
+      color: #fff;
+      border: 1px solid #65708f;
+      border-radius: 9px;
+      font: inherit;
+      padding: 10px 13px;
+      cursor: pointer;
+    }
+    button:focus-visible {
+      outline: 3px solid #cba7ff;
+    }
+    #status {
+      color: #f4f3fc;
+      min-height: 48px;
+      font-weight: 600;
+      margin-top: 22px;
+    }
+    #card {
+      display: none;
+    }
+  </style>
+  <main>
+    <small>JOLT · WEB RUNTIME · ENDLESS REPEATS</small>
+    <h1>Loops that run until stopped.</h1>
+    <p>
+      One <code>animate()</code> call per surface with <code>repeat: Infinity</code>. The
+      browser plays each loop; the runtime only supplies the next cycles.
+    </p>
+    <div class="stage">
+      <div id="badge">3</div>
+      <div class="label" style="left: 58px">Reverse pulse · 800 ms</div>
+      <div id="float">Jolt</div>
+      <div class="label" style="left: 356px">Reverse float · 1400 ms</div>
+      <div class="strip">
+        <div id="marquee">
+          <span>Endless loop</span><span>Pause and play</span><span>Reduced motion</span
+          ><span>Hidden documents</span><span>Shared transitions</span
+          ><span>Endless loop</span><span>Pause and play</span><span>Reduced motion</span
+          ><span>Hidden documents</span><span>Shared transitions</span>
+        </div>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="startLoops">Start loops</button><button id="pauseLoops">Pause</button
+      ><button id="playLoops">Play</button><button id="stopLoops">Stop</button>
+    </div>
+    <p id="status" role="status">Ready. Start the loops.</p>
+    <div id="card"></div>
+  </main>
+  <script type="module" src="/fixture.js"></script>
+</html>

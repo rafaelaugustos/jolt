@@ -86,3 +86,13 @@ await sequence([() => rollTo(score, 10), () => animate(badge, 'popIn')])
 Retorna uma `Animation`: você pode usar `await`, ler `finished` ou chamar `stop()`. A conclusão nativa resolve com `true`. Parar deixa o texto final no lugar e resolve com `false`. Quando o texto não muda, a chamada resolve com `true` na hora. Iniciar outro `rollTo()` na mesma Label cancela o anterior e rola a partir do texto em que ele parou.
 
 Unload, troca da view nativa e mudanças que o app faz no texto ou no estilo cancelam o roll e mantêm o que o app definiu. Um `formattedText` é substituído pelo texto simples rolado. Reduzir Movimento no iOS e animações desligadas no Android mostram o texto final imediatamente e resolvem com `true`. Mais de 256 posições alteradas mostram o texto final e resolvem com `false`.
+
+## Pausar e retomar {#pause-and-resume}
+
+```ts
+const roll = rollTo(balance, 2000)
+roll.pause()
+roll.play()
+```
+
+`pause()` segura os dígitos no frame atual e `play()` continua dali; `paused` informa o estado. A promise fica pendente durante a pausa, e `stop()` continua encerrando a animação. Uma pausa pedida logo após a chamada vale quando a reprodução começa, e os dois métodos não fazem nada depois que a animação assentou. O Android pausa o animator nativo; o iOS congela o relógio da camada. Buscar uma posição com `progress` continua exclusivo da Web.

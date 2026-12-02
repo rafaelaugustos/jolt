@@ -29,7 +29,16 @@ export interface WebBottomSheetOptions {
   safeArea?: { top?: number; bottom?: number }
   returnFocus?: HTMLElement
   spring?: SpringParams
+  /** Names the handle. `accessibility.label` takes precedence. */
   label?: string
+  /**
+   * Spoken text for the handle. `value` formats `aria-valuetext` per stop, with `null` when
+   * closed, and replaces the default; returning `undefined` leaves the numeric height.
+   */
+  accessibility?: {
+    label?: string
+    value?: (point: SheetSnap | null) => string | undefined
+  }
   onChange?: (point: SheetSnap | null) => void
   onDismiss?: () => void
 }
@@ -65,6 +74,7 @@ export function createBottomSheet(
     'returnFocus',
     'spring',
     'label',
+    'accessibility',
     'onChange',
     'onDismiss',
   ])
@@ -98,6 +108,14 @@ export function createBottomSheet(
   for (const callback of [options.onChange, options.onDismiss])
     if (callback !== undefined && typeof callback !== 'function')
       throw new TypeError('Sheet callbacks must be functions.')
+  const labels = options.accessibility
+  if (labels !== undefined) {
+    effectOptions(labels, ['label', 'value'])
+    if (labels.label !== undefined && typeof labels.label !== 'string')
+      throw new TypeError('accessibility.label must be a string.')
+    if (labels.value !== undefined && typeof labels.value !== 'function')
+      throw new TypeError('accessibility.value must be a function.')
+  }
   validateSnaps(options.snap)
   const snaps = [...options.snap],
     opacity = bounded(options.backdropOpacity ?? 0.4, 'backdropOpacity', 0, 1)
@@ -149,6 +167,21 @@ export function createBottomSheet(
       host.error(error)
     }
   }
+  let spoken: { point: SheetSnap | null; text: string | undefined } | undefined
+  const valueText = () => {
+    if (!spoken || spoken.point !== point) {
+      let text: string | undefined = point === null ? 'Closed' : String(point)
+      if (labels?.value)
+        try {
+          const custom = labels.value(point)
+          text = typeof custom === 'string' ? custom : undefined
+        } catch (error) {
+          host.error(error)
+        }
+      spoken = { point, text }
+    }
+    return spoken.text
+  }
   const display = () => {
     if (!gesture || ended) return
     const height = Math.max(0, geometry.height - gesture.y.get())
@@ -163,7 +196,11 @@ export function createBottomSheet(
       backdropStyles.set('pointer-events', point === null ? 'none' : 'auto')
     }
     attr('aria-valuenow', String(Math.round(height)))
-    attr('aria-valuetext', point === null ? 'Closed' : String(point))
+    const text = valueText()
+    if (text === undefined) {
+      attributes.get('aria-valuetext')?.()
+      attributes.delete('aria-valuetext')
+    } else attr('aria-valuetext', text)
   }
   const settled = () => {
     if (ended) return
@@ -229,11 +266,13 @@ export function createBottomSheet(
     const next = measure()
     const changed = JSON.stringify(next) !== JSON.stringify(geometry)
     geometry = next
+    spoken = undefined
     styles.set('top', `${geometry.top}px`)
     styles.set('height', `${geometry.height + geometry.extension}px`)
     if (changed) gesture?.updateBounds(bounds())
     attr('aria-valuemax', String(Math.round(geometry.height)))
     if (changed) move(point, true)
+    else display()
   }
   function dispose() {
     if (ended) return
@@ -318,7 +357,7 @@ export function createBottomSheet(
     attr('tabindex', '0')
     attr('aria-orientation', 'vertical')
     attr('aria-valuemin', '0')
-    attr('aria-label', options.label ?? 'Sheet height')
+    attr('aria-label', labels?.label ?? options.label ?? 'Sheet height')
     gesture = host.gestures(panel, {
       pan: { axis: 'y', bounds: bounds() },
       initial: { y: geometry.closedY },

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { animate, configure, motionScope, stop, timeline } from '../src/index.js'
+import { Application } from '@nativescript/core'
+import { animate, configure, haptic, motionScope, stop, timeline } from '../src/index.js'
 import { createClock } from '../src/playback.js'
 import { createView, driver, flush } from './helpers.js'
 
@@ -391,5 +392,54 @@ describe('Android haptics', () => {
     animate(target().view, { x: 100 }, { duration: 200, haptic: false })
     driver.advance(200)
     expect(requests).toHaveLength(0)
+  })
+})
+
+describe('Android haptic()', () => {
+  afterEach(() => {
+    Object.assign(Application.android, { foregroundActivity: undefined })
+  })
+  it.each([
+    ['light', 4],
+    ['medium', 6],
+    ['heavy', 0],
+  ] as const)('requests %s through the view as platform feedback %s', (style, effect) => {
+    const { view, native } = target()
+    expect(haptic(style, { view })).toEqual({ backend: 'feedback', status: 'requested' })
+    expect(native.performHapticFeedback).toHaveBeenCalledExactlyOnceWith(effect)
+  })
+  it('reports blocked when the system declines or the window has no focus', () => {
+    const declined = target()
+    declined.state.enabled = false
+    expect(haptic('light', { view: declined.view }).status).toBe('blocked')
+    expect(declined.native.performHapticFeedback).toHaveBeenCalledOnce()
+    for (const key of ['attached', 'visible', 'shown', 'focused'] as const) {
+      const { view, native, state } = target()
+      state[key] = false
+      expect(haptic('light', { view }).status).toBe('blocked')
+      expect(native.performHapticFeedback).not.toHaveBeenCalled()
+    }
+    const { view } = target()
+    view.unload()
+    expect(haptic('light', { view }).status).toBe('blocked')
+  })
+  it('is disabled by an animator scale of zero even when reduced motion is overridden', () => {
+    const { view, native } = target()
+    driver.reduced = true
+    configure({ reducedMotion: 'never' })
+    expect(haptic('heavy', { view })).toEqual({ backend: 'feedback', status: 'disabled' })
+    driver.reduced = false
+    configure({ reducedMotion: 'always' })
+    expect(haptic('heavy', { view }).status).toBe('disabled')
+    expect(native.performHapticFeedback).not.toHaveBeenCalled()
+  })
+  it('requests through the foreground activity when no view is given', () => {
+    expect(haptic('medium').status).toBe('blocked')
+    const { native } = target()
+    Object.assign(Application.android, {
+      foregroundActivity: { getWindow: () => ({ getDecorView: () => native }) },
+    })
+    expect(haptic('medium').status).toBe('requested')
+    expect(native.performHapticFeedback).toHaveBeenCalledExactlyOnceWith(6)
   })
 })

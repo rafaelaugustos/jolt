@@ -10,6 +10,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)scroll:(double)offset animated:(BOOL)animated;
 - (void)setEnabled:(BOOL)enabled;
 - (void)setRefreshing:(BOOL)refreshing;
+- (void)setIndicatorVisible:(BOOL)visible color:(NSUInteger)color background:(NSUInteger)background;
 - (void)dispose;
 @end
 NS_ASSUME_NONNULL_END

@@ -296,22 +296,24 @@ private struct DropGeometry: View {
 }
 private struct DropActions: ViewModifier {
   @ObservedObject var model: JoltDropZones
+  let accessibility: JoltDropAccessibility
   let shown: Bool, reducedMotion: Bool
   func body(content: Content) -> some View {
     content.accessibilityActions {
       if shown {
         ForEach(model.targets, id: \.id) { target in
-          Button("Move to \(target.label)") {
+          Button(accessibility.move(target.label)) {
             _ = try? model.request(target.id, reducedMotion: reducedMotion)
           }
         }
-        Button("Return to origin") { model.cancel() }
+        Button(accessibility.cancel) { model.cancel() }
       }
     }
   }
 }
 private struct DropSource: ViewModifier {
   @ObservedObject var model: JoltDropZones
+  let accessibility: JoltDropAccessibility
   @JoltSceneActivity private var sceneActive
   @Environment(\.isEnabled) private var enabled
   @Environment(\.accessibilityReduceMotion) private var reduced
@@ -329,7 +331,9 @@ private struct DropSource: ViewModifier {
         including: model.handles > 0 ? .subviews : .all
       )
       .modifier(
-        DropActions(model: model, shown: model.handles == 0, reducedMotion: reduced || appReduced)
+        DropActions(
+          model: model, accessibility: accessibility, shown: model.handles == 0,
+          reducedMotion: reduced || appReduced)
       )
       .onAppear {
         visible = true
@@ -345,6 +349,7 @@ private struct DropSource: ViewModifier {
 }
 private struct DropHandle: ViewModifier {
   @ObservedObject var model: JoltDropZones
+  let accessibility: JoltDropAccessibility
   @JoltSceneActivity private var sceneActive
   @Environment(\.accessibilityReduceMotion) private var reduced
   @Environment(\.joltReduceMotion) private var appReduced
@@ -355,20 +360,28 @@ private struct DropHandle: ViewModifier {
         dropDrag(model, active: $active, reducedMotion: reduced || appReduced),
         including: sceneActive ? .all : .subviews
       )
-      .modifier(DropActions(model: model, shown: true, reducedMotion: reduced || appReduced))
+      .modifier(
+        DropActions(
+          model: model, accessibility: accessibility, shown: true,
+          reducedMotion: reduced || appReduced)
+      )
       .onAppear { model.attachHandle() }.onDisappear { model.detachHandle() }
       .onChange(of: active) { _, next in if !next && model.dragging { model.cancel() } }
       .modifier(JoltActivityProvider($sceneActive))
   }
 }
 extension View {
-  public func joltDropSource(_ zones: JoltDropZones) -> some View {
-    modifier(DropSource(model: zones))
+  public func joltDropSource(
+    _ zones: JoltDropZones, accessibility: JoltDropAccessibility = .init()
+  ) -> some View {
+    modifier(DropSource(model: zones, accessibility: accessibility))
   }
   /// Starts the drag from this view only. Apply it inside the `joltDropSource` view: the source
   /// still moves, and while a handle is on screen the rest of the source keeps its own gestures.
-  public func joltDropHandle(_ zones: JoltDropZones) -> some View {
-    modifier(DropHandle(model: zones))
+  public func joltDropHandle(
+    _ zones: JoltDropZones, accessibility: JoltDropAccessibility = .init()
+  ) -> some View {
+    modifier(DropHandle(model: zones, accessibility: accessibility))
   }
   public func joltDropTarget(_ id: String, in zones: JoltDropZones) -> some View {
     background(DropGeometry { rect in try? zones.targetBounds(id, rect) })

@@ -167,7 +167,7 @@ const toggle = (open: boolean) => animate(progress, open ? 1 : 0, 'snappy')
 
 ## 滚动偏移 {#scroll-offsets}
 
-`scrollValue(scrollView)` 是 ScrollView 在 DIPs 中的偏移量。像任何动画值一样绑定它；每个滚动事件直接写入绑定属性，中间没有动画：
+`scrollValue(scrollView)` 是 ScrollView 在 DIPs 中的偏移量。像任何动画值一样绑定它。自 **0.1.0-rc.15** 起，偏移量默认来自[原生滚动源](./values-scroll-lists#native-scroll-sources)，原生绑定跟随滚动时不会为每个事件调用 Jolt 的 JavaScript；`{ execution: 'javascript' }` 保留之前的路径，即每个 Core 滚动事件直接写入绑定属性。传入 `rowHeight` 后，Core ListView 或 Android 线性集合也可以作为滚动源：
 
 ```ts
 import { bind, scrollValue } from '@rafaelaugusto/jolt'

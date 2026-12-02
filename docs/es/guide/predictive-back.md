@@ -15,7 +15,7 @@ Opte por participar en la aplicación host, no en nombre de la biblioteca:
 <application android:enableOnBackInvokedCallback="true" ...>
 ```
 
-Cree el identificador cuando la vista esté adjunta y se inicie su ciclo de vida, por ejemplo en el controlador `navigatedTo` de la página. Utilice un contenedor dedicado cuyas transformaciones no estén escritas también por otra animación o enlace.
+Cree el identificador cuando la vista esté adjunta y se inicie su ciclo de vida, por ejemplo en el controlador `navigatedTo` de la página. Utilice un contenedor dedicado cuyas transformaciones no estén escritas también por otra animación o enlace. El panel de un `bottomSheet()` no lo es; la hoja [muestra la vista previa de su propio cierre](./bottom-sheet#android-predictive-back).
 
 ```ts
 import { predictiveBack } from '@rafaelaugusto/jolt/predictive-back'

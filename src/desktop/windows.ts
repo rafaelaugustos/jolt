@@ -1,5 +1,14 @@
-import { finiteMotion } from './finite.js'
-export type { DesktopOptions, DesktopProperty } from './finite.js'
+import { finiteMotion, type DesktopMotionOptions } from './finite.js'
+export type {
+  DesktopAnimation,
+  DesktopKeyframes,
+  DesktopMotion,
+  DesktopMotionOptions,
+  DesktopOptions,
+  DesktopProperty,
+  DesktopTransition,
+  DesktopValues,
+} from './finite.js'
 
 // The Windows Node-API runtime projects WinRT classes at runtime. Keep mobile
 // and browser imports free from its native binary.
@@ -14,7 +23,12 @@ interface XamlRuntime {
         Animation: { Storyboard: { SetTarget(timeline: unknown, target: unknown): void } }
       }
     }
-    ViewManagement: { UISettings: new () => { AnimationsEnabled: boolean } }
+    ViewManagement: {
+      UISettings: new () => {
+        AnimationsEnabled: boolean
+        AnimationsEnabledChanged?: (() => void) | null
+      }
+    }
   }
 }
 interface Element {
@@ -23,7 +37,11 @@ interface Element {
 }
 const installed = new WeakMap<Element, { root: any; translation: any; composite: any }>()
 
-export function windowsMotion(element: Element, windows: XamlRuntime) {
+export function windowsMotion(
+  element: Element,
+  windows: XamlRuntime,
+  options?: DesktopMotionOptions,
+) {
   const xaml = windows.UI.Xaml
   const settings = new windows.UI.ViewManagement.UISettings()
   function transform(property: string) {
@@ -125,5 +143,18 @@ export function windowsMotion(element: Element, windows: XamlRuntime) {
       }
     },
     () => !settings.AnimationsEnabled,
+    options,
+    (changed) => {
+      try {
+        settings.AnimationsEnabledChanged = () => changed()
+      } catch {
+        return
+      }
+      return () => {
+        try {
+          settings.AnimationsEnabledChanged = null
+        } catch {}
+      }
+    },
   )
 }

@@ -2,7 +2,7 @@
 
 Available in **0.1.0-rc.16**. See [motion contracts](./motion-contracts) for gesture/velocity and SwiftUI additions, and [collections and scroll](./collections-scroll) for continuous handoff, CollectionView and horizontal/RTL reorder.
 
-Available in **0.1.0-rc.16 (Beta)** for iOS 17+ and macOS 14+, without NativeScript or JavaScript. Install the `JoltSwiftUI` product from the [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift) package repository, tag `v0.1.0-rc.16`. See [installation](./swiftui), [ownership](./swiftui-motion) and [interaction/geometry](./swiftui-geometry) for platform limits.
+Available since **0.1.0-rc.13 (Beta)** for iOS 17+ and macOS 14+, without NativeScript or JavaScript. Install the `JoltSwiftUI` product from the [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift) package repository at the current release. See [installation](./swiftui), [ownership](./swiftui-motion) and [interaction/geometry](./swiftui-geometry) for platform limits.
 
 ## In-app snap panels
 
@@ -26,7 +26,7 @@ JoltBottomSheet(panel, label: "Details", returnFocus: { openerFocused = true }) 
 
 `open`, `snapTo`, `expand`, `collapse` and `dismiss` select logical stops. Open may precede the first layout. Invalid geometry/stops fail before replacement; `dismissible: false` rejects programmatic and gesture dismissal. Handle drag interrupts the sampled spring. The body expands before scrolling; downward contact at the scroll origin hands off to the panel. After a contact changes the panel's stop, lift and start a new contact to scroll. The first adapter does not transfer momentum continuously between the scroll view and the spring.
 
-The handle exposes only applicable Expand/Collapse/Dismiss accessibility actions; macOS supports focused arrows and Escape. iOS observes the actual bottom-edge keyboard overlap in host coordinates, so a host already resized by SwiftUI is not reduced twice. Floating keyboards do not count as bottom overlap; macOS has no soft-keyboard claim. Content, host and keyboard changes cancel an active contact and retarget the logical stop.
+The handle exposes only applicable Expand/Collapse/Dismiss accessibility actions, whose names and spoken value are [parameters](./accessibility-text#swiftui); macOS supports focused arrows and Escape. iOS observes the actual bottom-edge keyboard overlap in host coordinates, so a host already resized by SwiftUI is not reduced twice. Floating keyboards do not count as bottom overlap; macOS has no soft-keyboard claim. Content, host and keyboard changes cancel an active contact and retarget the logical stop.
 
 Pause freezes motion; scene suspension preserves manual pause. `cancel` freezes the current pose. The view suspends on removal; retain the model to remount it, or own it in `JoltScope` to dispose it with the feature. Reduced motion settles programmatic movement and retains direct input. Dispose removes subscriptions and blocks further opens.
 

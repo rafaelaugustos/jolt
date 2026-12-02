@@ -17,11 +17,15 @@ import {
   restoredOffset,
 } from '../src/scroll-header/geometry.js'
 import {
+  announce,
   createScrollHeaderDriver,
   type ScrollHeaderDriver,
 } from '../src/scroll-header/native.js'
 import { setLiveSpringDriver, type LiveNode } from '../src/live-spring-driver.js'
-vi.mock('../src/scroll-header/native.js', () => ({ createScrollHeaderDriver: vi.fn() }))
+vi.mock('../src/scroll-header/native.js', () => ({
+  createScrollHeaderDriver: vi.fn(),
+  announce: vi.fn(),
+}))
 
 const owners: ScrollHeader[] = []
 let offset = 0
@@ -32,6 +36,7 @@ let native: {
   scroll: ReturnType<typeof vi.fn>
   enabled: ReturnType<typeof vi.fn>
   refreshing: ReturnType<typeof vi.fn>
+  indicator: ReturnType<typeof vi.fn>
   dispose: ReturnType<typeof vi.fn>
 }
 const nodes: LiveNode[] = []
@@ -54,8 +59,10 @@ beforeEach(() => {
     }),
     enabled: vi.fn(),
     refreshing: vi.fn(),
+    indicator: vi.fn(),
     dispose: vi.fn(),
   }
+  vi.mocked(announce).mockClear()
   vi.mocked(createScrollHeaderDriver)
     .mockClear()
     .mockReturnValue(native as ScrollHeaderDriver)
@@ -247,6 +254,22 @@ describe('scrollHeader geometry and ownership', () => {
     expect(() => owner.scrollToItem(-1)).toThrow(RangeError)
     owner.scrollToItem(3)
     expect(offset).toBe(480)
+  })
+  it('scrolls to an item by its stable key', async () => {
+    const s = scene()
+    const owner = s.start()
+    expect(owner.scrollToItem('d')).toBe(false)
+    await layouts()
+    expect(owner.scrollToItem(3)).toBe(true)
+    const byIndex = offset
+    offset = 0
+    expect(owner.scrollToItem('d')).toBe(true)
+    expect(offset).toBe(byIndex)
+    expect(owner.scrollToItem('missing')).toBe(false)
+    expect(offset).toBe(byIndex)
+    s.keys(['x', 'a', 'b', 'c', 'd', 'e'])
+    expect(owner.scrollToItem('d')).toBe(true)
+    expect(offset).toBeGreaterThan(byIndex)
   })
   it('anchors late title sizing while collapsed and keeps the top at the top', async () => {
     const s = scene()
@@ -628,6 +651,81 @@ describe('scrollHeader pull-to-refresh', () => {
     finish()
     await pending
     expect(native.scroll).not.toHaveBeenCalled()
+  })
+})
+
+describe('refresh indicator', () => {
+  it('passes colors to the driver and recolors, hides and shows it in place', async () => {
+    const s = scene()
+    s.options.onRefresh = () => {}
+    s.options.refreshIndicator = { color: '#ffffff', backgroundColor: '#000000' }
+    const owner = s.start()
+    await layouts()
+    expect(vi.mocked(createScrollHeaderDriver).mock.calls[0]![6]).toEqual({
+      enabled: true,
+      threshold: 80,
+      indicator: true,
+      color: 0xffffffff,
+      background: 0xff000000,
+    })
+    owner.setRefreshIndicator({ color: '#ff0000' })
+    expect(native.indicator).toHaveBeenLastCalledWith({
+      indicator: true,
+      color: 0xffff0000,
+      background: 0xff000000,
+    })
+    owner.setRefreshIndicator(false)
+    expect(native.indicator).toHaveBeenLastCalledWith({
+      indicator: false,
+      color: 0xffff0000,
+      background: 0xff000000,
+    })
+    owner.setRefreshIndicator(true)
+    expect(native.indicator.mock.calls.at(-1)![0].indicator).toBe(true)
+    expect(createScrollHeaderDriver).toHaveBeenCalledTimes(1)
+    expect(() => owner.setRefreshIndicator({ color: 'nope' })).toThrow(/color/)
+  })
+  it('hides the ring from the start and validates the option', async () => {
+    const s = scene()
+    s.options.onRefresh = () => {}
+    s.options.refreshIndicator = 'dark' as never
+    expect(s.start).toThrow(/refreshIndicator/)
+    s.options.refreshIndicator = false
+    s.start()
+    await layouts()
+    expect(vi.mocked(createScrollHeaderDriver).mock.calls[0]![6]).toMatchObject({
+      indicator: false,
+    })
+  })
+  it('announces the start, the success and the failure only when text is given', async () => {
+    const s = scene()
+    let fail = false
+    s.options.onRefresh = async () => {
+      if (fail) throw new Error('offline')
+    }
+    s.options.onRefreshError = () => {}
+    s.options.refreshAnnouncements = {
+      started: 'Refreshing',
+      failed: 'Could not refresh',
+    }
+    const owner = s.start()
+    await layouts()
+    expect(await owner.refresh()).toBe(true)
+    expect(vi.mocked(announce).mock.calls.map(([, text]) => text)).toEqual(['Refreshing'])
+    fail = true
+    expect(await owner.refresh()).toBe(false)
+    expect(vi.mocked(announce).mock.calls.map(([, text]) => text)).toEqual([
+      'Refreshing',
+      'Refreshing',
+      'Could not refresh',
+    ])
+    const request = owner.refresh()
+    owner.cancelRefresh()
+    expect(await request).toBe(false)
+    expect(vi.mocked(announce)).toHaveBeenCalledTimes(4)
+    const invalid = scene()
+    invalid.options.refreshAnnouncements = { started: 1 } as never
+    expect(invalid.start).toThrow(/refreshAnnouncements/)
   })
 })
 

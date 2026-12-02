@@ -52,3 +52,58 @@ Unloading the list removes the effect too, so a cached page needs a new call whe
 [Complete native recipes](recipes.md)
 
 Individual rows also release their entrance owner on unload and settle its properties. The binding does not retain off-screen native cells until the whole list unloads.
+
+## Views entering a ScrollView {#viewport-enter}
+
+Cards, sections and timeline entries inside a plain `ScrollView` are not list rows. `viewportEnter()` plays an entrance when each one scrolls into sight:
+
+```ts
+import { viewportEnter } from '@rafaelaugusto/jolt'
+
+const entrance = viewportEnter(cards, 'fadeInUp', {
+  amount: 0.3,
+  transition: { type: 'spring', duration: 620, stagger: 70 },
+})
+```
+
+<Clip name="viewport-enter-ios" caption="iPhone 17 Pro simulator, iOS 26.2: cards enter as the demo scrolls the ScrollView programmatically and replay on the way back with once: false. No finger is involved." />
+
+<Clip name="viewport-enter-android" caption="Android 16 (API 36) emulator: the same cards entering under real ADB swipes and replaying on the way back with once: false. Original speed." />
+
+The targets are views or refs. The animation is keyframes or a preset, `fadeInUp` when omitted. Targets that enter in the same pass are spaced by `stagger`.
+
+| Option       | Default                       | Meaning                                                                                                  |
+| ------------ | ----------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `root`       | nearest `ScrollView` ancestor | the scrolling ancestor to observe                                                                        |
+| `once`       | `true`                        | play only the first time; `false` replays after the target has left completely and returns               |
+| `amount`     | `'some'`                      | share of the target that must be inside: 0 to 1, `'some'` or `'all'`                                     |
+| `margin`     | `0`                           | DIPs added to the root's box, as one number or `{ top, right, bottom, left }`; negative values shrink it |
+| `transition` | none                          | the options or spring name `animate()` takes                                                             |
+| `disabled`   | `false`                       | start without observing                                                                                  |
+
+Both axes count, so a horizontal `ScrollView` works the same way. A target larger than the root is measured against the root's area.
+
+Visibility comes from the root's scroll events and from layout changes of the target and its ancestors. Positions are measured once after a layout change and compared with the scroll offset from then on, so there is no timer and no per-frame work while nothing moves. A target that leaves in the middle of its entrance settles at the end values.
+
+Unloading a target releases its listeners, and loading it again observes it again. Call `refresh()` after moving a target to another parent, or after a transform changed its position without a layout. The handle also reports and controls the observer:
+
+```ts
+entrance.pending
+entrance.completed
+entrance.update({ disabled: true })
+entrance.refresh()
+entrance.dispose()
+```
+
+`pending` counts the entrances playing now and `completed` the targets that finished theirs. Disabling settles what is playing and counts the visible targets as entered.
+
+With reduced motion the transforms jump to their final values, so nothing travels; opacity keeps its timing, as in `animate()`.
+
+A motion scope owns it like its other helpers. Suspension stops observing and settles what is playing, resume measures again, and disposing the scope disposes the entrance:
+
+```ts
+const scope = motionScope()
+scope.viewportEnter(cards, 'fadeInUp', { once: false })
+```
+
+Recycled `ListView` rows keep using `animateItems()`. Units are DIPs; the Web `viewportEnter()` takes CSS margins and observes elements with `IntersectionObserver`.

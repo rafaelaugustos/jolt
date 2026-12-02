@@ -78,6 +78,17 @@ En iOS el teclado se mueve sobre un resorte que Core Animation toca críticament
 
 En Vue, [`useKeyboard()`](./vue#keyboard) proporciona una referencia que se mantiene actualizada hasta que se desmonta el componente.
 
+## Leer el estado actual {#current-keyboard}
+
+```ts
+import { currentKeyboard, onKeyboard } from '@rafaelaugusto/jolt'
+
+const off = onKeyboard(apply)
+apply(currentKeyboard())
+```
+
+`currentKeyboard()` devuelve el último estado que informó `onKeyboard()`, con los mismos campos. Úsalo para componer una pantalla sin esperar al siguiente cambio. Es una lectura y no instala ningún observador: el estado solo se sigue mientras hay un listener de `onKeyboard()` activo, y empieza oculto cuando se suscribe el primero. Se aplica el límite de iOS descrito arriba: un teclado que ya estaba abierto se conoce en su siguiente cambio. En la Web, la misma lectura es `snapshot()` en el handle del teclado.
+
 ## Limpieza {#cleanup}
 
 El valor de retorno elimina el efecto:

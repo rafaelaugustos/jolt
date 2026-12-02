@@ -149,7 +149,7 @@ const move = owner.animate('x', 80, { duration: 350, ease: 'easeOut' })
 const completed = await move.finished
 ```
 
-Create one owner per target. Replacement starts from its presentation value. Cancel or suspend to hold the current value. The finished promise resolves to false on interruption and true on completion. Respect system Reduce Motion or request an immediate update explicitly. Call suspend from the host suspension callback and dispose when the view or window is removed.
+Create one owner per target. Replacement starts from its presentation value. Cancel to hold the current value. The finished promise resolves to false on interruption and true on completion. The owner follows the system Reduce Motion setting; `reducedMotion: true` in a call places its values without playback. Call `suspend()` from the host suspension callback, `resume()` when the window returns and `dispose()` when the view or window is removed.
 
 <Clip name="appkit-desktop-motion" caption="macOS AppKit window. A button moves, changes destination, holds its opacity and returns to full opacity." />
 
@@ -157,8 +157,50 @@ Create one owner per target. Replacement starts from its presentation value. Can
 
 ## Scale, rotation and playback controls
 
-AppKit and Windows XAML also animate `scaleX`, `scaleY` (positive factors, 1 is identity) and `rotate` (degrees). Each property has its own channel. Replacing rotation preserves translation and both scale factors. Call `pause()` on the returned handle to hold its presentation value, then `resume()` to continue along the remaining duration and easing curve. The same `finished` promise resolves on completion or interruption. `owner.suspend()` cancels all tracks, including paused ones. Respect the host’s reduced-motion preference.
+AppKit and Windows XAML also animate `scaleX`, `scaleY` (positive factors, 1 is identity) and `rotate` (degrees). Each property has its own channel. Replacing rotation preserves translation and both scale factors. Call `pause()` on the returned handle to hold its presentation value, then `resume()` to continue along the remaining duration and easing curve. The same `finished` promise resolves on completion or interruption. `owner.suspend()` holds every running track and `owner.resume()` continues them; a handle paused with `pause()` stays paused after `resume()`.
 
 <Clip :autoplay="false" name="desktop-transforms-appkit" caption="macOS · AppKit — independent transforms, held rotation and remaining playback." />
 
 <Clip :autoplay="false" name="desktop-transforms-windows" caption="Windows Server 2025 · XAML — independent transforms, held rotation and remaining playback." />
+
+## Springs, groups and timing {#desktop-springs}
+
+Pass an object to move several properties under one handle with one `finished`. The second argument is a transition or a spring name, as in `animate()` on the other surfaces. The shared compiler builds the curves, so a recipe written for mobile or the Web produces the same keyframes here.
+
+```ts
+const owner = appKitMotion(nsView, { timeScale: 1, reducedMotion: 'user' })
+
+// A reveal: opacity and y together, after a delay.
+const reveal = owner.animate(
+  { opacity: 1, y: 0 },
+  { duration: 300, delay: 80, ease: [0.2, 0, 0, 1] },
+)
+await reveal.finished
+
+// A press released on a spring. scale sets scaleX and scaleY.
+owner.animate({ scale: 1 }, { duration: 350, bounce: 0.35 })
+owner.animate({ x: 240 }, 'bouncy')
+```
+
+<Clip name="desktop-springs-appkit" caption="macOS 26.6, AppKit, real window: a grouped reveal after a delay, a named spring, a spring catching a moving button, scale, owner suspend and resume, the reduced-motion switch and half time scale. The Windows owner is not shown." />
+
+- **Springs**: `'smooth'`, `'snappy'`, `'bouncy'`, `{ duration, bounce }` or `{ stiffness, damping, mass }`. A spring that replaces a running track starts from its presented value and velocity.
+- **Tweens**: `duration` in milliseconds, with `ease` as any [core easing](./transitions#tweens) name or a cubic-bezier tuple `[x1, y1, x2, y2]`.
+- **Timing**: `delay`, and `repeat` from 0 to 1,000 with `repeatType` and `repeatDelay`. `repeat: Infinity` and `type: 'gravity'` are rejected.
+- **Values**: a number, or keyframes where `null` stands for the presented value. `scale` sets both axes; an explicit `scaleX` or `scaleY` in the same call wins.
+
+| Setting                   | Default                                                                                                                                                    |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Grouped call, no curve    | `opacity`: 300 ms `easeOut` tween. Translation, scale and rotation: spring with stiffness 170, damping 26, mass 1. Keyframe lists: 300 ms `easeOut` tween. |
+| Positional call, no curve | 240 ms `easeOut` tween, unchanged.                                                                                                                         |
+| `delay`, `repeat`         | 0                                                                                                                                                          |
+| `timeScale`               | 1                                                                                                                                                          |
+| `reducedMotion`           | `'user'`                                                                                                                                                   |
+
+Under reduced motion, translation, scale and rotation jump to their end values and opacity keeps its duration, as on [mobile and the Web](./configure#reduced-motion). `reducedMotion: 'user'` follows the system setting and observes it while the owner is alive: AppKit listens for the workspace accessibility notification and Windows for `UISettings.AnimationsEnabledChanged`, and both read the setting again at every `animate()`, `play()` and `resume()`. A change during playback finishes the running spatial tracks at their end values; opacity continues. `'always'` and `'never'` override the setting. `reducedMotion: true` in one call places all of its values, opacity included, without playback.
+
+`timeScale` is an owner option: `0.5` plays tracks at half speed. `owner.configure({ timeScale, reducedMotion })` changes either one; a new time scale applies to tracks created afterwards. The mobile `configure()` is not shared with the desktop entries.
+
+`owner.suspend()` holds every running track at its presented value and `owner.resume()` plays the remaining time of each. Tracks created while suspended wait for `resume()`. A handle paused with `pause()` stays paused. `finished` stays pending while a track is held. `owner.stop()` cancels all tracks, `owner.stop(['x', 'scale'])` cancels the listed ones, and `dispose()` cancels everything and removes the system observer.
+
+The AppKit cases above ran in a real window on macOS 26.6 with `benchmarks/desktop-motion/appkit-recipes.mjs`, reading the presentation layer during playback. The reduction during playback was driven with `configure({ reducedMotion: 'always' })`; switching the system setting itself was not automated. The Windows cases are covered by driver unit tests and run in the Windows Server 2025 workflow with `windows-recipes.mjs`; they were not run on a local Windows host. Values, gestures, layout and presence are not part of the desktop entries.

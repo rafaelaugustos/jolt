@@ -101,3 +101,17 @@ In Vue, register `GestureSurface` with `registerElement('GestureSurface', () => 
 Native input and live springs still execute on the UI thread. Busy JavaScript on that thread can delay them. Explicit callbacks, existing Core listeners and `subscribe()` retain their JavaScript costs. The multi-touch injectors live only in the recording harness; they are not shipped as application code.
 
 `onContactStart` and `onContactEnd` report the first and last contact, including a touch that never becomes a pan. They are opt-in and require a native rebuild. The [bottom-sheet recipe](./bottom-sheet) uses them to settle a touch-interrupted spring without intercepting taps on text fields.
+
+## Movement callbacks {#movement-callbacks}
+
+```ts
+gestures(surface, {
+  pan: { axis: 'y' },
+  onMove: ({ y }) => arm(y > threshold),
+  onSettled: ({ y }) => commit(y),
+})
+```
+
+`onMove` reports the position and velocity while a contact moves the values, at most once per frame and only when a value changed. `onSettled` reports once when the values come to rest after a release, a cancelled contact or an animated `settleTo()`. A new contact during a settle postpones it until the values rest again.
+
+Both are opt-in. Without them the controller observes no frames. With them, Jolt reads the native values on the frame clock while a contact or a settle is active and stops when they rest. The callbacks run in JavaScript, so keep them light: use bindings for what follows the finger and `onMove` for decisions such as crossing a threshold. They need no native rebuild.

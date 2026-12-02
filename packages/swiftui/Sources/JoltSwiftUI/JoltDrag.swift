@@ -169,6 +169,7 @@ public enum JoltDragRelease: Sendable {
 }
 private struct DragModifier: ViewModifier {
   @ObservedObject var model: JoltDragModel
+  let accessibilityValue: @MainActor (CGPoint) -> String
   @JoltSceneActivity private var sceneActive
   @Environment(\.isEnabled) private var enabled
   @Environment(\.accessibilityReduceMotion) private var reduced
@@ -191,7 +192,7 @@ private struct DragModifier: ViewModifier {
           model.end(reducedMotion: reduced || appReduced, velocity: event.velocity)
         }
       )
-      .accessibilityValue("\(Int(model.position.x)), \(Int(model.position.y))")
+      .accessibilityValue(accessibilityValue(model.position))
       .accessibilityAdjustableAction { direction in
         model.adjust(forward: direction == .increment, reducedMotion: reduced || appReduced)
       }
@@ -208,5 +209,11 @@ private struct DragModifier: ViewModifier {
   }
 }
 extension View {
-  public func joltDrag(_ model: JoltDragModel) -> some View { modifier(DragModifier(model: model)) }
+  /// `accessibilityValue` formats the spoken position; the default reads the rounded offsets.
+  public func joltDrag(
+    _ model: JoltDragModel,
+    accessibilityValue: @escaping @MainActor (CGPoint) -> String = { "\(Int($0.x)), \(Int($0.y))" }
+  ) -> some View {
+    modifier(DragModifier(model: model, accessibilityValue: accessibilityValue))
+  }
 }

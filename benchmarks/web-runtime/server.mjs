@@ -30,18 +30,22 @@ for (const [name, input] of Object.entries(result.metafile.inputs)) {
 assert(
   Object.values(result.metafile.outputs).every((output) => output.imports.length === 0),
 )
-const html = readFileSync(new URL('./index.html', import.meta.url))
+const pages = {
+  '/': readFileSync(new URL('./index.html', import.meta.url)),
+  '/loops': readFileSync(new URL('./loops.html', import.meta.url)),
+}
 const server = createServer((request, response) => {
   const pathname = new URL(request.url, 'http://localhost').pathname
-  if (pathname !== '/' && pathname !== '/fixture.js') {
+  const page = Object.hasOwn(pages, pathname) ? pages[pathname] : undefined
+  if (!page && pathname !== '/fixture.js') {
     response.writeHead(404).end()
     return
   }
   response.setHeader(
     'Content-Type',
-    pathname === '/' ? 'text/html; charset=utf-8' : 'text/javascript; charset=utf-8',
+    page ? 'text/html; charset=utf-8' : 'text/javascript; charset=utf-8',
   )
-  response.end(pathname === '/' ? html : result.outputFiles[0].contents)
+  response.end(page ?? result.outputFiles[0].contents)
 })
 server.listen(4282, '127.0.0.1', () =>
   console.log('Web runtime fixture: http://127.0.0.1:4282'),

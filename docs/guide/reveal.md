@@ -13,7 +13,7 @@ await reveal(details, { from: { x: 40, y: 40 }, duration: 500 })
 await conceal(details, { to: { x: 40, y: 40 }, duration: 500 })
 ```
 
-Both functions accept a view or a ref holding one. On iOS, a temporary `CAShapeLayer` mask animates its circular path in Core Animation, without JavaScript work per frame. The circle grows far enough to cover every corner, including for origins outside the view.
+Both functions accept a view or a ref holding one. On iOS, a temporary `CAShapeLayer` mask animates its circular path in Core Animation. On Android, `ViewAnimationUtils.createCircularReveal` animates the clip on the render thread. Neither does JavaScript work per frame. The circle grows far enough to cover every corner, including for origins outside the view.
 
 ## Options
 
@@ -60,4 +60,15 @@ Use separate wrapper views when combining this effect with another effect that a
 
 With Reduce Motion enabled, the final visibility is applied immediately and the result is `true`. Enabling it during playback finishes the effect immediately too, with no replay if it is later disabled.
 
-This implementation is **iOS only**. Android calls resolve with `false` without changing the view.
+An Android animator duration scale of zero counts as Reduce Motion. Other scales stretch or shorten the effect, as they do for every platform animator.
+
+## Android
+
+**Source follow-up to RC.18.4, not yet published.** Android runs both functions with the same options through `ViewAnimationUtils.createCircularReveal`, with no additional native code. The platform animator owns the clip, which changes a few details:
+
+- The center is fixed for each animation. Interrupting without a point continues from the circle on screen. Passing a new point starts there with the current radius.
+- The platform removes the clip when the animator ends or is cancelled. `stop()`, a superseding call, a size change, a replaced native view and unloading all resolve `false` and leave no clip on the view.
+- While it runs, the reveal clip takes the place of the view's own outline clip, so content clipped to rounded corners is clipped by the circle alone until the effect ends. Keep the rounded container outside the revealed view when that would show.
+- Background and clip-style changes do not cancel the effect. The animator keeps clipping whatever the view draws.
+
+<Clip name="reveal-android" caption="Android 16 (API 36) emulator: conceal and reveal from the top-left point, a slower run reversed midway, then Stop with no clip left. Real ADB taps, original speed." />

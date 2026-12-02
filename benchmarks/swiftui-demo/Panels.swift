@@ -23,6 +23,14 @@ struct PanelLab: View {
       if mounted {
         JoltBottomSheet(
           sheet, label: "Trip details",
+          accessibility: .init(value: { point, height in
+            switch point {
+            case nil: "Closed"
+            case .points(230): "Compact"
+            case .fraction(0.85): "Mostly open"
+            default: "\(Int(height)) points"
+            }
+          }),
           returnFocus: {
             editing = false
             opener = true

@@ -101,3 +101,17 @@ scope.use(() => bind(panelSurface, { y: input.y }))
 原生输入和活动 spring 仍然在 UI 线程上执行。该线程上繁忙的 JavaScript 可能会延迟它们。显式回调、现有 Core 侦听器和 `subscribe()` 保留其 JavaScript 成本。多点触控注入器仅位于录屏线束中；它们不作为应用程序代码提供。
 
 `onContactStart` 和 `onContactEnd` 报告第一次和最后一次接触，包括从未变成平移的触摸。它们是选择加入的并且需要本地重建。 [底部面板配方](./bottom-sheet) 使用它们来解决触摸中断弹簧的问题，而不会拦截文本字段上的点击。
+
+## 移动回调 {#movement-callbacks}
+
+```ts
+gestures(surface, {
+  pan: { axis: 'y' },
+  onMove: ({ y }) => arm(y > threshold),
+  onSettled: ({ y }) => commit(y),
+})
+```
+
+`onMove` 在触点移动这些值时报告位置和速度，每帧最多一次，并且只在某个值发生变化时触发。`onSettled` 在松手、触点被取消或带动画的 `settleTo()` 之后，值静止下来时报告一次。回弹过程中出现新的触点时，它会推迟到值再次静止。
+
+两者都是可选的。不提供它们时，控制器不会观察任何帧。提供之后，Jolt 只在触点或回弹活动期间按帧时钟读取原生值，并在静止后停止。回调在 JavaScript 中执行，请保持轻量：跟手的内容用绑定实现，`onMove` 用于越过阈值这类判断。它们不需要重新构建原生代码。

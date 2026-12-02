@@ -24,8 +24,9 @@
 @property(nonatomic) double handoff, minimumOffset, maximumOffset, range, spacer, rowHeight, offset;
 @property(nonatomic) CGFloat estimatedSectionHeaderHeight, estimatedSectionFooterHeight;
 @property(nonatomic) NSInteger phase, accessibilityPhase, updates, callbacks;
-@property(nonatomic) BOOL refreshEnabled, reduced, pullEligible, panObserving;
+@property(nonatomic) BOOL refreshEnabled, reduced, pullEligible, panObserving, indicatorVisible;
 @property(nonatomic) double refreshThreshold, pull;
+@property(nonatomic) NSUInteger ringColor, discColor;
 @property(nonatomic) NSInteger refreshState, refreshRequests;
 @property(nonatomic) UIView *refreshIndicator;
 @property(nonatomic) CAShapeLayer *refreshRing;
@@ -65,20 +66,22 @@ static void *JoltScrollHeaderContext = &JoltScrollHeaderContext;
     self.handoff=[config[[config[@"reduced"] boolValue]?@"handoff":@"focusHandoff"] doubleValue];self.range=[config[@"range"] doubleValue];self.spacer=[config[@"spacer"] doubleValue];self.rowHeight=[config[@"rowHeight"] doubleValue];
     self.proxy.spacer=self.spacer;self.proxy.rowHeight=self.rowHeight;
     self.reduced=[config[@"reduced"] boolValue];self.refreshEnabled=[config[@"refresh"] boolValue];self.refreshThreshold=[config[@"refreshThreshold"] doubleValue];
+    self.indicatorVisible=config[@"refreshIndicator"]?[config[@"refreshIndicator"] boolValue]:YES;
+    self.ringColor=config[@"refreshColor"]?[config[@"refreshColor"] unsignedIntegerValue]:0xff193d34;
+    self.discColor=config[@"refreshBackground"]?[config[@"refreshBackground"] unsignedIntegerValue]:0xfff4f0e7;
     if(self.refreshEnabled && !self.refreshIndicator){
         if(self.list.refreshControl) [NSException raise:NSInvalidArgumentException format:@"scrollHeader cannot replace an app-owned refresh control"];
         self.refreshIndicator=[[UIView alloc]initWithFrame:CGRectMake(0,0,36,36)];
-        self.refreshIndicator.backgroundColor=[UIColor colorWithRed:.957 green:.941 blue:.906 alpha:1];
         self.refreshIndicator.layer.cornerRadius=18;self.refreshIndicator.userInteractionEnabled=NO;
         self.refreshIndicator.accessibilityElementsHidden=YES;self.refreshIndicator.hidden=YES;
         self.refreshRing=[CAShapeLayer layer];self.refreshRing.frame=self.refreshIndicator.bounds;
         self.refreshRing.path=[UIBezierPath bezierPathWithArcCenter:CGPointMake(18,18) radius:11 startAngle:-M_PI_2 endAngle:M_PI*1.5 clockwise:YES].CGPath;
         self.refreshRing.fillColor=UIColor.clearColor.CGColor;
-        self.refreshRing.strokeColor=[UIColor colorWithRed:.098 green:.239 blue:.204 alpha:1].CGColor;
         self.refreshRing.lineWidth=3;self.refreshRing.lineCap=kCALineCapRound;
         [self.refreshIndicator.layer addSublayer:self.refreshRing];
         [self.list.superview addSubview:self.refreshIndicator];
     }
+    [self applyIndicator];
     [self updateRefreshIndicator];
     if([self.list isKindOfClass:UITableView.class])[(UITableView *)self.list reloadData];
     if(self.observing)[self update:YES];
@@ -108,8 +111,10 @@ static void *JoltScrollHeaderContext = &JoltScrollHeaderContext;
     if(!isfinite(offset) || (!force && fabs(offset-self.offset)<.001))return;
     self.offset=offset;
     if(self.refreshEnabled && self.pullEligible && self.refreshState!=3){
+        NSInteger previous=self.refreshState;double pulled=self.pull;
         self.pull=MAX(0,-offset);
         [self changeRefreshState:self.pull>=self.refreshThreshold?2:self.pull>0?1:0];
+        if(!self.indicatorVisible && previous==self.refreshState && pulled!=self.pull){self.callbacks++;if(self.onState)self.onState();}
     }
     [self updateRefreshIndicator];
     self.minimumOffset=MIN(self.minimumOffset,offset);self.maximumOffset=MAX(self.maximumOffset,offset);self.updates++;
@@ -178,7 +183,7 @@ static void *JoltScrollHeaderContext = &JoltScrollHeaderContext;
     NSArray *rows=table.indexPathsForVisibleRows;
     NSInteger first=rows.count?((NSIndexPath *)rows.firstObject).row:0, visible=rows.count, total=table?[table numberOfRowsInSection:0]:self.rows.count;
     if(!table){visible=0;for(NSUInteger i=0;i<self.rows.count;i++){UIView *row=self.rows[i];if(![row isDescendantOfView:self.list])continue;if(CGRectIntersectsRect([row convertRect:row.bounds toView:self.list],self.list.bounds)){if(!visible)first=i;visible++;}}}
-    NSDictionary *value=@{@"minimumOffset":@(self.minimumOffset),@"maximumOffset":@(self.maximumOffset),@"offset":@(isfinite(self.offset)?self.offset:0),@"phase":@[@"expanded",@"between",@"collapsed"][MAX(0,self.phase)],@"refresh":@[@"idle",@"pulling",@"armed",@"refreshing"][self.refreshState],@"refreshRequests":@(self.refreshRequests),@"updates":@(self.updates),@"callbacks":@(self.callbacks),@"first":@(first),@"visible":@(visible),@"total":@(total)};
+    NSDictionary *value=@{@"minimumOffset":@(self.minimumOffset),@"maximumOffset":@(self.maximumOffset),@"offset":@(isfinite(self.offset)?self.offset:0),@"phase":@[@"expanded",@"between",@"collapsed"][MAX(0,self.phase)],@"refresh":@[@"idle",@"pulling",@"armed",@"refreshing"][self.refreshState],@"pull":@(self.refreshState==1||self.refreshState==2?self.pull:0),@"refreshRequests":@(self.refreshRequests),@"updates":@(self.updates),@"callbacks":@(self.callbacks),@"first":@(first),@"visible":@(visible),@"total":@(total)};
     return [[NSString alloc]initWithData:[NSJSONSerialization dataWithJSONObject:value options:0 error:nil] encoding:NSUTF8StringEncoding];
 }
 - (void)scroll:(double)offset animated:(BOOL)animated {
@@ -209,9 +214,24 @@ static void *JoltScrollHeaderContext = &JoltScrollHeaderContext;
         self.pullEligible=NO;self.pull=0;[self changeRefreshState:0];
     }
 }
+static UIColor *JoltScrollHeaderColor(NSUInteger argb) {
+    return [UIColor colorWithRed:((argb>>16)&255)/255.0 green:((argb>>8)&255)/255.0 blue:(argb&255)/255.0 alpha:((argb>>24)&255)/255.0];
+}
+- (void)applyIndicator {
+    if(!self.refreshIndicator)return;
+    [CATransaction begin];[CATransaction setDisableActions:YES];
+    self.refreshIndicator.backgroundColor=JoltScrollHeaderColor(self.discColor);
+    self.refreshRing.strokeColor=JoltScrollHeaderColor(self.ringColor).CGColor;
+    [CATransaction commit];
+}
+- (void)setIndicatorVisible:(BOOL)visible color:(NSUInteger)color background:(NSUInteger)background {
+    if(self.disposed)return;
+    self.indicatorVisible=visible;self.ringColor=color;self.discColor=background;
+    [self applyIndicator];[self updateRefreshIndicator];
+}
 - (void)updateRefreshIndicator {
     if(!self.refreshIndicator)return;
-    BOOL visible=self.observing && self.refreshState>0;
+    BOOL visible=self.indicatorVisible && self.observing && self.refreshState>0;
     self.refreshIndicator.hidden=!visible;
     if(!visible){[self.refreshRing removeAnimationForKey:@"refresh"];return;}
     UIView *host=self.list.superview;

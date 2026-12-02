@@ -198,6 +198,7 @@ import SwiftUI
 public struct JoltReorderList<Row: View>: View {
   @ObservedObject private var model: JoltReorderModel
   private let row: (String) -> Row
+  private let accessibility: JoltReorderAccessibility
   @StateObject private var scroll = makeReorderScroll()
   @State private var coordinate = UUID()
   @State private var pointerY = 0.0
@@ -209,8 +210,12 @@ public struct JoltReorderList<Row: View>: View {
   @Environment(\.isEnabled) private var enabled
   @Environment(\.accessibilityReduceMotion) private var reduced
   @Environment(\.joltReduceMotion) private var appReduced
-  public init(_ model: JoltReorderModel, @ViewBuilder row: @escaping (String) -> Row) {
+  public init(
+    _ model: JoltReorderModel, accessibility: JoltReorderAccessibility = .init(),
+    @ViewBuilder row: @escaping (String) -> Row
+  ) {
     self.model = model
+    self.accessibility = accessibility
     self.row = row
   }
   private func adjust(_ key: String, _ step: Int) {
@@ -246,7 +251,7 @@ public struct JoltReorderList<Row: View>: View {
                 Image(systemName: "line.3.horizontal").frame(
                   width: 44, height: model.measuresRows ? 44 : model.rowHeight
                 )
-                .contentShape(Rectangle()).accessibilityLabel("Move \(key)")
+                .contentShape(Rectangle()).accessibilityLabel(accessibility.handle(key))
                 .accessibilityIdentifier("jolt-reorder-handle-" + key)
                 .highPriorityGesture(
                   DragGesture(minimumDistance: 4, coordinateSpace: .named(coordinate))
@@ -279,10 +284,11 @@ public struct JoltReorderList<Row: View>: View {
                 )
                 .accessibilityElement(children: .contain)
                 .accessibilityValue(
-                  "Position \((model.keys.firstIndex(of:key) ?? 0)+1) of \(model.keys.count)"
+                  accessibility.position(
+                    (model.keys.firstIndex(of: key) ?? 0) + 1, model.keys.count)
                 )
-                .accessibilityAction(named: Text("Move up")) { adjust(key, -1) }
-                .accessibilityAction(named: Text("Move down")) { adjust(key, 1) }
+                .accessibilityAction(named: Text(accessibility.moveUp)) { adjust(key, -1) }
+                .accessibilityAction(named: Text(accessibility.moveDown)) { adjust(key, 1) }
                 .modifier(ReorderKeyboard(up: { adjust(key, -1) }, down: { adjust(key, 1) }))
                 .id(key)
             }

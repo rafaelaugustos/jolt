@@ -53,6 +53,23 @@ onUnmounted(() => stop?.())
 
 Existing masks, including NativeScript clip paths, stay in place. Cleanup removes only Jolt's gradient. Shimmer does not change the view's opacity, transform, interaction or accessibility properties. Use `stopShimmer()` to stop it; `stop(view)` controls `animate()` tracks.
 
+## Pause and resume {#pause-and-resume}
+
+The returned cleanup is also a handle, so a sweep can wait while its screen is cached or covered:
+
+```ts
+const placeholder = shimmer(card)
+placeholder.pause()
+placeholder.play()
+placeholder()
+```
+
+<Clip name="effect-handles-ios" caption="iPhone 17 Pro simulator, iOS 26.2: Pause holds the shimmer, the loader, the text entrance and the rolling number on the same frame; Play continues them." />
+
+`pause()` holds the sweep on its current frame and `play()` continues from there. `suspend()` and `resume()` are the same hold for an owner such as a cached screen; the sweep runs only when neither holds it. `paused`, `suspended` and `disposed` report the state, and `cancel()` and `dispose()` do what calling the handle does. A hold requested before the view loads applies when the sweep starts and survives an unload and reload.
+
+`scope.add(shimmer(view))` lets a motion scope pause the sweep during suspension and remove it on disposal. On Android, where shimmer does not run, the handle is inert and already `disposed`.
+
 ## Compatibility
 
 This first implementation is **iOS only**. On Android the placeholder stays unchanged and the cleanup function does nothing.

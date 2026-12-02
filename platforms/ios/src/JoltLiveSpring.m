@@ -279,6 +279,7 @@ static double previousFrame;
     self.inputHeld = NO; _state.velocity = velocity; [self setTarget:target];
 }
 - (void)setReduced:(BOOL)value { _reduced = value; [self wake]; }
+- (void)rest { _state.velocity = 0; }
 - (void)setPaused:(BOOL)value {
     _paused = value;
     if (value) self.moving = NO; else [self wake];

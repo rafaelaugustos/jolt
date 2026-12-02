@@ -2,7 +2,7 @@
 
 Disponible en RC.12: [interacción y profundidad](./interaction-depth) añade drop zones, audio/cues opcionales, inspección y contratos Web de paths, 3D y sombras.
 
-Mantenga las entradas que reprodujeron un error, congele su movimiento esperado y reprodúzcalas en la siguiente compilación. La entrada opcional **@rafaelaugusto/jolt/pruebas** proporciona un seguimiento numérico versionado, un registrador opcional y un corredor basado en adaptador. **@rafaelaugusto/jolt/testing/nativo** agrega un controlador Jolt controlado, captura de panorámica central y lecturas de presentación nativas.
+Mantenga las entradas que reprodujeron un error, congele su movimiento esperado y reprodúzcalas en la siguiente compilación. La entrada opcional **@rafaelaugusto/jolt/testing** proporciona un seguimiento numérico versionado, un registrador opcional y un corredor basado en adaptador. **@rafaelaugusto/jolt/testing/native** agrega un controlador Jolt controlado, captura de panorámica central y lecturas de presentación nativas.
 
 ::: warning Herramientas de desarrollo
 Disponible desde **0.1.0-beta.18** en el paquete principal. Reconstruya la aplicación nativa para los asistentes de reproducción nativos. Utilice estas entradas en un dispositivo de desarrollo aislado. No son telemetría de producción y no instalan observadores simplemente por ser importados.

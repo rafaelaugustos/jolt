@@ -15,6 +15,7 @@ const cleanups: (() => void)[] = []
 class Native {
   started = false
   stopped = false
+  held = false
   corner = 0
   invalid = false
   args: any[]
@@ -24,6 +25,12 @@ class Native {
   }
   start() {
     this.started = true
+  }
+  pause() {
+    this.held = true
+  }
+  resume() {
+    this.held = false
   }
   refresh(corner: number) {
     this.corner = corner
@@ -261,5 +268,36 @@ describe('Android native particle bridge', () => {
     await flush()
     expect(made).toHaveLength(20)
     expect(made.every((native) => native.stopped)).toBe(true)
+  })
+})
+
+describe('Android particle handles', () => {
+  it('pauses and resumes the native emitter', async () => {
+    const { view } = target()
+    const handle = start(view)
+    await flush()
+    const [emitter] = made
+    handle.pause()
+    expect(emitter!.held).toBe(true)
+    expect(handle.paused).toBe(true)
+    handle.suspend()
+    handle.play()
+    expect(emitter!.held).toBe(true)
+    handle.resume()
+    expect(emitter!.held).toBe(false)
+    handle()
+    expect(emitter!.stopped).toBe(true)
+    expect(handle.disposed).toBe(true)
+  })
+  it('starts a burst already held when paused before it attaches', async () => {
+    const { view, state } = target()
+    state.attached = false
+    const handle = burst(view)
+    handle.pause()
+    state.attached = true
+    view.notify({ eventName: 'layoutChanged', object: view })
+    await flush()
+    expect(made[0]?.started).toBe(true)
+    expect(made[0]?.held).toBe(true)
   })
 })

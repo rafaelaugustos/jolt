@@ -126,6 +126,22 @@ const remove = scope.use(() => particles(scene, { source: 'top', angle: 90 }))
 
 `scope.use()` is a subscription factory: suspension removes its effect, and an explicit scope resume invokes the factory to create a fresh one. It does not resume the old particles. In Vue, create it after the ref is mounted and let `useMotionScope()` dispose it on unmount.
 
+## Pause and resume {#pause-and-resume}
+
+Both functions return a handle that is still callable as the cleanup:
+
+```ts
+const snow = particles(scene, { source: 'top', angle: 90 })
+snow.pause()
+snow.play()
+
+const burst = scope.add(confetti(button))
+```
+
+`pause()` freezes the particles where they are and stops emission; `play()` continues from the same frame. A paused burst also stops its cleanup clock, so the remaining particles finish their lifetime after `play()`. `suspend()` and `resume()` are the same hold for an owner; `paused`, `suspended` and `disposed` report the state. A hold requested before the effect attaches applies when it starts.
+
+iOS freezes the emitter layer's clock. Android stops the emitter's frame callback and shifts its start time on resume. A handle adopted with `scope.add()` pauses during a scope suspension instead of being recreated like a `scope.use()` factory. App backgrounding still cancels both effects.
+
 ## Platforms and timing
 
 | Capability                                                    | iOS                          | Android                                      |

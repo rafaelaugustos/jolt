@@ -13,7 +13,7 @@ await reveal(details, { from: { x: 40, y: 40 }, duration: 500 })
 await conceal(details, { to: { x: 40, y: 40 }, duration: 500 })
 ```
 
-As duas funções aceitam uma view ou uma ref que contenha uma. No iOS, uma máscara temporária de `CAShapeLayer` anima seu caminho circular no Core Animation, sem trabalho JavaScript por frame. O círculo cresce até cobrir todos os cantos, inclusive quando o ponto de origem fica fora da view.
+As duas funções aceitam uma view ou uma ref que contenha uma. No iOS, uma máscara temporária de `CAShapeLayer` anima seu caminho circular no Core Animation. No Android, `ViewAnimationUtils.createCircularReveal` anima o recorte na render thread. Nenhum dos dois faz trabalho JavaScript por frame. O círculo cresce até cobrir todos os cantos, inclusive quando o ponto de origem fica fora da view.
 
 ## Opções
 
@@ -60,4 +60,15 @@ Use views separadas como wrappers ao combinar este efeito com outro que gerencie
 
 Com Reduzir Movimento ativado, a visibilidade final é aplicada imediatamente e o resultado é `true`. Ativar a preferência durante a animação também conclui o efeito imediatamente, sem repetir caso ela seja desativada depois.
 
-Esta implementação é **somente para iOS**. No Android, as chamadas resolvem com `false` sem alterar a view.
+No Android, uma escala de duração de animação igual a zero conta como Reduzir Movimento. Outras escalas alongam ou encurtam o efeito, como em qualquer animator da plataforma.
+
+## Android
+
+**Código posterior à RC.18.4, ainda não publicado.** O Android executa as duas funções com as mesmas opções por meio de `ViewAnimationUtils.createCircularReveal`, sem código nativo adicional. O animator da plataforma é o dono do recorte, o que muda alguns detalhes:
+
+- O centro é fixo em cada animação. Interromper sem informar um ponto continua a partir do círculo que está na tela. Informar um novo ponto começa nele com o raio atual.
+- A plataforma remove o recorte quando o animator termina ou é cancelado. `stop()`, uma nova chamada, uma mudança de tamanho, a troca da view nativa e o unload resolvem com `false` e não deixam recorte na view.
+- Durante o efeito, o recorte circular ocupa o lugar do recorte de contorno da própria view. Conteúdo recortado por cantos arredondados fica recortado apenas pelo círculo até o efeito terminar. Mantenha o contêiner arredondado fora da view revelada quando isso ficar visível.
+- Mudanças de fundo e de estilo de recorte não cancelam o efeito. O animator continua recortando o que a view desenhar.
+
+<Clip name="reveal-android" caption="Emulador Android 16 (API 36): ocultação e revelação a partir do ponto superior esquerdo, uma execução mais lenta invertida no meio e depois Stop sem deixar recorte. Toques reais via ADB, velocidade original." />

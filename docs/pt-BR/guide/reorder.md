@@ -6,7 +6,7 @@ A RC.13 corrige a geometria Web após FLIP seguido de mudança na altura do text
 
 Segure a alça de uma linha, mova pela lista e solte. Os vizinhos abrem espaço enquanto a lista rola perto das bordas. A linha levantada permanece em uma cópia nativa mesmo depois que sua célula original sai da área visível e é reciclada.
 
-Disponível desde a **0.1.0-beta.17**, no pacote principal. Instale `@rafaelaugusto/jolt@0.1.0-rc.2` e recompile o app para incluir as classes de entrada e renderização. Não exige o plugin opcional de propriedades nativas.
+Disponível desde a **0.1.0-beta.17**, no pacote principal. Depois de [instalar ou atualizar](./install), recompile o app para incluir as classes de entrada e renderização. Não exige o plugin opcional de propriedades nativas.
 
 <Clip name="reorder-ios" caption="Simulador iOS, entrada real pelo XCTest: arraste entre linhas de alturas diferentes, mova com botões e segure na borda inferior para atravessar células recicladas. Velocidade original; não é uma gravação de aparelho físico." />
 
@@ -99,6 +99,14 @@ Soltar na mesma posição não emite commit. `onStart(key)` e `onCancel({ key, r
 As alças recebem ações nativas de **Subir** e **Descer**. Passe os textos traduzidos em `accessibility: { moveUp, moveDown }`. Um `ReorderHandle` com foco suporta **Option/Alt + ↑/↓**. O controlador também oferece `moveUp(key)`, `moveDown(key)` e `move(key, beforeKey)` para o app expor botões comuns acessíveis por teclado, sem exigir arraste. Eles seguem o mesmo contrato de commit e retornam `false` quando nada muda ou o item não existe.
 
 As molas dos vizinhos e a transição ao soltar respeitam a configuração de Movimento Reduzido do Jolt. O acompanhamento direto do dedo e a rolagem nas bordas continuam disponíveis. Configure a ativação com `longPress` (150–2000 ms, padrão 350) e as bordas com `edge: { size, speed }` (padrões de 72 DIPs e 640 DIPs/segundo).
+
+## Mover para um índice {#move-to}
+
+```ts
+controller.moveTo('row-7', 0)
+```
+
+`moveTo(key, index)` coloca um item no índice final, que é o que uma ação "enviar para o topo" ou um seletor de posição precisa. Segue o mesmo contrato de commit dos outros movimentos: `onCommit` recebe o movimento e o app o aplica. Retorna `false` para uma chave ausente, o índice atual do item, um índice fora da lista, um número não inteiro ou um controlador pausado.
 
 ## O que é nativo e quais conteúdos são suportados
 

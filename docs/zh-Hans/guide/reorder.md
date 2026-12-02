@@ -6,7 +6,7 @@ RC.13 修复 Web 在 FLIP 后文本行高变化时的几何状态，并添加 [S
 
 按住行手柄，将其移动到列表中，然后松开。当列表滚动到边缘附近时，邻居会腾出空间。即使其原始单元格离开回收的视口，提升的行仍保留在原生快照中。
 
-自 **0.1.0-beta.17** 起在核心包中可用。安装 `@rafaelaugusto/jolt@0.1.0-rc.2` 并重建原生应用程序以包含输入和渲染类。不需要可选的原生属性插件。
+自 **0.1.0-beta.17** 起在核心包中可用。[安装或升级](./install)后重建原生应用程序以包含输入和渲染类。不需要可选的原生属性插件。
 
 <Clip name="reorder-ios" caption="iOS 模拟器，真实的 XCTest 输入：在不等高的行之间拖动，使用按钮移动，并按住底部边缘以继续浏览回收的单元格。原始速度；没有真机声明。" />
 
@@ -99,6 +99,14 @@ sorting.dispose() // restore cells and remove native input/actions
 句柄接收原生 **上移** 和 **下移** 辅助功能操作。通过 `accessibility: { moveUp, moveDown }` 提供翻译后的标签。专注的`ReorderHandle`支持**选项/Alt + ↑/↓**。该控制器还公开了 `moveUp(key)`、`moveDown(key)` 和 `move(key, beforeKey)`，因此应用程序可以提供普通的键盘可聚焦按钮，而无需拖动输入。这些遵循相同的提交合同，并针对未更改或丢失的项目返回 `false`。
 
 相邻弹簧和下降过渡遵循 Jolt 的简化运动设置。直接手指跟踪和边缘滚动仍然可用。使用 `longPress`（150–2000 毫秒，默认 350）和 `edge: { size, speed }`（默认 72 DIPs 和 640 DIPs/秒）配置激活和边缘行为。
+
+## 移动到指定索引 {#move-to}
+
+```ts
+controller.moveTo('row-7', 0)
+```
+
+`moveTo(key, index)` 把一项放到它的最终索引，适合“移到顶部”这类操作或位置选择器。它遵循与其他移动相同的提交约定：`onCommit` 收到这次移动，由应用来应用它。键不存在、索引就是该项当前的位置、索引超出列表、不是整数，或控制器处于暂停状态时，返回 `false`。
 
 ## 原生边界和支持的内容 {#native-boundary-and-supported-content}
 

@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import { usePreviewI18n } from '../showcase/i18n'
-import { isIOS } from '@nativescript/core'
 import { onUnmounted, ref } from 'nativescript-vue'
 import { reveal, conceal, type Animation } from '@rafaelaugusto/jolt'
 const { t } = usePreviewI18n()
@@ -81,7 +80,7 @@ defineProps<{ embedded?: boolean }>()
     ><Label :text="t(status)" class="ex-note" textWrap="true" />
   </StackLayout>
   <template v-else>
-    <StackLayout v-if="isIOS" class="section">
+    <StackLayout class="section">
       <Label class="heading" :text="t('Circular reveal')" />
       <Label
         class="muted"

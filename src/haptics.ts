@@ -1,9 +1,10 @@
-import { isAndroid, isIOS, type View } from '@nativescript/core'
-import type { Driver } from './driver/index.js'
+import { Application, isAndroid, isIOS, type View } from '@nativescript/core'
+import { reducedMotion } from './config.js'
+import { getDriver, type Driver } from './driver/index.js'
 import type { Track } from './track.js'
 
-import type { HapticStyle, HapticOptions } from './core/haptic.js'
-export { resolveHaptic } from './core/haptic.js'
+import { resolveHaptic, type HapticStyle, type HapticOptions } from './core/haptic.js'
+export { resolveHaptic }
 export type { HapticStyle, HapticOptions, Haptic } from './core/haptic.js'
 
 const PREPARE_AHEAD = 100
@@ -13,7 +14,72 @@ interface Feedback {
   active(): boolean
   enabled(): boolean
   prepare?(): void
-  fire(): void
+  fire(): boolean
+}
+
+export interface HapticRequestOptions {
+  /** Requests through this view's window. Defaults to the foreground window. */
+  view?: View
+}
+
+export interface HapticResult {
+  readonly backend: 'impact' | 'feedback' | 'none'
+  /** Requested means the platform took the request, never proof of tactile output. */
+  readonly status: 'requested' | 'unavailable' | 'blocked' | 'disabled'
+}
+
+function androidFeedback(
+  native: android.view.View,
+  style: HapticStyle,
+  driver: Driver,
+  current: () => boolean,
+): Feedback {
+  const sdk = android.os.Build.VERSION.SDK_INT
+  const constants = android.view.HapticFeedbackConstants
+  const effect =
+    style === 'heavy'
+      ? constants.LONG_PRESS
+      : style === 'medium' && sdk >= 23
+        ? constants.CONTEXT_CLICK
+        : style === 'light' && sdk >= 21
+          ? constants.CLOCK_TICK
+          : constants.KEYBOARD_TAP
+  return {
+    // Animator scale zero must also silence opacity/color feedback when
+    // configure({ reducedMotion: 'never' }) keeps a logical track alive.
+    enabled: () => !driver.reducedMotion?.(),
+    active: () =>
+      current() &&
+      !!native.getWindowToken() &&
+      native.getWindowVisibility() === 0 &&
+      native.isShown() &&
+      native.hasWindowFocus(),
+    // No ignore-setting flags, forced vibration or permission. A false result
+    // means the system declined this request; do not retry with a stronger effect.
+    fire: () => native.performHapticFeedback(effect) !== false,
+  }
+}
+
+function iosFeedback(style: HapticStyle, current: () => boolean): Feedback {
+  const styles = { light: 0, medium: 1, heavy: 2 } satisfies Record<
+    HapticStyle,
+    UIImpactFeedbackStyle
+  >
+  const generator = UIImpactFeedbackGenerator.alloc().initWithStyle(styles[style])
+  return {
+    enabled: () => true,
+    active: () => current() && UIApplication.sharedApplication.applicationState === 0,
+    prepare: () => generator.prepare(),
+    fire: () => {
+      generator.impactOccurred()
+      return true
+    },
+  }
+}
+
+export function hapticBackend(): HapticResult['backend'] {
+  if (isAndroid) return typeof android === 'undefined' ? 'none' : 'feedback'
+  return isIOS && typeof UIImpactFeedbackGenerator !== 'undefined' ? 'impact' : 'none'
 }
 
 function feedbackFor(
@@ -25,51 +91,57 @@ function feedbackFor(
     if (typeof android === 'undefined' || driver.reducedMotion?.()) return
     const native = view.nativeViewProtected as android.view.View | undefined
     if (!native) return
-    const sdk = android.os.Build.VERSION.SDK_INT
-    const constants = android.view.HapticFeedbackConstants
-    const effect =
-      style === 'heavy'
-        ? constants.LONG_PRESS
-        : style === 'medium' && sdk >= 23
-          ? constants.CONTEXT_CLICK
-          : style === 'light' && sdk >= 21
-            ? constants.CLOCK_TICK
-            : constants.KEYBOARD_TAP
-    return {
-      // Animator scale zero must also silence opacity/color feedback when
-      // configure({ reducedMotion: 'never' }) keeps a logical track alive.
-      enabled: () => !driver.reducedMotion?.(),
-      active: () =>
-        view.isLoaded &&
-        view.nativeViewProtected === native &&
-        !!native.getWindowToken() &&
-        native.getWindowVisibility() === 0 &&
-        native.isShown() &&
-        native.hasWindowFocus(),
-      // No ignore-setting flags, forced vibration or permission. A false result
-      // means the system declined this request; do not retry with a stronger effect.
-      fire: () => {
-        native.performHapticFeedback(effect)
-      },
-    }
+    return androidFeedback(
+      native,
+      style,
+      driver,
+      () => view.isLoaded && view.nativeViewProtected === native,
+    )
   }
   if (!isIOS || typeof UIImpactFeedbackGenerator === 'undefined') return
-  const styles = { light: 0, medium: 1, heavy: 2 } satisfies Record<
-    HapticStyle,
-    UIImpactFeedbackStyle
-  >
-  const generator = UIImpactFeedbackGenerator.alloc().initWithStyle(styles[style])
-  const native = view.nativeViewProtected as UIView
-  return {
-    enabled: () => true,
-    active: () =>
-      view.isLoaded &&
-      view.nativeViewProtected === native &&
-      !!native.window &&
-      UIApplication.sharedApplication.applicationState === 0,
-    prepare: () => generator.prepare(),
-    fire: () => generator.impactOccurred(),
-  }
+  const native = view.nativeViewProtected as UIView | undefined
+  return iosFeedback(
+    style,
+    () => view.isLoaded && view.nativeViewProtected === native && !!native?.window,
+  )
+}
+
+function foregroundFeedback(style: HapticStyle, driver: Driver): Feedback | undefined {
+  if (!isAndroid) return iosFeedback(style, () => true)
+  const activity = Application.android?.foregroundActivity as
+    android.app.Activity | undefined
+  const native = activity?.getWindow()?.getDecorView()
+  return native ? androidFeedback(native, style, driver, () => true) : undefined
+}
+
+/**
+ * One impact on request, under the conditions of the `haptic` transition option.
+ *
+ * ```ts
+ * const { status } = haptic('light', { view: toggle })
+ * ```
+ */
+export function haptic(
+  style: HapticStyle,
+  options: HapticRequestOptions = {},
+): HapticResult {
+  if (typeof style !== 'string' || !resolveHaptic(style))
+    throw new TypeError('A haptic request needs an impact style.')
+  if (options === null || typeof options !== 'object')
+    throw new TypeError('Haptic options must be an object.')
+  const view = options.view
+  if (view !== undefined && (view === null || typeof view !== 'object'))
+    throw new TypeError('Haptic view must be a NativeScript view.')
+  const kind = hapticBackend()
+  if (kind === 'none') return { backend: kind, status: 'unavailable' }
+  const driver = getDriver()
+  if (reducedMotion() || (isAndroid && driver.reducedMotion?.()))
+    return { backend: kind, status: 'disabled' }
+  const feedback = view
+    ? feedbackFor(view, style, driver)
+    : foregroundFeedback(style, driver)
+  if (!feedback?.active()) return { backend: kind, status: 'blocked' }
+  return { backend: kind, status: feedback.fire() ? 'requested' : 'blocked' }
 }
 
 /** Discrete feedback only: animation playback remains entirely native. */

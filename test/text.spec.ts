@@ -34,6 +34,12 @@ class Layer {
   children: Layer[] = []
   parent: Layer | undefined
   animations = new Map<string, any>()
+  speed = 1
+  timeOffset = 0
+  beginTime = 0
+  convertTimeFromLayer(time: number) {
+    return (time - this.beginTime) * this.speed + this.timeOffset
+  }
   get sublayers() {
     const items = this.children
     return { count: items.length, objectAtIndex: (i: number) => items[i]! }
@@ -179,6 +185,24 @@ describe('text entrance', () => {
     expect(native.text).toBe(view.text)
     expect(native.accessibilityLabel).toBeNull()
     expect(native.layer.children).toHaveLength(0)
+  })
+  it('holds every piece on pause and continues from the same frame', async () => {
+    const { view, native } = target()
+    const handle = start(view, { duration: 600 })
+    await flush()
+    const container = native.layer.children[0]!
+    const pieces = container.children
+    handle.pause()
+    expect(handle.paused).toBe(true)
+    expect(container.speed).toBe(0)
+    expect(container.timeOffset).toBe(100)
+    expect(pieces.every((piece) => piece.animations.has('jolt:text'))).toBe(true)
+    handle.play()
+    expect(container.speed).toBe(1)
+    expect(container.convertTimeFromLayer(100)).toBe(100)
+    expect(handle.paused).toBe(false)
+    complete(native)
+    expect(await handle).toBe(true)
   })
   it('stretches its timing with the global time scale', async () => {
     configure({ timeScale: 0.5 })
@@ -401,6 +425,13 @@ describe('Android text entrance', () => {
     readonly callback: { onEnd(finished: boolean): void }
     started = false
     cancelled = false
+    held = false
+    pause() {
+      this.held = true
+    }
+    resume() {
+      this.held = false
+    }
     constructor(...args: unknown[]) {
       this.options = args.slice(0, 6)
       this.callback = (
@@ -477,6 +508,20 @@ describe('Android text entrance', () => {
     start(view, { stagger: 35.4 })
     await flush()
     expect(reveals[0]!.options).toEqual([native, false, 400, 35, 0, 12])
+  })
+  it('pauses and resumes the native reveal, also when paused before it starts', async () => {
+    const { view } = label()
+    const handle = start(view)
+    handle.pause()
+    await flush()
+    expect(reveals[0]!.held).toBe(true)
+    expect(handle.paused).toBe(true)
+    handle.play()
+    expect(reveals[0]!.held).toBe(false)
+    reveals[0]!.finish()
+    expect(await handle).toBe(true)
+    handle.pause()
+    expect(handle.paused).toBe(false)
   })
   it('cancels the native reveal on stop', async () => {
     const { view } = label()

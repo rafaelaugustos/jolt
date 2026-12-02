@@ -3,9 +3,17 @@ import { resolve } from 'node:path'
 import { createMarkdownRenderer } from 'vitepress'
 
 const root = resolve(import.meta.dirname, '..')
-// These pages describe setup, architecture, navigation or planned work, not a visual feature.
-// A new guide requires a real demo clip by default. Do not exempt visual feature pages.
-const nonVisual = new Set(['api', 'how-it-works', 'index', 'install', 'not-there-yet'])
+// These pages describe setup, architecture, navigation, spoken text or planned work, not a
+// visual feature. A new guide requires a real demo clip by default. Do not exempt visual
+// feature pages.
+const nonVisual = new Set([
+  'accessibility-text',
+  'api',
+  'how-it-works',
+  'index',
+  'install',
+  'not-there-yet',
+])
 const locales = ['docs', 'docs/pt-BR', 'docs/es', 'docs/zh-Hans']
 const pages = new Map()
 const errors = []

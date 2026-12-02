@@ -6,7 +6,7 @@ RC.13 fixes Web row geometry after FLIP followed by a text-height change and add
 
 Hold a row handle, move it through a list, and let go. Neighbours make room while the list scrolls near its edges. The lifted row stays in a native snapshot even after its original cell leaves the recycled viewport.
 
-Available since **0.1.0-beta.17**, in the core package. Install `@rafaelaugusto/jolt@0.1.0-rc.2` and rebuild the native app to include the input and rendering classes. No optional native-property plugin is needed.
+Available since **0.1.0-beta.17**, in the core package. After [installing or upgrading](./install), rebuild the native app to include the input and rendering classes. No optional native-property plugin is needed.
 
 <Clip name="reorder-ios" caption="iOS simulator, real XCTest input: drag between unequal-height rows, move with buttons, and hold at the bottom edge to continue through recycled cells. Original timing; no physical-device claim." />
 
@@ -99,6 +99,14 @@ An unchanged drop emits no commit. `onStart(key)` and `onCancel({ key, reason })
 Handles receive native **Move up** and **Move down** accessibility actions. Supply translated labels through `accessibility: { moveUp, moveDown }`. A focused `ReorderHandle` supports **Option/Alt + ↑/↓**. The controller also exposes `moveUp(key)`, `moveDown(key)` and `move(key, beforeKey)`, so an app can offer ordinary keyboard-focusable buttons without requiring drag input. These follow the same commit contract and return `false` for an unchanged or missing item.
 
 Neighbour springs and the drop transition respect Jolt's Reduced Motion setting. Direct finger tracking and edge scrolling remain available. Configure the activation and edge behaviour with `longPress` (150–2000 ms, default 350) and `edge: { size, speed }` (defaults 72 DIPs and 640 DIPs/second).
+
+## Move to an index {#move-to}
+
+```ts
+controller.moveTo('row-7', 0)
+```
+
+`moveTo(key, index)` places an item at its final index, which is what a "send to top" action or a position picker needs. It follows the same commit contract as the other moves: `onCommit` receives the move and the app applies it. It returns `false` for a missing key, the item's current index, an index outside the list, a non-integer, or a paused controller.
 
 ## Native boundary and supported content
 

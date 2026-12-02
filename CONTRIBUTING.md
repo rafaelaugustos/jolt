@@ -55,6 +55,12 @@ Keep `docs/guide`, `docs/pt-BR/guide`, `docs/es/guide` and `docs/zh-Hans/guide` 
 
 Navigation, search and shared footer labels live in `docs/.vitepress`. When adding a sidebar entry, provide all four labels. Check Chinese search with an unspaced query as well as an API identifier, and check the language selector on a guide as well as the homepage.
 
+## Entries and install versions in the guides
+
+`npm run docs:build` starts with `npm run docs:check-references`. It reads the README and every guide in the four languages and fails when one names a `@rafaelaugusto/jolt/...` entry that `package.json` does not export, when the install table or the API page of a language leaves out an exported entry, or when an install command names a release older than the package version. An install command is an npm spec with an explicit version, a SwiftPM requirement or a backticked `jolt-swift` tag. `release-history.md` may name past releases.
+
+Only `install.md`, `swiftui.md` and the guide homepage carry the current version, so a release bumps them together with `package.json`. Other guides say when a capability arrived ("since") and link to the install page instead of repeating an install command. A new entry in `package.json` needs a row in the install table and a line in `api.md` in all four languages.
+
 GIFs in the README are a selection of highlights. Feature guides always contain their relevant recordings. Prefer MP4 for the documentation because it is smaller and can be paused with the player controls.
 
 ## Reproduce the documentation recordings

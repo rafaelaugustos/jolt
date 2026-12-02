@@ -54,6 +54,11 @@ declare class JoltSensorSource extends NSObject {
 }
 declare class JoltScrollHeader extends NSObject {
   setRefreshing(value: boolean): void
+  setIndicatorVisibleColorBackground(
+    visible: boolean,
+    color: number,
+    background: number,
+  ): void
   setRows(views: NSArray<UIView>): void
   static attachNodeHeaderTitleToolbarTitleToolbarDiagnosticOptionsOnState(
     list: UIScrollView,
@@ -183,6 +188,7 @@ declare class JoltLiveSpring extends NSObject {
   setTarget(value: number): void
   setReduced(value: boolean): void
   setPaused(value: boolean): void
+  rest(): void
   bindPropertyMappings(
     view: UIView,
     property: string,

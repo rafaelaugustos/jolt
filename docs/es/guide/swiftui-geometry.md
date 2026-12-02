@@ -2,7 +2,7 @@
 
 Disponible en **0.1.0-rc.16**. Consulte [contratos de movimiento](./motion-contracts) para gestos/velocidad y novedades SwiftUI, y [colecciones y scroll](./collections-scroll) para transferencia continua, CollectionView y reordenación horizontal/RTL.
 
-Disponible en **0.1.0-rc.16 (Beta)** para iOS 17+ y macOS 14+, sin NativeScript ni JavaScript. Instale el producto `JoltSwiftUI` desde la etiqueta `v0.1.0-rc.16` del repositorio de paquete [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift). Consulte [instalación](./swiftui), [ciclo de vida](./swiftui-motion) e [interacción/geometría](./swiftui-geometry) para los límites.
+Disponible desde **0.1.0-rc.13 (Beta)** para iOS 17+ y macOS 14+, sin NativeScript ni JavaScript. Instale el producto `JoltSwiftUI` desde el repositorio de paquete [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift), en la versión actual. Consulte [instalación](./swiftui), [ciclo de vida](./swiftui-motion) e [interacción/geometría](./swiftui-geometry) para los límites.
 
 ## Paneles con posiciones de parada
 
@@ -26,7 +26,7 @@ JoltBottomSheet(panel, label: "Details", returnFocus: { openerFocused = true }) 
 
 `open`, `snapTo`, `expand`, `collapse` y `dismiss` seleccionan posiciones lógicas, incluso antes del primer layout. Los datos inválidos fallan antes de reemplazar movimiento. `dismissible: false` impide cerrar mediante código o gesto. El arrastre interrumpe el resorte muestreado. El contenido expande antes de desplazarse; al bajar desde el origen del scroll, el panel toma el contacto. Levanta y comienza otro contacto para desplazar tras cambiar de parada. No hay transferencia continua de inercia entre scroll y resorte.
 
-El asa expone acciones accesibles aplicables; macOS admite flechas con foco y Escape. iOS mide la superposición real del teclado inferior relativa al contenedor, sin descontarla dos veces si SwiftUI ya redujo el host. Teclados flotantes no cuentan; no se promete teclado virtual en macOS. Cambiar contenido/host/teclado cancela el contacto y conserva la parada lógica.
+El asa expone acciones accesibles aplicables, con nombres y valor hablado definidos por [parámetros](./accessibility-text#swiftui); macOS admite flechas con foco y Escape. iOS mide la superposición real del teclado inferior relativa al contenedor, sin descontarla dos veces si SwiftUI ya redujo el host. Teclados flotantes no cuentan; no se promete teclado virtual en macOS. Cambiar contenido/host/teclado cancela el contacto y conserva la parada lógica.
 
 La pausa manual sobrevive a suspensión; `cancel` congela. Retirar la vista suspende; conserva el modelo para remontar o usa `JoltScope` para destruirlo. Movimiento reducido asienta cambios programáticos y conserva entrada directa. `dispose` elimina suscripciones e impide nuevas aperturas.
 
