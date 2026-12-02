@@ -13,7 +13,7 @@ await reveal(details, { from: { x: 40, y: 40 }, duration: 500 })
 await conceal(details, { to: { x: 40, y: 40 }, duration: 500 })
 ```
 
-Ambas funciones aceptan una vista o una referencia que la contenga. En iOS, una máscara temporal `CAShapeLayer` anima su trayectoria circular en Core Animation, sin trabajo JavaScript por fotograma. El círculo crece lo suficiente como para cubrir cada rincón, incluso los orígenes fuera de la vista.
+Ambas funciones aceptan una vista o una referencia que la contenga. En iOS, una máscara temporal `CAShapeLayer` anima su trayectoria circular en Core Animation. En Android, `ViewAnimationUtils.createCircularReveal` anima el recorte en el hilo de renderizado. Ninguno ejecuta JavaScript por fotograma. El círculo crece lo suficiente como para cubrir cada rincón, incluso los orígenes fuera de la vista.
 
 ## Opciones {#options}
 
@@ -60,4 +60,13 @@ Utilice vistas envolventes independientes cuando combine este efecto con otro ef
 
 Con Reducir movimiento habilitado, la visibilidad final se aplica inmediatamente y el resultado es `true`. Habilitarlo durante la reproducción también finaliza el efecto inmediatamente, sin repetición si se deshabilita más tarde.
 
-Esta implementación es **Solo iOS**. Las llamadas Android se resuelven con `false` sin cambiar la vista.
+En Android, una escala de duración de animación igual a cero cuenta como Reducir movimiento. Otras escalas alargan o acortan el efecto, como en cualquier animator de la plataforma.
+
+## Android {#android}
+
+**Código posterior a RC.18.4, aún no publicado.** Android ejecuta ambas funciones con las mismas opciones mediante `ViewAnimationUtils.createCircularReveal`, sin código nativo adicional. El animator de la plataforma es el dueño del recorte, lo que cambia algunos detalles:
+
+- El centro es fijo en cada animación. Interrumpir sin indicar un punto continúa desde el círculo que está en pantalla. Indicar un punto nuevo empieza en él con el radio actual.
+- La plataforma elimina el recorte cuando el animator termina o se cancela. `stop()`, una llamada posterior, un cambio de tamaño, el reemplazo de la vista nativa y la descarga se resuelven con `false` y no dejan recorte en la vista.
+- Durante el efecto, el recorte circular ocupa el lugar del recorte de contorno de la propia vista. El contenido recortado por esquinas redondeadas queda recortado solo por el círculo hasta que termina el efecto. Mantén el contenedor redondeado fuera de la vista revelada cuando eso se note.
+- Los cambios de fondo y de estilo de recorte no cancelan el efecto. El animator sigue recortando lo que dibuje la vista.

@@ -68,7 +68,7 @@ Disponible en RC.12: [interacción y profundidad](./interaction-depth) añade dr
 - [`imageEffect(image, name, options?)`](./image-effects) — ondulación nativa, distorsión táctil y disolución determinista; controles de reproducción y respaldo de compatibilidad explícito.
 - [`zoomable(image, options?)`](./photo-zoom): pellizco de foto nativo, zoom con doble toque, panorámica limitada e intentos de descarte opcionales.
 - [`loader(target, options?)`](./loaders) — iOS indicadores de puntos, barras y anillos; devuelve una función de limpieza.
-- [`reveal(target, options?)`, `conceal(target, options?)`](./reveal) — iOS transiciones de visibilidad circular; devolver un `Animation`.
+- [`reveal(target, options?)`, `conceal(target, options?)`](./reveal) — transiciones circulares de visibilidad en iOS y Android; devuelven una `Animation`.
 - [`animateText(label, options?)`](./text) — entradas letra por letra o palabra por palabra en iOS y Android; devuelve un `Animation`.
 - [`animateText(label, options?)`](./text) — iOS entradas letra por letra o palabra por palabra; devuelve un `Animation`.
 - [`rollTo(label, value, options?)`](./rolling) — dígitos continuos en iOS y Android; devuelve un `Animation`.

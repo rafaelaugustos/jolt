@@ -68,7 +68,7 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 - [`imageEffect(image, name, options?)`](./image-effects) — 原生波纹、触摸失真和确定性溶解；播放控制和显式兼容性回退。
 - [`zoomable(image, options?)`](./photo-zoom) - 原生照片捏合、双击缩放、有界平移和可选的消除意图。
 - [`loader(target, options?)`](./loaders) — iOS 点、条和环指示器；返回一个清理函数。
-- [`reveal(target, options?)`, `conceal(target, options?)`](./reveal) — iOS 圆形可见性过渡；返回 `Animation`。
+- [`reveal(target, options?)`, `conceal(target, options?)`](./reveal) — iOS 与 Android 上的圆形可见性过渡；返回 `Animation`。
 - [`animateText(label, options?)`](./text) — iOS 和 Android 上的逐字或逐词入口；返回 `Animation`。
 - [`animateText(label, options?)`](./text) — iOS 逐字母或逐字入口；返回 `Animation`。
 - [`rollTo(label, value, options?)`](./rolling) — iOS 和 Android 上的滚动数字；返回 `Animation`。

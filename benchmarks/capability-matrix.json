@@ -827,7 +827,7 @@
       "webStatus": "published",
       "counterpart": "reveal",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [],
+      "issues": [558],
       "evidence": ["src/index.ts", "src/web/public.ts"]
     },
     {
