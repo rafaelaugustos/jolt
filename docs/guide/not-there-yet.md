@@ -1,6 +1,6 @@
 # Release status and limits {#not-there-yet}
 
-RC.19 brings circular reveal to Android, a back gesture preview to the bottom sheet, endless repeats to the Web runtime and springs to the AppKit and Windows owners. The NativeScript entry gains a callable `haptic()`, `viewportEnter` and pausable effect handles. [RC.19](./release-history#rc-19)
+RC.19 brings circular reveal to Android, a back gesture preview to the bottom sheet, endless repeats to the Web runtime and springs to the AppKit and Windows owners. The NativeScript entry gains a callable `haptic()`, `viewportEnter` and pausable effect handles. Shimmer and loaders now draw on Android, and the desktop owners pivot on the centre. [RC.19](./release-history#rc-19)
 
 RC.18.4 fixes a WebKit jump when grabbing a moving card. The drag starts at the position the pointer hit, even when the column is still moving. [RC.18.4](./release-history#rc-18-4)
 

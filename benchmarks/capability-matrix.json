@@ -738,7 +738,7 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "loader",
-      "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits. Pending release after RC.18.4 (#557): NativeScript Android draws dots, bars and the ring with a native overlay drawable and animator instead of returning an inert handle.",
+      "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits. Since 0.1.0-rc.19 (#557), NativeScript Android draws dots, bars and the ring with a native overlay drawable and animator instead of returning an inert handle.",
       "issues": [566, 557],
       "evidence": ["src/index.ts", "src/web/public.ts"]
     },
@@ -944,7 +944,7 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "shimmer",
-      "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits. Pending release after RC.18.4 (#557): NativeScript Android draws the sweep with a native overlay drawable and animator instead of returning an inert handle.",
+      "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits. Since 0.1.0-rc.19 (#557), NativeScript Android draws the sweep with a native overlay drawable and animator instead of returning an inert handle.",
       "issues": [566, 557],
       "evidence": ["src/index.ts", "src/web/public.ts"]
     },
@@ -3162,7 +3162,7 @@
       "id": "web-endless-repeat",
       "issues": [564],
       "status": "local-unpublished",
-      "limit": "Source after RC.18.4. Web animate(), the scope's animate, presets and numeric motion values accept repeat: Infinity with repeatType and repeatDelay, as native animate() does. The browser plays a window of whole cycles that one timer renews; a hidden document or a suspended scope pauses it. duration is Infinity and progress throws, as on native. Under reduced motion transforms rest at their first keyframe and opacity keeps looping. Sequences, timelines, press and viewport animations stay finite on the Web. A loop needs room for two cycles in the keyframe budget.",
+      "limit": "Since 0.1.0-rc.19, Web animate(), the scope's animate, presets and numeric motion values accept repeat: Infinity with repeatType and repeatDelay, as native animate() does. The browser plays a window of whole cycles that one timer renews; a hidden document or a suspended scope pauses it. duration is Infinity and progress throws, as on native. Under reduced motion transforms rest at their first keyframe and opacity keeps looping. Sequences, timelines, press and viewport animations stay finite on the Web. A loop needs room for two cycles in the keyframe budget.",
       "evidence": [
         "src/web/runtime.ts",
         "src/web/curve.ts",

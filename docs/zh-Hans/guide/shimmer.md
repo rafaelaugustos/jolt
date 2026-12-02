@@ -74,7 +74,7 @@ placeholder()
 
 ## 兼容性 {#compatibility}
 
-**RC.18.4 之后的源码更新，尚未发布。** 应用使用此版本的原生代码重新构建后，Android 以相同的选项和默认值绘制同样的扫光。没有这部分代码时，`shimmer()` 返回一个已经处于 `disposed` 状态的无效句柄。
+**自 0.1.0-rc.19 起提供。** 应用使用此版本的原生代码重新构建后，Android 以相同的选项和默认值绘制同样的扫光。没有这部分代码时，`shimmer()` 返回一个已经处于 `disposed` 状态的无效句柄。
 
 <Clip name="shimmer-android" caption="Android 16（API 36）模拟器：光带扫过骨架卡片并跟随尺寸变化，Stop 让卡片恢复原样，Start 重新开始扫光。通过 ADB 的真实点击，原速播放；不是真机证据。" />
 

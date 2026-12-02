@@ -17,6 +17,7 @@ const markers: Record<string, Marker> = {
   haptics: { status: 'updated', edition: '0.1.0-rc.19', availability: 'source' },
   lists: { status: 'updated', edition: '0.1.0-rc.19', availability: 'source' },
   shimmer: { status: 'updated', edition: '0.1.0-rc.19', availability: 'source' },
+  loaders: { status: 'updated', edition: '0.1.0-rc.19', availability: 'source' },
   'native-properties': {
     status: 'updated',
     edition: '0.1.0-rc.19',

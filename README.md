@@ -31,7 +31,7 @@ NativeScript's `view.animate()` covers the basics and stops there: one curve for
 
 Jolt computes the motion once, in JavaScript, when the animation starts, and hands it to the platform as keyframes: Core Animation on iOS, `ObjectAnimator` on Android. Those default view tracks play without per-frame JavaScript. Real-size layout, opt-in subscribers, gesture input and timeline step activation retain their documented [execution limits](https://jolt.rafaelaugusto.dev/guide/how-it-works). Springs follow real physics, and an animation that interrupts another one starts from where the view is, at the speed it was going.
 
-The [0.1.0-rc.19 release candidate](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.19) brings circular reveal to Android, a back gesture preview to the bottom sheet, endless repeats to the Web runtime and springs to the AppKit and Windows owners. The NativeScript entry gains a callable `haptic()`, `viewportEnter` and pausable effect handles. See the [release history](https://jolt.rafaelaugusto.dev/guide/release-history#rc-19) for details. Install matching core/native versions and rebuild NativeScript apps. SwiftUI uses the matching [jolt-swift tag](https://github.com/rafaelaugustos/jolt-swift/tree/v0.1.0-rc.19).
+The [0.1.0-rc.19 release candidate](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.19) brings circular reveal to Android, a back gesture preview to the bottom sheet, endless repeats to the Web runtime and springs to the AppKit and Windows owners. The NativeScript entry gains a callable `haptic()`, `viewportEnter` and pausable effect handles. Shimmer and loaders draw on Android, and the desktop owners pivot on the centre. See the [release history](https://jolt.rafaelaugusto.dev/guide/release-history#rc-19) for details. Install matching core/native versions and rebuild NativeScript apps. SwiftUI uses the matching [jolt-swift tag](https://github.com/rafaelaugustos/jolt-swift/tree/v0.1.0-rc.19).
 
 For the browser, import **`@rafaelaugusto/jolt/web`**. It installs without NativeScript, Vue or React; **`@rafaelaugusto/jolt/web/vue`** optionally integrates Vue 3.5 DOM refs and enter/leave. Both entries use the same motion compiler as native playback. See [installation](https://jolt.rafaelaugusto.dev/guide/install#experimental-web-candidate), [finite Web playback](https://jolt.rafaelaugusto.dev/guide/web-runtime) and [Vue Web motion](https://jolt.rafaelaugusto.dev/guide/web-vue). Mavis integration and its shared application proof continue separately.
 
@@ -80,11 +80,11 @@ For the browser, import **`@rafaelaugusto/jolt/web`**. It installs without Nativ
 - [Text entrances](#text) by letter or word on iOS and Android, preserving the Label’s layout and accessibility.
 - [Rolling numbers](#rolling-numbers) that slide only the changed digits in and out, on iOS and Android.
 - [SF Symbol effects](#sf-symbols) and animated icon replacement on iOS 17+.
-- [Shimmer](#shimmer) for loading placeholders on iOS.
+- [Shimmer](#shimmer) for loading placeholders on iOS and Android.
 - [Liquid images](#liquid-images) with native texture deformation on iOS.
 - [Image effects](https://jolt.rafaelaugusto.dev/guide/image-effects): ripple, touch distortion and dissolve with native Metal/AGSL rendering and explicit fallback.
 - [Photo zoom and pan](https://jolt.rafaelaugusto.dev/guide/photo-zoom): native pinch, double tap, bounds and vertical dismissal intents.
-- [Loaders](#loaders) with dots, bars and ring styles on iOS.
+- [Loaders](#loaders) with dots, bars and ring styles on iOS and Android.
 - [Circular reveal](#circular-reveal) to show or hide content from a point on iOS.
 - [Haptics](#haptics) at arrival or at marked points in an animation on iOS and Android.
 - [Particles and confetti](#particles-and-confetti) on iOS and Android.
@@ -484,7 +484,7 @@ const stopShimmer = shimmer(placeholder, { duration: 1500 })
 stopShimmer() // when the content is ready
 ```
 
-A native gradient mask sweeps across the placeholder and its children. It follows layout changes, preserves existing masks and releases native resources while the view is unloaded, resuming on load. Reduce Motion keeps the placeholder static. iOS only for now; Android calls return a no-op cleanup function. See the [shimmer guide](https://jolt.rafaelaugusto.dev/guide/shimmer).
+A native gradient mask sweeps across the placeholder and its children. It follows layout changes, preserves existing masks and releases native resources while the view is unloaded, resuming on load. Reduce Motion keeps the placeholder static. Android draws the same sweep in the view overlay since 0.1.0-rc.19. See the [shimmer guide](https://jolt.rafaelaugusto.dev/guide/shimmer).
 
 ## Liquid images
 
@@ -508,7 +508,7 @@ const stopLoading = loader(slot, { style: 'dots', color: '#71717a', size: 48 })
 stopLoading() // when the content is ready
 ```
 
-Choose `dots`, `bars` or `ring`. Each indicator uses one native animation replicated across a layer, fits inside its target and stays centered as the target resizes. Reduce Motion shows a static indicator. Unloading releases native resources; loading resumes until explicitly stopped. iOS only for now. See the [loaders guide](https://jolt.rafaelaugusto.dev/guide/loaders).
+Choose `dots`, `bars` or `ring`. Each indicator uses one native animation replicated across a layer, fits inside its target and stays centered as the target resizes. Reduce Motion shows a static indicator. Unloading releases native resources; loading resumes until explicitly stopped. Android draws the same styles in the view overlay since 0.1.0-rc.19. See the [loaders guide](https://jolt.rafaelaugusto.dev/guide/loaders).
 
 ## Circular reveal
 

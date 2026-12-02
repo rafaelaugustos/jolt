@@ -1,6 +1,6 @@
 # Status da versão e limites {#ainda-nao}
 
-A RC.19 leva a revelação circular ao Android, uma prévia do gesto de voltar ao bottom sheet, repetições sem fim ao runtime Web e springs aos owners de AppKit e Windows. O entry NativeScript ganha `haptic()` chamável, `viewportEnter` e handles de efeito que pausam. [RC.19](./release-history#rc-19)
+A RC.19 leva a revelação circular ao Android, uma prévia do gesto de voltar ao bottom sheet, repetições sem fim ao runtime Web e springs aos owners de AppKit e Windows. O entry NativeScript ganha `haptic()` chamável, `viewportEnter` e handles de efeito que pausam. Shimmer e loaders agora desenham no Android, e os owners de desktop escalam e giram pelo centro. [RC.19](./release-history#rc-19)
 
 A RC.18.4 corrige um salto no WebKit ao começar a arrastar um cartão em movimento. O arraste parte do ponto que o ponteiro pressionou, mesmo com a coluna ainda em movimento. [RC.18.4](./release-history#rc-18-4)
 

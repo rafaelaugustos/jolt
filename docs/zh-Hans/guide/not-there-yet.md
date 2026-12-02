@@ -1,6 +1,6 @@
 # 发布状态与限制 {#not-there-yet}
 
-RC.19 为 Android 带来圆形显示，为底部面板带来返回手势预览，为 Web 运行时带来无限重复，并为 AppKit 和 Windows owner 带来弹簧。NativeScript 入口新增可直接调用的 `haptic()`、`viewportEnter` 和可暂停的效果句柄。 [RC.19](./release-history#rc-19)
+RC.19 为 Android 带来圆形显示，为底部面板带来返回手势预览，为 Web 运行时带来无限重复，并为 AppKit 和 Windows owner 带来弹簧。NativeScript 入口新增可直接调用的 `haptic()`、`viewportEnter` 和可暂停的效果句柄。流光效果和加载指示器现已在 Android 上绘制，桌面 owner 围绕中心缩放和旋转。 [RC.19](./release-history#rc-19)
 
 RC.18.4 修复了 WebKit 中抓取移动卡片时出现的跳动。即使列仍在移动，拖动也会从指针按下时的位置开始。 [RC.18.4](./release-history#rc-18-4)
 
