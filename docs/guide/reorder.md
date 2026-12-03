@@ -108,6 +108,14 @@ controller.moveTo('row-7', 0)
 
 `moveTo(key, index)` places an item at its final index, which is what a "send to top" action or a position picker needs. It follows the same commit contract as the other moves: `onCommit` receives the move and the app applies it. It returns `false` for a missing key, the item's current index, an index outside the list, a non-integer, or a paused controller.
 
+## Reorder a windowed browser list {#web-virtual-reorder}
+
+Pass `virtual` to `scope.reorder()` when a vertical list mounts only the rows near its scroll viewport. `items()` returns the currently mounted key/element pairs. `virtual.keys()` returns all keys in data order. `offsetAt(index)` and `indexAt(offset)` translate between logical rows and CSS pixels in the scroll content, including row spacing. They may use measured heights. Clamp the returned index to the data range.
+
+`retain(key)` keeps the picked row mounted at its original logical offset, and returns a function that releases it. Other rows can recycle during the drag. Apply `onCommit` synchronously to your data. `moveUp`, `moveDown` and `moveTo` work with offscreen keys. A data-order change, loss of the pinned node, pause, or disposal cancels an active drag. The adapter supports vertical lists.
+
+<Clip name="web-gestures-virtual-chromium" :autoplay="false" caption="Chromium on macOS, mouse. One held drag moves Trail 1 to position 1,000 while the renderer recycles the visible rows." />
+
 ## Native boundary and supported content
 
 Gesture tracking, snapshots, spring displacement and edge scrolling run in compiled UIKit/Android code. Lifecycle decisions, data changes, accessibility/keyboard moves and normal Core cell creation/binding use JavaScript. There is no Jolt pointer/frame subscription to JavaScript; this does **not** make the UI immune to JavaScript blocking its main thread.

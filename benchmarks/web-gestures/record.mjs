@@ -193,6 +193,23 @@ try {
       await click('finish', 900)
       await click('item', 900)
       await click('top', 900)
+    } else if (mode === 'virtual') {
+      const list = page.locator('#list')
+      const box = await list.boundingBox()
+      const grip = await list
+        .getByRole('button', { name: 'Move trail 1', exact: true })
+        .boundingBox()
+      const x = grip.x + grip.width / 2
+      await page.mouse.move(x, grip.y + grip.height / 2)
+      await page.mouse.down()
+      await page.mouse.move(x, box.y + box.height - 2, { steps: 22 })
+      await page.waitForFunction(() => document.querySelector('#list').scrollTop >= 45545)
+      await page.waitForTimeout(300)
+      await page.mouse.up()
+      await page.waitForFunction(() =>
+        document.querySelector('#status').textContent.includes('position 1000'),
+      )
+      await page.waitForTimeout(1250)
     } else {
       await drag('[data-key="Alpha"] [data-grip]', 0, 210)
       const grip = page.locator('[data-key="Alpha"] [data-grip]')

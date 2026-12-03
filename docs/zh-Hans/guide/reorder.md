@@ -108,6 +108,14 @@ controller.moveTo('row-7', 0)
 
 `moveTo(key, index)` 把一项放到它的最终索引，适合“移到顶部”这类操作或位置选择器。它遵循与其他移动相同的提交约定：`onCommit` 收到这次移动，由应用来应用它。键不存在、索引就是该项当前的位置、索引超出列表、不是整数，或控制器处于暂停状态时，返回 `false`。
 
+## 在浏览器中对虚拟列表排序 {#web-virtual-reorder}
+
+当垂直列表只挂载可见区域附近的行时，可向 `scope.reorder()` 传入 `virtual`。`items()` 返回已挂载行的键和元素。`virtual.keys()` 按数据顺序返回全部键。`offsetAt(index)` 和 `indexAt(offset)` 在逻辑行和滚动内容中的 CSS 像素之间转换，其中包括行间距。可使用实测行高，并将索引限制在有效范围内。
+
+`retain(key)` 将被拖动行保留在原始逻辑位置，返回一个用于释放它的函数。其余行可以回收复用。请在 `onCommit` 中同步更新数据。`moveUp`、`moveDown` 和 `moveTo` 支持屏幕外的键。数据顺序变更、保留元素被移除、暂停或释放都会取消拖动。此适配器支持垂直列表。
+
+<Clip name="web-gestures-virtual-chromium" :autoplay="false" caption="macOS 上的 Chromium，鼠标操作。一次连续拖动将第 1 行移至第 1,000 位，同时复用可见行。" />
+
 ## 原生边界和支持的内容 {#native-boundary-and-supported-content}
 
 手势跟踪、快照、弹簧位移和边缘滚动在编译的 UIKit/Android 代码中运行。生命周期决策、数据更改、可访问性/键盘移动和正常的核心单元创建/绑定使用 JavaScript。没有 Jolt 指针/帧订阅到 JavaScript；这确实使 **不** 使 UI 免受 JavaScript 阻塞其主线程的影响。

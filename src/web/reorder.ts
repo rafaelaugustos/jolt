@@ -41,6 +41,16 @@ export interface WebReorderItem<K extends ReorderKey = ReorderKey> {
 }
 export interface WebReorderOptions<K extends ReorderKey = ReorderKey> {
   items: () => readonly WebReorderItem<K>[]
+  /** Vertical windowed list. Geometry is measured in scroll-content CSS pixels. */
+  virtual?: {
+    keys(): readonly K[]
+    /** Start of the logical row, including inter-row spacing before it. */
+    offsetAt(index: number): number
+    /** Logical row beneath an offset, clamped to the data range. */
+    indexAt(offset: number): number
+    /** Keep this keyed DOM row mounted at its original slot until release. */
+    retain(key: K): () => void
+  }
   handle?: string | ((row: HTMLElement) => HTMLElement | undefined)
   axis?: 'x' | 'y'
   /** Uniform cells in a vertically scrolling grid, in DOM order. */
@@ -118,6 +128,18 @@ export function createReorder<K extends ReorderKey>(
   ])
     if (fn !== undefined && typeof fn !== 'function')
       throw new TypeError('Reorder callbacks must be functions.')
+  const virtual = options.virtual
+  if (
+    virtual &&
+    (grid ||
+      axis !== 'y' ||
+      [virtual.keys, virtual.offsetAt, virtual.indexAt, virtual.retain].some(
+        (fn) => typeof fn !== 'function',
+      ))
+  )
+    throw new TypeError(
+      'Windowed reorder requires a vertical list and a complete virtual adapter.',
+    )
   assertDragSpace(container, true)
   const events = inputEvents(container),
     document = container.ownerDocument,
@@ -147,6 +169,8 @@ export function createReorder<K extends ReorderKey>(
     suppressUntil = 0,
     keyboard = false,
     scrolling = false
+  let logicalKeys: readonly K[] = []
+  let unpin: (() => void) | undefined
   let orderDirection = 1
   let cancelDelay: (() => void) | undefined,
     restoreDrag: (() => void) | undefined,
@@ -176,10 +200,15 @@ export function createReorder<K extends ReorderKey>(
     index: number,
     phase: 'picked-up' | 'moved' | 'dropped' | 'cancelled',
   ) => {
+    const total = virtual
+      ? active === undefined
+        ? virtual.keys().length
+        : logicalKeys.length
+      : rows.length
     const custom = options.accessibility?.announcement
     live.textContent = custom
-      ? custom(key, index + 1, rows.length, phase)
-      : `${options.accessibility?.label?.(key) ?? String(key)}, ${phase.replace('-', ' ')}, position ${index + 1} of ${rows.length}.`
+      ? custom(key, index + 1, total, phase)
+      : `${options.accessibility?.label?.(key) ?? String(key)}, ${phase.replace('-', ' ')}, position ${index + 1} of ${total}.`
   }
   const readRows = () => {
     const items = [...options.items()].filter((row) => row.target?.isConnected)
@@ -211,6 +240,11 @@ export function createReorder<K extends ReorderKey>(
         () => entry.cross?.dispose(),
       ]),
       () => restore?.(),
+      () => {
+        const release = unpin
+        unpin = undefined
+        release?.()
+      },
     ])
   }
   const reset = () => {
@@ -228,6 +262,7 @@ export function createReorder<K extends ReorderKey>(
     scrolling = false
     keyboard = false
     active = undefined
+    logicalKeys = []
     frameTime = 0
   }
   const cancel = (reason: WebReorderCancelReason = 'cancelled') => {
@@ -266,6 +301,25 @@ export function createReorder<K extends ReorderKey>(
         return false
       }
       const items = readRows()
+      if (virtual) {
+        const pinned = preview[0]?.row
+        if (!sameKeys(logicalKeys, virtual.keys())) {
+          cancel('data-changed')
+          return false
+        }
+        if (
+          pinned &&
+          !items.some((row) => row.key === active && row.target === pinned.target)
+        ) {
+          cancel('removed')
+          return false
+        }
+        if (pinned && inputBlocked(pinned.target)) {
+          cancel('disabled')
+          return false
+        }
+        return true
+      }
       if (
         !sameKeys(
           items.map((row) => row.key),
@@ -308,14 +362,20 @@ export function createReorder<K extends ReorderKey>(
     assertDragSpace(container, true)
     layout?.stop()
     layout = undefined
-    from = rows.indexOf(row)
+    logicalKeys = virtual
+      ? itemKeys(virtual.keys(), (key) => key)
+      : rows.map((entry) => entry.key)
+    from = logicalKeys.indexOf(row.key)
+    if (from < 0) return
     to = from
     active = row.key
     keyboard = isKeyboard
     frameTime = 0
     baseScroll = scrollOffset()
     try {
-      const boxes = rows.map((row) => row.target.getBoundingClientRect())
+      if (virtual) unpin = virtual.retain(row.key)
+      const measured = virtual ? [row] : rows
+      const boxes = measured.map((row) => row.target.getBoundingClientRect())
       orderDirection =
         axis === 'x' && view.getComputedStyle(container).direction === 'rtl' ? -1 : 1
       const logicalStart = (rect: DOMRect) =>
@@ -355,7 +415,7 @@ export function createReorder<K extends ReorderKey>(
           : 0
       baseStart = logicalStart(boxes[0]!)
       preview = []
-      for (const [i, entry] of rows.entries()) {
+      for (const [i, entry] of measured.entries()) {
         const box = boxes[i]!,
           value = host.motionValue(0),
           cross = grid ? host.motionValue(0) : undefined
@@ -401,12 +461,8 @@ export function createReorder<K extends ReorderKey>(
     if (active === undefined) return false
     if (!validate()) return false
     const key = active,
-      move = moveAt(
-        rows.map((row) => row.key),
-        from,
-        to,
-      ),
-      focus = rows[from]?.handle
+      move = moveAt(logicalKeys, from, to),
+      focus = rows.find((row) => row.key === key)?.handle
     if (!move) {
       cancel('unchanged')
       return false
@@ -414,6 +470,12 @@ export function createReorder<K extends ReorderKey>(
     reset()
     announce(key, move.toIndex, 'dropped')
     try {
+      if (virtual) {
+        cleanupPreview()
+        options.onCommit(move)
+        refresh()
+        return true
+      }
       // FLIP captures the preview, then the renderer commits during this layout turn.
       layout = host.animateLayout(
         container,
@@ -465,10 +527,29 @@ export function createReorder<K extends ReorderKey>(
             : 0
       if (edgeSpeed) scroll.consume((-edgeSpeed * dt) / 1000, 0, [0, 0])
       const delta = latest - start + scrollOffset() - baseScroll,
-        entry = preview[from]!
-      entry.value.set(delta)
+        entry = preview[virtual ? 0 : from]!
+      const dragOffset = virtual
+        ? constrain(
+            delta,
+            virtual.offsetAt(0) - virtual.offsetAt(from),
+            virtual.offsetAt(logicalKeys.length - 1) - virtual.offsetAt(from),
+          )
+        : delta
+      entry.value.set(dragOffset)
       const center = entry.start + orderDirection * delta + entry.size / 2
       let index
+      if (virtual) {
+        const index = virtual.indexAt(virtual.offsetAt(from) + entry.size / 2 + delta)
+        if (!Number.isInteger(index) || index < 0 || index >= logicalKeys.length) {
+          cancel('geometry-changed')
+          return false
+        }
+        if (to !== index) {
+          to = index
+          announce(active, to, 'moved')
+        }
+        return !!edgeSpeed
+      }
       if (grid) {
         const dx = crossLatest - crossStart
         entry.cross!.set(dx)
@@ -496,6 +577,15 @@ export function createReorder<K extends ReorderKey>(
     if (disposed || !validate()) return
     const next = readRows(),
       previous = new Map(rows.map((row) => [row.key, row]))
+    // A virtualizer may reassign the same node to a new key in one render.
+    // Release old handle attributes before acquiring any of the new ones.
+    const targets = new Map(next.map((item) => [item.key, item.target]))
+    for (const previousRow of rows) {
+      if (targets.get(previousRow.key) !== previousRow.target) {
+        previousRow.restore()
+        previous.delete(previousRow.key)
+      }
+    }
     rows = next.map((item) => {
       const existing = previous.get(item.key)
       const grip =
@@ -689,8 +779,16 @@ export function createReorder<K extends ReorderKey>(
           event.key === 'Home'
             ? 0
             : event.key === 'End'
-              ? rows.length - 1
+              ? logicalKeys.length - 1
               : to + (['ArrowUp', 'ArrowLeft'].includes(event.key) ? -1 : 1)
+        if (virtual) {
+          to = constrain(index, 0, logicalKeys.length - 1)
+          const offset = virtual.offsetAt(to)
+          source.scrollTop = offset
+          preview[0]!.value.set(offset - virtual.offsetAt(from))
+          announce(active, to, 'moved')
+          return
+        }
         reorderPreview(index)
         const item = preview[from]!,
           order = preview.filter((_, i) => i !== from)
@@ -771,7 +869,7 @@ export function createReorder<K extends ReorderKey>(
     },
     move(key, beforeKey) {
       refresh()
-      const keys = rows.map((row) => row.key),
+      const keys = virtual?.keys() ?? rows.map((row) => row.key),
         index = keys.indexOf(key),
         before = beforeKey === null ? keys.length : keys.indexOf(beforeKey)
       if (index < 0 || before < 0 || beforeKey === key) return false
@@ -780,6 +878,17 @@ export function createReorder<K extends ReorderKey>(
     moveTo(key, index) {
       if (disposed || paused) return false
       refresh()
+      if (virtual) {
+        if (!validate()) return false
+        const keys = itemKeys(virtual.keys(), (key) => key)
+        const move = moveAt(keys, keys.indexOf(key), index)
+        if (!move) return false
+        cancel()
+        options.onCommit(move)
+        announce(key, index, 'dropped')
+        refresh()
+        return true
+      }
       if (!Number.isInteger(index) || index < 0 || index >= rows.length) return false
       const row = rows.find((row) => row.key === key)
       if (!row) return false
@@ -791,11 +900,14 @@ export function createReorder<K extends ReorderKey>(
     },
     moveUp(key) {
       refresh()
-      return handle.moveTo(key, rows.findIndex((row) => row.key === key) - 1)
+      return handle.moveTo(
+        key,
+        (virtual?.keys() ?? rows.map((row) => row.key)).indexOf(key) - 1,
+      )
     },
     moveDown(key) {
       refresh()
-      const index = rows.findIndex((row) => row.key === key)
+      const index = (virtual?.keys() ?? rows.map((row) => row.key)).indexOf(key)
       return index < 0 ? false : handle.moveTo(key, index + 1)
     },
     refresh,

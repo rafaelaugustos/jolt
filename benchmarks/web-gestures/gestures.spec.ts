@@ -659,3 +659,59 @@ test('trusted touch scroll before long press does not reorder, while held touch 
   expect((await snapshot(page)).order[2]).toBe('Alpha')
   await session.detach()
 })
+
+test('windowed reorder carries one retained drag through 1,000 recycled rows', async ({
+  page,
+}) => {
+  await page.evaluate(() => window.demo.setup('virtual'))
+  const list = page.locator('#list')
+  const grip = (await list
+    .getByRole('button', { name: 'Move trail 1', exact: true })
+    .boundingBox())!
+  const viewport = (await list.boundingBox())!
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(grip.x + grip.width / 2, viewport.y + viewport.height - 1, {
+    steps: 12,
+  })
+  await expect
+    .poll(
+      () => list.evaluate((el) => el.scrollTop + el.clientHeight >= el.scrollHeight - 1),
+      { timeout: 18000 },
+    )
+    .toBe(true)
+  await expect(
+    list.getByRole('button', { name: 'Move trail 1000', exact: true }),
+  ).toHaveCount(1)
+  expect(await list.locator('[data-key]').count()).toBeLessThan(18)
+  await page.mouse.up()
+  await expect(page.locator('#status')).toContainText('Trail 1 moved to position 1000')
+  expect(await page.evaluate(() => window.demo.log)).toEqual(['commit'])
+  expect(await page.evaluate(() => window.demo.reorder.moveDown('2'))).toBe(true)
+  expect(await page.evaluate(() => window.demo.order.slice(0, 2))).toEqual(['3', '2'])
+  expect(await page.evaluate(() => window.demo.reorder.moveUp('2'))).toBe(true)
+  expect(await page.evaluate(() => window.demo.order[0])).toBe('2')
+})
+
+test('windowed reorder retains keyboard focus and releases the pin on cancellation', async ({
+  page,
+}) => {
+  await page.evaluate(() => window.demo.setup('virtual'))
+  const first = page.getByRole('button', { name: 'Move trail 1', exact: true })
+  await first.focus()
+  await page.keyboard.press('Space')
+  await page.keyboard.press('End')
+  await expect
+    .poll(() => page.locator('#list').evaluate((el) => el.scrollTop))
+    .toBeGreaterThan(44000)
+  await page.keyboard.press('Escape')
+  expect(await page.evaluate(() => window.demo.order[0])).toBe('1')
+  expect(await page.evaluate(() => window.demo.reorder.activeKey)).toBeUndefined()
+  expect(await page.evaluate(() => window.demo.log)).toEqual(['cancelled'])
+  expect(
+    await page.evaluate(() => {
+      window.demo.reorder.pause()
+      return window.demo.reorder.moveTo('1', 999)
+    }),
+  ).toBe(false)
+})

@@ -118,7 +118,7 @@ The internal benchmark compares the producer cost of native and JavaScript sourc
 
 ## Web and lifecycle limits {#web}
 
-Reuse Web `listChanges`, its explicit virtualizer adapter, `scrollValue` and nested-scroll gestures. Browser execution stays on browser scheduling; no native-thread or identical-pixel promise is made. Reorder operates on the supplied realized window: replacing a key or DOM target during contact cancels before a stale commit. Pin that window if continuous dragging must survive virtualization; Jolt does not provide a browser virtualizer. Existing button/keyboard alternatives and Reduced Motion remain available; this batch adds no accessibility workstream.
+Reuse Web `listChanges`, its explicit virtualizer adapter, `scrollValue` and nested-scroll gestures. Browser execution stays on browser scheduling; no native-thread or identical-pixel promise is made. Reorder operates on the supplied realized window: replacing a key or DOM target during contact cancels before a stale commit. Pin that window if continuous dragging must survive virtualization; Jolt does not provide a browser virtualizer. Existing button/keyboard alternatives and Reduced Motion remain available; this batch adds no accessibility workstream. For continuous vertical moves across recycled rows, use the [windowed reorder adapter](./reorder#web-virtual-reorder).
 
 ## Real recordings {#evidence}
 

@@ -108,6 +108,14 @@ controller.moveTo('row-7', 0)
 
 `moveTo(key, index)` coloca um item no índice final, que é o que uma ação "enviar para o topo" ou um seletor de posição precisa. Segue o mesmo contrato de commit dos outros movimentos: `onCommit` recebe o movimento e o app o aplica. Retorna `false` para uma chave ausente, o índice atual do item, um índice fora da lista, um número não inteiro ou um controlador pausado.
 
+## Reordenar uma lista virtualizada na Web {#web-virtual-reorder}
+
+Passe `virtual` para `scope.reorder()` quando uma lista vertical montar apenas as linhas próximas da área visível. `items()` retorna os pares de chave e elemento montados. `virtual.keys()` retorna todas as chaves na ordem dos dados. `offsetAt(index)` e `indexAt(offset)` convertem entre posições lógicas e pixels CSS no conteúdo rolável, incluindo o espaço entre linhas. As funções podem usar alturas medidas. Limite o índice ao intervalo dos dados.
+
+`retain(key)` mantém a linha arrastada montada na posição lógica original e retorna uma função para liberá-la. As demais linhas podem ser recicladas. Aplique `onCommit` aos dados de forma síncrona. `moveUp`, `moveDown` e `moveTo` aceitam chaves fora da tela. A troca da ordem dos dados, a perda do elemento retido, a pausa e o descarte cancelam o arrasto. O adaptador atende listas verticais.
+
+<Clip name="web-gestures-virtual-chromium" :autoplay="false" caption="Chromium no macOS, com mouse. Um único arrasto leva a trilha 1 até a posição 1.000 enquanto as linhas visíveis são recicladas." />
+
 ## O que é nativo e quais conteúdos são suportados
 
 O acompanhamento do gesto, as cópias visuais, o deslocamento por molas e a rolagem nas bordas rodam em código UIKit/Android compilado. Decisões de ciclo de vida, alterações nos dados, movimentos por acessibilidade/teclado e a criação/binding normal de células do Core usam JavaScript. O Jolt não envia eventos de ponteiro/frame para JavaScript; isso **não** torna a interface imune a JavaScript bloqueando sua thread principal.
