@@ -91,7 +91,7 @@ Web 的 [`bottomSheet`](./web-platforms#sheet) 没有对应功能。浏览器只
 
 ## 变化原因与拒绝返回 {#change-cause}
 
-**RC.19 之后的源码更新，尚未发布。** `onChange(point, cause)` 和 `onDismiss(cause)` 会收到移动或关闭工作表的原因，从而区分带预览的返回和拖动：
+**自 0.1.0-rc.20 起提供。** `onChange(point, cause)` 和 `onDismiss(cause)` 会收到移动或关闭工作表的原因，从而区分带预览的返回和拖动：
 
 | `cause`           | 原生                                                |
 | ----------------- | --------------------------------------------------- |

@@ -72,7 +72,7 @@ const entrance = viewportEnter(cards, 'fadeInUp', {
 
 目标可以是视图或 ref。动画可以是关键帧或预设，省略时为 `fadeInUp`。
 
-`stagger` 只在同一次判定中进入的目标之间错开，先后按传入列表中的顺序。单独滚入的目标会立即开始，无论它在列表中排得多靠后；`from` 也在这一次判定内计算。入场开始时已经可见的目标构成第一次判定，彼此之间同样错开。Web 的 `viewportEnter()` 遵循同一规则，每次 `IntersectionObserver` 回调就是一次判定。
+`stagger` 只在同一次判定中进入的目标之间错开，先后按传入列表中的顺序。单独滚入的目标会立即开始，无论它在列表中排得多靠后；`from` 也在这一次判定内计算。入场开始时已经可见的目标构成第一次判定，彼此之间同样错开。自 0.1.0-rc.20 起，Web 的 `viewportEnter()` 遵循同一规则，每次 `IntersectionObserver` 回调就是一次判定。
 
 <Clip name="web-viewport-arrival-chromium" caption="macOS arm64 上的 Chromium 156，在 Web 生命周期实验页中用鼠标滚轮真实滚动：开始时可见的两张卡片依次错开，单独滚入的卡片立即开始，一起到达的三个方块每隔 160 ms 依次入场。原始速度；滚轮输入，不是触摸。" />
 

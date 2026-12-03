@@ -91,7 +91,7 @@ El [`bottomSheet`](./web-platforms#sheet) de Web no tiene equivalente. Los naveg
 
 ## Causas y rechazo del retroceso {#change-cause}
 
-**Código posterior a RC.19, aún no publicado.** `onChange(point, cause)` y `onDismiss(cause)` reciben lo que movió o cerró la hoja, para distinguir un retroceso con vista previa de un arrastre:
+**Desde 0.1.0-rc.20.** `onChange(point, cause)` y `onDismiss(cause)` reciben lo que movió o cerró la hoja, para distinguir un retroceso con vista previa de un arrastre:
 
 | `cause`           | Nativo                                                                                   |
 | ----------------- | ---------------------------------------------------------------------------------------- |

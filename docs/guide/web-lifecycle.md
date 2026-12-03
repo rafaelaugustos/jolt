@@ -67,7 +67,7 @@ const entrance = owner.viewportEnter(cards, {
 })
 ```
 
-The default recipe is `fadeInUp`, with one-shot playback. Targets form a fixed group with unique identities; `stagger` spaces the targets that enter together, by the rule in [Views entering a ScrollView](./lists#viewport-enter). Replacing the group means disposing its controller and creating another. `root`, `rootMargin`, `threshold`, `once` and `disabled` configure observation. Existing presets, finite keyframes, spring/tween transitions and their delays remain authoritative. No application timer is needed.
+The default recipe is `fadeInUp`, with one-shot playback. Targets form a fixed group with unique identities; since 0.1.0-rc.20, `stagger` spaces the targets that enter together, by the rule in [Views entering a ScrollView](./lists#viewport-enter). Replacing the group means disposing its controller and creating another. `root`, `rootMargin`, `threshold`, `once` and `disabled` configure observation. Existing presets, finite keyframes, spring/tween transitions and their delays remain authoritative. No application timer is needed.
 
 Content is never hidden before setup or during SSR. Unsupported IntersectionObserver leaves content readable. Reduced motion skips decorative entrance and settles any active owned channels at their final values, including opacity. A changed application visibility state is not overwritten. Leaving during playback cancels pending work and finishes only the channels still owned by that entrance; replacing a channel preserves the newer owner. The entrance's own transform crossing a threshold is not treated as a new scroll exit. Real scroll/resize/layout changes and `refresh()` invalidate that guard.
 

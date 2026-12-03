@@ -66,7 +66,7 @@ const entrance = owner.viewportEnter(cards, {
 })
 ```
 
-O padrão é `fadeInUp` uma vez. O grupo é fixo e não aceita identidades duplicadas; `stagger` espaça os alvos que entram juntos, pela regra de [Views entrando em um ScrollView](./lists#viewport-enter). Para trocar o grupo, descarte o controller e crie outro. `root`, `rootMargin`, `threshold`, `once` e `disabled` configuram a observação. Presets, keyframes, transições spring/tween e delays existentes continuam valendo, sem timers na aplicação.
+O padrão é `fadeInUp` uma vez. O grupo é fixo e não aceita identidades duplicadas; desde a 0.1.0-rc.20, `stagger` espaça os alvos que entram juntos, pela regra de [Views entrando em um ScrollView](./lists#viewport-enter). Para trocar o grupo, descarte o controller e crie outro. `root`, `rootMargin`, `threshold`, `once` e `disabled` configuram a observação. Presets, keyframes, transições spring/tween e delays existentes continuam valendo, sem timers na aplicação.
 
 O conteúdo não é ocultado antes do setup ou no SSR. Sem IntersectionObserver, permanece legível. Movimento reduzido pula a entrada decorativa e finaliza os canais ainda pertencentes à entrada, incluindo opacidade. Não sobrescreve uma nova decisão de visibilidade da aplicação. Sair durante a reprodução cancela trabalho pendente e finaliza apenas canais ainda próprios; novos donos são preservados. O próprio transform da entrada cruzar o limiar não conta como novo scroll de saída. Scroll/resize/layout reais e `refresh()` invalidam essa proteção.
 

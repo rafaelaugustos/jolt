@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.1.0-rc.20 (2026-12-03)
+
+- Start an AppKit or Windows owner animation from the value placed earlier in the same turn by a change without playback (`reducedMotion: true` or a `duration` of 0). AppKit read the start from `presentationLayer()`, which keeps the old value until Core Animation commits the transaction; it now reads the model value the driver set while no animation runs on the property. The Windows workflow runs the same pair (#573).
+- Tell the bottom sheet's `onChange(point, cause)` and `onDismiss(cause)` what moved or closed it: `'drag'`, `'backdrop'`, `'back'`, `'accessibility'` or `'program'`, on NativeScript, the Web (Escape on the handle is `'back'`) and in SwiftUI through `JoltSheetCause`. On Android, `onBack` can return `false` to keep the sheet open, including after a predictive back preview (#574).
+- Stagger the targets of the Web `viewportEnter()` by arrival, as on NativeScript: targets that enter in the same `IntersectionObserver` callback follow one another in list order, and a target that scrolls in alone starts at once instead of waiting for its place in the list (#576).
+
 ## 0.1.0-rc.19 (2026-12-02)
 
 - Run `reveal()` and `conceal()` on Android through the platform's circular reveal, with the options, cancellation and Reduce Motion behaviour of iOS (#558).

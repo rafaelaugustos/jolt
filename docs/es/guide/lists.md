@@ -72,7 +72,7 @@ const entrance = viewportEnter(cards, 'fadeInUp', {
 
 Los objetivos son vistas o refs. La animación son keyframes o un preset, `fadeInUp` si se omite.
 
-`stagger` separa los objetivos que entran en la misma pasada, según su orden en la lista que pasaste. Un objetivo que entra solo empieza de inmediato, por abajo que esté en la lista, y `from` cuenta dentro de la pasada. Los objetivos ya visibles cuando empieza la entrada forman la primera pasada y se escalonan entre sí. El `viewportEnter()` de la Web sigue la misma regla, y cada callback del `IntersectionObserver` es una pasada.
+`stagger` separa los objetivos que entran en la misma pasada, según su orden en la lista que pasaste. Un objetivo que entra solo empieza de inmediato, por abajo que esté en la lista, y `from` cuenta dentro de la pasada. Los objetivos ya visibles cuando empieza la entrada forman la primera pasada y se escalonan entre sí. Desde 0.1.0-rc.20, el `viewportEnter()` de la Web sigue la misma regla, y cada callback del `IntersectionObserver` es una pasada.
 
 <Clip name="web-viewport-arrival-chromium" caption="Chromium 156 en macOS arm64, desplazamiento real con la rueda del ratón en el laboratorio Web de ciclo de vida: las dos tarjetas visibles al inicio se escalonan, las que entran solas empiezan de inmediato y tres bloques que llegan juntos se suceden cada 160 ms. Velocidad original; entrada con rueda, no táctil." />
 

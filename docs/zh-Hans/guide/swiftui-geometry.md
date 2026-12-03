@@ -24,7 +24,7 @@ JoltBottomSheet(panel, label: "Details", returnFocus: { openerFocused = true }) 
 }
 ```
 
-`open`、`snapTo`、`expand`、`collapse`、`dismiss` 选择逻辑停靠点；首次布局前也可请求打开。自 RC.19 之后的源码更新起，`onChange` 可接收 `(point, cause)`：`JoltSheetCause` 为 `.drag`、`.backdrop`、`.back`（macOS Escape）、`.accessibility`（handle 按钮、操作和方向键）或 `.program`，与 [NativeScript](./bottom-sheet#change-cause) 一致。无效输入在替换动画前报错。`dismissible: false` 禁止程序和手势关闭。拖动中断当前采样弹簧；内容先展开面板再滚动，从滚动起点向下拖动会交给面板。改变停靠点后，请抬手并开始新接触来滚动。暂不支持滚动与弹簧之间连续传递惯性。
+`open`、`snapTo`、`expand`、`collapse`、`dismiss` 选择逻辑停靠点；首次布局前也可请求打开。自 0.1.0-rc.20 起，`onChange` 可接收 `(point, cause)`：`JoltSheetCause` 为 `.drag`、`.backdrop`、`.back`（macOS Escape）、`.accessibility`（handle 按钮、操作和方向键）或 `.program`，与 [NativeScript](./bottom-sheet#change-cause) 一致。无效输入在替换动画前报错。`dismissible: false` 禁止程序和手势关闭。拖动中断当前采样弹簧；内容先展开面板再滚动，从滚动起点向下拖动会交给面板。改变停靠点后，请抬手并开始新接触来滚动。暂不支持滚动与弹簧之间连续传递惯性。
 
 手柄仅提供当前可用的辅助功能操作，其名称和朗读值可通过[参数](./accessibility-text#swiftui)替换；macOS 支持聚焦后的方向键和 Escape。iOS 在容器坐标中测量底边键盘遮挡，避免 SwiftUI 已缩小容器时重复扣除。浮动键盘不算底部遮挡；不承诺 macOS 软键盘行为。内容、容器或键盘变化取消接触并保持逻辑停靠点。
 
