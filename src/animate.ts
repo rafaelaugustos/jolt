@@ -14,6 +14,7 @@ import {
   type ColorKeyframes,
 } from './color.js'
 import { DEFAULT_FRICTION, solveDecay } from './decay.js'
+import { staggerDelay } from './core/stagger.js'
 import {
   arrivalOf,
   setArrival,
@@ -542,21 +543,6 @@ function toKeyframes(
   }
   if (isDecorationProperty(property)) validateDecorationFrames(property, frames)
   return frames
-}
-
-export function staggerDelay(stagger: Options['stagger'], index: number, count: number) {
-  if (stagger === undefined) return 0
-  const { each, from = 'first' } =
-    typeof stagger === 'number' ? { each: stagger } : stagger
-  const origin =
-    from === 'first'
-      ? 0
-      : from === 'last'
-        ? count - 1
-        : from === 'center'
-          ? (count - 1) / 2
-          : from
-  return each * Math.abs(index - origin)
 }
 
 function spring(name: SpringName): Transition {

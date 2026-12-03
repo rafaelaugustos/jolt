@@ -1,5 +1,6 @@
 import { parsePath, type MotionPath } from '../core/svg-path.js'
 import { resolveHaptic } from '../core/haptic.js'
+import { checkStagger, staggerDelay } from '../core/stagger.js'
 import {
   fitTransition,
   hasCurve,
@@ -106,32 +107,6 @@ function normalize(options?: AnimateOptions | SpringName) {
   }
 }
 
-function staggerDelay(
-  stagger: number | Stagger | undefined,
-  index: number,
-  count: number,
-) {
-  if (stagger === undefined) return 0
-  const { each, from = 'first' } =
-    typeof stagger === 'number' ? { each: stagger } : stagger
-  const origin =
-    from === 'first'
-      ? 0
-      : from === 'last'
-        ? count - 1
-        : from === 'center'
-          ? (count - 1) / 2
-          : from
-  if (
-    !Number.isFinite(each) ||
-    each < 0 ||
-    !Number.isFinite(origin) ||
-    typeof origin !== 'number'
-  )
-    throw new RangeError('Stagger requires finite nonnegative each and a valid origin.')
-  return each * Math.abs(index - origin)
-}
-
 export function prepare(
   animation: Keyframes | string,
   options: AnimateOptions | SpringName | undefined,
@@ -139,6 +114,37 @@ export function prepare(
   count: number,
   endless = false,
 ): Plan[][] {
+  const { stagger, plan } = preparation(animation, options, presets, endless)
+  return Array.from({ length: count }, (_, index) =>
+    plan(staggerDelay(checkStagger(stagger), index, count)),
+  )
+}
+
+/** One target's plans before stagger, and the stagger for the targets that enter together. */
+export function prepareArrival(
+  animation: Keyframes | string,
+  options: AnimateOptions | SpringName | undefined,
+  presets: ReadonlyMap<string, Preset>,
+) {
+  const { stagger, plan } = preparation(animation, options, presets, false)
+  return { plans: plan(0), stagger: checkStagger(stagger) }
+}
+
+/** A copy of prepared plans that starts `delay` milliseconds later. */
+export function delayPlans(plans: readonly Plan[], delay: number): Plan[] {
+  return plans.map((plan) => ({
+    ...plan,
+    frames: [...plan.frames],
+    transition: { ...plan.transition, delay: plan.transition.delay + delay },
+  }))
+}
+
+function preparation(
+  animation: Keyframes | string,
+  options: AnimateOptions | SpringName | undefined,
+  presets: ReadonlyMap<string, Preset>,
+  endless: boolean,
+) {
   const preset = typeof animation === 'string' ? presets.get(animation) : undefined
   if (typeof animation === 'string' && !preset)
     throw new TypeError(`Unknown or unsupported Web preset "${animation}".`)
@@ -215,7 +221,8 @@ export function prepare(
     }
   }
   const seed = Math.random()
-  return Array.from({ length: count }, (_, index) =>
+  const stagger: number | Stagger | undefined = user.stagger ?? own.stagger
+  const plan = (offset: number): Plan[] =>
     expanded.map(([property, frames, source]) => {
       const path = pathProperties.includes(property) ? geometry : undefined
       const override = path ? overrides.path : (overrides[property] ?? overrides[source])
@@ -235,7 +242,7 @@ export function prepare(
         throw new TypeError(
           'Named layers compose transforms and opacity; paint properties have independent base ownership.',
         )
-      transition.delay += staggerDelay(user.stagger ?? own.stagger, index, count)
+      transition.delay += offset
       const repeats =
         Number.isSafeInteger(transition.repeat) &&
         transition.repeat >= 0 &&
@@ -264,6 +271,6 @@ export function prepare(
         relative: user.relative ?? own.relative ?? false,
         layer: user.layer ?? own.layer,
       }
-    }),
-  )
+    })
+  return { stagger, plan }
 }

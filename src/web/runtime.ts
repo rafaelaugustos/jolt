@@ -200,7 +200,7 @@ import {
   type WebBinding,
 } from './value.js'
 import { cyclesFor, endless, flatten, sampled, span, type Point } from './curve.js'
-import { prepare, type Plan } from './plan.js'
+import { delayPlans, prepare, prepareArrival, type Plan } from './plan.js'
 import { readProperty, resolveProperty, parseColor } from './style.js'
 import {
   SizeOperation,
@@ -1428,15 +1428,18 @@ export class WebRuntime {
       throw new TypeError('Expected viewport options.')
     const targets = this.targets(target)
     const frames = options.keyframes ?? 'fadeInUp'
-    const plans = prepare(frames, options.transition, this.presets, targets.length)
+    const { plans, stagger } = prepareArrival(frames, options.transition, this.presets)
     let controller: WebViewportEntrance | undefined
     controller = createViewportEntrance(targets, options, {
       document: this.document,
       alive: () => !this.disposed,
       reduced: () => this.reduced(),
       preference: this.watchPreference,
-      play: (index) =>
-        this.play(targets[index]!, frames, undefined, undefined, [plans[index]!]),
+      stagger,
+      play: (index, delay) =>
+        this.play(targets[index]!, frames, undefined, undefined, [
+          delayPlans(plans, delay),
+        ]),
       forget: () => {
         if (controller) this.viewportEntrances.delete(controller)
       },
