@@ -327,3 +327,70 @@ it('gates arrival feedback on reduction, cancellation and scope holds', async ()
   expect(arrival).toHaveBeenCalledTimes(2)
   owner.dispose()
 })
+
+it('interrupts blur from its current radius and removes only its own filter', async () => {
+  const { blur } = await import('../src/desktop/appkit-surfaces.js')
+  vi.stubGlobal('performance', { now: () => clock.now })
+  vi.stubGlobal('CATransaction', { begin() {}, setDisableActions() {}, commit() {} })
+  vi.stubGlobal('CIFilter', { filterWithName: () => ({ setDefaults() {} }) })
+  const prior = { name: 'callerFilter' }
+  let filters = [prior],
+    radius = 0
+  const layer = {
+    get filters() {
+      return { count: filters.length, objectAtIndex: (i: number) => filters[i] }
+    },
+    set filters(value: unknown) {
+      filters = value as typeof filters
+    },
+    setValueForKeyPath(value: number) {
+      radius = value
+    },
+  }
+  const soft = blur({ layer })
+  const first = soft.to(10, { duration: 1000, ease: 'linear' })
+  step(450)
+  const interrupted = radius
+  expect(interrupted).toBeCloseTo(4.5)
+  const next = soft.to(0, { duration: 200 })
+  expect(await first.finished).toBe(false)
+  expect(radius).toBe(interrupted)
+  step(250)
+  expect(await next.finished).toBe(true)
+  expect(radius).toBe(0)
+  soft.dispose()
+  expect(filters).toEqual([prior])
+})
+
+it('keeps the full accessible string while a word entrance is held, interrupted and replayed', async () => {
+  const { animateText } = await import('../src/desktop/appkit-text.js')
+  vi.stubGlobal('performance', { now: () => clock.now })
+  vi.stubGlobal('NSAppearance', { currentAppearance: {} })
+  vi.stubGlobal('NSColorSpace', { sRGBColorSpace: {} })
+  const original = { string: 'Read the next chapter' }
+  const attribute = vi.fn()
+  vi.stubGlobal('NSMutableAttributedString', {
+    alloc: () => ({
+      initWithAttributedString: (s: typeof original) => ({
+        string: s.string,
+        addAttributeValueRange: attribute,
+      }),
+    }),
+  })
+  const field = {
+    attributedStringValue: original,
+    textColor: { colorUsingColorSpace: () => ({ colorWithAlphaComponent: () => ({}) }) },
+  }
+  const entrance = animateText(field, { by: 'word', duration: 100, stagger: 20 })
+  step(50)
+  expect(field.attributedStringValue.string).toBe(original.string)
+  entrance.pause()
+  const draws = attribute.mock.calls.length
+  step(150)
+  expect(attribute).toHaveBeenCalledTimes(draws)
+  const replay = entrance.replay()
+  expect(await entrance.finished).toBe(false)
+  step(300)
+  expect(await replay.finished).toBe(true)
+  expect(field.attributedStringValue).toBe(original)
+})

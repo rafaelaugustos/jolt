@@ -192,6 +192,7 @@ export function finiteMotion<T extends object, Extra extends Property = never>(
     ms: number,
   ) => { update(held: boolean): void; stop(): void; finish(): void },
   defaultSpeed: () => number = () => 1,
+  hiddenTracks: 'loops' | 'all' = 'loops',
 ) {
   type Key = DesktopProperty | Extra
   const supported = new Set<string>([...properties, ...extras])
@@ -217,6 +218,8 @@ export function finiteMotion<T extends object, Extra extends Property = never>(
     settings.reducedMotion === 'always' ||
     (settings.reducedMotion === 'user' && reduced())
   let reducing = reduce()
+  const parked = (looping: boolean) =>
+    suspended || activityHolds > 0 || (hidden && (looping || hiddenTracks === 'all'))
   function preference() {
     if (disposed) return
     const next = reduce()
@@ -233,7 +236,7 @@ export function finiteMotion<T extends object, Extra extends Property = never>(
     if (!suspended && !activityHolds && !hidden)
       for (const binding of bindings.values()) binding.sync()
     for (const run of [...active.values()]) {
-      run.parked = suspended || activityHolds > 0 || (run.looping && hidden)
+      run.parked = parked(run.looping)
       if (run.parked) run.hold()
       else run.release()
     }
@@ -329,7 +332,7 @@ export function finiteMotion<T extends object, Extra extends Property = never>(
       property,
       looping,
       user: false,
-      parked: suspended || activityHolds > 0 || (looping && hidden),
+      parked: parked(looping),
       cancel() {
         if (!current()) return
         finish(false)

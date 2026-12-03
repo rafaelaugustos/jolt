@@ -331,6 +331,8 @@ Pasa el cambio del modelo a `tableChanges` o `collectionChanges` para sincroniza
 
 <Clip name="appkit-containers" caption="macOS 26.6.2, AppKit. Los eventos de desplazamiento y arrastre contraen el encabezado, mueven el panel y lo cierran con Escape. La navegación se cancela y después se completa." />
 
+Un controlador AppKit independiente detiene las animaciones finitas y repetidas cuando la ventana se minimiza o queda oculta, o cuando se oculta la aplicación. Al volver conserva la pausa manual.
+
 `motionScope(view).own(resource)` controla actividad y liberación de recursos. Usa `configure({ timeScale, reducedMotion })` para los ajustes de AppKit y `motionBehaviors` para comportamientos exclusivos. Pasa `haptic: 'light'` en la transición para solicitar respuesta al llegar. Se requiere contacto con presión, ventana activa y movimiento habilitado. Los estilos light, medium y heavy corresponden a generic, alignment y level change.
 
 <Clip name="appkit-window-activity" caption="macOS 26.6.2, AppKit. Un script minimiza y restaura la ventana. La grabación se oscurece mientras queda fuera de pantalla. El botón superior se reanuda; el inferior conserva su pausa manual hasta invocar play." />

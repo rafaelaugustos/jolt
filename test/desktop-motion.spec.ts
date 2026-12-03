@@ -851,3 +851,318 @@ it('keeps an endless reverse lap native, resumes a partial lap once and settles 
   expect(s.values.opacity).toBe(0.2)
   s.owner.dispose()
 })
+
+it('holds finite AppKit tracks across app hiding, manual suspension and window removal', () => {
+  const kit = appKit()
+  const app = { hidden: false }
+  vi.stubGlobal('NSApplication', { sharedApplication: app })
+  const win = { visible: true, miniaturized: false, occlusionState: 2 }
+  const view = { ...kit.view, window: win as typeof win | null }
+  const motion = appKitMotion(view)
+  const run = motion.animate({ x: 100 }, { duration: 1000 })
+  expect(kit.attached.size).toBe(1)
+  app.hidden = true
+  kit.notify('NSApplicationDidHideNotification')
+  expect(kit.attached.size).toBe(0)
+  run.pause()
+  app.hidden = false
+  kit.notify('NSApplicationDidUnhideNotification')
+  expect(kit.attached.size).toBe(0)
+  run.play()
+  expect(kit.attached.size).toBe(1)
+  view.window = null
+  kit.notify('NSWindowDidChangeOcclusionStateNotification')
+  expect(kit.attached.size).toBe(0)
+  view.window = win
+  kit.notify('NSWindowDidChangeOcclusionStateNotification')
+  expect(kit.attached.size).toBe(1)
+  motion.dispose()
+})
+
+it('restores the original shimmer mask and preserves manual holds across occlusion', async () => {
+  const { shimmer } = await import('../src/desktop/appkit.js')
+  const kit = appKit()
+  const win = { visible: true, miniaturized: false, occlusionState: 2 }
+  const originalMask = {}
+  const view = { ...kit.view, window: win, layer: { ...kit.layer, mask: originalMask } }
+  const gradient = {
+    speed: 1,
+    timeOffset: 0,
+    beginTime: 0,
+    convertTimeFromLayer: () => 10,
+    addAnimationForKey: vi.fn(),
+    removeAllAnimations: vi.fn(),
+  }
+  vi.stubGlobal('CACurrentMediaTime', () => 10)
+  vi.stubGlobal('NSApplication', { sharedApplication: { hidden: false } })
+  vi.stubGlobal('CAGradientLayer', { layer: () => gradient })
+  vi.stubGlobal('NSColor', {
+    whiteColor: { CGColor: {}, colorWithAlphaComponent: () => ({ CGColor: {} }) },
+  })
+  const handle = shimmer(view)
+  expect(gradient.addAnimationForKey).toHaveBeenCalledOnce()
+  win.occlusionState = 0
+  kit.notify('NSWindowDidChangeOcclusionStateNotification')
+  expect(gradient.speed).toBe(0)
+  handle.pause()
+  win.occlusionState = 2
+  kit.notify('NSWindowDidChangeOcclusionStateNotification')
+  expect(gradient.speed).toBe(0)
+  handle.play()
+  expect(gradient.speed).toBe(1)
+  kit.state.reduce = true
+  kit.notify('NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification')
+  expect(gradient.removeAllAnimations).toHaveBeenCalledTimes(2)
+  expect(gradient.addAnimationForKey).toHaveBeenCalledOnce()
+  handle.dispose()
+  expect(view.layer.mask).toBe(originalMask)
+})
+
+it('validates conflicting row mutations before entering either native batch', async () => {
+  const { tableChanges, collectionChanges } = await import('../src/desktop/appkit.js')
+  const update = vi.fn()
+  const changes = { remove: [1], move: [{ from: 1, to: 0 }] }
+  expect(() => tableChanges({}, changes, update)).toThrow(RangeError)
+  expect(() => collectionChanges({}, changes, update)).toThrow(RangeError)
+  expect(() => collectionChanges({}, { insert: [2, 2] }, update)).toThrow(RangeError)
+  expect(update).not.toHaveBeenCalled()
+})
+
+function stubGestureRecognizer(className: string) {
+  class Responder {
+    static new() {
+      return new this()
+    }
+  }
+  vi.stubGlobal('NSObject', Responder)
+  vi.stubGlobal('NativeClass', () => {})
+  vi.stubGlobal('interop', { types: { void: {}, id: {} } })
+  let dispatch: (sample: object) => void = () => {
+    throw new Error('Missing recognizer')
+  }
+  vi.stubGlobal(className, {
+    alloc: () => ({
+      initWithTargetAction(target: { change(sample: object): void }) {
+        dispatch = (sample) => target.change(sample)
+        return {}
+      },
+    }),
+  })
+  return (sample: object) => dispatch(sample)
+}
+
+it('clamps trackpad magnification around the contact point and restores its starting pose on cancellation', async () => {
+  const { pinch } = await import('../src/desktop/appkit.js')
+  const s = surface(),
+    send = stubGestureRecognizer('NSMagnificationGestureRecognizer')
+  const view = Object.assign(s.owner.target, {
+    layer: { anchorPoint: { x: 0.5, y: 0.5 } },
+    bounds: { origin: { x: 0, y: 0 }, size: { width: 100, height: 100 } },
+    addGestureRecognizer() {},
+    removeGestureRecognizer: vi.fn(),
+  })
+  const detach = pinch(s.owner, [0.5, 2])
+  const event = { locationInView: () => ({ x: 80, y: 60 }), magnification: 0 }
+  send({ ...event, state: 1 })
+  send({ ...event, magnification: 2, state: 2 })
+  expect(s.values).toMatchObject({ scaleX: 2, scaleY: 2, x: -30, y: -10 })
+  send({ ...event, state: 4 })
+  expect(s.values).toMatchObject({ scaleX: 1, scaleY: 1, x: 0, y: 0 })
+  detach()
+  expect(view.removeGestureRecognizer).toHaveBeenCalledOnce()
+  s.owner.dispose()
+})
+
+it('moves the actual sheet frame in both coordinate systems and restores it on disposal', async () => {
+  const { bottomSheet } = await import('../src/desktop/appkit.js')
+  const kit = appKit()
+  kit.state.reduce = true
+  stubGestureRecognizer('NSPanGestureRecognizer')
+  vi.stubGlobal('NSEventMask', { KeyDown: 1 })
+  vi.stubGlobal('NSEvent', {
+    addLocalMonitorForEventsMatchingMaskHandler: () => 1,
+    removeMonitor() {},
+  })
+  for (const flipped of [false, true]) {
+    const s = surface(() => true)
+    const frame = { origin: { x: 5, y: 17 }, size: { width: 240, height: 300 } }
+    const handle = { addGestureRecognizer() {}, removeGestureRecognizer() {} }
+    Object.assign(s.owner.target, {
+      frame,
+      bounds: frame,
+      superview: { flipped, bounds: frame },
+      setFrameOrigin(p: typeof frame.origin) {
+        frame.origin = p
+      },
+    })
+    const onChange = vi.fn()
+    const sheet = bottomSheet(s.owner, { snaps: [60, 160], handle, onChange })
+    const sign = flipped ? 1 : -1
+    expect(frame.origin.y).toBe(17 + sign * 240)
+    await sheet.snap(160)?.finished
+    expect(frame.origin.y).toBe(17 + sign * 140)
+    expect(onChange).toHaveBeenLastCalledWith(160, 'program')
+    await sheet.dismiss()?.finished
+    expect(frame.origin.y).toBe(17 + sign * 300)
+    sheet.dispose()
+    expect(frame.origin).toEqual({ x: 5, y: 17 })
+    s.owner.dispose()
+  }
+})
+
+it('preserves the visible row when remeasuring a collapsed header and lets the header scroll back to the top', async () => {
+  const { scrollHeader } = await import('../src/desktop/appkit.js')
+  const kit = appKit()
+  const send = stubGestureRecognizer('NSPanGestureRecognizer')
+  const clip = {
+    bounds: { origin: { x: 0, y: 125 }, size: { width: 180, height: 200 } },
+    get documentVisibleRect() {
+      return this.bounds
+    },
+    scrollToPoint(p: { x: number; y: number }) {
+      this.bounds.origin = p
+      kit.notify('NSViewBoundsDidChangeNotification')
+    },
+  }
+  const document = {
+    flipped: true,
+    bounds: { origin: { x: 0, y: 0 }, size: { width: 180, height: 900 } },
+  }
+  const scroll = {
+    contentView: clip,
+    documentView: document,
+    reflectScrolledClipView() {},
+  }
+  const header = {
+    frame: { origin: { x: 0, y: 0 }, size: { width: 180, height: 90 } },
+    superview: { flipped: true },
+    addGestureRecognizer() {},
+    removeGestureRecognizer() {},
+  }
+  const h = scrollHeader(scroll, header, { expanded: 90, minimum: 40 })
+  expect(header.frame.size.height).toBe(40)
+  h.remeasure({ expanded: 110, minimum: 40 })
+  expect(clip.bounds.origin.y).toBe(145)
+  const event = (state: number, y: number) => ({
+    state,
+    translationInView: () => ({ x: 0, y }),
+    velocityInView: () => ({ x: 0, y: 0 }),
+  })
+  send(event(1, 0))
+  send(event(2, 125))
+  expect(clip.bounds.origin.y).toBe(20)
+  expect(header.frame.size.height).toBe(90)
+  h.scrollToTop()
+  expect(header.frame.size.height).toBe(110)
+  h.dispose()
+})
+
+it('restores rest properties when a hovered view leaves its window without a pointer move', async () => {
+  const { interactionSurface } = await import('../src/desktop/appkit.js')
+  const kit = appKit()
+  const s = surface(() => true)
+  class Responder {
+    static new() {
+      return new this()
+    }
+  }
+  vi.stubGlobal('NSResponder', Responder)
+  vi.stubGlobal('NativeClass', () => {})
+  vi.stubGlobal('NSEventMask', { MouseMoved: 1, LeftMouseDragged: 2 })
+  vi.stubGlobal('NSEventType', {})
+  vi.stubGlobal('NSEvent', {
+    addLocalMonitorForEventsMatchingMaskHandler: () => 1,
+    removeMonitor() {},
+  })
+  vi.stubGlobal('NSTrackingAreaOptions', {})
+  let tracking!: { move(e: object): void }
+  vi.stubGlobal('NSTrackingArea', {
+    alloc: () => ({
+      initWithRectOptionsOwnerUserInfo(
+        _box: object,
+        _flags: number,
+        owner: typeof tracking,
+      ) {
+        tracking = owner
+        return {}
+      },
+    }),
+  })
+  const view = Object.assign(s.owner.target, {
+    window: {} as object | null,
+    bounds: { origin: { x: 0, y: 0 }, size: { width: 80, height: 32 } },
+    convertPointFromView: () => ({ x: 12, y: 12 }),
+    addTrackingArea() {},
+    removeTrackingArea() {},
+  })
+  const interaction = interactionSurface(s.owner, {
+    hover: { opacity: 0.6 },
+    transition: { duration: 0 },
+  })
+  tracking.move({})
+  expect(interaction.hovered).toBe(true)
+  expect(s.values.opacity).toBe(0.6)
+  view.window = null
+  kit.notify('NSWindowDidUpdateNotification')
+  expect(interaction.hovered).toBe(false)
+  expect(s.values.opacity).toBe(1)
+  interaction.dispose()
+  s.owner.dispose()
+})
+
+it('preserves host accessibility actions and cancels a reorder on disposal before release', async () => {
+  const { reorder } = await import('../src/desktop/appkit.js')
+  appKit()
+  const s = surface(() => true)
+  const send = stubGestureRecognizer('NSPanGestureRecognizer')
+  vi.stubGlobal('NSEventMask', { KeyDown: 1 })
+  vi.stubGlobal('NSEvent', {
+    addLocalMonitorForEventsMatchingMaskHandler: () => 1,
+    removeMonitor() {},
+  })
+  vi.stubGlobal('NSAccessibilityCustomAction', {
+    alloc: () => ({
+      initWithNameHandler: (name: string, handler: () => boolean) => ({ name, handler }),
+    }),
+  })
+  const nativeActions = { count: 1, objectAtIndex: () => 'host action' }
+  const parent = { flipped: false, convertRectToView: (r: object) => r }
+  const first = { origin: { x: 0, y: 90 }, size: { width: 100, height: 30 } }
+  const view = Object.assign(s.owner.target, {
+    frame: first,
+    superview: parent,
+    window: { mouseLocationOutsideOfEventStream: { x: 10, y: 100 } },
+    addGestureRecognizer() {},
+    removeGestureRecognizer() {},
+    accessibilityCustomActions: nativeActions,
+  })
+  const rows = [
+    { key: 'a', view },
+    {
+      key: 'b',
+      view: { frame: { ...first, origin: { x: 0, y: 40 } }, superview: parent },
+    },
+  ]
+  const onCommit = vi.fn()
+  const handle = reorder(s.owner, { key: 'a', rows: () => rows, onCommit })
+  expect(view.accessibilityCustomActions).toEqual([
+    'host action',
+    expect.objectContaining({ name: 'Move up' }),
+    expect.objectContaining({ name: 'Move down' }),
+  ])
+  expect(handle.moveDown()).toBe(true)
+  expect(onCommit).toHaveBeenCalledOnce()
+  const panEvent = (state: number, y: number) => ({
+    state,
+    translationInView: () => ({ x: 0, y }),
+    velocityInView: () => ({ x: 0, y: 0 }),
+  })
+  send(panEvent(1, 0))
+  view.window.mouseLocationOutsideOfEventStream.y = 50
+  send(panEvent(2, -50))
+  handle.dispose()
+  expect(s.values.y).toBe(0)
+  expect(view.accessibilityCustomActions).toBe(nativeActions)
+  expect(onCommit).toHaveBeenCalledOnce()
+  s.owner.dispose()
+})

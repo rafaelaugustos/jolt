@@ -329,6 +329,8 @@ Passe a alteração do modelo a `tableChanges` ou `collectionChanges` para mante
 
 <Clip name="appkit-containers" caption="macOS 26.6.2, AppKit. Rolagem e arrasto por script encolhem o header, mudam a altura da sheet e a fecham com Escape. A navegação é cancelada e depois concluída." />
 
+Um controlador AppKit independente pausa animações finitas e em loop quando a janela é minimizada, fica encoberta ou o app é ocultado. Ao voltar, ele preserva a pausa manual.
+
 `motionScope(view).own(resource)` controla a atividade e a liberação de recursos. Use `configure({ timeScale, reducedMotion })` para os padrões do AppKit e `motionBehaviors` para comportamentos exclusivos. Passe `haptic: 'light'` na transição para solicitar retorno na chegada. O pulso requer contato com pressão, janela ativa e movimento habilitado. Os estilos light, medium e heavy correspondem aos padrões generic, alignment e level change.
 
 <Clip name="appkit-window-activity" caption="macOS 26.6.2, AppKit. A janela é minimizada e restaurada por script. O vídeo fica escuro enquanto ela está fora da tela. O botão superior retoma sozinho. O de baixo mantém a pausa manual até a chamada a play." />

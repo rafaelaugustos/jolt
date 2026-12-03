@@ -10,10 +10,10 @@ import { finiteMotion, type DesktopMotionOptions } from './finite.js'
 export type {
   DesktopAnimation,
   DesktopKeyframes,
-  DesktopMotion,
   DesktopMotionOptions,
   DesktopOrigin,
 } from './finite.js'
+export type DesktopMotion = ReturnType<typeof appKitMotion>
 export type DesktopProperty = import('./finite.js').DesktopProperty | LayerProperty
 export type DesktopValues = import('./finite.js').DesktopValues<LayerProperty>
 export type DesktopTransition = import('./finite.js').DesktopTransition & {
@@ -36,6 +36,7 @@ interface AppKitLayer {
   animationKeys(): { count: number; objectAtIndex(index: number): unknown } | null
 }
 interface AppKitGlobals {
+  NSApplication?: { sharedApplication: { hidden: boolean } }
   CAKeyframeAnimation: { animationWithKeyPath(key: string): any }
   CATransaction: {
     begin(): void
@@ -197,12 +198,18 @@ export function appKitMotion(
         let presented = false
         const update = () => {
           const window = view.window
-          if (!window) return
+          if (!window) {
+            if (presented) visibility(false)
+            return
+          }
           if (window.visible) presented = true
           if (presented)
             visibility(
               Boolean(
-                window.visible && !window.miniaturized && window.occlusionState & 2,
+                window.visible &&
+                !window.miniaturized &&
+                window.occlusionState & 2 &&
+                !api.NSApplication?.sharedApplication.hidden,
               ),
             )
         }
@@ -231,6 +238,7 @@ export function appKitMotion(
     layerProperties,
     (style, ms) => arrivalFeedback(view, style, ms),
     appKitTimeScale,
+    'all',
   )
   return Object.assign(owner, {
     animate: presetPlayback({ ...owner, animate: owner.animate }),

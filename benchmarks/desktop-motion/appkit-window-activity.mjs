@@ -14,11 +14,11 @@ const card = demo.card('Library', 22, 160, 140),
   status = demo.card('Pinned', 22, 75, 140)
 await demo.run(async () => {
   const scope = motionScope(card),
-    a = scope.own(appKitMotion(card)),
+    a = appKitMotion(card),
     b = scope.own(appKitMotion(status))
   const v = scope.own(motionValue(0, { view: card })),
     f = scope.own(springValue(v, { view: card, duration: 1500, bounce: 0 }))
-  demo.cleanup.push(scope.dispose)
+  demo.cleanup.push(a.dispose, scope.dispose)
   const run = a.animate({ x: 290 }, { duration: 2100, ease: 'linear' }),
     manual = b.animate({ x: 160 }, { duration: 1200, ease: 'linear' })
   v.set(100)
@@ -46,7 +46,7 @@ await demo.run(async () => {
   assert.equal(await Promise.race([run.finished, wait(5000).then(() => false)]), true)
   manual.play()
   assert.equal(await Promise.race([manual.finished, wait(5000).then(() => false)]), true)
-  const pending = a.animate({ x: 42 })
+  const pending = scope.own(a).animate({ x: 42 })
   scope.dispose()
   assert.equal(await pending.finished, false)
 })

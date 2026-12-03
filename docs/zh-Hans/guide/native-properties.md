@@ -331,6 +331,8 @@ const coast = source.decay(260, { bounds: [0, 160] })
 
 <Clip name="appkit-containers" caption="macOS 26.6.2, AppKit. 脚本发送滚动和拖动事件，折叠标题、改变面板位置并使用 Escape 关闭。导航手势先取消再完成。" />
 
+当窗口最小化、被遮挡或应用隐藏时，独立的 AppKit 控制器会暂停有限时长和循环的动画。恢复可见性时仍会保留手动暂停。
+
 `motionScope(view).own(resource)` 管理窗口活动及资源清理。`configure({ timeScale, reducedMotion })` 配置 AppKit 默认值，`motionBehaviors` 管理独占的命名行为。过渡可传入 `haptic: 'light'` 请求到达反馈。需要支持压力的接触、活动窗口和启用动态效果。light、medium 和 heavy 分别对应 generic、alignment 和 level change。
 
 <Clip name="appkit-window-activity" caption="macOS 26.6.2, AppKit. 脚本最小化并恢复窗口。窗口离屏时录制画面变黑。上方按钮自动恢复，下方按钮保持手动暂停，直到调用 play。" />

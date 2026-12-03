@@ -331,6 +331,8 @@ Pass the model mutation to `tableChanges` or `collectionChanges` so the native b
 
 <Clip name="appkit-containers" caption="macOS 26.6.2, AppKit. Scripted native scroll and drag events collapse the header, change sheet stops, dismiss with Escape and cancel or commit navigation." />
 
+A standalone AppKit owner holds finite and repeating tracks when its window is miniaturized or occluded, or the app is hidden. Restoring visibility preserves a manual pause.
+
 `motionScope(view).own(resource)` coordinates window activity and disposal. Use `configure({ timeScale, reducedMotion })` for AppKit defaults and `motionBehaviors` for exclusive named runs. Pass `haptic: 'light'` in an owner transition to request feedback on arrival. Impacts require pressure-capable contact, an active window and enabled motion. The light, medium and heavy styles map to generic, alignment and level change.
 
 <Clip name="appkit-window-activity" caption="macOS 26.6.2, AppKit. The window is miniaturized and restored by script. Its recording goes dark while it is offscreen. The upper button resumes automatically. The lower button keeps its manual pause until play is called." />
