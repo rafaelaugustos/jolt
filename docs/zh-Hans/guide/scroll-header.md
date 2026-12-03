@@ -101,7 +101,7 @@ page.cancelRefresh()
 
 ### 指示器的颜色、自绘与播报 {#refresh-indicator}
 
-**RC.18.4 之后的源码更新，尚未发布。** 圆环的颜色是选项，可以在不重建控制器的情况下更改：
+**自 0.1.0-rc.19 起提供。** 圆环的颜色是选项，可以在不重建控制器的情况下更改：
 
 ```ts
 const page = scrollHeader(list, {

@@ -1,6 +1,6 @@
 # Efeitos de imagem
 
-Equivalente experimental na Web: consulte [partículas, superfícies e imagens](./web-surfaces). Disponível desde a RC.10.
+Equivalente na Web: consulte [partículas, superfícies e imagens](./web-surfaces). Disponível desde a RC.10.
 
 `imageEffect()` aplica ripple, distorção por toque, dissolve e máscaras líquidas em uma `Image` do NativeScript. Recompile o aplicativo nativo depois da instalação. O alvo deve ter uma imagem raster carregada, com textura de vídeo local opcional no iOS. Árvores de views, SVG e imagens animadas continuam fora deste contrato.
 

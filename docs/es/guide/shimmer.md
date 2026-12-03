@@ -74,7 +74,7 @@ placeholder()
 
 ## Compatibilidad {#compatibility}
 
-**Código posterior a RC.18.4, aún no publicado.** Android dibuja el mismo barrido, con la misma opción y el mismo valor predeterminado, una vez que la app se recompila con el código nativo de esta versión. Sin ese código, `shimmer()` devuelve un handle inerte que ya está `disposed`.
+**Desde 0.1.0-rc.19.** Android dibuja el mismo barrido, con la misma opción y el mismo valor predeterminado, una vez que la app se recompila con el código nativo de esta versión. Sin ese código, `shimmer()` devuelve un handle inerte que ya está `disposed`.
 
 <Clip name="shimmer-android" caption="Emulador Android 16 (API 36): la banda recorre la tarjeta de esqueleto, sigue un cambio de tamaño, Stop devuelve la tarjeta a su estado normal y Start reanuda el barrido. Toques reales por ADB, velocidad original; no es evidencia de un dispositivo físico." />
 

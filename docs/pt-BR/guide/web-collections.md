@@ -1,6 +1,6 @@
 # Montagem, coleções e scroll horizontal na Web
 
-**Disponível desde a 0.1.0-rc.8.** As adições atendem às #334, #336 e #337. O runtime experimental `/web` funciona diretamente ou com Vue, sem exigir outro motor de animação nos componentes.
+**Disponível desde a 0.1.0-rc.8.** As adições atendem às #334, #336 e #337. O runtime `/web` funciona diretamente ou com Vue, sem exigir outro motor de animação nos componentes.
 
 ## Vue e Nuxt: esperar a conexão ao documento {#nuxt}
 

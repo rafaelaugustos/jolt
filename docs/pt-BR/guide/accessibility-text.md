@@ -2,7 +2,7 @@
 
 Alguns controladores dão ao elemento que gerenciam um rótulo, um valor falado ou ações com nome. Cada um desses textos tem um padrão em inglês e uma opção que o substitui: um app traduzido não fala inglês no meio da tela, e "Meio aberto" pode ocupar o lugar de `50%`. O texto que o próprio app passa, como o `label` de um sheet ou o `label` de um alvo de drop, é falado como foi informado.
 
-As opções do NativeScript existem desde a **0.1.0-beta.17**, e o `value` do sheet desde a **0.1.0-rc.4**. A opção `accessibility` do sheet Web e os parâmetros do SwiftUI chegam depois da **0.1.0-rc.18.4** ([#563](https://github.com/rafaelaugustos/jolt/issues/563)); até lá, essas duas superfícies falam os padrões das tabelas.
+As opções do NativeScript existem desde a **0.1.0-beta.17**, e o `value` do sheet desde a **0.1.0-rc.4**. A opção `accessibility` do sheet Web e os parâmetros do SwiftUI existem desde a **0.1.0-rc.19** ([#563](https://github.com/rafaelaugustos/jolt/issues/563)); até lá, essas duas superfícies falam os padrões das tabelas.
 
 ## NativeScript {#nativescript}
 

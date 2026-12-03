@@ -64,7 +64,7 @@ An Android animator duration scale of zero counts as Reduce Motion. Other scales
 
 ## Android
 
-**Source follow-up to RC.18.4, not yet published.** Android runs both functions with the same options through `ViewAnimationUtils.createCircularReveal`, with no additional native code. The platform animator owns the clip, which changes a few details:
+**Since 0.1.0-rc.19.** Android runs both functions with the same options through `ViewAnimationUtils.createCircularReveal`, with no additional native code. The platform animator owns the clip, which changes a few details:
 
 - The center is fixed for each animation. Interrupting without a point continues from the circle on screen. Passing a new point starts there with the current radius.
 - The platform removes the clip when the animator ends or is cancelled. `stop()`, a superseding call, a size change, a replaced native view and unloading all resolve `false` and leave no clip on the view.

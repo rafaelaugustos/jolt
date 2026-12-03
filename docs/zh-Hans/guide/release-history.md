@@ -1,5 +1,11 @@
 # 版本历史
 
+## 0.1.0-rc.19 — Android 圆形显示、面板返回预览、Web 无限重复与桌面弹簧 {#rc-19}
+
+RC.19 补上了逐篇对照指南与源码时发现的十二处差距。Android 可运行 `reveal()` 和 `conceal()`，底部面板会在提交前跟随 Android 返回手势。NativeScript 入口新增可直接调用的 `haptic()`、用于 `ScrollView` 内视图的 `viewportEnter`、可暂停的效果句柄，以及 Web 已有的控制器方法。Web 的 `animate()` 接受 `repeat: Infinity`，AppKit 和 Windows owner 可播放弹簧、成组属性和延迟。流光效果和加载指示器可在 Android 上绘制，桌面 owner 默认围绕中心缩放和旋转，也可通过 `origin` 指定支点。下拉刷新圆环可以换色或替换，Web 面板和 SwiftUI 组件的内置无障碍文本可以翻译，文档构建会检查指南中提到的入口和版本。Web 运行时及其 Vue 适配器不再标为实验性；React DOM、Angular、Svelte 和 Solid 适配器以及检查与回放工具仍为测试版。
+
+[Android 圆形显示](./reveal#android) · [面板返回预览](./bottom-sheet#android-predictive-back) · [刷新指示器](./scroll-header#refresh-indicator) · [视口入场](./lists#viewport-enter) · [无限重复](./web-runtime#endless-repeats) · [桌面弹簧](./native-properties#desktop-springs) · [Android 流光效果](./shimmer) · [Android 加载指示器](./loaders) · [桌面支点](./native-properties#desktop-origin) · [无障碍文本](./accessibility-text) · [Release](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.19)
+
 ## 0.1.0-rc.18.4 — 从卡片的显示位置开始拖动 {#rc-18-4}
 
 RC.18.4 修复了 WebKit 中卡片在拖动开始时跳动的问题。当同一个 Web 运行时通过 Jolt 布局动画平移列时，拖动会从指针按下时卡片的显示位置开始。在 Mavis 组件目录的看板演示中，到下一帧时卡片仍停在静止的指针下方，随后可以拖放到选定的列中。

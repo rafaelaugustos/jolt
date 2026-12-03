@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 0.1.0-rc.19 (2026-12-02)
+
+- Run `reveal()` and `conceal()` on Android through the platform's circular reveal, with the options, cancellation and Reduce Motion behaviour of iOS (#558).
+- Let the AppKit and Windows owners animate several properties under one handle, with springs that start from the presented value and velocity, `delay`, the core easings and `scale`. Opacity keeps its timing under reduced motion, `timeScale` applies and `owner.resume()` continues what `owner.suspend()` held; `suspend()` no longer resolves `finished` with `false` (#559).
+- Export a callable `haptic(style, { view? })` from the NativeScript entry and `scope.haptic()`, returning what happened under the gating of the transition option (#560).
+- Add `viewportEnter` and `scope.viewportEnter()` for NativeScript views inside a Core `ScrollView`, driven by scroll and layout events (#561).
+- Let `scrollHeader()` recolour its pull-to-refresh ring, follow a theme switch with `setRefreshIndicator()`, hide the ring with `refreshIndicator: false` and announce refreshes through `refreshAnnouncements` (#562).
+- Accept `accessibility: { label, value(point) }` on the Web bottom sheet and take the spoken text of `JoltBottomSheet`, `JoltReorderList`, `joltGestures` and the drop modifiers as SwiftUI parameters (#563).
+- Accept `repeat: Infinity` with `repeatType` and `repeatDelay` in the Web `animate()` and the scope, pausing in hidden documents and suspended scopes and leaving no style behind on stop (#564).
+- Bring the guides back in step with the source, list every public entry in the install table and the API reference, and fail the docs build when a guide names an entry that is not exported or an older release in an install command (#565).
+- Return callable handles with `pause`, `play`, `suspend` and `resume` from native `shimmer`, `loader`, `particles` and `confetti`; pause and resume `animateText` and `rollTo`; add `springValue.stop()` and `jump()`, `gestures()` `onMove` and `onSettled`, `reorder().moveTo()`, key-based `scrollToItem` and an exported `currentKeyboard()` (#566).
+- Preview a bottom sheet dismissal with the Android 14 back gesture through the `predictiveBack` option. A back with nothing to preview still reaches `activityBackPressedEvent` listeners (#567).
+- Draw `shimmer()` and `loader()` on Android with the options and defaults of iOS, as an overlay drawable repeated by a native animator that stops while the view is not drawn; the effect handles now pause and resume there too (#557).
+- Scale and rotate the AppKit and Windows owners around the centre by default, with an `origin` option on the owner and in `configure()` (#570).
+- The Web runtime (`/web`) and its Vue adapter (`/web/vue`) are no longer marked experimental in the guides. The React DOM, Angular, Svelte and Solid Web adapters and the inspection and replay tools remain Beta.
+
 ## 0.1.0-rc.18.4 (2026-11-30)
 
 - When a pointer grabs a card in a column moving under Jolt’s Web layout animation, hold the translation displayed at pointer-down. This fixes a WebKit jump before the first drag movement. The pinned Mavis Kanban check compares the column’s position at contact with its position after capture (#550).

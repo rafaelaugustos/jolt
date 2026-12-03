@@ -74,7 +74,7 @@ placeholder()
 
 ## Compatibility
 
-**Source follow-up to RC.18.4, not yet published.** Android draws the same sweep, with the same option and default, once the app is rebuilt with this version's native code. Without that code, `shimmer()` returns an inert handle that is already `disposed`.
+**Since 0.1.0-rc.19.** Android draws the same sweep, with the same option and default, once the app is rebuilt with this version's native code. Without that code, `shimmer()` returns an inert handle that is already `disposed`.
 
 <Clip name="shimmer-android" caption="Android 16 (API 36) emulator: the band sweeps the skeleton card, follows a resize, Stop restores the card and Start sweeps again. Real ADB taps, original speed; not physical-device evidence." />
 

@@ -74,7 +74,7 @@ placeholder()
 
 ## Compatibilidade
 
-**Código posterior à RC.18.4, ainda não publicado.** O Android desenha a mesma passagem, com a mesma opção e o mesmo padrão, depois que o app é recompilado com o código nativo desta versão. Sem esse código, `shimmer()` retorna um handle inerte que já está `disposed`.
+**Desde a 0.1.0-rc.19.** O Android desenha a mesma passagem, com a mesma opção e o mesmo padrão, depois que o app é recompilado com o código nativo desta versão. Sem esse código, `shimmer()` retorna um handle inerte que já está `disposed`.
 
 <Clip name="shimmer-android" caption="Emulador Android 16 (API 36): a faixa percorre o card de esqueleto, acompanha um redimensionamento, Stop devolve o card ao normal e Start recomeça a passagem. Toques reais via ADB, velocidade original; não é evidência de aparelho físico." />
 

@@ -1,6 +1,6 @@
 # Portable composition
 
-Available in `0.1.0-rc.12.1`, from [PR #428](https://github.com/rafaelaugustos/jolt/pull/428) (#424–#427, #386 and #385). Existing native contracts share definitions, policy and lifecycle with browser adapters. Install matching package versions and rebuild native apps. Web APIs remain experimental. #385 now has approved emulated acceptance; physical delivery and accuracy remain unverified.
+Available in `0.1.0-rc.12.1`, from [PR #428](https://github.com/rafaelaugustos/jolt/pull/428) (#424–#427, #386 and #385). Existing native contracts share definitions, policy and lifecycle with browser adapters. Install matching package versions and rebuild native apps. #385 now has approved emulated acceptance; physical delivery and accuracy remain unverified.
 
 ## Retained ownership {#lifecycle}
 

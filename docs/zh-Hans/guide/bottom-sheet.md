@@ -56,7 +56,7 @@ scope.dispose()
 
 ## Android 预测性返回 {#android-predictive-back}
 
-**RC.18.4 之后的源码更新，尚未发布。** 在 Android 14（API 34）及更高版本上，可关闭的工作表会在返回手势提交之前跟随它移动。应用需要在清单中启用预测性返回，并使用此版本的原生代码重新构建：
+**自 0.1.0-rc.19 起提供。** 在 Android 14（API 34）及更高版本上，可关闭的工作表会在返回手势提交之前跟随它移动。应用需要在清单中启用预测性返回，并使用此版本的原生代码重新构建：
 
 ```xml
 <application android:enableOnBackInvokedCallback="true">
