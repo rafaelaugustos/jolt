@@ -531,6 +531,120 @@ describe('bottom sheet handle actions', () => {
     expect(mocks.offMotion).toHaveBeenCalledTimes(1)
   })
 
+  it('reports back for a committed preview and drag for a drag, and lets onBack keep the sheet', () => {
+    const onChange = vi.fn(),
+      onDismiss = vi.fn()
+    let allow = false
+    const onBack = vi.fn(() => allow)
+    const { sheet, input, preview, emit } = backFixture({ onChange, onDismiss, onBack })
+    sheet.open('50%')
+    expect(onChange).toHaveBeenLastCalledWith('50%', 'program')
+    const rest = input.settleTo.mock.calls.at(-1)![0].y
+    const closed = mocks.gestures.mock.calls.at(-1)![1].initial.y
+    input.advance(rest)
+    emit('started', 0)
+    emit('committed', 24)
+    expect(onBack).toHaveBeenCalledTimes(1)
+    expect(input.jumpTo).toHaveBeenLastCalledWith({ y: rest + 24 })
+    expect(preview.adopt).toHaveBeenCalledTimes(1)
+    expect(input.settleTo).toHaveBeenLastCalledWith({ y: rest })
+    expect(sheet.snapPoint).toBe('50%')
+    expect(preview.active).toHaveBeenLastCalledWith(true)
+    expect(onChange).toHaveBeenCalledTimes(1)
+    input.advance(rest)
+    allow = true
+    emit('started', 0)
+    emit('committed', 24)
+    expect(onBack).toHaveBeenCalledTimes(2)
+    expect(input.settleTo).toHaveBeenLastCalledWith({ y: closed })
+    expect(onChange).toHaveBeenLastCalledWith(null, 'back')
+    input.advance(closed)
+    expect(onDismiss).toHaveBeenLastCalledWith('back')
+    sheet.open('50%')
+    input.advance(rest)
+    input.release(closed - 40, 2000)
+    expect(onChange).toHaveBeenLastCalledWith(null, 'drag')
+    input.advance(closed)
+    expect(onDismiss).toHaveBeenLastCalledWith('drag')
+    expect(onBack).toHaveBeenCalledTimes(2)
+  })
+
+  it('reports the backdrop, accessibility actions and calls, and the cause of the close that settled', () => {
+    const onChange = vi.fn(),
+      onDismiss = vi.fn()
+    const { sheet, input, backdrop } = fixture({ onChange, onDismiss })
+    const closed = mocks.gestures.mock.calls.at(-1)![1].initial.y
+    const run = (label: string) =>
+      (mocks.actions.mock.calls.at(-1)![1] as { label: string; run(): void }[])
+        .find((action) => action.label === label)!
+        .run()
+    const rest = () => input.advance(input.settleTo.mock.calls.at(-1)![0].y)
+    run('Expand')
+    rest()
+    expect(onChange).toHaveBeenLastCalledWith('content', 'accessibility')
+    notify(backdrop, 'tap')
+    expect(onChange).toHaveBeenLastCalledWith(null, 'backdrop')
+    input.advance(closed - 100)
+    input.contactStart()
+    expect(onChange).toHaveBeenLastCalledWith('content', 'drag')
+    expect(onDismiss).not.toHaveBeenCalled()
+    run('Dismiss')
+    expect(onChange).toHaveBeenLastCalledWith(null, 'accessibility')
+    input.advance(closed)
+    expect(onDismiss).toHaveBeenLastCalledWith('accessibility')
+    sheet.open('90%')
+    rest()
+    notify(backdrop, 'tap')
+    input.advance(closed - 100)
+    sheet.dismiss()
+    input.advance(closed)
+    expect(onDismiss).toHaveBeenLastCalledWith('backdrop')
+    sheet.open('90%')
+    rest()
+    notify(backdrop, 'tap')
+    input.advance(closed - 100)
+    input.contactStart()
+    sheet.dismiss()
+    expect(onChange).toHaveBeenLastCalledWith(null, 'program')
+    input.advance(closed)
+    expect(onDismiss).toHaveBeenCalledTimes(3)
+    expect(onDismiss).toHaveBeenLastCalledWith('program')
+  })
+
+  it('asks onBack before a back without a preview and consumes that back either way', () => {
+    mocks.backPreview.mockReturnValue(undefined)
+    const onChange = vi.fn()
+    let answer: () => boolean | void = () => false
+    const { sheet } = fixture({ onChange, onBack: () => answer() })
+    const back = () => {
+      const event = {
+        eventName: 'activityBackPressed',
+        object: Application.android,
+        cancel: false,
+      }
+      Application.android.notify(event)
+      return event.cancel
+    }
+    sheet.open('50%')
+    expect(back()).toBe(true)
+    expect(sheet.isOpen).toBe(true)
+    answer = () => {
+      throw new Error('router failed')
+    }
+    expect(back()).toBe(true)
+    expect(onChange).toHaveBeenLastCalledWith(null, 'back')
+    expect(back()).toBe(false)
+    sheet.open('50%')
+    answer = () => sheet.dispose()
+    expect(back()).toBe(true)
+    expect(sheet.disposed).toBe(true)
+    const locked = vi.fn()
+    fixture({ dismissible: false, onBack: locked }).sheet.open('50%')
+    expect(back()).toBe(false)
+    expect(locked).not.toHaveBeenCalled()
+    expect(() => fixture({ onBack: true as never })).toThrow('Sheet callbacks')
+  })
+
   it('attaches no back preview when it is disabled or the sheet cannot be dismissed', () => {
     mocks.backPreview.mockReturnValue(undefined)
     fixture({ predictiveBack: false }).sheet.open('50%')
