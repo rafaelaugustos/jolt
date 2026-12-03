@@ -5,6 +5,57 @@ import XCTest
 #endif
 
 final class SwiftUIAcceptance: XCTestCase {
+  #if os(iOS) && compiler(>=6.4)
+    @available(iOS 27, *)
+    @MainActor private func expectSpeech(_ fragment: String) throws {
+      let reader = XCUIDevice.shared.voiceOverService
+      let deadline = Date().addingTimeInterval(5)
+      var last = ""
+      repeat {
+        last = (try? reader.currentSpeech().utterance) ?? ""
+        if last.localizedCaseInsensitiveContains(fragment) { return }
+        Thread.sleep(forTimeInterval: 0.1)
+      } while Date() < deadline
+      XCTFail("Expected VoiceOver to speak \(fragment), last utterance was \(last)")
+    }
+
+    @available(iOS 27, *)
+    @MainActor private func activateWithReader(_ element: XCUIElement, label: String) throws {
+      XCTAssertTrue(element.waitForExistence(timeout: 5))
+      let point = CGPoint(x: element.frame.midX, y: element.frame.midY)
+      XCTAssertNil(JoltNativeTap(point))
+      try expectSpeech(label)
+      XCTAssertNil(JoltReaderDoubleTap(point))
+    }
+
+    @MainActor func testRefreshVoiceOver() throws {
+      guard #available(iOS 27, *) else { throw XCTSkip("Requires the VoiceOver service") }
+      let app = lab("--refresh-studio")
+      let reader = XCUIDevice.shared.voiceOverService
+      let enabled = reader.isEnabled
+      defer { if !enabled { try? reader.disable() } }
+      try reader.enable()
+      try activateWithReader(app.buttons["refresh-go"], label: "Refresh")
+      try expectSpeech("Refreshing trails")
+      try expectSpeech("Trails updated")
+    }
+
+    @MainActor func testNavigationVoiceOver() throws {
+      guard #available(iOS 27, *) else { throw XCTSkip("Requires the VoiceOver service") }
+      let app = lab("--route-studio")
+      let reader = XCUIDevice.shared.voiceOverService
+      let enabled = reader.isEnabled
+      defer { if !enabled { try? reader.disable() } }
+      try reader.enable()
+      try activateWithReader(app.buttons["route-row-2"], label: "Walk 2")
+      XCTAssertTrue(app.buttons["route-back"].waitForExistence(timeout: 5))
+      try expectSpeech("Walk 2")
+      try activateWithReader(app.buttons["route-back"], label: "Back")
+      XCTAssertTrue(app.buttons["route-row-2"].waitForExistence(timeout: 5))
+      try expectSpeech("Walk 2")
+      XCTAssertTrue(try reader.moveForward().utterance.contains("Walk 3"))
+    }
+  #endif
   @MainActor func testImageStudio() {
     let app = lab("--image-studio")
     let image = app.descendants(matching: .any)["fx-image"].firstMatch
@@ -94,6 +145,21 @@ final class SwiftUIAcceptance: XCTestCase {
     XCTAssertTrue(wait { self.label(app,"lazy-status").contains("Row 1 at 1000") }, label(app,"lazy-status"))
     cue("stop")
   }
+  @MainActor func testRoundedBorderHitRegion() {
+    let app = lab("--border-hit-lab")
+    let tile = app.buttons["rounded-tile"]
+    XCTAssertTrue(tile.waitForExistence(timeout: 8))
+    let corner = tile.coordinate(withNormalizedOffset: .init(dx: 0.01, dy: 0.01))
+    #if os(macOS)
+      corner.click()
+    #else
+      XCTAssertNil(JoltNativeTap(corner.screenPoint))
+    #endif
+    XCTAssertTrue(wait { self.label(app, "hit-result").contains("Canvas") })
+    click(tile)
+    XCTAssertTrue(wait { self.label(app, "hit-result").contains("Tile") })
+  }
+
   @MainActor func testBadgeStudio() {
     let app = lab("--badge-studio")
     let surface = app.buttons["badge-surface"]

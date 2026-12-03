@@ -98,6 +98,8 @@ En iOS, `video: { src: absoluteLocalPath, loop: true }` añade vídeo local sile
 
 Aplica `joltImageEffect` a una imagen SwiftUI cargada. Liquid usa una fase repetida. Ripple, distortion y dissolve usan progreso de 0 a 1. Pasa el contacto como UnitPoint dentro de la imagen y la amplitud en puntos (0–128). Metal dibuja dentro de los límites originales en iOS 17 y macOS 14 o posteriores. Mantén la fase en el ámbito de la vista para detener el reloj al salir. Reducir movimiento muestra la imagen original. Las imágenes del navegador usan los efectos Web existentes. Los vídeos comprueban el renderizado.
 
+Si Xcode solicita las herramientas de Metal al compilar los shaders, instálalas con `xcodebuild -downloadComponent MetalToolchain`.
+
 ```swift
 photo.resizable().joltImageEffect(.ripple, phase: phase, center: contact, amplitude: 22)
 ```

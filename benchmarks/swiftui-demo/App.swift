@@ -16,6 +16,8 @@ import SwiftUI
       RouteStudio()
     } else if ProcessInfo.processInfo.arguments.contains("--lazy-studio") {
       LazyStudio()
+    } else if ProcessInfo.processInfo.arguments.contains("--border-hit-lab") {
+      BorderHitLab()
     } else if ProcessInfo.processInfo.arguments.contains("--badge-studio") {
       BadgeStudio()
     } else if ProcessInfo.processInfo.arguments.contains("--composer-studio") {

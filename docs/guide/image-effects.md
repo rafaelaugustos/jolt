@@ -181,6 +181,8 @@ Stopped handles retain the last diagnostic counters/status, with current owned t
 
 Apply `joltImageEffect` to a loaded SwiftUI image. Liquid takes a repeating phase. Ripple, distortion and dissolve take progress from 0 to 1. Pass the contact point as a UnitPoint in the displayed image and amplitude in points (0–128). Jolt draws the Metal shader inside the original bounds on iOS 17 and macOS 14 or later. Own the phase in the view scope so disappearance stops the clock. Reduce Motion displays the unchanged image. Browser images use the existing Web effects. The recordings check rendering only.
 
+If Xcode requests the Metal toolchain when building these shaders, install it with `xcodebuild -downloadComponent MetalToolchain`.
+
 ```swift
 photo.resizable().joltImageEffect(.ripple, phase: phase, center: contact, amplitude: 22)
 ```

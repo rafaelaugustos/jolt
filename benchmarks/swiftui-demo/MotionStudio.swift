@@ -44,6 +44,26 @@ private struct BadgePreview: View {
       .offset(y: lift.value)
   }
 }
+struct BorderHitLab: View {
+  @StateObject private var model = BadgeModel()
+  @State private var result = "Ready"
+  var body: some View {
+    VStack {
+      ZStack {
+        Button { result = "Canvas" } label: {
+          Rectangle().fill(.gray.opacity(0.2)).frame(width: 260, height: 220)
+        }.accessibilityLabel("Canvas")
+        Button { result = "Tile" } label: {
+          Color.teal.frame(width: 200, height: 200)
+        }
+        .joltBorder(radius: model.radius, width: model.width, color: model.color)
+        .accessibilityLabel("Rounded tile").accessibilityIdentifier("rounded-tile")
+      }.buttonStyle(.plain)
+      Text(result).accessibilityIdentifier("hit-result")
+    }.onAppear { try? model.radius.set(100) }
+  }
+}
+
 struct BadgeStudio: View {
   @StateObject private var model = BadgeModel()
   @State private var result = "Ready"

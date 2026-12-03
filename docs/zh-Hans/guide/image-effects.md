@@ -98,6 +98,8 @@ iOS 的 `video: { src: absoluteLocalPath, loop: true }` 接受无声本地视频
 
 对已加载的 SwiftUI 图像使用 `joltImageEffect`。液体变形使用循环相位，波纹、接触变形和溶解使用 0 到 1 的进度。以显示图像内的 UnitPoint 传入接触位置，振幅单位为点（0–128）。Metal 在 iOS 17 和 macOS 14 或更新版本中于原始边界内绘制。将相位归属于视图作用域可在视图离开时停止时钟。减少动态效果时显示原图。浏览器沿用 Web 图像效果。视频仅验证渲染。
 
+如果 Xcode 在编译着色器时提示缺少 Metal 工具链，请运行 `xcodebuild -downloadComponent MetalToolchain`。
+
 ```swift
 photo.resizable().joltImageEffect(.ripple, phase: phase, center: contact, amplitude: 22)
 ```
