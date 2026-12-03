@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { spawn, execFileSync } from 'node:child_process'
+import { once } from 'node:events'
 import { createRequire } from 'node:module'
 import { setTimeout as wait } from 'node:timers/promises'
 import {
@@ -46,8 +48,55 @@ const done = async (handle) =>
     await Promise.race([handle.finished, wait(5000).then(() => 'timeout')]),
     true,
   )
+let recorder, recorded
 try {
   await wait(450)
+  if (process.argv[2]) {
+    const r = JSON.parse(
+      execFileSync(
+        'pwsh',
+        [
+          '-NoProfile',
+          '-File',
+          'benchmarks/desktop-motion/window-bounds.ps1',
+          '-WindowHandle',
+          String(window.hwnd),
+        ],
+        { encoding: 'utf8' },
+      ),
+    )
+    recorder = spawn(
+      'ffmpeg',
+      [
+        '-hide_banner',
+        '-loglevel',
+        'error',
+        '-y',
+        '-f',
+        'gdigrab',
+        '-framerate',
+        '24',
+        '-offset_x',
+        String(r.x),
+        '-offset_y',
+        String(r.y),
+        '-video_size',
+        r.width + 'x' + r.height,
+        '-i',
+        'desktop',
+        '-vf',
+        'pad=ceil(iw/2)*2:ceil(ih/2)*2',
+        '-c:v',
+        'libx264',
+        '-pix_fmt',
+        'yuv420p',
+        process.argv[2],
+      ],
+      { stdio: ['pipe', 'inherit', 'inherit'] },
+    )
+    recorded = once(recorder, 'exit')
+    await wait(800)
+  }
   const arrival = stagger(
     owners.slice(0, 3),
     { opacity: [0.1, 1], x: [32, 0] },
@@ -194,6 +243,10 @@ try {
   assert.equal(owners[0].read('x'), 0)
   console.log('Windows region, layout, scroll, loop, pointer and reduction passed.')
 } finally {
+  if (recorder) {
+    recorder.stdin.end('q')
+    assert.equal((await recorded)[0], 0)
+  }
   for (const dispose of cleanup) dispose()
   for (const owner of owners) owner.dispose()
   clearInterval(pump)
