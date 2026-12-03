@@ -1,10 +1,10 @@
 {
   "baseline": {
-    "version": "0.1.0-rc.21",
-    "commit": "6712823d1792032d5c948e72f411e0fef59d1084",
+    "version": "0.1.0-rc.22",
+    "commit": "0b864db55e329af0f777e009f414eb540e0982f3",
     "audited": "2026-12-03",
     "scope": "Runtime exports, WebRuntime and native/Web keyframe properties. Type-only exports and nested options still need behavioral conformance; inventory coverage does not prove full parity.",
-    "acceptanceScope": "Maintainer selected simulators/emulators only for this delivery on 2026-11-03. The RC.21 AppKit acceptance also used a physical Force Touch trackpad for magnification, rotation and the tactile pulse."
+    "acceptanceScope": "Maintainer selected simulators/emulators only for this delivery on 2026-11-03. The RC.21 AppKit acceptance also used a physical Force Touch trackpad for magnification, rotation and the tactile pulse. RC.22 also covered physical iPhone tilt and Mac trackpad gestures, iOS Simulator VoiceOver, real AppKit and XAML windows, and virtual reorder across Chromium, Firefox and WebKit."
   },
   "inventory": {
     "modules": [
@@ -4058,6 +4058,41 @@
         "test/gestures.spec.ts",
         "test/reorder.spec.ts",
         "test/scroll-header.spec.ts"
+      ]
+    },
+    {
+      "id": "swiftui-screens-and-playback",
+      "issues": [597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 608],
+      "status": "accepted",
+      "limit": "iOS 17 and macOS 14 SwiftUI screens support endless tracks, time scaling, haptics, interactive routes, image effects, borders, maps and lazy reorder. Software keyboard and live Core Motion are iOS-specific. The physical iPhone sensor and Mac photo zoom were accepted without recordings. The device-motion recording uses simulator replay.",
+      "evidence": [
+        "packages/swiftui/Tests/JoltSwiftUITests/PortableStudioTests.swift",
+        "benchmarks/swiftui-demo/UITests.swift",
+        "docs/guide/device-sensors.md",
+        "docs/guide/reorder.md"
+      ]
+    },
+    {
+      "id": "web-windowed-reorder-and-rich-exits",
+      "issues": [607, 611, 612],
+      "status": "accepted",
+      "limit": "Vertical windowed reorder requires full logical keys, application-owned row geometry and a pin on the active DOM row. Static exit copies and repeating gradient angles retain their documented limits. Accepted in Chromium, Firefox and WebKit.",
+      "evidence": [
+        "src/web/reorder.ts",
+        "src/web/gradient.ts",
+        "src/web/static-exit.ts",
+        "benchmarks/web-gestures/gestures.spec.ts"
+      ]
+    },
+    {
+      "id": "desktop-endless-attachment",
+      "issues": [610],
+      "status": "accepted",
+      "limit": "AppKit and XAML hold native playback when a view detaches from a visible window. An explicit pause survives reattachment. The Windows recording comes from the XAML runner.",
+      "evidence": [
+        "src/desktop/windows-region.ts",
+        "test/desktop-motion.spec.ts",
+        "docs/guide/native-properties.md"
       ]
     }
   ]

@@ -1,5 +1,15 @@
 # Release history
 
+## 0.1.0-rc.22 — SwiftUI screens and windowed lists {#rc-22}
+
+SwiftUI gains endless playback, per-track time scaling, haptics, device tilt and a keyboard-following composer on iOS. Scroll headers can refresh, and a shared list row can open a detail and return to its source. Photo zoom, rounded hit regions, Metal image effects, MapKit camera flights and SceneKit properties run on iOS and macOS.
+
+A single drag can move the first of 1,000 rows to the last position in a SwiftUI lazy list or a windowed browser list. Web gradients can rotate indefinitely. Departing Web rows preserve static controls, inline SVG and generated text. AppKit and Windows XAML hold endless playback while the animated view is detached.
+
+The maintainer verified device tilt on a physical iPhone and pinch, rotation and photo zoom on a Mac trackpad. The phone and Mac photo checks were accepted without recording. The guides label simulator replay, physical trackpad and browser footage separately.
+
+[SwiftUI photo zoom](./photo-zoom#swiftui-photo) · [Windowed Web reorder](./reorder#web-virtual-reorder) · [Desktop playback](./native-properties#desktop-detachment)
+
 ## 0.1.0-rc.21 — Desktop regions and AppKit motion {#rc-21}
 
 AppKit and Windows can stagger keyed controls, animate layout changes and link motion to scrolling or the pointer. Both entries support endless repeats.

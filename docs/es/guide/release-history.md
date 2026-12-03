@@ -1,5 +1,15 @@
 # Historial de versiones
 
+## 0.1.0-rc.22 — Pantallas SwiftUI y listas virtualizadas {#rc-22}
+
+SwiftUI incorpora reproducción infinita, escala de tiempo por animación, respuesta háptica, inclinación del dispositivo y un compositor que sigue al teclado en iOS. La cabecera puede actualizar la lista y una transición compartida devuelve el detalle a su fila de origen. El zoom de fotos, las áreas de toque redondeadas, los efectos Metal, los vuelos de cámara de MapKit y las propiedades de SceneKit funcionan en iOS y macOS.
+
+Un arrastre lleva la primera de 1.000 filas hasta la última posición en una lista de carga diferida de SwiftUI o en una lista virtualizada de la Web. Los degradados Web pueden girar de forma continua y las filas que salen conservan los controles estáticos, SVG en línea y texto generado. AppKit y Windows XAML pausan la repetición cuando la vista sale de la ventana.
+
+El mantenedor verificó la inclinación en un iPhone físico y la pinza, la rotación y el zoom de fotos en el trackpad de un Mac. Las pruebas del iPhone y de la foto en el Mac se aceptaron sin grabación. Las guías identifican las grabaciones del simulador, del trackpad físico y del navegador.
+
+[Zoom de fotos en SwiftUI](./photo-zoom#swiftui-photo) · [Reordenación virtual en la Web](./reorder#web-virtual-reorder) · [Reproducción de escritorio](./native-properties#desktop-detachment)
+
 ## 0.1.0-rc.21 — Regiones de escritorio y animaciones de AppKit {#rc-21}
 
 En AppKit y Windows, los controles pueden entrar en secuencia, animar cambios de disposición y responder al desplazamiento o al puntero. Ambas plataformas admiten bucles continuos.
