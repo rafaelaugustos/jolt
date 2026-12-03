@@ -32,11 +32,19 @@ Start a linear or conic gradient at zero degrees. The handle can pause and resum
 
 ```ts
 const paint = scope.gradient(card, {
-  type: 'linear', colors: ['#4135c2', '#ef647d'], angle: 0,
+  type: 'linear',
+  colors: ['#4135c2', '#ef647d'],
+  angle: 0,
 })
-const turn = paint.animate({ angle: 360 }, {
-  type: 'tween', ease: 'linear', duration: 1400, repeat: Infinity,
-})
+const turn = paint.animate(
+  { angle: 360 },
+  {
+    type: 'tween',
+    ease: 'linear',
+    duration: 1400,
+    repeat: Infinity,
+  },
+)
 // turn.pause(), turn.play(), turn.stop(), paint.dispose()
 ```
 
