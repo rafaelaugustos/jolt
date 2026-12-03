@@ -442,6 +442,8 @@ function appKit(flipped = false) {
   const removed: unknown[] = []
   const values: Record<string, number> = {}
   const animations: { key: string; duration: number; values: number[] }[] = []
+  const attached = new Map<string, unknown>()
+  let committed: Record<string, number> | undefined
   const layer = {
     anchorPoint: { x: 0, y: 0 },
     position: { x: frame.x, y: frame.y },
@@ -451,9 +453,22 @@ function appKit(flipped = false) {
     setValueForKeyPath: (value: number, key: string) => {
       values[key] = value
     },
-    presentationLayer: () => null,
-    addAnimationForKey: (animation: never) => animations.push(animation),
-    removeAnimationForKey: () => {},
+    presentationLayer: () =>
+      committed
+        ? ({
+            valueForKeyPath: (key: string) =>
+              committed![key] ?? (key === 'opacity' || key.includes('scale') ? 1 : 0),
+          } as never)
+        : null,
+    addAnimationForKey: (animation: never, key: string) => {
+      animations.push(animation)
+      attached.set(key, animation)
+    },
+    removeAnimationForKey: (key: string) => attached.delete(key),
+    animationKeys: () =>
+      attached.size
+        ? { count: attached.size, objectAtIndex: (i: number) => [...attached.keys()][i] }
+        : null,
   }
   const center = {
     addObserverForNameObjectQueueUsingBlock(
@@ -501,8 +516,13 @@ function appKit(flipped = false) {
     animations,
     removed,
     observers,
+    attached,
     notify: (name: string) =>
       observers.find((observer) => observer.name === name)!.block(),
+    // Core Animation shows model changes on the presentation layer only after the run loop flushes.
+    commit(presented: Record<string, number> = {}) {
+      committed = { ...values, ...presented }
+    },
     // What AppKit does to the layer of a layer-backed view when its frame changes.
     setFrame(x: number, y: number, width: number, height: number) {
       Object.assign(frame, { x, y, width, height })
@@ -591,6 +611,37 @@ it('moves the AppKit anchor to the origin and restores it after a frame change',
 
   owner.dispose()
   expect(kit.removed).toEqual([1, 2])
+})
+
+it('starts an AppKit animation from an instant pose made in the same turn', async () => {
+  const kit = appKit()
+  const owner = appKitMotion(kit.view, { reducedMotion: 'never' })
+  kit.commit()
+  const x = 'transform.translation.x'
+  const pose = owner.animate('x', 40, { reducedMotion: true })
+  owner.animate('x', 0, { duration: 400 })
+  expect(await pose.finished).toBe(true)
+  expect(kit.animations.at(-1)!.values[0]).toBe(40)
+  expect(kit.values[x]).toBe(0)
+
+  owner.animate({ opacity: 0.2 }, { duration: 200 })
+  kit.commit({ [x]: 25, opacity: 0.6 })
+  owner.animate({ x: 80 }, { duration: 300, bounce: 0 })
+  expect(kit.animations.at(-1)!.values[0]).toBe(25)
+
+  owner.stop()
+  expect(kit.values[x]).toBe(25)
+  expect(kit.values.opacity).toBe(0.6)
+  expect(kit.attached.size).toBe(0)
+  owner.animate({ opacity: 0 }, { reducedMotion: true })
+  owner.animate({ opacity: 1 }, { duration: 200 })
+  expect(kit.animations.at(-1)!.values[0]).toBe(0)
+
+  kit.attached.set('host', {})
+  kit.commit({ opacity: 0.3 })
+  owner.animate({ opacity: 0.8 }, { duration: 200 })
+  expect(kit.animations.at(-1)!.values[0]).toBe(0.3)
+  owner.dispose()
 })
 
 it('compiles delayed XAML keyframes and follows the Windows animation setting', async () => {
@@ -683,6 +734,11 @@ it('compiles delayed XAML keyframes and follows the Windows animation setting', 
   expect([transform.CenterX, transform.CenterY]).toEqual([0, 0])
   expect(transform.TranslateY).toBe(0)
   expect(initial).toEqual({ X: 0, Y: 0 })
+  settings.AnimationsEnabled = true
+  owner.animate({ x: 40 }, { reducedMotion: true })
+  owner.animate({ x: 0 }, { duration: 100, ease: 'linear' })
+  expect(stories.at(-1)!.xaml).toContain('Storyboard.TargetProperty="TranslateX"')
+  expect(stories.at(-1)!.xaml).toContain('KeyTime="00:00:00.0000000" Value="40"')
   owner.dispose()
   expect(settings.AnimationsEnabledChanged).toBeNull()
   expect(element.RenderTransformOrigin).toEqual({ X: 0, Y: 0 })
