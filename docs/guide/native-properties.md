@@ -336,3 +336,11 @@ A standalone AppKit owner holds finite and repeating tracks when its window is m
 `motionScope(view).own(resource)` coordinates window activity and disposal. Use `configure({ timeScale, reducedMotion })` for AppKit defaults and `motionBehaviors` for exclusive named runs. Pass `haptic: 'light'` in an owner transition to request feedback on arrival. Impacts require pressure-capable contact, an active window and enabled motion. The light, medium and heavy styles map to generic, alignment and level change.
 
 <Clip name="appkit-window-activity" caption="macOS 26.6.2, AppKit. The window is miniaturized and restored by script. Its recording goes dark while it is offscreen. The upper button resumes automatically. The lower button keeps its manual pause until play is called." />
+
+## Endless playback when a view leaves the window {#desktop-detachment}
+
+RC.21 accepts `repeat: Infinity` on AppKit and XAML. The RC.22 change also holds the native animation when its view leaves a window that stays visible. Reattaching resumes the current pass. A manual pause survives detachment. Cancelling while paused resolves `finished` to false. Reduced motion settles the loop and releases native playback.
+
+<Clip name="desktop-repeat-appkit" :autoplay="false" caption="macOS · AppKit. A shelf repeats, pauses, leaves the window during a spring and returns. The demo then cancels the paused handle." />
+
+<Clip name="desktop-repeat-windows" :autoplay="false" caption="Windows · XAML. A shelf repeats, pauses, leaves the window during a spring and returns. The demo then cancels the paused handle." />

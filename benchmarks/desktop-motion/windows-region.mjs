@@ -176,6 +176,34 @@ try {
   await wait(980)
   loop.stop()
   assert.equal(await loop.finished, false)
+  views[0].Content = 'Detach and resume the spring'
+  const detached = owners[0].animate(
+    { x: [0, 65] },
+    { type: 'spring', stiffness: 130, damping: 17, repeat: Infinity, repeatDelay: 160 },
+  )
+  await wait(180)
+  // The earlier layout mutation moved Shelf 1 to index 1.
+  assert.equal(rows.Children.GetAt(1).Content, views[0].Content)
+  rows.Children.RemoveAt(1)
+  rows.UpdateLayout()
+  await wait(100)
+  const position = owners[0].read('x')
+  await wait(420)
+  assert(
+    Math.abs(owners[0].read('x') - position) < 1,
+    'Detached position ' +
+      position +
+      ' then ' +
+      owners[0].read('x') +
+      ', is loaded ' +
+      views[0].IsLoaded,
+  )
+  rows.Children.InsertAt(1, views[0])
+  await wait(480)
+  detached.pause()
+  detached.cancel()
+  assert.equal(await detached.finished, false)
+  owners[0].animate({ x: 0 }, { reducedMotion: true })
   // Send native mouse input over the first two rows through the hosted HWND.
   const region = Xaml.Markup.XamlReader.Load(
     '<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Height="58" Width="300" HorizontalAlignment="Left" Background="LightBlue" />',

@@ -1,3 +1,4 @@
+import { watchViewWindow } from './appkit-region.js'
 import { arrivalFeedback } from './appkit-haptic.js'
 import { reducedMotion, onReducedMotion, appKitTimeScale } from './appkit-clock.js'
 import {
@@ -194,6 +195,7 @@ export function appKitMotion(
       // Ignore other windows. Reading view.window on every notification also
       // covers views moved between windows after owner construction.
       const notifications: unknown[] = []
+      let offAttachment: (() => void) | undefined
       if ('window' in view || view.window) {
         let presented = false
         const update = () => {
@@ -223,9 +225,11 @@ export function appKitMotion(
           notifications.push(
             frames.addObserverForNameObjectQueueUsingBlock(name, null, null, update),
           )
+        offAttachment = watchViewWindow(view, update)
         update()
       }
       return () => {
+        offAttachment?.()
         for (const token of notifications) frames.removeObserver(token)
         frames.removeObserver(resized)
         offPreference()

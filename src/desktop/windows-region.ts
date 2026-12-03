@@ -90,15 +90,22 @@ export function pointerSource(view: any): DesktopPointerSource {
 /** XamlRoot is available once the element is attached to the host. */
 export function observeHostVisibility(element: any, changed: (visible: boolean) => void) {
   let detach: (() => void) | undefined
+  let unloaded = false
   function attach() {
     detach?.()
     detach = undefined
     const root = element.XamlRoot
-    if (!root || typeof root.IsHostVisible !== 'boolean') return
+    if (!root || typeof root.IsHostVisible !== 'boolean') {
+      if (unloaded) changed(true)
+      unloaded = false
+      return
+    }
     // Some XAML Islands hosts never expose a visible root. They forward
     // suspension explicitly through the owner. Start observing hide only
     // after this root has reported that it is on screen.
     let presented = false
+    if (unloaded) changed(true)
+    unloaded = false
     const read = () => {
       if (root.IsHostVisible) presented = true
       if (presented) changed(root.IsHostVisible)
@@ -107,8 +114,16 @@ export function observeHostVisibility(element: any, changed: (visible: boolean) 
     read()
   }
   attach()
-  const unload = 'Loaded' in element ? listen(element, 'Loaded', attach) : undefined
+  // WinRT's projected events can be writable even when Proxy.has reports false.
+  const load = listen(element, 'Loaded', attach)
+  const unload = listen(element, 'Unloaded', () => {
+    unloaded = true
+    detach?.()
+    detach = undefined
+    changed(false)
+  })
   return () => {
+    load?.()
     unload?.()
     detach?.()
   }
