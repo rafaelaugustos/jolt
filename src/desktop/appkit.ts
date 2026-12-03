@@ -62,6 +62,7 @@ interface AppKitGlobals {
 }
 export function appKitMotion(
   view: {
+    window?: { occlusionState: number; miniaturized: boolean; visible: boolean } | null
     wantsLayer: boolean
     layer: AppKitLayer
     postsFrameChangedNotifications: boolean
@@ -149,9 +150,10 @@ export function appKitMotion(
           )
           animation.keyTimes = api.NSArray.arrayWithArray(track.times)
           animation.duration = track.duration / 1000
+          if (track.loop) animation.repeatCount = Number.POSITIVE_INFINITY
           transaction(() => {
             set(track.to * factor, key)
-            api.CATransaction.setCompletionBlock(done)
+            if (!track.loop) api.CATransaction.setCompletionBlock(done)
             layer.addAnimationForKey(animation, animationKey)
           })
           return () => {
@@ -166,7 +168,7 @@ export function appKitMotion(
     },
     () => Boolean(api.NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion),
     options,
-    (changed) => {
+    (changed, visibility) => {
       const frames = api.NSNotificationCenter.defaultCenter
       view.postsFrameChangedNotifications = true
       const resized = frames.addObserverForNameObjectQueueUsingBlock(
@@ -182,7 +184,36 @@ export function appKitMotion(
         null,
         () => changed(),
       )
+      // Ignore other windows. Reading view.window on every notification also
+      // covers views moved between windows after owner construction.
+      const notifications: unknown[] = []
+      if ('window' in view || view.window) {
+        let presented = false
+        const update = () => {
+          const window = view.window
+          if (!window) return
+          if (window.visible) presented = true
+          if (presented)
+            visibility(
+              Boolean(
+                window.visible && !window.miniaturized && window.occlusionState & 2,
+              ),
+            )
+        }
+        for (const name of [
+          'NSWindowDidChangeOcclusionStateNotification',
+          'NSWindowDidMiniaturizeNotification',
+          'NSWindowDidDeminiaturizeNotification',
+          'NSApplicationDidHideNotification',
+          'NSApplicationDidUnhideNotification',
+        ])
+          notifications.push(
+            frames.addObserverForNameObjectQueueUsingBlock(name, null, null, update),
+          )
+        update()
+      }
       return () => {
+        for (const token of notifications) frames.removeObserver(token)
         frames.removeObserver(resized)
         if (observer !== undefined) center!.removeObserver(observer)
       }
@@ -193,3 +224,18 @@ export function appKitMotion(
     },
   )
 }
+
+export { scrollSource, pointerSource, layoutFrame } from './appkit-region.js'
+export {
+  stagger,
+  sequence,
+  viewportEnter,
+  animateLayout,
+  scrollValue,
+  scrollLinked,
+  pointerFollow,
+} from './region.js'
+export type { DesktopRect, DesktopScrollSource, DesktopPointerSource } from './region.js'
+
+export { motionValue, springValue, bind } from './appkit-values.js'
+export { reducedMotion, onReducedMotion } from './appkit-clock.js'

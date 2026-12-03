@@ -1,0 +1,152 @@
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+import { setTimeout as wait } from 'node:timers/promises'
+import {
+  windowsMotion,
+  stagger,
+  sequence,
+  viewportEnter,
+  scrollLinked,
+  scrollSource,
+  animateLayout,
+  layoutFrame,
+  pointerFollow,
+  pointerSource,
+} from '../../dist/desktop/windows.js'
+
+const { Windows, XamlWindow, native } = createRequire(import.meta.url)(
+  '@nativescript/windows-napi',
+)
+const Xaml = Windows.UI.Xaml
+const window = new XamlWindow({ title: 'Jolt Desktop Regions', theme: 'light' })
+const scroll = new Xaml.Controls.ScrollViewer()
+const rows = new Xaml.Controls.StackPanel()
+const views = Array.from({ length: 12 }, (_, index) => {
+  const item = new Xaml.Controls.Button()
+  item.Content = 'Shelf ' + (index + 1)
+  item.Height = 58
+  rows.Children.Append(item)
+  return item
+})
+scroll.Content = rows
+window.content = scroll
+window.place({ width: 560, height: 300 })
+window.show()
+const pump = setInterval(() => native.pumpMessages(), 5)
+const owners = views.map((view) =>
+  windowsMotion(view, Windows, { reducedMotion: 'never' }),
+)
+const cleanup = []
+const done = async (handle) =>
+  assert.equal(
+    await Promise.race([handle.finished, wait(5000).then(() => 'timeout')]),
+    true,
+  )
+try {
+  await wait(450)
+  const arrival = stagger(
+    owners.slice(0, 3),
+    { opacity: [0.1, 1], x: [32, 0] },
+    { duration: 500, stagger: 250 },
+  )
+  await wait(180)
+  assert(owners[0].read('opacity') > owners[2].read('opacity'))
+  arrival.suspend()
+  const held = owners[0].read('x')
+  await wait(120)
+  assert(Math.abs(owners[0].read('x') - held) < 1)
+  arrival.resume()
+  await done(arrival)
+  await done(
+    sequence(
+      owners
+        .slice(0, 3)
+        .map((owner, i) => ({
+          owner,
+          at: i * 120,
+          values: { scale: [1, 1.06, 1] },
+          transition: { duration: 300 },
+        })),
+    ),
+  )
+  const measure = (view) => layoutFrame(view, Windows)
+  const play = animateLayout(owners, measure)
+  rows.Children.RemoveAt(0)
+  rows.Children.InsertAt(1, views[0])
+  rows.UpdateLayout()
+  let removed = false
+  const retained = owners.filter((_, i) => i !== 2)
+  await done(
+    play(retained, {
+      exit: 'fadeOut',
+      transition: { duration: 500 },
+      onExit() {
+        rows.Children.RemoveAt(2)
+        removed = true
+      },
+    }),
+  )
+  assert(removed)
+  const source = scrollSource(scroll)
+  const last = owners[8]
+  last.animate({ opacity: 0 }, { reducedMotion: true })
+  const entry = viewportEnter(
+    source,
+    [last],
+    { opacity: [0, 1] },
+    { amount: 0.5, transition: { duration: 400 } },
+  )
+  cleanup.push(entry.dispose)
+  cleanup.push(scrollLinked(source, owners[9], { x: [0, 75] }, { range: [0, 240] }))
+  scroll.ChangeView(null, 300, null, true)
+  await wait(900)
+  assert(last.read('opacity') > 0.99)
+  assert(Math.abs(owners[9].read('x') - 75) < 1)
+  scroll.ChangeView(null, 0, null, true)
+  await wait(100)
+  assert(owners[9].read('x') < 1)
+  const loop = owners[0].animate(
+    { y: [0, 20] },
+    { duration: 500, repeat: Infinity, repeatType: 'reverse', repeatDelay: 120 },
+  )
+  await wait(310)
+  owners[0].suspend()
+  const height = owners[0].read('y')
+  assert(height > 1)
+  await wait(160)
+  assert(Math.abs(owners[0].read('y') - height) < 1)
+  owners[0].resume()
+  await wait(980)
+  loop.stop()
+  assert.equal(await loop.finished, false)
+  // Send native mouse input over the first two rows through the hosted HWND.
+  cleanup.push(pointerFollow(pointerSource(views[1]), owners[0], { x: 60, y: 0 }))
+  const rect = views[1]
+    .TransformToVisual(scroll)
+    .TransformPoint({ X: views[1].ActualWidth * 0.85, Y: views[1].ActualHeight / 2 })
+  const { execFileSync } = await import('node:child_process')
+  const moveMouse = (x, y) =>
+    execFileSync('pwsh', [
+      '-NoProfile',
+      '-File',
+      'benchmarks/desktop-motion/window-pointer.ps1',
+      String(window.hwnd),
+      String(x),
+      String(y),
+    ])
+  moveMouse(Math.round(rect.X), Math.round(rect.Y))
+  await wait(650)
+  assert(owners[0].read('x') > 10)
+  moveMouse(500, 240)
+  await wait(650)
+  assert(Math.abs(owners[0].read('x')) < 2)
+  owners[0].configure({ reducedMotion: 'always' })
+  await done(owners[0].animate({ x: [0, 30] }, { repeat: Infinity }))
+  assert.equal(owners[0].read('x'), 0)
+  console.log('Windows region, layout, scroll, loop, pointer and reduction passed.')
+} finally {
+  for (const dispose of cleanup) dispose()
+  for (const owner of owners) owner.dispose()
+  clearInterval(pump)
+  window.close()
+}

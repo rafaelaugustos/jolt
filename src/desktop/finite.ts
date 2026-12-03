@@ -39,7 +39,7 @@ export interface DesktopAnimation {
   resume(): void
   cancel(): void
 }
-type Segment = Pick<Track, 'duration' | 'times' | 'values' | 'to'>
+type Segment = Pick<Track, 'duration' | 'times' | 'values' | 'to'> & { loop?: boolean }
 interface NativeChannel {
   read(): number
   write(value: number): void
@@ -47,6 +47,7 @@ interface NativeChannel {
 }
 interface Run {
   readonly property: DesktopProperty
+  readonly looping: boolean
   user: boolean
   parked: boolean
   cancel(): void
@@ -95,7 +96,8 @@ function segmentOf(track: Track): Segment {
   const fit = (value: number) =>
     track.property === 'opacity' ? Math.min(1, Math.max(0, value)) : value
   const to = fit(track.to)
-  if (track.end === 0) return { duration: 0, to, times: [0, 1], values: [to, to] }
+  if (track.end === 0 || (track.repeat === Infinity && track.duration === 0))
+    return { duration: 0, to, times: [0, 1], values: [to, to] }
   const times = [0],
     values = [fit(track.values[0]!)]
   for (let cycle = 0; cycle <= track.repeat; cycle++) {
@@ -169,12 +171,15 @@ function curveOf(
 }
 
 /** One explicit owner per surface. Call dispose when its native window or view is removed. */
-export function finiteMotion(
-  target: object,
+export function finiteMotion<T extends object>(
+  target: T,
   channel: (property: DesktopProperty) => NativeChannel,
   reduced: () => boolean,
   options: DesktopMotionOptions = {},
-  watch?: (changed: () => void) => (() => void) | void,
+  watch?: (
+    changed: () => void,
+    visibility: (visible: boolean) => void,
+  ) => (() => void) | void,
   pivot?: (origin: { x: number; y: number }) => void,
 ) {
   if (owners.has(target))
@@ -187,8 +192,10 @@ export function finiteMotion(
   pivot?.(pointOf(settings.origin))
   owners.add(target)
   const active = new Map<DesktopProperty, Run>()
+  const bindings = new Map<DesktopProperty, { release():void; sync():void }>()
   let disposed = false,
-    suspended = false
+    suspended = false,
+    hidden = false
   const reduce = () =>
     settings.reducedMotion === 'always' ||
     (settings.reducedMotion === 'user' && reduced())
@@ -199,9 +206,22 @@ export function finiteMotion(
     if (next === reducing) return
     reducing = next
     if (next)
-      for (const run of [...active.values()]) if (run.property !== 'opacity') run.jump()
+      for (const run of [...active.values()])
+        if (run.looping || run.property !== 'opacity') run.jump()
   }
-  const unwatch = watch?.(preference)
+  function activity() {
+    if (!suspended && !hidden) for (const binding of bindings.values()) binding.sync()
+    for (const run of [...active.values()]) {
+      run.parked = suspended || (run.looping && hidden)
+      if (run.parked) run.hold()
+      else run.release()
+    }
+  }
+  const unwatch = watch?.(preference, (visible) => {
+    if (disposed || hidden === !visible) return
+    hidden = !visible
+    activity()
+  })
 
   function frames(property: DesktopProperty, value: DesktopKeyframes, from: number) {
     const list: unknown[] =
@@ -234,7 +254,18 @@ export function finiteMotion(
     immediate: boolean,
     done: (completed: boolean) => void,
   ) {
-    const whole = segmentOf(track)
+    const looping = track.repeat === Infinity && track.duration > 0
+    // Compile at most one forward/reverse pair. The native clock repeats it
+    // without JS callbacks. Initial delay and a resumed partial lap play once.
+    const lap = (delay: number) =>
+      segmentOf({
+        ...track,
+        delay,
+        repeat: track.reverse ? 1 : 0,
+        end: delay + track.duration * (track.reverse ? 2 : 1),
+      })
+    const cycle = looping ? { ...lap(0), loop: true } : undefined
+    let whole = cycle ? (track.delay ? lap(track.delay) : cycle) : segmentOf(track)
     let stop: (() => void) | undefined,
       elapsed = 0,
       started = 0,
@@ -251,12 +282,17 @@ export function finiteMotion(
       const ticket = ++generation
       try {
         if (instant || segment.duration <= 0) {
-          port.write(whole.to)
+          port.write(track.to)
           finish(true)
         } else {
           started = performance.now()
           stop = port.play(segment, () => {
-            if (ticket === generation) finish(true)
+            if (ticket !== generation) return
+            if (cycle && !segment.loop) {
+              elapsed = 0
+              whole = cycle
+              play(cycle, false)
+            } else finish(true)
           })
         }
       } catch (error) {
@@ -266,8 +302,9 @@ export function finiteMotion(
     }
     const run: Run = {
       property,
+      looping,
       user: false,
-      parked: suspended,
+      parked: suspended || (looping && hidden),
       cancel() {
         if (!current()) return
         finish(false)
@@ -284,10 +321,8 @@ export function finiteMotion(
       hold() {
         if (!current() || held !== undefined) return
         held = port.read()
-        elapsed = Math.min(
-          whole.duration,
-          elapsed + Math.max(0, performance.now() - started),
-        )
+        const time = elapsed + Math.max(0, performance.now() - started)
+        elapsed = whole.loop ? time % whole.duration : Math.min(whole.duration, time)
         generation++
         stop?.()
         stop = undefined
@@ -296,8 +331,12 @@ export function finiteMotion(
         if (!current() || held === undefined || run.user || run.parked) return
         const value = held
         held = undefined
-        if (elapsed >= whole.duration || (reducing && property !== 'opacity'))
-          play(whole, true)
+        if (reducing && (looping || property !== 'opacity')) play(whole, true)
+        else if (cycle && elapsed >= whole.duration) {
+          elapsed = 0
+          whole = cycle
+          play(cycle, false)
+        } else if (elapsed >= whole.duration) play(whole, true)
         else play(remainder(whole, elapsed, value), false)
       },
       position: () => held ?? port.read(),
@@ -307,7 +346,7 @@ export function finiteMotion(
           : track.velocityAt(elapsed + Math.max(0, performance.now() - started)),
     }
     active.set(property, run)
-    if (suspended && !immediate && whole.duration > 0) held = port.read()
+    if (run.parked && !immediate && whole.duration > 0) held = port.read()
     else play(whole, immediate)
     return run
   }
@@ -359,17 +398,18 @@ export function finiteMotion(
       const transition = resolveTransition(config, property, keyframes.length)
       if (
         !Number.isFinite(transition.delay) ||
-        !Number.isSafeInteger(transition.repeat) ||
-        transition.repeat > 1000 ||
+        (transition.repeat !== Infinity &&
+          (!Number.isSafeInteger(transition.repeat) || transition.repeat > 1000)) ||
         (transition.curve.type === 'tween' && !Number.isFinite(transition.curve.duration))
       )
         throw new RangeError(
-          'Desktop motion requires a finite duration and delay and 0–1000 integer repeats.',
+          'Desktop motion requires a finite duration and delay and 0–1000 integer repeats or Infinity.',
         )
       return {
         property,
         port,
         previous,
+        settleLoop: reducing && transition.repeat === Infinity,
         track: createTrack(property, keyframes, transition, previous?.velocity() ?? 0, {
           timeScale: settings.timeScale,
           reducedMotion: reducing,
@@ -386,16 +426,19 @@ export function finiteMotion(
       complete &&= completed
       if (--remaining === 0) settle(complete)
     }
-    for (const { previous } of compiled) previous?.cancel()
+    for (const { previous, property } of compiled) {
+      bindings.get(property)?.release()
+      previous?.cancel()
+    }
     const runs: Run[] = []
     let failure: { error: unknown } | undefined
-    for (const { property, port, track } of compiled) {
+    for (const { property, port, track, settleLoop } of compiled) {
       if (failure) {
         done(false)
         continue
       }
       try {
-        runs.push(start(property, port, track, immediate, done))
+        runs.push(start(property, port, track, immediate || settleLoop, done))
       } catch (error) {
         failure = { error }
         for (const run of runs) run.cancel()
@@ -433,7 +476,47 @@ export function finiteMotion(
   }
 
   return {
+    target,
     animate,
+    read(property: DesktopProperty) {
+      if (disposed) throw new Error('Desktop motion owner was disposed.')
+      if (!properties.includes(property))
+        throw new TypeError('Unsupported desktop property.')
+      return active.get(property)?.position() ?? channel(property).read()
+    },
+    bind(inputs: Partial<Record<DesktopProperty | 'scale', {get():number;subscribe(cb:(value:number)=>void):()=>void}>>) {
+      if (disposed) throw new Error('Desktop motion owner was disposed.')
+      const selected = new Map<DesktopProperty,NonNullable<typeof inputs.x>>()
+      for (const [key, input] of Object.entries(inputs)) {
+        if (!input) continue
+        if (key === 'scale') {
+          for (const axis of ['scaleX','scaleY'] as const) if (!inputs[axis]) selected.set(axis,input)
+        } else if (properties.includes(key as DesktopProperty)) selected.set(key as DesktopProperty,input)
+        else throw new TypeError('Unsupported desktop binding: '+key)
+      }
+      const planned = [...selected].map(([key,input])=>{
+        const port=channel(key)
+        frames(key,input.get(),input.get())
+        return {key,input,port}
+      })
+      const installed: (()=>void)[]=[]
+      try {
+        for(const {key,input,port} of planned) {
+          active.get(key)?.cancel()
+          bindings.get(key)?.release()
+          const sync=()=>{if(!disposed && !suspended && !hidden) port.write(frames(key,input.get(),input.get())[1]!)}
+          const off=input.subscribe(sync)
+          const binding={sync,release(){if(bindings.get(key)!==binding)return;bindings.delete(key);off()}}
+          bindings.set(key,binding)
+          installed.push(binding.release)
+          sync()
+        }
+      } catch(error){for(const off of installed)off();throw error}
+      return ()=>{for(const off of installed) off()}
+    },
+    get reducedMotion() {
+      return reduce()
+    },
     get suspended() {
       return suspended
     },
@@ -449,19 +532,13 @@ export function finiteMotion(
     suspend() {
       if (disposed || suspended) return
       suspended = true
-      for (const run of [...active.values()]) {
-        run.parked = true
-        run.hold()
-      }
+      activity()
     },
     resume() {
       if (disposed || !suspended) return
       suspended = false
       preference()
-      for (const run of [...active.values()]) {
-        run.parked = false
-        run.release()
-      }
+      activity()
     },
     /** Cancel all tracks, or those of the listed properties, at their presented values. */
     stop(selected?: readonly (DesktopProperty | 'scale')[]) {
@@ -478,6 +555,7 @@ export function finiteMotion(
       disposed = true
       try {
         unwatch?.()
+        for (const binding of bindings.values()) binding.release()
         for (const run of [...active.values()]) run.cancel()
       } finally {
         owners.delete(target)

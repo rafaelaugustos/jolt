@@ -106,12 +106,36 @@
       {
         "entry": "./appkit",
         "file": "src/desktop/appkit.ts",
-        "exports": ["appKitMotion"]
+        "exports": [
+          "animateLayout",
+          "appKitMotion",
+          "layoutFrame",
+          "pointerFollow",
+          "pointerSource",
+          "scrollLinked",
+          "scrollSource",
+          "scrollValue",
+          "sequence",
+          "stagger",
+          "viewportEnter"
+        ]
       },
       {
         "entry": "./windows",
         "file": "src/desktop/windows.ts",
-        "exports": ["windowsMotion"]
+        "exports": [
+          "animateLayout",
+          "layoutFrame",
+          "pointerFollow",
+          "pointerSource",
+          "scrollLinked",
+          "scrollSource",
+          "scrollValue",
+          "sequence",
+          "stagger",
+          "viewportEnter",
+          "windowsMotion"
+        ]
       },
       {
         "entry": "./native",
@@ -2763,8 +2787,8 @@
       "symbol": "appKitMotion",
       "webStatus": "platform-specific",
       "counterpart": "WebRuntime.animate",
-      "issues": [516, 531, 532, 559, 570, 573],
-      "contract": "Experimental AppKit Core Animation entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. 0.1.0-rc.19 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule with the system setting observed, and suspension that holds tracks until resume. Scale and rotation pivot on the centre by default; an origin option takes a unit point, and the anchor is restored after frame changes. Since 0.1.0-rc.20 (#573), an animation started in the same turn as a change without playback starts from the placed value, read from the model layer while no animation runs on the property. Values, gestures, layout and presence are not part of the entry. Web uses its existing DOM animation entry.",
+      "issues": [516, 531, 532, 559, 570, 573, 580],
+      "contract": "Experimental AppKit Core Animation entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. 0.1.0-rc.19 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule with the system setting observed, and suspension that holds tracks until resume. Scale and rotation pivot on the centre by default; an origin option takes a unit point, and the anchor is restored after frame changes. Since 0.1.0-rc.20 (#573), an animation started in the same turn as a change without playback starts from the placed value, read from the model layer while no animation runs on the property. The development entry adds native endless repeats, region orchestration and event-driven scroll and pointer bindings.",
       "evidence": [
         "src/desktop/finite.ts",
         "benchmarks/desktop-motion/appkit.mjs",
@@ -2780,8 +2804,8 @@
       "symbol": "windowsMotion",
       "webStatus": "platform-specific",
       "counterpart": "WebRuntime.animate",
-      "issues": [519, 531, 532, 559, 570, 573],
-      "contract": "Experimental Windows XAML Storyboard entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. 0.1.0-rc.19 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule and suspension that holds tracks until resume. Scale and rotation pivot on the centre by default through RenderTransformOrigin, restored on dispose; an origin option takes a unit point. Since 0.1.0-rc.20 (#573), an animation started in the same turn as a change without playback starts from the placed value. The new cases run in the Windows workflow and in driver unit tests, not on a local Windows host. Values, gestures, layout and presence are not part of the entry. Web uses its existing DOM animation entry.",
+      "issues": [519, 531, 532, 559, 570, 573, 580],
+      "contract": "Experimental Windows XAML Storyboard entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. 0.1.0-rc.19 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule and suspension that holds tracks until resume. Scale and rotation pivot on the centre by default through RenderTransformOrigin, restored on dispose; an origin option takes a unit point. Since 0.1.0-rc.20 (#573), an animation started in the same turn as a change without playback starts from the placed value. The new cases run in the Windows workflow and in driver unit tests, not on a local Windows host. The development entry adds native endless repeats, region orchestration and event-driven scroll and pointer bindings.",
       "evidence": [
         "src/desktop/finite.ts",
         "benchmarks/desktop-motion/windows.mjs",
@@ -2845,6 +2869,286 @@
         "test/list-transfer.spec.ts",
         "benchmarks/collection-layouts/continuity-native.ts",
         "benchmarks/collection-layouts/continuity-web.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "animateLayout",
+      "webStatus": "platform-specific",
+      "counterpart": "animateLayout",
+      "issues": [580],
+      "contract": "Captures presented translation before the host changes native layout. The resulting operation moves retained views, plays entrances and returns removed owners after a completed exit.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/appkit-region.ts",
+        "benchmarks/desktop-motion/appkit-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "layoutFrame",
+      "webStatus": "platform-specific",
+      "counterpart": "animateLayout",
+      "issues": [580],
+      "contract": "Measures the untransformed layout slot of a native child in parent coordinates.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/appkit-region.ts",
+        "benchmarks/desktop-motion/appkit-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "scrollSource",
+      "webStatus": "platform-specific",
+      "counterpart": "scrollValue",
+      "issues": [580],
+      "contract": "Adapts a native scroll container to viewport, target-frame and change observation in desktop layout units.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/appkit-region.ts",
+        "benchmarks/desktop-motion/appkit-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "pointerSource",
+      "webStatus": "platform-specific",
+      "counterpart": "pointerFollow",
+      "issues": [580],
+      "contract": "Adapts native pointer movement and leave events to normalized coordinates for the region.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/appkit-region.ts",
+        "benchmarks/desktop-motion/appkit-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "pointerFollow",
+      "webStatus": "platform-specific",
+      "counterpart": "pointerFollow",
+      "issues": [580],
+      "contract": "Uses an owner spring to approach pointer offsets and return to rest when the pointer leaves.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/appkit-region.ts",
+        "benchmarks/desktop-motion/appkit-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "scrollValue",
+      "webStatus": "platform-specific",
+      "counterpart": "scrollValue",
+      "issues": [580],
+      "contract": "Reads an axis of the scroll container on demand and subscribes to native scroll changes.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/appkit-region.ts",
+        "benchmarks/desktop-motion/appkit-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "scrollLinked",
+      "webStatus": "platform-specific",
+      "counterpart": "scrollLinked",
+      "issues": [580],
+      "contract": "Maps a finite offset range to keyframes when the native scroll container changes.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/appkit-region.ts",
+        "benchmarks/desktop-motion/appkit-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "sequence",
+      "webStatus": "platform-specific",
+      "counterpart": "sequence",
+      "issues": [580],
+      "contract": "Schedules different desktop owners at offsets in milliseconds with one playback handle.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/appkit-region.ts",
+        "benchmarks/desktop-motion/appkit-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "stagger",
+      "webStatus": "platform-specific",
+      "counterpart": "stagger",
+      "issues": [580],
+      "contract": "Uses shared arrival delays across desktop owners and exposes a single stop, pause and resume handle.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/appkit-region.ts",
+        "benchmarks/desktop-motion/appkit-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "viewportEnter",
+      "webStatus": "platform-specific",
+      "counterpart": "viewportEnter",
+      "issues": [580],
+      "contract": "Plays entrances on viewport intersection with amount, margin and arrival-order staggering.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/appkit-region.ts",
+        "benchmarks/desktop-motion/appkit-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./windows",
+      "symbol": "animateLayout",
+      "webStatus": "platform-specific",
+      "counterpart": "animateLayout",
+      "issues": [580],
+      "contract": "Captures presented translation before the host changes native layout. The resulting operation moves retained views, plays entrances and returns removed owners after a completed exit.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/windows-region.ts",
+        "benchmarks/desktop-motion/windows-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./windows",
+      "symbol": "layoutFrame",
+      "webStatus": "platform-specific",
+      "counterpart": "animateLayout",
+      "issues": [580],
+      "contract": "Measures the untransformed layout slot of a native child in parent coordinates.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/windows-region.ts",
+        "benchmarks/desktop-motion/windows-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./windows",
+      "symbol": "scrollSource",
+      "webStatus": "platform-specific",
+      "counterpart": "scrollValue",
+      "issues": [580],
+      "contract": "Adapts a native scroll container to viewport, target-frame and change observation in desktop layout units.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/windows-region.ts",
+        "benchmarks/desktop-motion/windows-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./windows",
+      "symbol": "pointerSource",
+      "webStatus": "platform-specific",
+      "counterpart": "pointerFollow",
+      "issues": [580],
+      "contract": "Adapts native pointer movement and leave events to normalized coordinates for the region.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/windows-region.ts",
+        "benchmarks/desktop-motion/windows-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./windows",
+      "symbol": "pointerFollow",
+      "webStatus": "platform-specific",
+      "counterpart": "pointerFollow",
+      "issues": [580],
+      "contract": "Uses an owner spring to approach pointer offsets and return to rest when the pointer leaves.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/windows-region.ts",
+        "benchmarks/desktop-motion/windows-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./windows",
+      "symbol": "scrollValue",
+      "webStatus": "platform-specific",
+      "counterpart": "scrollValue",
+      "issues": [580],
+      "contract": "Reads an axis of the scroll container on demand and subscribes to native scroll changes.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/windows-region.ts",
+        "benchmarks/desktop-motion/windows-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./windows",
+      "symbol": "scrollLinked",
+      "webStatus": "platform-specific",
+      "counterpart": "scrollLinked",
+      "issues": [580],
+      "contract": "Maps a finite offset range to keyframes when the native scroll container changes.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/windows-region.ts",
+        "benchmarks/desktop-motion/windows-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./windows",
+      "symbol": "sequence",
+      "webStatus": "platform-specific",
+      "counterpart": "sequence",
+      "issues": [580],
+      "contract": "Schedules different desktop owners at offsets in milliseconds with one playback handle.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/windows-region.ts",
+        "benchmarks/desktop-motion/windows-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./windows",
+      "symbol": "stagger",
+      "webStatus": "platform-specific",
+      "counterpart": "stagger",
+      "issues": [580],
+      "contract": "Uses shared arrival delays across desktop owners and exposes a single stop, pause and resume handle.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/windows-region.ts",
+        "benchmarks/desktop-motion/windows-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./windows",
+      "symbol": "viewportEnter",
+      "webStatus": "platform-specific",
+      "counterpart": "viewportEnter",
+      "issues": [580],
+      "contract": "Plays entrances on viewport intersection with amount, margin and arrival-order staggering.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/windows-region.ts",
+        "benchmarks/desktop-motion/windows-region.mjs",
+        "test/desktop-region.spec.ts"
       ]
     }
   ],

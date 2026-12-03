@@ -268,7 +268,6 @@ it('accepts delay, bezier easing, finite repeats and rejects what it cannot play
 
   const before = s.plays.length
   for (const invalid of [
-    { repeat: Infinity },
     { repeat: 1001 },
     { repeat: 0.5 },
     { delay: Infinity },
@@ -817,4 +816,38 @@ it('leaves XAML composite centres alone and restores the host origin', () => {
   expect(hosted).toMatchObject({ RenderTransformOrigin: { X: 0.5, Y: 0.5 } })
   second.dispose()
   expect(hosted).toMatchObject({ RenderTransformOrigin: { X: 0, Y: 0 } })
+})
+
+it('keeps an endless reverse lap native, resumes a partial lap once and settles at rest under reduction', async () => {
+  const s = surface()
+  const handle = s.owner.animate(
+    { opacity: [0.2, 0.9] },
+    {
+      duration: 100,
+      ease: 'linear',
+      delay: 40,
+      repeat: Infinity,
+      repeatType: 'reverse',
+      repeatDelay: 20,
+    },
+  )
+  const intro = s.last('opacity')
+  expect(intro.segment.duration).toBe(280)
+  s.at(280)
+  intro.done()
+  const loop = s.last('opacity')
+  expect(loop.segment).toMatchObject({ duration: 240, loop: true })
+  s.at(280 + 240 * 2 + 70)
+  s.values.opacity = 0.65
+  handle.pause()
+  handle.resume()
+  const rest = s.last('opacity')
+  expect(rest.segment.duration).toBe(170)
+  expect(rest.segment.values[0]).toBe(0.65)
+  rest.done()
+  expect(s.last('opacity').segment).toMatchObject({ loop: true, duration: 240 })
+  s.owner.configure({ reducedMotion: 'always' })
+  expect(await handle.finished).toBe(true)
+  expect(s.values.opacity).toBe(0.2)
+  s.owner.dispose()
 })
