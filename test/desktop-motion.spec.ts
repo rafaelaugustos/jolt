@@ -662,6 +662,8 @@ it('compiles delayed XAML keyframes and follows the Windows animation setting', 
     Opacity: 0,
     RenderTransform: undefined as unknown,
     RenderTransformOrigin: initial,
+    Loaded: null,
+    Unloaded: null,
   }
   vi.stubGlobal('performance', { now: () => 0 })
   const owner = windowsMotion(element, {
@@ -741,11 +743,13 @@ it('compiles delayed XAML keyframes and follows the Windows animation setting', 
   owner.dispose()
   expect(settings.AnimationsEnabledChanged).toBeNull()
   expect(element.RenderTransformOrigin).toEqual({ X: 0, Y: 0 })
-  expect(Object.keys(element)).toEqual([
-    'Opacity',
-    'RenderTransform',
-    'RenderTransformOrigin',
-  ])
+  expect(element).toEqual({
+    Opacity: expect.any(Number),
+    RenderTransform: transform,
+    RenderTransformOrigin: initial,
+    Loaded: null,
+    Unloaded: null,
+  })
 })
 
 it('leaves XAML composite centres alone and restores the host origin', () => {
