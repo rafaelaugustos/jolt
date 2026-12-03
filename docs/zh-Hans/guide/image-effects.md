@@ -93,3 +93,15 @@ iOS 的 `video: { src: absoluteLocalPath, loop: true }` 接受无声本地视频
 `nativeParameterWrites`、`resizeCount`、`videoFrames` 和 `videoTime` 提供状态计数。iOS 的 `renderCpuMs`/`renderGpuMs` 累计 CPU 编码和已完成 Metal 命令缓冲的 GPU 时间，不是呈现延迟。纹理字节不含解码器和 drawable；视频峰值为保守估计。参见[完整示例](../../guide/image-effects#native-shader-parameters)及[验证报告](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/shader-textures.md)。
 
 <Clip name="shader-video-ios" caption="iPhone 17 Pro 模拟器，iOS 26.2，英文界面。真实点击演示经过波纹着色器的 Big Buck Bunny 视频、暂停/恢复、resize、换源和恢复海报。原速；已获准使用模拟器验收，不是实体设备录像。" />
+
+## SwiftUI {#swiftui-shaders}
+
+对已加载的 SwiftUI 图像使用 `joltImageEffect`。液体变形使用循环相位，波纹、接触变形和溶解使用 0 到 1 的进度。以显示图像内的 UnitPoint 传入接触位置，振幅单位为点（0–128）。Metal 在 iOS 17 和 macOS 14 或更新版本中于原始边界内绘制。将相位归属于视图作用域可在视图离开时停止时钟。减少动态效果时显示原图。浏览器沿用 Web 图像效果。视频仅验证渲染。
+
+```swift
+photo.resizable().joltImageEffect(.ripple, phase: phase, center: contact, amplitude: 22)
+```
+
+<Clip name="swiftui-image-ios" :autoplay="false" caption="iOS 模拟器 · 触摸. 已加载的照片展示液体变形、从接触点产生的波纹、扭曲、溶解及减少动态效果。" />
+
+<Clip name="swiftui-image-macos" :autoplay="false" caption="macOS · 鼠标. 已加载的照片展示液体变形、从接触点产生的波纹、扭曲、溶解及减少动态效果。" />

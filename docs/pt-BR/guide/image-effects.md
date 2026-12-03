@@ -175,3 +175,15 @@ Após stop, os diagnósticos mantêm os últimos contadores/status, com bytes at
 `diagnostics.videoFrames` conta frames consumidos; `videoTime` informa segundos do player; `nativeParameterWrites` conta escritas nativas com mudança de valor; `resizeCount` conta atualizações da superfície. No iOS, `renderCpuMs` acumula CPU do desenho/encoding e `renderGpuMs` acumula duração GPU de command buffers concluídos; não medem latência de apresentação. No Android, os dois últimos contadores são indisponíveis (zero). Bytes de textura excluem pools do decoder, drawables e outros recursos do app; o pico de vídeo é uma estimativa conservadora dos frames em voo. O [relatório de validação](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/shader-textures.md) inclui instrumentação, memória do processo e limites do ambiente.
 
 <Clip name="shader-video-ios" caption="Simulador de iPhone 17 Pro, iOS 26.2, interface em inglês. Toques reais mostram vídeo Big Buck Bunny decodificado através de ripple pausado, pausa/retomada do vídeo, resize, troca de origem e restauração do pôster. Velocidade original. O aceite em simulador foi autorizado; não é filmagem de aparelho físico." />
+
+## SwiftUI {#swiftui-shaders}
+
+Aplique `joltImageEffect` a uma imagem SwiftUI carregada. Liquid usa uma fase contínua. Ripple, distortion e dissolve usam progresso de 0 a 1. Passe o contato como UnitPoint na imagem e a amplitude em pontos (0–128). O shader Metal desenha dentro dos limites originais no iOS 17 e macOS 14 ou posterior. Mantenha a fase no escopo da view para interromper o relógio ao sair. Reduzir Movimento mostra a imagem original. Imagens de navegador usam os efeitos Web existentes. Os vídeos validam a renderização.
+
+```swift
+photo.resizable().joltImageEffect(.ripple, phase: phase, center: contact, amplitude: 22)
+```
+
+<Clip name="swiftui-image-ios" :autoplay="false" caption="Simulador de iOS · toque. Foto carregada com liquid, onda no contato, distorção, dissolução e movimento reduzido." />
+
+<Clip name="swiftui-image-macos" :autoplay="false" caption="macOS · mouse. Foto carregada com liquid, onda no contato, distorção, dissolução e movimento reduzido." />

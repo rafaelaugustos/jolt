@@ -114,3 +114,16 @@ Jolt 慢动作和 Android Animator 持续时间比例会影响播放时的反馈
 ```ts
 animate(card, 'myPreset', { haptic: false })
 ```
+
+## SwiftUI {#swiftui-haptics}
+
+调用 `JoltHaptic.perform` 可直接请求触感反馈，也可在有限过渡上使用 `.haptic(.medium)`，在抵达终点时触发。取消和减少动态效果会抑制反馈。iOS 按强度使用 UIKit 的轻、中、重冲击。macOS 在主窗口收到压力接触时分别请求通用、对齐和级别变化反馈。读取 `backend` 和 `status` 检查结果。模拟器和鼠标操作的 Mac 返回不可用。录像验证返回值和减少动态效果下的禁用状态，未测量实际触感强度。
+
+```swift
+let result = JoltHaptic.perform(.light)
+try value.animate(to: 1, transition: .spring(.snappy).haptic(.medium))
+```
+
+<Clip name="swiftui-badge-ios" :autoplay="false" caption="iOS 模拟器 · 触摸. 叶片浮动、暂停并以半速继续。更换边框后按钮仍能点击。触感控件显示后端状态以及减少动态效果时的结果。" />
+
+<Clip name="swiftui-badge-macos" :autoplay="false" caption="macOS · 鼠标. 叶片浮动、暂停并以半速继续。更换边框后按钮仍能点击。触感控件显示后端状态以及减少动态效果时的结果。" />

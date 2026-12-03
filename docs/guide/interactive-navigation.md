@@ -119,3 +119,18 @@ Suspending during a held drag cancels it and retains the modal for resume. The r
 The supported style is Core's **custom full-window modal**, with its default animated presentation. Do not override `ios.presentationStyle` or replace its transitioning delegate. `animated: false` explicitly uses ordinary noninteractive presentation/close; it does not install the Jolt pan. Native sheet detents, popovers, foreign UIKit presentations and scroll-to-dismiss handoff are outside this API. A scrollable modal can expose a non-scrolling header for dismissal. `supported` is false on Android, without the rebuilt native class, or on Core versions without `closedModallyEvent`; `transition` is then undefined. The example's physical-device performance and VoiceOver traversal have not been measured.
 
 [Native observations and reproduction](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/interactive-navigation.md#interactive-modals--2026-10-30) cover the tested modal behavior and cleanup.
+
+## SwiftUI {#swiftui-routes}
+
+Use one `JoltNavigationContainer` for the source list and detail. A leading-edge drag returns, and an optional `forward` closure provides the destination for a trailing-edge push. A modal tracks vertical distance. A short drag springs back. Keyboard Escape dismisses on macOS. Use the container namespace with matching geometry IDs. In `restoreSource`, scroll the source key into view and return whether it still exists. Use `returnFocus` with an AccessibilityFocusState and give a missing row a fallback. Reduce Motion removes travel. For system navigation on iOS 18 or later, the system zoom transition is also available.
+
+```swift
+let route = JoltNavigation<String>(restoreSource: scrollToRow, fallback: focusList)
+route.present("coast")
+route.present("notes", style: .modal)
+route.dismiss()
+```
+
+<Clip name="swiftui-route-ios" :autoplay="false" caption="iOS Simulator · touch. Shared row and detail, return after removal, and modal dismissal." />
+
+<Clip name="swiftui-route-macos" :autoplay="false" caption="macOS · mouse. Shared row and detail, return after removal, and modal dismissal." />

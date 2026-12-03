@@ -105,3 +105,17 @@ See [Web depth channels](./interaction-depth) for the browser contract.
 <Clip name="swiftui-depth-macos" caption="macOS app, native SwiftUI: the same tilt, perspective, hit-testing clicks, lift, Reduce Motion and light appearance with actual mouse clicks. Only the app window is recorded." />
 
 [Derived motion and retained graphics](./swiftui-advanced)
+
+## Repeat, playback rate and borders {#repeat-clock-border}
+
+Use `.loop` for a fresh pass or `.reverse` to alternate direction. A repeating scalar or keyframe timeline compiles one pass. With keyframes, keep `iterations` at one, start each channel at zero and put cues on a separate finite timeline. The clock captures its positive rate when a track is created. A scope attached with `.joltScope(scope)` holds the current pose while hidden. Cancelling releases the clock subscription. Reduce Motion returns an endless track to its starting pose. Bind radius and stroke width in points and borrow a `JoltColorValue` for the stroke. Clipping and hit testing share the continuous rounded rectangle.
+
+```swift
+try clock.setTimeScale(0.5)
+try lift.animate(to: -34, transition: .tween(milliseconds: 700), repetition: .reverse)
+leaf.joltBorder(radius: radius, width: width, color: pigment)
+```
+
+<Clip name="swiftui-badge-ios" :autoplay="false" caption="iOS Simulator · touch. The leaf floats, pauses and resumes at half speed. Changing its border keeps the button active. The haptic control displays the backend result and the reduced-motion gate." />
+
+<Clip name="swiftui-badge-macos" :autoplay="false" caption="macOS · mouse. The leaf floats, pauses and resumes at half speed. Changing its border keeps the button active. The haptic control displays the backend result and the reduced-motion gate." />

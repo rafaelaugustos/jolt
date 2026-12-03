@@ -288,3 +288,17 @@ await headerMotion.preserveAnchor(async () => {
 ## 当前模拟器验收 {#current-emulator-acceptance}
 
 根据维护者的要求，2026-11-03 候选版本在 iOS Simulator 和 Android Emulator 中重新验证中断、返回、旋转、大字体和资源清理。重复的原生交互还保留了进程内存样本。30 轮滚动显示分配与回收，而非单调增长；有限样本不能证明没有内存泄漏。[原始结果与限制](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/results/acceptance-2026-11-03/README.md)。此候选版本尚未通过物理设备验收。
+
+## SwiftUI {#swiftui-refresh}
+
+将 `JoltHeaderRefresh` 传入控制器。iOS 使用超出顶部的实际滚动距离（点）。超过阈值后松手会开始一个异步任务，松手前回到阈值以内会取消手势。macOS 通过按钮调用 `start()`。运行中可更换 `tint`，设为 nil 可隐藏圆环。为 VoiceOver 提供本地化的开始及结束播报。减少动态效果时圆环静止。暂停、卸载或销毁都会取消任务。Web 页头使用现有的下拉刷新接口。
+
+```swift
+let refresh = try JoltHeaderRefresh(threshold: 64, tint: .teal,
+    announcements: ("Refreshing trails", "Trails updated")) { await reload() }
+let header = try scope.retain(JoltScrollHeaderController(geometry: geometry, refresh: refresh))
+```
+
+<Clip name="swiftui-refresh-ios" :autoplay="false" caption="iOS 模拟器 · 触摸. 列表刷新，计数器递增，控件可更换或隐藏圆环。录像未包含语音播报。" />
+
+<Clip name="swiftui-refresh-macos" :autoplay="false" caption="macOS · 鼠标. 列表刷新，计数器递增，控件可更换或隐藏圆环。录像未包含语音播报。" />

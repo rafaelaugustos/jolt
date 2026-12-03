@@ -4,7 +4,7 @@ Disponível desde a **0.1.0-rc.13 (Beta)** para iOS 17+ e macOS 14+, sem NativeS
 
 ## Keyframes finitos
 
-JoltTimeline.keyframes compila paradas normalizadas na timeline existente. O easing de cada parada controla o segmento seguinte. São 2–256 paradas estritamente crescentes por canal, com início em 0 e fim em 1; valores finitos até ±10¹². Aceita 1–128 canais distintos no mesmo relógio, 1–100 passagens, até 10.000 segmentos expandidos e 60.000 ms no total. iterations:2 com autoreverses:true executa ida e volta, invertendo também a curva, e termina no valor inicial. Não há loop infinito.
+JoltTimeline.keyframes compila paradas normalizadas na timeline existente. O easing de cada parada controla o segmento seguinte. São 2–256 paradas estritamente crescentes por canal, com início em 0 e fim em 1; valores finitos até ±10¹². Aceita 1–128 canais distintos no mesmo relógio, 1–100 passagens, até 10.000 segmentos expandidos e 60.000 ms no total. iterations:2 com autoreverses:true executa ida e volta, invertendo também a curva, e termina no valor inicial. Veja [repetição contínua](./swiftui-motion#repeat-clock-border).
 
 A validação termina antes de trocar o dono dos valores. Outro escritor interrompe a timeline; cancel/dispose é terminal. Pause congela o progresso, suspensão preserva pausa manual e reducedMotion liquida a última passagem sem manter o relógio ativo. Passe a preferência do host em reducedMotion; o relógio também observa a preferência do sistema. Na Web, animate usa x:[-100,100,0], times:[0,0.6,1], ease:["easeIn","easeOut"], duration:1800, repeat:1 e repeatType:"reverse". repeat conta passagens adicionais.
 

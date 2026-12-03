@@ -53,6 +53,11 @@ jobs:
           git clone --quiet "https://github.com/$REPOSITORY.git" "$PACKAGE"
           node scripts/swift-package.mjs "$PACKAGE" --source source
 
+      - name: Make the Metal compiler available for the SwiftUI image shaders
+        run: |
+          if ! xcrun --sdk macosx metal --version >/dev/null 2>&1; then
+            xcodebuild -downloadComponent MetalToolchain
+          fi
       - run: swift test --package-path "$PACKAGE" --scratch-path "$RUNNER_TEMP/swift-debug"
       - run: swift test -c release -Xswiftc -enable-testing --package-path "$PACKAGE" --scratch-path "$RUNNER_TEMP/swift-release"
       - name: Run a command-line consumer alone, without the package's build directory

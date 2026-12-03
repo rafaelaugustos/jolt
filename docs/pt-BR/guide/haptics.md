@@ -114,3 +114,16 @@ Presets customizados podem incluir `haptic` na transição. Passe `haptic: false
 ```ts
 animate(card, 'myPreset', { haptic: false })
 ```
+
+## SwiftUI {#swiftui-haptics}
+
+Chame `JoltHaptic.perform` para solicitar feedback diretamente. Use `.haptic(.medium)` numa transição finita para dispará-lo na chegada. Uma animação cancelada ou reduzida não dispara o pulso. No iOS, leve, médio e forte usam os estilos de impacto correspondentes do UIKit. No Mac, solicitam os padrões genérico, alinhamento e mudança de nível durante um contato de pressão na janela ativa. Leia `backend` e `status`. O simulador e o Mac com mouse retornam indisponível. Os vídeos verificam esse retorno e a desativação com movimento reduzido. A intensidade tátil não foi medida.
+
+```swift
+let result = JoltHaptic.perform(.light)
+try value.animate(to: 1, transition: .spring(.snappy).haptic(.medium))
+```
+
+<Clip name="swiftui-badge-ios" :autoplay="false" caption="Simulador de iOS · toque. A folha flutua, pausa e retoma em meia velocidade. Mudar a borda preserva o botão. O controle háptico mostra o resultado do sistema e o bloqueio com movimento reduzido." />
+
+<Clip name="swiftui-badge-macos" :autoplay="false" caption="macOS · mouse. A folha flutua, pausa e retoma em meia velocidade. Mudar a borda preserva o botão. O controle háptico mostra o resultado do sistema e o bloqueio com movimento reduzido." />

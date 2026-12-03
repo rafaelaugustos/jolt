@@ -14,6 +14,7 @@ import SwiftUI
   private var generation = 0
   var revision: Int { generation }
   private var anchors: [AnyHashable: CGRect] = [:]
+  weak var headerRefresh: JoltHeaderRefresh?
   var pinnedHeight = 0.0
   var appReducedMotion = false
   public init(clock: JoltClock = .shared) throws {

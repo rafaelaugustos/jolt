@@ -50,12 +50,26 @@ extension EnvironmentValues {
   public var joltEffectiveReduceMotion: Bool { accessibilityReduceMotion || joltReduceMotion }
 }
 
+@MainActor private final class PoseArrival: ObservableObject {
+  var visible = false
+  var generation = 0
+  func observe(_ transaction: inout Transaction, style: JoltHapticStyle?, enabled: Bool) {
+    generation += 1
+    guard visible, enabled, let style, transaction.animation != nil else { return }
+    let epoch = generation
+    transaction.addAnimationCompletion(criteria: .logicallyComplete) { [weak self] in
+      guard let self, self.visible, self.generation == epoch else { return }
+      JoltHaptic.perform(style)
+    }
+  }
+}
 private struct MotionModifier: ViewModifier {
   let pose: JoltPose
   let transition: JoltTransition
   let opacityTransition: JoltTransition
   var shadowColor: Color = .black
   var consumesPerspective = true
+  @StateObject private var arrival = PoseArrival()
   @Environment(\.accessibilityReduceMotion) private var reduced
   @JoltSceneActivity private var sceneActive
   @Environment(\.joltReduceMotion) private var appReduced
@@ -64,12 +78,21 @@ private struct MotionModifier: ViewModifier {
     content
       .modifier(JoltShadowEffect(channels: shadow, color: shadowColor))
       .modifier(JoltDepthModifier(channels: .init(pose), consumes: consumesPerspective))
+      .transaction(value: pose) { transaction in
+        arrival.observe(&transaction, style: transition.arrivalHaptic ?? opacityTransition.arrivalHaptic,
+          enabled: sceneActive && !reduced && !appReduced)
+      }
       .animation(
         reduced || appReduced || !sceneActive ? nil : transition.animation,
         value: pose.transform + (0..<4).map { shadow.storage[$0] }
       )
       .opacity(pose.opacity)
       .animation(sceneActive ? opacityTransition.animation : nil, value: pose.opacity)
+      .onAppear { arrival.visible = true }
+      .onDisappear { arrival.visible = false; arrival.generation += 1 }
+      .onChange(of: sceneActive && !reduced && !appReduced) { _, enabled in
+        if !enabled { arrival.generation += 1 }
+      }
       .modifier(JoltActivityProvider($sceneActive))
   }
 }

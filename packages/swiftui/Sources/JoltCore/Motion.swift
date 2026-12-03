@@ -66,7 +66,14 @@ public enum JoltEase: String, CaseIterable, Sendable {
 }
 
 /// Validated finite transition. Execution and interruption belong to the platform adapter.
+public enum JoltHapticStyle: String, Sendable { case light, medium, heavy }
 public struct JoltTransition: Equatable, Sendable {
+  public private(set) var arrivalHaptic: JoltHapticStyle?
+  public func haptic(_ style: JoltHapticStyle?) -> Self {
+    var transition = self
+    transition.arrivalHaptic = style
+    return transition
+  }
   public enum Kind: Equatable, Sendable {
     case tween(milliseconds: Double, curve: [Double])
     case spring(mass: Double, stiffness: Double, damping: Double)

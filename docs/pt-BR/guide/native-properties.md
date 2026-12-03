@@ -334,3 +334,18 @@ Um controlador AppKit independente pausa animações finitas e em loop quando a 
 `motionScope(view).own(resource)` controla a atividade e a liberação de recursos. Use `configure({ timeScale, reducedMotion })` para os padrões do AppKit e `motionBehaviors` para comportamentos exclusivos. Passe `haptic: 'light'` na transição para solicitar retorno na chegada. O pulso requer contato com pressão, janela ativa e movimento habilitado. Os estilos light, medium e heavy correspondem aos padrões generic, alignment e level change.
 
 <Clip name="appkit-window-activity" caption="macOS 26.6.2, AppKit. A janela é minimizada e restaurada por script. O vídeo fica escuro enquanto ela está fora da tela. O botão superior retoma sozinho. O de baixo mantém a pausa manual até a chamada a play." />
+
+## SwiftUI {#swiftui-atlas}
+
+Controle um Map do SwiftUI com `JoltMapCamera`. Latitude, longitude, direção e inclinação usam graus, e a distância usa metros. `JoltMap` informa a câmera apresentada e recebe valores para a anotação. Um novo voo parte da posição visível. Em cenas SceneKit existentes, `JoltSceneBinding` recebe nó, câmera, luz e material. A posição usa unidades da cena, os ângulos de Euler usam radianos, o campo de visão usa graus e a rugosidade varia de zero a um. Retenha o binding e os valores no escopo. A Apple descontinuou o SceneKit e recomenda RealityKit para novos projetos. Este adaptador atende apps com objetos SCNNode existentes. Renderizadores Web podem expor os canais numéricos com propriedades e grupos do escopo. [Documentação da Apple](https://developer.apple.com/documentation/scenekit).
+
+```swift
+let camera = try scope.retain(JoltMapCamera(initialPose))
+try camera.fly(to: destination)
+let binding = try scope.retain(JoltSceneBinding(node: node, camera: lens, light: light,
+    material: material, values: [.yaw: angle, .intensity: intensity, .roughness: roughness]))
+```
+
+<Clip name="swiftui-atlas-ios" :autoplay="false" caption="Simulador de iOS · toque. Voo MapKit interrompido, anotação em movimento e objeto SceneKit com alterações de câmera e luz." />
+
+<Clip name="swiftui-atlas-macos" :autoplay="false" caption="macOS · mouse. Voo MapKit interrompido, anotação em movimento e objeto SceneKit com alterações de câmera e luz." />

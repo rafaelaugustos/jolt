@@ -336,3 +336,18 @@ const coast = source.decay(260, { bounds: [0, 160] })
 `motionScope(view).own(resource)` 管理窗口活动及资源清理。`configure({ timeScale, reducedMotion })` 配置 AppKit 默认值，`motionBehaviors` 管理独占的命名行为。过渡可传入 `haptic: 'light'` 请求到达反馈。需要支持压力的接触、活动窗口和启用动态效果。light、medium 和 heavy 分别对应 generic、alignment 和 level change。
 
 <Clip name="appkit-window-activity" caption="macOS 26.6.2, AppKit. 脚本最小化并恢复窗口。窗口离屏时录制画面变黑。上方按钮自动恢复，下方按钮保持手动暂停，直到调用 play。" />
+
+## SwiftUI {#swiftui-atlas}
+
+通过 `JoltMapCamera` 驱动 SwiftUI Map。经纬度、航向和俯仰使用度，距离使用米。`JoltMap` 回报实际显示的摄像机姿势，并接受驱动标记的运动值。新飞行从当前显示的姿势开始。现有 SceneKit 场景可用 `JoltSceneBinding` 借用节点、摄像机、光源和材质。位置使用场景单位，欧拉角为弧度，视野为度，粗糙度介于零和一之间。将绑定及其输入值保存在作用域内。Apple 已弃用 SceneKit，并建议新项目使用 RealityKit。此适配器用于已有 SCNNode 的项目。Web 渲染器可通过作用域属性和属性组提供相应数值通道。[Apple 文档](https://developer.apple.com/documentation/scenekit)。
+
+```swift
+let camera = try scope.retain(JoltMapCamera(initialPose))
+try camera.fly(to: destination)
+let binding = try scope.retain(JoltSceneBinding(node: node, camera: lens, light: light,
+    material: material, values: [.yaw: angle, .intensity: intensity, .roughness: roughness]))
+```
+
+<Clip name="swiftui-atlas-ios" :autoplay="false" caption="iOS 模拟器 · 触摸. 中断 MapKit 飞行、移动标记，以及摄像机与光照变化下的 SceneKit 物体。" />
+
+<Clip name="swiftui-atlas-macos" :autoplay="false" caption="macOS · 鼠标. 中断 MapKit 飞行、移动标记，以及摄像机与光照变化下的 SceneKit 物体。" />

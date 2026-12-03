@@ -114,3 +114,16 @@ Custom presets can include `haptic` in their transition. Pass `haptic: false` to
 ```ts
 animate(card, 'myPreset', { haptic: false })
 ```
+
+## SwiftUI {#swiftui-haptics}
+
+Call `JoltHaptic.perform` for an explicit request. Use `.haptic(.medium)` on a finite transition for feedback on arrival. Pause, cancellation and reduced motion suppress an arrival that never occurs. On iOS, light, medium and heavy use the matching UIKit impact styles. On macOS they request generic, alignment and level-change feedback during an active pressure contact in the key window. Read `backend` and `status`: requested means the system accepted the call. The simulator and a Mac operated by mouse report unavailable. The recordings verify these return values and the disabled result under reduced motion. Tactile intensity was not measured.
+
+```swift
+let result = JoltHaptic.perform(.light)
+try value.animate(to: 1, transition: .spring(.snappy).haptic(.medium))
+```
+
+<Clip name="swiftui-badge-ios" :autoplay="false" caption="iOS Simulator · touch. The leaf floats, pauses and resumes at half speed. Changing its border keeps the button active. The haptic control displays the backend result and the reduced-motion gate." />
+
+<Clip name="swiftui-badge-macos" :autoplay="false" caption="macOS · mouse. The leaf floats, pauses and resumes at half speed. Changing its border keeps the button active. The haptic control displays the backend result and the reduced-motion gate." />

@@ -93,3 +93,15 @@ En iOS, `video: { src: absoluteLocalPath, loop: true }` añade vídeo local sile
 `nativeParameterWrites`, `resizeCount`, `videoFrames` y `videoTime` permiten inspeccionar el estado. En iOS `renderCpuMs` y `renderGpuMs` acumulan tiempo de CPU/command buffers Metal, no latencia de presentación. La memoria de textura excluye decoder/drawables; el pico de vídeo es una estimación conservadora. Consulte los [ejemplos completos](../../guide/image-effects#native-shader-parameters) y el [informe de validación](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/shader-textures.md).
 
 <Clip name="shader-video-ios" caption="Simulador iPhone 17 Pro, iOS 26.2, interfaz en inglés. Vídeo Big Buck Bunny decodificado con ripple, pausa/reanudación, resize, cambio de fuente y restauración del póster mediante taps reales. Velocidad original; aceptación en simulador autorizada, sin captura física." />
+
+## SwiftUI {#swiftui-shaders}
+
+Aplica `joltImageEffect` a una imagen SwiftUI cargada. Liquid usa una fase repetida. Ripple, distortion y dissolve usan progreso de 0 a 1. Pasa el contacto como UnitPoint dentro de la imagen y la amplitud en puntos (0–128). Metal dibuja dentro de los límites originales en iOS 17 y macOS 14 o posteriores. Mantén la fase en el ámbito de la vista para detener el reloj al salir. Reducir movimiento muestra la imagen original. Las imágenes del navegador usan los efectos Web existentes. Los vídeos comprueban el renderizado.
+
+```swift
+photo.resizable().joltImageEffect(.ripple, phase: phase, center: contact, amplitude: 22)
+```
+
+<Clip name="swiftui-image-ios" :autoplay="false" caption="Simulador de iOS · entrada táctil. Foto cargada con líquido, onda desde el contacto, distorsión, disolución y movimiento reducido." />
+
+<Clip name="swiftui-image-macos" :autoplay="false" caption="macOS · ratón. Foto cargada con líquido, onda desde el contacto, distorsión, disolución y movimiento reducido." />

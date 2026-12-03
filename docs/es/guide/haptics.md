@@ -114,3 +114,16 @@ Los ajustes preestablecidos personalizados pueden incluir `haptic` en su transic
 ```ts
 animate(card, 'myPreset', { haptic: false })
 ```
+
+## SwiftUI {#swiftui-haptics}
+
+Llama a `JoltHaptic.perform` para pedir respuesta directa. Añade `.haptic(.medium)` a una transición finita para solicitarla al llegar. La cancelación y el movimiento reducido suprimen el pulso. En iOS se usan los impactos ligero, medio y fuerte de UIKit. En macOS se usan los patrones genérico, alineación y cambio de nivel durante un contacto de presión en la ventana activa. Lee `backend` y `status`. El simulador y un Mac con ratón indican que no está disponible. Los vídeos verifican el resultado y la desactivación con movimiento reducido. No se midió la intensidad táctil.
+
+```swift
+let result = JoltHaptic.perform(.light)
+try value.animate(to: 1, transition: .spring(.snappy).haptic(.medium))
+```
+
+<Clip name="swiftui-badge-ios" :autoplay="false" caption="Simulador de iOS · entrada táctil. La hoja flota, pausa y continúa a media velocidad. El botón sigue activo tras cambiar su borde. El control háptico indica el resultado del sistema y el bloqueo al reducir movimiento." />
+
+<Clip name="swiftui-badge-macos" :autoplay="false" caption="macOS · ratón. La hoja flota, pausa y continúa a media velocidad. El botón sigue activo tras cambiar su borde. El control háptico indica el resultado del sistema y el bloqueo al reducir movimiento." />

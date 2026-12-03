@@ -39,9 +39,10 @@ extension JoltTimeline {
   public static func keyframes(
     _ channels: [JoltKeyframeChannel], duration: Double, iterations: Int = 1,
     autoreverses: Bool = false, clock: JoltClock = .shared, reducedMotion: Bool = false,
-    autoplay: Bool = true
+    autoplay: Bool = true, repetition: JoltRepeatMode = .once
   ) throws -> JoltTimeline {
-    guard (1...128).contains(channels.count), duration.isFinite, duration > 0,
+    guard repetition == .once || (iterations == 1 && !autoreverses),
+      (1...128).contains(channels.count), duration.isFinite, duration > 0,
       (1...100).contains(iterations), duration * Double(iterations) <= 60_000,
       Set(channels.map { ObjectIdentifier($0.value) }).count == channels.count
     else { throw JoltError.invalidTimeline }
@@ -74,6 +75,6 @@ extension JoltTimeline {
         }
       }
     }
-    return try .init(tracks: tracks, clock: clock, reducedMotion: reducedMotion, autoplay: autoplay)
+    return try .init(tracks: tracks, clock: clock, reducedMotion: reducedMotion, autoplay: autoplay, repetition: repetition)
   }
 }

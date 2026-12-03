@@ -288,3 +288,17 @@ Attach after the views have loaded and completed layout. Await renderer reconcil
 ## Current emulator acceptance {#current-emulator-acceptance}
 
 The 2026-11-03 candidate repeats interruption, return, rotation, enlarged-text and cleanup checks on iOS Simulator and Android Emulator, as requested by the maintainer. Repeated native interactions also retain process-memory samples. The 30-round scroll run shows allocation and collection rather than monotonic growth; finite samples do not prove absence of leaks. [Raw results and limits](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/results/acceptance-2026-11-03/README.md). Physical-device acceptance remains unverified for this candidate.
+
+## SwiftUI {#swiftui-refresh}
+
+Give the controller a `JoltHeaderRefresh`. On iOS the distance is the actual overscroll in points. Releasing beyond the threshold starts one async action. Returning before release cancels the pull. On macOS call `start()` from a button. Update `tint` while refreshing or set it to nil to hide the ring. Supply localized start and completion announcements for VoiceOver. Reduced motion shows a static ring. Suspending, unmounting or disposing cancels the task. The Web header uses its existing pull-to-refresh contract.
+
+```swift
+let refresh = try JoltHeaderRefresh(threshold: 64, tint: .teal,
+    announcements: ("Refreshing trails", "Trails updated")) { await reload() }
+let header = try scope.retain(JoltScrollHeaderController(geometry: geometry, refresh: refresh))
+```
+
+<Clip name="swiftui-refresh-ios" :autoplay="false" caption="iOS Simulator · touch. Trails refresh, the counter advances, and the controls change and hide the ring. Spoken announcements are not recorded." />
+
+<Clip name="swiftui-refresh-macos" :autoplay="false" caption="macOS · mouse. Trails refresh, the counter advances, and the controls change and hide the ring. Spoken announcements are not recorded." />

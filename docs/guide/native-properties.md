@@ -336,3 +336,18 @@ A standalone AppKit owner holds finite and repeating tracks when its window is m
 `motionScope(view).own(resource)` coordinates window activity and disposal. Use `configure({ timeScale, reducedMotion })` for AppKit defaults and `motionBehaviors` for exclusive named runs. Pass `haptic: 'light'` in an owner transition to request feedback on arrival. Impacts require pressure-capable contact, an active window and enabled motion. The light, medium and heavy styles map to generic, alignment and level change.
 
 <Clip name="appkit-window-activity" caption="macOS 26.6.2, AppKit. The window is miniaturized and restored by script. Its recording goes dark while it is offscreen. The upper button resumes automatically. The lower button keeps its manual pause until play is called." />
+
+## SwiftUI {#swiftui-atlas}
+
+Drive a SwiftUI Map with `JoltMapCamera`; latitude, longitude, heading and pitch use degrees, distance uses metres. `JoltMap` reports the displayed camera and accepts motion values for its annotation. A new flight starts from that displayed pose. For existing SceneKit scenes, `JoltSceneBinding` borrows a node, camera, light and material. Position is in scene units, Euler angles are radians, field of view is degrees and roughness ranges from zero to one. Retain the binding and its input values in a scope. Apple has deprecated SceneKit and recommends RealityKit for new projects. This adapter serves applications that already own SCNNode objects. Web renderers can expose equivalent numeric channels through scoped properties and property groups. [Apple’s SceneKit documentation](https://developer.apple.com/documentation/scenekit).
+
+```swift
+let camera = try scope.retain(JoltMapCamera(initialPose))
+try camera.fly(to: destination)
+let binding = try scope.retain(JoltSceneBinding(node: node, camera: lens, light: light,
+    material: material, values: [.yaw: angle, .intensity: intensity, .roughness: roughness]))
+```
+
+<Clip name="swiftui-atlas-ios" :autoplay="false" caption="iOS Simulator · touch. Interrupted MapKit flight, moving annotation and a SceneKit object with changing camera and lighting." />
+
+<Clip name="swiftui-atlas-macos" :autoplay="false" caption="macOS · mouse. Interrupted MapKit flight, moving annotation and a SceneKit object with changing camera and lighting." />

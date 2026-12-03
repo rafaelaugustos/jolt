@@ -119,3 +119,18 @@ Suspender durante o arraste cancela o gesto e preserva o modal para a retomada. 
 O estilo suportado é o **modal customizado do Core que ocupa a janela inteira**, com apresentação animada padrão. Não substitua `ios.presentationStyle` nem seu delegate de transição. `animated: false` usa apresentação e fechamento comuns, sem instalar o pan do Jolt. Detents de sheets nativas, popovers, apresentações UIKit externas e transferência de scroll para fechamento ficam fora desta API. Um modal rolável pode oferecer um cabeçalho sem scroll para o arraste. `supported` é falso no Android, sem a classe nativa recompilada ou em versões do Core sem `closedModallyEvent`; nesses casos, `transition` é undefined. Desempenho físico e navegação por VoiceOver não foram medidos neste exemplo.
 
 [Observações nativas e reprodução](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/interactive-navigation.md#interactive-modals--2026-10-30) detalham o comportamento e a limpeza validados.
+
+## SwiftUI {#swiftui-routes}
+
+Use um `JoltNavigationContainer` para a lista e o detalhe. O gesto na borda inicial volta, e a closure opcional `forward` fornece o destino do gesto na borda final. O modal acompanha a distância vertical e um gesto curto volta com mola. Escape fecha no Mac. Use o namespace do container nos IDs de geometria compartilhada. Em `restoreSource`, role até a chave e informe se ela ainda existe. Ligue `returnFocus` a um AccessibilityFocusState e defina um fallback se a linha sumiu. Reduzir Movimento remove o deslocamento. No iOS 18 ou posterior, navegações do sistema também oferecem transição de zoom.
+
+```swift
+let route = JoltNavigation<String>(restoreSource: scrollToRow, fallback: focusList)
+route.present("coast")
+route.present("notes", style: .modal)
+route.dismiss()
+```
+
+<Clip name="swiftui-route-ios" :autoplay="false" caption="Simulador de iOS · toque. Linha e detalhe compartilhados, retorno após remoção e fechamento do modal." />
+
+<Clip name="swiftui-route-macos" :autoplay="false" caption="macOS · mouse. Linha e detalhe compartilhados, retorno após remoção e fechamento do modal." />

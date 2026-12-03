@@ -105,3 +105,17 @@ VStack {
 <Clip name="swiftui-depth-macos" caption="macOS 应用，原生 SwiftUI：用真实鼠标点击展示相同的倾斜、透视、命中测试点击、抬起、减少动态效果和浅色外观。只录制应用窗口。" />
 
 [派生运动与保留式图形](./swiftui-advanced)
+
+## 重复、播放速率与边框 {#repeat-clock-border}
+
+使用 `.loop` 重新开始每一轮，使用 `.reverse` 交替方向。无限循环的标量或关键帧时间线仅编译一次。关键帧的 `iterations` 保持为一，各通道从零时刻开始，提示点放在独立的有限时间线上。时钟在创建动画时读取正速率。绑定 `.joltScope(scope)` 的视图隐藏时保持当前姿势，取消会释放时钟订阅。减少动态效果会使循环回到初始姿势。圆角和线宽以点为单位，描边使用借用的 `JoltColorValue`。裁切与命中测试使用相同的连续圆角矩形。
+
+```swift
+try clock.setTimeScale(0.5)
+try lift.animate(to: -34, transition: .tween(milliseconds: 700), repetition: .reverse)
+leaf.joltBorder(radius: radius, width: width, color: pigment)
+```
+
+<Clip name="swiftui-badge-ios" :autoplay="false" caption="iOS 模拟器 · 触摸. 叶片浮动、暂停并以半速继续。更换边框后按钮仍能点击。触感控件显示后端状态以及减少动态效果时的结果。" />
+
+<Clip name="swiftui-badge-macos" :autoplay="false" caption="macOS · 鼠标. 叶片浮动、暂停并以半速继续。更换边框后按钮仍能点击。触感控件显示后端状态以及减少动态效果时的结果。" />

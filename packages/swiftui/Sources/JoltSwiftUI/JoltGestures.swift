@@ -15,6 +15,7 @@ public enum JoltGestureContact: Hashable, Sendable { case pan, pinch, rotation }
   public private(set) var suspended = false
   public let bounds: JoltDragBounds, scaleRange: ClosedRange<Double>
   public let values: [String: JoltMotionValue]
+  var boundsForScale: ((Double) -> JoltDragBounds)?
   private let group: JoltPropertyGroup
   private var observations: [JoltObservation] = []
   private var paused = false
@@ -52,10 +53,12 @@ public enum JoltGestureContact: Hashable, Sendable { case pan, pinch, rotation }
     }
   }
   private func constrained(_ next: JoltGesturePosition) throws -> JoltGesturePosition {
-    try .init(
+    let scale = min(scaleRange.upperBound, max(scaleRange.lowerBound, next.scale))
+    let bounds = boundsForScale?(scale) ?? self.bounds
+    return try .init(
       x: min(bounds.x.upperBound, max(bounds.x.lowerBound, next.x)),
       y: min(bounds.y.upperBound, max(bounds.y.lowerBound, next.y)),
-      scale: min(scaleRange.upperBound, max(scaleRange.lowerBound, next.scale)), rotate: next.rotate
+      scale: scale, rotate: next.rotate
     )
   }
   @discardableResult public func begin(_ contact: JoltGestureContact) -> Bool {

@@ -288,3 +288,17 @@ Conecte após as views carregarem e concluírem o layout. Aguarde a reconciliaç
 ## Aceitação atual em emuladores {#current-emulator-acceptance}
 
 O candidato de 2026-11-03 repete as verificações de interrupção, retorno, rotação, texto ampliado e limpeza no iOS Simulator e Android Emulator, conforme solicitado. Interações nativas repetidas também registram amostras de memória do processo. Os 30 ciclos de scroll mostram alocação e coleta, sem crescimento monotônico; amostras finitas não provam ausência de vazamentos. [Resultados brutos e limites](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/results/acceptance-2026-11-03/README.md). Este candidato não tem aceitação verificada em aparelhos físicos.
+
+## SwiftUI {#swiftui-refresh}
+
+Passe um `JoltHeaderRefresh` ao controller. No iOS, o limiar mede em pontos quanto a rolagem passou do topo. Soltar além dele inicia uma única ação assíncrona. Voltar antes de soltar cancela o gesto. No Mac, um botão chama `start()`. Altere `tint` durante a atualização ou use nil para ocultar o anel. Forneça anúncios localizados de início e fim para VoiceOver. Reduzir Movimento mantém o anel estático. Suspender, desmontar ou descartar cancela a tarefa. O header Web reutiliza seu contrato de atualização.
+
+```swift
+let refresh = try JoltHeaderRefresh(threshold: 64, tint: .teal,
+    announcements: ("Refreshing trails", "Trails updated")) { await reload() }
+let header = try scope.retain(JoltScrollHeaderController(geometry: geometry, refresh: refresh))
+```
+
+<Clip name="swiftui-refresh-ios" :autoplay="false" caption="Simulador de iOS · toque. A lista atualiza, o contador avança e os controles mudam e ocultam o anel. Os anúncios falados não foram gravados." />
+
+<Clip name="swiftui-refresh-macos" :autoplay="false" caption="macOS · mouse. A lista atualiza, o contador avança e os controles mudam e ocultam o anel. Os anúncios falados não foram gravados." />

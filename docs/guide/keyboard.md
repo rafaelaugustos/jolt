@@ -99,3 +99,14 @@ release() // stops following and clears the translation it applied
 ```
 
 Unloading the view releases it too, so a screen that goes away does not keep an observer. Attach again when reusing an unloaded view. Calling the cleanup twice is harmless.
+
+## SwiftUI {#swiftui-keyboard}
+
+On iOS, attach `joltKeyboard` to the host you want to measure. It reports visible keyboard height, intersection with the host, bottom-edge displacement in points, native animation curve and duration in seconds. The first listener can attach while the keyboard is open. Use `joltFollowKeyboard(gap:)` on a composer to follow a docked keyboard. A floating keyboard or a host already shortened by SwiftUI has zero bottom displacement. Observation ends on removal or scene suspension. The macOS package omits this API. Browser apps use [Web keyboard geometry](./web-platforms#keyboard).
+
+```swift
+composer.joltFollowKeyboard(gap: 8)
+host.joltKeyboard { state in updateOverlap(state.overlap) }
+```
+
+<Clip name="swiftui-composer-ios" :autoplay="false" caption="iOS Simulator · touch. Software keyboard, late listener, eight-point gap, safe-area resize and return." />

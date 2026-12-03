@@ -282,6 +282,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Make the Metal compiler available for the SwiftUI image shaders
+        run: |
+          if ! xcrun --sdk macosx metal --version >/dev/null 2>&1; then
+            xcodebuild -downloadComponent MetalToolchain
+          fi
       - if: matrix.platform == 'macos'
         run: npm ci && npm ci --prefix benchmarks/angular-tools
       - if: matrix.platform == 'macos'

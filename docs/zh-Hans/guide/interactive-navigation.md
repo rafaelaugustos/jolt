@@ -119,3 +119,18 @@ try {
 支持的是 Core 的**自定义全窗口模态样式**，使用默认动画呈现。不要覆盖 `ios.presentationStyle` 或替换过渡 delegate。`animated: false` 使用普通的非交互呈现和关闭，不安装 Jolt pan。原生 sheet 停靠点、popover、外部 UIKit 呈现及滚动到关闭的手势接力不在本 API 范围内。包含滚动内容的模态窗口可以提供不滚动的标题栏作为拖动区域。在 Android、未重新编译原生类或 Core 缺少 `closedModallyEvent` 时，`supported` 为 false，`transition` 为 undefined。此示例未测量真机性能或 VoiceOver 遍历。
 
 [原生观测与复现步骤](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/interactive-navigation.md#interactive-modals--2026-10-30) 记录了已验证的模态行为和资源释放。
+
+## SwiftUI {#swiftui-routes}
+
+将源列表和详情置于同一 `JoltNavigationContainer`。从起始边缘滑动返回，从末端边缘滑动时可用 `forward` 选择目的地。模态视图跟随垂直距离，短拖动会回弹；macOS 可按 Escape 关闭。通过容器的命名空间匹配几何 ID。在 `restoreSource` 中滚到源行并返回它是否仍然存在。将 `returnFocus` 绑定到 AccessibilityFocusState，源行已删除时提供回退目标。减少动态效果会移除位移。在使用系统导航的 iOS 18 及以上应用中也可以选择系统缩放过渡。
+
+```swift
+let route = JoltNavigation<String>(restoreSource: scrollToRow, fallback: focusList)
+route.present("coast")
+route.present("notes", style: .modal)
+route.dismiss()
+```
+
+<Clip name="swiftui-route-ios" :autoplay="false" caption="iOS 模拟器 · 触摸. 行与详情的共享过渡、源行删除后的回退及模态关闭。" />
+
+<Clip name="swiftui-route-macos" :autoplay="false" caption="macOS · 鼠标. 行与详情的共享过渡、源行删除后的回退及模态关闭。" />
