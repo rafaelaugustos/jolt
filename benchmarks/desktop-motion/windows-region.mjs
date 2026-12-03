@@ -128,9 +128,10 @@ try {
   const rect = views[1]
     .TransformToVisual(scroll)
     .TransformPoint({ X: views[1].ActualWidth * 0.85, Y: views[1].ActualHeight / 2 })
-  const { execFileSync } = await import('node:child_process')
+  const { execFile } = await import('node:child_process')
+  const { promisify } = await import('node:util')
   const moveMouse = (x, y) =>
-    execFileSync('pwsh', [
+    promisify(execFile)('pwsh', [
       '-NoProfile',
       '-File',
       'benchmarks/desktop-motion/window-pointer.ps1',
@@ -138,10 +139,20 @@ try {
       String(x),
       String(y),
     ])
-  moveMouse(Math.round(rect.X), Math.round(rect.Y))
+  await moveMouse(Math.round(rect.X), Math.round(rect.Y))
   await wait(650)
-  assert(owners[0].read('x') > 10)
-  moveMouse(500, 240)
+  assert(
+    owners[0].read('x') > 10,
+    'Pointer follow: x=' +
+      owners[0].read('x') +
+      ' from XAML point ' +
+      rect.X +
+      ', ' +
+      rect.Y +
+      ' width ' +
+      views[1].ActualWidth,
+  )
+  await moveMouse(500, 240)
   await wait(650)
   assert(Math.abs(owners[0].read('x')) < 2)
   owners[0].configure({ reducedMotion: 'always' })
