@@ -62,6 +62,8 @@ Since **0.1.0-rc.4**, safe-area insets come from the host, in DIPs. Core already
 <application android:enableOnBackInvokedCallback="true">
 ```
 
+The preview is on by default wherever the manifest opts in: `predictiveBack` needs no value, and `false` keeps back as a single dismissal.
+
 ```ts
 const sheet = bottomSheet(panel, {
   backdrop,
@@ -71,7 +73,7 @@ const sheet = bottomSheet(panel, {
 
 <Clip name="bottom-sheet-predictive-back-android" caption="Android 16 (API 36) emulator: a back swipe moves the sheet toward dismissal and the backdrop follows, cancelling springs the panel back to the 50% snap, and a second swipe commits. Injected system gestures, original speed." />
 
-Back progress moves the panel toward its dismissed position by at most `distance`, and never past the travel left to the closed position. The backdrop fades by the same share of that travel. Each back event is applied natively, without a JavaScript call per sample. Cancelling the gesture springs the panel back to the snap point it was on, with the sheet's spring. Committing continues the normal dismissal from the previewed position: `onChange(null)`, then a single `onDismiss()` once the panel settles.
+Back progress moves the panel toward its dismissed position by at most `distance`, and never past the travel left to the closed position. The backdrop fades by the same share of that travel. Each back event is applied natively, without a JavaScript call per sample. Cancelling the gesture springs the panel back to the snap point it was on, with the sheet's spring. Committing continues the normal dismissal from the previewed position: `onChange(null)`, then a single `onDismiss()` once the panel settles, both with the cause `'back'`. `onBack` can still [refuse the back](#change-cause).
 
 Back dismisses the sheet in one step, as before, when there is nothing to preview:
 
@@ -87,11 +89,47 @@ On API 34 and later the open sheet answers back through the activity's `OnBackPr
 
 The Web [`bottomSheet`](./web-platforms#sheet) has no equivalent. Browsers report a back navigation after it has happened and do not expose the progress of the system gesture to the page. [`predictiveBack()`](./predictive-back) remains the API for surfaces the application owns.
 
+## Change causes and refusing back {#change-cause}
+
+**Source follow-up to RC.19, not yet published.** `onChange(point, cause)` and `onDismiss(cause)` receive what moved or closed the sheet, so a previewed back can be told from a drag:
+
+| `cause`           | Native                                                                     |
+| ----------------- | -------------------------------------------------------------------------- |
+| `'drag'`          | Releasing a drag, or a touch that catches a closing panel                  |
+| `'backdrop'`      | Tapping the backdrop                                                       |
+| `'back'`          | Android back: a committed preview, the back key or three-button navigation |
+| `'accessibility'` | The handle's Expand, Collapse and Dismiss actions                          |
+| `'program'`       | `open`, `snapTo`, `expand`, `collapse` or `dismiss`                        |
+
+`onDismiss` receives the cause that started the close it completes; a `dismiss()` call during that close does not replace it. The cause is an extra trailing argument, so callbacks without parameters or with `point` alone keep working in TypeScript and JavaScript. `SheetChangeCause` is exported from `@rafaelaugusto/jolt/bottom-sheet`.
+
+`onBack` runs before back dismisses an open, dismissible sheet. Return `false` to keep it open, for example while a form or the application's router claims back:
+
+```ts
+const sheet = bottomSheet(panel, {
+  backdrop,
+  onBack: () => !draft.hasChanges, // false keeps the sheet open
+  onDismiss: (cause) => console.log('closed by', cause),
+})
+```
+
+- With a preview, `onBack` runs once, as the gesture commits. If it returns `false`, the panel springs back from the previewed position to its snap with the sheet's spring, the backdrop follows, and neither `onChange` nor `onDismiss` runs. A cancelled gesture does not call it.
+- Without a preview (the back key, three-button navigation, below API 34, Reduce Motion or `predictiveBack: false`), `onBack` runs when back arrives. If it returns `false`, the sheet consumes that back and stays where it is: `activityBackPressedEvent` listeners and earlier handlers are not notified, so a refused back does not also leave the page.
+- Any other return value, including `undefined`, dismisses with the cause `'back'`. If `onBack` throws, the error is written to `Trace` and the sheet dismisses, so back is never stuck.
+
+`onBack` is not called for a closed or nondismissible sheet, nor for the back that hides the keyboard. iOS has no system back, so it never runs there.
+
+<Clip name="bottom-sheet-back-reason-android" caption="Android 16 (API 36) emulator: with Hold back on, onBack returns false and the previewed panel springs back to the 50% snap; with it off, the same back commits and reports 'back'; a drag down then reports 'drag'. Injected system back gestures and adb touch input, original speed. Not a physical device." />
+
+The Web [`bottomSheet`](./web-platforms#sheet) reports the same causes. Escape on the handle reports `'back'`, and ArrowUp, ArrowDown, Home and End on the handle report `'accessibility'`. It has no `onBack`: a browser does not let a page refuse a back navigation before it happens, and there is no system gesture to preview. To keep the sheet open on Escape, call `preventDefault()` from a capturing `keydown` listener on an ancestor of the handle; the sheet ignores a key whose default was prevented.
+
+The SwiftUI [`JoltSheetModel`](./swiftui-geometry#in-app-snap-panels) takes `onChange: { point, cause in }` with `JoltSheetCause` and the same five cases. Its handle button, accessibility actions and macOS arrow commands report `.accessibility`, and macOS Escape reports `.back`. The one-parameter `onChange` still compiles. It has no `onDismiss`, and no `onBack` because iOS has no system back.
+
 ## Accessibility and ownership
 
 Since **0.1.0-rc.4** the handle receives native custom actions: Expand where a larger stop exists, Collapse where a smaller one exists, and Dismiss when the sheet is dismissible, so a single-snap sheet offers only Dismiss and the set follows the selected stop. Existing custom actions are preserved. Localize them with `accessibility: { label, expand, collapse, dismiss, value }`, where `value(point)` formats the spoken value for each stop and for `null` when closed ([accessibility text](./accessibility-text) lists the defaults on every platform); without it the stop name is spoken, and nothing for a single stop; native back is only intercepted while the sheet is open and loaded. `returnFocus` identifies the opener to focus after a completed dismissal. Without it, the recipe captures the current native focus. Reduced Motion follows Jolt's configuration and the platform preference.
 
-The controller provides `isOpen`, `snapPoint`, `visibleHeight`, `paused` and `disposed`, plus `open`, `snapTo`, `expand`, `collapse`, `dismiss`, `remeasure`, `pause`, `play` and `dispose`. `onChange(point)` reports the selected snap, or `null` on a close request; `onDismiss()` waits for completion.
+The controller provides `isOpen`, `snapPoint`, `visibleHeight`, `paused` and `disposed`, plus `open`, `snapTo`, `expand`, `collapse`, `dismiss`, `remeasure`, `pause`, `play` and `dispose`. `onChange(point, cause)` reports the selected snap, or `null` on a close request, with [its cause](#change-cause); `onDismiss(cause)` waits for completion.
 
 Unloading releases the native gesture session, bindings and keyboard subscription; reloading reattaches to the same views. For a content snap, the measured content is aligned to the top so a short list retains its intrinsic height. Disposal restores that alignment and the other layout/accessibility properties the recipe owns. Do not simultaneously animate its panel Y or backdrop opacity with another owner.
 

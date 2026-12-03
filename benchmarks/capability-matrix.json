@@ -1360,8 +1360,8 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "bottomSheet",
-      "contract": "Published API availability in RC.10. Web bottom sheets in 0.1.0-rc.18.3 resume the selected snap after a stationary contact or a child double tap catches the moving panel. A new drag takes control at the displayed position. 0.1.0-rc.19 (#563): the Web sheet takes accessibility.label and accessibility.value(point) like the native controller, including the closed state; Expand, Collapse and Dismiss remain native actions because the Web handle is a slider with keyboard keys.",
-      "issues": [548, 563, 567],
+      "contract": "Published API availability in RC.10. Web bottom sheets in 0.1.0-rc.18.3 resume the selected snap after a stationary contact or a child double tap catches the moving panel. A new drag takes control at the displayed position. 0.1.0-rc.19 (#563): the Web sheet takes accessibility.label and accessibility.value(point) like the native controller, including the closed state; Expand, Collapse and Dismiss remain native actions because the Web handle is a slider with keyboard keys. Source follow-up to RC.19 (#574): onChange(point, cause) and onDismiss(cause) report 'drag', 'backdrop', 'back', 'accessibility' or 'program' on both backends, with Escape on the Web handle as 'back'. The native onBack hook can refuse an Android back and settle a preview back to its snap; the Web sheet has no onBack because a page cannot refuse browser back navigation before it happens.",
+      "issues": [548, 563, 567, 574],
       "evidence": [
         "src/bottom-sheet/index.ts",
         "src/web/public.ts",
