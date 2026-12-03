@@ -118,7 +118,7 @@ const links = gestureRelations([{ gesture: panel, other: sorting, relation: 'wai
 
 ## Web 与生命周期限制 {#web}
 
-复用 Web `listChanges`、显式虚拟化适配器、`scrollValue` 和嵌套滚动手势。执行仍受浏览器调度，不承诺原生线程或相同像素。Reorder 仅操作提供的已挂载窗口；接触期间更换键或 DOM 目标会在过期提交前取消。若虚拟化期间必须连续拖动，请保持该窗口挂载；Jolt 不提供浏览器虚拟列表引擎。现有按钮/键盘替代操作和减少动态效果继续保留，本批次不扩展无障碍工作范围。
+复用 Web `listChanges`、显式虚拟化适配器、`scrollValue` 和嵌套滚动手势。执行仍受浏览器调度，不承诺原生线程或相同像素。Reorder 仅操作提供的已挂载窗口；接触期间更换键或 DOM 目标会在过期提交前取消。若虚拟化期间必须连续拖动，请保持该窗口挂载；Jolt 不提供浏览器虚拟列表引擎。现有按钮/键盘替代操作和减少动态效果继续保留，本批次不扩展无障碍工作范围。 要在垂直列表中跨回收行连续拖动，请使用[虚拟排序适配器](./reorder#web-virtual-reorder)。
 
 ## 真实录制 {#evidence}
 

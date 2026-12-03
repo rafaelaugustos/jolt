@@ -118,7 +118,7 @@ O benchmark interno compara o custo do produtor nativo e JavaScript com as mesma
 
 ## Web e limites de ciclo de vida {#web}
 
-Reutilize `listChanges` Web, seu adaptador explícito para virtualizadores, `scrollValue` e gestos com scroll aninhado. A execução usa o agendamento do navegador, sem promessa de thread nativa ou pixels idênticos. Reorder atua na janela de elementos fornecida: trocar uma chave ou alvo DOM durante o contato cancela antes de um commit desatualizado. Mantenha essa janela montada para continuar um arraste durante a virtualização; Jolt não fornece um virtualizador Web. As alternativas existentes por botão/teclado e movimento reduzido permanecem; este lote não abre uma frente de acessibilidade.
+Reutilize `listChanges` Web, seu adaptador explícito para virtualizadores, `scrollValue` e gestos com scroll aninhado. A execução usa o agendamento do navegador, sem promessa de thread nativa ou pixels idênticos. Reorder atua na janela de elementos fornecida: trocar uma chave ou alvo DOM durante o contato cancela antes de um commit desatualizado. Mantenha essa janela montada para continuar um arraste durante a virtualização; Jolt não fornece um virtualizador Web. As alternativas existentes por botão/teclado e movimento reduzido permanecem; este lote não abre uma frente de acessibilidade. Para arrastar por linhas recicladas em uma lista vertical, use o [adaptador de reordenação virtual](./reorder#web-virtual-reorder).
 
 ## Gravações reais {#evidence}
 
