@@ -1020,9 +1020,15 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "WebRuntime.viewportEnter",
-      "contract": "Available in 0.1.0-rc.19: entrances for views inside a Core ScrollView from scroll and layout events, in DIPs. The Web version observes elements with IntersectionObserver and CSS margins; recycled list rows keep animateItems.",
-      "issues": [561],
-      "evidence": ["src/viewport.ts", "src/web/viewport.ts", "test/viewport.spec.ts"]
+      "contract": "Available in 0.1.0-rc.19: entrances for views inside a Core ScrollView from scroll and layout events, in DIPs. The Web version observes elements with IntersectionObserver and CSS margins; recycled list rows keep animateItems. Both entries stagger the targets of one pass by arrival order; a target entering alone does not wait.",
+      "issues": [561, 576],
+      "evidence": [
+        "src/viewport.ts",
+        "src/web/viewport.ts",
+        "test/viewport.spec.ts",
+        "src/core/stagger.ts",
+        "benchmarks/web-lifecycle/viewport.unit.ts"
+      ]
     },
     {
       "entry": ".",

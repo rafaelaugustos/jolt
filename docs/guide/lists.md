@@ -70,7 +70,11 @@ const entrance = viewportEnter(cards, 'fadeInUp', {
 
 <Clip name="viewport-enter-android" caption="Android 16 (API 36) emulator: the same cards entering under real ADB swipes and replaying on the way back with once: false. Original speed." />
 
-The targets are views or refs. The animation is keyframes or a preset, `fadeInUp` when omitted. Targets that enter in the same pass are spaced by `stagger`.
+The targets are views or refs. The animation is keyframes or a preset, `fadeInUp` when omitted.
+
+`stagger` spaces the targets that enter in the same pass, in their order in the list you passed. A target that scrolls in alone starts at once, however far down the list it is, and `from` counts within the pass. The targets already visible when the entrance starts form the first pass and stagger among themselves. The Web `viewportEnter()` follows the same rule, with each `IntersectionObserver` callback as a pass.
+
+<Clip name="web-viewport-arrival-chromium" caption="Chromium 156 on macOS arm64, real mouse-wheel scrolling in the Web lifecycle lab: the two cards visible at start stagger, cards that scroll in alone start at once, and three tiles that arrive together follow one another by 160 ms. Original speed; wheel input, not touch." />
 
 | Option       | Default                       | Meaning                                                                                                  |
 | ------------ | ----------------------------- | -------------------------------------------------------------------------------------------------------- |
