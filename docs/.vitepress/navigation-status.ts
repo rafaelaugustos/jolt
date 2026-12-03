@@ -11,14 +11,26 @@ type Marker = {
 // Curated capability changes, not page edit timestamps. Review at each release.
 // Beta describes API maturity and does not expire with a release badge.
 const markers: Record<string, Marker> = {
-  'bottom-sheet': { status: 'updated', edition: '0.1.0-rc.20', availability: 'source' },
-  lists: { status: 'updated', edition: '0.1.0-rc.20', availability: 'source' },
-  'web-lifecycle': { status: 'updated', edition: '0.1.0-rc.20', availability: 'source' },
-  'web-platforms': { status: 'updated', edition: '0.1.0-rc.20', availability: 'source' },
+  'bottom-sheet': {
+    status: 'updated',
+    edition: '0.1.0-rc.20',
+    availability: 'published',
+  },
+  lists: { status: 'updated', edition: '0.1.0-rc.20', availability: 'published' },
+  'web-lifecycle': {
+    status: 'updated',
+    edition: '0.1.0-rc.20',
+    availability: 'published',
+  },
+  'web-platforms': {
+    status: 'updated',
+    edition: '0.1.0-rc.20',
+    availability: 'published',
+  },
   'native-properties': {
     status: 'updated',
     edition: '0.1.0-rc.20',
-    availability: 'source',
+    availability: 'published',
   },
   reveal: { status: 'updated', edition: '0.1.0-rc.19', availability: 'published' },
   'scroll-header': {
