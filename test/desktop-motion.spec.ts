@@ -865,7 +865,7 @@ it('stops endless spring and tween loops while paused without scheduling the nex
     const intro = host.last('x')
     host.at(intro.segment.duration)
     intro.done()
-    expect(host.last('x').segment.loop).toBe(true)
+    expect(host.last('x').segment).toMatchObject({ loop: true })
     handle.pause()
     handle.cancel()
     handle.play()
