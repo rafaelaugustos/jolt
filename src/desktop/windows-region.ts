@@ -67,17 +67,20 @@ export function scrollSource(scrollViewer: any): DesktopScrollSource {
 export function pointerSource(view: any): DesktopPointerSource {
   return {
     subscribe(listener) {
-      const moved = listen(view, 'PointerMoved', (sender, args) => {
+      const update = (sender: any, args: any) => {
         const p = (args ?? sender).GetCurrentPoint(view).Position
         if (!view.ActualWidth || !view.ActualHeight) return listener(null)
         listener({
           x: Math.max(-1, Math.min(1, (2 * p.X) / view.ActualWidth - 1)),
           y: Math.max(-1, Math.min(1, (2 * p.Y) / view.ActualHeight - 1)),
         })
-      })
+      }
+      const entered = listen(view, 'PointerEntered', update)
+      const moved = listen(view, 'PointerMoved', update)
       const exited = listen(view, 'PointerExited', () => listener(null))
       return () => {
         moved()
+        entered()
         exited()
       }
     },

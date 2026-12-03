@@ -18,7 +18,11 @@ const { Windows, XamlWindow, native } = createRequire(import.meta.url)(
   '@nativescript/windows-napi',
 )
 const Xaml = Windows.UI.Xaml
-const window = new XamlWindow({ title: 'Jolt Desktop Regions', theme: 'light' })
+const window = new XamlWindow({
+  title: 'Jolt Desktop Regions',
+  theme: 'light',
+  topmost: true,
+})
 const scroll = new Xaml.Controls.ScrollViewer()
 const rows = new Xaml.Controls.StackPanel()
 const views = Array.from({ length: 12 }, (_, index) => {
@@ -124,21 +128,32 @@ try {
   loop.stop()
   assert.equal(await loop.finished, false)
   // Send native mouse input over the first two rows through the hosted HWND.
-  cleanup.push(pointerFollow(pointerSource(views[1]), owners[0], { x: 60, y: 0 }))
-  const rect = views[1]
+  const region = Xaml.Markup.XamlReader.Load(
+    '<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Height="58" Width="300" HorizontalAlignment="Left" Background="LightBlue" />',
+  )
+  rows.Children.InsertAt(0, region)
+  rows.UpdateLayout()
+  cleanup.push(pointerFollow(pointerSource(region), owners[0], { x: 60, y: 0 }))
+  const rect = region
     .TransformToVisual(scroll)
-    .TransformPoint({ X: views[1].ActualWidth * 0.85, Y: views[1].ActualHeight / 2 })
+    .TransformPoint({ X: region.ActualWidth * 0.85, Y: region.ActualHeight / 2 })
   const { execFile } = await import('node:child_process')
   const { promisify } = await import('node:util')
   const moveMouse = (x, y) =>
-    promisify(execFile)('pwsh', [
-      '-NoProfile',
-      '-File',
-      'benchmarks/desktop-motion/window-pointer.ps1',
-      String(window.hwnd),
-      String(x),
-      String(y),
-    ])
+    promisify(execFile)(
+      'pwsh',
+      [
+        '-NoProfile',
+        '-File',
+        'benchmarks/desktop-motion/window-pointer.ps1',
+        String(window.hwnd),
+        String(x),
+        String(y),
+      ],
+      { windowsHide: true },
+    )
+  XamlWindow.activateWindow(window.hwnd)
+  await moveMouse(Math.round(rect.X) - 25, Math.round(rect.Y))
   await moveMouse(Math.round(rect.X), Math.round(rect.Y))
   await wait(650)
   assert(
