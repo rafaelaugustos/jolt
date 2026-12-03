@@ -110,6 +110,8 @@ See [Web depth channels](./interaction-depth) for the browser contract.
 
 Use `.loop` for a fresh pass or `.reverse` to alternate direction. A repeating scalar or keyframe timeline compiles one pass. With keyframes, keep `iterations` at one, start each channel at zero and put cues on a separate finite timeline. The clock captures its positive rate when a track is created. A scope attached with `.joltScope(scope)` holds the current pose while hidden. Cancelling releases the clock subscription. Reduce Motion returns an endless track to its starting pose. Bind radius and stroke width in points and borrow a `JoltColorValue` for the stroke. Clipping and hit testing share the continuous rounded rectangle.
 
+Apply the modifier to the complete control when a view behind its rounded corner should receive input.
+
 ```swift
 try clock.setTimeScale(0.5)
 try lift.animate(to: -34, transition: .tween(milliseconds: 700), repetition: .reverse)

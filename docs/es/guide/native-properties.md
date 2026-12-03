@@ -241,6 +241,21 @@ Core Animation solo muestra un cambio del modelo en la capa de presentación des
 
 Los casos de AppKit anteriores se ejecutaron en una ventana real en macOS 26.6 con `benchmarks/desktop-motion/appkit-recipes.mjs`, leyendo la capa de presentación durante la reproducción. La reducción durante la reproducción se activó con `configure({ reducedMotion: 'always' })`; el cambio del ajuste del sistema en sí no se automatizó. Los casos de Windows están cubiertos por pruebas unitarias del driver y se ejecutan en el workflow de Windows Server 2025 con `windows-recipes.mjs`; no se ejecutaron en un host Windows local. Valores, gestos, layout y presencia no forman parte de las entradas de escritorio.
 
+## SwiftUI {#swiftui-atlas}
+
+Controla un Map de SwiftUI con `JoltMapCamera`. Latitud, longitud, rumbo e inclinación usan grados y la distancia usa metros. `JoltMap` informa la cámara presentada y acepta valores para la anotación. Un vuelo nuevo parte de la posición visible. Para escenas SceneKit existentes, `JoltSceneBinding` toma prestados nodo, cámara, luz y material. La posición usa unidades de escena, los ángulos de Euler usan radianes, el campo de visión usa grados y la rugosidad va de cero a uno. Conserva el binding y sus valores en el ámbito. Apple desaconseja SceneKit y recomienda RealityKit en proyectos nuevos. Este adaptador sirve a apps con objetos SCNNode. En Web pueden exponerse canales con propiedades y grupos del ámbito. [Documentación de Apple](https://developer.apple.com/documentation/scenekit).
+
+```swift
+let camera = try scope.retain(JoltMapCamera(initialPose))
+try camera.fly(to: destination)
+let binding = try scope.retain(JoltSceneBinding(node: node, camera: lens, light: light,
+    material: material, values: [.yaw: angle, .intensity: intensity, .roughness: roughness]))
+```
+
+<Clip name="swiftui-atlas-ios" :autoplay="false" caption="Simulador de iOS · entrada táctil. Vuelo MapKit interrumpido, anotación móvil y objeto SceneKit con cambios de cámara y luz." />
+
+<Clip name="swiftui-atlas-macos" :autoplay="false" caption="macOS · ratón. Vuelo MapKit interrumpido, anotación móvil y objeto SceneKit con cambios de cámara y luz." />
+
 ## Regiones de escritorio en RC.21 {#desktop-regions}
 
 Las entradas AppKit y Windows agrupan los propietarios de los controles. Los intervalos de stagger y los tiempos de la secuencia se expresan en milisegundos. El grupo ofrece `suspend()`, `resume()`, `stop()` y `finished`. Libera cada propietario al retirar su control.
@@ -336,18 +351,3 @@ Un controlador AppKit independiente detiene las animaciones finitas y repetidas 
 `motionScope(view).own(resource)` controla actividad y liberación de recursos. Usa `configure({ timeScale, reducedMotion })` para los ajustes de AppKit y `motionBehaviors` para comportamientos exclusivos. Pasa `haptic: 'light'` en la transición para solicitar respuesta al llegar. Se requiere contacto con presión, ventana activa y movimiento habilitado. Los estilos light, medium y heavy corresponden a generic, alignment y level change.
 
 <Clip name="appkit-window-activity" caption="macOS 26.6.2, AppKit. Un script minimiza y restaura la ventana. La grabación se oscurece mientras queda fuera de pantalla. El botón superior se reanuda; el inferior conserva su pausa manual hasta invocar play." />
-
-## SwiftUI {#swiftui-atlas}
-
-Controla un Map de SwiftUI con `JoltMapCamera`. Latitud, longitud, rumbo e inclinación usan grados y la distancia usa metros. `JoltMap` informa la cámara presentada y acepta valores para la anotación. Un vuelo nuevo parte de la posición visible. Para escenas SceneKit existentes, `JoltSceneBinding` toma prestados nodo, cámara, luz y material. La posición usa unidades de escena, los ángulos de Euler usan radianes, el campo de visión usa grados y la rugosidad va de cero a uno. Conserva el binding y sus valores en el ámbito. Apple desaconseja SceneKit y recomienda RealityKit en proyectos nuevos. Este adaptador sirve a apps con objetos SCNNode. En Web pueden exponerse canales con propiedades y grupos del ámbito. [Documentación de Apple](https://developer.apple.com/documentation/scenekit).
-
-```swift
-let camera = try scope.retain(JoltMapCamera(initialPose))
-try camera.fly(to: destination)
-let binding = try scope.retain(JoltSceneBinding(node: node, camera: lens, light: light,
-    material: material, values: [.yaw: angle, .intensity: intensity, .roughness: roughness]))
-```
-
-<Clip name="swiftui-atlas-ios" :autoplay="false" caption="Simulador de iOS · entrada táctil. Vuelo MapKit interrumpido, anotación móvil y objeto SceneKit con cambios de cámara y luz." />
-
-<Clip name="swiftui-atlas-macos" :autoplay="false" caption="macOS · ratón. Vuelo MapKit interrumpido, anotación móvil y objeto SceneKit con cambios de cámara y luz." />

@@ -110,6 +110,8 @@ Consulte los [canales de profundidad en la Web](./interaction-depth) para el con
 
 Usa `.loop` para reiniciar cada vuelta o `.reverse` para alternar la dirección. El valor o la línea de tiempo continua compila una sola pasada. Con keyframes, deja `iterations` en uno, inicia cada canal en cero y coloca los cues en otra línea de tiempo finita. El reloj toma su velocidad positiva al crear la animación. La vista con `.joltScope(scope)` mantiene la posición mientras está oculta. Cancelar libera la suscripción. Reducir movimiento devuelve el ciclo al inicio. El radio y el ancho del borde se expresan en puntos y el color proviene de un `JoltColorValue`. El recorte y la detección del toque comparten la forma.
 
+Aplica el modificador al control completo para que la vista situada detrás de la esquina redondeada pueda recibir el toque.
+
 ```swift
 try clock.setTimeScale(0.5)
 try lift.animate(to: -34, transition: .tween(milliseconds: 700), repetition: .reverse)

@@ -110,6 +110,8 @@ Veja os [canais de profundidade na Web](./interaction-depth) para o contrato do 
 
 Use `.loop` para recomeçar cada volta e `.reverse` para alternar o sentido. Um valor ou uma timeline de keyframes contínuos compila uma única passagem. Com keyframes, mantenha `iterations` em um, inicie cada canal no tempo zero e use outra timeline finita para cues. O relógio fixa a velocidade positiva ao criar a animação. A view com `.joltScope(scope)` mantém a posição enquanto oculta. Cancelar libera o relógio. Reduzir Movimento devolve o loop à posição inicial. O raio e a espessura da borda usam pontos e a cor vem de um `JoltColorValue`. O recorte e o toque seguem o mesmo retângulo arredondado.
 
+Aplique o modificador ao controle inteiro para que a view atrás do canto arredondado possa receber o toque.
+
 ```swift
 try clock.setTimeScale(0.5)
 try lift.animate(to: -34, transition: .tween(milliseconds: 700), repetition: .reverse)

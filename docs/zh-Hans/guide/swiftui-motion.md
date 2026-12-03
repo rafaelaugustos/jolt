@@ -110,6 +110,8 @@ VStack {
 
 使用 `.loop` 重新开始每一轮，使用 `.reverse` 交替方向。无限循环的标量或关键帧时间线仅编译一次。关键帧的 `iterations` 保持为一，各通道从零时刻开始，提示点放在独立的有限时间线上。时钟在创建动画时读取正速率。绑定 `.joltScope(scope)` 的视图隐藏时保持当前姿势，取消会释放时钟订阅。减少动态效果会使循环回到初始姿势。圆角和线宽以点为单位，描边使用借用的 `JoltColorValue`。裁切与命中测试使用相同的连续圆角矩形。
 
+如果希望圆角后面的视图能接收点击，请将修饰符应用于整个控件。
+
 ```swift
 try clock.setTimeScale(0.5)
 try lift.animate(to: -34, transition: .tween(milliseconds: 700), repetition: .reverse)
