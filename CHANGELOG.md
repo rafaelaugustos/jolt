@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.1.0-rc.22 (2026-12-03)
+
+- SwiftUI gains endless playback, per-track time scaling, arrival and callable haptics, iOS device motion and software keyboard tracking (#597–600).
+- Refresh a scroll header, navigate interactively between a list and its detail, zoom and dismiss photos, or drive Metal, MapKit and SceneKit from motion values. Rounded borders share their clipping and hit shape (#601–606).
+- Reorder 1,000 rows in a SwiftUI lazy list or a windowed Web list. Keep the active browser row mounted while neighboring nodes recycle. Physical Mac trackpad acceptance covers focal pinch and rotation (#607, #608).
+- Hold endless desktop playback across view detachment on AppKit and XAML. Web gradients support endless angles. Static controls, inline SVG and generated text survive a keyed layout exit (#610–612).
+
 ## 0.1.0-rc.21 (2026-12-03)
 
 - Stagger and sequence groups of AppKit and Windows controls. Capture native layout before inserting, moving or removing children, reveal views as they enter a scroll container, and bind motion to scrolling or the pointer. Both desktop entries support endless repeats (#580).

@@ -29,8 +29,8 @@ const markers: Record<string, Marker> = {
   },
   'native-properties': {
     status: 'updated',
-    edition: '0.1.0-rc.21',
-    availability: 'published',
+    edition: '0.1.0-rc.22',
+    availability: 'source',
   },
   reveal: { status: 'updated', edition: '0.1.0-rc.19', availability: 'published' },
   'scroll-header': {
@@ -65,7 +65,7 @@ const markers: Record<string, Marker> = {
     availability: 'published',
   },
   gestures: { status: 'updated', edition: '0.1.0-rc.16', availability: 'published' },
-  reorder: { status: 'updated', edition: '0.1.0-rc.16', availability: 'published' },
+  reorder: { status: 'updated', edition: '0.1.0-rc.22', availability: 'source' },
   'swiftui-motion': { status: 'beta', availability: 'published' },
   'swiftui-advanced': { status: 'beta', availability: 'published' },
   'web-frameworks': { status: 'beta', availability: 'published' },

@@ -1,5 +1,15 @@
 # 版本历史
 
+## 0.1.0-rc.22 — SwiftUI 页面与虚拟列表 {#rc-22}
+
+SwiftUI 新增无限播放、逐轨时间缩放和触感反馈。在 iOS 上，视图可以跟随设备倾斜或软件键盘移动。滚动页头可以触发刷新，共享导航可以从详情返回原来的列表行。iOS 和 macOS 均支持照片缩放、圆角命中区域、Metal 图像效果、MapKit 相机飞行和 SceneKit 属性。
+
+在 SwiftUI 懒加载列表或浏览器虚拟列表中，一次连续拖动即可把 1,000 行中的第一行移到最后。网页渐变支持无限旋转，退出的行会保留静态控件、内联 SVG 和生成文本。AppKit 和 Windows XAML 会在目标视图脱离窗口时暂停循环播放。
+
+维护者使用实体 iPhone 验证了倾斜输入，并在 Mac 触控板上验证了捏合、旋转和照片缩放。iPhone 实机与 Mac 照片操作采取现场验收，未录制视频。指南分别标注了模拟器回放、实体触控板和浏览器录像。
+
+[SwiftUI 照片缩放](./photo-zoom#swiftui-photo) · [网页虚拟列表排序](./reorder#web-virtual-reorder) · [桌面播放](./native-properties#desktop-detachment)
+
 ## 0.1.0-rc.21 — 桌面动效区域与 AppKit 动画 {#rc-21}
 
 AppKit 和 Windows 现在可以让控件依次入场，为布局变化添加过渡，并用滚动位置或指针驱动动画。两个桌面入口都支持无限循环。
