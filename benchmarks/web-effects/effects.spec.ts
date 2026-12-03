@@ -594,3 +594,64 @@ test('all visual resources are released by runtime disposal including paused ani
   expect(result.background).toBe('')
   expect(result.text).toBe('Make every detail count.')
 })
+test('an endless angle keeps painting, preserves a paused owner on invalid replacement, and rests on reduction', async ({
+  page,
+}) => {
+  const state = await page.evaluate(async () => {
+    const { gradient, runtime, frame } = window.demo
+    const surface = document.querySelector<HTMLElement>('#surface')!
+    const read = () => surface.style.backgroundImage
+    gradient.set({ angle: 0 })
+    const run = gradient.animate(
+      { angle: 360 },
+      { duration: 140, ease: 'linear', repeat: Infinity },
+    )
+    await new Promise((resolve) => setTimeout(resolve, 310))
+    run.pause()
+    const paused = read()
+    let invalid = false
+    try {
+      gradient.animate({ angle: 90 }, { delay: Infinity })
+    } catch {
+      invalid = true
+    }
+    await frame()
+    const held = read() === paused
+    run.play()
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    const resumed = read() !== paused
+    runtime.configure({ reducedMotion: 'always' })
+    const completed = await run
+    const rest = read()
+    runtime.configure({ reducedMotion: 'never' })
+    const cancelled = gradient.animate(
+      { angle: 360 },
+      { duration: 300, repeat: Infinity },
+    )
+    cancelled.pause()
+    cancelled.stop()
+    const pending = gradient.animate({ angle: 360 }, { duration: 300, repeat: Infinity })
+    gradient.dispose()
+    await frame()
+    return {
+      invalid,
+      held,
+      resumed,
+      completed,
+      rest,
+      stopped: await cancelled,
+      disposed: await pending,
+      remaining: runtime.inspect(surface).scheduler.tasks,
+    }
+  })
+  expect(state).toMatchObject({
+    invalid: true,
+    held: true,
+    resumed: true,
+    completed: true,
+    stopped: false,
+    disposed: false,
+    remaining: 0,
+  })
+  expect(state.rest).toMatch(/linear-gradient\(0deg/)
+})

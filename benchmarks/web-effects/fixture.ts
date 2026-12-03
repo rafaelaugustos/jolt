@@ -21,11 +21,11 @@ function setup(next = 'gradient') {
     '<div id="surface"><div id="text">Make every detail count.</div></div>'
   const surface = document.querySelector<HTMLElement>('#surface')!
   const text = document.querySelector<HTMLElement>('#text')!
-  if (next === 'gradient')
+  if (next === 'gradient' || next === 'angle')
     gradient = scope.gradient(surface, {
       type: 'linear',
       colors: ['#4135c2', '#af4e86'],
-      angle: 120,
+      angle: next === 'angle' ? 0 : 120,
     })
   if (next === 'loading') {
     text.textContent = ''
@@ -45,6 +45,7 @@ function setup(next = 'gradient') {
   document.querySelector<HTMLElement>('#heading')!.textContent = (
     {
       gradient: 'Color that follows you.',
+      angle: 'Endless gradient angle',
       loading: 'A little motion while you wait.',
       reveal: 'Open a new perspective.',
       text: 'Words, with a little rhythm.',
@@ -64,6 +65,13 @@ function action(reverse = false) {
       },
       { duration: 1300, bounce: 0.2 },
     )
+  if (mode === 'angle') {
+    gradient!.set({ angle: 0 })
+    animation = gradient!.animate(
+      { angle: reverse ? -360 : 360 },
+      { duration: 1400, type: 'tween', ease: 'linear', repeat: Infinity },
+    )
+  }
   if (mode === 'reveal')
     animation = reverse
       ? scope.reveal(surface, { from: { x: 80, y: 80 }, duration: 1100 })

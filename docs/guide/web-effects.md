@@ -26,6 +26,30 @@ const unbind = paint.bind({ center: { x: centerX } })
 
 <Clip name="web-gradient-chromium" :width="900" caption="Chromium on macOS, English UI: actual clicks demonstrate playback, pause/resume, replacement, reduced motion and cleanup at original speed. Browser capture; no physical-device performance claim." />
 
+### Endless angle
+
+Start a linear or conic gradient at zero degrees. The handle can pause and resume between turns. Cancelling keeps the current angle. Reduced motion settles at the requested angle. Disposing the gradient releases the paint layer.
+
+```ts
+const paint = scope.gradient(card, {
+  type: 'linear',
+  colors: ['#4135c2', '#ef647d'],
+  angle: 0,
+})
+const turn = paint.animate(
+  { angle: 360 },
+  {
+    type: 'tween',
+    ease: 'linear',
+    duration: 1400,
+    repeat: Infinity,
+  },
+)
+// turn.pause(), turn.play(), turn.stop(), paint.dispose()
+```
+
+<Clip name="web-gradient-endless-angle" :autoplay="false" caption="Chromium on macOS. A rotating linear gradient pauses, resumes, settles under reduced motion and is removed." />
+
 ## Loading {#loading}
 
 `shimmer()` adds a clipped decorative sweep. `loader()` supports `dots`, `bars` and `ring`; size is in CSS pixels. Both return callable cleanup handles with `pause`, `play`, `suspend`, `resume` and `dispose`. Temporary layers are inert and hidden from accessibility. They preserve application content, transforms and background. Supply loading labels and `aria-busy` in the application. Reduced motion hides the sweep and holds a static loader; document hiding pauses playback.

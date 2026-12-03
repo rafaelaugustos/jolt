@@ -1,6 +1,8 @@
 import { defineConfig } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
 
+const url = 'http://127.0.0.1:' + (process.env.JOLT_EFFECTS_PORT ?? 4297)
+
 export default defineConfig({
   testDir: '.',
   testMatch: '*.spec.ts',
@@ -17,7 +19,7 @@ export default defineConfig({
     ],
   ],
   use: {
-    baseURL: 'http://127.0.0.1:4297',
+    baseURL: url,
     viewport: { width: 920, height: 740 },
     trace: 'retain-on-failure',
   },
@@ -28,7 +30,7 @@ export default defineConfig({
   webServer: {
     command: `${process.execPath} benchmarks/web-effects/server.mjs`,
     cwd: fileURLToPath(new URL('../../', import.meta.url)),
-    url: 'http://127.0.0.1:4297',
+    url,
     reuseExistingServer: false,
   },
 })
