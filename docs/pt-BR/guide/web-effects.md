@@ -26,6 +26,30 @@ const unbind = paint.bind({ center: { x: centerX } })
 
 <Clip name="web-gradient-chromium" :width="900" caption="Chromium no macOS, interface em inglês: cliques reais demonstram reprodução, pausa/retomada, substituição, movimento reduzido e limpeza na velocidade original. Captura de navegador; sem alegação de desempenho em aparelho físico." />
 
+### Rotação contínua
+
+Inicie um gradiente linear ou cônico em zero grau. O handle permite pausar e retomar entre as voltas. Cancelar mantém o ângulo atual. Com movimento reduzido, o gradiente assume o ângulo de destino. Descartar o gradiente libera a camada de pintura.
+
+```ts
+const paint = scope.gradient(card, {
+  type: 'linear',
+  colors: ['#4135c2', '#ef647d'],
+  angle: 0,
+})
+const turn = paint.animate(
+  { angle: 360 },
+  {
+    type: 'tween',
+    ease: 'linear',
+    duration: 1400,
+    repeat: Infinity,
+  },
+)
+// turn.pause(), turn.play(), turn.stop(), paint.dispose()
+```
+
+<Clip name="web-gradient-endless-angle" :autoplay="false" caption="Chromium no macOS. O gradiente linear gira, pausa, retoma e assume o ângulo final com movimento reduzido. A última ação remove o efeito." />
+
 ## Carregamento {#loading}
 
 `shimmer()` adiciona uma faixa decorativa recortada. `loader()` aceita `dots`, `bars` e `ring`; o tamanho usa pixels CSS. Ambos retornam funções de limpeza com `pause`, `play`, `suspend`, `resume` e `dispose`. As camadas temporárias são inertes e ocultas da acessibilidade. Conteúdo, transformações e fundo do app são preservados. O app fornece os rótulos de carregamento e `aria-busy`. Movimento reduzido oculta a faixa e mantém um indicador estático; ocultar o documento pausa a reprodução.

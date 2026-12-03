@@ -71,6 +71,34 @@ test('mixed mutation creates one inaccessible exit and restores intercepted meth
   await page.click('#cancel')
   await expect(page.locator('[data-jolt-layout-exit]')).toHaveCount(0)
 })
+test('a rich exiting row preserves live control state, SVG geometry and generated text', async ({
+  page,
+}) => {
+  await page.click('[data-scene="layout"]')
+  const source = page.locator('#cards .card').nth(1)
+  await source.locator('input').uncheck()
+  await page.click('#remove')
+  const exit = page.locator('[data-jolt-layout-exit]')
+  await expect(exit.locator('input')).not.toBeChecked()
+  await expect(exit.locator('svg path')).toHaveAttribute('d', 'M3 12l6 6 12-12')
+  await expect(exit.locator('b')).toContainText('◆')
+  expect(await exit.evaluate((e) => e.getAttribute('aria-hidden'))).toBe('true')
+  await expect(exit).toHaveCount(0)
+})
+test('unsupported media and over-budget generated copies take the immediate exit', async ({
+  page,
+}) => {
+  await page.click('[data-scene="layout"]')
+  for (const kind of ['canvas', 'budget']) {
+    await page.evaluate((kind) => {
+      const row = document.querySelector('#cards')!.children[1]!
+      if (kind === 'canvas') row.append(document.createElement('canvas'))
+      else for (let i = 0; i < 512; i++) row.append(document.createElement('b'))
+      ;(window as any).lab.layoutChange(() => row.remove())
+    }, kind)
+    await expect(page.locator('[data-jolt-layout-exit]')).toHaveCount(0)
+  }
+})
 test('reinsert, preference change and runtime disposal remove leaving copies', async ({
   page,
 }) => {

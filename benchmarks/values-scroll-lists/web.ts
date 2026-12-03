@@ -56,7 +56,8 @@ function card() {
   const target = document.createElement('div')
   target.className = 'card'
   target.dataset.key = String(++cardId)
-  target.innerHTML = `<b>Card ${cardId}</b>Stable identity`
+  target.innerHTML = `<b>Card ${cardId}</b><label><input type="checkbox" checked> Selected</label>
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 12l6 6 12-12" fill="none" stroke="currentColor" stroke-width="3"/></svg>`
   return target
 }
 function resetLayout() {

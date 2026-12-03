@@ -56,7 +56,9 @@ La eliminación inmediata sigue siendo el valor predeterminado. `exit` acepta `'
 
 NativeScript destruye la view nativa al retirarla; usamos copias estáticas sin entrada ni accesibilidad. Interrupción, reinserción, unload, background, movimiento reducido y descarte las eliminan. Contenido no compatible o sobre presupuesto sale inmediatamente. Captura nativa: contenido 2D completamente visible, sin rotación, escala uniforme y ancestros opacos. Vídeo, texturas, WebView y scroll anidado quedan fuera. No se conservan editores vivos ni se transfiere foco a la copia.
 
-Web copia presentación DOM; formularios, custom elements, canvas/vídeo, pseudo-elementos y ancestros rotados/3D no se admiten. Hooks locales cubren `removeChild`, `remove`, sustituciones y cambios de texto/HTML. Métodos de prototipo almacenados o movimientos implícitos a otro padre no se capturan. Sin popovers se elimina inmediatamente. Use mutaciones síncronas e hijos directos.
+En Web, la salida conserva el estado actual de controles de formulario habituales, formas SVG sencillas y texto literal de `::before` y `::after`. La copia es inerte, ignora el puntero y queda fuera del árbol de accesibilidad. Los campos de contraseña y archivo, medios activos, elementos personalizados, referencias SVG y ancestros con rotación o 3D se eliminan de inmediato. Se aplican el presupuesto de píxeles existente y un límite de 512 nodos copiados. Hooks locales cubren `removeChild`, `remove`, sustituciones y cambios de texto/HTML. Métodos de prototipo almacenados o movimientos implícitos a otro padre no se capturan. Sin popovers se elimina inmediatamente. Use mutaciones síncronas e hijos directos.
+
+<Clip name="web-layout-rich-exit" :autoplay="false" caption="Chromium en macOS. La fila conserva la casilla marcada, el icono SVG y el glifo mientras se desvanece. Las otras filas ocupan su lugar." />
 
 ```vue
 <JoltTransitionGroup :enter="true" leave="fadeOut" move="snappy">
