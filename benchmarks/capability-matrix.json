@@ -1,6 +1,6 @@
 {
   "baseline": {
-    "version": "0.1.0-rc.19",
+    "version": "0.1.0-rc.20",
     "commit": "dcdace22bcfa628657a3ff903fb5403fb58a2e2b",
     "audited": "2026-12-02",
     "scope": "Runtime exports, WebRuntime and native/Web keyframe properties. Type-only exports and nested options still need behavioral conformance; inventory coverage does not prove full parity.",
@@ -1020,7 +1020,7 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "WebRuntime.viewportEnter",
-      "contract": "Available in 0.1.0-rc.19: entrances for views inside a Core ScrollView from scroll and layout events, in DIPs. The Web version observes elements with IntersectionObserver and CSS margins; recycled list rows keep animateItems. Both entries stagger the targets of one pass by arrival order; a target entering alone does not wait.",
+      "contract": "Available in 0.1.0-rc.19: entrances for views inside a Core ScrollView from scroll and layout events, in DIPs. The Web version observes elements with IntersectionObserver and CSS margins; recycled list rows keep animateItems. Since 0.1.0-rc.20 (#576), both entries stagger the targets of one pass by arrival order; a target entering alone does not wait.",
       "issues": [561, 576],
       "evidence": [
         "src/viewport.ts",
@@ -1360,7 +1360,7 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "bottomSheet",
-      "contract": "Published API availability in RC.10. Web bottom sheets in 0.1.0-rc.18.3 resume the selected snap after a stationary contact or a child double tap catches the moving panel. A new drag takes control at the displayed position. 0.1.0-rc.19 (#563): the Web sheet takes accessibility.label and accessibility.value(point) like the native controller, including the closed state; Expand, Collapse and Dismiss remain native actions because the Web handle is a slider with keyboard keys. Source follow-up to RC.19 (#574): onChange(point, cause) and onDismiss(cause) report 'drag', 'backdrop', 'back', 'accessibility' or 'program' on both backends, with Escape on the Web handle as 'back'. The native onBack hook can refuse an Android back and settle a preview back to its snap; the Web sheet has no onBack because a page cannot refuse browser back navigation before it happens.",
+      "contract": "Published API availability in RC.10. Web bottom sheets in 0.1.0-rc.18.3 resume the selected snap after a stationary contact or a child double tap catches the moving panel. A new drag takes control at the displayed position. 0.1.0-rc.19 (#563): the Web sheet takes accessibility.label and accessibility.value(point) like the native controller, including the closed state; Expand, Collapse and Dismiss remain native actions because the Web handle is a slider with keyboard keys. 0.1.0-rc.20 (#574): onChange(point, cause) and onDismiss(cause) report 'drag', 'backdrop', 'back', 'accessibility' or 'program' on both backends, with Escape on the Web handle as 'back'. The native onBack hook can refuse an Android back and settle a preview back to its snap; the Web sheet has no onBack because a page cannot refuse browser back navigation before it happens.",
       "issues": [548, 563, 567, 574],
       "evidence": [
         "src/bottom-sheet/index.ts",
@@ -2764,7 +2764,7 @@
       "webStatus": "platform-specific",
       "counterpart": "WebRuntime.animate",
       "issues": [516, 531, 532, 559, 570, 573],
-      "contract": "Experimental AppKit Core Animation entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. 0.1.0-rc.19 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule with the system setting observed, and suspension that holds tracks until resume. Scale and rotation pivot on the centre by default; an origin option takes a unit point, and the anchor is restored after frame changes. An animation started in the same turn as a change without playback starts from the placed value, read from the model layer while no animation runs on the property. Values, gestures, layout and presence are not part of the entry. Web uses its existing DOM animation entry.",
+      "contract": "Experimental AppKit Core Animation entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. 0.1.0-rc.19 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule with the system setting observed, and suspension that holds tracks until resume. Scale and rotation pivot on the centre by default; an origin option takes a unit point, and the anchor is restored after frame changes. Since 0.1.0-rc.20 (#573), an animation started in the same turn as a change without playback starts from the placed value, read from the model layer while no animation runs on the property. Values, gestures, layout and presence are not part of the entry. Web uses its existing DOM animation entry.",
       "evidence": [
         "src/desktop/finite.ts",
         "benchmarks/desktop-motion/appkit.mjs",
@@ -2781,7 +2781,7 @@
       "webStatus": "platform-specific",
       "counterpart": "WebRuntime.animate",
       "issues": [519, 531, 532, 559, 570, 573],
-      "contract": "Experimental Windows XAML Storyboard entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. 0.1.0-rc.19 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule and suspension that holds tracks until resume. Scale and rotation pivot on the centre by default through RenderTransformOrigin, restored on dispose; an origin option takes a unit point. An animation started in the same turn as a change without playback starts from the placed value. The new cases run in the Windows workflow and in driver unit tests, not on a local Windows host. Values, gestures, layout and presence are not part of the entry. Web uses its existing DOM animation entry.",
+      "contract": "Experimental Windows XAML Storyboard entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. 0.1.0-rc.19 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule and suspension that holds tracks until resume. Scale and rotation pivot on the centre by default through RenderTransformOrigin, restored on dispose; an origin option takes a unit point. Since 0.1.0-rc.20 (#573), an animation started in the same turn as a change without playback starts from the placed value. The new cases run in the Windows workflow and in driver unit tests, not on a local Windows host. Values, gestures, layout and presence are not part of the entry. Web uses its existing DOM animation entry.",
       "evidence": [
         "src/desktop/finite.ts",
         "benchmarks/desktop-motion/windows.mjs",

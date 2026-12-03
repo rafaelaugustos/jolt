@@ -219,7 +219,7 @@ owner.animate({ x: 240 }, 'bouncy')
 
 Com movimento reduzido, translação, escala e rotação saltam para os valores finais e a opacidade mantém sua duração, como em [mobile e Web](./configure). `reducedMotion: 'user'` segue a configuração do sistema e a observa enquanto o controlador existe: o AppKit escuta a notificação de acessibilidade do workspace e o Windows escuta `UISettings.AnimationsEnabledChanged`, e os dois leem a configuração de novo a cada `animate()`, `play()` e `resume()`. Uma mudança durante a reprodução conclui os canais espaciais em execução nos valores finais; a opacidade continua. `'always'` e `'never'` substituem a configuração. `reducedMotion: true` em uma chamada aplica todos os valores dela, inclusive a opacidade, sem reprodução.
 
-Uma mudança sem reprodução, por `reducedMotion: true` em uma chamada ou `duration` 0, pode ser seguida de uma animação no mesmo turno. A animação parte do valor posto, então uma view que já está na tela pode ser reposicionada e entrar em movimento sem esperar um quadro.
+Desde a 0.1.0-rc.20, uma mudança sem reprodução, por `reducedMotion: true` em uma chamada ou `duration` 0, pode ser seguida de uma animação no mesmo turno. A animação parte do valor posto, então uma view que já está na tela pode ser reposicionada e entrar em movimento sem esperar um quadro.
 
 ```ts
 label.stringValue = '2'

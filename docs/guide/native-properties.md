@@ -221,7 +221,7 @@ owner.animate({ x: 240 }, 'bouncy')
 
 Under reduced motion, translation, scale and rotation jump to their end values and opacity keeps its duration, as on [mobile and the Web](./configure#reduced-motion). `reducedMotion: 'user'` follows the system setting and observes it while the owner is alive: AppKit listens for the workspace accessibility notification and Windows for `UISettings.AnimationsEnabledChanged`, and both read the setting again at every `animate()`, `play()` and `resume()`. A change during playback finishes the running spatial tracks at their end values; opacity continues. `'always'` and `'never'` override the setting. `reducedMotion: true` in one call places all of its values, opacity included, without playback.
 
-A change without playback, from `reducedMotion: true` in one call or a `duration` of 0, can be followed by an animation in the same turn. The animation starts from the placed value, so a view already on screen can be re-posed and moved in without waiting a frame.
+Since 0.1.0-rc.20, a change without playback, from `reducedMotion: true` in one call or a `duration` of 0, can be followed by an animation in the same turn. The animation starts from the placed value, so a view already on screen can be re-posed and moved in without waiting a frame.
 
 ```ts
 label.stringValue = '2'

@@ -221,7 +221,7 @@ owner.animate({ x: 240 }, 'bouncy')
 
 启用减少动态效果时，平移、缩放和旋转直接跳到终值，透明度保持其时长，与[移动端和 Web](./configure#reduced-motion) 一致。`reducedMotion: 'user'` 跟随系统设置，并在控制器存续期间持续监听：AppKit 监听 workspace 的辅助功能通知，Windows 监听 `UISettings.AnimationsEnabledChanged`，两者还会在每次 `animate()`、`play()` 和 `resume()` 时重新读取该设置。播放期间发生变化时，正在播放的空间通道在终值结束，透明度继续播放。`'always'` 和 `'never'` 会覆盖系统设置。在某次调用中传入 `reducedMotion: true`，会不经播放直接应用该调用的所有值，包括透明度。
 
-不经播放的变化（某次调用中的 `reducedMotion: true` 或 `duration` 为 0）之后，可以在同一轮中紧接着开始动画。动画从刚放置的值开始，因此已显示在屏幕上的视图可以重新放置并移入，无需等待一帧。
+自 0.1.0-rc.20 起，不经播放的变化（某次调用中的 `reducedMotion: true` 或 `duration` 为 0）之后，可以在同一轮中紧接着开始动画。动画从刚放置的值开始，因此已显示在屏幕上的视图可以重新放置并移入，无需等待一帧。
 
 ```ts
 label.stringValue = '2'

@@ -91,7 +91,7 @@ The Web [`bottomSheet`](./web-platforms#sheet) has no equivalent. Browsers repor
 
 ## Change causes and refusing back {#change-cause}
 
-**Source follow-up to RC.19, not yet published.** `onChange(point, cause)` and `onDismiss(cause)` receive what moved or closed the sheet, so a previewed back can be told from a drag:
+**Since 0.1.0-rc.20.** `onChange(point, cause)` and `onDismiss(cause)` receive what moved or closed the sheet, so a previewed back can be told from a drag:
 
 | `cause`           | Native                                                                     |
 | ----------------- | -------------------------------------------------------------------------- |

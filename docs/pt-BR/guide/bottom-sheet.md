@@ -91,7 +91,7 @@ O [`bottomSheet`](./web-platforms#sheet) da Web não tem equivalente. Os navegad
 
 ## Causas e recusa do voltar {#change-cause}
 
-**Código posterior à RC.19, ainda não publicado.** `onChange(point, cause)` e `onDismiss(cause)` recebem o que moveu ou fechou o sheet, para distinguir um voltar com prévia de um arraste:
+**Desde a 0.1.0-rc.20.** `onChange(point, cause)` e `onDismiss(cause)` recebem o que moveu ou fechou o sheet, para distinguir um voltar com prévia de um arraste:
 
 | `cause`           | Nativo                                                                          |
 | ----------------- | ------------------------------------------------------------------------------- |
