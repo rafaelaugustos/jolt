@@ -133,7 +133,10 @@ try {
   )
   rows.Children.InsertAt(0, region)
   rows.UpdateLayout()
-  cleanup.push(pointerFollow(pointerSource(region), owners[0], { x: 60, y: 0 }))
+  const input=pointerSource(region)
+  const observations=[]
+  cleanup.push(input.subscribe(p=>{observations.push(p)}))
+  cleanup.push(pointerFollow(input, owners[0], { x: 60, y: 0 }))
   const rect = region
     .TransformToVisual(scroll)
     .TransformPoint({ X: region.ActualWidth * 0.85, Y: region.ActualHeight / 2 })
@@ -154,11 +157,11 @@ try {
     )
   XamlWindow.activateWindow(window.hwnd)
   await moveMouse(Math.round(rect.X) - 25, Math.round(rect.Y))
-  await moveMouse(Math.round(rect.X), Math.round(rect.Y))
+  console.log((await moveMouse(Math.round(rect.X), Math.round(rect.Y))).stdout)
   await wait(650)
   assert(
     owners[0].read('x') > 10,
-    'Pointer follow: x=' +
+    'Pointer follow events '+JSON.stringify(observations)+' x=' +
       owners[0].read('x') +
       ' from XAML point ' +
       rect.X +
