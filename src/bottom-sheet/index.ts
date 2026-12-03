@@ -19,6 +19,7 @@ import {
   releaseStop,
   sheetGeometry,
   validateSnaps,
+  type SheetChangeCause,
   type SheetGeometry,
   type SheetSnap,
 } from './geometry.js'
@@ -34,7 +35,7 @@ import {
 } from './native.js'
 
 export { GestureSurface }
-export type { SheetSnap }
+export type { SheetChangeCause, SheetSnap }
 
 export interface BottomSheetOptions {
   /** A separate, focusable drag handle inside the panel; receives native accessibility actions. */
@@ -52,9 +53,10 @@ export interface BottomSheetOptions {
   /** Whether dragging, the backdrop, back and accessibility can dismiss. Defaults to true. */
   dismissible?: boolean
   /**
-   * Android 14+ with `android:enableOnBackInvokedCallback="true"`: the system back gesture
-   * moves a dismissible sheet toward its closed position before it commits. `distance` caps
-   * that travel in DIPs and defaults to 56. `false` keeps back as a single dismissal.
+   * On by default. On Android 14+, in an app whose manifest sets
+   * `android:enableOnBackInvokedCallback="true"`, the system back gesture moves a dismissible
+   * sheet toward its closed position before it commits. `distance` caps that travel in DIPs
+   * and defaults to 56. `false` keeps back as a single dismissal.
    */
   predictiveBack?: boolean | { distance?: number }
   /**
@@ -76,9 +78,16 @@ export interface BottomSheetOptions {
     dismiss?: string
     value?: (point: SheetSnap | null) => string | undefined
   }
-  onChange?: (point: SheetSnap | null) => void
-  /** Called after a close settles; interrupted closes do not dismiss. */
-  onDismiss?: () => void
+  /** The selected snap, or `null` on a close request, with what caused the change. */
+  onChange?: (point: SheetSnap | null, cause: SheetChangeCause) => void
+  /** Called after a close settles, with the cause of that close; interrupted closes do not dismiss. */
+  onDismiss?: (cause: SheetChangeCause) => void
+  /**
+   * Runs before back dismisses an open, dismissible sheet: as a predictive back gesture
+   * commits, and for the back key or button. Return `false` to keep the sheet open; a
+   * previewed panel then springs back to its snap. The sheet consumes that back either way.
+   */
+  onBack?: () => boolean | void
 }
 
 export interface BottomSheet {
@@ -104,15 +113,17 @@ const descendant = (child: View, parent: View) => {
     if (current === parent) return true
   return false
 }
+const failed = (error: unknown) =>
+  Trace.write(
+    `Jolt bottom sheet callback failed: ${String(error)}`,
+    Trace.categories.Error,
+    Trace.messageType.error,
+  )
 const report = (callback: (() => void) | undefined) => {
   try {
     callback?.()
   } catch (error) {
-    Trace.write(
-      `Jolt bottom sheet callback failed: ${String(error)}`,
-      Trace.categories.Error,
-      Trace.messageType.error,
-    )
+    failed(error)
   }
 }
 
@@ -173,7 +184,7 @@ export function bottomSheet(
     throw new TypeError(
       'predictiveBack must be boolean or have a positive finite distance.',
     )
-  for (const callback of [options.onChange, options.onDismiss])
+  for (const callback of [options.onChange, options.onDismiss, options.onBack])
     if (callback !== undefined && typeof callback !== 'function')
       throw new TypeError('Sheet callbacks must be functions.')
 
@@ -203,6 +214,7 @@ export function bottomSheet(
     held = false,
     changing = false,
     pendingDismiss = false,
+    closeCause: SheetChangeCause = 'program',
     contactSettled = false,
     focusCaptured = false
   let keyboard = currentKeyboard(),
@@ -241,13 +253,28 @@ export function bottomSheet(
       !!current && geometry!.stops.some((stop) => stop.height < current.height - 0.01)
     const actions = [
       ...(larger
-        ? [{ label: labels?.expand ?? 'Expand', run: () => adjacent(true) }]
+        ? [
+            {
+              label: labels?.expand ?? 'Expand',
+              run: () => adjacent(true, 'accessibility'),
+            },
+          ]
         : []),
       ...(smaller
-        ? [{ label: labels?.collapse ?? 'Collapse', run: () => adjacent(false) }]
+        ? [
+            {
+              label: labels?.collapse ?? 'Collapse',
+              run: () => adjacent(false, 'accessibility'),
+            },
+          ]
         : []),
       ...(dismissible
-        ? [{ label: labels?.dismiss ?? 'Dismiss', run: () => setTarget(null) }]
+        ? [
+            {
+              label: labels?.dismiss ?? 'Dismiss',
+              run: () => setTarget(null, 'accessibility'),
+            },
+          ]
         : []),
     ]
     const signature = actions.map((action) => action.label).join('\n')
@@ -296,7 +323,18 @@ export function bottomSheet(
         }
         preview?.adopt()
       }
-      setTarget(null)
+      const allowed = backAllowed()
+      if (ended || !opened) return
+      if (allowed) setTarget(null, 'back')
+      else move()
+    }
+  }
+  function backAllowed() {
+    try {
+      return options.onBack?.() !== false
+    } catch (error) {
+      failed(error)
+      return true
     }
   }
 
@@ -313,7 +351,7 @@ export function bottomSheet(
       restoreFocus = () => {}
       focusCaptured = false
       restore()
-      report(options.onDismiss)
+      report(() => options.onDismiss?.(closeCause))
     }
   }
   function move() {
@@ -346,7 +384,7 @@ export function bottomSheet(
       check()
     }
   }
-  function setTarget(next: SheetSnap | null) {
+  function setTarget(next: SheetSnap | null, cause: SheetChangeCause) {
     if (ended) return
     if (next !== null && !points.includes(next))
       throw new RangeError('Choose one of the configured sheet snap points.')
@@ -368,6 +406,7 @@ export function bottomSheet(
     } else {
       opened = false
       pendingDismiss ||= wasOpen
+      if (wasOpen) closeCause = cause
       dismissKeyboard(panel)
     }
     announce(opened ? point : null)
@@ -375,12 +414,12 @@ export function bottomSheet(
     preview?.reset()
     move()
     syncBack()
-    if (changed) report(() => options.onChange?.(next))
+    if (changed) report(() => options.onChange?.(next, cause))
   }
-  function adjacent(expand: boolean) {
+  function adjacent(expand: boolean, cause: SheetChangeCause) {
     if (ended) return
     if (!opened) {
-      if (expand) setTarget(point)
+      if (expand) setTarget(point, cause)
       return
     }
     if (!geometry) return
@@ -392,8 +431,8 @@ export function bottomSheet(
           : stop.height < current.height - 0.01,
       )
       .sort((a, b) => (expand ? a.height - b.height : b.height - a.height))
-    if (candidates[0]) setTarget(candidates[0].point)
-    else if (!expand && dismissible) setTarget(null)
+    if (candidates[0]) setTarget(candidates[0].point, cause)
+    else if (!expand && dismissible) setTarget(null, cause)
   }
   function remeasure() {
     if (ended || !panel.isLoaded || !handle.isLoaded || (scroll && !scroll.isLoaded))
@@ -454,12 +493,12 @@ export function bottomSheet(
           opened = true
           pendingDismiss = false
           announce(point)
-          if (!wasOpen) report(() => options.onChange?.(point))
+          if (!wasOpen) report(() => options.onChange?.(point, 'drag'))
         },
         onContactEnd(event) {
           if (contactSettled || changing || held || ended || !geometry) return
           const stop = releaseStop(geometry, event.y, 0, dismissible)
-          setTarget(stop?.point ?? null)
+          setTarget(stop?.point ?? null, 'drag')
         },
         onStart() {
           releaseClose()
@@ -471,7 +510,7 @@ export function bottomSheet(
           contactSettled = true
           if (!geometry) return
           const stop = releaseStop(geometry, event.y, event.velocityY, dismissible)
-          setTarget(stop?.point ?? null)
+          setTarget(stop?.point ?? null, 'drag')
         },
         onCancel() {
           contactSettled = true
@@ -514,11 +553,11 @@ export function bottomSheet(
   function backPressed(event: { cancel: boolean }) {
     if (opened && panel.isLoaded && dismissible) {
       event.cancel = true
-      setTarget(null)
+      if (backAllowed() && opened && !ended) setTarget(null, 'back')
     }
   }
   function backdropTap() {
-    if (opened && dismissible) setTarget(null)
+    if (opened && dismissible) setTarget(null, 'backdrop')
   }
   function attach() {
     if (ended || !panel.isLoaded || !handle.isLoaded || (scroll && !scroll.isLoaded))
@@ -587,11 +626,11 @@ export function bottomSheet(
     get disposed() {
       return ended
     },
-    open: (next = point) => setTarget(next),
-    snapTo: (next) => setTarget(next),
-    expand: () => adjacent(true),
-    collapse: () => adjacent(false),
-    dismiss: () => setTarget(null),
+    open: (next = point) => setTarget(next, 'program'),
+    snapTo: (next) => setTarget(next, 'program'),
+    expand: () => adjacent(true, 'program'),
+    collapse: () => adjacent(false, 'program'),
+    dismiss: () => setTarget(null, 'program'),
     remeasure,
     pause() {
       held = true

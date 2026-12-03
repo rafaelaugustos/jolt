@@ -73,11 +73,15 @@ public struct JoltBottomSheet<Background: View, Content: View>: View {
           .disabled(model.isOpen).accessibilityHidden(model.isOpen)
         if let layout = model.geometry, !model.disposed {
           Color.black.opacity(0.35 * min(1, model.visibleHeight / max(1, layout.height)))
-            .contentShape(Rectangle()).onTapGesture { model.dismiss() }
+            .contentShape(Rectangle()).onTapGesture { model.dismiss(.backdrop) }
             .allowsHitTesting(model.isOpen && model.dismissible).accessibilityHidden(true)
           VStack(spacing: 0) {
             Button {
-              if model.canExpand { model.expand() } else if model.canCollapse { model.collapse() }
+              if model.canExpand {
+                model.expand(.accessibility)
+              } else if model.canCollapse {
+                model.collapse(.accessibility)
+              }
             } label: {
               HStack {
                 Image(systemName: "line.3.horizontal")
@@ -93,9 +97,13 @@ public struct JoltBottomSheet<Background: View, Content: View>: View {
                 accessibility.value(model.snapPoint, model.visibleHeight)
               )
               .accessibilityActions {
-                if model.canExpand { Button(accessibility.expand) { model.expand() } }
-                if model.canCollapse { Button(accessibility.collapse) { model.collapse() } }
-                if model.dismissible { Button(accessibility.dismiss) { model.dismiss() } }
+                if model.canExpand { Button(accessibility.expand) { model.expand(.accessibility) } }
+                if model.canCollapse {
+                  Button(accessibility.collapse) { model.collapse(.accessibility) }
+                }
+                if model.dismissible {
+                  Button(accessibility.dismiss) { model.dismiss(.accessibility) }
+                }
               }
               .focusable().focused($handleFocused).accessibilityFocused($accessibilityFocused)
               .modifier(SheetKeys(model: model))
@@ -175,8 +183,8 @@ private struct SheetKeys: ViewModifier {
   func body(content: Content) -> some View {
     #if os(macOS)
       content.onMoveCommand { direction in
-        if direction == .up { model.expand() }
-        if direction == .down { model.collapse() }
+        if direction == .up { model.expand(.accessibility) }
+        if direction == .down { model.collapse(.accessibility) }
       }
     #else
       content
@@ -189,7 +197,7 @@ private struct SheetExit: ViewModifier {
   @ObservedObject var model: JoltSheetModel
   func body(content: Content) -> some View {
     #if os(macOS)
-      content.onExitCommand { if model.isOpen { model.dismiss() } }
+      content.onExitCommand { if model.isOpen { model.dismiss(.back) } }
     #else
       content
     #endif
