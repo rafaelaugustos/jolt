@@ -240,3 +240,23 @@ Core Animation 只有在事务提交后才会在呈现层显示模型的变化�
 `owner.suspend()` 把每个正在播放的通道保持在当前显示值，`owner.resume()` 播放各自剩余的时间。挂起期间创建的通道会等待 `resume()`。用 `pause()` 暂停的句柄保持暂停。通道被保持期间 `finished` 保持未决。`owner.stop()` 取消所有通道，`owner.stop(['x', 'scale'])` 取消列出的通道，`dispose()` 取消全部通道并移除系统监听。
 
 上述 AppKit 用例通过 `benchmarks/desktop-motion/appkit-recipes.mjs` 在 macOS 26.6 的真实窗口中运行，并在播放期间读取呈现层。播放期间的减少动态效果由 `configure({ reducedMotion: 'always' })` 触发；切换系统设置本身未做自动化。Windows 用例由驱动单元测试覆盖，并通过 `windows-recipes.mjs` 在 Windows Server 2025 工作流中运行；未在本地 Windows 主机上执行。数值、手势、布局和 presence 不属于桌面入口。
+
+## 开发中的桌面区域 {#desktop-regions}
+
+AppKit 和 Windows 入口可以组合现有控件的动画所有者。交错间隔和序列起始时间均以毫秒计。组合句柄提供 `suspend()`、`resume()`、`stop()` 和 `finished`。宿主移除控件时应释放对应的所有者。
+
+```ts
+const arrival = stagger(cards, { opacity: [0, 1], y: [12, 0] }, { stagger: 60 })
+const source = scrollSource(scrollView)
+const enter = viewportEnter(source, cards, { opacity: [0, 1] }, { amount: 0.5 })
+const unlink = scrollLinked(source, title, { opacity: [1, 0] }, { range: [0, 160] })
+const unfollow = pointerFollow(pointerSource(panel), artwork, { x: 12, y: 8 })
+```
+
+更改子视图之前捕获布局；原生布局完成后重新测量。退出的视图保持挂载，直至 `onExit`。再次捕获时使用当前呈现的位移。同一父视图内的子视图在 AppKit 中使用 `layoutFrame(view)`，在 Windows 中使用 `layoutFrame(element, Windows)`。
+
+将 NSScrollView 或 ScrollViewer 传给 `scrollSource`。滚动距离和边距在 macOS 上使用点，Windows 上使用 DIP。滚动事件或 `refresh()` 会重新判断可见性。每个子视图单独应用可见比例（`amount`）和边距。`once: false` 允许离开后再次进入时重播。只有同次进入的子视图共享交错延迟。滚动绑定由事件驱动，空闲时无需逐帧运行。
+
+开启减少动态效果时，无限循环停在首个关键帧。隐藏窗口或暂停所有者会暂停循环。指针跟随器向指针移动，离开后返回静止位置。移除区域时调用相应的清理函数。
+
+<Clip name="desktop-region-appkit" caption="macOS 26.6.2，AppKit。列表项依次进入、重排、滚动、浮动，并跟随脚本移动的鼠标。Windows 另有 XAML 验收测试。" />

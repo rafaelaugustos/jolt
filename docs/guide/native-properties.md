@@ -239,4 +239,24 @@ Core Animation shows a model change on the presentation layer only after the tra
 
 `owner.suspend()` holds every running track at its presented value and `owner.resume()` plays the remaining time of each. Tracks created while suspended wait for `resume()`. A handle paused with `pause()` stays paused. `finished` stays pending while a track is held. `owner.stop()` cancels all tracks, `owner.stop(['x', 'scale'])` cancels the listed ones, and `dispose()` cancels everything and removes the system observer.
 
-The AppKit cases above ran in a real window on macOS 26.6 with `benchmarks/desktop-motion/appkit-recipes.mjs`, reading the presentation layer during playback. The reduction during playback was driven with `configure({ reducedMotion: 'always' })`; switching the system setting itself was not automated. The Windows cases are covered by driver unit tests and run in the Windows Server 2025 workflow with `windows-recipes.mjs`; they were not run on a local Windows host. Values, gestures, layout and presence are not part of the desktop entries.
+The AppKit cases above ran in a real window on macOS 26.6 with `benchmarks/desktop-motion/appkit-recipes.mjs`, reading the presentation layer during playback. The reduction during playback was driven with `configure({ reducedMotion: 'always' })`; switching the system setting itself was not automated. The Windows cases are covered by driver unit tests and run in the Windows Server 2025 workflow with `windows-recipes.mjs`; they were not run on a local Windows host.
+
+## Desktop regions in development {#desktop-regions}
+
+The AppKit and Windows entries group existing motion owners. Stagger offsets and sequence cue times use milliseconds. Each call returns one handle with `suspend()`, `resume()`, `stop()` and `finished`. The group borrows its owners. Dispose each owner when the host removes its control.
+
+```ts
+const arrival = stagger(cards, { opacity: [0, 1], y: [12, 0] }, { stagger: 60 })
+const source = scrollSource(scrollView)
+const enter = viewportEnter(source, cards, { opacity: [0, 1] }, { amount: 0.5 })
+const unlink = scrollLinked(source, title, { opacity: [1, 0] }, { range: [0, 160] })
+const unfollow = pointerFollow(pointerSource(panel), artwork, { x: 12, y: 8 })
+```
+
+Capture layout before changing the children, measure again after native layout, and keep exiting views attached until `onExit`. A second capture reads the presented translation. Use `layoutFrame(view)` on AppKit and `layoutFrame(element, Windows)` on Windows for children in the same parent.
+
+Pass an NSScrollView or ScrollViewer to `scrollSource`. Offsets and margins are in points on macOS and DIPs on Windows. A viewport entrance evaluates on native scroll events or `refresh()`. The visible fraction (`amount`) and margins apply per target. With `once: false`, leaving and entering can replay the entrance. Only views arriving together share a stagger. Scroll bindings observe offset changes without an idle frame clock.
+
+An endless repeat starts from its first keyframe under Reduce Motion and pauses with the window or owner. A pointer follower animates toward normalized pointer coordinates and returns to rest on exit. Call the returned cleanup functions when the region is removed.
+
+<Clip name="desktop-region-appkit" caption="macOS 26.6.2, AppKit. The shelf enters in sequence, reorders, scrolls, floats and follows a mouse moved by script. Windows runs in a separate XAML workflow." />

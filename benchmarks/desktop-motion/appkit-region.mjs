@@ -214,7 +214,18 @@ try {
   await wait(550)
   assert(
     items[0].owner.read('x') > 45,
-    'Native mouse tracking: ' + JSON.stringify([items[0].owner.read('x'), Boolean(win.keyWindow), Boolean(app.active), win.mouseLocationOutsideOfEventStream.x,win.mouseLocationOutsideOfEventStream.y,view.convertPointFromView(win.mouseLocationOutsideOfEventStream,null).x,view.convertPointFromView(win.mouseLocationOutsideOfEventStream,null).y,view.bounds.size.width,view.bounds.size.height]),
+    'Native mouse tracking: ' +
+      JSON.stringify([
+        items[0].owner.read('x'),
+        Boolean(win.keyWindow),
+        Boolean(app.active),
+        win.mouseLocationOutsideOfEventStream.x,
+        win.mouseLocationOutsideOfEventStream.y,
+        view.convertPointFromView(win.mouseLocationOutsideOfEventStream, null).x,
+        view.convertPointFromView(win.mouseLocationOutsideOfEventStream, null).y,
+        view.bounds.size.width,
+        view.bounds.size.height,
+      ]),
   )
   move(-8, 20)
   await wait(650)

@@ -59,14 +59,12 @@ try {
   await done(arrival)
   await done(
     sequence(
-      owners
-        .slice(0, 3)
-        .map((owner, i) => ({
-          owner,
-          at: i * 120,
-          values: { scale: [1, 1.06, 1] },
-          transition: { duration: 300 },
-        })),
+      owners.slice(0, 3).map((owner, i) => ({
+        owner,
+        at: i * 120,
+        values: { scale: [1, 1.06, 1] },
+        transition: { duration: 300 },
+      })),
     ),
   )
   const measure = (view) => layoutFrame(view, Windows)
@@ -112,7 +110,13 @@ try {
   await wait(310)
   owners[0].suspend()
   const height = owners[0].read('y')
-  assert(height > 1)
+  assert(
+    height > 1,
+    'Loop position before hold: ' +
+      height +
+      ', root visible: ' +
+      views[0].XamlRoot?.IsHostVisible,
+  )
   await wait(160)
   assert(Math.abs(owners[0].read('y') - height) < 1)
   owners[0].resume()

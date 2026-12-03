@@ -161,3 +161,9 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 - 来自 `@rafaelaugusto/jolt/appkit` 的 [`appKitMotion(view, options?)`](./native-properties#desktop-motion) 和来自 `@rafaelaugusto/jolt/windows` 的 [`windowsMotion(element, Windows, options?)`](./native-properties#desktop-motion) — 实验性；每个带 layer 的 `NSView` 或 XAML `UIElement` 对应一个控制器。选项：`timeScale`（默认 `1`）、`reducedMotion: 'user' | 'always' | 'never'`（默认 `'user'`）以及 [`origin`](./native-properties#desktop-origin)：`'center'` 或从左上角起算的单位点 `{ x, y }`（默认 `'center'`）。
 - [`owner.animate(values, transition?)`](./native-properties#desktop-springs) — 用同一个句柄驱动 `opacity`、`x`、`y`、`scale`、`scaleX`、`scaleY` 和 `rotate`。`transition` 可为弹簧名称、弹簧或补间，并支持 `delay` 和有限的 `repeat`。默认值：透明度和关键帧列表使用 300 毫秒 `easeOut` 补间，平移、缩放和旋转使用 stiffness 170、damping 26、mass 1 的弹簧，`delay` 为 0，`repeat` 为 0。`owner.animate(property, to, transition?)` 保持 240 毫秒 `easeOut` 的默认值。
 - 句柄提供 `finished`、`paused`、`pause()`、`play()`/`resume()` 和 `stop()`/`cancel()`。控制器提供 `configure(options)`、`suspend()`、`resume()`、`stop(properties?)`、`dispose()` 和只读的 `suspended`。
+
+## 桌面区域
+
+[`/appkit` · `/windows`](./native-properties.md#desktop-regions)
+
+`stagger(owners, values, timing)`, `sequence(cues)`, `animateLayout(owners, measure)`, `layoutFrame`, `viewportEnter(source, owners, values, options)`, `scrollSource`, `scrollValue`, `scrollLinked`, `pointerSource`, `pointerFollow`.

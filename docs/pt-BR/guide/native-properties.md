@@ -238,3 +238,23 @@ O Core Animation só mostra uma mudança do modelo na camada de apresentação d
 `owner.suspend()` segura cada canal em execução no valor exibido e `owner.resume()` reproduz o tempo restante de cada um. Canais criados durante a suspensão esperam por `resume()`. Um controle pausado com `pause()` continua pausado. `finished` continua pendente enquanto um canal está seguro. `owner.stop()` cancela todos os canais, `owner.stop(['x', 'scale'])` cancela os listados, e `dispose()` cancela tudo e remove o observador do sistema.
 
 Os casos de AppKit acima rodaram em uma janela real no macOS 26.6 com `benchmarks/desktop-motion/appkit-recipes.mjs`, lendo a camada de apresentação durante a reprodução. A redução durante a reprodução foi acionada com `configure({ reducedMotion: 'always' })`; a troca da configuração do sistema em si não foi automatizada. Os casos de Windows são cobertos por testes unitários do driver e rodam no workflow do Windows Server 2025 com `windows-recipes.mjs`; não foram executados em um host Windows local. Valores, gestos, layout e presença não fazem parte das entradas de desktop.
+
+## Regiões de desktop em desenvolvimento {#desktop-regions}
+
+As entradas AppKit e Windows agrupam os owners dos controles. Os intervalos de stagger e os tempos da sequência são em milissegundos. O grupo oferece `suspend()`, `resume()`, `stop()` e `finished`. O host descarta cada owner ao remover seu controle.
+
+```ts
+const arrival = stagger(cards, { opacity: [0, 1], y: [12, 0] }, { stagger: 60 })
+const source = scrollSource(scrollView)
+const enter = viewportEnter(source, cards, { opacity: [0, 1] }, { amount: 0.5 })
+const unlink = scrollLinked(source, title, { opacity: [1, 0] }, { range: [0, 160] })
+const unfollow = pointerFollow(pointerSource(panel), artwork, { x: 12, y: 8 })
+```
+
+Capture o layout antes de alterar os filhos e meça novamente depois do layout nativo. Mantenha a view que sai até `onExit`. Uma nova captura lê a translação em exibição. Para filhos do mesmo contêiner, use `layoutFrame(view)` no AppKit e `layoutFrame(element, Windows)` no Windows.
+
+Passe um NSScrollView ou ScrollViewer para `scrollSource`. Deslocamentos e margens usam pontos no macOS e DIPs no Windows. A entrada é avaliada na rolagem ou em `refresh()`. A fração visível (`amount`) e as margens se aplicam a cada filho. Com `once: false`, sair e entrar pode repetir a animação. Só os filhos que entram juntos compartilham o stagger. A vinculação à rolagem recebe eventos enquanto a posição muda.
+
+Com Reduzir Movimento, a repetição infinita fica no primeiro keyframe. Ocultar a janela ou suspender o owner pausa a repetição. O seguidor acompanha o ponteiro e volta ao repouso na saída. Chame as funções de limpeza ao remover a região.
+
+<Clip name="desktop-region-appkit" caption="macOS 26.6.2, AppKit. Os itens entram em sequência, mudam de ordem, rolam, flutuam e seguem o mouse movido por script. O Windows tem um teste XAML separado." />

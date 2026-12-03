@@ -92,7 +92,14 @@ export function observeHostVisibility(element: any, changed: (visible: boolean) 
     detach = undefined
     const root = element.XamlRoot
     if (!root || typeof root.IsHostVisible !== 'boolean') return
-    const read = () => changed(root.IsHostVisible)
+    // Some XAML Islands hosts never expose a visible root. They forward
+    // suspension explicitly through the owner. Start observing hide only
+    // after this root has reported that it is on screen.
+    let presented = false
+    const read = () => {
+      if (root.IsHostVisible) presented = true
+      if (presented) changed(root.IsHostVisible)
+    }
     detach = listen(root, 'Changed', read)
     read()
   }

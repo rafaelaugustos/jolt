@@ -130,8 +130,9 @@ export function windowsMotion(
             .join('')
           const story = xaml.Markup.XamlReader.Load(
             '<Storyboard xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"' +
+              '><DoubleAnimationUsingKeyFrames EnableDependentAnimation="True"' +
               (track.loop ? ' RepeatBehavior="Forever"' : '') +
-              '><DoubleAnimationUsingKeyFrames EnableDependentAnimation="True" Storyboard.TargetProperty="' +
+              ' Storyboard.TargetProperty="' +
               key +
               '">' +
               frames +
