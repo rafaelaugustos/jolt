@@ -22,6 +22,15 @@ type Definition<T> = {
   interpolate?(from: T, to: T, t: number): T
   create(target: object): { read(): T; write(value: T): void; dispose?(): void }
 }
+type PropertyPlan = {
+  target: object
+  view: object
+  name: string
+  prepare(to: unknown): { apply(t: number): void }
+  claim(stop: () => void): void
+  release(stop: () => void): void
+}
+const internals = new WeakMap<object, PropertyPlan>()
 const names = new Set<string>()
 const owners = new WeakMap<object, Map<string, () => void>>()
 export function registerNativeProperty<T>(definition: Definition<T>) {
@@ -68,7 +77,7 @@ export function registerNativeProperty<T>(definition: Definition<T>) {
       slots!.get(definition.name)?.()
       slots!.set(definition.name, stop)
     }
-    return {
+    const handle = {
       name: definition.name,
       get() {
         alive()
@@ -122,10 +131,48 @@ export function registerNativeProperty<T>(definition: Definition<T>) {
         if (!disposed) {
           disposed = true
           stop()
+          internals.delete(handle)
           sink.dispose?.()
         }
       },
     }
+    internals.set(handle, {
+      target,
+      view,
+      name: definition.name,
+      prepare(value) {
+        alive()
+        const to = value as T,
+          b = vector(to),
+          from = sink.read(),
+          a = vector(from)
+        return {
+          apply(t) {
+            alive()
+            sink.write(
+              t === 0
+                ? from
+                : t === 1
+                  ? to
+                  : definition.interpolate
+                    ? definition.interpolate(from, to, t)
+                    : definition.decode(a.map((x, i) => x + (b[i]! - x) * t)),
+            )
+          },
+        }
+      },
+      claim(cancel) {
+        claim()
+        active = cancel
+      },
+      release(cancel) {
+        if (active === cancel) {
+          active = undefined
+          if (slots!.get(definition.name) === stop) slots!.delete(definition.name)
+        }
+      },
+    })
+    return handle
   }
 }
 const api = globalThis as any
@@ -251,7 +298,13 @@ function scalar(key: string, property: string, unit: string, min: number, max: n
     },
   })
 }
-export const sceneKitFieldOfView = scalar('fov', 'fieldOfView', 'degrees', 1, 179)
+export const sceneKitFieldOfView = scalar(
+  'field-of-view',
+  'fieldOfView',
+  'degrees',
+  1,
+  179,
+)
 export const sceneKitLightIntensity = scalar(
   'light-intensity',
   'intensity',
@@ -292,3 +345,110 @@ function color(key: string, which: 'diffuse' | 'emission' | 'color') {
 export const sceneKitLightColor = color('light-color', 'color')
 export const sceneKitMaterialDiffuse = color('material-diffuse', 'diffuse')
 export const sceneKitMaterialEmission = color('material-emission', 'emission')
+
+export function propertyGroup<const P extends Record<string, { get(): unknown }>>(
+  properties: P,
+) {
+  type Values = { [K in keyof P]: ReturnType<P[K]['get']> }
+  const entries = Object.entries(properties)
+  if (!entries.length || entries.length > 64)
+    throw new RangeError('Expected 1..64 group members.')
+  const plans = entries.map(([name, property]) => {
+    const plan = internals.get(property)
+    if (!plan) throw new TypeError('Expected an AppKit property.')
+    return { name, plan }
+  })
+  if (
+    plans.some(({ plan }, i) =>
+      plans
+        .slice(0, i)
+        .some((item) => item.plan.target === plan.target && item.plan.name === plan.name),
+    )
+  )
+    throw new TypeError('Duplicate group channel.')
+  let disposed = false,
+    held = false,
+    active: ReturnType<typeof parameter> | undefined
+  const alive = () => {
+    if (disposed) throw new Error('Property group was disposed.')
+  }
+  function prepare(values: Values) {
+    alive()
+    if (
+      !values ||
+      Object.keys(values).length !== plans.length ||
+      plans.some(({ name }) => !Object.hasOwn(values, name))
+    )
+      throw new TypeError('Supply exactly one value for every group member.')
+    return plans.map(({ name, plan }) => plan.prepare(values[name]))
+  }
+  function stop() {
+    const handle = active
+    active = undefined
+    handle?.stop()
+    for (const { plan } of plans) plan.release(stop)
+  }
+  function claim() {
+    stop()
+    for (const { plan } of plans) plan.claim(stop)
+  }
+  return {
+    get() {
+      alive()
+      return Object.fromEntries(entries.map(([k, p]) => [k, p.get()])) as Values
+    },
+    set(values: Values) {
+      const steps = prepare(values)
+      claim()
+      let count = 0
+      try {
+        for (const step of steps) {
+          count++
+          step.apply(1)
+        }
+      } catch (error) {
+        for (const step of steps.slice(0, count).reverse()) step.apply(0)
+        throw error
+      } finally {
+        stop()
+      }
+    },
+    animate(values: Values, timing?: Transition) {
+      if (held) throw new Error('Resume the group before playback.')
+      const steps = prepare(values)
+      claim()
+      try {
+        const h = parameter(
+          plans[0]!.plan.view,
+          0,
+          1,
+          (t) => {
+            for (const step of steps) step.apply(t)
+          },
+          timing,
+        )
+        active = h
+        void h.finished.then(() => {
+          if (active === h) stop()
+        })
+        return h
+      } catch (error) {
+        stop()
+        throw error
+      }
+    },
+    stop,
+    suspend() {
+      held = true
+      active?.suspend()
+    },
+    resume() {
+      held = false
+      active?.resume()
+    },
+    dispose() {
+      disposed = true
+      stop()
+    },
+  }
+}

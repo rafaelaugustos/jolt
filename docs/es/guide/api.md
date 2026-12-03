@@ -169,3 +169,5 @@ Lo que devuelve `animate()`, `decay()`, `sequence()` y los pasos de una secuenci
 `stagger(owners, values, timing)`, `sequence(cues)`, `animateLayout(owners, measure)`, `layoutFrame`, `viewportEnter(source, owners, values, options)`, `scrollSource`, `scrollValue`, `scrollLinked`, `pointerSource`, `pointerFollow`.
 
 [Valores, presencia y entrada en AppKit](./native-properties.md#appkit-values-presence) · `motionValue`, `springValue`, `bind`, `createPreset`, `presence`, `interactionSurface`, `press`.
+
+[Interacción, tiempo y ciclo de vida de la ventana](./native-properties#appkit-window-interactions) · [AppKit / MapKit / SceneKit](./native-properties#appkit-map-scene) · [AppKit / Core Animation / Core Image](./native-properties#appkit-surfaces)

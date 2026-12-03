@@ -245,21 +245,49 @@ export function imageEffect(
     name === 'dissolve'
       ? 'CIDissolveTransition'
       : name === 'ripple'
-        ? 'CICircularWrap'
+        ? 'CIRippleTransition'
         : 'CIBumpDistortion',
   )
   if (!filter) throw new Error('Required Core Image filter unavailable.')
   filter.setDefaults()
   filter.setValueForKey(a, 'inputImage')
-  if (b) filter.setValueForKey(b, 'inputTargetImage')
+  if (b) {
+    const dest = b.extent.size,
+      scale = Math.max(w / dest.width, h / dest.height)
+    const fitted = b.imageByApplyingTransform({
+      a: scale,
+      b: 0,
+      c: 0,
+      d: scale,
+      tx: (w - dest.width * scale) / 2,
+      ty: (h - dest.height * scale) / 2,
+    })
+    filter.setValueForKey(fitted.imageByCroppingToRect(box), 'inputTargetImage')
+  }
   const radius = options.radius ?? Math.min(w, h) * 0.55,
     amp = options.amplitude ?? 0.6
   if (![radius, amp, options.duration ?? 650].every((v) => Number.isFinite(v) && v >= 0))
     throw new RangeError('Invalid filter geometry or duration.')
+  if (name === 'ripple') {
+    const shade = api.CIFilter.filterWithName('CILinearGradient')
+    shade.setDefaults()
+    filter.setValueForKey(a, 'inputTargetImage')
+    filter.setValueForKey(
+      shade.outputImage.imageByCroppingToRect(box),
+      'inputShadingImage',
+    )
+    filter.setValueForKey(api.CIVector.vectorWithCGRect(box), 'inputExtent')
+    filter.setValueForKey(Math.max(1, radius * 0.3), 'inputWidth')
+    filter.setValueForKey(amp * 45, 'inputScale')
+    filter.setValueForKey(
+      api.CIVector.vectorWithCGPoint({ x: w / 2, y: h / 2 }),
+      'inputCenter',
+    )
+  }
   let x = 0.5,
     y = 0.5
   const render = (p: number) => {
-    if (name === 'dissolve') filter.setValueForKey(p, 'inputTime')
+    if (name === 'dissolve' || name === 'ripple') filter.setValueForKey(p, 'inputTime')
     else {
       const t = p * 2 * Math.PI
       filter.setValueForKey(
@@ -269,12 +297,8 @@ export function imageEffect(
         }),
         'inputCenter',
       )
-      filter.setValueForKey(
-        name === 'ripple' ? Math.max(1, radius * p) : radius,
-        'inputRadius',
-      )
-      if (name === 'ripple') filter.setValueForKey(Math.sin(t) * amp, 'inputAngle')
-      else filter.setValueForKey(Math.sin(Math.PI * p) * amp, 'inputScale')
+      filter.setValueForKey(radius, 'inputRadius')
+      filter.setValueForKey(Math.sin(Math.PI * p) * amp, 'inputScale')
     }
     if (p === 0 || (p === 1 && name !== 'dissolve')) {
       view.image = original

@@ -8,11 +8,15 @@ import {
   type ReorderMove,
 } from '../core/reorder.js'
 import type { DesktopMotion } from './finite.js'
+import { createTrack, type Track } from '../core/track.js'
+import { resolveTransition } from '../core/transition.js'
+import { appKitTimeScale } from './appkit-clock.js'
+declare const performance: { now(): number }
 import { pan } from './appkit-gestures.js'
 import { onDisplayFrame } from './appkit-clock.js'
 const api = globalThis as any
 function windowFrame(view: any) {
-  const box = view.convertRectToView(view.bounds, null)
+  const box = view.superview.convertRectToView(view.frame, null)
   return {
     x: box.origin.x,
     y: box.origin.y,
@@ -94,6 +98,7 @@ export function reorder<K extends ReorderKey>(
     rows(): readonly { key: K; view: object }[]
     onCommit(move: ReorderMove<K>): void
     scrollView?: any
+    labels?: { moveUp?: string; moveDown?: string }
   },
 ) {
   const view = owner.target as any
@@ -103,29 +108,77 @@ export function reorder<K extends ReorderKey>(
     scrollDelta = 0
   let cancelFrame: (() => void) | undefined
   const keys = () => itemKeys(options.rows(), (row) => row.key)
+  let pointerToCenter = 0
+  const shifted = new Map<any, { track: Track; started: number; to: number }>()
+  const animationKey = 'jolt.reorder-neighbour'
+  function shift(row: any, to: number) {
+    const prior = shifted.get(row)
+    if ((prior?.to ?? 0) === to) return
+    const now = performance.now(),
+      from = prior?.track.valueAt(now - prior.started) ?? 0
+    const timing = resolveTransition(
+      { type: 'spring', duration: 320, bounce: 0.12 },
+      'y',
+      2,
+    )
+    const track = createTrack(
+      'y',
+      [from, to],
+      timing,
+      prior?.track.velocityAt(now - prior.started) ?? 0,
+      { timeScale: appKitTimeScale(), reducedMotion: false },
+    )
+    row.wantsLayer = true
+    const animation = api.CAKeyframeAnimation.animationWithKeyPath(
+      'transform.translation.y',
+    )
+    animation.values = api.NSArray.arrayWithArray(track.values)
+    animation.keyTimes = api.NSArray.arrayWithArray(track.times)
+    animation.duration = track.duration / 1000
+    animation.additive = true
+    animation.removedOnCompletion = false
+    animation.fillMode = 'forwards'
+    row.layer.addAnimationForKey(animation, animationKey)
+    shifted.set(row, { track, started: now, to })
+  }
+  function layoutTarget(preview: boolean) {
+    if (!original || !sameKeys(original, keys())) return
+    const rows = options.rows(),
+      from = original.indexOf(options.key)
+    const frames = rows.map(({ view }) => {
+      const b = windowFrame(view)
+      return { start: -b.y - b.height, size: b.height }
+    })
+    const dest = reorderDestination(
+      frames,
+      from,
+      -view.window.mouseLocationOutsideOfEventStream.y + pointerToCenter,
+    )
+    if (dest === undefined) return
+    if (preview && !owner.reducedMotion) {
+      const sign = view.superview?.flipped ? -1 : 1
+      rows.forEach(({ view: row }, i) => {
+        if (i === from) return
+        const neighbor =
+          dest > from && i > from && i <= dest
+            ? i - 1
+            : dest < from && i >= dest && i < from
+              ? i + 1
+              : i
+        shift(row, sign * (frames[i]!.start - frames[neighbor]!.start))
+      })
+    }
+    return moveAt(original, from, dest)
+  }
   function finish(cancel: boolean) {
     if (!original) return
-    const saved = original
+    const move = cancel ? undefined : layoutTarget(false)
     original = undefined
     cancelFrame?.()
     cancelFrame = undefined
-    const rows = options.rows(),
-      from = saved.indexOf(options.key),
-      direction = view.superview?.flipped ? 1 : -1
-    if (!cancel && sameKeys(saved, keys()) && from >= 0) {
-      const frames = rows.map(({ view }) => {
-        const box = windowFrame(view)
-        return { start: -(box.y + box.height), size: box.height }
-      })
-      const current = frames[from]!
-      const index = reorderDestination(
-        frames,
-        from,
-        current.start + current.size / 2 + direction * (delta + scrollDelta),
-      )
-      const move = moveAt(saved, from, index ?? from)
-      if (move) options.onCommit(move)
-    }
+    for (const row of shifted.keys()) row.layer.removeAnimationForKey(animationKey)
+    shifted.clear()
+    if (move) options.onCommit(move)
     owner.animate({ y: initial }, { type: 'spring', duration: 350, bounce: 0 })
   }
   function keyboard(offset: number) {
@@ -140,6 +193,9 @@ export function reorder<K extends ReorderKey>(
   const off = pan(view, (event) => {
     if (event.phase === 'begin') {
       original = keys()
+      const box = windowFrame(view)
+      pointerToCenter =
+        view.window.mouseLocationOutsideOfEventStream.y - box.y - box.height / 2
       initial = owner.read('y')
       scrollDelta = 0
       if (scroll)
@@ -173,7 +229,10 @@ export function reorder<K extends ReorderKey>(
     delta = event.y
     if (event.phase === 'end' || event.phase === 'cancel')
       finish(event.phase === 'cancel')
-    else owner.animate({ y: initial + delta + scrollDelta }, { reducedMotion: true })
+    else {
+      owner.animate({ y: initial + delta + scrollDelta }, { reducedMotion: true })
+      layoutTarget(true)
+    }
   })
   const offKey = keyInput(view, (code) => {
     if (code === 53 && original) {
@@ -193,8 +252,8 @@ export function reorder<K extends ReorderKey>(
     )
   view.accessibilityCustomActions = api.NSArray.arrayWithArray([
     ...existing,
-    action('Move up', -1),
-    action('Move down', 1),
+    action(options.labels?.moveUp ?? 'Move up', -1),
+    action(options.labels?.moveDown ?? 'Move down', 1),
   ])
   return {
     moveUp: () => keyboard(-1),

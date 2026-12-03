@@ -12,12 +12,14 @@ export type {
   DesktopKeyframes,
   DesktopMotion,
   DesktopMotionOptions,
-  DesktopOptions,
   DesktopOrigin,
-  DesktopProperty,
-  DesktopTransition,
-  DesktopValues,
 } from './finite.js'
+export type DesktopProperty = import('./finite.js').DesktopProperty | LayerProperty
+export type DesktopValues = import('./finite.js').DesktopValues<LayerProperty>
+export type DesktopTransition = import('./finite.js').DesktopTransition & {
+  haptic?: import('../core/haptic.js').HapticStyle | false
+}
+export type DesktopOptions = DesktopTransition
 interface AppKitPoint {
   x: number
   y: number
@@ -286,6 +288,7 @@ export {
 } from './appkit-surfaces.js'
 export {
   registerNativeProperty,
+  propertyGroup,
   mapKitCoordinate,
   mapKitCamera,
   sceneKitPose,

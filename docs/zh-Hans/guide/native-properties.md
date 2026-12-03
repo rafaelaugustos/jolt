@@ -207,7 +207,7 @@ owner.animate({ x: 240 }, 'bouncy')
 
 - **弹簧**：`'smooth'`、`'snappy'`、`'bouncy'`、`{ duration, bounce }` 或 `{ stiffness, damping, mass }`。替换正在播放的通道时，弹簧从当前显示的值和速度开始。
 - **补间**：`duration` 以毫秒为单位，`ease` 可为任意[核心缓动](./transitions#tweens)名称或三次贝塞尔元组 `[x1, y1, x2, y2]`。
-- **时间**：`delay`，以及 0 到 1,000 的 `repeat`，可搭配 `repeatType` 和 `repeatDelay`。`repeat: Infinity` 与 `type: 'gravity'` 会被拒绝。
+- **时间**：`delay`，以及 0 到 1,000 的 `repeat`，可搭配 `repeatType` 和 `repeatDelay`。在 RC.20 中，`repeat: Infinity` 与 `type: 'gravity'` 会被拒绝。 下个版本支持使用 `repeat: Infinity` 运行原生循环。
 - **值**：一个数字，或关键帧数组，其中 `null` 表示当前显示的值。`scale` 同时设置两个轴；同一次调用中显式的 `scaleX` 或 `scaleY` 优先。
 
 | 设置                     | 默认值                                                                                                                                |
@@ -281,13 +281,15 @@ const coast = source.decay(260, { bounds: [0, 160] })
 
 使用 `interactionSurface(owner, { pressed, hover })` 设置 NSControl 的按下与悬停状态，移除视图时调用 `dispose()`。`press(owner, values)` 返回清理函数。开启减少动态效果时，控件保留原生操作并跳过缩放。
 
-<Clip name="appkit-press-hover" caption="macOS 26.6.2，NSButton。脚本模拟的鼠标和空格键触发原始操作，禁用后的按钮忽略最后一次点击。" />
+<Clip name="appkit-press-hover" caption="macOS 26.6.2, NSButton. 鼠标和空格键可触发按钮操作。禁用后按钮不再响应，移除按钮会清除悬停反馈。" />
 
 ### 触控板手势和触觉反馈 {#appkit-trackpad}
 
 在视图上使用 `drag(owner, { axis, bounds, snap })`、`pinch(owner, [minScale, maxScale])` 和 `rotate(owner)`。位移以点为单位，旋转以度为单位。每个调用都会返回清理函数。在压力事件中调用 `haptic('medium', { view, event })` 可请求触觉反馈并读取请求状态。
 
 <Clip name="appkit-trackpad-gestures" caption="macOS 26.6.2，使用实体 Force Touch 触控板进行捏合和旋转。应用收到压力事件并请求触觉反馈，参与者在 Mac 上确认了测试。视频无法记录触感。" />
+
+<Clip name="appkit-drag" caption="macOS 26.6.2, AppKit. 脚本鼠标将卡片拖到两侧边界。释放时卡片吸附到停靠点，子按钮仍收到点击。" />
 
 ### 文字、加载和图层效果 {#appkit-surfaces}
 
@@ -305,6 +307,30 @@ const coast = source.decay(260, { bounds: [0, 160] })
 
 ### MapKit 和 SceneKit {#appkit-map-scene}
 
+使用 `propertyGroup({ camera, pose })` 可在应用更改之前验证两个属性。调用 `set` 或 `animate` 时需传入所有命名成员。
+
 `mapKitCamera(map)` 使用经纬度、以米为单位的海拔、俯仰角和航向。`sceneKitPose(node, scnView)` 控制位置和四元数姿态。目标没有窗口时传入所属 NSView。移除目标时释放属性。Apple 为现有应用维护 SceneKit。 [WWDC25](https://developer.apple.com/videos/play/wwdc2025/288/)
 
 <Clip name="appkit-map-scene" caption="macOS 26.6.2, AppKit. 地图拉近至旧金山，同时 SceneKit 方块改变姿态、材质和镜头构图。真实窗口中的脚本动画。" />
+
+### 交互、时间和窗口生命周期 {#appkit-window-interactions}
+
+在已创建的行上安装 `reorder(owner, { key, rows, onCommit, scrollView })`。由 `rows()` 返回现有顺序，并在 `onCommit` 中更新模型一次。行提供上移和下移辅助功能操作。`dropZones(owner, { targets, onDrop })` 比较同一窗口中的视图，被拒绝的项目会弹回原位。键盘操作可使用 `request(id)`。
+
+<Clip name="appkit-lists" caption="macOS 26.6.2, AppKit. 脚本鼠标拖动行，分别测试拒绝和接受放置，并调用上移命令。" />
+
+`seekableTimeline(steps, { paused: true })` 接受有限步骤。将 `progress` 设为 0 到 1 后调用 `play()`。`withTimelineCues` 同步副作用。`animateSize` 更改实际视图尺寸。`sharedElement(source, destination)` 用同一窗口内的快照实现 `present()` 和 `dismiss()`。 调用 `seek(ms)` 可跳转到指定毫秒数。订阅 `progressValue` 可跟踪播放和跳转时的进度。
+
+<Clip name="appkit-timeline-layout" caption="macOS 26.6.2, AppKit. 两个轨道一起跳转，提示点标记第二个项目。视图尺寸扩大，共享元素中途折返，命名状态暂停并恢复。" />
+
+将模型变更传给 `tableChanges` 或 `collectionChanges`，使原生批量更新与数据源保持一致。应用负责配置复用单元及其动画资源。
+
+<Clip name="appkit-table-collection" caption="macOS 26.6.2, AppKit. 脚本在原生表格和集合中插入、移动和删除项目。" />
+
+`scrollHeader` 以点读取滚动位置。几何改变时调用 `remeasure`。`bottomSheet` 与内部滚动视图共享手势，停靠位置支持点、百分比或内容高度。`interactiveNavigation` 使用带阶段的水平滚动事件，在过渡完成后提交历史记录。 调用 `scrollToTop()` 可展开标题栏。将目标视图的控制器作为 `incoming` 传给 `interactiveNavigation`，让两个视图一起过渡。
+
+<Clip name="appkit-containers" caption="macOS 26.6.2, AppKit. 脚本发送滚动和拖动事件，折叠标题、改变面板位置并使用 Escape 关闭。导航手势先取消再完成。" />
+
+`motionScope(view).own(resource)` 管理窗口活动及资源清理。`configure({ timeScale, reducedMotion })` 配置 AppKit 默认值，`motionBehaviors` 管理独占的命名行为。过渡可传入 `haptic: 'light'` 请求到达反馈。需要支持压力的接触、活动窗口和启用动态效果。light、medium 和 heavy 分别对应 generic、alignment 和 level change。
+
+<Clip name="appkit-window-activity" caption="macOS 26.6.2, AppKit. 脚本最小化并恢复窗口。窗口离屏时录制画面变黑。上方按钮自动恢复，下方按钮保持手动暂停，直到调用 play。" />

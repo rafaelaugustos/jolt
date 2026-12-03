@@ -50,6 +50,7 @@ await demo.run(async () => {
     const h = NSScreen.screens.objectAtIndex(0).frame.size.height
     return exec(tool, [String(p.x), String(h - p.y), ...(mode ? [mode] : [])])
   }
+  win.level = 4
   win.orderFrontRegardless()
   win.makeKeyWindow()
   await send(-25, 20)
@@ -101,6 +102,16 @@ await demo.run(async () => {
   await wait(300)
   assert.equal(count, 2)
   assert.equal(surface.pressed, false)
+  demo.label.stringValue = 'Removing the hovered button clears its feedback'
+  button.enabled = true
+  await send(-25, 20)
+  await send(85, 20)
+  await wait(450)
+  assert.equal(surface.hovered, true)
+  button.removeFromSuperview()
+  await wait(500)
+  assert.equal(surface.hovered, false, 'removing a hovered control clears feedback')
+  assert(Math.abs(owner.read('y')) < 1)
   console.log(
     'AppKit hover, press feedback, button action, keyboard and disabled state passed.',
   )

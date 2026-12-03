@@ -15,9 +15,21 @@
       "bytes": 94041,
       "sha256": "bec36d25ceb85ab785dde6a5adc23df29500fe2ad4dac049190bc156de10a149"
     },
+    "appkit-containers.mp4": {
+      "bytes": 433626,
+      "sha256": "7cc8a6b9ce02002ae9f2be70b97d15977387b6c5d438866de7701fd274b38987"
+    },
     "appkit-desktop-motion.mp4": {
       "bytes": 21510,
       "sha256": "728b63243407cd9384bddbcb6c0a73ba527df525bad95f92265a06bfad90bb07"
+    },
+    "appkit-drag.mp4": {
+      "bytes": 81991,
+      "sha256": "f6a74f4b709dd604f63df1e748aae21ef6adf4030ecd7aa6525714fbaaf676f0"
+    },
+    "appkit-lists.mp4": {
+      "bytes": 121065,
+      "sha256": "7a4d55208c368898b3822de06ca4392d0adea16ee0270fc6e01914d6c375ceab"
     },
     "appkit-loading.mp4": {
       "bytes": 461400,
@@ -28,24 +40,36 @@
       "sha256": "196937a88d17c6d9328e7ee8210beade24d9fe081b585ac6c637319d296a28fc"
     },
     "appkit-press-hover.mp4": {
-      "bytes": 69476,
-      "sha256": "a48ed204f08bf04ccc442bb6d178bee937cf31b7bcca4e5b1239abb04e2b6574"
+      "bytes": 94778,
+      "sha256": "a22f2396b27aa86c93026ef66fcb08b44e216c27ebf701f6f61ed795fa10f2d5"
     },
     "appkit-surfaces.mp4": {
-      "bytes": 240403,
-      "sha256": "8791099ff2ee9d18841fef169e579d93c3538459dfaa8de31b3bfbb3a84cc1ea"
+      "bytes": 218361,
+      "sha256": "58645e9237b1e1e6f3c9ebac5bb3ee84ec8c2eefabef3d57bb719a785954c133"
+    },
+    "appkit-table-collection.mp4": {
+      "bytes": 51719,
+      "sha256": "d35ddc81ca471dc6d89d82361cacfb20555b97cac2fd861f285bcdf69aec1d5d"
+    },
+    "appkit-timeline-layout.mp4": {
+      "bytes": 156755,
+      "sha256": "67bd29fa6e01dc601d5853fc1b15d6875aac6ec4c12f159436662ca461d91b5b"
     },
     "appkit-trackpad-gestures.mp4": {
       "bytes": 228090,
       "sha256": "7c358780828ffdb9d7261968e769a925b08904a1e430acb7e25be304c87ebe78"
     },
     "appkit-type-and-style.mp4": {
-      "bytes": 202758,
-      "sha256": "70f9857af2fb2193a5f94a98ed84c9bf90cf8043c8dc61b97d5f4a25cae0010b"
+      "bytes": 206295,
+      "sha256": "15c3dfd9460ecc988237763401c8683937737dc2053ad6cfe525c3e7fc10bee6"
     },
     "appkit-values-presence.mp4": {
       "bytes": 58576,
       "sha256": "7efe70e4585ece0c92b8ff9e1d32a37ef464dff6b680ac58ae9217a27839626f"
+    },
+    "appkit-window-activity.mp4": {
+      "bytes": 146471,
+      "sha256": "17d3e0dedee1e147c5154e411d31009d2630efcafc92112d8e8451fd5bb98137"
     },
     "assistant-chat-android.mp4": {
       "bytes": 166042,

@@ -150,11 +150,23 @@ export interface RowChanges {
   insert?: readonly number[]
   move?: readonly { from: number; to: number }[]
 }
+function validateChanges(changes: RowChanges, section = 0) {
+  const before = [...(changes.remove ?? []), ...(changes.move ?? []).map((m) => m.from)]
+  const after = [...(changes.insert ?? []), ...(changes.move ?? []).map((m) => m.to)]
+  if (
+    ![section, ...before, ...after].every((n) => Number.isSafeInteger(n) && n >= 0) ||
+    new Set(before).size !== before.length ||
+    new Set(after).size !== after.length
+  )
+    throw new RangeError(
+      'Batch indices must be nonnegative and unique within each source and destination.',
+    )
+}
 export function tableChanges(table: any, changes: RowChanges, updateModel: () => void) {
+  validateChanges(changes)
   const set = (values: readonly number[]) => {
     const result = api.NSMutableIndexSet.indexSet()
     for (const n of values) {
-      if (!Number.isSafeInteger(n) || n < 0) throw new RangeError('Invalid row index.')
       result.addIndex(n)
     }
     return result
@@ -185,6 +197,7 @@ export function collectionChanges(
   updateModel: () => void,
   section = 0,
 ) {
+  validateChanges(changes, section)
   const at = (index: number) => api.NSIndexPath.indexPathForItemInSection(index, section)
   const set = (values: readonly number[]) =>
     api.NSSet.setWithArray(api.NSArray.arrayWithArray(values.map(at)))

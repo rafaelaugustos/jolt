@@ -146,6 +146,9 @@ export function presence(
     const generation = token
     const enabled = view.enabled,
       accessible = view.accessibilityElement
+    const children = view.accessibilityChildren
+    const canHideChildren = view.respondsToSelector?.('setAccessibilityChildren:')
+    if (canHideChildren) view.accessibilityChildren = api.NSArray.arrayWithArray([])
     const accessibilityHidden = view.accessibilityElementsHidden
     if (typeof enabled === 'boolean') view.enabled = false
     if (typeof accessible === 'boolean') view.accessibilityElement = false
@@ -169,6 +172,7 @@ export function presence(
     )
     restore = () => {
       api.NSEvent.removeMonitor(intercept)
+      if (canHideChildren) view.accessibilityChildren = children
       if (typeof enabled === 'boolean') view.enabled = enabled
       if (typeof accessible === 'boolean') view.accessibilityElement = accessible
       if (typeof accessibilityHidden === 'boolean')

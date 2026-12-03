@@ -152,3 +152,178 @@ it('releases scope holds independently from manual suspension and disposes its o
   scope.dispose()
   expect(await handle.finished).toBe(false)
 })
+
+it('seeks both timeline owners, suppresses cues crossed by a seek and releases the clock on disposal', async () => {
+  vi.stubGlobal('performance', { now: () => clock.now })
+  const { seekableTimeline, withTimelineCues } =
+    await import('../src/desktop/appkit-timeline.js')
+  function target() {
+    let position = 0
+    return finiteMotion(
+      {},
+      () => ({
+        read: () => position,
+        write: (v) => {
+          position = v
+        },
+        play: () => () => {},
+      }),
+      () => false,
+    )
+  }
+  const a = target(),
+    b = target(),
+    progress = vi.fn()
+  const scene = seekableTimeline(
+    [
+      {
+        owner: a,
+        keyframes: { x: [0, 100] },
+        transition: { duration: 1000, ease: 'linear' },
+      },
+      {
+        owner: b,
+        keyframes: { y: [5, 25] },
+        transition: { duration: 1000, ease: 'linear' },
+      },
+    ],
+    { paused: true, onProgress: progress },
+  )
+  const effect = vi.fn(),
+    cues = withTimelineCues(scene, [{ name: 'pulse', at: 140, effect }])
+  cues.progress = 0.5
+  expect(a.read('x')).toBe(50)
+  expect(b.read('y')).toBe(15)
+  expect(effect).not.toHaveBeenCalled()
+  clock.visibility?.(true)
+  cues.play()
+  step(100)
+  expect(a.read('x')).toBeCloseTo(60)
+  cues.dispose()
+  expect(await scene.finished).toBe(false)
+  const calls = progress.mock.calls.length
+  step(1500)
+  expect(progress).toHaveBeenCalledTimes(calls)
+  expect(effect).not.toHaveBeenCalled()
+  a.dispose()
+  b.dispose()
+})
+it('validates every property before a group write, cancels all group members on replacement and retains borrowed sinks', async () => {
+  vi.stubGlobal('performance', { now: () => clock.now })
+  const { propertyGroup, registerNativeProperty } =
+    await import('../src/desktop/appkit-properties.js')
+  const property = registerNativeProperty<number>({
+    name: 'test.appkit/score',
+    units: ['points'],
+    encode: (v) => [v],
+    decode: (v) => v[0]!,
+    create() {
+      let n = 0
+      return {
+        read: () => n,
+        write: (v) => {
+          n = v
+        },
+      }
+    },
+  })
+  const a = property({}),
+    b = property({}),
+    g = propertyGroup({ a, b })
+  g.set({ a: 10, b: 20 })
+  expect(() => g.set({ a: 90, b: NaN })).toThrow()
+  expect(g.get()).toEqual({ a: 10, b: 20 })
+  expect(() => g.set({ a: 1, c: 2 } as unknown as { a: number; b: number })).toThrow(
+    /exactly/,
+  )
+  const h = g.animate({ a: 20, b: 60 }, { duration: 1000, ease: 'linear' })
+  step(500)
+  expect(g.get()).toEqual({ a: 15, b: 40 })
+  a.set(4)
+  expect(await h.finished).toBe(false)
+  step(500)
+  expect(b.get()).toBe(40)
+  g.dispose()
+  b.set(3)
+  expect(b.get()).toBe(3)
+  a.dispose()
+  b.dispose()
+})
+it('accepts layer colors and 3D recipes on AppKit and rejects unsupported Windows keys by name', async () => {
+  const values = new Map<string, number>()
+  const owner = finiteMotion(
+    {},
+    (key) => ({
+      read: () => values.get(key) ?? 0,
+      write: (v) => {
+        values.set(key, v)
+      },
+      play: () => () => {},
+    }),
+    () => false,
+    {},
+    undefined,
+    undefined,
+    layerProperties,
+  )
+  const h = presetPlayback(owner)('flipInX', { reducedMotion: true })
+  expect(await h.finished).toBe(true)
+  expect(owner.read('rotateX')).toBe(0)
+  const base = finiteMotion(
+    {},
+    () => ({ read: () => 0, write() {}, play: () => () => {} }),
+    () => false,
+  )
+  expect(() => base.animate({ rotateY: 40 } as never)).toThrow(/rotateY/)
+  base.dispose()
+  owner.dispose()
+})
+it('gates arrival feedback on reduction, cancellation and scope holds', async () => {
+  let value = 0,
+    complete = () => {}
+  let system = false,
+    changed = () => {}
+  const signal = { update: vi.fn(), stop: vi.fn(), finish: vi.fn() },
+    arrival = vi.fn(() => signal)
+  const owner = finiteMotion(
+    {},
+    () => ({
+      read: () => value,
+      write: (v) => {
+        value = v
+      },
+      play(_t, done) {
+        complete = done
+        return () => {}
+      },
+    }),
+    () => system,
+    {},
+    (notify) => {
+      changed = notify
+    },
+    undefined,
+    [],
+    arrival,
+  )
+  const timing = { duration: 100, ease: 'linear', haptic: 'light' } as const
+  const h = owner.animate({ x: 50 }, timing)
+  expect(arrival).toHaveBeenCalledWith('light', 100)
+  h.pause()
+  expect(signal.update).toHaveBeenLastCalledWith(true)
+  h.play()
+  owner.suspend()
+  owner.resume()
+  complete()
+  expect(await h.finished).toBe(true)
+  expect(signal.finish).toHaveBeenCalledOnce()
+  const next = owner.animate({ x: 9 }, timing)
+  next.stop()
+  expect(await next.finished).toBe(false)
+  expect(signal.finish).toHaveBeenCalledOnce()
+  system = true
+  changed()
+  await owner.animate({ x: 0 }, timing).finished
+  expect(arrival).toHaveBeenCalledTimes(2)
+  owner.dispose()
+})

@@ -77,3 +77,33 @@ export function demoWindow(title, width = 560, height = 310) {
   }
   return { window, label, card, run, cleanup }
 }
+
+/** Coordinates for the physical window under test. Restore the desktop pointer afterwards. */
+export async function inputFor(demo) {
+  const { execFile } = await import('node:child_process')
+  const { promisify } = await import('node:util')
+  const tool = process.env.JOLT_POINTER_TOOL
+  if (!tool) throw new Error('Compile window-pointer.swift and set JOLT_POINTER_TOOL.')
+  const run = (args) => promisify(execFile)(tool, args.map(String))
+  const saved = (await run([])).stdout.trim().split(' ')
+  demo.cleanup.push(() => {
+    void run(saved).catch(() => {})
+  })
+  demo.window.level = 4
+  demo.window.orderFrontRegardless()
+  demo.window.makeKeyWindow()
+  function point(view, x = view.bounds.size.width / 2, y = view.bounds.size.height / 2) {
+    const p = demo.window.convertPointToScreen(view.convertPointToView({ x, y }, null))
+    return [p.x, NSScreen.screens.objectAtIndex(0).frame.size.height - p.y]
+  }
+  return {
+    press: (v) => run([...point(v), 'press']),
+    drag: (a, b) => run([...point(a), 'drag', ...point(b)]),
+    move: (v, dx, dy) => {
+      const [x, y] = point(v)
+      return run([x, y, 'drag', x + dx, y + dy])
+    },
+    key: (v, code) => run([...point(v), 'key', code]),
+    scroll: (v, dx, dy, end = 4) => run([...point(v), 'scroll', dx, dy, end]),
+  }
+}

@@ -207,7 +207,7 @@ owner.animate({ x: 240 }, 'bouncy')
 
 - **Springs**: `'smooth'`, `'snappy'`, `'bouncy'`, `{ duration, bounce }` o `{ stiffness, damping, mass }`. Un spring que reemplaza un canal en ejecución parte del valor y la velocidad mostrados.
 - **Tweens**: `duration` en milisegundos, con `ease` como cualquier nombre de [easing del core](./transitions#tweens) o una tupla cubic-bezier `[x1, y1, x2, y2]`.
-- **Tiempo**: `delay`, y `repeat` de 0 a 1.000 con `repeatType` y `repeatDelay`. `repeat: Infinity` y `type: 'gravity'` se rechazan.
+- **Tiempo**: `delay`, y `repeat` de 0 a 1.000 con `repeatType` y `repeatDelay`. En RC.20, `repeat: Infinity` y `type: 'gravity'` se rechazan. En la próxima versión, `repeat: Infinity` activa un bucle nativo.
 - **Valores**: un número, o keyframes donde `null` representa el valor mostrado. `scale` define ambos ejes; un `scaleX` o `scaleY` explícito en la misma llamada prevalece.
 
 | Ajuste                       | Valor predeterminado                                                                                                                                                       |
@@ -281,13 +281,15 @@ Usa `presence(owner, { enter, exit, onRemove })` para mostrar u ocultar una vist
 
 Usa `interactionSurface(owner, { pressed, hover })` para animar un NSControl y llama a `dispose()` al retirar la vista. `press(owner, values)` devuelve una función de limpieza. Con Reducir movimiento el control conserva la acción nativa y omite el cambio de escala.
 
-<Clip name="appkit-press-hover" caption="macOS 26.6.2, NSButton. El ratón y la barra espaciadora controlados por script activan la acción original. El botón desactivado ignora el último clic." />
+<Clip name="appkit-press-hover" caption="macOS 26.6.2, NSButton. El ratón y la barra espaciadora activan el botón. Desactivarlo impide la acción y retirarlo cancela el efecto del puntero." />
 
 ### Gestos del trackpad y respuesta háptica {#appkit-trackpad}
 
 Usa `drag(owner, { axis, bounds, snap })`, `pinch(owner, [minScale, maxScale])` y `rotate(owner)` en la vista. La traslación usa puntos y la rotación usa grados. Cada llamada devuelve una función de limpieza. Durante un evento de presión, `haptic('medium', { view, event })` solicita el pulso y devuelve su estado.
 
 <Clip name="appkit-trackpad-gestures" caption="macOS 26.6.2. Pinza y rotación en un trackpad Force Touch físico. La aplicación recibió la presión y solicitó la respuesta. El participante confirmó la prueba en el Mac. El vídeo no reproduce la sensación del pulso." />
+
+<Clip name="appkit-drag" caption="macOS 26.6.2, AppKit. Un ratón controlado por script arrastra la tarjeta hasta ambos límites. Se ajusta al soltarla y el botón interior recibe el clic." />
 
 ### Texto, carga y superficies {#appkit-surfaces}
 
@@ -305,6 +307,30 @@ Usa `drag(owner, { axis, bounds, snap })`, `pinch(owner, [minScale, maxScale])` 
 
 ### MapKit y SceneKit {#appkit-map-scene}
 
+Usa `propertyGroup({ camera, pose })` para validar ambas propiedades antes de aplicar el cambio. Proporciona todos los miembros a `set` o `animate`.
+
 `mapKitCamera(map)` usa latitud, longitud, altitud en metros, inclinación y rumbo. `sceneKitPose(node, scnView)` controla posición y orientación por cuaterniones. Pasa la NSView contenedora cuando el objeto carezca de ventana. Libera las propiedades al retirar los objetos. Apple mantiene SceneKit para aplicaciones existentes. [WWDC25](https://developer.apple.com/videos/play/wwdc2025/288/)
 
 <Clip name="appkit-map-scene" caption="macOS 26.6.2, AppKit. El mapa se acerca a San Francisco mientras una caja cambia de orientación, material y encuadre. Animación por script en una ventana real." />
+
+### Interacción, tiempo y ciclo de vida de la ventana {#appkit-window-interactions}
+
+Instala `reorder(owner, { key, rows, onCommit, scrollView })` en una fila. Devuelve el orden actual en `rows()` y modifica el modelo una vez en `onCommit`. La fila ofrece acciones accesibles para subir y bajar. `dropZones(owner, { targets, onDrop })` compara vistas de una misma ventana y devuelve a su origen un elemento rechazado. `request(id)` ofrece una alternativa de teclado.
+
+<Clip name="appkit-lists" caption="macOS 26.6.2, AppKit. Un ratón controlado por script reordena una fila y prueba una entrega rechazada y otra aceptada. La demo también invoca la acción de subir." />
+
+`seekableTimeline(steps, { paused: true })` acepta pasos finitos. Define `progress` entre 0 y 1 y llama a `play()`. `withTimelineCues` sincroniza los efectos. `animateSize` cambia el marco real. `sharedElement(source, destination)` usa una copia visual en la misma ventana para `present()` y `dismiss()`. Usa `seek(ms)` para ir a un instante en milisegundos. Suscríbete a `progressValue` para seguir la reproducción y los cambios de posición.
+
+<Clip name="appkit-timeline-layout" caption="macOS 26.6.2, AppKit. Dos pistas avanzan juntas. Una señal marca el segundo elemento, su marco crece, la transición compartida invierte el sentido y el estado se pausa y se reanuda." />
+
+Pasa el cambio del modelo a `tableChanges` o `collectionChanges` para sincronizar el lote nativo y los datos. La aplicación configura las celdas reutilizadas y sus recursos.
+
+<Clip name="appkit-table-collection" caption="macOS 26.6.2, AppKit. Inserción, movimiento y eliminación de filas y elementos de colección por script." />
+
+`scrollHeader` lee la posición en puntos. Llama a `remeasure` al cambiar la geometría. `bottomSheet` comparte el movimiento con su vista de desplazamiento y admite puntos, porcentajes y altura del contenido. `interactiveNavigation` recibe eventos horizontales con fase y confirma el historial al terminar. Usa `scrollToTop()` para expandir la cabecera. Pasa el controlador `incoming` a `interactiveNavigation` para animar la vista de destino junto a la que sale.
+
+<Clip name="appkit-containers" caption="macOS 26.6.2, AppKit. Los eventos de desplazamiento y arrastre contraen el encabezado, mueven el panel y lo cierran con Escape. La navegación se cancela y después se completa." />
+
+`motionScope(view).own(resource)` controla actividad y liberación de recursos. Usa `configure({ timeScale, reducedMotion })` para los ajustes de AppKit y `motionBehaviors` para comportamientos exclusivos. Pasa `haptic: 'light'` en la transición para solicitar respuesta al llegar. Se requiere contacto con presión, ventana activa y movimiento habilitado. Los estilos light, medium y heavy corresponden a generic, alignment y level change.
+
+<Clip name="appkit-window-activity" caption="macOS 26.6.2, AppKit. Un script minimiza y restaura la ventana. La grabación se oscurece mientras queda fuera de pantalla. El botón superior se reanuda; el inferior conserva su pausa manual hasta invocar play." />

@@ -3,12 +3,13 @@ import {
   resolveGradientText,
   type GradientTextDefinition,
 } from '../core/gradient-text.js'
-import { diffFromEnd, graphemes } from '../core/roll-diff.js'
+import { graphemes } from '../core/roll-diff.js'
 import { parameter } from './appkit-layout.js'
 import { nativeColor } from './appkit-layer.js'
 
 const api = globalThis as any
-const current = new WeakMap<object, { stop(): void; visible?(): string }>()
+type PresentedDigit = { slot: number; text: string; x: number; y: number; width: number }
+const current = new WeakMap<object, { stop(): void; snapshot?(): PresentedDigit[] }>()
 function ink(field: any, color: any) {
   const before = api.NSAppearance.currentAppearance
   try {
@@ -106,9 +107,9 @@ export function rollTo(
   )
     throw new RangeError('Invalid rolling value or duration.')
   const previous = current.get(field)
-  const old = previous?.visible?.() ?? String(field.stringValue)
+  const old = String(field.stringValue)
+  const held = previous?.snapshot?.()
   const next = typeof target === 'number' ? (options.format ?? String)(target) : target
-  const change = diffFromEnd(old, next)
   previous?.stop()
   field.stringValue = next
   const oldFont = field.font,
@@ -121,16 +122,24 @@ export function rollTo(
   field.layer.addSublayer(host)
   const font = field.font,
     height = field.bounds.size.height
-  const items = graphemes(next)
   const width = (s: string) =>
     api.NSAttributedString.alloc().initWithStringAttributes(s, { NSFont: font }).size()
       .width
-  let left =
-    field.alignment === 2
-      ? field.bounds.size.width - width(next) - 2
-      : field.alignment === 1
-        ? (field.bounds.size.width - width(next)) / 2
-        : 2
+  function layout(text: string) {
+    let left =
+      field.alignment === 2
+        ? field.bounds.size.width - width(text) - 2
+        : field.alignment === 1
+          ? (field.bounds.size.width - width(text)) / 2
+          : 2
+    const chars = graphemes(text)
+    return chars.map((part, i) => {
+      const w = width(part.text),
+        x = left
+      left += w
+      return { slot: chars.length - i, text: part.text, x, y: 0, width: w }
+    })
+  }
   const scale = field.window?.backingScaleFactor ?? 1
   const direction =
     options.direction === 'down' ||
@@ -150,16 +159,28 @@ export function rollTo(
     host.addSublayer(l)
     return l
   }
-  const layers = items.map((part) => {
-    const w = width(part.text),
-      diff = change.changes.find((c) => c.next.start === part.start)
-    const incoming = glyph(part.text, left, w),
-      outgoing = diff?.previous && glyph(diff.previous.text, left, w)
-    left += w
-    return { incoming, outgoing, changed: !!diff }
+  const before = held ?? layout(old),
+    after = layout(next)
+  const used = new Set<PresentedDigit>()
+  const layers = after.map((to) => {
+    const match = before
+      .filter((d) => d.slot === to.slot && d.text === to.text)
+      .sort((a, b) => Math.abs(a.y) - Math.abs(b.y))[0]
+    if (match) used.add(match)
+    const from = match ?? { ...to, y: -direction * height }
+    return { from, to, layer: glyph(to.text, from.x, to.width), shown: { ...from } }
   })
+  for (const from of before)
+    if (!used.has(from)) {
+      const to = { ...from, y: direction * height }
+      layers.push({
+        from,
+        to,
+        layer: glyph(from.text, from.x, from.width),
+        shown: { ...from },
+      })
+    }
   field.textColor = api.NSColor.clearColor
-  let shown = old
   const handle = parameter(
     field,
     0,
@@ -168,19 +189,12 @@ export function rollTo(
       api.CATransaction.begin()
       api.CATransaction.setDisableActions(true)
       try {
-        for (const { incoming, outgoing, changed } of layers)
-          if (changed) {
-            incoming.setValueForKeyPath(
-              -direction * height * (1 - t),
-              'transform.translation.y',
-            )
-            if (outgoing)
-              outgoing.setValueForKeyPath(
-                direction * height * t,
-                'transform.translation.y',
-              )
-          }
-        shown = t < 0.5 ? old : next
+        for (const { from, to, layer, shown } of layers) {
+          shown.x = from.x + (to.x - from.x) * t
+          shown.y = from.y + (to.y - from.y) * t
+          layer.setValueForKeyPath(shown.y, 'transform.translation.y')
+          layer.setValueForKeyPath(shown.x - from.x, 'transform.translation.x')
+        }
       } finally {
         api.CATransaction.commit()
       }
@@ -199,7 +213,13 @@ export function rollTo(
     handle.stop()
     restore()
   }
-  const resource = { ...handle, visible: () => shown, stop, dispose: stop }
+  const resource = {
+    ...handle,
+    snapshot: () =>
+      layers.filter((d) => Math.abs(d.shown.y) < height).map((d) => ({ ...d.shown })),
+    stop,
+    dispose: stop,
+  }
   current.set(field, resource)
   void handle.finished.then(restore)
   return resource

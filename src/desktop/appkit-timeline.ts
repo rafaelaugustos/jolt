@@ -1,3 +1,5 @@
+import { motionValue, type DesktopValue } from './appkit-values.js'
+import { appKitTimeScale } from './appkit-clock.js'
 import { createTrack, type Track } from '../core/track.js'
 import { resolveTransition } from '../core/transition.js'
 import {
@@ -61,13 +63,14 @@ export function seekableTimeline(
             frames.length,
           ),
           0,
-          { timeScale: 1, reducedMotion: owner.reducedMotion },
+          { timeScale: appKitTimeScale(), reducedMotion: owner.reducedMotion },
         )
         tracks.push({ owner, track })
       }
     }
   }
   const duration = Math.max(0, ...tracks.map(({ track }) => track.end))
+  const progressValue = motionValue(duration ? 0 : 1)
   const clock = createClock(() => performance.now())
   let paused = Boolean(options.paused),
     visible = true,
@@ -85,6 +88,7 @@ export function seekableTimeline(
   const progress = () => (duration ? time() / duration : 1)
   function render() {
     for (const listener of listeners) listener()
+    progressValue.set(progress())
     options.onProgress?.(progress())
   }
   function finish(done: boolean) {
@@ -96,6 +100,7 @@ export function seekableTimeline(
     unwatch?.()
     clock.pause()
     for (const off of bindings) off()
+    progressValue.dispose()
     notify()
     resolve(done)
   }
@@ -115,7 +120,17 @@ export function seekableTimeline(
     }
     notify()
   }
-  const animation: PlaybackAnimation & { dispose(): void } = {
+  const animation: PlaybackAnimation & {
+    dispose(): void
+    readonly progressValue: DesktopValue
+    seek(ms: number): void
+  } = {
+    progressValue,
+    seek(ms) {
+      if (!Number.isFinite(ms) || ms < 0 || ms > duration)
+        throw new RangeError('Seek must be within the timeline duration.')
+      animation.progress = duration ? ms / duration : 1
+    },
     finished,
     then: (ok, fail) => finished.then(ok, fail),
     duration,
@@ -193,7 +208,7 @@ export function withTimelineCues(
   options: TimelineCueOptions = {},
 ) {
   return createTimelineCues(animation, cues, options, {
-    timeScale: 1,
+    timeScale: appKitTimeScale(),
     reduced: reducedMotion,
     after(ms, cb) {
       const timer = setTimeout(cb, ms)

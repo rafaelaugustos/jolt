@@ -117,15 +117,28 @@ export function interactionSurface(
     },
   )
   const center = api.NSNotificationCenter.defaultCenter
+  function reset() {
+    if (!down && !over) return
+    down = false
+    over = false
+    releaseWatch?.()
+    releaseWatch = undefined
+    paint()
+  }
+  // Removing an NSView under a stationary pointer need not deliver mouseExited:.
+  const update = center.addObserverForNameObjectQueueUsingBlock(
+    'NSWindowDidUpdateNotification',
+    view.window,
+    null,
+    () => {
+      if (!view.window || view.hidden || view.enabled === false) reset()
+    },
+  )
   const resign = center.addObserverForNameObjectQueueUsingBlock(
     'NSWindowDidResignKeyNotification',
     view.window,
     null,
-    () => {
-      down = false
-      over = false
-      paint()
-    },
+    reset,
   )
   const close = center.addObserverForNameObjectQueueUsingBlock(
     'NSWindowWillCloseNotification',
@@ -136,10 +149,13 @@ export function interactionSurface(
   function dispose() {
     if (disposed) return
     disposed = true
+    down = false
+    over = false
     releaseWatch?.()
     offPointer()
     api.NSEvent.removeMonitor(monitor)
     center.removeObserver(resign)
+    center.removeObserver(update)
     center.removeObserver(close)
     active?.stop()
     if (rest && Object.keys(rest).length) owner.animate(rest, { reducedMotion: true })

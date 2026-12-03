@@ -9,6 +9,7 @@ import {
 } from '../core/sheet-geometry.js'
 import { scrollSource } from './appkit-region.js'
 import { pan } from './appkit-gestures.js'
+import { parameter } from './appkit-layout.js'
 import type { DesktopMotion, DesktopAnimation } from './finite.js'
 const api = globalThis as any
 
@@ -99,6 +100,9 @@ export function scrollHeader(scroll: any, header: any, options: HeaderOptions) {
     get progress() {
       return constrain(port.get() / g.range, 0, 1)
     },
+    scrollToTop() {
+      if (!disposed) port.set(0)
+    },
     remeasure(next: HeaderOptions) {
       const previous = g,
         offset = port.get()
@@ -119,6 +123,7 @@ export function bottomSheet(
   owner: DesktopMotion,
   options: {
     handle: object
+    backdrop?: object
     scrollView?: object
     snaps: readonly SheetSnap[]
     initial?: SheetSnap
@@ -135,10 +140,14 @@ export function bottomSheet(
     return sheetGeometry(options.snaps, h, h, h, 0, 0, 0, view.bounds.size.height, false)
   }
   const sign = () => (view.superview?.flipped ? 1 : -1)
+  const initialY = view.frame.origin.y
   let selected: SheetSnap | null = options.initial ?? options.snaps[0]!,
-    animation: DesktopAnimation | undefined,
+    animation: ReturnType<typeof parameter> | undefined,
     disposed = false
-  const getY = () => sign() * owner.read('y')
+  // Move the native frame so controls and the visible backdrop stay hit-testable.
+  const getY = () => sign() * (view.frame.origin.y - initialY)
+  const setY = (offset: number) =>
+    view.setFrameOrigin({ x: view.frame.origin.x, y: initialY + sign() * offset })
   function snap(point: SheetSnap | null, cause: SheetChangeCause = 'program', speed = 0) {
     if (disposed) throw new Error('Sheet was disposed.')
     const g = geometry(),
@@ -146,12 +155,16 @@ export function bottomSheet(
     if (point !== null && !stop) throw new RangeError('Unknown snap point.')
     if (point === null && options.dismissible === false) return
     selected = point
-    animation = owner.animate('y', sign() * (stop?.y ?? g.closedY), {
-      type: 'spring',
-      duration: 460,
-      bounce: 0,
-      velocity: sign() * speed,
-    })
+    animation?.stop()
+    animation = parameter(
+      view,
+      getY(),
+      stop?.y ?? g.closedY,
+      setY,
+      owner.reducedMotion
+        ? { duration: 0 }
+        : { type: 'spring', duration: 460, bounce: 0, velocity: speed },
+    )
     options.onChange?.(point, cause)
     return animation
   }
@@ -178,7 +191,7 @@ export function bottomSheet(
         [min, max],
         port ? [{ position: port.get(), max: port.max() }] : [],
       )
-      owner.animate({ y: sign() * consumed.panel }, { reducedMotion: true })
+      setY(consumed.panel)
       if (port && consumed.scroll[0] !== undefined) port.set(consumed.scroll[0])
       if (e.phase === 'end')
         snap(
@@ -188,6 +201,34 @@ export function bottomSheet(
           e.vy * sign(),
         )
     })
+  const first = geometry().stops.find((s) => s.point === selected)
+  if (!first) throw new RangeError('Unknown initial sheet stop.')
+  const backdrop = options.backdrop as any
+  const onBackdrop =
+    backdrop &&
+    api.NSEvent.addLocalMonitorForEventsMatchingMaskHandler(
+      api.NSEventMask.LeftMouseDown,
+      (event: any) => {
+        if (
+          options.dismissible === false ||
+          selected === null ||
+          event.windowNumber !== view.window?.windowNumber
+        )
+          return event
+        const root = view.window.contentView,
+          hit = root.hitTest(root.convertPointFromView(event.locationInWindow, null))
+        if (
+          hit &&
+          (hit === backdrop || hit.isDescendantOf(backdrop)) &&
+          hit !== view &&
+          !hit.isDescendantOf(view)
+        ) {
+          snap(null, 'backdrop')
+          return null
+        }
+        return event
+      },
+    )
   const stop = gesture(handle)
   const scoped =
     options.scrollView && options.scrollView !== handle
@@ -218,9 +259,7 @@ export function bottomSheet(
       return e
     },
   )
-  const first = geometry().stops.find((s) => s.point === selected)
-  if (!first) throw new RangeError('Unknown initial sheet stop.')
-  owner.animate({ y: sign() * first.y }, { reducedMotion: true })
+  setY(first.y)
   return {
     snap,
     dismiss: () => snap(null),
@@ -231,8 +270,10 @@ export function bottomSheet(
       disposed = true
       stop()
       scoped?.()
+      if (onBackdrop) api.NSEvent.removeMonitor(onBackdrop)
       api.NSEvent.removeMonitor(monitor)
       animation?.stop()
+      setY(0)
     },
   }
 }
@@ -241,12 +282,19 @@ export function bottomSheet(
  * its history only after the outgoing animation completes. */
 export function interactiveNavigation(
   owner: DesktopMotion,
-  options: { onCommit: () => void; threshold?: number; direction?: 1 | -1 },
+  options: {
+    onCommit: () => void
+    threshold?: number
+    direction?: 1 | -1
+    incoming?: DesktopMotion
+  },
 ) {
   const view = owner.target as any
   let distance = 0,
     tracking = false,
     active: DesktopAnimation | undefined
+  let incoming: DesktopAnimation | undefined
+  const incomingStart = -0.24 * (options.direction ?? 1) * view.bounds.size.width
   const sign = options.direction ?? 1,
     threshold = options.threshold ?? 0.4
   if (!(threshold > 0 && threshold <= 1))
@@ -254,6 +302,11 @@ export function interactiveNavigation(
   function finish(commit: boolean) {
     tracking = false
     const handle = owner.animate('x', commit ? sign * view.bounds.size.width : 0, {
+      type: 'spring',
+      duration: 350,
+      bounce: 0,
+    })
+    incoming = options.incoming?.animate('x', commit ? 0 : incomingStart, {
       type: 'spring',
       duration: 350,
       bounce: 0,
@@ -293,7 +346,13 @@ export function interactiveNavigation(
       distance = constrain(distance + dx, 0, box.size.width)
       if (event.phase & 16) finish(false)
       else if (event.phase & 8) finish(distance >= threshold * box.size.width)
-      else owner.animate({ x: distance * sign }, { reducedMotion: true })
+      else {
+        owner.animate({ x: distance * sign }, { reducedMotion: true })
+        options.incoming?.animate(
+          { x: incomingStart * (1 - distance / box.size.width) },
+          { reducedMotion: true },
+        )
+      }
       return null
     },
   )
@@ -303,6 +362,7 @@ export function interactiveNavigation(
       tracking = false
       api.NSEvent.removeMonitor(monitor)
       active?.stop()
+      incoming?.stop()
     },
   }
 }
