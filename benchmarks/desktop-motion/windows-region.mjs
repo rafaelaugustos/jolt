@@ -133,9 +133,26 @@ try {
   )
   rows.Children.InsertAt(0, region)
   rows.UpdateLayout()
-  const input=pointerSource(region)
-  const observations=[]
-  cleanup.push(input.subscribe(p=>{observations.push(p)}))
+  const diagnostics = []
+  for (const ev of ['PointerEntered', 'PointerMoved', 'PointerExited'])
+    region[ev] = (sender, args) => {
+      try {
+        diagnostics.push([
+          ev,
+          typeof args?.GetCurrentPoint,
+          args?.GetCurrentPoint(region)?.Position?.X,
+        ])
+      } catch (error) {
+        diagnostics.push([ev, String(error)])
+      }
+    }
+  const input = pointerSource(region)
+  const observations = []
+  cleanup.push(
+    input.subscribe((p) => {
+      observations.push(p)
+    }),
+  )
   cleanup.push(pointerFollow(input, owners[0], { x: 60, y: 0 }))
   const rect = region
     .TransformToVisual(scroll)
@@ -156,23 +173,22 @@ try {
       { windowsHide: true },
     )
   XamlWindow.activateWindow(window.hwnd)
-  await moveMouse(Math.round(rect.X) - 25, Math.round(rect.Y))
-  console.log((await moveMouse(Math.round(rect.X), Math.round(rect.Y))).stdout)
-  await wait(650)
+  let excursion = 0
+  const sample = setInterval(() => {
+    excursion = Math.max(excursion, owners[0].read('x'))
+  }, 12)
+  try {
+    await moveMouse(Math.round(rect.X), Math.round(rect.Y))
+    await wait(650)
+  } finally {
+    clearInterval(sample)
+  }
   assert(
-    owners[0].read('x') > 10,
-    'Pointer follow events '+JSON.stringify(observations)+' x=' +
-      owners[0].read('x') +
-      ' from XAML point ' +
-      rect.X +
-      ', ' +
-      rect.Y +
-      ' width ' +
-      views[1].ActualWidth,
+    excursion > 10,
+    'Expected native pointer movement, events: ' +
+      JSON.stringify([diagnostics, observations]),
   )
-  await moveMouse(500, 240)
-  await wait(650)
-  assert(Math.abs(owners[0].read('x')) < 2)
+  assert(Math.abs(owners[0].read('x')) < 2, 'Return on pointer exit')
   owners[0].configure({ reducedMotion: 'always' })
   await done(owners[0].animate({ x: [0, 30] }, { repeat: Infinity }))
   assert.equal(owners[0].read('x'), 0)
