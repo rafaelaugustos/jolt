@@ -1,3 +1,4 @@
+import { observeHostVisibility } from './windows-region.js'
 import { finiteMotion, type DesktopMotionOptions } from './finite.js'
 export type {
   DesktopAnimation,
@@ -128,7 +129,10 @@ export function windowsMotion(
             })
             .join('')
           const story = xaml.Markup.XamlReader.Load(
-            '<Storyboard xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"><DoubleAnimationUsingKeyFrames EnableDependentAnimation="True" Storyboard.TargetProperty="' +
+            '<Storyboard xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"' +
+              '><DoubleAnimationUsingKeyFrames EnableDependentAnimation="True"' +
+              (track.loop ? ' RepeatBehavior="Forever"' : '') +
+              ' Storyboard.TargetProperty="' +
               key +
               '">' +
               frames +
@@ -151,7 +155,8 @@ export function windowsMotion(
     },
     () => !settings.AnimationsEnabled,
     options,
-    (changed) => {
+    (changed, visibility) => {
+      const unwatchWindow = observeHostVisibility(element, visibility)
       let watching = true
       try {
         settings.AnimationsEnabledChanged = () => changed()
@@ -159,6 +164,7 @@ export function windowsMotion(
         watching = false
       }
       return () => {
+        unwatchWindow()
         if (previous) element.RenderTransformOrigin = previous
         if (!watching) return
         try {
@@ -175,3 +181,15 @@ export function windowsMotion(
     },
   )
 }
+
+export { scrollSource, pointerSource, layoutFrame } from './windows-region.js'
+export {
+  stagger,
+  sequence,
+  viewportEnter,
+  animateLayout,
+  scrollValue,
+  scrollLinked,
+  pointerFollow,
+} from './region.js'
+export type { DesktopRect, DesktopScrollSource, DesktopPointerSource } from './region.js'

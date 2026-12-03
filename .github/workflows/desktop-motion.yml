@@ -41,6 +41,8 @@ jobs:
         run: .local/runtime/node.exe benchmarks/desktop-motion/windows-recipes.mjs windows-springs.mp4
       - name: Scale and rotate around the centre
         run: .local/runtime/node.exe benchmarks/desktop-motion/windows-origin.mjs
+      - name: Exercise regions, scrolling, layout and pointer follow
+        run: .local/runtime/node.exe benchmarks/desktop-motion/windows-region.mjs desktop-region-windows.mp4
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -48,3 +50,4 @@ jobs:
           path: |
             windows-motion.mp4
             windows-springs.mp4
+            desktop-region-windows.mp4

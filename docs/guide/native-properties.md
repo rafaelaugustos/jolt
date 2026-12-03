@@ -207,7 +207,7 @@ owner.animate({ x: 240 }, 'bouncy')
 
 - **Springs**: `'smooth'`, `'snappy'`, `'bouncy'`, `{ duration, bounce }` or `{ stiffness, damping, mass }`. A spring that replaces a running track starts from its presented value and velocity.
 - **Tweens**: `duration` in milliseconds, with `ease` as any [core easing](./transitions#tweens) name or a cubic-bezier tuple `[x1, y1, x2, y2]`.
-- **Timing**: `delay`, and `repeat` from 0 to 1,000 with `repeatType` and `repeatDelay`. `repeat: Infinity` and `type: 'gravity'` are rejected.
+- **Timing**: `delay`, and `repeat` from 0 to 1,000 with `repeatType` and `repeatDelay`. In RC.20, `repeat: Infinity` and `type: 'gravity'` are rejected. For the upcoming release, `repeat: Infinity` enables a native loop.
 - **Values**: a number, or keyframes where `null` stands for the presented value. `scale` sets both axes; an explicit `scaleX` or `scaleY` in the same call wins.
 
 | Setting                   | Default                                                                                                                                                    |
@@ -239,4 +239,100 @@ Core Animation shows a model change on the presentation layer only after the tra
 
 `owner.suspend()` holds every running track at its presented value and `owner.resume()` plays the remaining time of each. Tracks created while suspended wait for `resume()`. A handle paused with `pause()` stays paused. `finished` stays pending while a track is held. `owner.stop()` cancels all tracks, `owner.stop(['x', 'scale'])` cancels the listed ones, and `dispose()` cancels everything and removes the system observer.
 
-The AppKit cases above ran in a real window on macOS 26.6 with `benchmarks/desktop-motion/appkit-recipes.mjs`, reading the presentation layer during playback. The reduction during playback was driven with `configure({ reducedMotion: 'always' })`; switching the system setting itself was not automated. The Windows cases are covered by driver unit tests and run in the Windows Server 2025 workflow with `windows-recipes.mjs`; they were not run on a local Windows host. Values, gestures, layout and presence are not part of the desktop entries.
+The AppKit cases above ran in a real window on macOS 26.6 with `benchmarks/desktop-motion/appkit-recipes.mjs`, reading the presentation layer during playback. The reduction during playback was driven with `configure({ reducedMotion: 'always' })`; switching the system setting itself was not automated. The Windows cases are covered by driver unit tests and run in the Windows Server 2025 workflow with `windows-recipes.mjs`; they were not run on a local Windows host.
+
+## Desktop regions in development {#desktop-regions}
+
+The AppKit and Windows entries group existing motion owners. Stagger offsets and sequence cue times use milliseconds. Each call returns one handle with `suspend()`, `resume()`, `stop()` and `finished`. The group borrows its owners. Dispose each owner when the host removes its control.
+
+```ts
+const arrival = stagger(cards, { opacity: [0, 1], y: [12, 0] }, { stagger: 60 })
+const source = scrollSource(scrollView)
+const enter = viewportEnter(source, cards, { opacity: [0, 1] }, { amount: 0.5 })
+const unlink = scrollLinked(source, title, { opacity: [1, 0] }, { range: [0, 160] })
+const unfollow = pointerFollow(pointerSource(panel), artwork, { x: 12, y: 8 })
+```
+
+Capture layout before changing the children, measure again after native layout, and keep exiting views attached until `onExit`. A second capture reads the presented translation. Use `layoutFrame(view)` on AppKit and `layoutFrame(element, Windows)` on Windows for children in the same parent.
+
+Pass an NSScrollView or ScrollViewer to `scrollSource`. Offsets and margins are in points on macOS and DIPs on Windows. A viewport entrance evaluates on native scroll events or `refresh()`. The visible fraction (`amount`) and margins apply per target. With `once: false`, leaving and entering can replay the entrance. Only views arriving together share a stagger. Scroll bindings observe offset changes without an idle frame clock.
+
+An endless repeat starts from its first keyframe under Reduce Motion and pauses with the window or owner. A pointer follower animates toward normalized pointer coordinates and returns to rest on exit. Call the returned cleanup functions when the region is removed.
+
+<Clip name="desktop-region-appkit" caption="macOS 26.6.2, AppKit. The shelf enters in sequence, reorders, scrolls, floats and follows a mouse moved by script. Windows runs in a separate XAML workflow." />
+
+<Clip name="desktop-region-windows" caption="Windows Server 2025, XAML Islands. The CI runner scrolls and reorders the shelf, holds a native loop, then sends pen input through the blue region." />
+
+## AppKit values, presence and input {#appkit-values-presence}
+
+A motion value drives one or more owner properties. A new binding replaces a track on the same property, and a new track detaches that binding. `springValue` follows a changing source with velocity continuity. `to(input, output)` maps numeric ranges. Give values a view to follow its window. Springs and bounded decay use a shared macOS 14+ display link while moving. Reduce Motion places the value at its target. Dispose values and followers when the view goes away.
+
+```ts
+const source = motionValue(0, { view })
+const follower = springValue(source, { view, duration: 420, bounce: 0.2 })
+const off = bind(owner, { x: follower, opacity: follower.to([0, 100], [0.5, 1]) })
+source.set(100)
+const coast = source.decay(260, { bounds: [0, 160] })
+```
+
+Call `presence(owner, { enter, exit, onRemove })` to show or hide a view. Showing it again cancels the pending removal. Pass a built-in preset or a recipe from `createPreset` to `owner.animate`. Unsupported preset properties throw before playback.
+
+<Clip name="appkit-values-presence" caption="macOS 26.6.2, AppKit. Scripted value changes drive a spring follower and bounded decay. The detail button reappears during an exit and hides after a completed exit." />
+
+Call `interactionSurface(owner, { pressed, hover })` on an NSControl to animate its press and hover poses. Destroy the handle with `dispose()` when removing the view. The shorter `press(owner, values)` returns a cleanup function. Under Reduce Motion the control keeps its native action and skips the scale feedback.
+
+<Clip name="appkit-press-hover" caption="macOS 26.6.2, NSButton. Scripted mouse and Space input activate the button. Disabling it blocks activation, and removing it clears hover feedback." />
+
+### Trackpad gestures and tactile feedback {#appkit-trackpad}
+
+Attach `drag(owner, { axis, bounds, snap })`, `pinch(owner, [minScale, maxScale])` and `rotate(owner)` to the view. Translation uses AppKit points and rotation uses degrees. Each call returns a cleanup function. For contact feedback, call `haptic('medium', { view, event })` from a pressure event. Its status describes the request.
+
+<Clip name="appkit-trackpad-gestures" caption="macOS 26.6.2. Pinch and rotation on a physical Force Touch trackpad. The app received pressure and requested feedback. The participant confirmed the test on the Mac. The tactile pulse cannot be captured on video." />
+
+<Clip name="appkit-drag" caption="macOS 26.6.2, AppKit. Scripted mouse input drags the postcard to both limits. It snaps on release, and its child button still receives the click." />
+
+### Text, loading and surfaces {#appkit-surfaces}
+
+`animateText(field, { by: 'word' })` uses attributed runs. Pause and play the handle or call `replay()` for a fresh entrance. `rollTo(field, value)` draws fixed-width digits. `gradientText(field, { colors })` returns a sheen player. Pass packed ARGB or CSS hex colors. Layer-backed owners also accept corners, borders, shadow offsets, text and background colors, and perspective rotations in degrees.
+
+<Clip name="appkit-type-and-style" caption="macOS 26.6.2, AppKit. Word and letter entrances, an interrupted number roll and a glyph sheen. The styled tile pauses mid-transition. The window switches from light to dark." />
+
+`shimmer(view)`, `loader(view, { style })`, `particles(view)` and `confetti(view)` return cleanup functions with independent pause and suspension. `reveal` and `conceal` animate a circular mask. Effects observe their window and the Reduce Motion setting.
+
+<Clip name="appkit-loading" caption="macOS 26.6.2, AppKit. A placeholder, dots, bars and ring, static reduced-motion indicators, circular masking, a particle source and a confetti burst." />
+
+`gradient` animates colors and angle. `blur` takes a radius in points. `shape` draws SVG paths and morphs compatible commands. `imageEffect` takes a loaded NSImageView and supports ripple, distortion and dissolve. Pass a second loaded image for dissolve. `liquid` deforms the current image. Dispose the handles to restore their surfaces.
+
+<Clip name="appkit-surfaces" caption="macOS 26.6.2, AppKit. Gradient rotation, blur radius, stroke drawing and morphing, then Core Image filters on loaded images. Playback is scripted." />
+
+### MapKit and SceneKit {#appkit-map-scene}
+
+Use `propertyGroup({ camera, pose })` to validate both properties before applying a change. Supply every named member to `set` or `animate`.
+
+`mapKitCamera(map)` uses latitude, longitude, altitude in meters, pitch and heading. `sceneKitPose(node, scnView)` drives position and unit quaternion orientation. Pass the containing NSView when the target has no window. Dispose properties when removing their targets. Apple maintains SceneKit for existing applications. [WWDC25](https://developer.apple.com/videos/play/wwdc2025/288/)
+
+<Clip name="appkit-map-scene" caption="macOS 26.6.2, AppKit. The map approaches San Francisco while a SceneKit box changes pose, material and camera framing. Scripted animation in a real AppKit window." />
+
+### Interaction, timing and window ownership {#appkit-window-interactions}
+
+Attach `reorder(owner, { key, rows, onCommit, scrollView })` to a realized row. Return the current ordered rows from `rows()` and move the model once in `onCommit`. The row exposes Move up and Move down accessibility actions. `dropZones(owner, { targets, onDrop })` compares views in the same window and animates a refused drop back to its origin. Use `request(id)` as the keyboard alternative.
+
+<Clip name="appkit-lists" caption="macOS 26.6.2, AppKit. A scripted mouse moves a row and tests a refused and accepted drop. The demo also invokes the move-up command." />
+
+`seekableTimeline(steps, { paused: true })` takes finite steps. Set `progress` between 0 and 1, then `play()`. `withTimelineCues` borrows the playhead and owns scheduled side effects. `animateSize` changes the actual frame. `sharedElement(source, destination)` uses a single-window snapshot for `present()` and `dismiss()`. Call `seek(ms)` to move to a time in milliseconds. Subscribe to `progressValue` for updates while playing or seeking.
+
+<Clip name="appkit-timeline-layout" caption="macOS 26.6.2, AppKit. Two tracks seek together. A cue marks the second item. Its frame grows, the shared element reverses mid-flight, and a named state pauses and resumes." />
+
+Pass the model mutation to `tableChanges` or `collectionChanges` so the native batch and its data source agree. The host configures reused cells and owns their motion resources.
+
+<Clip name="appkit-table-collection" caption="macOS 26.6.2, AppKit. Scripted insertion, move and removal of native rows and collection items." />
+
+`scrollHeader` reads the clip view in points. Call `remeasure` after changing header geometry. `bottomSheet` shares movement with its optional scroll view and accepts stops in points, fractions written as percentages, and content height. `interactiveNavigation` handles phased horizontal scroll events and commits application history only after a completed transition. Use `scrollToTop()` to expand the header. Give `interactiveNavigation` an `incoming` owner to animate the destination alongside the outgoing view.
+
+<Clip name="appkit-containers" caption="macOS 26.6.2, AppKit. Scripted native scroll and drag events collapse the header, change sheet stops, dismiss with Escape and cancel or commit navigation." />
+
+A standalone AppKit owner holds finite and repeating tracks when its window is miniaturized or occluded, or the app is hidden. Restoring visibility preserves a manual pause.
+
+`motionScope(view).own(resource)` coordinates window activity and disposal. Use `configure({ timeScale, reducedMotion })` for AppKit defaults and `motionBehaviors` for exclusive named runs. Pass `haptic: 'light'` in an owner transition to request feedback on arrival. Impacts require pressure-capable contact, an active window and enabled motion. The light, medium and heavy styles map to generic, alignment and level change.
+
+<Clip name="appkit-window-activity" caption="macOS 26.6.2, AppKit. The window is miniaturized and restored by script. Its recording goes dark while it is offscreen. The upper button resumes automatically. The lower button keeps its manual pause until play is called." />

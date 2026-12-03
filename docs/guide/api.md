@@ -161,3 +161,13 @@ What `animate()`, `decay()`, `sequence()` and the steps of a sequence return: `a
 - [`appKitMotion(view, options?)`](./native-properties#desktop-motion) from `@rafaelaugusto/jolt/appkit` and [`windowsMotion(element, Windows, options?)`](./native-properties#desktop-motion) from `@rafaelaugusto/jolt/windows` — experimental; one owner per layer-backed `NSView` or XAML `UIElement`. Options: `timeScale` (default `1`), `reducedMotion: 'user' | 'always' | 'never'` (default `'user'`) and [`origin`](./native-properties#desktop-origin): `'center'` or a unit point `{ x, y }` from the top-left corner (default `'center'`).
 - [`owner.animate(values, transition?)`](./native-properties#desktop-springs) — `opacity`, `x`, `y`, `scale`, `scaleX`, `scaleY` and `rotate` under one handle. `transition` is a spring name, a spring or a tween, with `delay` and a finite `repeat`. Defaults: a 300 ms `easeOut` tween for opacity and keyframe lists, a spring with stiffness 170, damping 26 and mass 1 for translation, scale and rotation, `delay` 0 and `repeat` 0. `owner.animate(property, to, transition?)` keeps its 240 ms `easeOut` default.
 - The handle has `finished`, `paused`, `pause()`, `play()`/`resume()` and `stop()`/`cancel()`. The owner has `configure(options)`, `suspend()`, `resume()`, `stop(properties?)`, `dispose()` and readonly `suspended`.
+
+## Desktop regions
+
+[`/appkit` · `/windows`](./native-properties.md#desktop-regions)
+
+`stagger(owners, values, timing)`, `sequence(cues)`, `animateLayout(owners, measure)`, `layoutFrame`, `viewportEnter(source, owners, values, options)`, `scrollSource`, `scrollValue`, `scrollLinked`, `pointerSource`, `pointerFollow`.
+
+[AppKit values, presence and input](./native-properties.md#appkit-values-presence) · `motionValue`, `springValue`, `bind`, `createPreset`, `presence`, `interactionSurface`, `press`.
+
+[Interaction, timing and window ownership](./native-properties#appkit-window-interactions) · [AppKit / MapKit / SceneKit](./native-properties#appkit-map-scene) · [AppKit / Core Animation / Core Image](./native-properties#appkit-surfaces)

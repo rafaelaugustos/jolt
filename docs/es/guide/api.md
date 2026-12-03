@@ -161,3 +161,13 @@ Lo que devuelve `animate()`, `decay()`, `sequence()` y los pasos de una secuenci
 - [`appKitMotion(view, options?)`](./native-properties#desktop-motion) de `@rafaelaugusto/jolt/appkit` y [`windowsMotion(element, Windows, options?)`](./native-properties#desktop-motion) de `@rafaelaugusto/jolt/windows` — experimentales; un controlador por `NSView` con layer o `UIElement` XAML. Opciones: `timeScale` (predeterminado `1`), `reducedMotion: 'user' | 'always' | 'never'` (predeterminado `'user'`) y [`origin`](./native-properties#desktop-origin): `'center'` o un punto unitario `{ x, y }` desde la esquina superior izquierda (predeterminado `'center'`).
 - [`owner.animate(values, transition?)`](./native-properties#desktop-springs) — `opacity`, `x`, `y`, `scale`, `scaleX`, `scaleY` y `rotate` bajo un único control. `transition` es el nombre de un spring, un spring o un tween, con `delay` y `repeat` finito. Valores predeterminados: tween de 300 ms con `easeOut` para la opacidad y las listas de keyframes, spring con stiffness 170, damping 26 y mass 1 para traslación, escala y rotación, `delay` 0 y `repeat` 0. `owner.animate(property, to, transition?)` conserva su valor predeterminado de 240 ms con `easeOut`.
 - El control tiene `finished`, `paused`, `pause()`, `play()`/`resume()` y `stop()`/`cancel()`. El controlador tiene `configure(options)`, `suspend()`, `resume()`, `stop(properties?)`, `dispose()` y `suspended` de solo lectura.
+
+## Regiones de escritorio
+
+[`/appkit` · `/windows`](./native-properties.md#desktop-regions)
+
+`stagger(owners, values, timing)`, `sequence(cues)`, `animateLayout(owners, measure)`, `layoutFrame`, `viewportEnter(source, owners, values, options)`, `scrollSource`, `scrollValue`, `scrollLinked`, `pointerSource`, `pointerFollow`.
+
+[Valores, presencia y entrada en AppKit](./native-properties.md#appkit-values-presence) · `motionValue`, `springValue`, `bind`, `createPreset`, `presence`, `interactionSurface`, `press`.
+
+[Interacción, tiempo y ciclo de vida de la ventana](./native-properties#appkit-window-interactions) · [AppKit / MapKit / SceneKit](./native-properties#appkit-map-scene) · [AppKit / Core Animation / Core Image](./native-properties#appkit-surfaces)

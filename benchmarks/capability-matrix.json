@@ -106,12 +106,91 @@
       {
         "entry": "./appkit",
         "file": "src/desktop/appkit.ts",
-        "exports": ["appKitMotion"]
+        "exports": [
+          "animateLayout",
+          "animateSize",
+          "animateText",
+          "appKitMotion",
+          "bind",
+          "blur",
+          "bottomSheet",
+          "collectionChanges",
+          "conceal",
+          "confetti",
+          "configure",
+          "createPreset",
+          "drag",
+          "drawBatch",
+          "dropZones",
+          "gradient",
+          "gradientText",
+          "haptic",
+          "imageEffect",
+          "interactionSurface",
+          "interactiveNavigation",
+          "layoutFrame",
+          "liquid",
+          "loader",
+          "mapKitCamera",
+          "mapKitCoordinate",
+          "motionBehaviors",
+          "motionScope",
+          "motionStates",
+          "motionValue",
+          "onReducedMotion",
+          "pan",
+          "particles",
+          "pinch",
+          "pointerFollow",
+          "pointerSource",
+          "presence",
+          "press",
+          "propertyGroup",
+          "reducedMotion",
+          "registerNativeProperty",
+          "reorder",
+          "reveal",
+          "rollTo",
+          "rotate",
+          "sceneKitFieldOfView",
+          "sceneKitLightColor",
+          "sceneKitLightIntensity",
+          "sceneKitMaterialDiffuse",
+          "sceneKitMaterialEmission",
+          "sceneKitMaterialTransparency",
+          "sceneKitPose",
+          "scrollHeader",
+          "scrollLinked",
+          "scrollSource",
+          "scrollValue",
+          "seekableTimeline",
+          "sequence",
+          "shape",
+          "sharedElement",
+          "shimmer",
+          "springValue",
+          "stagger",
+          "tableChanges",
+          "viewportEnter",
+          "withTimelineCues"
+        ]
       },
       {
         "entry": "./windows",
         "file": "src/desktop/windows.ts",
-        "exports": ["windowsMotion"]
+        "exports": [
+          "animateLayout",
+          "layoutFrame",
+          "pointerFollow",
+          "pointerSource",
+          "scrollLinked",
+          "scrollSource",
+          "scrollValue",
+          "sequence",
+          "stagger",
+          "viewportEnter",
+          "windowsMotion"
+        ]
       },
       {
         "entry": "./native",
@@ -2763,8 +2842,8 @@
       "symbol": "appKitMotion",
       "webStatus": "platform-specific",
       "counterpart": "WebRuntime.animate",
-      "issues": [516, 531, 532, 559, 570, 573],
-      "contract": "Experimental AppKit Core Animation entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. 0.1.0-rc.19 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule with the system setting observed, and suspension that holds tracks until resume. Scale and rotation pivot on the centre by default; an origin option takes a unit point, and the anchor is restored after frame changes. Since 0.1.0-rc.20 (#573), an animation started in the same turn as a change without playback starts from the placed value, read from the model layer while no animation runs on the property. Values, gestures, layout and presence are not part of the entry. Web uses its existing DOM animation entry.",
+      "issues": [516, 531, 532, 559, 570, 573, 580, 593, 594],
+      "contract": "Experimental AppKit Core Animation entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. 0.1.0-rc.19 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule with the system setting observed, and suspension that holds tracks until resume. Scale and rotation pivot on the centre by default; an origin option takes a unit point, and the anchor is restored after frame changes. Since 0.1.0-rc.20 (#573), an animation started in the same turn as a change without playback starts from the placed value, read from the model layer while no animation runs on the property. The development entry adds native endless repeats, region orchestration, event-driven scroll and pointer bindings, and layer channels for colors, corners, borders, shadows and 3D orientation.",
       "evidence": [
         "src/desktop/finite.ts",
         "benchmarks/desktop-motion/appkit.mjs",
@@ -2780,8 +2859,8 @@
       "symbol": "windowsMotion",
       "webStatus": "platform-specific",
       "counterpart": "WebRuntime.animate",
-      "issues": [519, 531, 532, 559, 570, 573],
-      "contract": "Experimental Windows XAML Storyboard entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. 0.1.0-rc.19 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule and suspension that holds tracks until resume. Scale and rotation pivot on the centre by default through RenderTransformOrigin, restored on dispose; an origin option takes a unit point. Since 0.1.0-rc.20 (#573), an animation started in the same turn as a change without playback starts from the placed value. The new cases run in the Windows workflow and in driver unit tests, not on a local Windows host. Values, gestures, layout and presence are not part of the entry. Web uses its existing DOM animation entry.",
+      "issues": [519, 531, 532, 559, 570, 573, 580],
+      "contract": "Experimental Windows XAML Storyboard entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. 0.1.0-rc.19 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule and suspension that holds tracks until resume. Scale and rotation pivot on the centre by default through RenderTransformOrigin, restored on dispose; an origin option takes a unit point. Since 0.1.0-rc.20 (#573), an animation started in the same turn as a change without playback starts from the placed value. The new cases run in the Windows workflow and in driver unit tests, not on a local Windows host. The development entry adds native endless repeats, region orchestration and event-driven scroll and pointer bindings.",
       "evidence": [
         "src/desktop/finite.ts",
         "benchmarks/desktop-motion/windows.mjs",
@@ -2846,6 +2925,781 @@
         "benchmarks/collection-layouts/continuity-native.ts",
         "benchmarks/collection-layouts/continuity-web.ts"
       ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "animateLayout",
+      "webStatus": "platform-specific",
+      "counterpart": "animateLayout",
+      "issues": [580],
+      "contract": "Captures presented translation before the host changes native layout. The resulting operation moves retained views, plays entrances and returns removed owners after a completed exit.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/appkit-region.ts",
+        "benchmarks/desktop-motion/appkit-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "layoutFrame",
+      "webStatus": "platform-specific",
+      "counterpart": "animateLayout",
+      "issues": [580],
+      "contract": "Measures the untransformed layout slot of a native child in parent coordinates.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/appkit-region.ts",
+        "benchmarks/desktop-motion/appkit-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "scrollSource",
+      "webStatus": "platform-specific",
+      "counterpart": "scrollValue",
+      "issues": [580],
+      "contract": "Adapts a native scroll container to viewport, target-frame and change observation in desktop layout units.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/appkit-region.ts",
+        "benchmarks/desktop-motion/appkit-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "pointerSource",
+      "webStatus": "platform-specific",
+      "counterpart": "pointerFollow",
+      "issues": [580],
+      "contract": "Adapts native pointer movement and leave events to normalized coordinates for the region.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/appkit-region.ts",
+        "benchmarks/desktop-motion/appkit-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "pointerFollow",
+      "webStatus": "platform-specific",
+      "counterpart": "pointerFollow",
+      "issues": [580],
+      "contract": "Uses an owner spring to approach pointer offsets and return to rest when the pointer leaves.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/appkit-region.ts",
+        "benchmarks/desktop-motion/appkit-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "scrollValue",
+      "webStatus": "platform-specific",
+      "counterpart": "scrollValue",
+      "issues": [580],
+      "contract": "Reads an axis of the scroll container on demand and subscribes to native scroll changes.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/appkit-region.ts",
+        "benchmarks/desktop-motion/appkit-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "scrollLinked",
+      "webStatus": "platform-specific",
+      "counterpart": "scrollLinked",
+      "issues": [580],
+      "contract": "Maps a finite offset range to keyframes when the native scroll container changes.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/appkit-region.ts",
+        "benchmarks/desktop-motion/appkit-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "sequence",
+      "webStatus": "platform-specific",
+      "counterpart": "sequence",
+      "issues": [580],
+      "contract": "Schedules different desktop owners at offsets in milliseconds with one playback handle.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/appkit-region.ts",
+        "benchmarks/desktop-motion/appkit-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "stagger",
+      "webStatus": "platform-specific",
+      "counterpart": "stagger",
+      "issues": [580],
+      "contract": "Uses shared arrival delays across desktop owners and exposes a single stop, pause and resume handle.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/appkit-region.ts",
+        "benchmarks/desktop-motion/appkit-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "viewportEnter",
+      "webStatus": "platform-specific",
+      "counterpart": "viewportEnter",
+      "issues": [580],
+      "contract": "Plays entrances on viewport intersection with amount, margin and arrival-order staggering.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/appkit-region.ts",
+        "benchmarks/desktop-motion/appkit-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./windows",
+      "symbol": "animateLayout",
+      "webStatus": "platform-specific",
+      "counterpart": "animateLayout",
+      "issues": [580],
+      "contract": "Captures presented translation before the host changes native layout. The resulting operation moves retained views, plays entrances and returns removed owners after a completed exit.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/windows-region.ts",
+        "benchmarks/desktop-motion/windows-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./windows",
+      "symbol": "layoutFrame",
+      "webStatus": "platform-specific",
+      "counterpart": "animateLayout",
+      "issues": [580],
+      "contract": "Measures the untransformed layout slot of a native child in parent coordinates.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/windows-region.ts",
+        "benchmarks/desktop-motion/windows-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./windows",
+      "symbol": "scrollSource",
+      "webStatus": "platform-specific",
+      "counterpart": "scrollValue",
+      "issues": [580],
+      "contract": "Adapts a native scroll container to viewport, target-frame and change observation in desktop layout units.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/windows-region.ts",
+        "benchmarks/desktop-motion/windows-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./windows",
+      "symbol": "pointerSource",
+      "webStatus": "platform-specific",
+      "counterpart": "pointerFollow",
+      "issues": [580],
+      "contract": "Adapts native pointer movement and leave events to normalized coordinates for the region.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/windows-region.ts",
+        "benchmarks/desktop-motion/windows-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./windows",
+      "symbol": "pointerFollow",
+      "webStatus": "platform-specific",
+      "counterpart": "pointerFollow",
+      "issues": [580],
+      "contract": "Uses an owner spring to approach pointer offsets and return to rest when the pointer leaves.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/windows-region.ts",
+        "benchmarks/desktop-motion/windows-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./windows",
+      "symbol": "scrollValue",
+      "webStatus": "platform-specific",
+      "counterpart": "scrollValue",
+      "issues": [580],
+      "contract": "Reads an axis of the scroll container on demand and subscribes to native scroll changes.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/windows-region.ts",
+        "benchmarks/desktop-motion/windows-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./windows",
+      "symbol": "scrollLinked",
+      "webStatus": "platform-specific",
+      "counterpart": "scrollLinked",
+      "issues": [580],
+      "contract": "Maps a finite offset range to keyframes when the native scroll container changes.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/windows-region.ts",
+        "benchmarks/desktop-motion/windows-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./windows",
+      "symbol": "sequence",
+      "webStatus": "platform-specific",
+      "counterpart": "sequence",
+      "issues": [580],
+      "contract": "Schedules different desktop owners at offsets in milliseconds with one playback handle.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/windows-region.ts",
+        "benchmarks/desktop-motion/windows-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./windows",
+      "symbol": "stagger",
+      "webStatus": "platform-specific",
+      "counterpart": "stagger",
+      "issues": [580],
+      "contract": "Uses shared arrival delays across desktop owners and exposes a single stop, pause and resume handle.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/windows-region.ts",
+        "benchmarks/desktop-motion/windows-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./windows",
+      "symbol": "viewportEnter",
+      "webStatus": "platform-specific",
+      "counterpart": "viewportEnter",
+      "issues": [580],
+      "contract": "Plays entrances on viewport intersection with amount, margin and arrival-order staggering.",
+      "evidence": [
+        "src/desktop/region.ts",
+        "src/desktop/windows-region.ts",
+        "benchmarks/desktop-motion/windows-region.mjs",
+        "test/desktop-region.spec.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "motionValue",
+      "webStatus": "platform-specific",
+      "counterpart": "motionValue",
+      "issues": [581],
+      "contract": "Continuous AppKit scalar sources and mapped bindings share one display link per active display. Bounds and spring velocity use the portable solvers.",
+      "evidence": ["src/desktop/appkit-values.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "springValue",
+      "webStatus": "platform-specific",
+      "counterpart": "springValue",
+      "issues": [581],
+      "contract": "Continuous AppKit scalar sources and mapped bindings share one display link per active display. Bounds and spring velocity use the portable solvers.",
+      "evidence": ["src/desktop/appkit-values.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "bind",
+      "webStatus": "platform-specific",
+      "counterpart": "bind",
+      "issues": [581],
+      "contract": "Continuous AppKit scalar sources and mapped bindings share one display link per active display. Bounds and spring velocity use the portable solvers.",
+      "evidence": ["src/desktop/appkit-values.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "presence",
+      "webStatus": "platform-specific",
+      "counterpart": "presence",
+      "issues": [582],
+      "contract": "AppKit presence retains a leaving control through its exit, restores input on reentry and uses the shared preset definitions.",
+      "evidence": ["src/desktop/appkit-presence.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "createPreset",
+      "webStatus": "platform-specific",
+      "counterpart": "createPreset",
+      "issues": [582],
+      "contract": "AppKit presence retains a leaving control through its exit, restores input on reentry and uses the shared preset definitions.",
+      "evidence": ["src/desktop/appkit-presence.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "interactionSurface",
+      "webStatus": "platform-specific",
+      "counterpart": "interactionSurface",
+      "issues": [583],
+      "contract": "Mouse and keyboard feedback preserve NSControl actions and disabled state.",
+      "evidence": ["src/desktop/appkit-interaction.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "press",
+      "webStatus": "platform-specific",
+      "counterpart": "press",
+      "issues": [583],
+      "contract": "Mouse and keyboard feedback preserve NSControl actions and disabled state.",
+      "evidence": ["src/desktop/appkit-interaction.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "pan",
+      "webStatus": "platform-specific",
+      "counterpart": "pan",
+      "issues": [584],
+      "contract": "Native AppKit pan, magnification and rotation recognizers operate in points. Physical trackpad acceptance is tracked separately.",
+      "evidence": ["src/desktop/appkit-gestures.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "drag",
+      "webStatus": "platform-specific",
+      "counterpart": "drag",
+      "issues": [584],
+      "contract": "Native AppKit pan, magnification and rotation recognizers operate in points. Physical trackpad acceptance is tracked separately.",
+      "evidence": ["src/desktop/appkit-gestures.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "pinch",
+      "webStatus": "platform-specific",
+      "counterpart": "pinch",
+      "issues": [584],
+      "contract": "Native AppKit pan, magnification and rotation recognizers operate in points. Physical trackpad acceptance is tracked separately.",
+      "evidence": ["src/desktop/appkit-gestures.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "rotate",
+      "webStatus": "platform-specific",
+      "counterpart": "rotate",
+      "issues": [584],
+      "contract": "Native AppKit pan, magnification and rotation recognizers operate in points. Physical trackpad acceptance is tracked separately.",
+      "evidence": ["src/desktop/appkit-gestures.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "motionScope",
+      "webStatus": "platform-specific",
+      "counterpart": "motionScope",
+      "issues": [596],
+      "contract": "Scopes own resources, coordinate named poses and preserve manual suspension across window visibility changes.",
+      "evidence": ["src/desktop/appkit-scope.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "motionStates",
+      "webStatus": "platform-specific",
+      "counterpart": "motionStates",
+      "issues": [596],
+      "contract": "Scopes own resources, coordinate named poses and preserve manual suspension across window visibility changes.",
+      "evidence": ["src/desktop/appkit-scope.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "onReducedMotion",
+      "webStatus": "platform-specific",
+      "counterpart": "onReducedMotion",
+      "issues": [596],
+      "contract": "Read and observe the workspace accessibility display setting.",
+      "evidence": ["src/desktop/appkit-clock.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "reducedMotion",
+      "webStatus": "platform-specific",
+      "counterpart": "reducedMotion",
+      "issues": [596],
+      "contract": "Read and observe the workspace accessibility display setting.",
+      "evidence": ["src/desktop/appkit-clock.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "reorder",
+      "webStatus": "platform-specific",
+      "counterpart": "reorder",
+      "issues": [585],
+      "contract": "AppKit stable-key reordering and same-window drop targets with programmatic accessibility alternatives.",
+      "evidence": ["src/desktop/appkit-lists.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "dropZones",
+      "webStatus": "platform-specific",
+      "counterpart": "dropZones",
+      "issues": [585],
+      "contract": "AppKit stable-key reordering and same-window drop targets with programmatic accessibility alternatives.",
+      "evidence": ["src/desktop/appkit-lists.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "seekableTimeline",
+      "webStatus": "platform-specific",
+      "counterpart": "seekableTimeline",
+      "issues": [586],
+      "contract": "Finite timelines bind native properties to one playhead and use portable cue ownership.",
+      "evidence": ["src/desktop/appkit-timeline.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "withTimelineCues",
+      "webStatus": "platform-specific",
+      "counterpart": "withTimelineCues",
+      "issues": [586],
+      "contract": "Finite timelines bind native properties to one playhead and use portable cue ownership.",
+      "evidence": ["src/desktop/appkit-timeline.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "animateSize",
+      "webStatus": "platform-specific",
+      "counterpart": "animateSize",
+      "issues": [587],
+      "contract": "AppKit frame resizing, a same-window snapshot transition, and native batch list updates.",
+      "evidence": ["src/desktop/appkit-layout.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "sharedElement",
+      "webStatus": "platform-specific",
+      "counterpart": "sharedElement",
+      "issues": [587],
+      "contract": "AppKit frame resizing, a same-window snapshot transition, and native batch list updates.",
+      "evidence": ["src/desktop/appkit-layout.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "tableChanges",
+      "webStatus": "platform-specific",
+      "counterpart": "tableChanges",
+      "issues": [587],
+      "contract": "AppKit frame resizing, a same-window snapshot transition, and native batch list updates.",
+      "evidence": ["src/desktop/appkit-layout.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "collectionChanges",
+      "webStatus": "platform-specific",
+      "counterpart": "collectionChanges",
+      "issues": [587],
+      "contract": "AppKit frame resizing, a same-window snapshot transition, and native batch list updates.",
+      "evidence": ["src/desktop/appkit-layout.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "scrollHeader",
+      "webStatus": "platform-specific",
+      "counterpart": "scrollHeader",
+      "issues": [588],
+      "contract": "An NSScrollView clip-view offset collapses the header in points.",
+      "evidence": ["src/desktop/appkit-containers.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "bottomSheet",
+      "webStatus": "platform-specific",
+      "counterpart": "bottomSheet",
+      "issues": [589],
+      "contract": "In-window snap geometry and interactive horizontal navigation use native input.",
+      "evidence": ["src/desktop/appkit-containers.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "interactiveNavigation",
+      "webStatus": "platform-specific",
+      "counterpart": "interactiveNavigation",
+      "issues": [589],
+      "contract": "In-window snap geometry and interactive horizontal navigation use native input.",
+      "evidence": ["src/desktop/appkit-containers.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "animateText",
+      "webStatus": "platform-specific",
+      "counterpart": "animateText",
+      "issues": [590],
+      "contract": "AppKit text, fixed-width rolling digits and gradient masks on an NSTextField.",
+      "evidence": ["src/desktop/appkit-text.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "rollTo",
+      "webStatus": "platform-specific",
+      "counterpart": "rollTo",
+      "issues": [590],
+      "contract": "AppKit text, fixed-width rolling digits and gradient masks on an NSTextField.",
+      "evidence": ["src/desktop/appkit-text.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "gradientText",
+      "webStatus": "platform-specific",
+      "counterpart": "gradientText",
+      "issues": [590],
+      "contract": "AppKit text, fixed-width rolling digits and gradient masks on an NSTextField.",
+      "evidence": ["src/desktop/appkit-text.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "shimmer",
+      "webStatus": "platform-specific",
+      "counterpart": "shimmer",
+      "issues": [591],
+      "contract": "Core Animation effects use native layers and observe window visibility.",
+      "evidence": ["src/desktop/appkit-loading.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "loader",
+      "webStatus": "platform-specific",
+      "counterpart": "loader",
+      "issues": [591],
+      "contract": "Core Animation effects use native layers and observe window visibility.",
+      "evidence": ["src/desktop/appkit-loading.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "particles",
+      "webStatus": "platform-specific",
+      "counterpart": "particles",
+      "issues": [591],
+      "contract": "Core Animation effects use native layers and observe window visibility.",
+      "evidence": ["src/desktop/appkit-loading.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "confetti",
+      "webStatus": "platform-specific",
+      "counterpart": "confetti",
+      "issues": [591],
+      "contract": "Core Animation effects use native layers and observe window visibility.",
+      "evidence": ["src/desktop/appkit-loading.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "reveal",
+      "webStatus": "platform-specific",
+      "counterpart": "reveal",
+      "issues": [591],
+      "contract": "Core Animation effects use native layers and observe window visibility.",
+      "evidence": ["src/desktop/appkit-loading.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "conceal",
+      "webStatus": "platform-specific",
+      "counterpart": "conceal",
+      "issues": [591],
+      "contract": "Core Animation effects use native layers and observe window visibility.",
+      "evidence": ["src/desktop/appkit-loading.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "gradient",
+      "webStatus": "platform-specific",
+      "counterpart": "gradient",
+      "issues": [592],
+      "contract": "AppKit vector, gradient and Core Image surfaces. Image effects require loaded NSImage inputs.",
+      "evidence": ["src/desktop/appkit-surfaces.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "blur",
+      "webStatus": "platform-specific",
+      "counterpart": "blur",
+      "issues": [592],
+      "contract": "AppKit vector, gradient and Core Image surfaces. Image effects require loaded NSImage inputs.",
+      "evidence": ["src/desktop/appkit-surfaces.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "shape",
+      "webStatus": "platform-specific",
+      "counterpart": "shape",
+      "issues": [592],
+      "contract": "AppKit vector, gradient and Core Image surfaces. Image effects require loaded NSImage inputs.",
+      "evidence": ["src/desktop/appkit-surfaces.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "drawBatch",
+      "webStatus": "platform-specific",
+      "counterpart": "drawBatch",
+      "issues": [592],
+      "contract": "AppKit vector, gradient and Core Image surfaces. Image effects require loaded NSImage inputs.",
+      "evidence": ["src/desktop/appkit-surfaces.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "liquid",
+      "webStatus": "platform-specific",
+      "counterpart": "liquid",
+      "issues": [592],
+      "contract": "AppKit vector, gradient and Core Image surfaces. Image effects require loaded NSImage inputs.",
+      "evidence": ["src/desktop/appkit-surfaces.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "imageEffect",
+      "webStatus": "platform-specific",
+      "counterpart": "imageEffect",
+      "issues": [592],
+      "contract": "AppKit vector, gradient and Core Image surfaces. Image effects require loaded NSImage inputs.",
+      "evidence": ["src/desktop/appkit-surfaces.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "haptic",
+      "webStatus": "platform-specific",
+      "counterpart": "haptic",
+      "issues": [594],
+      "contract": "Requests a native feedback pattern for an active pressure event. Physical delivery depends on hardware.",
+      "evidence": ["src/desktop/appkit-haptic.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "registerNativeProperty",
+      "webStatus": "platform-specific",
+      "counterpart": "registerNativeProperty",
+      "issues": [595],
+      "contract": "Explicit AppKit sinks use validated vectors. MapKit and SceneKit properties execute in the window of the supplied NSView.",
+      "evidence": ["src/desktop/appkit-properties.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "mapKitCoordinate",
+      "webStatus": "platform-specific",
+      "counterpart": "mapKitCoordinate",
+      "issues": [595],
+      "contract": "Explicit AppKit sinks use validated vectors. MapKit and SceneKit properties execute in the window of the supplied NSView.",
+      "evidence": ["src/desktop/appkit-properties.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "mapKitCamera",
+      "webStatus": "platform-specific",
+      "counterpart": "mapKitCamera",
+      "issues": [595],
+      "contract": "Explicit AppKit sinks use validated vectors. MapKit and SceneKit properties execute in the window of the supplied NSView.",
+      "evidence": ["src/desktop/appkit-properties.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "sceneKitPose",
+      "webStatus": "platform-specific",
+      "counterpart": "sceneKitPose",
+      "issues": [595],
+      "contract": "Explicit AppKit sinks use validated vectors. MapKit and SceneKit properties execute in the window of the supplied NSView.",
+      "evidence": ["src/desktop/appkit-properties.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "sceneKitFieldOfView",
+      "webStatus": "platform-specific",
+      "counterpart": "sceneKitFieldOfView",
+      "issues": [595],
+      "contract": "Explicit AppKit sinks use validated vectors. MapKit and SceneKit properties execute in the window of the supplied NSView.",
+      "evidence": ["src/desktop/appkit-properties.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "sceneKitLightIntensity",
+      "webStatus": "platform-specific",
+      "counterpart": "sceneKitLightIntensity",
+      "issues": [595],
+      "contract": "Explicit AppKit sinks use validated vectors. MapKit and SceneKit properties execute in the window of the supplied NSView.",
+      "evidence": ["src/desktop/appkit-properties.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "sceneKitLightColor",
+      "webStatus": "platform-specific",
+      "counterpart": "sceneKitLightColor",
+      "issues": [595],
+      "contract": "Explicit AppKit sinks use validated vectors. MapKit and SceneKit properties execute in the window of the supplied NSView.",
+      "evidence": ["src/desktop/appkit-properties.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "sceneKitMaterialTransparency",
+      "webStatus": "platform-specific",
+      "counterpart": "sceneKitMaterialTransparency",
+      "issues": [595],
+      "contract": "Explicit AppKit sinks use validated vectors. MapKit and SceneKit properties execute in the window of the supplied NSView.",
+      "evidence": ["src/desktop/appkit-properties.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "sceneKitMaterialDiffuse",
+      "webStatus": "platform-specific",
+      "counterpart": "sceneKitMaterialDiffuse",
+      "issues": [595],
+      "contract": "Explicit AppKit sinks use validated vectors. MapKit and SceneKit properties execute in the window of the supplied NSView.",
+      "evidence": ["src/desktop/appkit-properties.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "sceneKitMaterialEmission",
+      "webStatus": "platform-specific",
+      "counterpart": "sceneKitMaterialEmission",
+      "issues": [595],
+      "contract": "Explicit AppKit sinks use validated vectors. MapKit and SceneKit properties execute in the window of the supplied NSView.",
+      "evidence": ["src/desktop/appkit-properties.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "motionBehaviors",
+      "webStatus": "platform-specific",
+      "counterpart": "motionBehaviors",
+      "issues": [596],
+      "contract": "Named behavior runs own their private resources and follow the native window.",
+      "evidence": ["src/desktop/appkit-scope.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "configure",
+      "webStatus": "platform-specific",
+      "counterpart": "configure",
+      "issues": [596],
+      "contract": "Global timing and reduced-motion policy for AppKit.",
+      "evidence": ["src/desktop/appkit-clock.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "propertyGroup",
+      "webStatus": "platform-specific",
+      "counterpart": "propertyGroup",
+      "issues": [595],
+      "contract": "Explicit AppKit sinks use validated vectors. MapKit and SceneKit properties execute in the window of the supplied NSView.",
+      "evidence": ["src/desktop/appkit-properties.ts", "src/desktop/appkit.ts"]
     }
   ],
   "contracts": [

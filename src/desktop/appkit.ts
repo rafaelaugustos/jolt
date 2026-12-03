@@ -1,15 +1,25 @@
+import { arrivalFeedback } from './appkit-haptic.js'
+import { reducedMotion, onReducedMotion, appKitTimeScale } from './appkit-clock.js'
+import {
+  layerProperties,
+  appKitLayerChannel,
+  type LayerProperty,
+} from './appkit-layer.js'
+import { presetPlayback } from './appkit-presence.js'
 import { finiteMotion, type DesktopMotionOptions } from './finite.js'
 export type {
   DesktopAnimation,
   DesktopKeyframes,
-  DesktopMotion,
   DesktopMotionOptions,
-  DesktopOptions,
   DesktopOrigin,
-  DesktopProperty,
-  DesktopTransition,
-  DesktopValues,
 } from './finite.js'
+export type DesktopMotion = ReturnType<typeof appKitMotion>
+export type DesktopProperty = import('./finite.js').DesktopProperty | LayerProperty
+export type DesktopValues = import('./finite.js').DesktopValues<LayerProperty>
+export type DesktopTransition = import('./finite.js').DesktopTransition & {
+  haptic?: import('../core/haptic.js').HapticStyle | false
+}
+export type DesktopOptions = DesktopTransition
 interface AppKitPoint {
   x: number
   y: number
@@ -26,6 +36,7 @@ interface AppKitLayer {
   animationKeys(): { count: number; objectAtIndex(index: number): unknown } | null
 }
 interface AppKitGlobals {
+  NSApplication?: { sharedApplication: { hidden: boolean } }
   CAKeyframeAnimation: { animationWithKeyPath(key: string): any }
   CATransaction: {
     begin(): void
@@ -62,6 +73,7 @@ interface AppKitGlobals {
 }
 export function appKitMotion(
   view: {
+    window?: { occlusionState: number; miniaturized: boolean; visible: boolean } | null
     wantsLayer: boolean
     layer: AppKitLayer
     postsFrameChangedNotifications: boolean
@@ -109,9 +121,11 @@ export function appKitMotion(
       for (const [key, value] of model) layer.setValueForKeyPath(value, key)
     })
   }
-  return finiteMotion(
+  const owner = finiteMotion(
     view,
     (property) => {
+      if ((layerProperties as readonly string[]).includes(property))
+        return appKitLayerChannel(view, property as LayerProperty)
       settle()
       const key = {
         opacity: 'opacity',
@@ -120,7 +134,7 @@ export function appKitMotion(
         scaleX: 'transform.scale.x',
         scaleY: 'transform.scale.y',
         rotate: 'transform.rotation.z',
-      }[property]
+      }[property as import('./finite.js').DesktopProperty]
       const factor = property === 'rotate' ? Math.PI / 180 : 1
       const animationKey = 'jolt.' + key
       // The presentation layer keeps the last committed value until the run loop
@@ -149,9 +163,10 @@ export function appKitMotion(
           )
           animation.keyTimes = api.NSArray.arrayWithArray(track.times)
           animation.duration = track.duration / 1000
+          if (track.loop) animation.repeatCount = Number.POSITIVE_INFINITY
           transaction(() => {
             set(track.to * factor, key)
-            api.CATransaction.setCompletionBlock(done)
+            if (!track.loop) api.CATransaction.setCompletionBlock(done)
             layer.addAnimationForKey(animation, animationKey)
           })
           return () => {
@@ -164,9 +179,9 @@ export function appKitMotion(
         },
       }
     },
-    () => Boolean(api.NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion),
+    reducedMotion,
     options,
-    (changed) => {
+    (changed, visibility) => {
       const frames = api.NSNotificationCenter.defaultCenter
       view.postsFrameChangedNotifications = true
       const resized = frames.addObserverForNameObjectQueueUsingBlock(
@@ -175,21 +190,120 @@ export function appKitMotion(
         null,
         () => settle(true),
       )
-      const center = api.NSWorkspace.sharedWorkspace.notificationCenter
-      const observer = center?.addObserverForNameObjectQueueUsingBlock(
-        'NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification',
-        null,
-        null,
-        () => changed(),
-      )
+      const offPreference = onReducedMotion(changed)
+      // Ignore other windows. Reading view.window on every notification also
+      // covers views moved between windows after owner construction.
+      const notifications: unknown[] = []
+      if ('window' in view || view.window) {
+        let presented = false
+        const update = () => {
+          const window = view.window
+          if (!window) {
+            if (presented) visibility(false)
+            return
+          }
+          if (window.visible) presented = true
+          if (presented)
+            visibility(
+              Boolean(
+                window.visible &&
+                !window.miniaturized &&
+                window.occlusionState & 2 &&
+                !api.NSApplication?.sharedApplication.hidden,
+              ),
+            )
+        }
+        for (const name of [
+          'NSWindowDidChangeOcclusionStateNotification',
+          'NSWindowDidMiniaturizeNotification',
+          'NSWindowDidDeminiaturizeNotification',
+          'NSApplicationDidHideNotification',
+          'NSApplicationDidUnhideNotification',
+        ])
+          notifications.push(
+            frames.addObserverForNameObjectQueueUsingBlock(name, null, null, update),
+          )
+        update()
+      }
       return () => {
+        for (const token of notifications) frames.removeObserver(token)
         frames.removeObserver(resized)
-        if (observer !== undefined) center!.removeObserver(observer)
+        offPreference()
       }
     },
     (next) => {
       origin = next
       settle()
     },
+    layerProperties,
+    (style, ms) => arrivalFeedback(view, style, ms),
+    appKitTimeScale,
+    'all',
   )
+  return Object.assign(owner, {
+    animate: presetPlayback({ ...owner, animate: owner.animate }),
+  })
 }
+
+export { scrollSource, pointerSource, layoutFrame } from './appkit-region.js'
+export {
+  stagger,
+  sequence,
+  viewportEnter,
+  animateLayout,
+  scrollValue,
+  scrollLinked,
+  pointerFollow,
+} from './region.js'
+export type { DesktopRect, DesktopScrollSource, DesktopPointerSource } from './region.js'
+
+export { motionValue, springValue, bind } from './appkit-values.js'
+export { configure, reducedMotion, onReducedMotion } from './appkit-clock.js'
+
+export { presence } from './appkit-presence.js'
+export { createPreset } from '../core/preset-recipe.js'
+
+export { interactionSurface, press } from './appkit-interaction.js'
+
+export { motionScope, motionStates, motionBehaviors } from './appkit-scope.js'
+export { drag, pan, pinch, rotate } from './appkit-gestures.js'
+export { reorder, dropZones } from './appkit-lists.js'
+export { haptic } from './appkit-haptic.js'
+export { seekableTimeline, withTimelineCues } from './appkit-timeline.js'
+export {
+  animateSize,
+  sharedElement,
+  tableChanges,
+  collectionChanges,
+} from './appkit-layout.js'
+export { scrollHeader, bottomSheet, interactiveNavigation } from './appkit-containers.js'
+export { animateText, rollTo, gradientText } from './appkit-text.js'
+export {
+  shimmer,
+  loader,
+  reveal,
+  conceal,
+  particles,
+  confetti,
+} from './appkit-loading.js'
+export {
+  gradient,
+  blur,
+  shape,
+  drawBatch,
+  imageEffect,
+  liquid,
+} from './appkit-surfaces.js'
+export {
+  registerNativeProperty,
+  propertyGroup,
+  mapKitCoordinate,
+  mapKitCamera,
+  sceneKitPose,
+  sceneKitFieldOfView,
+  sceneKitLightIntensity,
+  sceneKitLightColor,
+  sceneKitMaterialTransparency,
+  sceneKitMaterialDiffuse,
+  sceneKitMaterialEmission,
+} from './appkit-properties.js'
