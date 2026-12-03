@@ -221,6 +221,20 @@ owner.animate({ x: 240 }, 'bouncy')
 
 Con movimiento reducido, la traslación, la escala y la rotación saltan a sus valores finales y la opacidad conserva su duración, como en [móvil y Web](./configure#reduced-motion). `reducedMotion: 'user'` sigue el ajuste del sistema y lo observa mientras el controlador existe: AppKit escucha la notificación de accesibilidad del workspace y Windows escucha `UISettings.AnimationsEnabledChanged`, y ambos vuelven a leer el ajuste en cada `animate()`, `play()` y `resume()`. Un cambio durante la reproducción termina los canales espaciales en ejecución en sus valores finales; la opacidad continúa. `'always'` y `'never'` reemplazan el ajuste. `reducedMotion: true` en una llamada aplica todos sus valores, incluida la opacidad, sin reproducción.
 
+Un cambio sin reproducción, por `reducedMotion: true` en una llamada o `duration` 0, puede ir seguido de una animación en el mismo turno. La animación parte del valor colocado, así que una vista que ya está en pantalla puede recolocarse y entrar en movimiento sin esperar un fotograma.
+
+```ts
+label.stringValue = '2'
+owner.animate({ y: -36, opacity: 0 }, { reducedMotion: true })
+owner.animate({ y: 0, opacity: 1 }, { duration: 420, ease: 'easeOut' })
+```
+
+Core Animation solo muestra un cambio del modelo en la capa de presentación después de confirmar la transacción. Mientras ninguna animación corre en una propiedad, AppKit lee el inicio en la capa de modelo. Mientras corre una animación de Jolt o del host en la capa, lee la capa de presentación, y los springs siguen tomando el valor y la velocidad presentados. Windows no lo necesita: lee la propiedad XAML, que guarda el nuevo valor en cuanto se asigna, y pasa el inicio al storyboard como primer fotograma clave.
+
+<Clip name="desktop-instant-pose-appkit" caption="macOS 26.6, AppKit, ventana real: cinco veces, un número se coloca debajo de su lugar y transparente y una palabra a la izquierda, y los dos vuelven en el mismo turno. El owner de Windows no aparece." />
+
+`benchmarks/desktop-motion/appkit-instant.mjs` repite el caso reportado en una ventana fuera de pantalla en macOS 26.6, después de un cambio de frame. `animate('x', 40, { reducedMotion: true })` seguido de `animate('x', 0, { duration: 400 })` genera los fotogramas clave 40, 32,06, 24,87… en lugar de 0, 0. Una prueba unitaria del driver cubre las dos entradas. `windows-recipes.mjs` ejecuta el mismo par en el workflow de Windows Server 2025; no se ejecutó en un host Windows local.
+
 `timeScale` es una opción del controlador: `0.5` reproduce los canales a la mitad de velocidad. `owner.configure({ timeScale, reducedMotion })` cambia cualquiera de las dos; una nueva escala de tiempo se aplica a los canales creados después. El `configure()` de móvil no se comparte con las entradas de escritorio.
 
 `owner.suspend()` mantiene cada canal en ejecución en su valor mostrado y `owner.resume()` reproduce el tiempo restante de cada uno. Los canales creados durante la suspensión esperan a `resume()`. Un control pausado con `pause()` sigue pausado. `finished` sigue pendiente mientras un canal está retenido. `owner.stop()` cancela todos los canales, `owner.stop(['x', 'scale'])` cancela los indicados, y `dispose()` cancela todo y retira el observador del sistema.
