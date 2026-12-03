@@ -2,6 +2,7 @@ import { ScrollView, type View as CoreView } from '@nativescript/core'
 import { describe, expect, it, vi } from 'vitest'
 import { configure, motionScope, viewportEnter } from '../src/index.js'
 import { createView, driver, flush } from './helpers.js'
+import { arrival } from './fixtures/viewport-arrival.js'
 import type { View } from './shims/core.js'
 
 type Scroller = InstanceType<typeof ScrollView> & View
@@ -224,6 +225,28 @@ describe('viewportEnter', () => {
     viewportEnter(views, fade, { transition: { duration: 100, delay: 20, stagger: 60 } })
     await flush()
     expect(views.map((view) => tracks(view)[0]!.track.delay)).toEqual([20, 80, 140])
+  })
+
+  it('staggers by arrival order within each pass, as the Web entry does', async () => {
+    const list = scroller()
+    const views = [
+      card(list, 0),
+      card(list, 150),
+      card(list, 700),
+      card(list, 1300, { width: 100 }),
+      card(list, 1300, { left: 100, width: 100 }),
+      card(list, 1300, { left: 200, width: 100 }),
+    ]
+    viewportEnter(views, fade, {
+      transition: { duration: 100, stagger: arrival.stagger },
+    })
+    const delays: number[][] = []
+    for (const [pass, offset] of [0, 400, 1000].entries()) {
+      if (offset) scrollTo(list.scroll, offset)
+      await flush()
+      delays.push(arrival.passes[pass]!.map((i) => tracks(views[i]!)[0]!.track.delay))
+    }
+    expect(delays).toEqual(arrival.delays)
   })
 
   it('shows the final state without travel under reduced motion', async () => {
