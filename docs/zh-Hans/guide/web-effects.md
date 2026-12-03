@@ -26,6 +26,22 @@ const unbind = paint.bind({ center: { x: centerX } })
 
 <Clip name="web-gradient-chromium" :width="900" caption="macOS 上的 Chromium，英文界面：真实点击展示播放、暂停/继续、替换、减少动态效果和清理，保持原始速度。浏览器录制，不代表物理设备性能。" />
 
+### 连续旋转角度
+
+将线性或锥形渐变的初始角度设为零。播放句柄支持暂停与继续。取消时保留当前角度，开启减少动态效果时停在目标角度。销毁渐变会释放绘制层。
+
+```ts
+const paint = scope.gradient(card, {
+  type: 'linear', colors: ['#4135c2', '#ef647d'], angle: 0,
+})
+const turn = paint.animate({ angle: 360 }, {
+  type: 'tween', ease: 'linear', duration: 1400, repeat: Infinity,
+})
+// turn.pause(), turn.play(), turn.stop(), paint.dispose()
+```
+
+<Clip name="web-gradient-endless-angle" :autoplay="false" caption="macOS 上的 Chromium。线性渐变旋转、暂停、继续，在减少动态效果时停下，最后移除。" />
+
 ## 加载效果 {#loading}
 
 `shimmer()` 添加裁剪后的装饰性光带。`loader()` 支持 `dots`、`bars` 和 `ring`，大小使用 CSS 像素。两者返回可调用的清理句柄，带有 `pause`、`play`、`suspend`、`resume` 和 `dispose`。临时图层不可交互，并从无障碍树中隐藏。应用内容、变换和背景保持不变。加载标签与 `aria-busy` 由应用提供。减少动态效果时隐藏光带并显示静态加载图形；文档隐藏时暂停播放。

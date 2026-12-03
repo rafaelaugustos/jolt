@@ -1,4 +1,5 @@
 import { renderedAncestors } from './geometry.js'
+import { freezeStyle, staticExitTree } from './static-exit.js'
 export interface PresentationCopy {
   element: HTMLElement
   rect: DOMRect
@@ -24,15 +25,11 @@ export function copySpace(element: HTMLElement) {
   }
   return true
 }
-export function presentationCopy(
+function plainCopy(
   element: HTMLElement,
   budget: { remaining: number },
-): PresentationCopy {
-  const document = element.ownerDocument,
-    view = document.defaultView! as Window & typeof globalThis
-  const rect = element.getBoundingClientRect()
-  if (!rect.width || !rect.height || !copySpace(element))
-    throw new Error('unsupported-target')
+  view: Window & typeof globalThis,
+) {
   // Never clone active documents, custom-element constructors, media/canvas
   // state or form controls. These need a renderer-specific snapshot provider.
   const elements = [element, ...element.querySelectorAll('*')]
@@ -68,10 +65,7 @@ export function presentationCopy(
       copy = copies[index]!,
       css = view.getComputedStyle(source)
     for (const attribute of [...copy.attributes]) copy.removeAttribute(attribute.name)
-    for (const name of css) copy.style.setProperty(name, css.getPropertyValue(name))
-    copy.style.animation = 'none'
-    copy.style.transition = 'none'
-    copy.style.pointerEvents = 'none'
+    freezeStyle(copy.style, css)
     copy.removeAttribute('id')
     copy.tabIndex = -1
     copy.inert = true
@@ -81,6 +75,21 @@ export function presentationCopy(
       image.alt = ''
     }
   }
+  return clone
+}
+export function presentationCopy(
+  element: HTMLElement,
+  budget: { remaining: number },
+  layoutExit = false,
+): PresentationCopy {
+  const document = element.ownerDocument,
+    view = document.defaultView! as Window & typeof globalThis
+  const rect = element.getBoundingClientRect()
+  if (!rect.width || !rect.height || !copySpace(element))
+    throw new Error('unsupported-target')
+  const clone = layoutExit
+    ? staticExitTree(element, budget)
+    : plainCopy(element, budget, view)
   // Flatten the root's presented translation/scale into a viewport rectangle;
   // child geometry is frozen through computed declarations.
   const width = element.offsetWidth,
@@ -120,6 +129,7 @@ export function presentationCopy(
     pointerEvents: 'none',
     overflow: 'hidden',
   })
-  shell.append(clone)
+  if (layoutExit) shell.attachShadow({ mode: 'open' }).append(clone)
+  else shell.append(clone)
   return { element: shell, rect }
 }

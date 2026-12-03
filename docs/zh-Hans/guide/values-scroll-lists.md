@@ -57,7 +57,9 @@ animateLayout(container, () => container.removeChild(card), {
 
 NativeScript 移除时会拆除 native view，因此使用受预算限制的静态副本。副本不接收点击或无障碍焦点；中断、重新插入、卸载、后台、减少动态效果和销毁都会清理。超预算或不支持的内容立即移除。原生捕获要求完全可见、无旋转、统一缩放的二维内容及不透明祖先；视频、纹理、WebView 和嵌套滚动区域不支持。副本冻结内容，不保留活动编辑器，也不向副本转移焦点。
 
-Web 复制 DOM 呈现，不支持表单、custom elements、canvas/视频、伪元素和旋转/3D 祖先。局部 hooks 覆盖 `removeChild`、`remove`、替换方法及容器文本/HTML 替换；预先缓存的原型方法、隐式移动到另一个父容器无法捕获。浏览器无 popover 支持时立即移除。变更必须同步，目标必须为直接子项。
+Web 退场可保留常见表单控件的当前状态、简单的内联 SVG 图形以及 `::before` 和 `::after` 的纯文本。副本不接收指针或焦点，也不进入辅助功能树。密码框、文件输入、活动媒体、自定义元素、SVG 引用以及带旋转或 3D 变换的祖先会直接移除。仍受原有像素预算以及最多 512 个复制节点的限制。局部 hooks 覆盖 `removeChild`、`remove`、替换方法及容器文本/HTML 替换；预先缓存的原型方法、隐式移动到另一个父容器无法捕获。浏览器无 popover 支持时立即移除。变更必须同步，目标必须为直接子项。
+
+<Clip name="web-layout-rich-exit" :autoplay="false" caption="macOS 上的 Chromium。删除行后，勾选框、SVG 图标和生成的字形在淡出时仍可见，相邻行移入空位。" />
 
 ```vue
 <JoltTransitionGroup :enter="true" leave="fadeOut" move="snappy">

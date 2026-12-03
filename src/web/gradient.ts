@@ -282,6 +282,11 @@ class Gradient implements WebGradient {
       for (const run of [...this.runs]) {
         run.tracks.delete(key)
         if (!run.tracks.size) run.animation.stop()
+        else if (
+          run.animation.duration === Infinity &&
+          [...run.tracks.values()].every((track) => track.end <= run.animation.time())
+        )
+          run.animation.finish(true)
       }
     }
   }
@@ -347,11 +352,18 @@ class Gradient implements WebGradient {
     this.assert()
     const input = patch(values, this.frame.colors.length, this.host, false)
     const config = valuePlan(transition)
+    if (
+      ![config.delay, config.duration].every(
+        (value) => value === undefined || Number.isFinite(value),
+      )
+    )
+      throw new RangeError('Gradient duration and delay must be finite.')
     if (config.layer !== undefined)
       throw new TypeError('Gradients own their own channels.')
     const current = this.snapshot(),
       tracks = new Map<GradientComponent, Track>()
     let duration = 0
+    let terminal = 0
     for (const [key, value] of input) {
       const from = take(current, key)
       let velocity = 0
@@ -368,8 +380,11 @@ class Gradient implements WebGradient {
             this.host.settings(),
           )
         : valueTrack(value as number, config, from, velocity, this.host.settings())
-      if (!Number.isFinite(track.end))
-        throw new RangeError('Gradient playback must be finite.')
+      const endless = track.end === Infinity && track.repeat === Infinity
+      const terminalTime = endless ? track.delay + track.duration : track.end
+      if (!Number.isFinite(terminalTime))
+        throw new RangeError('Gradient duration and delay must be finite.')
+      terminal = Math.max(terminal, terminalTime)
       tracks.set(key, track)
       duration = Math.max(duration, track.end)
     }
@@ -388,6 +403,7 @@ class Gradient implements WebGradient {
         }
         if (!this.ended) this.paint()
       },
+      terminal,
     )
     run = { animation, tracks }
     this.runs.add(run)

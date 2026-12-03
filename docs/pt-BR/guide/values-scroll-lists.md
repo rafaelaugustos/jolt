@@ -58,7 +58,9 @@ A remoção imediata continua sendo o padrão. `exit` aceita `'fadeOut'`, `false
 
 O NativeScript desmonta a view nativa durante a remoção; por isso usamos cópias estáticas limitadas. Elas não recebem entrada nem acessibilidade e desaparecem ao interromper, reinserir, desmontar, entrar em background, reduzir movimento ou descartar. Views incompatíveis ou acima do orçamento saem imediatamente. A captura nativa exige conteúdo 2D totalmente visível, sem rotação, com escala uniforme e ancestrais opacos. Vídeo, texturas, WebView e superfícies internas de scroll ficam fora do contrato. Conteúdo fica congelado; editores vivos e foco não são transferidos para a cópia.
 
-A Web copia a apresentação DOM. Formulários, custom elements, canvas/vídeo, pseudo-elementos e ancestrais rotacionados/3D não são suportados. Os hooks locais cobrem `removeChild`, `remove`, substituições e troca de texto/HTML do container; chamadas por métodos de protótipo guardados ou movimentos implícitos para outro pai não são capturados. Sem popovers, a remoção é imediata. Use mutações síncronas e filhos diretos.
+Na Web, a saída preserva o estado atual de controles de formulário comuns, formas SVG simples e texto literal de `::before` e `::after`. A cópia é inerte, ignora o ponteiro e fica fora da árvore de acessibilidade. Campos de senha e arquivo, mídia ao vivo, elementos personalizados, referências SVG e ancestrais com rotação ou 3D levam à remoção imediata. Valem o limite de pixels existente e o teto de 512 nós copiados. Os hooks locais cobrem `removeChild`, `remove`, substituições e troca de texto/HTML do container; chamadas por métodos de protótipo guardados ou movimentos implícitos para outro pai não são capturados. Sem popovers, a remoção é imediata. Use mutações síncronas e filhos diretos.
+
+<Clip name="web-layout-rich-exit" :autoplay="false" caption="Chromium no macOS. A linha mantém a caixa marcada, o ícone SVG e o glifo durante o fade. As linhas vizinhas ocupam o espaço." />
 
 ```vue
 <JoltTransitionGroup :enter="true" leave="fadeOut" move="snappy">

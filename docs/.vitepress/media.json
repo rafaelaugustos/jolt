@@ -2179,6 +2179,10 @@
       "bytes": 182566,
       "sha256": "17ac383dfd8f37d716b208069b272f2f8dc3c0774a293bb68e2cca7c96635242"
     },
+    "web-gradient-endless-angle.mp4": {
+      "bytes": 342279,
+      "sha256": "178ebbee71a3222f062e2b87e25208a3e0855d88ca5ecc665b527f73dc05cd37"
+    },
     "web-gravity-parity-chromium.mp4": {
       "bytes": 65075,
       "sha256": "644318e77c83312d5bcc351e9491de0ac3715d498edbdeee247d3c25e212e81e"
@@ -2198,6 +2202,10 @@
     "web-layout-chromium.mp4": {
       "bytes": 165743,
       "sha256": "da5d398eba4f18de055adcb871cb61fe9773e192ac58e74a881a9cd70a6ed495"
+    },
+    "web-layout-rich-exit.mp4": {
+      "bytes": 132662,
+      "sha256": "31682750255e60bd285b53af55ccf6252bb64ce12e01edef590d3d77731dc23d"
     },
     "web-lifecycle-diagnostics-chromium.mp4": {
       "bytes": 57055,

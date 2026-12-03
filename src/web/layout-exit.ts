@@ -134,7 +134,7 @@ export function captureDOMExit(
   if (!pixels || pixels > remaining) return
   let copy: ReturnType<typeof presentationCopy>
   try {
-    copy = presentationCopy(source, { remaining: 512 })
+    copy = presentationCopy(source, { remaining: 512 }, true)
   } catch {
     return
   }
