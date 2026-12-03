@@ -11,19 +11,31 @@ type Marker = {
 // Curated capability changes, not page edit timestamps. Review at each release.
 // Beta describes API maturity and does not expire with a release badge.
 const markers: Record<string, Marker> = {
-  reveal: { status: 'updated', edition: '0.1.0-rc.19', availability: 'source' },
-  'bottom-sheet': { status: 'updated', edition: '0.1.0-rc.19', availability: 'source' },
-  'scroll-header': { status: 'updated', edition: '0.1.0-rc.19', availability: 'source' },
-  haptics: { status: 'updated', edition: '0.1.0-rc.19', availability: 'source' },
-  lists: { status: 'updated', edition: '0.1.0-rc.19', availability: 'source' },
-  shimmer: { status: 'updated', edition: '0.1.0-rc.19', availability: 'source' },
-  loaders: { status: 'updated', edition: '0.1.0-rc.19', availability: 'source' },
+  reveal: { status: 'updated', edition: '0.1.0-rc.19', availability: 'published' },
+  'bottom-sheet': {
+    status: 'updated',
+    edition: '0.1.0-rc.19',
+    availability: 'published',
+  },
+  'scroll-header': {
+    status: 'updated',
+    edition: '0.1.0-rc.19',
+    availability: 'published',
+  },
+  haptics: { status: 'updated', edition: '0.1.0-rc.19', availability: 'published' },
+  lists: { status: 'updated', edition: '0.1.0-rc.19', availability: 'published' },
+  shimmer: { status: 'updated', edition: '0.1.0-rc.19', availability: 'published' },
+  loaders: { status: 'updated', edition: '0.1.0-rc.19', availability: 'published' },
   'native-properties': {
     status: 'updated',
     edition: '0.1.0-rc.19',
-    availability: 'source',
+    availability: 'published',
   },
-  'accessibility-text': { status: 'new', edition: '0.1.0-rc.19', availability: 'source' },
+  'accessibility-text': {
+    status: 'new',
+    edition: '0.1.0-rc.19',
+    availability: 'published',
+  },
   'web-platforms': {
     status: 'updated',
     edition: '0.1.0-rc.18.3',
