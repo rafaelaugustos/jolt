@@ -1847,6 +1847,10 @@
       "bytes": 176298,
       "sha256": "335f5276016c413c4b3f996263795c0d9056e9e5b4d0557ca2918fec501028f8"
     },
+    "swiftui-gesture-trackpad-macos.mp4": {
+      "bytes": 331679,
+      "sha256": "3cea3142d9e4a1307ca4dea6ae97475559decf1d21c1981b312dde99bf5724e4"
+    },
     "swiftui-graphics-ios.mp4": {
       "bytes": 66549,
       "sha256": "18a1986c74179eb660ae34b53bf4e6b1b3c2a7e11c4808fecbce686b904bcb7b"
@@ -1910,6 +1914,10 @@
     "swiftui-scroll-macos.mp4": {
       "bytes": 51511,
       "sha256": "9145e303b5a5d734dfc4c1c755d18fef7cf6db4ab5ef6c27bc0369cb37980d65"
+    },
+    "swiftui-sensor-ios.mp4": {
+      "bytes": 43368,
+      "sha256": "5d97e7cb351880595cf44a04a88ac4f5e10731d9384e37787f356e8236dba2e0"
     },
     "swiftui-sheet-continuity-ios.mp4": {
       "bytes": 614596,

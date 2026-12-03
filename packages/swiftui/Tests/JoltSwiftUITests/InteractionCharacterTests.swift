@@ -68,6 +68,19 @@ final class InteractionCharacterTests: XCTestCase {
     XCTAssertEqual(a.value, 7)
     XCTAssertEqual(clock.activeCount, 0)
   }
+  @MainActor func testOffCenterPinchKeepsItsAnchorAtBothScaleLimits() throws {
+    let model = try JoltGestureModel(
+      bounds: .init(x: -300...300, y: -300...300), scale: 0.6...2, clock: .testClock())
+    let focal = CGPoint(x: 40, y: -18)
+    model.begin(.pinch)
+    for (factor, expected) in [(5.0, 2.0), (2, 2), (0.1, 0.6), (0.5, 0.6)] {
+      try model.change(magnification: factor, around: focal)
+      XCTAssertEqual(model.position.scale, expected, accuracy: 0.0001)
+      XCTAssertEqual(model.position.x + focal.x * expected, focal.x, accuracy: 0.0001)
+      XCTAssertEqual(model.position.y + focal.y * expected, focal.y, accuracy: 0.0001)
+    }
+  }
+
   @MainActor func testGestureFocalTransformBoundsAndContactHandoff() async throws {
     let clock = JoltClock.testClock()
     let model = try JoltGestureModel(bounds: .init(x: -200...200, y: -200...200), clock: clock)

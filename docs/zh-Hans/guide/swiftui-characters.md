@@ -26,7 +26,7 @@ scene.play()
 
 JoltGestureModel 拥有 x/y、统一缩放和旋转；joltGestures 连接真实输入，缩放/旋转保持焦点，并处理接触切换。平移单位是 Apple 点，旋转为度，缩放为无单位正数。使用有限 x/y 边界以及 (0,100] 内的缩放范围。边界可能限制焦点保持。父坐标空间必须未变换；当前不支持变换祖先或透视。 iOS 的窗口识别器按输入矩形过滤，不会推断 SwiftUI 叠层遮挡。显示重叠内容时，请禁用被覆盖的手势区域。
 
-在 macOS 上，识别到的拖动、缩放和旋转优先于被包装控件的手势；普通点击仍可用。直接输入从当前采样位置中断回弹；cancel 保留变换，settle 动画到已验证目标。禁用、移除、后台会取消接触并挂起运动；恢复不会清除手动暂停。提供无障碍缩放、旋转、重置动作，也可使用示例中的可见按钮。macOS 视频验证鼠标与按钮，不代表实体触控板验证。Web 复用 scope.gestures、指针接触、settleTo 和明确的无障碍控件。
+在 macOS 上，识别到的拖动、缩放和旋转优先于被包装控件的手势；普通点击仍可用。直接输入从当前采样位置中断回弹；cancel 保留变换，settle 动画到已验证目标。禁用、移除、后台会取消接触并挂起运动；恢复不会清除手动暂停。提供无障碍缩放、旋转、重置动作，也可使用示例中的可见按钮。macOS 上的区域重叠时，SwiftUI 根据手势起点进行命中测试，选出接收手势的视图。UIKit 的区域过滤仅用于 iOS。Web 复用 scope.gestures、指针接触、settleTo 和明确的无障碍控件。
 
 ```swift
 let gesture = try scope.retain(JoltGestureModel(
@@ -39,6 +39,8 @@ try gesture.settle(to: .init(), reducedMotion: false)
 <Clip name="swiftui-key-gesture-ios" caption="iOS 模拟器，原生 SwiftUI：有限关键帧、暂停/恢复、实际触摸拖动/缩放/旋转、重置及减少动态效果。非实体设备录像。" />
 
 <Clip name="swiftui-key-gesture-macos" caption="macOS 原生 SwiftUI：关键帧、鼠标拖动与缩放/旋转按钮；不验证实体触控板。" />
+
+<Clip name="swiftui-gesture-trackpad-macos" :autoplay="false" caption="macOS 原生窗口。实体触控板上的偏心捏合达到 0.60× 与 2.00×，双指旋转改变箭头角度。另一段鼠标点击验证变换后按钮所在的位置。" />
 
 ## 已实例化列表重排
 

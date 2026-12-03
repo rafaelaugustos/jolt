@@ -158,3 +158,15 @@ source.dispose()
 <Clip name="portable-lifecycle-android" caption="Android API 36 模拟器：真实 ADB 点击验证相同布局与回放控制，并在另一使用者继续运行时恢复模拟器传感器输入。合成输入；不声明实体设备精度。英文界面，原始速度。" />
 
 <Clip name="sensor-replay-web" caption="Chromium：真实点击推进手动回放、暂停、恢复并完成；保留值仍标记为 replay。合成输入，英文界面，原始速度。" />
+
+## iOS 上的 SwiftUI {#swiftui}
+
+在应用中添加 `NSMotionUsageDescription` 并说明运动数据的用途。在视图的作用域中启动数据源。`rotation.x/y/z` 输出相对旋转弧度，`gravity.x/y/z` 的单位为 m/s²。暂停作用域或进入后台会停止采样，恢复后的第一帧重新校准旋转。开启减少动态效果时，两个向量均归零。Mac 和缺少所需硬件的设备返回 `.unavailable`。若要进行确定性回放，使用 `source: .replay` 并向 `replay(_:)` 传入 `JoltSensorSample`。
+
+```swift
+let sensor = try scope.retain(JoltDeviceMotion())
+sensor.start()
+// sensor.rotation.y, sensor.gravity.x
+```
+
+<Clip name="swiftui-sensor-ios" :autoplay="false" caption="iPhone 17 Pro 模拟器中的 SwiftUI。回放样本让卡片倾斜并移动高光，暂停会保持姿势，减少动态效果会使卡片归位。维护者另在实体 iPhone 17 Pro 上确认了实时倾斜。" />

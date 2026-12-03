@@ -8,7 +8,9 @@ import SwiftUI
 @main struct JoltSwiftUIDemo: App {
   private let activityLab = ProcessInfo.processInfo.arguments.contains("--activity-lab")
   @ViewBuilder private var root: some View {
-    if ProcessInfo.processInfo.arguments.contains("--controlled-list-transfer") {
+    if ProcessInfo.processInfo.arguments.contains("--sensor-lab") {
+      SensorLab()
+    } else if ProcessInfo.processInfo.arguments.contains("--controlled-list-transfer") {
       ControlledTransferLab()
     } else if ProcessInfo.processInfo.arguments.contains("--motion-contracts-lab") {
       MotionContractsLab()
