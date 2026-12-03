@@ -53,6 +53,11 @@ private struct TiltStatus: View {
     Text(
       "rotateX \(rotateX.value, specifier: "%.1f") · rotateY \(rotateY.value, specifier: "%.1f") · \(perspective) · Taps \(taps)"
     ).font(.caption.monospacedDigit()).accessibilityIdentifier("tilt-status")
+      .overlay {
+        Color.clear.accessibilityElement()
+          .accessibilityLabel("rotateX \(rotateX.state.rawValue) · rotateY \(rotateY.state.rawValue)")
+          .accessibilityIdentifier("tilt-state")
+      }
   }
 }
 

@@ -44,12 +44,19 @@ private let english = Locale(identifier: "en_US")
 }
 private struct EntranceStatus: View {
   @ObservedObject var entrance: JoltTextEntrance
+  let shift: Double
   var body: some View {
     let split = entrance.options.split.rawValue
     let state = entrance.state.rawValue
     Text("Entrance: \(split) · \(state) · \(entrance.progress, specifier: "%.2f")")
     .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
     .accessibilityIdentifier("text-status")
+    .overlay {
+      // XCTest reads after the app goes idle, so the layout seen during playback is latched.
+      Color.clear.accessibilityElement()
+        .accessibilityLabel("Layout shift \(shift, specifier: "%.1f")")
+        .accessibilityIdentifier("text-layout")
+    }
   }
 }
 private struct RollStatus: View {
@@ -65,11 +72,21 @@ struct TypographyLab: View {
   @StateObject private var model = TypographyModel()
   @State private var reduced = false
   @State private var large = false
+  @State private var layout = CGRect.zero
+  @State private var shift = 0.0
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 14) {
         Text("JOLT · TEXT").font(.caption.bold()).tracking(2).foregroundStyle(typeAccent)
         JoltAnimatedText(model.entrance).font(.title2.bold())
+          .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("text-lab")) } action: { next in
+            if ![.completed, .cancelled, .disposed].contains(model.entrance.state) {
+              shift = max(
+                shift, abs(next.minX - layout.minX), abs(next.minY - layout.minY),
+                abs(next.width - layout.width), abs(next.height - layout.height))
+            }
+            layout = next
+          }
           .frame(maxWidth: .infinity, alignment: .leading)
           .accessibilityIdentifier("text-sentence")
         JoltAnimatedText(model.rtl).font(.headline).foregroundStyle(typeAccent)
@@ -77,13 +94,20 @@ struct TypographyLab: View {
           .frame(maxWidth: .infinity, alignment: .trailing)
           .accessibilityIdentifier("text-rtl")
         HStack {
-          Button("By word") { model.enter(by: .word, reduced: reduced) }
-            .accessibilityIdentifier("text-word")
-          Button("By letter") { model.enter(by: .letter, reduced: reduced) }
-            .accessibilityIdentifier("text-letter")
-          Button("Replay") { model.replay() }.accessibilityIdentifier("text-replay")
+          Button("By word") {
+            shift = 0
+            model.enter(by: .word, reduced: reduced)
+          }.accessibilityIdentifier("text-word")
+          Button("By letter") {
+            shift = 0
+            model.enter(by: .letter, reduced: reduced)
+          }.accessibilityIdentifier("text-letter")
+          Button("Replay") {
+            shift = 0
+            model.replay()
+          }.accessibilityIdentifier("text-replay")
         }.buttonStyle(.bordered)
-        EntranceStatus(entrance: model.entrance)
+        EntranceStatus(entrance: model.entrance, shift: shift)
         Divider()
         HStack(alignment: .firstTextBaseline) {
           Text("Balance").font(.headline).foregroundStyle(.secondary)
@@ -121,7 +145,7 @@ struct TypographyLab: View {
           "One Text per string keeps wrapping, Dynamic Type and right-to-left native. "
             + "VoiceOver reads the sentence once, and the target number from the first frame."
         ).font(.caption).foregroundStyle(.secondary)
-      }.padding(24)
+      }.padding(24).coordinateSpace(.named("text-lab"))
         .dynamicTypeSize(large ? .accessibility1 ... .accessibility1 : .xSmall ... .accessibility5)
     }.background(typeBackdrop).preferredColorScheme(.dark).joltScope(model.scope)
       .joltReduceMotion(reduced)
