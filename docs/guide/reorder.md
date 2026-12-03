@@ -154,3 +154,11 @@ The host applies each commit to its own keyed data. After external data changes,
 <Clip name="retained-scroll-ios" caption="iPhone 17 simulator, iOS 26, English Vue demo: actual XCTest scrolling, unequal-height keyed insertion, native handle drag/drop and guarded pull-to-refresh. Original speed; simulator correctness only." />
 
 <Clip name="retained-scroll-android" caption="Android 16 / API 36 emulator, English Vue demo: real OS touches demonstrate collapse, anchored insertion, retained-row reorder and native pull-to-refresh. Debug app with production JavaScript, original speed; no physical-device performance claim." />
+
+## Reorder a windowed browser list {#web-virtual-reorder}
+
+Pass `virtual` to `scope.reorder()` when a vertical list mounts only the rows near its scroll viewport. `items()` returns the currently mounted key/element pairs. `virtual.keys()` returns all keys in data order. `offsetAt(index)` and `indexAt(offset)` translate between logical rows and CSS pixels in the scroll content, including row spacing. They may use measured heights. Clamp the returned index to the data range.
+
+`retain(key)` keeps the picked row mounted at its original logical offset, and returns a function that releases it. Other rows can recycle during the drag. Apply `onCommit` synchronously to your data. `moveUp`, `moveDown` and `moveTo` work with offscreen keys. A data-order change, loss of the pinned node, pause, or disposal cancels an active drag. The adapter supports vertical lists.
+
+<Clip name="web-gestures-virtual-chromium" :autoplay="false" caption="Chromium on macOS, mouse. One held drag moves Trail 1 to position 1,000 while the renderer recycles the visible rows." />

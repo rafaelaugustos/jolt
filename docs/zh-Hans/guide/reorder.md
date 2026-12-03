@@ -154,3 +154,11 @@ sorting.move('track-3', 'track-1')
 <Clip name="retained-scroll-ios" caption="iPhone 17 模拟器，iOS 26，英文 Vue 演示：通过真实 XCTest 操作展示滚动、不同高度行的带键插入、原生手柄拖放及带提交保护的下拉刷新。原速播放；仅验证模拟器正确性。" />
 
 <Clip name="retained-scroll-android" caption="Android 16 / API 36 模拟器，英文 Vue 演示：真实系统触摸展示折叠、保持锚点的插入、已挂载行排序和原生下拉刷新。Debug 应用使用生产版 JavaScript，原速播放；不代表实体设备性能。" />
+
+## 在浏览器中对虚拟列表排序 {#web-virtual-reorder}
+
+当垂直列表只挂载可见区域附近的行时，可向 `scope.reorder()` 传入 `virtual`。`items()` 返回已挂载行的键和元素。`virtual.keys()` 按数据顺序返回全部键。`offsetAt(index)` 和 `indexAt(offset)` 在逻辑行和滚动内容中的 CSS 像素之间转换，其中包括行间距。可使用实测行高，并将索引限制在有效范围内。
+
+`retain(key)` 将被拖动行保留在原始逻辑位置，返回一个用于释放它的函数。其余行可以回收复用。请在 `onCommit` 中同步更新数据。`moveUp`、`moveDown` 和 `moveTo` 支持屏幕外的键。数据顺序变更、保留元素被移除、暂停或释放都会取消拖动。此适配器支持垂直列表。
+
+<Clip name="web-gestures-virtual-chromium" :autoplay="false" caption="macOS 上的 Chromium，鼠标操作。一次连续拖动将第 1 行移至第 1,000 位，同时复用可见行。" />

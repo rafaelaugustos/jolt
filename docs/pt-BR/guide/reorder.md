@@ -154,3 +154,11 @@ O host aplica cada commit aos próprios dados com chaves. Após alterações ext
 <Clip name="retained-scroll-ios" caption="Simulador de iPhone 17, iOS 26, demo Vue em inglês: scroll real por XCTest, inserção com chave e alturas distintas, arraste/drop nativo e pull-to-refresh protegido. Velocidade original; validação apenas em simulador." />
 
 <Clip name="retained-scroll-android" caption="Emulador Android 16 / API 36, demo Vue em inglês: toques reais do sistema mostram colapso, inserção ancorada, reordenação de linhas montadas e pull-to-refresh nativo. App debug com JavaScript de produção, velocidade original; sem medição de desempenho físico." />
+
+## Reordenar uma lista virtualizada na Web {#web-virtual-reorder}
+
+Passe `virtual` para `scope.reorder()` quando uma lista vertical montar apenas as linhas próximas da área visível. `items()` retorna os pares de chave e elemento montados. `virtual.keys()` retorna todas as chaves na ordem dos dados. `offsetAt(index)` e `indexAt(offset)` convertem entre posições lógicas e pixels CSS no conteúdo rolável, incluindo o espaço entre linhas. As funções podem usar alturas medidas. Limite o índice ao intervalo dos dados.
+
+`retain(key)` mantém a linha arrastada montada na posição lógica original e retorna uma função para liberá-la. As demais linhas podem ser recicladas. Aplique `onCommit` aos dados de forma síncrona. `moveUp`, `moveDown` e `moveTo` aceitam chaves fora da tela. A troca da ordem dos dados, a perda do elemento retido, a pausa e o descarte cancelam o arrasto. O adaptador atende listas verticais.
+
+<Clip name="web-gestures-virtual-chromium" :autoplay="false" caption="Chromium no macOS, com mouse. Um único arrasto leva a trilha 1 até a posição 1.000 enquanto as linhas visíveis são recicladas." />

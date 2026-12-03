@@ -7,6 +7,7 @@ import type {
   WebReorder,
   WebRefreshContext,
 } from '../../src/web/public.js'
+import { virtualList } from './virtual-list.js'
 const stage = document.querySelector<HTMLElement>('#stage')!,
   status = document.querySelector<HTMLElement>('#status')!
 let runtime = createInternalRuntime(document),
@@ -111,6 +112,18 @@ function setup(mode = 'drag', config: Record<string, unknown> = {}) {
       },
       onRefreshError: record('error'),
       ...config,
+    })
+  } else if (mode === 'virtual') {
+    surface.innerHTML = '<div id="list"></div>'
+    order = Array.from({ length: 1000 }, (_, i) => String(i + 1))
+    const list = surface.querySelector<HTMLElement>('#list')!
+    reorder = runtime.reorder(list, {
+      ...virtualList(list, order, (key, index) => {
+        log.push('commit')
+        status.textContent =
+          'Trail ' + key + ' moved to position ' + (index + 1) + ' of ' + order.length
+      }),
+      onCancel: ({ reason }) => log.push(reason),
     })
   } else if (mode === 'reorder') {
     surface.innerHTML =
@@ -267,7 +280,7 @@ function setup(mode = 'drag', config: Record<string, unknown> = {}) {
   if (reorder)
     action('Move first item down', 'move', () => {
       reorder!.moveDown(order[0]!)
-      status.textContent = order.join(' → ')
+      if (mode !== 'virtual') status.textContent = order.join(' → ')
     })
 }
 setup()
