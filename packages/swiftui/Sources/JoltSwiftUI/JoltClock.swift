@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import JoltCore
 import QuartzCore
 
 #if os(macOS)
@@ -11,6 +12,13 @@ import QuartzCore
 /// One demand-driven display link shared by live values/timelines. Manual clocks are for deterministic tests.
 @MainActor public final class JoltClock: ObservableObject {
   public static let shared = JoltClock()
+  /// Rate captured when a new value animation or timeline is created.
+  public private(set) var timeScale = 1.0
+  public func setTimeScale(_ scale: Double) throws {
+    guard scale.isFinite, scale > 0 else { throw JoltError.invalidTransition }
+    timeScale = scale
+  }
+  var arrival: @MainActor (JoltHapticStyle) -> Void = { _ = JoltHaptic.perform($0) }
   public let manual: Bool
   // Internal deterministic test policy; production clocks always consult the system preference.
   var testingReducedMotion: Bool?
@@ -125,5 +133,16 @@ import QuartzCore
     let clock = clock
     let id = id
     Task { @MainActor in clock?.remove(id) }
+  }
+}
+
+/// Loop jumps to the start; reverse alternates passes. A repeating track rests at its first pose.
+public enum JoltRepeatMode: Sendable { case once, loop, reverse
+  func phase(at time: Double, duration: Double) -> (time: Double, direction: Double) {
+    guard duration > 0 else { return (0, 1) }
+    if self == .once { return (min(duration, time), 1) }
+    let period = self == .reverse ? 2 * duration : duration
+    let phase = time.truncatingRemainder(dividingBy: period)
+    return phase < duration ? (phase, 1) : (period - phase, -1)
   }
 }

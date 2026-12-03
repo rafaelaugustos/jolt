@@ -7,15 +7,18 @@ public typealias JoltScrollHeaderGeometry = JoltCore.JoltScrollHeaderGeometry
 @MainActor public final class JoltScrollHeaderController: ObservableObject, JoltResource {
   @Published public private(set) var geometry: JoltScrollHeaderGeometry
   private var measurement = 0
+  public let refresh: JoltHeaderRefresh?
   public let scroll: JoltScrollController
   public let collapse: JoltScrollProgress, title: JoltScrollProgress, toolbar: JoltScrollProgress
   public var disposed: Bool { scroll.disposed }
-  public init(geometry: JoltScrollHeaderGeometry, clock: JoltClock = .shared) throws {
+  public init(geometry: JoltScrollHeaderGeometry, clock: JoltClock = .shared, refresh: JoltHeaderRefresh? = nil) throws {
+    self.refresh = refresh
     self.geometry=geometry; scroll=try JoltScrollController(clock: clock)
     collapse=try scroll.progress.subrange(0...geometry.range)
     title=try scroll.progress.subrange((geometry.titleFade.lowerBound*geometry.range)...(geometry.titleFade.upperBound*geometry.range))
     toolbar=try scroll.progress.subrange((geometry.toolbarFade.lowerBound*geometry.range)...(geometry.toolbarFade.upperBound*geometry.range))
     scroll.pinnedHeight=geometry.minimum+geometry.section
+    scroll.headerRefresh = refresh
   }
   /// Update measured sizes after dynamic type/content changes; preserve the visible content edge.
   public func remeasure(_ geometry: JoltScrollHeaderGeometry? = nil) async throws {
@@ -35,11 +38,11 @@ public typealias JoltScrollHeaderGeometry = JoltCore.JoltScrollHeaderGeometry
   @discardableResult public func scrollToTop(animated: Bool = true) throws -> Bool { try scroll.scrollToTop(animated: animated) }
   @discardableResult public func scrollTo(_ offset: Double, animated: Bool = true) throws -> Bool { try scroll.scrollTo(offset, animated: animated) }
   @discardableResult public func preserveAnchor(_ change: @MainActor () async throws -> Void) async rethrows -> Bool { try await scroll.preserveAnchor(change) }
-  public func pause() { scroll.pause() }
-  public func play() { scroll.play() }
-  public func suspend() { scroll.suspend() }
-  public func resume() { scroll.resume() }
-  public func dispose() { scroll.dispose() }
+  public func pause() { scroll.pause(); refresh?.pause() }
+  public func play() { scroll.play(); refresh?.play() }
+  public func suspend() { scroll.suspend(); refresh?.suspend() }
+  public func resume() { scroll.resume(); refresh?.resume() }
+  public func dispose() { scroll.dispose(); refresh?.dispose() }
 }
 
 /// Retained overlays, one content spacer, and one native scroll probe. Toolbar/section stay pinned.
@@ -82,6 +85,7 @@ public struct JoltScrollHeader<Artwork: View, Title: View, Toolbar: View, Compac
       ZStack { toolbar(); compactTitle().accessibilityFocused($compactFocus) }
         .frame(maxWidth: .infinity).frame(height: geometry.minimum).opacity(toolbarAlpha)
         .accessibilityHidden(!compact).allowsHitTesting(compact)
+      if let refresh = controller.refresh { HeaderRefreshRing(refresh: refresh) }
     }
     .clipped().contentShape(Rectangle()).transaction { $0.animation=nil }
     .onChange(of: compact) { _, next in

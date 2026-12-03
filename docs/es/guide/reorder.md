@@ -162,3 +162,16 @@ El host aplica cada commit a sus propios datos con claves. Tras cambios externos
 <Clip name="retained-scroll-ios" caption="Simulador de iPhone 17, iOS 26, demo Vue en inglés: scroll real con XCTest, inserción con claves y alturas distintas, arrastre/drop nativo y pull-to-refresh protegido. Velocidad original; validación solo en simulador." />
 
 <Clip name="retained-scroll-android" caption="Emulador Android 16 / API 36, demo Vue en inglés: toques reales del sistema muestran colapso, inserción anclada, reordenación de filas montadas y pull-to-refresh nativo. App debug con JavaScript de producción, velocidad original; sin medición de rendimiento físico." />
+
+## SwiftUI {#swiftui-lazy}
+
+Usa `JoltLazyReorderList` con hasta 1.000 claves estables. Solo se crean las filas cercanas al área visible. La franja de asas conserva el contacto mientras se recicla la fila de origen y una copia visual sigue el arrastre. Mantén la posición en el borde para desplazar. El modelo estima la altura hasta medirla y conserva los valores por clave. Confirma una sola vez con `onMove`. Usa `model.move(key,to:)` para acciones fuera de pantalla. Las acciones accesibles mueven las filas montadas hacia arriba o abajo. Reemplazar, suspender o retirar la lista cancela el arrastre.
+
+```swift
+let list = try scope.retain(JoltReorderModel(keys, rowHeight: 44, measuresRows: true, onMove: commit))
+JoltLazyReorderList(list) { key in RowView(key: key) }
+```
+
+<Clip name="swiftui-lazy-ios" :autoplay="false" caption="Simulador de iOS · entrada táctil. Un arrastre continuo lleva la primera fila a la posición 1.000 a través de filas recicladas." />
+
+<Clip name="swiftui-lazy-macos" :autoplay="false" caption="macOS · ratón. Un arrastre continuo lleva la primera fila a la posición 1.000 a través de filas recicladas." />

@@ -66,3 +66,14 @@ viewer.dispose()
 该演示的 **开放观众路线** 使用真实的 NativeScript Frame 页面，这是一个具有透明度和可访问控件的肖像图像。 Android 系统“返回”和关闭按钮使用 `requestDismiss()`，它会在要求应用程序关闭之前将缩放图像返回到其静止比例。该示例禁用 iOS 的独立向后边缘手势以保留一个导航所有者。在同一图像视图上继续查看取消；离开查看器在接受路由弹出之前淡出其祖先。内联图像实验室也可以在没有导航堆栈的情况下工作。
 
 源/延伸更改安全重置并重新附加。视口更改重新计算边界。卸载任一视图都会处理侦听器并恢复原始转换。后台处理取消了未完成的解雇并解决了形象；恢复重新启用输入。当应用程序删除查看器而不卸载其视图时，请始终进行处置。
+
+## SwiftUI {#swiftui-photo}
+
+传入已加载图片的尺寸。在 1× 时图片填满视口。捏合时保持手指下方的位置，直到触及图像边缘。双击或双点以接触点为中心放大，再次操作恢复初始大小。初始大小下，短距离垂直拖动会复位，长拖动触发可选的关闭回调。维护者在实体 Mac 触控板上验证了捏合、双击和拖动，未录制 Mac。
+
+```swift
+let zoom = try scope.retain(JoltPhotoZoomModel(imageSize: imageSize))
+JoltPhotoZoom(zoom, onDismiss: close) { photo.resizable() }
+```
+
+<Clip name="swiftui-photo-ios" :autoplay="false" caption="iOS 模拟器 · 触摸. 双点缩放、边界平移、复位及垂直关闭。" />

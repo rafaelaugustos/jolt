@@ -241,6 +241,21 @@ Core Animation shows a model change on the presentation layer only after the tra
 
 The AppKit cases above ran in a real window on macOS 26.6 with `benchmarks/desktop-motion/appkit-recipes.mjs`, reading the presentation layer during playback. The reduction during playback was driven with `configure({ reducedMotion: 'always' })`; switching the system setting itself was not automated. The Windows cases are covered by driver unit tests and run in the Windows Server 2025 workflow with `windows-recipes.mjs`; they were not run on a local Windows host.
 
+## SwiftUI {#swiftui-atlas}
+
+Drive a SwiftUI Map with `JoltMapCamera`; latitude, longitude, heading and pitch use degrees, distance uses metres. `JoltMap` reports the displayed camera and accepts motion values for its annotation. A new flight starts from that displayed pose. For existing SceneKit scenes, `JoltSceneBinding` borrows a node, camera, light and material. Position is in scene units, Euler angles are radians, field of view is degrees and roughness ranges from zero to one. Retain the binding and its input values in a scope. Apple has deprecated SceneKit and recommends RealityKit for new projects. This adapter serves applications that already own SCNNode objects. Web renderers can expose equivalent numeric channels through scoped properties and property groups. [Apple’s SceneKit documentation](https://developer.apple.com/documentation/scenekit).
+
+```swift
+let camera = try scope.retain(JoltMapCamera(initialPose))
+try camera.fly(to: destination)
+let binding = try scope.retain(JoltSceneBinding(node: node, camera: lens, light: light,
+    material: material, values: [.yaw: angle, .intensity: intensity, .roughness: roughness]))
+```
+
+<Clip name="swiftui-atlas-ios" :autoplay="false" caption="iOS Simulator · touch. Interrupted MapKit flight, moving annotation and a SceneKit object with changing camera and lighting." />
+
+<Clip name="swiftui-atlas-macos" :autoplay="false" caption="macOS · mouse. Interrupted MapKit flight, moving annotation and a SceneKit object with changing camera and lighting." />
+
 ## Desktop regions in RC.21 {#desktop-regions}
 
 The AppKit and Windows entries group existing motion owners. Stagger offsets and sequence cue times use milliseconds. Each call returns one handle with `suspend()`, `resume()`, `stop()` and `finished`. The group borrows its owners. Dispose each owner when the host removes its control.

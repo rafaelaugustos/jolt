@@ -119,3 +119,18 @@ Suspender durante el arrastre cancela el gesto y conserva el modal para reanudar
 El estilo compatible es el **modal personalizado de Core que ocupa toda la ventana**, con presentación animada predeterminada. No sustituyas `ios.presentationStyle` ni su delegate de transición. `animated: false` utiliza presentación y cierre habituales sin instalar el pan de Jolt. Detents de sheets nativas, popovers, presentaciones UIKit externas y transferencia de scroll a cierre quedan fuera de esta API. Un modal desplazable puede ofrecer un encabezado sin scroll para el arrastre. `supported` es falso en Android, sin la clase nativa recompilada o en versiones de Core sin `closedModallyEvent`; entonces `transition` es undefined. El ejemplo no mide rendimiento físico ni recorrido con VoiceOver.
 
 [Observaciones nativas y reproducción](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/interactive-navigation.md#interactive-modals--2026-10-30) detallan el comportamiento y la limpieza validados.
+
+## SwiftUI {#swiftui-routes}
+
+Usa un `JoltNavigationContainer` para lista y detalle. El borde inicial vuelve y la función opcional `forward` elige el destino al deslizar desde el borde final. Un modal sigue la distancia vertical y un arrastre corto vuelve con resorte. Escape cierra en macOS. Comparte los ID de geometría mediante el namespace del contenedor. En `restoreSource`, desplaza la lista hasta la clave e indica si aún existe. Vincula `returnFocus` a un AccessibilityFocusState y proporciona una alternativa si falta la fila. Reducir movimiento elimina el recorrido. iOS 18 y posteriores también ofrecen zoom en la navegación del sistema.
+
+```swift
+let route = JoltNavigation<String>(restoreSource: scrollToRow, fallback: focusList)
+route.present("coast")
+route.present("notes", style: .modal)
+route.dismiss()
+```
+
+<Clip name="swiftui-route-ios" :autoplay="false" caption="Simulador de iOS · entrada táctil. Fila y detalle compartidos, retorno tras la eliminación y cierre del modal." />
+
+<Clip name="swiftui-route-macos" :autoplay="false" caption="macOS · ratón. Fila y detalle compartidos, retorno tras la eliminación y cierre del modal." />

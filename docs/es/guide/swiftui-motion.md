@@ -105,3 +105,19 @@ Consulte los [canales de profundidad en la Web](./interaction-depth) para el con
 <Clip name="swiftui-depth-macos" caption="App de macOS, SwiftUI nativo: la misma inclinación, perspectiva, clics de hit testing, elevación, reducir movimiento y apariencia clara con clics reales del ratón. Solo se graba la ventana de la app." />
 
 [Movimiento derivado y gráficos retenidos](./swiftui-advanced)
+
+## Repetición, velocidad y bordes {#repeat-clock-border}
+
+Usa `.loop` para reiniciar cada vuelta o `.reverse` para alternar la dirección. El valor o la línea de tiempo continua compila una sola pasada. Con keyframes, deja `iterations` en uno, inicia cada canal en cero y coloca los cues en otra línea de tiempo finita. El reloj toma su velocidad positiva al crear la animación. La vista con `.joltScope(scope)` mantiene la posición mientras está oculta. Cancelar libera la suscripción. Reducir movimiento devuelve el ciclo al inicio. El radio y el ancho del borde se expresan en puntos y el color proviene de un `JoltColorValue`. El recorte y la detección del toque comparten la forma.
+
+Aplica el modificador al control completo para que la vista situada detrás de la esquina redondeada pueda recibir el toque.
+
+```swift
+try clock.setTimeScale(0.5)
+try lift.animate(to: -34, transition: .tween(milliseconds: 700), repetition: .reverse)
+leaf.joltBorder(radius: radius, width: width, color: pigment)
+```
+
+<Clip name="swiftui-badge-ios" :autoplay="false" caption="Simulador de iOS · entrada táctil. La hoja flota, pausa y continúa a media velocidad. El botón sigue activo tras cambiar su borde. El control háptico indica el resultado del sistema y el bloqueo al reducir movimiento." />
+
+<Clip name="swiftui-badge-macos" :autoplay="false" caption="macOS · ratón. La hoja flota, pausa y continúa a media velocidad. El botón sigue activo tras cambiar su borde. El control háptico indica el resultado del sistema y el bloqueo al reducir movimiento." />

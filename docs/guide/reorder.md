@@ -162,3 +162,16 @@ The host applies each commit to its own keyed data. After external data changes,
 <Clip name="retained-scroll-ios" caption="iPhone 17 simulator, iOS 26, English Vue demo: actual XCTest scrolling, unequal-height keyed insertion, native handle drag/drop and guarded pull-to-refresh. Original speed; simulator correctness only." />
 
 <Clip name="retained-scroll-android" caption="Android 16 / API 36 emulator, English Vue demo: real OS touches demonstrate collapse, anchored insertion, retained-row reorder and native pull-to-refresh. Debug app with production JavaScript, original speed; no physical-device performance claim." />
+
+## SwiftUI {#swiftui-lazy}
+
+Use `JoltLazyReorderList` with a stable set of up to 1,000 row keys. Only rows near the viewport are realized. A stationary trailing handle strip keeps the drag alive while the source row recycles, and a separate overlay follows the contact. Hold at the edge to scroll. The model uses its estimated row height until measured and keeps known heights by key. Commit once with `onMove`. Use `model.move(key,to:)` for offscreen actions. Named accessibility actions move mounted rows up and down. Replacement, suspension or removal cancels the active drag.
+
+```swift
+let list = try scope.retain(JoltReorderModel(keys, rowHeight: 44, measuresRows: true, onMove: commit))
+JoltLazyReorderList(list) { key in RowView(key: key) }
+```
+
+<Clip name="swiftui-lazy-ios" :autoplay="false" caption="iOS Simulator · touch. One sustained drag moves the first row to position 1,000 across recycled rows." />
+
+<Clip name="swiftui-lazy-macos" :autoplay="false" caption="macOS · mouse. One sustained drag moves the first row to position 1,000 across recycled rows." />

@@ -1791,6 +1791,22 @@
       "bytes": 288921,
       "sha256": "73263d5c78d17843c8695278972536b3cc7d71ae8c76b3a6d946e3c889e0c5da"
     },
+    "swiftui-atlas-ios.mp4": {
+      "bytes": 555342,
+      "sha256": "032761879e0c8bd307d4766a1b1adeffdbd0c91594f20b837522119adfa134cc"
+    },
+    "swiftui-atlas-macos.mp4": {
+      "bytes": 460496,
+      "sha256": "c725e1221a8dadaaba6dc8dcd10cad2d9c95ec6665818ca25da777edd803e007"
+    },
+    "swiftui-badge-ios.mp4": {
+      "bytes": 87627,
+      "sha256": "9149ad129550b43f9cac096dcfc97bc218271b0a1a93256bbca042226c957442"
+    },
+    "swiftui-badge-macos.mp4": {
+      "bytes": 110377,
+      "sha256": "926e7b2f4b9100f907d013627ba7881ba5da3383bb76cfcd44bc803562118cb6"
+    },
     "swiftui-character-handle-ios.mp4": {
       "bytes": 114253,
       "sha256": "42909fde8b65735329c4b909a223b6cdfd94fd1572565f5ac11b32d4a46ab949"
@@ -1806,6 +1822,10 @@
     "swiftui-character-macos.mp4": {
       "bytes": 317424,
       "sha256": "127baa665b42e45282d4cc2e09d6492d39a8cd08a4069f91220ce2c2588ceb1f"
+    },
+    "swiftui-composer-ios.mp4": {
+      "bytes": 66906,
+      "sha256": "2a135e064f9b038502cff51fe0960d36497536d094a26f381b8a90dca5c02f9b"
     },
     "swiftui-composition-ios.mp4": {
       "bytes": 252315,
@@ -1867,6 +1887,14 @@
       "bytes": 98712,
       "sha256": "db5301c47d66959ab23705861f548169b823d1a39aa742bc1a7797f7b50d1b64"
     },
+    "swiftui-image-ios.mp4": {
+      "bytes": 1080230,
+      "sha256": "c0f2fa873762d2e6b7a0fb836c754b82b5aa8f28c50112f1b4b6670f0c512b9c"
+    },
+    "swiftui-image-macos.mp4": {
+      "bytes": 1544715,
+      "sha256": "7a348c2278965fd98e4e228481a6752ef08753524bdd60ed4d81c26350f225f1"
+    },
     "swiftui-interaction-ios.mp4": {
       "bytes": 154737,
       "sha256": "bf42af598b02079fa605a19154518c0b8d0df06f9659efd694c4b1db9e73aaf8"
@@ -1887,6 +1915,14 @@
       "bytes": 138413,
       "sha256": "b629f3bd40029c62187bf9928fe7b4354614b9ece7e010b70a9289def7add134"
     },
+    "swiftui-lazy-ios.mp4": {
+      "bytes": 191674,
+      "sha256": "1727b80b8cfed1da2a4fa93c431cae8a91de28268fd03f5d43cbb8901f94eb3f"
+    },
+    "swiftui-lazy-macos.mp4": {
+      "bytes": 236385,
+      "sha256": "9bc43cba02a45b27c0c3c899abda26b626e406e5833b95677ec0dde430382d9e"
+    },
     "swiftui-macos.mp4": {
       "bytes": 156025,
       "sha256": "2a54785e74c11bcdde71ae665a5f8560ea576132fe4c375d9bb049ece4205ce8"
@@ -1906,6 +1942,26 @@
     "swiftui-panel-macos.mp4": {
       "bytes": 586893,
       "sha256": "59a2420cfd7f109fdd6557b38be69d884777d282b096649578ae97544264f03f"
+    },
+    "swiftui-photo-ios.mp4": {
+      "bytes": 384854,
+      "sha256": "8b082c31f31bf8b451abd12a1dd2715dcc893b4db157afe8915b8ad9f4693687"
+    },
+    "swiftui-refresh-ios.mp4": {
+      "bytes": 99657,
+      "sha256": "0ef1dce27189fddf4b72956a4c9dff03e352cdcbc8b2167cccde182bf9ec327b"
+    },
+    "swiftui-refresh-macos.mp4": {
+      "bytes": 55153,
+      "sha256": "d400fdf21d8e6e7178f61b3ca9b242774f32ebba8e0be33c8743c09ebb8f43b4"
+    },
+    "swiftui-route-ios.mp4": {
+      "bytes": 236358,
+      "sha256": "0f4da11d5b99656c51bee57840c391dd887330c89b6c3bd49669c3cf47c5047d"
+    },
+    "swiftui-route-macos.mp4": {
+      "bytes": 171397,
+      "sha256": "076b706a5f3807f72407de330a9ea2bd5b630040f5d94acbdd7f0cd69832e657"
     },
     "swiftui-scroll-ios.mp4": {
       "bytes": 163365,

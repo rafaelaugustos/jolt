@@ -66,3 +66,14 @@ Para una transición que anima a un ancestro del espectador, mantenga pendiente 
 El **Abrir ruta del visor** de la demostración utiliza una página NativeScript Frame real, una imagen vertical con transparencia y controles accesibles. Sistema Android El botón Atrás y cerrar usa `requestDismiss()`, que devuelve una imagen ampliada a su escala de reposo antes de pedirle a la aplicación que se cierre. El ejemplo deshabilita el gesto de retroceso independiente de iOS para mantener un propietario de navegación. Seguir viendo cancelaciones en la misma vista de imagen; Dejar el visor desvanece su antecesor antes de aceptar la ruta emergente. El laboratorio de imágenes en línea también funciona sin una pila de navegación.
 
 Los cambios de fuente/estiramiento se restablecen y vuelven a conectar de forma segura. Los cambios en la ventana gráfica recalculan los límites. La descarga de cualquiera de las vistas elimina a los oyentes y restaura la transformación original. El trasfondo anula un despido pendiente y liquida la imagen; reanudar vuelve a habilitar la entrada. Deseche siempre cuando una aplicación elimine un visor sin descargar sus vistas.
+
+## SwiftUI {#swiftui-photo}
+
+Indica las dimensiones de la imagen cargada. A 1× cubre la ventana. La pinza conserva el punto bajo los dedos hasta llegar a un borde. Un doble toque o doble clic amplía alrededor del contacto y repetirlo vuelve al tamaño inicial. A ese tamaño, un arrastre vertical corto se cancela y uno largo llama al cierre opcional. El mantenedor comprobó pinza, doble clic y arrastre sobre la foto con un trackpad físico de Mac, sin grabación.
+
+```swift
+let zoom = try scope.retain(JoltPhotoZoomModel(imageSize: imageSize))
+JoltPhotoZoom(zoom, onDismiss: close) { photo.resizable() }
+```
+
+<Clip name="swiftui-photo-ios" :autoplay="false" caption="Simulador de iOS · entrada táctil. Doble toque, arrastre limitado, ajuste y cierre vertical." />

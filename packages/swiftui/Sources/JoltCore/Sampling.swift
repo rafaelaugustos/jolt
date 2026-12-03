@@ -119,6 +119,11 @@ public struct JoltScalarMotion: Sendable {
   }
 }
 public struct JoltScalarSample: Equatable, Sendable {
+  package init(position: Double, velocity: Double, completed: Bool) {
+    self.position = position
+    self.velocity = velocity
+    self.completed = completed
+  }
   public let position: Double
   public let velocity: Double
   public let completed: Bool

@@ -239,6 +239,21 @@ O Core Animation só mostra uma mudança do modelo na camada de apresentação d
 
 Os casos de AppKit acima rodaram em uma janela real no macOS 26.6 com `benchmarks/desktop-motion/appkit-recipes.mjs`, lendo a camada de apresentação durante a reprodução. A redução durante a reprodução foi acionada com `configure({ reducedMotion: 'always' })`; a troca da configuração do sistema em si não foi automatizada. Os casos de Windows são cobertos por testes unitários do driver e rodam no workflow do Windows Server 2025 com `windows-recipes.mjs`; não foram executados em um host Windows local. Valores, gestos, layout e presença não fazem parte das entradas de desktop.
 
+## SwiftUI {#swiftui-atlas}
+
+Controle um Map do SwiftUI com `JoltMapCamera`. Latitude, longitude, direção e inclinação usam graus, e a distância usa metros. `JoltMap` informa a câmera apresentada e recebe valores para a anotação. Um novo voo parte da posição visível. Em cenas SceneKit existentes, `JoltSceneBinding` recebe nó, câmera, luz e material. A posição usa unidades da cena, os ângulos de Euler usam radianos, o campo de visão usa graus e a rugosidade varia de zero a um. Retenha o binding e os valores no escopo. A Apple descontinuou o SceneKit e recomenda RealityKit para novos projetos. Este adaptador atende apps com objetos SCNNode existentes. Renderizadores Web podem expor os canais numéricos com propriedades e grupos do escopo. [Documentação da Apple](https://developer.apple.com/documentation/scenekit).
+
+```swift
+let camera = try scope.retain(JoltMapCamera(initialPose))
+try camera.fly(to: destination)
+let binding = try scope.retain(JoltSceneBinding(node: node, camera: lens, light: light,
+    material: material, values: [.yaw: angle, .intensity: intensity, .roughness: roughness]))
+```
+
+<Clip name="swiftui-atlas-ios" :autoplay="false" caption="Simulador de iOS · toque. Voo MapKit interrompido, anotação em movimento e objeto SceneKit com alterações de câmera e luz." />
+
+<Clip name="swiftui-atlas-macos" :autoplay="false" caption="macOS · mouse. Voo MapKit interrompido, anotação em movimento e objeto SceneKit com alterações de câmera e luz." />
+
 ## Regiões de desktop na RC.21 {#desktop-regions}
 
 As entradas AppKit e Windows agrupam os owners dos controles. Os intervalos de stagger e os tempos da sequência são em milissegundos. O grupo oferece `suspend()`, `resume()`, `stop()` e `finished`. O host descarta cada owner ao remover seu controle.

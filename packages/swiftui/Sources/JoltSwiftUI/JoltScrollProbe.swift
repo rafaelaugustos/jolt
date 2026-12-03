@@ -205,6 +205,14 @@ import SwiftUI
       }
       @objc private func userPan(_ gesture: UIPanGestureRecognizer) {
         if gesture.state == .began { controller?.cancel() }
+        guard let refresh = controller?.headerRefresh, let scroll else { return }
+        let distance = max(0, -scroll.contentOffset.y - scroll.adjustedContentInset.top)
+        switch gesture.state {
+        case .began, .changed: refresh.pull(distance, released: false)
+        case .ended: refresh.pull(distance, released: true)
+        case .cancelled, .failed: refresh.pull(0, released: true)
+        default: break
+        }
       }
       private func snapshot() -> (Double, Double) {
         guard let scroll else { return (0,0) }

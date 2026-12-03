@@ -176,3 +176,17 @@ Stopped handles retain the last diagnostic counters/status, with current owned t
 `diagnostics.videoFrames` counts decoded frames consumed, `videoTime` reports player seconds, and `nativeParameterWrites` counts changed native parameter values. `resizeCount` records surface refreshes. On iOS, `renderCpuMs` accumulates draw/encoding CPU time and `renderGpuMs` accumulates completed Metal command-buffer GPU durations; these are not presentation latency. Android does not expose those two counters (zero). Texture counters exclude decoder pools, drawables and other app resources; the video peak is a conservative in-flight estimate. See the [validation and measurements](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/shader-textures.md) for instrumented checks, process memory and environment limits.
 
 <Clip name="shader-video-ios" caption="iPhone 17 Pro simulator, iOS 26.2, English. Real taps show decoded Big Buck Bunny video through a held ripple, video pause/resume, resize, source replacement and poster restoration. Original speed. Simulator acceptance was explicitly authorized; this is not physical-device footage." />
+
+## SwiftUI {#swiftui-shaders}
+
+Apply `joltImageEffect` to a loaded SwiftUI image. Liquid takes a repeating phase. Ripple, distortion and dissolve take progress from 0 to 1. Pass the contact point as a UnitPoint in the displayed image and amplitude in points (0–128). Jolt draws the Metal shader inside the original bounds on iOS 17 and macOS 14 or later. Own the phase in the view scope so disappearance stops the clock. Reduce Motion displays the unchanged image. Browser images use the existing Web effects. The recordings check rendering only.
+
+If Xcode requests the Metal toolchain when building these shaders, install it with `xcodebuild -downloadComponent MetalToolchain`.
+
+```swift
+photo.resizable().joltImageEffect(.ripple, phase: phase, center: contact, amplitude: 22)
+```
+
+<Clip name="swiftui-image-ios" :autoplay="false" caption="iOS Simulator · touch. Loaded photograph with liquid, ripple from contact, distortion, dissolve and reduced motion." />
+
+<Clip name="swiftui-image-macos" :autoplay="false" caption="macOS · mouse. Loaded photograph with liquid, ripple from contact, distortion, dissolve and reduced motion." />

@@ -99,3 +99,14 @@ release() // stops following and clears the translation it applied
 ```
 
 卸载视图也会释放它，因此消失的屏幕不会保留观察者。重新使用卸载的视图时再次附加。调用清理两次是无害的。
+
+## SwiftUI {#swiftui-keyboard}
+
+在 iOS 中，将 `joltKeyboard` 附加到需要测量的视图。状态给出键盘可见高度、与宿主的交叠、底边需要移动的点数、原生动画曲线和秒数。首次监听可在键盘已打开时开始。`joltFollowKeyboard(gap:)` 让编辑栏跟随停靠键盘。悬浮键盘或已由安全区域缩短的视图不会再次移动底边。移除视图或暂停场景会结束监听。此 API 仅适用于 iOS。浏览器可使用 [Web 键盘几何](./web-platforms#keyboard)。
+
+```swift
+composer.joltFollowKeyboard(gap: 8)
+host.joltKeyboard { state in updateOverlap(state.overlap) }
+```
+
+<Clip name="swiftui-composer-ios" :autoplay="false" caption="iOS 模拟器 · 触摸. 软件键盘、延迟监听、八点间距、安全区域调整和复位。" />

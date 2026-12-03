@@ -99,3 +99,14 @@ release() // para de acompanhar e zera a translação aplicada
 ```
 
 Descarregar a view também libera o efeito, então uma tela que sai não mantém um observador. Ative de novo ao reutilizar uma view descarregada. Chamar a limpeza duas vezes é inofensivo.
+
+## SwiftUI {#swiftui-keyboard}
+
+No iOS, aplique `joltKeyboard` à view que deseja medir. O estado informa a altura visível do teclado, a interseção com a view, o deslocamento até a borda inferior em pontos, a curva nativa e a duração em segundos. A primeira observação funciona com o teclado já aberto. Use `joltFollowKeyboard(gap:)` na barra de edição. O teclado flutuante e a view já encurtada pela área segura têm deslocamento inferior zero. Remover a view ou suspender a cena interrompe a observação. A API é exclusiva do iOS. Na Web, consulte a [geometria do teclado](./web-platforms#keyboard).
+
+```swift
+composer.joltFollowKeyboard(gap: 8)
+host.joltKeyboard { state in updateOverlap(state.overlap) }
+```
+
+<Clip name="swiftui-composer-ios" :autoplay="false" caption="Simulador de iOS · toque. Teclado de software, observação após abrir, folga de oito pontos, área segura e retorno." />

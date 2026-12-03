@@ -4,7 +4,7 @@
 
 ## 有限关键帧
 
-JoltTimeline.keyframes 将标准化关键帧编译为现有时间线；每个关键帧的 easing 控制下一段。每个通道需要 2–256 个严格递增的时间点，首尾为 0 和 1，数值有限且不超过 ±10¹²。支持同一时钟的 1–128 个独立通道、1–100 遍、最多 10,000 个展开片段和总计 60,000 毫秒。iterations:2 与 autoreverses:true 表示先正放再倒放，并反转缓动曲线，最终回到起点；不提供无限循环。
+JoltTimeline.keyframes 将标准化关键帧编译为现有时间线；每个关键帧的 easing 控制下一段。每个通道需要 2–256 个严格递增的时间点，首尾为 0 和 1，数值有限且不超过 ±10¹²。支持同一时钟的 1–128 个独立通道、1–100 遍、最多 10,000 个展开片段和总计 60,000 毫秒。iterations:2 与 autoreverses:true 表示先正放再倒放，并反转缓动曲线，最终回到起点。参见[无限循环](./swiftui-motion#repeat-clock-border)。
 
 先完整验证，再取得数值所有权。新写入者中断旧时间线；cancel/dispose 为终止操作。pause 冻结进度，场景挂起保留手动暂停。reducedMotion 直接设置最后一遍的终点，不保持时钟；创建时传入宿主偏好，时钟还遵守系统偏好。Web 复用 animate：x:[-100,100,0]、times:[0,0.6,1]、ease:["easeIn","easeOut"]、duration:1800、repeat:1、repeatType:"reverse"。Web repeat 计算额外遍数。
 

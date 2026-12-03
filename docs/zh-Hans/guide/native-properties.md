@@ -241,6 +241,21 @@ Core Animation 只有在事务提交后才会在呈现层显示模型的变化�
 
 上述 AppKit 用例通过 `benchmarks/desktop-motion/appkit-recipes.mjs` 在 macOS 26.6 的真实窗口中运行，并在播放期间读取呈现层。播放期间的减少动态效果由 `configure({ reducedMotion: 'always' })` 触发；切换系统设置本身未做自动化。Windows 用例由驱动单元测试覆盖，并通过 `windows-recipes.mjs` 在 Windows Server 2025 工作流中运行；未在本地 Windows 主机上执行。数值、手势、布局和 presence 不属于桌面入口。
 
+## SwiftUI {#swiftui-atlas}
+
+通过 `JoltMapCamera` 驱动 SwiftUI Map。经纬度、航向和俯仰使用度，距离使用米。`JoltMap` 回报实际显示的摄像机姿势，并接受驱动标记的运动值。新飞行从当前显示的姿势开始。现有 SceneKit 场景可用 `JoltSceneBinding` 借用节点、摄像机、光源和材质。位置使用场景单位，欧拉角为弧度，视野为度，粗糙度介于零和一之间。将绑定及其输入值保存在作用域内。Apple 已弃用 SceneKit，并建议新项目使用 RealityKit。此适配器用于已有 SCNNode 的项目。Web 渲染器可通过作用域属性和属性组提供相应数值通道。[Apple 文档](https://developer.apple.com/documentation/scenekit)。
+
+```swift
+let camera = try scope.retain(JoltMapCamera(initialPose))
+try camera.fly(to: destination)
+let binding = try scope.retain(JoltSceneBinding(node: node, camera: lens, light: light,
+    material: material, values: [.yaw: angle, .intensity: intensity, .roughness: roughness]))
+```
+
+<Clip name="swiftui-atlas-ios" :autoplay="false" caption="iOS 模拟器 · 触摸. 中断 MapKit 飞行、移动标记，以及摄像机与光照变化下的 SceneKit 物体。" />
+
+<Clip name="swiftui-atlas-macos" :autoplay="false" caption="macOS · 鼠标. 中断 MapKit 飞行、移动标记，以及摄像机与光照变化下的 SceneKit 物体。" />
+
 ## RC.21 的桌面区域 {#desktop-regions}
 
 AppKit 和 Windows 入口可以组合现有控件的动画所有者。交错间隔和序列起始时间均以毫秒计。组合句柄提供 `suspend()`、`resume()`、`stop()` 和 `finished`。宿主移除控件时应释放对应的所有者。

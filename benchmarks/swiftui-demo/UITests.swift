@@ -5,6 +5,258 @@ import XCTest
 #endif
 
 final class SwiftUIAcceptance: XCTestCase {
+  #if os(iOS) && compiler(>=6.4)
+    @available(iOS 27, *)
+    @MainActor private func expectSpeech(_ fragment: String) throws {
+      let reader = XCUIDevice.shared.voiceOverService
+      let deadline = Date().addingTimeInterval(5)
+      var last = ""
+      repeat {
+        last = (try? reader.currentSpeech().utterance) ?? ""
+        if last.localizedCaseInsensitiveContains(fragment) { return }
+        Thread.sleep(forTimeInterval: 0.1)
+      } while Date() < deadline
+      XCTFail("Expected VoiceOver to speak \(fragment), last utterance was \(last)")
+    }
+
+    @available(iOS 27, *)
+    @MainActor private func activateWithReader(_ element: XCUIElement, label: String) throws {
+      XCTAssertTrue(element.waitForExistence(timeout: 5))
+      let point = CGPoint(x: element.frame.midX, y: element.frame.midY)
+      XCTAssertNil(JoltNativeTap(point))
+      try expectSpeech(label)
+      XCTAssertNil(JoltReaderDoubleTap(point))
+    }
+
+    @MainActor func testRefreshVoiceOver() throws {
+      guard #available(iOS 27, *) else { throw XCTSkip("Requires the VoiceOver service") }
+      let app = lab("--refresh-studio")
+      let reader = XCUIDevice.shared.voiceOverService
+      let enabled = reader.isEnabled
+      defer { if !enabled { try? reader.disable() } }
+      try reader.enable()
+      try activateWithReader(app.buttons["refresh-go"], label: "Refresh")
+      try expectSpeech("Refreshing trails")
+      try expectSpeech("Trails updated")
+    }
+
+    @MainActor func testNavigationVoiceOver() throws {
+      guard #available(iOS 27, *) else { throw XCTSkip("Requires the VoiceOver service") }
+      let app = lab("--route-studio")
+      let reader = XCUIDevice.shared.voiceOverService
+      let enabled = reader.isEnabled
+      defer { if !enabled { try? reader.disable() } }
+      try reader.enable()
+      try activateWithReader(app.buttons["route-row-2"], label: "Walk 2")
+      XCTAssertTrue(app.buttons["route-back"].waitForExistence(timeout: 5))
+      try expectSpeech("Walk 2")
+      try activateWithReader(app.buttons["route-back"], label: "Back")
+      XCTAssertTrue(app.buttons["route-row-2"].waitForExistence(timeout: 5))
+      try expectSpeech("Walk 2")
+      XCTAssertTrue(try reader.moveForward().utterance.contains("Walk 3"))
+    }
+  #endif
+  @MainActor func testImageStudio() {
+    let app = lab("--image-studio")
+    let image = app.descendants(matching: .any)["fx-image"].firstMatch
+    XCTAssertTrue(image.waitForExistence(timeout: 10))
+    cue("start")
+    for name in ["Liquid", "Ripple", "Distort", "Dissolve"] {
+      click(app.buttons["fx-"+name])
+      XCTAssertTrue(wait { self.label(app,"fx-status").contains(name) })
+      if name == "Ripple" || name == "Distort" {
+        let point = image.coordinate(withNormalizedOffset: .init(dx: 0.3, dy: 0.62))
+        #if os(iOS)
+          point.tap()
+        #else
+          point.click()
+        #endif
+        XCTAssertTrue(wait { self.label(app,"fx-status").contains("At contact") })
+      }
+      Thread.sleep(forTimeInterval: 1)
+    }
+    #if os(macOS)
+      click(app.checkBoxes["fx-reduce"])
+    #else
+      app.switches["fx-reduce"].coordinate(withNormalizedOffset: .init(dx: 0.94,dy: 0.5)).tap()
+    #endif
+    XCTAssertTrue(wait { self.label(app,"fx-status").contains("Still") })
+    cue("stop")
+  }
+  @MainActor func testAtlasStudio() {
+    let app = lab("--atlas-studio")
+    let fly = app.buttons["atlas-out"]
+    XCTAssertTrue(fly.waitForExistence(timeout: 10))
+    cue("start")
+    click(fly)
+    XCTAssertTrue(wait { self.label(app,"atlas-status").contains("Bridge") })
+    click(app.buttons["atlas-in"])
+    XCTAssertTrue(wait { self.label(app,"atlas-status").contains("Bay") })
+    Thread.sleep(forTimeInterval: 1.7)
+    click(fly)
+    Thread.sleep(forTimeInterval: 1.8)
+    cue("stop")
+  }
+  @MainActor func testRouteStudio() {
+    let app = lab("--route-studio")
+    let row = app.buttons["route-row-2"]
+    XCTAssertTrue(row.waitForExistence(timeout: 10))
+    cue("start")
+    #if os(iOS)
+      let end = app.coordinate(withNormalizedOffset:.init(dx:0.985,dy:0.5))
+      end.press(forDuration:0.12, thenDragTo: app.coordinate(withNormalizedOffset:.init(dx:0.3,dy:0.5)))
+      XCTAssertTrue(app.buttons["route-back"].waitForExistence(timeout:5))
+      Thread.sleep(forTimeInterval:0.5)
+      let left = app.coordinate(withNormalizedOffset:.init(dx:0.02,dy:0.52))
+      left.press(forDuration:0.12, thenDragTo: app.coordinate(withNormalizedOffset:.init(dx:0.8,dy:0.52)))
+      XCTAssertTrue(row.waitForExistence(timeout:5))
+    #endif
+    click(row)
+    Thread.sleep(forTimeInterval: 0.7)
+    clickSheetControl(app.buttons["route-back"])
+    XCTAssertTrue(wait { self.label(app,"route-status").contains("walk 2") })
+    click(row)
+    Thread.sleep(forTimeInterval: 0.7)
+    clickSheetControl(app.buttons["route-remove"])
+    clickSheetControl(app.buttons["route-back"])
+    XCTAssertTrue(wait { self.label(app,"route-status").contains("Back to walks") })
+    click(app.buttons["route-modal"])
+    let back = app.buttons["route-back"]
+    XCTAssertTrue(back.waitForExistence(timeout: 5))
+    let start = back.coordinate(withNormalizedOffset: .init(dx: 0.5,dy: 0.5)).withOffset(.init(dx: 70,dy: -60))
+    start.press(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 0,dy: 35)), withVelocity: .slow, thenHoldForDuration: 0.3)
+    XCTAssertTrue(back.exists)
+    #if os(macOS)
+      app.typeKey(.escape,modifierFlags: [])
+    #else
+      start.press(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 0,dy: 330)), withVelocity: .fast, thenHoldForDuration: 0.2)
+    #endif
+    XCTAssertTrue(app.buttons["route-modal"].waitForExistence(timeout: 5))
+    cue("stop")
+  }
+  @MainActor func testLazyStudio() {
+    let app = lab("--lazy-studio")
+    let list = app.scrollViews.firstMatch
+    XCTAssertTrue(list.waitForExistence(timeout: 10))
+    let start = list.coordinate(withNormalizedOffset: .init(dx: 0.96,dy: 0.04))
+    let edge = list.coordinate(withNormalizedOffset: .init(dx: 0.96,dy: 0.98))
+    cue("start")
+    start.press(forDuration: 0.2, thenDragTo: edge, withVelocity: .slow, thenHoldForDuration: 13)
+    XCTAssertTrue(wait { self.label(app,"lazy-status").contains("Row 1 at 1000") }, label(app,"lazy-status"))
+    cue("stop")
+  }
+  @MainActor func testRoundedBorderHitRegion() {
+    let app = lab("--border-hit-lab")
+    let tile = app.buttons["rounded-tile"]
+    XCTAssertTrue(tile.waitForExistence(timeout: 8))
+    let corner = tile.coordinate(withNormalizedOffset: .init(dx: 0.01, dy: 0.01))
+    #if os(macOS)
+      corner.click()
+    #else
+      XCTAssertNil(JoltNativeTap(corner.screenPoint))
+    #endif
+    XCTAssertTrue(wait { self.label(app, "hit-result").contains("Canvas") })
+    click(tile)
+    XCTAssertTrue(wait { self.label(app, "hit-result").contains("Tile") })
+  }
+
+  @MainActor func testBadgeStudio() {
+    let app = lab("--badge-studio")
+    let surface = app.buttons["badge-surface"]
+    XCTAssertTrue(surface.waitForExistence(timeout: 10))
+    cue("start")
+    click(app.buttons["badge-start"])
+    Thread.sleep(forTimeInterval: 0.4)
+    click(app.buttons["badge-pause"])
+    let held = surface.frame.midY
+    Thread.sleep(forTimeInterval: 0.35)
+    XCTAssertEqual(surface.frame.midY, held, accuracy: 2)
+    click(app.buttons["badge-play"])
+    click(app.buttons["badge-half"])
+    Thread.sleep(forTimeInterval: 0.4)
+    click(app.buttons["badge-pause"])
+    click(app.buttons["badge-border"])
+    click(surface)
+    XCTAssertTrue(wait { self.label(app, "badge-status").contains("taps 1") })
+    click(app.buttons["badge-haptic"])
+    XCTAssertTrue(wait { self.label(app, "badge-status").contains("unavailable") })
+    #if os(macOS)
+      click(app.checkBoxes["badge-reduce"])
+    #else
+      app.switches["badge-reduce"].coordinate(withNormalizedOffset: .init(dx: 0.93,dy: 0.5)).tap()
+    #endif
+    click(app.buttons["badge-haptic"])
+    XCTAssertTrue(wait { self.label(app, "badge-status").contains("disabled") })
+    cue("stop")
+  }
+  @MainActor func testRefreshStudio() {
+    let app = lab("--refresh-studio")
+    let go = app.buttons["refresh-go"]
+    XCTAssertTrue(go.waitForExistence(timeout: 10))
+    cue("start")
+    #if os(iOS)
+      let scroll = app.scrollViews.firstMatch
+      let start = scroll.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.35))
+      start.press(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 0, dy: 32)))
+      XCTAssertTrue(self.label(app, "refresh-count").contains("0"))
+      start.press(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 0, dy: 240)), withVelocity: .slow, thenHoldForDuration: 0.2)
+    #else
+      click(go)
+    #endif
+    click(app.buttons["refresh-color"])
+    XCTAssertTrue(wait { self.label(app, "refresh-count").contains("1") })
+    click(go)
+    click(app.buttons["refresh-hide"])
+    XCTAssertTrue(wait { self.label(app, "refresh-count").contains("2") })
+    cue("stop")
+  }
+  #if os(iOS)
+    @MainActor func testComposerStudio() {
+      let app = lab("--composer-studio")
+      let field = app.textFields["composer-field"]
+      XCTAssertTrue(field.waitForExistence(timeout: 10))
+      let status = app.staticTexts["composer-status"]
+      let resting = status.frame.midY
+      cue("start")
+      click(field)
+      XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 6))
+      click(app.buttons["composer-watch"])
+      XCTAssertTrue(wait { !status.label.contains("Overlap 0 pt") })
+      XCTAssertLessThan(status.frame.midY, resting-80)
+      click(app.buttons["composer-safe"])
+      XCTAssertTrue(wait { status.label.contains("Overlap 0 pt") })
+      click(app.buttons["composer-hide"])
+      XCTAssertTrue(wait { abs(status.frame.midY-resting) < 5 })
+      cue("stop")
+    }
+  #endif
+  @MainActor func testPhotoZoom() {
+    let app = lab("--photo-lab")
+    let photo = app.descendants(matching: .any)["photo-cove"].firstMatch
+    XCTAssertTrue(photo.waitForExistence(timeout: 10))
+    XCTAssertFalse(app.staticTexts["Photo unavailable"].exists)
+    let anchor = photo.coordinate(withNormalizedOffset: .init(dx: 0.65, dy: 0.4))
+    cue("start")
+    #if os(macOS)
+      anchor.doubleClick()
+    #else
+      anchor.doubleTap()
+    #endif
+    XCTAssertTrue(wait { self.label(app, "photo-status").contains("2.50") })
+    anchor.press(forDuration: 0.1, thenDragTo: anchor.withOffset(.init(dx: -90, dy: 0)))
+    #if os(macOS)
+      anchor.doubleClick()
+    #else
+      anchor.doubleTap()
+    #endif
+    XCTAssertTrue(wait { self.label(app, "photo-status").contains("1.00") })
+    let center = photo.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.4))
+    center.press(forDuration: 0.1, thenDragTo: center.withOffset(.init(dx: 0, dy: 28)))
+    XCTAssertTrue(photo.exists)
+    center.press(forDuration: 0.1, thenDragTo: center.withOffset(.init(dx: 0, dy: 130)))
+    XCTAssertTrue(app.buttons["photo-open"].waitForExistence(timeout: 5))
+    cue("stop")
+  }
   #if os(iOS)
     @MainActor func testSensorReplay() {
       let app = lab("--sensor-lab")
@@ -363,6 +615,7 @@ final class SwiftUIAcceptance: XCTestCase {
   }
   @MainActor private func label(_ app: XCUIApplication, _ id: String) -> String {
     let element = app.staticTexts[id]
+    guard element.exists else { return "" }
     return element.label + " " + String(describing: element.value ?? "")
   }
   @MainActor private func scrollProgress(_ app: XCUIApplication) -> Double {

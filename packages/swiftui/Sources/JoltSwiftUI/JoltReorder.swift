@@ -364,3 +364,125 @@ private struct ReorderRowSize: ViewModifier {
     }
   }
 }
+
+/// Vertical lazy rows. A stationary handle strip owns the drag for its entire lifetime,
+/// even after SwiftUI recycles the row where the contact began.
+public struct JoltLazyReorderList<Row: View>: View {
+  @ObservedObject private var model: JoltReorderModel
+  @StateObject private var scroll = try! JoltScrollController()
+  @State private var connection: JoltObservation?
+  @State private var pointer = 0.0
+  @State private var contact = false
+  @GestureState private var down = false
+  @State private var direction = 0
+  @State private var edgeTicks = 0
+  @State private var pendingHeights: [String: Double] = [:]
+  @JoltSceneActivity private var active
+  @Environment(\.isEnabled) private var enabled
+  private let row: (String) -> Row
+  private let accessibility: JoltReorderAccessibility
+
+  public init(_ model: JoltReorderModel, accessibility: JoltReorderAccessibility = .init(),
+    @ViewBuilder row: @escaping (String) -> Row) {
+    self.model = model
+    self.accessibility = accessibility
+    self.row = row
+  }
+  private func move(_ key: String, by step: Int) {
+    if let i = model.keys.firstIndex(of: key) { model.move(key, to: i + step) }
+  }
+  private func sync() {
+    if active && enabled { model.resume() } else { model.suspend(); contact = false }
+  }
+  private func gesture(_ height: Double) -> some Gesture {
+    DragGesture(minimumDistance: 4, coordinateSpace: .local)
+      .updating($down) { _, isDown, _ in isDown = true }
+      .onChanged { event in
+        guard active && enabled else { return }
+        if !contact {
+          let origin = event.startLocation.y
+          guard let i = model.index(at: scroll.progress.offset + origin),
+            model.keys.indices.contains(i) else { return }
+          contact = true
+          edgeTicks = 0
+          direction = 0
+          model.begin(model.keys[i], pointerY: origin, scrollOffset: scroll.progress.offset)
+        }
+        pointer = event.location.y
+        model.move(viewportY: pointer, scrollOffset: scroll.progress.offset, viewportHeight: height)
+        if pointer > 42 && pointer < height - 42 { edgeTicks = 0 }
+      }.onEnded { _ in
+        if contact { model.end() }
+        contact = false
+      }
+  }
+  private func attach(_ height: Double) {
+    connection?.dispose()
+    connection = try? model.connectEdgeScroll { step in
+      guard contact, model.active != nil else { return false }
+      if direction != step { edgeTicks = 0; direction = step }
+      edgeTicks += 1
+      let distance = min(height * 2, max(24, model.stride * Double(edgeTicks) / 3))
+      let offset = scroll.progress.offset
+      let next = min(scroll.progress.extent, max(0, offset + Double(step) * distance))
+      guard abs(next - offset) > 0.5, (try? scroll.scrollTo(next, animated: false)) == true else { return false }
+      model.move(viewportY: pointer, scrollOffset: next, viewportHeight: height)
+      return true
+    }
+  }
+  private func item(_ key: String) -> some View {
+    HStack {
+      row(key).frame(maxWidth: .infinity, alignment: .leading)
+      Image(systemName: "line.3.horizontal").frame(width: 44).accessibilityHidden(true)
+    }.modifier(ReorderRowSize(measured: model.measuresRows, fixed: model.rowHeight))
+      .background {
+        if model.measuresRows {
+          GeometryReader { geo in Color.clear.preference(key: ReorderHeightsKey.self, value: [key: geo.size.height]) }
+        }
+      }
+      .opacity(model.active == key ? 0 : 1)
+      .accessibilityElement(children: .contain)
+      .accessibilityLabel(accessibility.handle(key))
+      .accessibilityAction(named: Text(accessibility.moveUp)) { move(key, by: -1) }
+      .accessibilityAction(named: Text(accessibility.moveDown)) { move(key, by: 1) }
+      .modifier(ReorderKeyboard(up: { move(key, by: -1) }, down: { move(key, by: 1) }))
+  }
+  public var body: some View {
+    GeometryReader { geo in
+      ZStack(alignment: .top) {
+        JoltScrollView(controller: scroll) {
+          LazyVStack(spacing: model.spacing) {
+            ForEach(model.preview, id: \.self) { key in item(key).id(key) }
+          }.onPreferenceChange(ReorderHeightsKey.self) { heights in
+            if contact { pendingHeights.merge(heights) { _, next in next } }
+            else { try? model.updateMeasurements(heights) }
+          }
+        }
+        if let key = model.active {
+          row(key).frame(maxWidth: .infinity).frame(height: model.height(for: key))
+            .background(.regularMaterial).offset(y: pointer - model.height(for: key) / 2)
+            .allowsHitTesting(false).accessibilityHidden(true)
+        }
+        HStack(spacing: 0) {
+          Spacer(minLength: 0)
+          Color.clear.frame(width: 44).contentShape(Rectangle())
+            .gesture(gesture(geo.size.height)).accessibilityHidden(true)
+        }
+      }.clipped()
+        .onAppear { sync(); attach(geo.size.height) }
+        .onChange(of: geo.size) { _, size in contact = false; attach(size.height) }
+        .onChange(of: contact) { _, held in
+          if !held && !pendingHeights.isEmpty {
+            try? model.updateMeasurements(pendingHeights.filter { model.keys.contains($0.key) })
+            pendingHeights.removeAll()
+          }
+        }
+        .onChange(of: down) { _, held in
+          if !held && contact { model.cancel(); contact = false }
+        }
+        .onChange(of: enabled) { _, _ in sync() }
+        .onChange(of: active) { _, _ in sync() }
+        .onDisappear { model.suspend(); contact = false; connection?.dispose(); connection = nil }
+    }.modifier(JoltActivityProvider($active))
+  }
+}

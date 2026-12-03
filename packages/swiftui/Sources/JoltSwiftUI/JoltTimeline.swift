@@ -52,6 +52,9 @@ public enum JoltCueLatePolicy: Sendable { case skip, catchUp }
   public private(set) var disposed = false
   public private(set) var paused = false
   public private(set) var suspended = false
+  private let rate: Double
+  private let repetition: JoltRepeatMode
+  private var playhead = 0.0
   private let tracks: [Track]
   private let values: [JoltMotionValue]
   private let cues: [JoltTimelineCue]
@@ -70,6 +73,7 @@ public enum JoltCueLatePolicy: Sendable { case skip, catchUp }
     for (key, callback) in Array(frameObservers) where frameObservers[key] != nil { callback() }
   }
   private var fired = Set<Int>()
+  private var arrived = Set<Int>()
   private var subscription: ClockSubscription?
   private var started = 0.0
   private var baseline = 0.0
@@ -78,7 +82,7 @@ public enum JoltCueLatePolicy: Sendable { case skip, catchUp }
   public init(
     tracks: [JoltTimelineTrack], cues: [JoltTimelineCue] = [], clock: JoltClock = .shared,
     reducedMotion: Bool = false, autoplay: Bool = true, cueLatePolicy: JoltCueLatePolicy = .skip,
-    cueTolerance: Double = 50, completion: (@MainActor (Bool) -> Void)? = nil
+    cueTolerance: Double = 50, repetition: JoltRepeatMode = .once, completion: (@MainActor (Bool) -> Void)? = nil
   ) throws {
     guard tracks.count <= 10_000, cues.count <= 1024, cueTolerance.isFinite, cueTolerance >= 0,
       Set(cues.map(\.name)).count == cues.count
@@ -122,6 +126,11 @@ public enum JoltCueLatePolicy: Sendable { case skip, catchUp }
     self.cues = cues.enumerated().sorted { a, b in
       a.element.at == b.element.at ? a.offset < b.offset : a.element.at < b.element.at
     }.map(\.element)
+    guard repetition == .once || (cues.isEmpty && total > 0 && unique.keys.allSatisfy({ key in
+      built.contains { ObjectIdentifier($0.value) == key && $0.at == 0 }
+    })) else { throw JoltError.invalidTimeline }
+    self.rate = clock.timeScale
+    self.repetition = repetition
     self.duration = total
     self.clock = clock
     self.reducedMotion = reducedMotion || clock.reducedMotion
@@ -203,8 +212,10 @@ public enum JoltCueLatePolicy: Sendable { case skip, catchUp }
       throw JoltError.invalidTimeline
     }
     elapsed = progress * duration
-    baseline = elapsed
+    playhead = elapsed
+    baseline = playhead
     fired = Set(cues.indices.filter { cues[$0].at <= elapsed })
+    arrived = Set(tracks.indices.filter { tracks[$0].at + tracks[$0].motion.duration <= elapsed })
     var latest: [ObjectIdentifier: Track] = [:]
     var first: [ObjectIdentifier: Track] = [:]
     for track in tracks {
@@ -273,13 +284,13 @@ public enum JoltCueLatePolicy: Sendable { case skip, catchUp }
       }
     }
     for effect in effects { effect.play() }
-    baseline = elapsed
+    baseline = playhead
     started = clock.now
-    apply(reducedMotion ? duration : elapsed)
+    apply(playhead)
     guard state == .running else { return }
     subscription = clock.subscribe { [weak self] now in
       guard let self else { return }
-      self.apply(self.baseline + max(0, now - self.started))
+      self.apply(self.baseline + max(0, now - self.started) * self.rate)
     }
   }
   private var leaseLost: @MainActor () -> Void {
@@ -300,13 +311,16 @@ public enum JoltCueLatePolicy: Sendable { case skip, catchUp }
       return
     }
     let reduced = reducedMotion || clock.reducedMotion
-    elapsed = reduced ? duration : min(duration, milliseconds)
+    playhead = milliseconds
+    let phase = repetition.phase(at: milliseconds, duration: duration)
+    elapsed = reduced ? (repetition == .once ? duration : 0) : phase.time
     // Only the latest started track for each value writes; completed earlier tracks cannot rewind it.
     var latest: [ObjectIdentifier: Track] = [:]
     for track in tracks where track.at <= elapsed { latest[ObjectIdentifier(track.value)] = track }
     for track in latest.values {
-      let sample = track.motion.sample(at: reduced ? track.motion.duration : elapsed - track.at)
-      track.value.sample(sample, target: track.motion.to, owner: identity)
+      let sample = track.motion.sample(at: elapsed - track.at)
+      track.value.sample(.init(position: sample.position, velocity: sample.velocity * rate * phase.direction,
+        completed: sample.completed && repetition == .once), target: track.motion.to, owner: identity)
       guard state == .running else { return }
       guard values.allSatisfy({ !$0.disposed && $0.lease == identity }) else {
         finish(false)
@@ -315,6 +329,15 @@ public enum JoltCueLatePolicy: Sendable { case skip, catchUp }
     }
     notifyFrame()
     guard !disposed, state == .running else { return }
+    if repetition == .once && !reduced {
+      var requested = Set<JoltHapticStyle>()
+      for index in tracks.indices {
+        let track = tracks[index]
+        guard let style = track.motion.transition.arrivalHaptic, track.motion.duration > 0,
+          elapsed >= track.at + track.motion.duration, arrived.insert(index).inserted else { continue }
+        if requested.insert(style).inserted { clock.arrival(style) }
+      }
+    }
     for (index, cue) in cues.enumerated() where cue.at <= elapsed && !fired.contains(index) {
       fired.insert(index)
       if reduced || (cueLatePolicy == .skip && elapsed - cue.at > cueTolerance) { continue }
@@ -323,11 +346,11 @@ public enum JoltCueLatePolicy: Sendable { case skip, catchUp }
       }
       guard state == .running, !disposed else { return }
     }
-    if elapsed >= duration { finish(true) }
+    if reduced || (repetition == .once && elapsed >= duration) { finish(true) }
   }
   private func freeze() {
     guard subscription != nil else { return }
-    apply(baseline + max(0, clock.now - started))
+    apply(baseline + max(0, clock.now - started) * rate)
     subscription?.cancel()
     subscription = nil
   }

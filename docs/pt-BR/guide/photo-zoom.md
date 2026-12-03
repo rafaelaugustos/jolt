@@ -65,3 +65,14 @@ Se a transição anima um ancestral do viewer, mantenha a intenção pendente: a
 Na demo, **Open viewer route** abre uma página real do Frame, com imagem vertical transparente e controles acessíveis. Voltar do Android e o botão de fechar passam por `requestDismiss()`: a foto retorna ao repouso antes da decisão da aplicação. O exemplo desativa o gesto independente de voltar pela borda do iOS para manter um dono da navegação. Keep viewing cancela na mesma view; Leave viewer esconde seu ancestral antes de confirmar o retorno. O laboratório inline funciona sem pilha de navegação.
 
 Troca de origem/stretch reseta e reconecta com segurança. Mudanças do viewport recalculam limites. Unload descarta listeners e restaura a transformação original. Background cancela fechamento pendente e leva a imagem ao repouso; resume reativa a entrada. Chame `dispose()` se remover o viewer sem descarregar as views.
+
+## SwiftUI {#swiftui-photo}
+
+Informe as dimensões da imagem carregada. Em 1× ela preenche a área visível. A pinça conserva o ponto sob os dedos até atingir uma borda. Dois toques ou dois cliques ampliam ao redor do contato e a repetição volta a 1×. Nesse tamanho, um arrasto vertical curto retorna e um longo chama o callback opcional de fechamento. O mantenedor confirmou pinça, duplo clique e arrasto sobre a foto num trackpad físico de Mac, sem gravação.
+
+```swift
+let zoom = try scope.retain(JoltPhotoZoomModel(imageSize: imageSize))
+JoltPhotoZoom(zoom, onDismiss: close) { photo.resizable() }
+```
+
+<Clip name="swiftui-photo-ios" :autoplay="false" caption="Simulador de iOS · toque. Duplo toque, arrasto limitado às bordas, retorno a 1× e fechamento vertical." />

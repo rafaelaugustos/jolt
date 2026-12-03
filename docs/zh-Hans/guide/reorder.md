@@ -162,3 +162,16 @@ sorting.move('track-3', 'track-1')
 <Clip name="retained-scroll-ios" caption="iPhone 17 模拟器，iOS 26，英文 Vue 演示：通过真实 XCTest 操作展示滚动、不同高度行的带键插入、原生手柄拖放及带提交保护的下拉刷新。原速播放；仅验证模拟器正确性。" />
 
 <Clip name="retained-scroll-android" caption="Android 16 / API 36 模拟器，英文 Vue 演示：真实系统触摸展示折叠、保持锚点的插入、已挂载行排序和原生下拉刷新。Debug 应用使用生产版 JavaScript，原速播放；不代表实体设备性能。" />
+
+## SwiftUI {#swiftui-lazy}
+
+将 `JoltLazyReorderList` 用于最多 1,000 个稳定的行键。仅实例化视口附近的行。末端的固定手柄区域在源行被回收时保持接触，独立的可视副本跟随拖动。停在边缘可自动滚动。测量前使用估算高度，测量结果按键保留。通过 `onMove` 提交一次。对屏幕外的行可调用 `model.move(key,to:)`。已挂载行带有上移和下移辅助功能操作。替换、暂停或移除列表会取消当前拖动。
+
+```swift
+let list = try scope.retain(JoltReorderModel(keys, rowHeight: 44, measuresRows: true, onMove: commit))
+JoltLazyReorderList(list) { key in RowView(key: key) }
+```
+
+<Clip name="swiftui-lazy-ios" :autoplay="false" caption="iOS 模拟器 · 触摸. 一次持续拖动穿过回收的行，将首行移至第 1,000 位。" />
+
+<Clip name="swiftui-lazy-macos" :autoplay="false" caption="macOS · 鼠标. 一次持续拖动穿过回收的行，将首行移至第 1,000 位。" />

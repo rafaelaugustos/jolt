@@ -66,3 +66,14 @@ For a transition that animates a viewer ancestor, keep the dismissal intent pend
 The demo's **Open viewer route** uses a real NativeScript Frame page, a portrait image with transparency and accessible controls. Android system Back and the close button use `requestDismiss()`, which returns a zoomed image to its resting scale before asking the app to close. The example disables iOS's independent edge-back gesture to keep one navigation owner. Keep viewing cancels on the same image view; Leave viewer fades its ancestor before accepting the route pop. The inline image lab also works without a navigation stack.
 
 Source/stretch changes safely reset and reattach. Viewport changes recompute bounds. Unloading either view disposes listeners and restores the original transform. Backgrounding cancels an outstanding dismissal and settles the image; resume re-enables input. Always dispose when an application removes a viewer without unloading its views.
+
+## SwiftUI {#swiftui-photo}
+
+Supply the dimensions of the loaded image. At 1× it fills the viewport. Zoom keeps the point under the fingers fixed until the image reaches an edge. Double-tap or double-click zooms around the contact and a second activation returns to fit. At fit, a short vertical drag returns to rest. A drag past the dismissal threshold invokes the optional callback. The maintainer confirmed pinch, double-click and drag against the photograph on a physical Mac trackpad, without recording the Mac.
+
+```swift
+let zoom = try scope.retain(JoltPhotoZoomModel(imageSize: imageSize))
+JoltPhotoZoom(zoom, onDismiss: close) { photo.resizable() }
+```
+
+<Clip name="swiftui-photo-ios" :autoplay="false" caption="iOS Simulator · touch. Double-tap zoom, bounded pan, fit and vertical dismissal." />

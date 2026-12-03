@@ -4,7 +4,7 @@ Available since **0.1.0-rc.13 (Beta)** for iOS 17+ and macOS 14+, without Native
 
 ## Finite keyframes
 
-`JoltTimeline.keyframes` compiles normalized scalar stops into the existing timeline. Each stop's easing controls the following segment. Require 2–256 strictly increasing stops per channel, starting at 0 and ending at 1. Values must be finite within ±10¹². Use 1–128 distinct channels on the supplied clock, 1–100 passes, at most 10,000 expanded segments and 60,000 milliseconds total. `iterations: 2, autoreverses: true` plays forward then backward; it ends at the initial stop. Reverse passes reverse the easing curve as well. There is no infinite loop.
+`JoltTimeline.keyframes` compiles normalized scalar stops into the existing timeline. Each stop's easing controls the following segment. Require 2–256 strictly increasing stops per channel, starting at 0 and ending at 1. Values must be finite within ±10¹². Use 1–128 distinct channels on the supplied clock, 1–100 passes, at most 10,000 expanded segments and 60,000 milliseconds total. `iterations: 2, autoreverses: true` plays forward then backward; it ends at the initial stop. Reverse passes reverse the easing curve as well. See [endless playback](./swiftui-motion#repeat-clock-border).
 
 ```swift
 let scope = JoltScope()

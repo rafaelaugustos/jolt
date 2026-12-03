@@ -24,16 +24,24 @@ public enum JoltPlaybackState: String, Sendable {
   public private(set) var suspended = false
   public let clock: JoltClock
   private enum Trajectory {
-    case scalar(JoltScalarMotion)
+    case scalar(JoltScalarMotion, JoltRepeatMode)
     case decay(JoltDecayMotion)
-    func sample(at time: Double) -> JoltScalarSample {
+    func sample(at milliseconds: Double, rate: Double) -> JoltScalarSample {
+      let time = milliseconds * rate
       switch self {
-      case .scalar(let motion): motion.sample(at: time)
-      case .decay(let motion): motion.sample(at: time)
+      case .scalar(let motion, let repetition):
+        let phase = repetition.phase(at: time, duration: motion.duration)
+        let sample = motion.sample(at: phase.time)
+        return .init(position: sample.position, velocity: sample.velocity * rate * phase.direction,
+          completed: repetition == .once && sample.completed)
+      case .decay(let motion):
+        let sample = motion.sample(at: time)
+        return .init(position: sample.position, velocity: sample.velocity * rate, completed: sample.completed)
       }
     }
   }
   private var motion: Trajectory?
+  private var rate = 1.0
   private var elapsed = 0.0
   private var started = 0.0
   private var subscription: ClockSubscription?
@@ -75,20 +83,21 @@ public enum JoltPlaybackState: String, Sendable {
   /// Replacement springs inherit sampled velocity. Completion reports false on cancellation/replacement.
   public func animate(
     to next: Double, transition: JoltTransition = .spring(.smooth),
-    velocity initialVelocity: Double? = nil, reducedMotion: Bool = false,
+    velocity initialVelocity: Double? = nil, repetition: JoltRepeatMode = .once, reducedMotion: Bool = false,
     completion: (@MainActor (Bool) -> Void)? = nil
   ) throws {
     guard !disposed else { throw JoltError.disposed }
     let sample = currentSample()
     let candidate = try JoltScalarMotion(
       from: sample?.position ?? value, to: next,
-      velocity: initialVelocity ?? sample?.velocity ?? velocity,
+      velocity: (initialVelocity ?? sample?.velocity ?? velocity) / clock.timeScale,
       transition: transition)
     let oldFinishers = detachMotion()
     generation += 1
     let lost = dropLease()
     let epoch = generation
-    motion = .scalar(candidate)
+    rate = clock.timeScale
+    motion = .scalar(candidate, repetition)
     elapsed = 0
     started = clock.now
     target = next
@@ -115,12 +124,13 @@ public enum JoltPlaybackState: String, Sendable {
     guard !disposed else { throw JoltError.disposed }
     let sample = currentSample()
     let candidate = try JoltDecayMotion(
-      from: sample?.position ?? value, velocity: initialVelocity, friction: friction, bounds: bounds
+      from: sample?.position ?? value, velocity: initialVelocity / clock.timeScale, friction: friction, bounds: bounds
     )
     let old = detachMotion()
     generation += 1
     let lost = dropLease()
     let epoch = generation
+    rate = clock.timeScale
     motion = .decay(candidate)
     elapsed = 0
     started = clock.now
@@ -249,7 +259,7 @@ public enum JoltPlaybackState: String, Sendable {
     for (id, callback) in Array(observers) where observers[id] != nil { callback(next) }
   }
   private func currentSample() -> JoltScalarSample? {
-    motion?.sample(at: elapsed + (subscription == nil ? 0 : Swift.max(0, clock.now - started)))
+    motion?.sample(at: elapsed + (subscription == nil ? 0 : Swift.max(0, clock.now - started)), rate: rate)
   }
   /// Command-time snapshot for a replacing owner; frozen public derivatives are zero.
   func replacementSample() -> (position: Double, velocity: Double) {
@@ -268,9 +278,15 @@ public enum JoltPlaybackState: String, Sendable {
     finishers.removeAll()
     return callbacks
   }
-  private func settle() {
+  private func settle(arrived: Bool = false) {
     defer { scalarChanged() }
-    let final = target
+    let final: Double
+    if case .scalar(let trajectory, let mode) = motion, mode != .once { final = trajectory.from }
+    else { final = target }
+    target = final
+    if arrived, case .scalar(let scalar, .once) = motion, let style = scalar.transition.arrivalHaptic {
+      if !clock.reducedMotion { clock.arrival(style) }
+    }
     let callbacks = detachMotion()
     generation += 1
     velocity = 0
@@ -284,7 +300,7 @@ public enum JoltPlaybackState: String, Sendable {
       elapsed += time
       subscription.cancel()
       self.subscription = nil
-      if let sample = motion?.sample(at: elapsed) {
+      if let sample = motion?.sample(at: elapsed, rate: rate) {
         velocity = sample.velocity
         publish(sample.position)
       }
@@ -304,9 +320,9 @@ public enum JoltPlaybackState: String, Sendable {
         self.settle()
         return
       }
-      let sample = motion.sample(at: self.elapsed + Swift.max(0, now - self.started))
+      let sample = motion.sample(at: self.elapsed + Swift.max(0, now - self.started), rate: self.rate)
       if sample.completed {
-        self.settle()
+        self.settle(arrived: true)
       } else {
         self.velocity = sample.velocity
         self.publish(sample.position)

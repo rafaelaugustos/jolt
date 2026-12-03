@@ -8,7 +8,29 @@ import SwiftUI
 @main struct JoltSwiftUIDemo: App {
   private let activityLab = ProcessInfo.processInfo.arguments.contains("--activity-lab")
   @ViewBuilder private var root: some View {
-    if ProcessInfo.processInfo.arguments.contains("--sensor-lab") {
+    if ProcessInfo.processInfo.arguments.contains("--image-studio") {
+      ImageStudio()
+    } else if ProcessInfo.processInfo.arguments.contains("--atlas-studio") {
+      AtlasStudio()
+    } else if ProcessInfo.processInfo.arguments.contains("--route-studio") {
+      RouteStudio()
+    } else if ProcessInfo.processInfo.arguments.contains("--lazy-studio") {
+      LazyStudio()
+    } else if ProcessInfo.processInfo.arguments.contains("--border-hit-lab") {
+      BorderHitLab()
+    } else if ProcessInfo.processInfo.arguments.contains("--badge-studio") {
+      BadgeStudio()
+    } else if ProcessInfo.processInfo.arguments.contains("--composer-studio") {
+      #if os(iOS)
+        ComposerStudio()
+      #else
+        Demo()
+      #endif
+    } else if ProcessInfo.processInfo.arguments.contains("--refresh-studio") {
+      RefreshStudio()
+    } else if ProcessInfo.processInfo.arguments.contains("--photo-lab") {
+      PhotoLab()
+    } else if ProcessInfo.processInfo.arguments.contains("--sensor-lab") {
       SensorLab()
     } else if ProcessInfo.processInfo.arguments.contains("--controlled-list-transfer") {
       ControlledTransferLab()
