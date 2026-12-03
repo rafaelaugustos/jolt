@@ -182,7 +182,9 @@ try {
     { type: 'spring', stiffness: 130, damping: 17, repeat: Infinity, repeatDelay: 160 },
   )
   await wait(180)
-  rows.Children.RemoveAt(0)
+  // The earlier layout mutation moved Shelf 1 to index 1.
+  assert.equal(rows.Children.GetAt(1).Content, views[0].Content)
+  rows.Children.RemoveAt(1)
   rows.UpdateLayout()
   await wait(100)
   const position = owners[0].read('x')
@@ -196,7 +198,7 @@ try {
       ', is loaded ' +
       views[0].IsLoaded,
   )
-  rows.Children.InsertAt(0, views[0])
+  rows.Children.InsertAt(1, views[0])
   await wait(480)
   detached.pause()
   detached.cancel()
