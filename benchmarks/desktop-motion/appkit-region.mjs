@@ -185,6 +185,22 @@ try {
   await wait(1250)
   loop.stop()
   assert.equal(await loop.finished, false)
+  detail.stringValue = 'Removing a shelf holds its repeating spring'
+  const detached = owners[0].animate(
+    { x: [0, 65] },
+    { type: 'spring', stiffness: 130, damping: 17, repeat: Infinity, repeatDelay: 160 },
+  )
+  await wait(180)
+  items[0].text.removeFromSuperview()
+  const position = owners[0].read('x')
+  await wait(420)
+  assert(Math.abs(owners[0].read('x') - position) < 1)
+  document.addSubview(items[0].text)
+  await wait(480)
+  detached.pause()
+  detached.cancel()
+  assert.equal(await detached.finished, false)
+  owners[0].animate({ x: 0 }, { reducedMotion: true })
   detail.stringValue = 'The card follows the pointer and returns to rest'
   const view = items[1].text
   const pointer = pointerSource(view)

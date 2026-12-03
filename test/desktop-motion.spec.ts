@@ -852,6 +852,48 @@ it('keeps an endless reverse lap native, resumes a partial lap once and settles 
   s.owner.dispose()
 })
 
+it('stops endless spring and tween loops while paused without scheduling the next pass', async () => {
+  for (const transition of [
+    { type: 'spring', stiffness: 160, damping: 18 },
+    { type: 'tween', duration: 200 },
+  ] as const) {
+    const host = surface()
+    const handle = host.owner.animate(
+      { x: [0, 50] },
+      { ...transition, delay: 20, repeat: Infinity, repeatType: 'loop', repeatDelay: 40 },
+    )
+    const intro = host.last('x')
+    host.at(intro.segment.duration)
+    intro.done()
+    expect(host.last('x').segment.loop).toBe(true)
+    handle.pause()
+    handle.cancel()
+    handle.play()
+    expect(await handle.finished).toBe(false)
+    host.owner.dispose()
+  }
+})
+
+it('holds an unloaded XAML element and reattaches to its new root', async () => {
+  const { observeHostVisibility } = await import('../src/desktop/windows-region.js')
+  const root = { IsHostVisible: true, Changed: null as (() => void) | null }
+  const element = {
+    XamlRoot: root,
+    Loaded: null as (() => void) | null,
+    Unloaded: null as (() => void) | null,
+  }
+  const changes: boolean[] = []
+  const off = observeHostVisibility(element, (v) => changes.push(v))
+  element.Unloaded!()
+  expect(changes).toEqual([true, false])
+  expect(root.Changed).toBeNull()
+  element.Loaded!()
+  expect(changes.at(-1)).toBe(true)
+  off()
+  expect(element.Unloaded).toBeNull()
+  expect(element.Loaded).toBeNull()
+})
+
 it('holds finite AppKit tracks across app hiding, manual suspension and window removal', () => {
   const kit = appKit()
   const app = { hidden: false }

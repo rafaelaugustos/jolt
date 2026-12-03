@@ -48,6 +48,34 @@ export function scrollSource(scrollView: any): DesktopScrollSource {
   }
 }
 
+// A view can leave a still-visible window without an occlusion notification.
+let windowProbeClass: any
+export function watchViewWindow(view: any, changed: () => void) {
+  if (!api.NSView || !api.NativeClass || !view.addSubview) return () => {}
+  if (!windowProbeClass) {
+    class JoltWindowAttachment extends api.NSView {
+      static {
+        api.NativeClass(this)
+      }
+      declare changed?: () => void
+      viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        this.changed?.()
+      }
+    }
+    windowProbeClass = JoltWindowAttachment
+  }
+  const probe = windowProbeClass.new()
+  probe.hidden = true
+  probe.setAccessibilityElement(false)
+  probe.changed = changed
+  view.addSubview(probe)
+  return () => {
+    probe.changed = undefined
+    probe.removeFromSuperview()
+  }
+}
+
 let responder: any
 function trackingResponder() {
   if (!responder) {
