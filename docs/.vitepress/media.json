@@ -371,6 +371,14 @@
       "bytes": 39961,
       "sha256": "bcb5ea83d2e64e0d591d6566d7da7d851ee60fc0aa4070e1fd91d0f75398adc3"
     },
+    "desktop-repeat-appkit.mp4": {
+      "bytes": 218019,
+      "sha256": "6a91b790e4aca856a15f7216017c0a23c50e32d0278056146d0b65e6d86419d6"
+    },
+    "desktop-repeat-windows.mp4": {
+      "bytes": 45669,
+      "sha256": "323af86bb2f44850e899fe66442bb674f13a7e6ed86295b7e09969c4869404ad"
+    },
     "desktop-springs-appkit.mp4": {
       "bytes": 57428,
       "sha256": "2546732d4b7a48c54928102ceee3cc655486f560ad1e7ce0c0220132a3c94558"

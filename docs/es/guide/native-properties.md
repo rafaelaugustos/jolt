@@ -336,3 +336,11 @@ Un controlador AppKit independiente detiene las animaciones finitas y repetidas 
 `motionScope(view).own(resource)` controla actividad y liberación de recursos. Usa `configure({ timeScale, reducedMotion })` para los ajustes de AppKit y `motionBehaviors` para comportamientos exclusivos. Pasa `haptic: 'light'` en la transición para solicitar respuesta al llegar. Se requiere contacto con presión, ventana activa y movimiento habilitado. Los estilos light, medium y heavy corresponden a generic, alignment y level change.
 
 <Clip name="appkit-window-activity" caption="macOS 26.6.2, AppKit. Un script minimiza y restaura la ventana. La grabación se oscurece mientras queda fuera de pantalla. El botón superior se reanuda; el inferior conserva su pausa manual hasta invocar play." />
+
+## Repetición cuando la vista sale de la ventana {#desktop-detachment}
+
+Desde RC.21, AppKit y XAML aceptan `repeat: Infinity`. El cambio de RC.22 detiene la animación nativa también cuando la vista sale de una ventana que sigue visible. Volver a insertarla reanuda la pasada actual. La pausa manual se conserva. Cancelar en pausa resuelve `finished` como false. Reducir movimiento detiene el ciclo y libera la reproducción nativa.
+
+<Clip name="desktop-repeat-appkit" :autoplay="false" caption="macOS · AppKit. Una fila repite, pausa, sale de la ventana durante un resorte y vuelve. La demo cancela entonces el control pausado." />
+
+<Clip name="desktop-repeat-windows" :autoplay="false" caption="Windows · XAML. Una fila repite, pausa, sale de la ventana durante un resorte y vuelve. La demo cancela entonces el control pausado." />

@@ -336,3 +336,11 @@ const coast = source.decay(260, { bounds: [0, 160] })
 `motionScope(view).own(resource)` 管理窗口活动及资源清理。`configure({ timeScale, reducedMotion })` 配置 AppKit 默认值，`motionBehaviors` 管理独占的命名行为。过渡可传入 `haptic: 'light'` 请求到达反馈。需要支持压力的接触、活动窗口和启用动态效果。light、medium 和 heavy 分别对应 generic、alignment 和 level change。
 
 <Clip name="appkit-window-activity" caption="macOS 26.6.2, AppKit. 脚本最小化并恢复窗口。窗口离屏时录制画面变黑。上方按钮自动恢复，下方按钮保持手动暂停，直到调用 play。" />
+
+## 视图移出窗口时的无限循环 {#desktop-detachment}
+
+RC.21 已在 AppKit 和 XAML 上支持 `repeat: Infinity`。RC.22 的这项改动使视图从仍然可见的窗口移除时也能暂停原生动画。重新插入后会从当前一轮继续，手动暂停状态会保留。在暂停时取消会让 `finished` 返回 false。减少动态效果会让循环归位并释放原生播放。
+
+<Clip name="desktop-repeat-appkit" :autoplay="false" caption="macOS · AppKit. 一行重复播放、暂停，在弹簧动画中移出窗口后重新插入，随后取消已暂停的句柄。" />
+
+<Clip name="desktop-repeat-windows" :autoplay="false" caption="Windows · XAML. 一行重复播放、暂停，在弹簧动画中移出窗口后重新插入，随后取消已暂停的句柄。" />
