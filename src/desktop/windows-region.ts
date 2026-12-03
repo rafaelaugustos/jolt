@@ -114,16 +114,14 @@ export function observeHostVisibility(element: any, changed: (visible: boolean) 
     read()
   }
   attach()
-  const load = 'Loaded' in element ? listen(element, 'Loaded', attach) : undefined
-  const unload =
-    'Unloaded' in element
-      ? listen(element, 'Unloaded', () => {
-          unloaded = true
-          detach?.()
-          detach = undefined
-          changed(false)
-        })
-      : undefined
+  // WinRT's projected events can be writable even when Proxy.has reports false.
+  const load = listen(element, 'Loaded', attach)
+  const unload = listen(element, 'Unloaded', () => {
+    unloaded = true
+    detach?.()
+    detach = undefined
+    changed(false)
+  })
   return () => {
     load?.()
     unload?.()

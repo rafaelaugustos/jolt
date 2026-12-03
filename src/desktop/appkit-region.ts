@@ -67,7 +67,6 @@ export function watchViewWindow(view: any, changed: () => void) {
   }
   const probe = windowProbeClass.new()
   probe.hidden = true
-  probe.setAccessibilityElement(false)
   probe.changed = changed
   view.addSubview(probe)
   return () => {

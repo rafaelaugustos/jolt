@@ -183,10 +183,19 @@ try {
   )
   await wait(180)
   rows.Children.RemoveAt(0)
+  rows.UpdateLayout()
   await wait(100)
   const position = owners[0].read('x')
   await wait(420)
-  assert(Math.abs(owners[0].read('x') - position) < 1)
+  assert(
+    Math.abs(owners[0].read('x') - position) < 1,
+    'Detached position ' +
+      position +
+      ' then ' +
+      owners[0].read('x') +
+      ', is loaded ' +
+      views[0].IsLoaded,
+  )
   rows.Children.InsertAt(0, views[0])
   await wait(480)
   detached.pause()
