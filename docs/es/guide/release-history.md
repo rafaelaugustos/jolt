@@ -1,5 +1,13 @@
 # Historial de versiones
 
+## 0.1.0-rc.21 — Regiones de escritorio y animaciones de AppKit {#rc-21}
+
+En AppKit y Windows, los controles pueden entrar en secuencia, animar cambios de disposición y responder al desplazamiento o al puntero. Ambas plataformas admiten bucles continuos.
+
+En macOS, las vistas pueden seguir un muelle, interrumpir una salida y responder a pulsaciones y gestos del trackpad. La reordenación admite teclado y acciones de accesibilidad. AppKit también incorpora líneas de tiempo con búsqueda, elementos compartidos, paneles y navegación dentro de la ventana, efectos de texto e imagen, respuesta háptica con Force Touch y propiedades de MapKit y SceneKit. Al ocultar la ventana se detienen las animaciones y al volver se conservan las pausas manuales.
+
+[Regiones de escritorio](./native-properties#desktop-regions) · [Grabaciones de AppKit](./native-properties#appkit-values-presence) · [Versión](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.21)
+
 ## 0.1.0-rc.20 — Causas en la hoja, rechazo del retroceso, orden de llegada en el viewport Web y poses instantáneas en escritorio {#rc-20}
 
 La RC.20 indica a los callbacks de la hoja inferior por qué se movió la hoja. `onChange(point, cause)` y `onDismiss(cause)` reciben `'drag'`, `'backdrop'`, `'back'`, `'accessibility'` o `'program'` en NativeScript y en la Web, y el `JoltSheetModel` de SwiftUI informa los mismos casos con `JoltSheetCause`. En Android, `onBack` puede devolver `false` para mantener la hoja abierta, y un retroceso predictivo rechazado devuelve el panel a su posición con el spring. El `viewportEnter()` de la Web ahora escalona solo los objetivos que llegan juntos, como NativeScript, así que una tarjeta que entra sola ya no espera su turno en la lista. En los owners de AppKit y Windows, una animación que sigue, en el mismo turno, a un cambio sin reproducción (`reducedMotion: true` o `duration` 0) parte del valor colocado. Antes, AppKit leía el inicio de la presentation layer, que conserva el valor anterior hasta que Core Animation confirma la transacción; el workflow de Windows ejecuta el mismo par.

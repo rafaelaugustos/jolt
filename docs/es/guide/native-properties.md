@@ -207,7 +207,7 @@ owner.animate({ x: 240 }, 'bouncy')
 
 - **Springs**: `'smooth'`, `'snappy'`, `'bouncy'`, `{ duration, bounce }` o `{ stiffness, damping, mass }`. Un spring que reemplaza un canal en ejecución parte del valor y la velocidad mostrados.
 - **Tweens**: `duration` en milisegundos, con `ease` como cualquier nombre de [easing del core](./transitions#tweens) o una tupla cubic-bezier `[x1, y1, x2, y2]`.
-- **Tiempo**: `delay`, y `repeat` de 0 a 1.000 con `repeatType` y `repeatDelay`. En RC.20, `repeat: Infinity` y `type: 'gravity'` se rechazan. En la próxima versión, `repeat: Infinity` activa un bucle nativo.
+- **Tiempo**: `delay`, y `repeat` de 0 a 1.000 con `repeatType` y `repeatDelay`. Desde RC.21, `repeat: Infinity` reproduce un bucle nativo. Los controladores de escritorio rechazan `type: 'gravity'`.
 - **Valores**: un número, o keyframes donde `null` representa el valor mostrado. `scale` define ambos ejes; un `scaleX` o `scaleY` explícito en la misma llamada prevalece.
 
 | Ajuste                       | Valor predeterminado                                                                                                                                                       |
@@ -241,7 +241,7 @@ Core Animation solo muestra un cambio del modelo en la capa de presentación des
 
 Los casos de AppKit anteriores se ejecutaron en una ventana real en macOS 26.6 con `benchmarks/desktop-motion/appkit-recipes.mjs`, leyendo la capa de presentación durante la reproducción. La reducción durante la reproducción se activó con `configure({ reducedMotion: 'always' })`; el cambio del ajuste del sistema en sí no se automatizó. Los casos de Windows están cubiertos por pruebas unitarias del driver y se ejecutan en el workflow de Windows Server 2025 con `windows-recipes.mjs`; no se ejecutaron en un host Windows local. Valores, gestos, layout y presencia no forman parte de las entradas de escritorio.
 
-## Regiones de escritorio en desarrollo {#desktop-regions}
+## Regiones de escritorio en RC.21 {#desktop-regions}
 
 Las entradas AppKit y Windows agrupan los propietarios de los controles. Los intervalos de stagger y los tiempos de la secuencia se expresan en milisegundos. El grupo ofrece `suspend()`, `resume()`, `stop()` y `finished`. Libera cada propietario al retirar su control.
 

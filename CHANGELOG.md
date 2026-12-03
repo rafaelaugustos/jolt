@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.1.0-rc.21 (2026-12-03)
+
+- Stagger and sequence groups of AppKit and Windows controls. Capture native layout before inserting, moving or removing children, reveal views as they enter a scroll container, and bind motion to scrolling or the pointer. Both desktop entries support endless repeats (#580).
+- Add motion values, spring followers, interruptible presence and presets to AppKit. Native buttons support press and hover, and views can drag, pan, magnify or rotate. Reorder supports keyboard and accessibility actions, edge scrolling and drop targets (#581–585).
+- Seek a timeline, schedule cues, animate a view’s frame or a shared element, and update table and collection rows. Scroll headers collapse, sheets share gestures with an inner scroll view, and horizontal swipes drive in-window navigation (#586–589).
+- Animate text and rolling numbers, draw gradients and paths, and apply blur, image effects, shimmer, loaders and particles. AppKit adds color, border, shadow and perspective channels and can request Force Touch feedback on a supported trackpad (#590–594).
+- Animate MapKit and SceneKit properties and group validated property writes. AppKit scopes and standalone owners follow window visibility and preserve manually paused tracks (#595–596).
+
 ## 0.1.0-rc.20 (2026-12-03)
 
 - Start an AppKit or Windows owner animation from the value placed earlier in the same turn by a change without playback (`reducedMotion: true` or a `duration` of 0). AppKit read the start from `presentationLayer()`, which keeps the old value until Core Animation commits the transaction; it now reads the model value the driver set while no animation runs on the property. The Windows workflow runs the same pair (#573).

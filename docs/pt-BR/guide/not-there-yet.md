@@ -1,5 +1,7 @@
 # Status da versão e limites {#ainda-nao}
 
+No AppKit e no Windows, os controles podem entrar em sequência, acompanhar mudanças de layout e responder à rolagem ou ao ponteiro. As duas plataformas aceitam repetições contínuas. [RC.21](./release-history#rc-21)
+
 A RC.20 informa aos callbacks do bottom sheet o que moveu ou fechou o sheet, no NativeScript, na Web e no SwiftUI, e permite que `onBack` mantenha o sheet aberto no Android. O `viewportEnter()` da Web escalona os alvos que chegam juntos, como o NativeScript. Nos owners de AppKit e Windows, uma animação iniciada no mesmo turno de uma mudança sem reprodução parte do valor posto. [RC.20](./release-history#rc-20)
 
 A RC.19 leva a revelação circular ao Android, uma prévia do gesto de voltar ao bottom sheet, repetições sem fim ao runtime Web e springs aos owners de AppKit e Windows. O entry NativeScript ganha `haptic()` chamável, `viewportEnter` e handles de efeito que pausam. Shimmer e loaders agora desenham no Android, e os owners de desktop escalam e giram pelo centro. [RC.19](./release-history#rc-19)
@@ -28,7 +30,7 @@ A RC.12 adiciona [presença do ponteiro, propriedades coordenadas, atividade do 
 
 O aceite com ponteiros físicos e o modo silencioso do iPhone continuam pendentes. A #415 agora usa medições emuladas aprovadas de overhead do inspector; o celular antigo permanece como evidência histórica de compatibilidade. Latência/PSS (#405, #406) continuam como débito técnico. Os resultados não comprovam superioridade de desempenho nem reprodução durante bloqueios do JavaScript.
 
-**Versão atual: 0.1.0-rc.20.** Inclui [adapters para frameworks nativos](./frameworks), [fontes adicionais de sensores](./device-sensors#vector-sources), [correções de teclado mobile](./mobile-web), [scroll Web relativo ao elemento](./web-support#element-range), [entradas de shaders e vídeo local no iOS](./image-effects) e [melhorias de playback Android](./android-performance). [Instale os pacotes na mesma versão](./install) e recompile os apps nativos.
+**Versão atual: 0.1.0-rc.21.** Inclui [adapters para frameworks nativos](./frameworks), [fontes adicionais de sensores](./device-sensors#vector-sources), [correções de teclado mobile](./mobile-web), [scroll Web relativo ao elemento](./web-support#element-range), [entradas de shaders e vídeo local no iOS](./image-effects) e [melhorias de playback Android](./android-performance). [Instale os pacotes na mesma versão](./install) e recompile os apps nativos.
 
 **Novidades da RC.10:** [gradientes, loading e texto Web](./web-effects), [partículas, blur, formas e efeitos de imagem](./web-surfaces), [teclado, sheets, navegação, física e ícones](./web-platforms), [gravidade, haptics, sensores, glass e retorno à miniatura por chave](./web-parity), além de [headers no Core ScrollView nativo](./scroll-header#retained-scrollview) e [reordenação de linhas montadas](./reorder#retained-rows). Recompile apps nativos. A adoção no Mavis permanece separada.
 
@@ -40,7 +42,7 @@ O aceite com ponteiros físicos e o modo silencioso do iPhone continuam pendente
 
 **Desde a RC.7:** [cores, bordas, pintura contínua, tamanho real, FLIP e cenas com seek](./web-visual) ampliam este runtime. A paridade completa segue na [#236](https://github.com/rafaelaugustos/jolt/issues/236).
 
-**Este guia cobre a 0.1.0-rc.20.** Os recursos nativos mantêm seus limites documentados enquanto a validação para a estável continua. Desde a 0.1.0-rc.19, as entradas Web não são mais experimentais e têm o mesmo status de release candidate que as entradas nativas; publicá-las não conclui a integração Mavis nem estabelece paridade de todas as APIs entre native e Web.
+**Este guia cobre a 0.1.0-rc.21.** Os recursos nativos mantêm seus limites documentados enquanto a validação para a estável continua. Desde a 0.1.0-rc.19, as entradas Web não são mais experimentais e têm o mesmo status de release candidate que as entradas nativas; publicá-las não conclui a integração Mavis nem estabelece paridade de todas as APIs entre native e Web.
 
 A RC.6 inclui [movimento contínuo na Web](./web-dynamic), com valores, followers e drag/snap, além de [mapeamentos numéricos, atualização de geometria e scroll vertical](./web-support).
 

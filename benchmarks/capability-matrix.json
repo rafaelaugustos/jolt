@@ -1,10 +1,10 @@
 {
   "baseline": {
-    "version": "0.1.0-rc.20",
-    "commit": "dcdace22bcfa628657a3ff903fb5403fb58a2e2b",
-    "audited": "2026-12-02",
+    "version": "0.1.0-rc.21",
+    "commit": "6712823d1792032d5c948e72f411e0fef59d1084",
+    "audited": "2026-12-03",
     "scope": "Runtime exports, WebRuntime and native/Web keyframe properties. Type-only exports and nested options still need behavioral conformance; inventory coverage does not prove full parity.",
-    "acceptanceScope": "Maintainer selected simulators/emulators only for this delivery on 2026-11-03. Physical hardware remains unverified, not an access blocker."
+    "acceptanceScope": "Maintainer selected simulators/emulators only for this delivery on 2026-11-03. The RC.21 AppKit acceptance also used a physical Force Touch trackpad for magnification, rotation and the tactile pulse."
   },
   "inventory": {
     "modules": [
@@ -2843,7 +2843,7 @@
       "webStatus": "platform-specific",
       "counterpart": "WebRuntime.animate",
       "issues": [516, 531, 532, 559, 570, 573, 580, 593, 594],
-      "contract": "Experimental AppKit Core Animation entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. 0.1.0-rc.19 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule with the system setting observed, and suspension that holds tracks until resume. Scale and rotation pivot on the centre by default; an origin option takes a unit point, and the anchor is restored after frame changes. Since 0.1.0-rc.20 (#573), an animation started in the same turn as a change without playback starts from the placed value, read from the model layer while no animation runs on the property. The development entry adds native endless repeats, region orchestration, event-driven scroll and pointer bindings, and layer channels for colors, corners, borders, shadows and 3D orientation.",
+      "contract": "Experimental AppKit Core Animation entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. 0.1.0-rc.19 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule with the system setting observed, and suspension that holds tracks until resume. Scale and rotation pivot on the centre by default; an origin option takes a unit point, and the anchor is restored after frame changes. Since 0.1.0-rc.20 (#573), an animation started in the same turn as a change without playback starts from the placed value, read from the model layer while no animation runs on the property. RC.21 adds native endless repeats, region orchestration, event-driven scroll and pointer bindings, and layer channels for colors, corners, borders, shadows and 3D orientation.",
       "evidence": [
         "src/desktop/finite.ts",
         "benchmarks/desktop-motion/appkit.mjs",
@@ -2860,7 +2860,7 @@
       "webStatus": "platform-specific",
       "counterpart": "WebRuntime.animate",
       "issues": [519, 531, 532, 559, 570, 573, 580],
-      "contract": "Experimental Windows XAML Storyboard entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. 0.1.0-rc.19 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule and suspension that holds tracks until resume. Scale and rotation pivot on the centre by default through RenderTransformOrigin, restored on dispose; an origin option takes a unit point. Since 0.1.0-rc.20 (#573), an animation started in the same turn as a change without playback starts from the placed value. The new cases run in the Windows workflow and in driver unit tests, not on a local Windows host. The development entry adds native endless repeats, region orchestration and event-driven scroll and pointer bindings.",
+      "contract": "Experimental Windows XAML Storyboard entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. 0.1.0-rc.19 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule and suspension that holds tracks until resume. Scale and rotation pivot on the centre by default through RenderTransformOrigin, restored on dispose; an origin option takes a unit point. Since 0.1.0-rc.20 (#573), an animation started in the same turn as a change without playback starts from the placed value. The new cases run in the Windows workflow and in driver unit tests, not on a local Windows host. RC.21 adds native endless repeats, region orchestration and event-driven scroll and pointer bindings.",
       "evidence": [
         "src/desktop/finite.ts",
         "benchmarks/desktop-motion/windows.mjs",

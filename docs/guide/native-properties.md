@@ -207,7 +207,7 @@ owner.animate({ x: 240 }, 'bouncy')
 
 - **Springs**: `'smooth'`, `'snappy'`, `'bouncy'`, `{ duration, bounce }` or `{ stiffness, damping, mass }`. A spring that replaces a running track starts from its presented value and velocity.
 - **Tweens**: `duration` in milliseconds, with `ease` as any [core easing](./transitions#tweens) name or a cubic-bezier tuple `[x1, y1, x2, y2]`.
-- **Timing**: `delay`, and `repeat` from 0 to 1,000 with `repeatType` and `repeatDelay`. In RC.20, `repeat: Infinity` and `type: 'gravity'` are rejected. For the upcoming release, `repeat: Infinity` enables a native loop.
+- **Timing**: `delay`, and `repeat` from 0 to 1,000 with `repeatType` and `repeatDelay`. Since RC.21, `repeat: Infinity` plays a native loop. Desktop owners reject `type: 'gravity'`.
 - **Values**: a number, or keyframes where `null` stands for the presented value. `scale` sets both axes; an explicit `scaleX` or `scaleY` in the same call wins.
 
 | Setting                   | Default                                                                                                                                                    |
@@ -241,7 +241,7 @@ Core Animation shows a model change on the presentation layer only after the tra
 
 The AppKit cases above ran in a real window on macOS 26.6 with `benchmarks/desktop-motion/appkit-recipes.mjs`, reading the presentation layer during playback. The reduction during playback was driven with `configure({ reducedMotion: 'always' })`; switching the system setting itself was not automated. The Windows cases are covered by driver unit tests and run in the Windows Server 2025 workflow with `windows-recipes.mjs`; they were not run on a local Windows host.
 
-## Desktop regions in development {#desktop-regions}
+## Desktop regions in RC.21 {#desktop-regions}
 
 The AppKit and Windows entries group existing motion owners. Stagger offsets and sequence cue times use milliseconds. Each call returns one handle with `suspend()`, `resume()`, `stop()` and `finished`. The group borrows its owners. Dispose each owner when the host removes its control.
 
