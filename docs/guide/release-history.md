@@ -1,5 +1,13 @@
 # Release history
 
+## 0.1.0-rc.21 — Desktop regions and AppKit motion {#rc-21}
+
+AppKit and Windows can stagger keyed controls, animate layout changes and link motion to scrolling or the pointer. Both entries support endless repeats.
+
+On macOS, spring followers and interruptible presence work alongside press, hover, trackpad gestures and accessible reordering. AppKit also gains seekable timelines, shared elements, in-window sheets and navigation, text and image effects, Force Touch feedback, and MapKit and SceneKit properties. A hidden window holds its animations and preserves manual pauses when it returns.
+
+[Desktop regions](./native-properties#desktop-regions) · [AppKit recordings](./native-properties#appkit-values-presence) · [Release](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.21)
+
 ## 0.1.0-rc.20 — Sheet change causes, refusing back, Web viewport arrival order and desktop instant poses {#rc-20}
 
 RC.20 tells the bottom sheet callbacks why the sheet moved. `onChange(point, cause)` and `onDismiss(cause)` receive `'drag'`, `'backdrop'`, `'back'`, `'accessibility'` or `'program'` on NativeScript and the Web, and the SwiftUI `JoltSheetModel` reports the same cases through `JoltSheetCause`. On Android, `onBack` can return `false` to keep the sheet open, and a refused predictive back springs the panel back to its snap. The Web `viewportEnter()` now staggers only the targets that arrive together, as NativeScript does, so a card that scrolls in alone no longer waits for its place in the list. On the AppKit and Windows owners, an animation that follows a change without playback (`reducedMotion: true` or a `duration` of 0) in the same turn starts from the placed value. AppKit used to read the start from the presentation layer, which keeps the old value until Core Animation commits the transaction; the Windows workflow runs the same pair.

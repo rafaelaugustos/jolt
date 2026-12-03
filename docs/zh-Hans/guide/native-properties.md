@@ -207,7 +207,7 @@ owner.animate({ x: 240 }, 'bouncy')
 
 - **弹簧**：`'smooth'`、`'snappy'`、`'bouncy'`、`{ duration, bounce }` 或 `{ stiffness, damping, mass }`。替换正在播放的通道时，弹簧从当前显示的值和速度开始。
 - **补间**：`duration` 以毫秒为单位，`ease` 可为任意[核心缓动](./transitions#tweens)名称或三次贝塞尔元组 `[x1, y1, x2, y2]`。
-- **时间**：`delay`，以及 0 到 1,000 的 `repeat`，可搭配 `repeatType` 和 `repeatDelay`。在 RC.20 中，`repeat: Infinity` 与 `type: 'gravity'` 会被拒绝。 下个版本支持使用 `repeat: Infinity` 运行原生循环。
+- **时间**：`delay`，以及 0 到 1,000 的 `repeat`，可搭配 `repeatType` 和 `repeatDelay`。从 RC.21 起，`repeat: Infinity` 可播放原生循环动画。桌面控制器不支持 `type: 'gravity'`。
 - **值**：一个数字，或关键帧数组，其中 `null` 表示当前显示的值。`scale` 同时设置两个轴；同一次调用中显式的 `scaleX` 或 `scaleY` 优先。
 
 | 设置                     | 默认值                                                                                                                                |
@@ -241,7 +241,7 @@ Core Animation 只有在事务提交后才会在呈现层显示模型的变化�
 
 上述 AppKit 用例通过 `benchmarks/desktop-motion/appkit-recipes.mjs` 在 macOS 26.6 的真实窗口中运行，并在播放期间读取呈现层。播放期间的减少动态效果由 `configure({ reducedMotion: 'always' })` 触发；切换系统设置本身未做自动化。Windows 用例由驱动单元测试覆盖，并通过 `windows-recipes.mjs` 在 Windows Server 2025 工作流中运行；未在本地 Windows 主机上执行。数值、手势、布局和 presence 不属于桌面入口。
 
-## 开发中的桌面区域 {#desktop-regions}
+## RC.21 的桌面区域 {#desktop-regions}
 
 AppKit 和 Windows 入口可以组合现有控件的动画所有者。交错间隔和序列起始时间均以毫秒计。组合句柄提供 `suspend()`、`resume()`、`stop()` 和 `finished`。宿主移除控件时应释放对应的所有者。
 

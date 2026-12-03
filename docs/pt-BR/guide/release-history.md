@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 0.1.0-rc.21 — Regiões de desktop e animações no AppKit {#rc-21}
+
+No AppKit e no Windows, os controles podem entrar em sequência, acompanhar mudanças de layout e responder à rolagem ou ao ponteiro. As duas plataformas aceitam repetições contínuas.
+
+No macOS, uma view pode seguir uma mola, interromper a saída ou responder a pressão, hover e gestos do trackpad. A reordenação funciona com teclado e ações de acessibilidade. O AppKit também ganha timelines com seek, elementos compartilhados, sheets e navegação dentro da janela, efeitos de texto e imagem, resposta tátil pelo Force Touch e propriedades do MapKit e do SceneKit. Ocultar a janela pausa as animações. Ao voltar, as pausas manuais são preservadas.
+
+[Regiões de desktop](./native-properties#desktop-regions) · [Gravações do AppKit](./native-properties#appkit-values-presence) · [Release](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.21)
+
 ## 0.1.0-rc.20 — Causas no sheet, recusa do voltar, ordem de chegada no viewport Web e poses instantâneas no desktop {#rc-20}
 
 A RC.20 informa aos callbacks do bottom sheet por que o sheet se moveu. `onChange(point, cause)` e `onDismiss(cause)` recebem `'drag'`, `'backdrop'`, `'back'`, `'accessibility'` ou `'program'` no NativeScript e na Web, e o `JoltSheetModel` do SwiftUI informa os mesmos casos com `JoltSheetCause`. No Android, `onBack` pode retornar `false` para manter o sheet aberto, e um voltar preditivo recusado devolve o painel ao seu ponto com o spring. O `viewportEnter()` da Web passa a escalonar só os alvos que chegam juntos, como o NativeScript, então um card que entra sozinho não espera mais a sua vez na lista. Nos owners de AppKit e Windows, uma animação que segue, no mesmo turno, uma mudança sem reprodução (`reducedMotion: true` ou `duration` 0) parte do valor posto. Antes, o AppKit lia o início da presentation layer, que guarda o valor antigo até o Core Animation confirmar a transação; o workflow do Windows roda o mesmo par.

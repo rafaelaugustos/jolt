@@ -205,7 +205,7 @@ owner.animate({ x: 240 }, 'bouncy')
 
 - **Springs**: `'smooth'`, `'snappy'`, `'bouncy'`, `{ duration, bounce }` ou `{ stiffness, damping, mass }`. Uma spring que substitui um canal em execução parte do valor e da velocidade exibidos.
 - **Tweens**: `duration` em milissegundos, com `ease` sendo qualquer nome de [easing do core](./transitions#tweens) ou uma tupla cubic-bezier `[x1, y1, x2, y2]`.
-- **Tempo**: `delay`, e `repeat` de 0 a 1.000 com `repeatType` e `repeatDelay`. Na RC.20, `repeat: Infinity` e `type: 'gravity'` são rejeitados. Na próxima versão, `repeat: Infinity` ativa um loop nativo.
+- **Tempo**: `delay`, e `repeat` de 0 a 1.000 com `repeatType` e `repeatDelay`. Desde a RC.21, `repeat: Infinity` reproduz um loop nativo. Os controladores de desktop rejeitam `type: 'gravity'`.
 - **Valores**: um número, ou keyframes em que `null` representa o valor exibido. `scale` define os dois eixos; um `scaleX` ou `scaleY` explícito na mesma chamada prevalece.
 
 | Configuração                 | Padrão                                                                                                                                                                    |
@@ -239,7 +239,7 @@ O Core Animation só mostra uma mudança do modelo na camada de apresentação d
 
 Os casos de AppKit acima rodaram em uma janela real no macOS 26.6 com `benchmarks/desktop-motion/appkit-recipes.mjs`, lendo a camada de apresentação durante a reprodução. A redução durante a reprodução foi acionada com `configure({ reducedMotion: 'always' })`; a troca da configuração do sistema em si não foi automatizada. Os casos de Windows são cobertos por testes unitários do driver e rodam no workflow do Windows Server 2025 com `windows-recipes.mjs`; não foram executados em um host Windows local. Valores, gestos, layout e presença não fazem parte das entradas de desktop.
 
-## Regiões de desktop em desenvolvimento {#desktop-regions}
+## Regiões de desktop na RC.21 {#desktop-regions}
 
 As entradas AppKit e Windows agrupam os owners dos controles. Os intervalos de stagger e os tempos da sequência são em milissegundos. O grupo oferece `suspend()`, `resume()`, `stop()` e `finished`. O host descarta cada owner ao remover seu controle.
 

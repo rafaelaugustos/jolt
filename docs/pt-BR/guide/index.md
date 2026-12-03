@@ -35,7 +35,7 @@ Comece pelo [runtime Web](./web-runtime), depois explore [movimento contínuo](.
 
 ## SwiftUI (Beta)
 
-O adaptador SwiftUI da **0.1.0-rc.20 (Beta)** roda em iOS 17+ e macOS 14+, sem NativeScript ou JavaScript. Instale o produto `JoltSwiftUI` pela tag `v0.1.0-rc.20` do repositório de pacote [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift). Consulte [instalação](./swiftui), [ciclo de vida](./swiftui-motion) e [interação/geometria](./swiftui-geometry) para os limites.
+O adaptador SwiftUI da **0.1.0-rc.21 (Beta)** roda em iOS 17+ e macOS 14+, sem NativeScript ou JavaScript. Instale o produto `JoltSwiftUI` pela tag `v0.1.0-rc.21` do repositório de pacote [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift). Consulte [instalação](./swiftui), [ciclo de vida](./swiftui-motion) e [interação/geometria](./swiftui-geometry) para os limites.
 
 ## Por que não o `view.animate()`
 

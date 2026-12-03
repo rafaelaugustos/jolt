@@ -1,5 +1,13 @@
 # 版本历史
 
+## 0.1.0-rc.21 — 桌面动效区域与 AppKit 动画 {#rc-21}
+
+AppKit 和 Windows 现在可以让控件依次入场，为布局变化添加过渡，并用滚动位置或指针驱动动画。两个桌面入口都支持无限循环。
+
+在 macOS 上，视图可以跟随弹簧、打断退场动画，并响应按压、悬停和触控板手势。列表项支持通过键盘和辅助功能操作重排。AppKit 还支持可定位的时间线、共享元素、窗口内面板与交互式导航、文字与图像效果、Force Touch 触觉反馈，以及 MapKit 和 SceneKit 属性动画。窗口隐藏时会暂停动画，恢复显示后仍保留手动暂停状态。
+
+[桌面区域](./native-properties#desktop-regions) · [AppKit 演示视频](./native-properties#appkit-values-presence) · [发行版本](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.21)
+
 ## 0.1.0-rc.20 — 面板变化原因、拒绝返回、Web 视口到达顺序与桌面即时姿态 {#rc-20}
 
 RC.20 让底部面板的回调知道面板为什么移动。在 NativeScript 和 Web 上，`onChange(point, cause)` 和 `onDismiss(cause)` 会收到 `'drag'`、`'backdrop'`、`'back'`、`'accessibility'` 或 `'program'`；SwiftUI 的 `JoltSheetModel` 通过 `JoltSheetCause` 报告相同的情况。在 Android 上，`onBack` 返回 `false` 即可让面板保持打开，被拒绝的预测性返回会让面板以弹簧回到原停靠点。Web 的 `viewportEnter()` 现在只在同时到达的目标之间错开，与 NativeScript 一致，单独滚入的卡片不再按它在列表中的位置等待。在 AppKit 和 Windows owner 上，同一轮中紧跟在不经播放的变化（`reducedMotion: true` 或 `duration` 为 0）之后的动画会从刚放置的值开始。此前 AppKit 从 presentation layer 读取起点，而它在 Core Animation 提交事务前仍保留旧值；Windows 工作流运行同样的一对调用。
