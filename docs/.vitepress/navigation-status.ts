@@ -30,7 +30,7 @@ const markers: Record<string, Marker> = {
   'native-properties': {
     status: 'updated',
     edition: '0.1.0-rc.21',
-    availability: 'source',
+    availability: 'published',
   },
   reveal: { status: 'updated', edition: '0.1.0-rc.19', availability: 'published' },
   'scroll-header': {
