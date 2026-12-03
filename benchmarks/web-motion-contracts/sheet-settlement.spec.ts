@@ -14,19 +14,23 @@ declare global {
       photo: WebZoomable
       relation?: GestureRelations
       changes: unknown[]
+      causes: unknown[]
       dismissals: number
+      dismissed: unknown[]
     }
   }
 }
 
 const height = (page: Page) => page.evaluate(() => window.sheetTest.sheet.visibleHeight)
 
-async function setup(page: Page, relation?: 'waitFor' | 'block') {
+async function setup(page: Page, relation?: 'waitFor' | 'block', shade = false) {
   await page.goto('/')
-  await page.evaluate(async (relation) => {
+  const options = { relation, shade }
+  await page.evaluate(async ({ relation, shade }) => {
     await window.demo.setup('regression')
     const host = document.getElementById('stage')!
     host.innerHTML =
+      (shade ? '<div id="shade"></div>' : '') +
       '<div id="panel"><div id="content"><div id="grip">Drag</div><h2>Details</h2><div id="photo-space"><img id="photo" alt="Example"></div></div></div>'
     const panel = document.getElementById('panel')!
     const content = document.getElementById('content')!
@@ -42,19 +46,30 @@ async function setup(page: Page, relation?: 'waitFor' | 'block') {
         '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="330"><rect width="400" height="330" fill="teal"/></svg>',
       )
     await image.decode()
-    const changes: unknown[] = []
+    const changes: unknown[] = [],
+      causes: unknown[] = [],
+      dismissed: unknown[] = []
+    const backdrop = document.getElementById('shade') ?? undefined
+    if (backdrop) backdrop.style.cssText = 'position:absolute;inset:0'
     const sheet = window.demo.runtime.bottomSheet(panel, {
       host,
+      backdrop,
       content,
       handle,
       scrollView: content,
       snap: [150, 'content'],
       spring: { duration: 800, bounce: 0 },
-      onChange: (point) => changes.push(point),
-      onDismiss: () => window.sheetTest.dismissals++,
+      onChange: (point, cause) => {
+        changes.push(point)
+        causes.push([point, cause])
+      },
+      onDismiss: (cause) => {
+        window.sheetTest.dismissals++
+        dismissed.push(cause)
+      },
     })
     const photo = window.demo.runtime.zoomable(image, { viewport, dismiss: false })
-    window.sheetTest = { sheet, photo, changes, dismissals: 0 }
+    window.sheetTest = { sheet, photo, changes, causes, dismissals: 0, dismissed }
     if (relation)
       window.sheetTest.relation = window.demo.gestureRelations([
         relation === 'waitFor'
@@ -62,7 +77,7 @@ async function setup(page: Page, relation?: 'waitFor' | 'block') {
           : { gesture: photo, kind: 'tap', other: sheet, relation },
       ])
     sheet.open('content')
-  }, relation)
+  }, options)
   await expect.poll(() => height(page)).toBe(330)
 }
 
@@ -216,4 +231,44 @@ test('enabling reduced motion during the catch makes release reach the current t
   await page.mouse.up()
   expect(await height(page)).toBe(330)
   expect(await page.evaluate(() => window.sheetTest.changes)).toEqual(['content'])
+})
+
+test('callbacks report Escape as back, handle keys, a drag, the backdrop and calls', async ({
+  page,
+}) => {
+  await setup(page, undefined, true)
+  const dismissals = () => page.evaluate(() => window.sheetTest.dismissals)
+  const reopen = async () => {
+    await page.evaluate(() => window.sheetTest.sheet.open('content'))
+    await expect.poll(() => height(page)).toBe(330)
+  }
+  await page.locator('#grip').focus()
+  await page.keyboard.press('ArrowDown')
+  await expect.poll(() => height(page)).toBe(150)
+  await page.keyboard.press('Escape')
+  await expect.poll(dismissals).toBe(1)
+  await reopen()
+  const box = (await page.locator('#stage').boundingBox())!
+  await page.mouse.move(box.x + 80, box.y + box.height - 300)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 80, box.y + box.height - 4, { steps: 6 })
+  await page.mouse.up()
+  await expect.poll(dismissals).toBe(2)
+  await reopen()
+  await page.mouse.click(box.x + 80, box.y + 20)
+  await expect.poll(dismissals).toBe(3)
+  expect(await page.evaluate(() => window.sheetTest.causes)).toEqual([
+    ['content', 'program'],
+    [150, 'accessibility'],
+    [null, 'back'],
+    ['content', 'program'],
+    [null, 'drag'],
+    ['content', 'program'],
+    [null, 'backdrop'],
+  ])
+  expect(await page.evaluate(() => window.sheetTest.dismissed)).toEqual([
+    'back',
+    'drag',
+    'backdrop',
+  ])
 })

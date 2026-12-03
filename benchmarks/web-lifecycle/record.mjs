@@ -25,19 +25,25 @@ const report = {
   recordings: [],
 }
 try {
-  for (const mode of [
-    'pointer',
-    'viewport',
-    'scopes',
-    'vue',
-    'overlay',
-    'shared',
-    'recipes',
-    'diagnostics',
-  ]) {
+  const selected = process.argv.slice(2)
+  for (const mode of selected.length
+    ? selected
+    : [
+        'pointer',
+        'viewport',
+        'arrival',
+        'scopes',
+        'vue',
+        'overlay',
+        'shared',
+        'recipes',
+        'diagnostics',
+      ]) {
+    const size =
+      mode === 'arrival' ? { width: 420, height: 760 } : { width: 900, height: 700 }
     const context = await browser.newContext({
-      viewport: { width: 900, height: 700 },
-      recordVideo: { dir: capture, size: { width: 900, height: 700 } },
+      viewport: size,
+      recordVideo: { dir: capture, size },
     })
     const page = await context.newPage(),
       errors = []
@@ -110,6 +116,12 @@ try {
       await page.waitForTimeout(600)
       await page.mouse.wheel(0, 350)
       await page.waitForTimeout(900)
+    } else if (mode === 'arrival') {
+      await page.locator('#scroller').hover()
+      for (let step = 0; step < 5; step++) {
+        await page.mouse.wheel(0, 380)
+        await page.waitForTimeout(1300)
+      }
     } else if (mode === 'scopes') {
       await click('retarget')
       await click('retarget', 200)
@@ -172,7 +184,9 @@ try {
     await page.close()
     await context.close()
     const raw = await video.path(),
-      output = `${root}.local/media/web-lifecycle-${mode}-chromium.mp4`
+      output = `${root}.local/media/${
+        mode === 'arrival' ? 'web-viewport-arrival' : `web-lifecycle-${mode}`
+      }-chromium.mp4`
     execFileSync('ffmpeg', [
       '-y',
       '-v',

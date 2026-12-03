@@ -219,6 +219,19 @@ try {
   console.log('Scaled duration', slow)
   assert(slow > 700 && slow < 1500, 'Scaled duration: ' + slow)
   motion.configure({ timeScale: 1 })
+  await wait(300)
+
+  status.Text = 'Instant pose, then motion in the same turn'
+  const pose = motion.animate({ x: 40 }, { reducedMotion: true })
+  const enter = motion.animate({ x: 0 }, { duration: 400, ease: 'linear' })
+  near(x(), 40, 0.01, 'posed x')
+  assert.equal(await pose.finished, true)
+  await wait(150)
+  const entering = x()
+  console.log('Same-turn entry', entering)
+  assert(entering > 0 && entering < 40, 'Enters from the posed x: ' + entering)
+  assert.equal(await done(enter), true)
+  near(x(), 0, 0.01, 'entered x')
   status.Text = 'Finished'
   await wait(650)
   if (recorder) {

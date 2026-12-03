@@ -62,6 +62,8 @@ Desde a **0.1.0-rc.4**, os insets de safe area vêm do host, em DIP. O Core já 
 <application android:enableOnBackInvokedCallback="true">
 ```
 
+A prévia vem ligada por padrão onde o manifest optar por ela: `predictiveBack` não precisa de valor, e `false` mantém o voltar como um fechamento único.
+
 ```ts
 const sheet = bottomSheet(panel, {
   backdrop,
@@ -71,7 +73,7 @@ const sheet = bottomSheet(panel, {
 
 <Clip name="bottom-sheet-predictive-back-android" caption="Emulador Android 16 (API 36): o gesto de voltar desloca o sheet em direção ao fechamento e o fundo acompanha; cancelar devolve o painel ao ponto de 50% e um segundo gesto confirma. Gestos de sistema injetados, velocidade original." />
 
-O progresso do gesto move o painel em direção à posição fechada por no máximo `distance`, sem passar do percurso que resta até fechar. O backdrop esmaece na mesma proporção desse percurso. Cada evento de voltar é aplicado nativamente, sem uma chamada JavaScript por amostra. Cancelar o gesto devolve o painel ao snap em que ele estava, com a mola do sheet. Confirmar continua o fechamento normal a partir da posição da prévia: `onChange(null)` e depois um único `onDismiss()` quando o painel assenta.
+O progresso do gesto move o painel em direção à posição fechada por no máximo `distance`, sem passar do percurso que resta até fechar. O backdrop esmaece na mesma proporção desse percurso. Cada evento de voltar é aplicado nativamente, sem uma chamada JavaScript por amostra. Cancelar o gesto devolve o painel ao snap em que ele estava, com a mola do sheet. Confirmar continua o fechamento normal a partir da posição da prévia: `onChange(null)` e depois um único `onDismiss()` quando o painel assenta, ambos com a causa `'back'`. `onBack` ainda pode [recusar o voltar](#change-cause).
 
 O voltar fecha o sheet de uma vez, como antes, quando não há o que antecipar:
 
@@ -87,11 +89,47 @@ Na API 34 ou superior, o sheet aberto responde ao voltar pelo `OnBackPressedDisp
 
 O [`bottomSheet`](./web-platforms#sheet) da Web não tem equivalente. Os navegadores informam uma navegação de volta depois que ela aconteceu e não expõem à página o progresso do gesto do sistema. [`predictiveBack()`](./predictive-back) continua sendo a API para superfícies que pertencem ao app.
 
+## Causas e recusa do voltar {#change-cause}
+
+**Código posterior à RC.19, ainda não publicado.** `onChange(point, cause)` e `onDismiss(cause)` recebem o que moveu ou fechou o sheet, para distinguir um voltar com prévia de um arraste:
+
+| `cause`           | Nativo                                                                          |
+| ----------------- | ------------------------------------------------------------------------------- |
+| `'drag'`          | Soltar um arraste, ou um toque que segura um painel fechando                    |
+| `'backdrop'`      | Tocar o backdrop                                                                |
+| `'back'`          | Voltar do Android: prévia confirmada, tecla voltar ou navegação por três botões |
+| `'accessibility'` | As ações Expandir, Recolher e Fechar do handle                                  |
+| `'program'`       | `open`, `snapTo`, `expand`, `collapse` ou `dismiss`                             |
+
+`onDismiss` recebe a causa que iniciou o fechamento que ele conclui; um `dismiss()` durante esse fechamento não a substitui. A causa é um argumento extra no fim, então callbacks sem parâmetros ou só com `point` continuam funcionando em TypeScript e JavaScript. `SheetChangeCause` é exportado por `@rafaelaugusto/jolt/bottom-sheet`.
+
+`onBack` roda antes de o voltar fechar um sheet aberto que pode ser fechado. Retorne `false` para mantê-lo aberto, por exemplo enquanto um formulário ou o roteador da aplicação reivindica o voltar:
+
+```ts
+const sheet = bottomSheet(panel, {
+  backdrop,
+  onBack: () => !draft.hasChanges, // false mantém o sheet aberto
+  onDismiss: (cause) => console.log('fechado por', cause),
+})
+```
+
+- Com prévia, `onBack` roda uma vez, quando o gesto confirma. Se retornar `false`, o painel volta da posição da prévia ao seu snap com a mola do sheet, o backdrop acompanha, e nem `onChange` nem `onDismiss` rodam. Um gesto cancelado não o chama.
+- Sem prévia (tecla voltar, navegação por três botões, abaixo da API 34, Reduzir movimento ou `predictiveBack: false`), `onBack` roda quando o voltar chega. Se retornar `false`, o sheet consome esse voltar e fica onde está: listeners de `activityBackPressedEvent` e handlers anteriores não são avisados, então um voltar recusado não sai também da página.
+- Qualquer outro retorno, inclusive `undefined`, fecha com a causa `'back'`. Se `onBack` lançar um erro, ele é escrito no `Trace` e o sheet fecha, para que o voltar nunca fique preso.
+
+`onBack` não é chamado para um sheet fechado ou que não pode ser fechado, nem para o voltar que esconde o teclado. O iOS não tem voltar do sistema, então ele nunca roda lá.
+
+<Clip name="bottom-sheet-back-reason-android" caption="Emulador Android 16 (API 36): com Hold back ligado, onBack retorna false e o painel da prévia volta ao snap de 50%; desligado, o mesmo voltar confirma e informa 'back'; depois, um arraste para baixo informa 'drag'. Gestos de voltar do sistema injetados e toques via adb, velocidade original. Não é um aparelho físico." />
+
+O [`bottomSheet`](./web-platforms#sheet) da Web informa as mesmas causas. Escape no handle informa `'back'`, e ArrowUp, ArrowDown, Home e End no handle informam `'accessibility'`. Ele não tem `onBack`: o navegador não deixa a página recusar uma navegação de volta antes que ela aconteça, e não há gesto do sistema para prever. Para manter o sheet aberto no Escape, chame `preventDefault()` num listener `keydown` de captura em um ancestral do handle; o sheet ignora uma tecla cujo padrão foi impedido.
+
+O [`JoltSheetModel`](./swiftui-geometry) do SwiftUI aceita `onChange: { point, cause in }` com `JoltSheetCause` e os mesmos cinco casos. O botão do handle, as ações de acessibilidade e as setas do macOS informam `.accessibility`, e o Escape do macOS informa `.back`. O `onChange` de um parâmetro continua compilando. Não há `onDismiss`, nem `onBack`, porque o iOS não tem voltar do sistema.
+
 ## Acessibilidade e ciclo de vida
 
 Desde a **0.1.0-rc.4** o handle recebe ações nativas: Expand quando existe um stop maior, Collapse quando existe um menor e Dismiss quando o sheet pode ser fechado, então um sheet de um snap só oferece Dismiss e o conjunto acompanha o stop selecionado. Ações existentes são preservadas. Traduza os textos com `accessibility: { label, expand, collapse, dismiss, value }`, em que `value(point)` formata o valor falado de cada stop e de `null` quando fechado ([texto de acessibilidade](./accessibility-text) lista os padrões de cada plataforma); sem ele o nome do stop é falado, e nada para um único stop. O voltar nativo só é interceptado enquanto o sheet está aberto e carregado. `returnFocus` indica o controle que deve recuperar o foco após o fechamento; sem ele, a receita captura o foco nativo atual. Reduced Motion segue a configuração do Jolt e a preferência do sistema.
 
-O controle expõe `isOpen`, `snapPoint`, `visibleHeight`, `paused` e `disposed`, além de `open`, `snapTo`, `expand`, `collapse`, `dismiss`, `remeasure`, `pause`, `play` e `dispose`. `onChange(point)` informa o snap escolhido, ou `null` ao solicitar fechamento; `onDismiss()` espera a conclusão.
+O controle expõe `isOpen`, `snapPoint`, `visibleHeight`, `paused` e `disposed`, além de `open`, `snapTo`, `expand`, `collapse`, `dismiss`, `remeasure`, `pause`, `play` e `dispose`. `onChange(point, cause)` informa o snap escolhido, ou `null` ao solicitar fechamento, com [sua causa](#change-cause); `onDismiss(cause)` espera a conclusão.
 
 O unload libera sessão de gestos, bindings e assinatura do teclado; o reload reconecta as mesmas views. O descarte restaura as propriedades de layout/acessibilidade administradas pela receita. Não anime simultaneamente o Y do painel ou a opacidade do backdrop com outro owner.
 

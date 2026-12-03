@@ -62,6 +62,8 @@ Desde **0.1.0-rc.4**, los insets del área segura provienen del host, en DIP. Co
 <application android:enableOnBackInvokedCallback="true">
 ```
 
+La vista previa está activada por defecto donde el manifest la habilita: `predictiveBack` no necesita valor, y `false` mantiene el retroceso como un cierre único.
+
 ```ts
 const sheet = bottomSheet(panel, {
   backdrop,
@@ -71,7 +73,7 @@ const sheet = bottomSheet(panel, {
 
 <Clip name="bottom-sheet-predictive-back-android" caption="Emulador Android 16 (API 36): el gesto de retroceso desplaza la hoja hacia el cierre y el fondo lo acompaña; al cancelar, el panel vuelve al punto del 50% y un segundo gesto confirma. Gestos del sistema inyectados, velocidad original." />
 
-El progreso del gesto mueve el panel hacia su posición cerrada como máximo `distance`, sin superar el recorrido que queda hasta cerrarse. El fondo se atenúa en la misma proporción de ese recorrido. Cada evento de retroceso se aplica de forma nativa, sin una llamada JavaScript por muestra. Cancelar el gesto devuelve el panel al snap en el que estaba, con el resorte de la hoja. Confirmarlo continúa el cierre normal desde la posición de la vista previa: `onChange(null)` y después un único `onDismiss()` cuando el panel se asienta.
+El progreso del gesto mueve el panel hacia su posición cerrada como máximo `distance`, sin superar el recorrido que queda hasta cerrarse. El fondo se atenúa en la misma proporción de ese recorrido. Cada evento de retroceso se aplica de forma nativa, sin una llamada JavaScript por muestra. Cancelar el gesto devuelve el panel al snap en el que estaba, con el resorte de la hoja. Confirmarlo continúa el cierre normal desde la posición de la vista previa: `onChange(null)` y después un único `onDismiss()` cuando el panel se asienta, ambos con la causa `'back'`. `onBack` todavía puede [rechazar el retroceso](#change-cause).
 
 El retroceso cierra la hoja de una vez, como antes, cuando no hay nada que anticipar:
 
@@ -87,11 +89,47 @@ En API 34 o posterior, la hoja abierta responde al retroceso mediante el `OnBack
 
 El [`bottomSheet`](./web-platforms#sheet) de Web no tiene equivalente. Los navegadores informan de una navegación hacia atrás cuando ya ocurrió y no exponen a la página el progreso del gesto del sistema. [`predictiveBack()`](./predictive-back) sigue siendo la API para las superficies que pertenecen a la app.
 
+## Causas y rechazo del retroceso {#change-cause}
+
+**Código posterior a RC.19, aún no publicado.** `onChange(point, cause)` y `onDismiss(cause)` reciben lo que movió o cerró la hoja, para distinguir un retroceso con vista previa de un arrastre:
+
+| `cause`           | Nativo                                                                                   |
+| ----------------- | ---------------------------------------------------------------------------------------- |
+| `'drag'`          | Soltar un arrastre, o un toque que atrapa un panel que se cierra                         |
+| `'backdrop'`      | Tocar el fondo                                                                           |
+| `'back'`          | Retroceso de Android: vista previa confirmada, tecla atrás o navegación con tres botones |
+| `'accessibility'` | Las acciones Expandir, Contraer y Descartar del handle                                   |
+| `'program'`       | `open`, `snapTo`, `expand`, `collapse` o `dismiss`                                       |
+
+`onDismiss` recibe la causa que inició el cierre que completa; un `dismiss()` durante ese cierre no la reemplaza. La causa es un argumento adicional al final, así que los callbacks sin parámetros o solo con `point` siguen funcionando en TypeScript y JavaScript. `SheetChangeCause` se exporta desde `@rafaelaugusto/jolt/bottom-sheet`.
+
+`onBack` se ejecuta antes de que el retroceso cierre una hoja abierta que puede cerrarse. Devuelva `false` para mantenerla abierta, por ejemplo mientras un formulario o el enrutador de la aplicación reclama el retroceso:
+
+```ts
+const sheet = bottomSheet(panel, {
+  backdrop,
+  onBack: () => !draft.hasChanges, // false mantiene la hoja abierta
+  onDismiss: (cause) => console.log('cerrada por', cause),
+})
+```
+
+- Con vista previa, `onBack` se ejecuta una vez, cuando el gesto se confirma. Si devuelve `false`, el panel vuelve desde la posición de la vista previa a su snap con el resorte de la hoja, el fondo lo sigue, y no se ejecutan ni `onChange` ni `onDismiss`. Un gesto cancelado no lo llama.
+- Sin vista previa (tecla atrás, navegación con tres botones, por debajo de la API 34, Reducir movimiento o `predictiveBack: false`), `onBack` se ejecuta cuando llega el retroceso. Si devuelve `false`, la hoja consume ese retroceso y se queda donde está: los listeners de `activityBackPressedEvent` y los handlers anteriores no reciben aviso, así que un retroceso rechazado no abandona también la página.
+- Cualquier otro valor, incluido `undefined`, cierra con la causa `'back'`. Si `onBack` lanza un error, se escribe en `Trace` y la hoja se cierra, para que el retroceso nunca quede bloqueado.
+
+`onBack` no se llama para una hoja cerrada o que no puede cerrarse, ni para el retroceso que oculta el teclado. iOS no tiene retroceso del sistema, así que allí nunca se ejecuta.
+
+<Clip name="bottom-sheet-back-reason-android" caption="Emulador de Android 16 (API 36): con Hold back activado, onBack devuelve false y el panel de la vista previa vuelve al snap del 50 %; desactivado, el mismo retroceso se confirma e informa 'back'; después, un arrastre hacia abajo informa 'drag'. Gestos de retroceso del sistema inyectados y toques con adb, a velocidad original. No es un dispositivo físico." />
+
+El [`bottomSheet`](./web-platforms#sheet) de Web informa las mismas causas. Escape en el handle informa `'back'`, y ArrowUp, ArrowDown, Home y End en el handle informan `'accessibility'`. No tiene `onBack`: el navegador no deja que una página rechace una navegación hacia atrás antes de que ocurra, y no hay gesto del sistema que previsualizar. Para mantener la hoja abierta con Escape, llame a `preventDefault()` desde un listener `keydown` de captura en un ancestro del handle; la hoja ignora una tecla cuyo comportamiento predeterminado se impidió.
+
+El [`JoltSheetModel`](./swiftui-geometry) de SwiftUI acepta `onChange: { point, cause in }` con `JoltSheetCause` y los mismos cinco casos. El botón del handle, las acciones de accesibilidad y las flechas de macOS informan `.accessibility`, y Escape en macOS informa `.back`. El `onChange` de un parámetro sigue compilando. No hay `onDismiss`, ni `onBack`, porque iOS no tiene retroceso del sistema.
+
 ## Accesibilidad y propiedad {#accessibility-and-ownership}
 
 Desde **0.1.0-rc.4** el identificador recibe acciones personalizadas nativas: expandir cuando existe un stop mayor, contraer cuando existe uno menor y descartar cuando la hoja puede cerrarse, así que una hoja de un solo snap ofrece solo descartar y el conjunto sigue al stop seleccionado. Se conservan las acciones personalizadas existentes. Localícelas con `accessibility: { label, expand, collapse, dismiss, value }`, donde `value(point)` formatea el valor hablado de cada stop y de `null` al cerrar ([texto de accesibilidad](./accessibility-text) lista los valores por defecto de cada plataforma); sin él se habla el nombre del stop, y nada con un solo stop; El reverso nativo solo se intercepta mientras la hoja está abierta y cargada. `returnFocus` identifica al abridor al que enfocarse después de un descarte completo. Sin él, la receta captura el enfoque nativo actual. Reduced Motion sigue la configuración de Jolt y la preferencia de plataforma.
 
-El controlador proporciona `isOpen`, `snapPoint`, `visibleHeight`, `paused` y `disposed`, además de `open`, `snapTo`, `expand`, `collapse`, `dismiss`, `remeasure`, `pause`, `play` y `dispose`. `onChange(point)` informa el complemento seleccionado, o `null` en una solicitud de cierre; `onDismiss()` espera a que se complete.
+El controlador proporciona `isOpen`, `snapPoint`, `visibleHeight`, `paused` y `disposed`, además de `open`, `snapTo`, `expand`, `collapse`, `dismiss`, `remeasure`, `pause`, `play` y `dispose`. `onChange(point, cause)` informa el snap seleccionado, o `null` en una solicitud de cierre, con [su causa](#change-cause); `onDismiss(cause)` espera a que se complete.
 
 La descarga libera la sesión de gestos nativos, enlaces y suscripción de teclado; recargar se vuelve a adjuntar a las mismas vistas. Para una instantánea de contenido, el contenido medido se alinea en la parte superior para que una lista corta conserve su altura intrínseca. La eliminación restaura esa alineación y las otras propiedades de diseño/accesibilidad que posee la receta. No animes simultáneamente su panel Y o la opacidad del fondo con otro propietario.
 

@@ -66,7 +66,7 @@ const entrance = owner.viewportEnter(cards, {
 })
 ```
 
-默认播放一次 `fadeInUp`。目标组固定且身份唯一；即使观察回调分批到达，stagger 仍采用原始组顺序。更换组时释放并重建 controller。`root`、`rootMargin`、`threshold`、`once` 和 `disabled` 配置观察。复用已有预设、关键帧、spring/tween 和 delay，不需要应用定时器。
+默认播放一次 `fadeInUp`。目标组固定且身份唯一；`stagger` 按[进入 ScrollView 可视区域的视图](./lists#viewport-enter)中的规则，只在一起进入的目标之间错开。更换组时释放并重建 controller。`root`、`rootMargin`、`threshold`、`once` 和 `disabled` 配置观察。复用已有预设、关键帧、spring/tween 和 delay，不需要应用定时器。
 
 配置前及 SSR 期间不会隐藏内容。不支持 IntersectionObserver 时保持可读。减少动态效果跳过装饰性进入，将仍由本次进入拥有的通道（包括透明度）置于终值，不覆盖应用更新后的可见性决定。播放中离开会取消待处理工作，仅结束仍拥有的通道，新所有者不受影响。进入动画自身 transform 越过阈值不视为新的滚动退出；真实 scroll/resize/layout 和 `refresh()` 会使该保护失效。
 

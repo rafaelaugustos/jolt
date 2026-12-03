@@ -29,6 +29,9 @@ let sheet: BottomSheet | undefined
 let content: StackLayout | undefined
 let count = 0
 let status: Label | undefined
+let events: Label | undefined
+let holdBack = false
+const calls: string[] = []
 let ready = false
 // `sheet-safe-area` covers the page edge to edge like an app overlay; `inset` keeps Core's
 // default, where the full-window host lays its children out inside the safe area. Read on
@@ -59,6 +62,10 @@ function button(text: string, run: () => void) {
   view.fontSize = 13
   view.on('tap', run)
   return view
+}
+function record(call: string) {
+  calls.push(call)
+  if (events) events.text = calls.slice(-3).join('\n')
 }
 function grow(amount = 6) {
   if (!content) return
@@ -96,17 +103,22 @@ function mount(event: EventData) {
   edgeToEdge = fullWindow && variant !== 'inset'
   const outer = event.object as GridLayout
   const controls = new GridLayout()
-  controls.columns = '*,*,*,*'
+  controls.columns = '*,*,*,*,*'
   controls.height = 48
   controls.margin = '0 12'
   const open = button('Open stays', () => sheet?.open('50%'))
   controls.addChild(open)
+  const hold = button('Hold back', () => {
+    holdBack = !holdBack
+    hold.text = holdBack ? 'Hold back ✓' : 'Hold back'
+  })
   for (const [i, view] of [
     button('Content', () => sheet?.open('content')),
     fullWindow
       ? button('Full', () => sheet?.open('100%'))
       : button('More stays', () => grow()),
     button('Close', () => sheet?.dismiss()),
+    hold,
   ].entries()) {
     GridLayout.setColumn(view, i + 1)
     controls.addChild(view)
@@ -162,6 +174,11 @@ function mount(event: EventData) {
   status.marginTop = 24
   status.color = new Color('#60766A')
   welcome.addChild(status)
+  events = label('', 15)
+  events.textWrap = true
+  events.fontWeight = '600'
+  events.marginTop = 8
+  welcome.addChild(events)
   host.addChild(welcome)
   const backdrop = new GridLayout()
   backdrop.backgroundColor = new Color('#10251B')
@@ -214,9 +231,17 @@ function mount(event: EventData) {
     keyboard: 'follow',
     safeArea: edgeToEdge ? insets : fullWindow ? undefined : { top: 0, bottom: 0 },
     accessibility: { label: 'Stays sheet' },
-    onChange(point) {
+    onChange(point, cause) {
       if (status)
         status.text = point === null ? 'Panel closed' : `Snap ${point} · ${count} stays`
+      record(`onChange(${point === null ? 'null' : `'${point}'`}, '${cause}')`)
+    },
+    onDismiss(cause) {
+      record(`onDismiss('${cause}')`)
+    },
+    onBack() {
+      record(holdBack ? 'onBack() → false, kept open' : 'onBack() → true')
+      return !holdBack
     },
   })
   if (launchArgument('bottom-sheet-checks') !== undefined) {

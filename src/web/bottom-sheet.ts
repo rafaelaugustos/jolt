@@ -3,6 +3,7 @@ import {
   releaseStop,
   sheetGeometry,
   validateSnaps,
+  type SheetChangeCause,
   type SheetSnap,
 } from '../core/sheet-geometry.js'
 import type { SpringParams } from '../core/spring.js'
@@ -14,6 +15,8 @@ import type { WebGestures } from './gestures.js'
 import { bounded } from './surface-effect.js'
 
 export type WebSheetSnap = SheetSnap
+/** `back` is Escape on the handle; browsers expose no system back gesture to a page. */
+export type WebSheetChangeCause = SheetChangeCause
 export interface WebBottomSheetOptions {
   /** A positioned, clipped host containing the panel as a direct child. */
   host: HTMLElement
@@ -39,8 +42,10 @@ export interface WebBottomSheetOptions {
     label?: string
     value?: (point: SheetSnap | null) => string | undefined
   }
-  onChange?: (point: SheetSnap | null) => void
-  onDismiss?: () => void
+  /** The selected snap, or `null` on a close request, with what caused the change. */
+  onChange?: (point: SheetSnap | null, cause: WebSheetChangeCause) => void
+  /** Called after a close settles, with the cause of that close. */
+  onDismiss?: (cause: WebSheetChangeCause) => void
 }
 export interface WebBottomSheet extends WebInteraction {
   readonly isOpen: boolean
@@ -130,7 +135,8 @@ export function createBottomSheet(
     held = false,
     contactOwnsSnap = false,
     point: SheetSnap | null = null,
-    wasOpen = false
+    wasOpen = false,
+    closeCause: SheetChangeCause = 'program'
   let focus: HTMLElement | undefined, gesture: WebGestures | undefined
   let binding: ReturnType<PlatformHost['bindLayer']> | undefined
   const keyboard = createKeyboardSubscription(() => {
@@ -211,11 +217,11 @@ export function createBottomSheet(
         wasOpen = false
         if (focus?.isConnected && panel.contains(host.document.activeElement))
           focus.focus({ preventScroll: true })
-        callback(options.onDismiss)
+        callback(() => options.onDismiss?.(closeCause))
       }
     }
   }
-  const move = (next: SheetSnap | null, immediate = false) => {
+  const move = (next: SheetSnap | null, cause: SheetChangeCause, immediate = false) => {
     if (ended) return
     const stop = next === null ? undefined : geometry.stops.find((s) => s.point === next)
     if (next !== null && !stop) throw new RangeError('Unknown sheet snap point.')
@@ -229,6 +235,7 @@ export function createBottomSheet(
       styles.set('visibility', 'visible')
     }
     const changed = point !== next
+    if (next === null && point !== null) closeCause = cause
     point = next
     if (immediate) {
       gesture?.jumpTo({ y: stop?.y ?? geometry.closedY })
@@ -240,7 +247,7 @@ export function createBottomSheet(
       gesture?.settleTo({ y: stop?.y ?? geometry.closedY })
     }
     display()
-    if (changed) callback(() => options.onChange?.(next))
+    if (changed) callback(() => options.onChange?.(next, cause))
   }
   function finishContact() {
     if (!contactOwnsSnap || ended || held || !gesture || gesture.contacts) return
@@ -249,7 +256,7 @@ export function createBottomSheet(
     // a drag. Resolve the current snap against the latest measurements.
     const stop = geometry.stops.find((s) => s.point === point)
     if (gesture.y.get() !== (stop?.y ?? geometry.closedY) || (point === null && wasOpen))
-      move(point)
+      move(point, 'drag')
   }
   function remeasure() {
     if (ended) return
@@ -271,7 +278,7 @@ export function createBottomSheet(
     styles.set('height', `${geometry.height + geometry.extension}px`)
     if (changed) gesture?.updateBounds(bounds())
     attr('aria-valuemax', String(Math.round(geometry.height)))
-    if (changed) move(point, true)
+    if (changed) move(point, 'program', true)
     else display()
   }
   function dispose() {
@@ -287,6 +294,22 @@ export function createBottomSheet(
     backdropStyles?.restore()
   }
   const ordered = () => [...geometry.stops].sort((a, b) => a.height - b.height)
+  const expand = (cause: SheetChangeCause) =>
+    move(
+      ordered().find((s) => s.height > control.visibleHeight + 1)?.point ??
+        ordered().at(-1)!.point,
+      cause,
+    )
+  const collapse = (cause: SheetChangeCause) =>
+    move(
+      ordered()
+        .reverse()
+        .find((s) => s.height < control.visibleHeight - 1)?.point ?? ordered()[0]!.point,
+      cause,
+    )
+  const dismiss = (cause: SheetChangeCause) => {
+    if (options.dismissible !== false) move(null, cause)
+  }
   const control: WebBottomSheet = {
     get disposed() {
       return ended
@@ -304,26 +327,12 @@ export function createBottomSheet(
       return gesture ? Math.max(0, geometry.height - gesture.y.get()) : 0
     },
     open(next = ordered()[0]!.point) {
-      move(next)
+      move(next, 'program')
     },
-    snapTo: (next) => move(next),
-    expand() {
-      move(
-        ordered().find((s) => s.height > control.visibleHeight + 1)?.point ??
-          ordered().at(-1)!.point,
-      )
-    },
-    collapse() {
-      move(
-        ordered()
-          .reverse()
-          .find((s) => s.height < control.visibleHeight - 1)?.point ??
-          ordered()[0]!.point,
-      )
-    },
-    dismiss() {
-      if (options.dismissible !== false) move(null)
-    },
+    snapTo: (next) => move(next, 'program'),
+    expand: () => expand('program'),
+    collapse: () => collapse('program'),
+    dismiss: () => dismiss('program'),
     remeasure,
     pause() {
       if (!ended) {
@@ -341,7 +350,7 @@ export function createBottomSheet(
       }
     },
     cancel() {
-      if (!ended) move(point)
+      if (!ended) move(point, 'program')
     },
     dispose,
   }
@@ -370,6 +379,7 @@ export function createBottomSheet(
         move(
           releaseStop(geometry, event.y, event.velocityY, options.dismissible !== false)
             ?.point ?? null,
+          'drag',
         )
       },
       onContactEnd: finishContact,
@@ -379,18 +389,18 @@ export function createBottomSheet(
     off.push(gesture.y.subscribe(display))
     const key = (event: KeyboardEvent) => {
       if (held || event.defaultPrevented) return
-      if (event.key === 'ArrowUp') control.expand()
-      else if (event.key === 'ArrowDown') control.collapse()
-      else if (event.key === 'Home') move(ordered()[0]!.point)
-      else if (event.key === 'End') move(ordered().at(-1)!.point)
-      else if (event.key === 'Escape') control.dismiss()
+      if (event.key === 'ArrowUp') expand('accessibility')
+      else if (event.key === 'ArrowDown') collapse('accessibility')
+      else if (event.key === 'Home') move(ordered()[0]!.point, 'accessibility')
+      else if (event.key === 'End') move(ordered().at(-1)!.point, 'accessibility')
+      else if (event.key === 'Escape') dismiss('back')
       else return
       event.preventDefault()
     }
     options.handle.addEventListener('keydown', key)
     off.push(() => options.handle.removeEventListener('keydown', key))
     const click = () => {
-      if (!held) control.dismiss()
+      if (!held) dismiss('backdrop')
     }
     options.backdrop?.addEventListener('click', click)
     off.push(() => options.backdrop?.removeEventListener('click', click))

@@ -34,9 +34,8 @@ final class SwiftUIAcceptance: XCTestCase {
       let start = scroll.coordinate(withNormalizedOffset: .init(dx: 0.8, dy: 0.8))
       start.press(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 0, dy: -420)), withVelocity: .slow, thenHoldForDuration: 0.2)
     #endif
-    Thread.sleep(forTimeInterval: 0.8)
-    XCTAssertLessThan(handle.frame.midY, compact - 100)
-    let expanded = handle.frame.midY
+    XCTAssertTrue(wait { handle.frame.midY < compact - 100 })
+    let expanded = resting { handle.frame.midY }
     // Content must already have scrolled during that first contact.
     XCTAssertLessThan(expand.frame.midY, handle.frame.maxY + 30)
     #if os(iOS)
@@ -53,8 +52,7 @@ final class SwiftUIAcceptance: XCTestCase {
       })
       scroll.scroll(byDeltaX: 0, deltaY: compactControlY - controlY)
     #endif
-    Thread.sleep(forTimeInterval: 0.7)
-    XCTAssertGreaterThan(handle.frame.midY, expanded + 40)
+    XCTAssertTrue(wait { handle.frame.midY > expanded + 40 })
     // Existing action controls still receive an ordinary tap after pan recognition.
     clickSheetControl(app.buttons["panel-expand"])
     XCTAssertTrue(wait { handle.frame.midY < compact - 100 })
@@ -64,8 +62,7 @@ final class SwiftUIAcceptance: XCTestCase {
     #if os(iOS)
       let reverseStart = CGPoint(x: scroll.frame.midX, y: scroll.frame.maxY - 30)
       XCTAssertNil(JoltScrollContact(reverseStart, CGPoint(x: 0, y: -420), CGPoint(x: 0, y: 360), 0.1))
-      Thread.sleep(forTimeInterval: 0.7)
-      XCTAssertGreaterThan(handle.frame.midY, expanded + 40)
+      XCTAssertTrue(wait { handle.frame.midY > expanded + 40 })
     #endif
     click(app.buttons["panel-mount"])
     click(app.buttons["panel-mount"])
@@ -327,6 +324,17 @@ final class SwiftUIAcceptance: XCTestCase {
       attachment.lifetime = .keepAlways
       activity.add(attachment)
     }
+  }
+  @MainActor private func resting(_ read: () -> CGFloat) -> CGFloat {
+    var last = read()
+    for _ in 0..<40 {
+      Thread.sleep(forTimeInterval: 0.25)
+      let current = read()
+      if abs(current - last) < 0.5 { return current }
+      last = current
+    }
+    XCTFail("Still moving at \(last)")
+    return last
   }
   @MainActor private func click(_ element: XCUIElement) {
     #if os(macOS)
@@ -814,8 +822,8 @@ final class SwiftUIAcceptance: XCTestCase {
     XCTAssertTrue(wait { handle.frame.midY < compactY - 100 })
     XCTAssertTrue(wait { handle.value as? String == "Mostly open" })
     click(app.buttons["panel-expand"])
-    Thread.sleep(forTimeInterval: 0.5)
-    let expandedY = handle.frame.midY
+    XCTAssertTrue(wait { (handle.value as? String)?.hasSuffix(" points") == true })
+    let expandedY = resting { handle.frame.midY }
     let firstStop = app.descendants(matching: .any)["panel-stop-1"].firstMatch
     let firstStopY = firstStop.frame.midY
     #if os(iOS)
@@ -1046,11 +1054,11 @@ final class SwiftUIAcceptance: XCTestCase {
     click(app.buttons["text-letter"])
     XCTAssertTrue(label(app, "text-status").contains("letter"), label(app, "text-status"))
     XCTAssertTrue(spoken(sentence).contains(words), spoken(sentence))
-    XCTAssertEqual(sentence.frame.minY, frame.minY)
-    XCTAssertEqual(sentence.frame.width, frame.width)
-    XCTAssertEqual(app.buttons["text-word"].frame, below)
     XCTAssertTrue(wait { self.label(app, "text-status").contains("letter · completed") })
+    let shift = app.descendants(matching: .any)["text-layout"].firstMatch
+    XCTAssertEqual(shift.label, "Layout shift 0.0")
     XCTAssertEqual(sentence.frame, frame)
+    XCTAssertEqual(app.buttons["text-word"].frame, below)
     click(app.buttons["text-word"])
     Thread.sleep(forTimeInterval: 0.5)
     click(app.buttons["text-replay"])
@@ -1111,6 +1119,10 @@ final class SwiftUIAcceptance: XCTestCase {
       guard let start = text.range(of: axis + " ") else { return .nan }
       return Double(text[start.upperBound...].prefix { $0 != " " }) ?? .nan
     }
+    func settled(_ axis: String, _ target: Double) -> Bool {
+      let state = app.descendants(matching: .any)["tilt-state"].firstMatch
+      return angle(axis) == target && state.label.contains(axis + " completed")
+    }
     func taps() -> String {
       String(label(app, "tilt-status").split(separator: "Taps ").last ?? "")
         .trimmingCharacters(in: .whitespaces)
@@ -1136,20 +1148,16 @@ final class SwiftUIAcceptance: XCTestCase {
     }
     cue("start")
     click(app.buttons["tilt-y"])
-    XCTAssertTrue(wait { angle("rotateY") == -55 }, label(app, "tilt-status"))
-    Thread.sleep(forTimeInterval: 1)
+    XCTAssertTrue(wait { settled("rotateY", -55) }, label(app, "tilt-status"))
     let near = card.frame
     XCTAssertEqual(near.width, 109.9, accuracy: 1.5)
     XCTAssertGreaterThan(near.maxY, layout.maxY + 10)
     click(app.buttons["tilt-x"])
-    Thread.sleep(forTimeInterval: 0.25)
-    XCTAssertGreaterThan(angle("rotateX"), 5)
+    XCTAssertTrue(wait { angle("rotateX") > 5 }, label(app, "tilt-status"))
     XCTAssertEqual(angle("rotateY"), -55)
     click(app.buttons["level-x"])
     XCTAssertEqual(angle("rotateY"), -55)
-    XCTAssertTrue(wait { angle("rotateX") == 0 }, label(app, "tilt-status"))
-    Thread.sleep(forTimeInterval: 1.2)
-    XCTAssertEqual(angle("rotateX"), 0)
+    XCTAssertTrue(wait { settled("rotateX", 0) }, label(app, "tilt-status"))
     XCTAssertEqual(angle("rotateY"), -55)
     XCTAssertEqual(card.frame.width, near.width, accuracy: 1)
     press(0, 0)

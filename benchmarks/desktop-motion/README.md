@@ -8,6 +8,8 @@ On a macOS GUI session with Node 22, run `node benchmarks/desktop-motion/appkit.
 
 `appkit-origin.mjs` and `windows-origin.mjs` check the pivot. On AppKit the script reads the presented layer frame every 12 ms while `scaleX`, `scale` and `rotate` play, resizes the view while it is scaled, switches to a top-left origin, and checks a view outside a window and one inside a flipped superview. It takes the same optional recording path. On Windows the script reads the transformed centre through `TransformToVisual` while scaled and rotated, before and after a resize, checks a top-left origin and that disposal restores the element's `RenderTransformOrigin`.
 
+`appkit-instant.mjs` places a property without playback and starts an animation in the same turn. In an offscreen window, after a frame change, it reads the keyframes Core Animation received and checks that they start at the placed value. Then it plays the recorded demo: a number placed below its slot and a word placed to the left, each moving back in the same turn. It takes the same optional recording path. `windows-recipes.mjs` runs the same pair on Windows and reads `TranslateTransform.X` during playback.
+
 The Windows example needs Node 22, Windows XAML Islands and a prepared host executable. From the repository root on Windows run the following commands.
 
 ```powershell

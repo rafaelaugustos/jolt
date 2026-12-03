@@ -5,6 +5,12 @@ public typealias JoltSheetSnap = JoltCore.JoltSheetSnap
 public typealias JoltSheetGeometry = JoltCore.JoltSheetGeometry
 
 /// A finite, scoped panel. Heights and velocities use Apple points and points/second.
+/// What moved or closed a panel: a `drag`, a `backdrop` tap, `back` (Escape on macOS), a handle
+/// `accessibility` action, button or arrow command, or a `program` call.
+public enum JoltSheetCause: String, Sendable, CaseIterable {
+  case drag, backdrop, back, accessibility, program
+}
+
 @MainActor public final class JoltSheetModel: ObservableObject, JoltResource {
   public let snaps: [JoltSheetSnap]
   public let dismissible: Bool
@@ -34,16 +40,25 @@ public typealias JoltSheetGeometry = JoltCore.JoltSheetGeometry
   let clock: JoltClock
   var inputRevision: Int { revision }
   private let transition: JoltTransition
-  private let onChange: @MainActor (JoltSheetSnap?) -> Void
+  private let onChange: @MainActor (JoltSheetSnap?, JoltSheetCause) -> Void
   private var observation: JoltObservation?
   private var origin = 0.0
   private var reduced = false
   private var updating = false
   private var revision = 0
-  public init(
+  public convenience init(
     snaps: [JoltSheetSnap], dismissible: Bool = true,
     transition: JoltTransition = .spring(.snappy), clock: JoltClock = .shared,
     onChange: @escaping @MainActor (JoltSheetSnap?) -> Void = { _ in }
+  ) throws {
+    try self.init(
+      snaps: snaps, dismissible: dismissible, transition: transition, clock: clock,
+      onChange: { point, _ in onChange(point) })
+  }
+  public init(
+    snaps: [JoltSheetSnap], dismissible: Bool = true,
+    transition: JoltTransition = .spring(.snappy), clock: JoltClock = .shared,
+    onChange: @escaping @MainActor (JoltSheetSnap?, JoltSheetCause) -> Void
   ) throws {
     try JoltSheetGeometry.validate(snaps)
     self.snaps = snaps
@@ -89,13 +104,14 @@ public typealias JoltSheetGeometry = JoltCore.JoltSheetGeometry
   public func snapTo(_ point: JoltSheetSnap) throws {
     guard !disposed else { throw JoltError.disposed }
     guard snaps.contains(point) else { throw JoltError.invalidMotion }
-    try move(to: point, velocity: nil)
+    try move(to: point, velocity: nil, cause: .program)
   }
-  public func dismiss() {
+  public func dismiss() { dismiss(.program) }
+  func dismiss(_ cause: JoltSheetCause) {
     guard !disposed, dismissible else { return }
-    try? move(to: nil, velocity: nil)
+    try? move(to: nil, velocity: nil, cause: cause)
   }
-  private func move(to point: JoltSheetSnap?, velocity: Double?) throws {
+  private func move(to point: JoltSheetSnap?, velocity: Double?, cause: JoltSheetCause) throws {
     revision += 1
     let epoch = revision
     updating = true
@@ -110,24 +126,26 @@ public typealias JoltSheetGeometry = JoltCore.JoltSheetGeometry
     }
     updating = false
     objectWillChange.send()
-    if !disposed, revision == epoch { onChange(point) }
+    if !disposed, revision == epoch { onChange(point, cause) }
   }
-  public func expand() {
-    guard let geometry else { return }
+  public func expand() { expand(.program) }
+  func expand(_ cause: JoltSheetCause) {
+    guard let geometry, !disposed else { return }
     let height = geometry.stops.first { $0.point == snapPoint }?.height ?? 0
     if let next = geometry.stops.filter({ $0.height > height + 0.5 }).min(by: {
       $0.height < $1.height
     }) {
-      try? snapTo(next.point)
+      try? move(to: next.point, velocity: nil, cause: cause)
     }
   }
-  public func collapse() {
-    guard let geometry else { return }
+  public func collapse() { collapse(.program) }
+  func collapse(_ cause: JoltSheetCause) {
+    guard let geometry, !disposed else { return }
     let height = geometry.stops.first { $0.point == snapPoint }?.height ?? 0
     if let next = geometry.stops.filter({ $0.height < height - 0.5 }).max(by: {
       $0.height < $1.height
     }) {
-      try? snapTo(next.point)
+      try? move(to: next.point, velocity: nil, cause: cause)
     }
   }
   @discardableResult public func beginDrag() -> Bool {
@@ -162,7 +180,7 @@ public typealias JoltSheetGeometry = JoltCore.JoltSheetGeometry
     }
     let point = try? geometry.release(at: position, velocity: velocity, dismissible: dismissible)?
       .point
-    try? move(to: point, velocity: max(-4000, min(4000, velocity)))
+    try? move(to: point, velocity: max(-4000, min(4000, velocity)), cause: .drag)
   }
   public func cancel() {
     guard !disposed else { return }

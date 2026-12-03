@@ -221,6 +221,20 @@ owner.animate({ x: 240 }, 'bouncy')
 
 Under reduced motion, translation, scale and rotation jump to their end values and opacity keeps its duration, as on [mobile and the Web](./configure#reduced-motion). `reducedMotion: 'user'` follows the system setting and observes it while the owner is alive: AppKit listens for the workspace accessibility notification and Windows for `UISettings.AnimationsEnabledChanged`, and both read the setting again at every `animate()`, `play()` and `resume()`. A change during playback finishes the running spatial tracks at their end values; opacity continues. `'always'` and `'never'` override the setting. `reducedMotion: true` in one call places all of its values, opacity included, without playback.
 
+A change without playback, from `reducedMotion: true` in one call or a `duration` of 0, can be followed by an animation in the same turn. The animation starts from the placed value, so a view already on screen can be re-posed and moved in without waiting a frame.
+
+```ts
+label.stringValue = '2'
+owner.animate({ y: -36, opacity: 0 }, { reducedMotion: true })
+owner.animate({ y: 0, opacity: 1 }, { duration: 420, ease: 'easeOut' })
+```
+
+Core Animation shows a model change on the presentation layer only after the transaction commits. While no animation runs on a property, AppKit reads its start from the model layer. While a Jolt animation or a host animation runs on the layer, AppKit reads the presentation layer, so springs still take over from the presented value and velocity. Windows needs no such step: it reads the XAML property, which holds the new value as soon as it is set, and passes the start to the storyboard as its first keyframe.
+
+<Clip name="desktop-instant-pose-appkit" caption="macOS 26.6, AppKit, real window: five times, a number is placed below its slot and transparent and a word to the left, then both move back in the same turn. The Windows owner is not shown." />
+
+`benchmarks/desktop-motion/appkit-instant.mjs` repeats the reported case in an offscreen window on macOS 26.6, after a frame change. `animate('x', 40, { reducedMotion: true })` followed by `animate('x', 0, { duration: 400 })` produces keyframes 40, 32.06, 24.87… instead of 0, 0. A driver unit test covers both entries. `windows-recipes.mjs` runs the same pair in the Windows Server 2025 workflow; it was not run on a local Windows host.
+
 `timeScale` is an owner option: `0.5` plays tracks at half speed. `owner.configure({ timeScale, reducedMotion })` changes either one; a new time scale applies to tracks created afterwards. The mobile `configure()` is not shared with the desktop entries.
 
 `owner.suspend()` holds every running track at its presented value and `owner.resume()` plays the remaining time of each. Tracks created while suspended wait for `resume()`. A handle paused with `pause()` stays paused. `finished` stays pending while a track is held. `owner.stop()` cancels all tracks, `owner.stop(['x', 'scale'])` cancels the listed ones, and `dispose()` cancels everything and removes the system observer.

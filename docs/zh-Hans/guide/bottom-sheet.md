@@ -62,6 +62,8 @@ scope.dispose()
 <application android:enableOnBackInvokedCallback="true">
 ```
 
+只要清单启用了它，预览默认开启：`predictiveBack` 无需设置，`false` 会让返回保持为一次性关闭。
+
 ```ts
 const sheet = bottomSheet(panel, {
   backdrop,
@@ -71,7 +73,7 @@ const sheet = bottomSheet(panel, {
 
 <Clip name="bottom-sheet-predictive-back-android" caption="Android 16（API 36）模拟器：返回手势带动面板向关闭位置移动，背景随之变化；取消后面板弹回 50% 停靠点，第二次手势完成关闭。注入的系统手势，原始速度。" />
 
-返回进度会把面板朝关闭位置移动，最多移动 `distance`，且不会超过到关闭位置的剩余行程。背景按该行程的相同比例变淡。每个返回事件都在原生侧应用，不会为每个采样调用 JavaScript。取消手势时，面板使用工作表的弹簧回到原来的吸附点。提交后，从预览位置继续正常的关闭流程：先 `onChange(null)`，面板稳定后调用一次 `onDismiss()`。
+返回进度会把面板朝关闭位置移动，最多移动 `distance`，且不会超过到关闭位置的剩余行程。背景按该行程的相同比例变淡。每个返回事件都在原生侧应用，不会为每个采样调用 JavaScript。取消手势时，面板使用工作表的弹簧回到原来的吸附点。提交后，从预览位置继续正常的关闭流程：先 `onChange(null)`，面板稳定后调用一次 `onDismiss()`，两者的原因都是 `'back'`。`onBack` 仍可[拒绝这次返回](#change-cause)。
 
 在没有可预览内容时，返回仍像以前一样一次性关闭工作表：
 
@@ -87,11 +89,47 @@ const sheet = bottomSheet(panel, {
 
 Web 的 [`bottomSheet`](./web-platforms#sheet) 没有对应功能。浏览器只在返回导航发生之后才通知页面，不会向页面暴露系统手势的进度。对于应用自己拥有的表面，仍使用 [`predictiveBack()`](./predictive-back)。
 
+## 变化原因与拒绝返回 {#change-cause}
+
+**RC.19 之后的源码更新，尚未发布。** `onChange(point, cause)` 和 `onDismiss(cause)` 会收到移动或关闭工作表的原因，从而区分带预览的返回和拖动：
+
+| `cause`           | 原生                                                |
+| ----------------- | --------------------------------------------------- |
+| `'drag'`          | 松开拖动，或在面板关闭途中按住它的触摸              |
+| `'backdrop'`      | 点击背景                                            |
+| `'back'`          | Android 返回：已提交的预览、返回键或三按钮导航      |
+| `'accessibility'` | handle 的展开、收起和关闭操作                       |
+| `'program'`       | `open`、`snapTo`、`expand`、`collapse` 或 `dismiss` |
+
+`onDismiss` 收到的是发起它所完成的那次关闭的原因；关闭过程中再调用 `dismiss()` 不会替换它。原因是追加在末尾的参数，因此没有参数或只接收 `point` 的回调在 TypeScript 和 JavaScript 中照常工作。`SheetChangeCause` 从 `@rafaelaugusto/jolt/bottom-sheet` 导出。
+
+`onBack` 在返回关闭一个打开且可关闭的工作表之前运行。返回 `false` 可让它保持打开，例如表单或应用的路由器需要处理返回时：
+
+```ts
+const sheet = bottomSheet(panel, {
+  backdrop,
+  onBack: () => !draft.hasChanges, // false 会让工作表保持打开
+  onDismiss: (cause) => console.log('关闭原因', cause),
+})
+```
+
+- 有预览时，`onBack` 在手势提交时运行一次。如果返回 `false`，面板用工作表的弹簧从预览位置弹回吸附点，背景随之变化，`onChange` 和 `onDismiss` 都不会运行。取消的手势不会调用它。
+- 没有预览时（返回键、三按钮导航、低于 API 34、减少动态效果或 `predictiveBack: false`），`onBack` 在返回到达时运行。如果返回 `false`，工作表会消费这次返回并停在原处：`activityBackPressedEvent` 监听器和更早的处理器不会收到通知，因此被拒绝的返回不会同时离开页面。
+- 其他任何返回值（包括 `undefined`）都会以原因 `'back'` 关闭。如果 `onBack` 抛出错误，错误会写入 `Trace`，工作表随后关闭，返回不会被卡住。
+
+对于已关闭或不可关闭的工作表，以及用于隐藏键盘的返回，不会调用 `onBack`。iOS 没有系统返回，因此它在 iOS 上从不运行。
+
+<Clip name="bottom-sheet-back-reason-android" caption="Android 16（API 36）模拟器：开启 Hold back 时，onBack 返回 false，预览中的面板弹回 50% 吸附点；关闭后，同样的返回会提交并报告 'back'；随后向下拖动报告 'drag'。注入的系统返回手势和 adb 触摸输入，原速播放。不是实体设备。" />
+
+Web 的 [`bottomSheet`](./web-platforms#sheet) 报告相同的原因。handle 上的 Escape 报告 `'back'`，handle 上的 ArrowUp、ArrowDown、Home 和 End 报告 `'accessibility'`。它没有 `onBack`：浏览器不允许页面在返回导航发生之前拒绝它，也没有可预览的系统手势。要在按 Escape 时保持工作表打开，请在 handle 的祖先上用捕获阶段的 `keydown` 监听器调用 `preventDefault()`；工作表会忽略默认行为已被阻止的按键。
+
+SwiftUI 的 [`JoltSheetModel`](./swiftui-geometry) 接受 `onChange: { point, cause in }`，使用 `JoltSheetCause` 和相同的五种情况。handle 按钮、辅助功能操作和 macOS 方向键报告 `.accessibility`，macOS 的 Escape 报告 `.back`。单参数的 `onChange` 仍可编译。它没有 `onDismiss`，也没有 `onBack`，因为 iOS 没有系统返回。
+
 ## 可访问性和所有权 {#accessibility-and-ownership}
 
 自 **0.1.0-rc.4** 起，句柄接收原生自定义操作：存在更大的停靠点时提供展开，存在更小的停靠点时提供折叠，可关闭时提供关闭，因此单一吸附点的工作表只提供关闭，并且操作集合随所选停靠点变化。现有的自定义操作将被保留。使用 `accessibility: { label, expand, collapse, dismiss, value }` 本地化它们，其中 `value(point)` 为每个停靠点以及关闭时的 `null` 生成朗读值（各平台的默认值见[无障碍文本](./accessibility-text)）；未提供时朗读停靠点名称，单一停靠点则不朗读；原生返回仅在工作表打开并加载时被拦截。 `returnFocus` 在完成解雇后确定要关注的开场球员。如果没有它，配方就会抓住当前的本地焦点。减少运动遵循 Jolt 的配置和平台偏好。
 
-控制器提供`isOpen`、`snapPoint`、`visibleHeight`、`paused`和`disposed`，以及`open`、`snapTo`、`expand`、`collapse`、 `dismiss`、`remeasure`、`pause`、`play` 和 `dispose`。 `onChange(point)` 报告选定的快照，或 `null` 报告关闭请求； `onDismiss()` 等待完成。
+控制器提供`isOpen`、`snapPoint`、`visibleHeight`、`paused`和`disposed`，以及`open`、`snapTo`、`expand`、`collapse`、 `dismiss`、`remeasure`、`pause`、`play` 和 `dispose`。 `onChange(point, cause)` 报告选定的吸附点，或用 `null` 报告关闭请求，并附带[原因](#change-cause)；`onDismiss(cause)` 等待完成。
 
 卸载释放原生手势会话、绑定和键盘订阅；重新加载会重新附加到相同的视图。对于内容快照，测量的内容与顶部对齐，因此短列表保留其固有高度。处置会恢复该对齐方式以及配方拥有的其他布局/可访问性属性。不要与其他所有者同时为其面板 Y 或背景不透明度设置动画。
 

@@ -70,7 +70,11 @@ const entrance = viewportEnter(cards, 'fadeInUp', {
 
 <Clip name="viewport-enter-android" caption="Emulador Android 16 (API 36): las mismas tarjetas entrando con deslizamientos reales por ADB y repitiendo la entrada al volver con once: false. Velocidad original." />
 
-Los objetivos son vistas o refs. La animación son keyframes o un preset, `fadeInUp` si se omite. Los objetivos que entran en la misma pasada se separan con `stagger`.
+Los objetivos son vistas o refs. La animación son keyframes o un preset, `fadeInUp` si se omite.
+
+`stagger` separa los objetivos que entran en la misma pasada, según su orden en la lista que pasaste. Un objetivo que entra solo empieza de inmediato, por abajo que esté en la lista, y `from` cuenta dentro de la pasada. Los objetivos ya visibles cuando empieza la entrada forman la primera pasada y se escalonan entre sí. El `viewportEnter()` de la Web sigue la misma regla, y cada callback del `IntersectionObserver` es una pasada.
+
+<Clip name="web-viewport-arrival-chromium" caption="Chromium 156 en macOS arm64, desplazamiento real con la rueda del ratón en el laboratorio Web de ciclo de vida: las dos tarjetas visibles al inicio se escalonan, las que entran solas empiezan de inmediato y tres bloques que llegan juntos se suceden cada 160 ms. Velocidad original; entrada con rueda, no táctil." />
 
 | Opción       | Por defecto                          | Significado                                                                                                         |
 | ------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |

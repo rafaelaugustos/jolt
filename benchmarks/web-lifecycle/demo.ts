@@ -17,8 +17,9 @@ export function demo(lab: LifecycleLab) {
     advancedDemo(lab, mode, control)
     return
   }
-  lab.scroller.style.display = mode === 'viewport' ? 'block' : 'none'
-  lab.region.style.display = mode === 'vue' || mode === 'viewport' ? 'none' : 'grid'
+  const scrolling = mode === 'viewport' || mode === 'arrival'
+  lab.scroller.style.display = scrolling ? 'block' : 'none'
+  lab.region.style.display = mode === 'vue' || scrolling ? 'none' : 'grid'
   lab.sibling.style.display = mode === 'scopes' ? 'inline-block' : 'none'
   if (mode === 'pointer') {
     title.textContent = 'Follow, press, pulse'
@@ -49,7 +50,7 @@ export function demo(lab: LifecycleLab) {
   } else if (mode === 'viewport') {
     title.textContent = 'Enter when visible'
     description.textContent =
-      'Scroll the cards into view. Their stable order sets the stagger; scrolling out cancels pending entrances.'
+      'Scroll the cards into view. Cards that arrive together stagger in arrival order; scrolling out cancels pending entrances.'
     lab.scroller.style.height = '330px'
     lab.scroller.style.width = '600px'
     lab.rt.viewportEnter(lab.cards, {
@@ -67,6 +68,42 @@ export function demo(lab: LifecycleLab) {
       lab.rt.configure({ reducedMotion: 'always' })
       status.textContent = 'Content remains readable without decorative entrances.'
     })
+  } else if (mode === 'arrival') {
+    title.textContent = 'Arrival order'
+    description.textContent =
+      'A card that scrolls in alone starts at once. Tiles that arrive in the same pass follow one another by 160 ms.'
+    document.body.style.padding = '20px'
+    Object.assign(lab.scroller.style, {
+      height: '500px',
+      width: '100%',
+      overscrollBehavior: 'contain',
+    })
+    const gap = '<div style="height: 300px"></div>'
+    const card = (label: string, note: string) =>
+      `<div class="card arrival"><strong>${label}</strong> · ${note}</div>`
+    const tile = (label: string) =>
+      `<div class="card arrival" style="flex: 1; text-align: center"><strong>${label}</strong></div>`
+    lab.scroller.innerHTML = [
+      card('01', 'visible at start'),
+      card('02', 'visible at start'),
+      gap,
+      gap,
+      card('03', 'alone'),
+      gap,
+      card('04', 'alone'),
+      gap,
+      `<div style="display: flex; gap: 10px">${tile('05')}${tile('06')}${tile('07')}</div>`,
+      gap,
+      card('08', 'alone'),
+      gap,
+    ].join('')
+    lab.rt.viewportEnter([...lab.scroller.querySelectorAll<HTMLElement>('.arrival')], {
+      root: lab.scroller,
+      threshold: 0.6,
+      keyframes: { y: [48, 0], opacity: [0, 1] },
+      transition: { duration: 700, stagger: 160 },
+    })
+    status.textContent = 'Card 08 is the eighth target and still starts at once.'
   } else if (mode === 'scopes') {
     title.textContent = 'One runtime, independent owners'
     description.textContent =

@@ -1,4 +1,9 @@
 export type SheetSnap = number | `${number}%` | 'content'
+/**
+ * What moved or closed a sheet: a touch or pointer `drag`, a `backdrop` tap, `back` (Android
+ * back, Escape), an `accessibility` action on the handle, or a `program` call.
+ */
+export type SheetChangeCause = 'drag' | 'backdrop' | 'back' | 'accessibility' | 'program'
 
 export interface SheetStop {
   point: SheetSnap

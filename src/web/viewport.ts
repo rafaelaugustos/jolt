@@ -1,3 +1,4 @@
+import { arrivalDelays, type StaggerInput } from '../core/stagger.js'
 import type { WebAnimation } from './public.js'
 import type { AnimateOptions, Keyframes, SpringName } from './types.js'
 
@@ -26,7 +27,9 @@ export interface ViewportHost {
   alive(): boolean
   reduced(): boolean
   preference(listener: () => void): () => void
-  play(index: number): WebAnimation
+  /** Spacing for the targets that enter in one observer pass. */
+  stagger?: StaggerInput
+  play(index: number, delay: number): WebAnimation
   forget(): void
 }
 
@@ -143,9 +146,9 @@ export function createViewportEntrance(
       }
     cleanCompleted()
   }
-  const start = (state: State) => {
+  const start = (state: State, delay: number) => {
     if (state.animation || state.removed || (once && state.done)) return
-    const animation = host.play(state.index)
+    const animation = host.play(state.index, delay)
     state.animation = animation
     state.epoch = geometryEpoch
     void animation.finished.then((completed) => {
@@ -180,7 +183,7 @@ export function createViewportEntrance(
           return
         const latest = new Map<Element, IntersectionObserverEntry>()
         for (const record of records) latest.set(record.target, record)
-        // Stable input identity/order; delays were compiled for the entire group.
+        const entering: State[] = []
         for (const state of states) {
           const record = latest.get(state.target)
           if (!record || state.removed || (once && state.done)) continue
@@ -199,14 +202,16 @@ export function createViewportEntrance(
           if (!visible && state.animation && state.epoch === geometryEpoch) continue
           if (visible === state.visible) continue
           state.visible = visible
-          if (visible) {
-            try {
-              start(state)
-            } catch (error) {
-              controller.dispose()
-              throw error
-            }
-          } else stop(state)
+          if (!visible) stop(state)
+          else if (!state.animation && !state.removed && !(once && state.done))
+            entering.push(state)
+        }
+        const delays = arrivalDelays(host.stagger, entering.length)
+        try {
+          entering.forEach((state, index) => start(state, delays[index]!))
+        } catch (error) {
+          controller.dispose()
+          throw error
         }
       },
       { root: options.root, rootMargin: options.rootMargin, threshold },

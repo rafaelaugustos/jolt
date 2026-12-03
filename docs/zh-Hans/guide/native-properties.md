@@ -221,6 +221,20 @@ owner.animate({ x: 240 }, 'bouncy')
 
 启用减少动态效果时，平移、缩放和旋转直接跳到终值，透明度保持其时长，与[移动端和 Web](./configure#reduced-motion) 一致。`reducedMotion: 'user'` 跟随系统设置，并在控制器存续期间持续监听：AppKit 监听 workspace 的辅助功能通知，Windows 监听 `UISettings.AnimationsEnabledChanged`，两者还会在每次 `animate()`、`play()` 和 `resume()` 时重新读取该设置。播放期间发生变化时，正在播放的空间通道在终值结束，透明度继续播放。`'always'` 和 `'never'` 会覆盖系统设置。在某次调用中传入 `reducedMotion: true`，会不经播放直接应用该调用的所有值，包括透明度。
 
+不经播放的变化（某次调用中的 `reducedMotion: true` 或 `duration` 为 0）之后，可以在同一轮中紧接着开始动画。动画从刚放置的值开始，因此已显示在屏幕上的视图可以重新放置并移入，无需等待一帧。
+
+```ts
+label.stringValue = '2'
+owner.animate({ y: -36, opacity: 0 }, { reducedMotion: true })
+owner.animate({ y: 0, opacity: 1 }, { duration: 420, ease: 'easeOut' })
+```
+
+Core Animation 只有在事务提交后才会在呈现层显示模型的变化。某个属性上没有动画运行时，AppKit 从模型层读取起始值；图层上有 Jolt 动画或宿主动画运行时，则读取呈现层，因此弹簧仍从呈现的值和速度接管。Windows 不需要这一步：它读取 XAML 属性，该属性在赋值后立即持有新值，并把起始值作为第一个关键帧交给 storyboard。
+
+<Clip name="desktop-instant-pose-appkit" caption="macOS 26.6，AppKit，真实窗口：重复五次，数字被放到原位下方并设为透明，文字放到左侧，然后两者在同一轮中移回。未展示 Windows owner。" />
+
+`benchmarks/desktop-motion/appkit-instant.mjs` 在 macOS 26.6 的屏幕外窗口中、frame 变化之后重现了所报告的情况。`animate('x', 40, { reducedMotion: true })` 之后紧接 `animate('x', 0, { duration: 400 })`，生成的关键帧为 40、32.06、24.87……，而不是 0、0。驱动单元测试覆盖了两个入口。`windows-recipes.mjs` 在 Windows Server 2025 工作流中运行同样的两次调用；未在本地 Windows 主机上执行。
+
 `timeScale` 是控制器选项：`0.5` 以一半速度播放通道。`owner.configure({ timeScale, reducedMotion })` 可修改其中任意一项；新的时间尺度只作用于之后创建的通道。移动端的 `configure()` 不与桌面入口共享。
 
 `owner.suspend()` 把每个正在播放的通道保持在当前显示值，`owner.resume()` 播放各自剩余的时间。挂起期间创建的通道会等待 `resume()`。用 `pause()` 暂停的句柄保持暂停。通道被保持期间 `finished` 保持未决。`owner.stop()` 取消所有通道，`owner.stop(['x', 'scale'])` 取消列出的通道，`dispose()` 取消全部通道并移除系统监听。

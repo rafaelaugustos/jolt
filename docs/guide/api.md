@@ -73,7 +73,7 @@ Every public entry of the package and what it exports at runtime. Platforms and 
 - [`motionValue(initial)`, `bind(target, bindings)`](./motion-values) — one value driving several properties and views; `animate()`, `set()` and `stop()` take a value too. [`scrollValue(scrollView, { axis? })`](./motion-values#scroll-offsets) is a scroll offset as a value.
 - [`springValue(source, options?)`](./live-springs) — retained native followers with position/velocity continuity, native chains, numeric mappings and transform/opacity layers. Dispose the subscription with its owning scope.
 - [`gestures(surface, options?)`](./gestures) and `GestureSurface` — native pan/pinch/rotation, tap relationships and core ScrollView handoff, from the optional `@rafaelaugusto/jolt/gestures` entry point.
-- [`bottomSheet(panel, options)`](./bottom-sheet) — optional in-page sheet with native scroll handoff, dynamic snaps, keyboard following, accessible actions and an Android predictive back preview.
+- [`bottomSheet(panel, options)`](./bottom-sheet) — optional in-page sheet with native scroll handoff, dynamic snaps, keyboard following, accessible actions, an Android predictive back preview, change causes and an `onBack` that can keep the sheet open.
 - [`reorder(list, options)`](./reorder) — optional flat Core ListView reordering with stable keys, variable heights, native edge scrolling and keyboard/accessibility moves.
 - [`value.subscribe(listener, { immediate? })`](./motion-values#observing-outside-views) — observe numbers, derived colors and scroll values in JavaScript; returns unsubscribe.
 - [`animate(value, target, { layer })`, `stop(value, { layer })`](./motion-values#layers-on-a-value) — additive scalar layers before mappings.

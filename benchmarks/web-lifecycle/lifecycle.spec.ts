@@ -335,7 +335,7 @@ test('pointer removal and repeated teardown release values, listeners and frame 
   ).toMatchObject({ values: 0, scopes: 0, preferenceListeners: 0, targets: 0 })
 })
 
-test('viewport starts on actual visibility, respects stable stagger and disconnects once completed', async ({
+test('viewport starts on actual visibility, staggers targets entering together and disconnects once completed', async ({
   page,
 }) => {
   await page.evaluate(() => {
@@ -368,6 +368,49 @@ test('viewport starts on actual visibility, respects stable stagger and disconne
   await scroll(page, 0)
   await scroll(page, 350)
   expect(await page.evaluate(() => lifecycleLab.entrance!.pending)).toBe(0)
+})
+
+test('viewport staggers by arrival order under real scrolling', async ({ page }) => {
+  await page.evaluate(() => {
+    const l = lifecycleLab
+    l.scroller.innerHTML = `
+      <div class="spacer"></div>
+      <div style="display: flex; gap: 8px">
+        <div class="card" style="flex: 1">A</div>
+        <div class="card" style="flex: 1">B</div>
+        <div class="card" style="flex: 1">C</div>
+      </div>
+      <div class="spacer"></div>
+      <div class="card">D</div>
+      <div class="spacer"></div>`
+    l.cards.splice(
+      0,
+      l.cards.length,
+      ...l.scroller.querySelectorAll<HTMLElement>('.card'),
+    )
+    l.entrance = l.rt.viewportEnter(l.cards, {
+      root: l.scroller,
+      keyframes: { y: [40, 0] },
+      transition: { duration: 600, ease: 'linear', stagger: 600 },
+    })
+  })
+  const offsets = () =>
+    page.evaluate(() => lifecycleLab.cards.map((card) => lifecycleLab.read(card).y))
+  await frames(page)
+  expect(await offsets()).toEqual([0, 0, 0, 0])
+  await scroll(page, 350)
+  await page.waitForTimeout(250)
+  const [a, b, c, d] = await offsets()
+  expect(a).toBeGreaterThan(0)
+  expect(a).toBeLessThan(40)
+  expect([b, c, d]).toEqual([40, 40, 0])
+  await expect.poll(() => page.evaluate(() => lifecycleLab.entrance!.completed)).toBe(3)
+  await scroll(page, 700)
+  await page.waitForTimeout(250)
+  const alone = (await offsets())[3]!
+  expect(alone).toBeGreaterThan(0)
+  expect(alone).toBeLessThan(40)
+  await expect.poll(() => page.evaluate(() => lifecycleLab.entrance!.completed)).toBe(4)
 })
 
 test('viewport repeat supports reentry and cancellation leaves readable content', async ({

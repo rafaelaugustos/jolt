@@ -80,6 +80,7 @@ export type {
 } from './keyboard.js'
 export type {
   WebSheetSnap,
+  WebSheetChangeCause,
   WebBottomSheetOptions,
   WebBottomSheet,
 } from './bottom-sheet.js'

@@ -1,12 +1,6 @@
 import { ScrollView, type EventData, type View } from '@nativescript/core'
-import {
-  animate,
-  endingValues,
-  staggerDelay,
-  startingValues,
-  toView,
-  toViews,
-} from './animate.js'
+import { animate, endingValues, startingValues, toView, toViews } from './animate.js'
+import { arrivalDelays } from './core/stagger.js'
 import { getDriver } from './driver/index.js'
 import { stopView, type Animation } from './engine.js'
 import type { PresetName } from './presets.js'
@@ -172,6 +166,7 @@ export function viewportEnter(
         if (!state.animation && !(once && state.done)) entering.push(state)
       }
     }
+    const delays = arrivalDelays(stagger, entering.length)
     entering.forEach((state, index) => {
       const playing: Animation = animate(
         state.view,
@@ -180,7 +175,7 @@ export function viewportEnter(
           ? transition
           : {
               ...rest,
-              delay: (rest.delay ?? 0) + staggerDelay(stagger, index, entering.length),
+              delay: (rest.delay ?? 0) + delays[index]!,
             },
       )
       state.animation = playing

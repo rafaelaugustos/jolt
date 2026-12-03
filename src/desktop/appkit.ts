@@ -23,6 +23,7 @@ interface AppKitLayer {
   presentationLayer(): AppKitLayer | null
   addAnimationForKey(animation: unknown, key: string): void
   removeAnimationForKey(key: string): void
+  animationKeys(): { count: number; objectAtIndex(index: number): unknown } | null
 }
 interface AppKitGlobals {
   CAKeyframeAnimation: { animationWithKeyPath(key: string): any }
@@ -122,8 +123,22 @@ export function appKitMotion(
       }[property]
       const factor = property === 'rotate' ? Math.PI / 180 : 1
       const animationKey = 'jolt.' + key
+      // The presentation layer keeps the last committed value until the run loop
+      // flushes, so an instant write is only visible on the model layer.
+      const animated = () => {
+        const keys = layer.animationKeys()
+        for (let i = 0; i < (keys?.count ?? 0); i++) {
+          const name = String(keys!.objectAtIndex(i))
+          if (name === animationKey || !name.startsWith('jolt.')) return true
+        }
+        return false
+      }
       const read = () =>
-        Number((layer.presentationLayer() ?? layer).valueForKeyPath(key)) / factor
+        Number(
+          (animated() ? (layer.presentationLayer() ?? layer) : layer).valueForKeyPath(
+            key,
+          ),
+        ) / factor
       return {
         read,
         write: (value) => transaction(() => set(value * factor, key)),
