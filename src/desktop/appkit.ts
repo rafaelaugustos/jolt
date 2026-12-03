@@ -1,3 +1,11 @@
+import { arrivalFeedback } from './appkit-haptic.js'
+import { reducedMotion, onReducedMotion, appKitTimeScale } from './appkit-clock.js'
+import {
+  layerProperties,
+  appKitLayerChannel,
+  type LayerProperty,
+} from './appkit-layer.js'
+import { presetPlayback } from './appkit-presence.js'
 import { finiteMotion, type DesktopMotionOptions } from './finite.js'
 export type {
   DesktopAnimation,
@@ -110,9 +118,11 @@ export function appKitMotion(
       for (const [key, value] of model) layer.setValueForKeyPath(value, key)
     })
   }
-  return finiteMotion(
+  const owner = finiteMotion(
     view,
     (property) => {
+      if ((layerProperties as readonly string[]).includes(property))
+        return appKitLayerChannel(view, property as LayerProperty)
       settle()
       const key = {
         opacity: 'opacity',
@@ -121,7 +131,7 @@ export function appKitMotion(
         scaleX: 'transform.scale.x',
         scaleY: 'transform.scale.y',
         rotate: 'transform.rotation.z',
-      }[property]
+      }[property as import('./finite.js').DesktopProperty]
       const factor = property === 'rotate' ? Math.PI / 180 : 1
       const animationKey = 'jolt.' + key
       // The presentation layer keeps the last committed value until the run loop
@@ -166,7 +176,7 @@ export function appKitMotion(
         },
       }
     },
-    () => Boolean(api.NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion),
+    reducedMotion,
     options,
     (changed, visibility) => {
       const frames = api.NSNotificationCenter.defaultCenter
@@ -177,13 +187,7 @@ export function appKitMotion(
         null,
         () => settle(true),
       )
-      const center = api.NSWorkspace.sharedWorkspace.notificationCenter
-      const observer = center?.addObserverForNameObjectQueueUsingBlock(
-        'NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification',
-        null,
-        null,
-        () => changed(),
-      )
+      const offPreference = onReducedMotion(changed)
       // Ignore other windows. Reading view.window on every notification also
       // covers views moved between windows after owner construction.
       const notifications: unknown[] = []
@@ -215,14 +219,20 @@ export function appKitMotion(
       return () => {
         for (const token of notifications) frames.removeObserver(token)
         frames.removeObserver(resized)
-        if (observer !== undefined) center!.removeObserver(observer)
+        offPreference()
       }
     },
     (next) => {
       origin = next
       settle()
     },
+    layerProperties,
+    (style, ms) => arrivalFeedback(view, style, ms),
+    appKitTimeScale,
   )
+  return Object.assign(owner, {
+    animate: presetPlayback({ ...owner, animate: owner.animate }),
+  })
 }
 
 export { scrollSource, pointerSource, layoutFrame } from './appkit-region.js'
@@ -238,4 +248,51 @@ export {
 export type { DesktopRect, DesktopScrollSource, DesktopPointerSource } from './region.js'
 
 export { motionValue, springValue, bind } from './appkit-values.js'
-export { reducedMotion, onReducedMotion } from './appkit-clock.js'
+export { configure, reducedMotion, onReducedMotion } from './appkit-clock.js'
+
+export { presence } from './appkit-presence.js'
+export { createPreset } from '../core/preset-recipe.js'
+
+export { interactionSurface, press } from './appkit-interaction.js'
+
+export { motionScope, motionStates, motionBehaviors } from './appkit-scope.js'
+export { drag, pan, pinch, rotate } from './appkit-gestures.js'
+export { reorder, dropZones } from './appkit-lists.js'
+export { haptic } from './appkit-haptic.js'
+export { seekableTimeline, withTimelineCues } from './appkit-timeline.js'
+export {
+  animateSize,
+  sharedElement,
+  tableChanges,
+  collectionChanges,
+} from './appkit-layout.js'
+export { scrollHeader, bottomSheet, interactiveNavigation } from './appkit-containers.js'
+export { animateText, rollTo, gradientText } from './appkit-text.js'
+export {
+  shimmer,
+  loader,
+  reveal,
+  conceal,
+  particles,
+  confetti,
+} from './appkit-loading.js'
+export {
+  gradient,
+  blur,
+  shape,
+  drawBatch,
+  imageEffect,
+  liquid,
+} from './appkit-surfaces.js'
+export {
+  registerNativeProperty,
+  mapKitCoordinate,
+  mapKitCamera,
+  sceneKitPose,
+  sceneKitFieldOfView,
+  sceneKitLightIntensity,
+  sceneKitLightColor,
+  sceneKitMaterialTransparency,
+  sceneKitMaterialDiffuse,
+  sceneKitMaterialEmission,
+} from './appkit-properties.js'

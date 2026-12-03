@@ -1,3 +1,6 @@
+import { resolveHaptic, type HapticStyle } from '../core/haptic.js'
+import type { Property } from '../core/properties.js'
+import { isColorProperty } from '../core/color.js'
 import { createTrack, type Track } from '../core/track.js'
 import {
   hasCurve,
@@ -13,7 +16,9 @@ const properties = ['opacity', 'x', 'y', 'scaleX', 'scaleY', 'rotate'] as const
 export type DesktopProperty = (typeof properties)[number]
 /** A target, or keyframes where `null` stands for the presented value. */
 export type DesktopKeyframes = number | readonly (number | null)[]
-export type DesktopValues = Partial<Record<DesktopProperty | 'scale', DesktopKeyframes>>
+export type DesktopValues<Extra extends Property = never> = Partial<
+  Record<DesktopProperty | Extra | 'scale', DesktopKeyframes>
+>
 export type DesktopTransition = (Tween | Spring) & {
   /** Place every property of this call at its end value without playback. */
   reducedMotion?: boolean
@@ -40,13 +45,13 @@ export interface DesktopAnimation {
   cancel(): void
 }
 type Segment = Pick<Track, 'duration' | 'times' | 'values' | 'to'> & { loop?: boolean }
-interface NativeChannel {
+export interface NativeChannel {
   read(): number
   write(value: number): void
   play(track: Segment, done: () => void): () => void
 }
-interface Run {
-  readonly property: DesktopProperty
+interface Run<P extends Property> {
+  readonly property: P
   readonly looping: boolean
   user: boolean
   parked: boolean
@@ -171,9 +176,9 @@ function curveOf(
 }
 
 /** One explicit owner per surface. Call dispose when its native window or view is removed. */
-export function finiteMotion<T extends object>(
+export function finiteMotion<T extends object, Extra extends Property = never>(
   target: T,
-  channel: (property: DesktopProperty) => NativeChannel,
+  channel: (property: DesktopProperty | Extra) => NativeChannel,
   reduced: () => boolean,
   options: DesktopMotionOptions = {},
   watch?: (
@@ -181,9 +186,20 @@ export function finiteMotion<T extends object>(
     visibility: (visible: boolean) => void,
   ) => (() => void) | void,
   pivot?: (origin: { x: number; y: number }) => void,
+  extras: readonly Extra[] = [],
+  feedback?: (
+    style: HapticStyle,
+    ms: number,
+  ) => { update(held: boolean): void; stop(): void; finish(): void },
+  defaultSpeed: () => number = () => 1,
 ) {
+  type Key = DesktopProperty | Extra
+  const supported = new Set<string>([...properties, ...extras])
+  type ValueSource = { get(): number; subscribe(cb: (v: number) => void): () => void }
   if (owners.has(target))
     throw new Error('This desktop target already has a motion owner.')
+  let ownSpeed = options.timeScale
+  const signals = new Set<{ update(): void; cancel(): void }>()
   let settings = configured(options, {
     timeScale: 1,
     reducedMotion: 'user',
@@ -191,11 +207,12 @@ export function finiteMotion<T extends object>(
   })
   pivot?.(pointOf(settings.origin))
   owners.add(target)
-  const active = new Map<DesktopProperty, Run>()
-  const bindings = new Map<DesktopProperty, { release():void; sync():void }>()
+  const active = new Map<Key, Run<Key>>()
+  const bindings = new Map<Key, { release(): void; sync(): void }>()
   let disposed = false,
     suspended = false,
-    hidden = false
+    hidden = false,
+    activityHolds = 0
   const reduce = () =>
     settings.reducedMotion === 'always' ||
     (settings.reducedMotion === 'user' && reduced())
@@ -205,14 +222,18 @@ export function finiteMotion<T extends object>(
     const next = reduce()
     if (next === reducing) return
     reducing = next
+    if (next) for (const signal of signals) signal.cancel()
     if (next)
       for (const run of [...active.values()])
-        if (run.looping || run.property !== 'opacity') run.jump()
+        if (run.looping || (run.property !== 'opacity' && !isColorProperty(run.property)))
+          run.jump()
   }
   function activity() {
-    if (!suspended && !hidden) for (const binding of bindings.values()) binding.sync()
+    for (const signal of signals) signal.update()
+    if (!suspended && !activityHolds && !hidden)
+      for (const binding of bindings.values()) binding.sync()
     for (const run of [...active.values()]) {
-      run.parked = suspended || (run.looping && hidden)
+      run.parked = suspended || activityHolds > 0 || (run.looping && hidden)
       if (run.parked) run.hold()
       else run.release()
     }
@@ -223,7 +244,11 @@ export function finiteMotion<T extends object>(
     activity()
   })
 
-  function frames(property: DesktopProperty, value: DesktopKeyframes, from: number) {
+  function frames(
+    property: DesktopProperty | Extra,
+    value: DesktopKeyframes,
+    from: number,
+  ) {
     const list: unknown[] =
       typeof value === 'number'
         ? [from, value]
@@ -248,7 +273,7 @@ export function finiteMotion<T extends object>(
   }
 
   function start(
-    property: DesktopProperty,
+    property: DesktopProperty | Extra,
     port: NativeChannel,
     track: Track,
     immediate: boolean,
@@ -300,11 +325,11 @@ export function finiteMotion<T extends object>(
         throw error
       }
     }
-    const run: Run = {
+    const run: Run<Key> = {
       property,
       looping,
       user: false,
-      parked: suspended || (looping && hidden),
+      parked: suspended || activityHolds > 0 || (looping && hidden),
       cancel() {
         if (!current()) return
         finish(false)
@@ -331,7 +356,11 @@ export function finiteMotion<T extends object>(
         if (!current() || held === undefined || run.user || run.parked) return
         const value = held
         held = undefined
-        if (reducing && (looping || property !== 'opacity')) play(whole, true)
+        if (
+          reducing &&
+          (looping || (property !== 'opacity' && !isColorProperty(property)))
+        )
+          play(whole, true)
         else if (cycle && elapsed >= whole.duration) {
           elapsed = 0
           whole = cycle
@@ -352,16 +381,16 @@ export function finiteMotion<T extends object>(
   }
 
   function animate(
-    property: DesktopProperty,
+    property: DesktopProperty | Extra,
     to: number,
     options?: DesktopTransition | SpringName,
   ): DesktopAnimation
   function animate(
-    values: DesktopValues,
+    values: DesktopValues<Extra>,
     transition?: DesktopTransition | SpringName,
   ): DesktopAnimation
   function animate(
-    input: DesktopProperty | DesktopValues,
+    input: Key | DesktopValues<Extra>,
     second?: number | DesktopTransition | SpringName,
     third?: DesktopTransition | SpringName,
   ): DesktopAnimation {
@@ -369,27 +398,41 @@ export function finiteMotion<T extends object>(
     const positional = typeof input === 'string'
     if (!positional && (input === null || typeof input !== 'object'))
       throw new TypeError('Expected a desktop property or an object of properties.')
-    const requested = new Map<DesktopProperty, DesktopKeyframes>()
+    const requested = new Map<Key, DesktopKeyframes>()
     if (positional) {
-      if (!properties.includes(input))
-        throw new TypeError('Unsupported desktop property.')
+      if (!supported.has(input))
+        throw new TypeError('Unsupported desktop property: ' + input)
       requested.set(input, second as number)
     } else {
-      for (const [key, value] of Object.entries(input)) {
+      for (const [key, value] of Object.entries(input) as [
+        string,
+        DesktopKeyframes | undefined,
+      ][]) {
         if (value === undefined) continue
         if (key === 'scale') {
           for (const axis of ['scaleX', 'scaleY'] as const)
             if (input[axis] === undefined) requested.set(axis, value)
-        } else if (properties.includes(key as DesktopProperty))
-          requested.set(key as DesktopProperty, value)
-        else throw new TypeError('Unsupported desktop property.')
+        } else if (supported.has(key as Key)) requested.set(key as Key, value)
+        else throw new TypeError('Unsupported desktop property: ' + key)
       }
       if (!requested.size) throw new TypeError('Expected at least one desktop property.')
     }
-    const { config, immediate } = curveOf(
-      (positional ? third : second) as DesktopTransition | SpringName | undefined,
-      positional,
-    )
+    let inputTiming = (positional ? third : second) as
+      (DesktopTransition & { haptic?: HapticStyle | false }) | SpringName | undefined
+    let impact: HapticStyle | undefined
+    if (
+      feedback &&
+      inputTiming &&
+      typeof inputTiming === 'object' &&
+      'haptic' in inputTiming
+    ) {
+      const { haptic, ...timing } = inputTiming
+      if (typeof haptic === 'object')
+        throw new TypeError('Desktop arrival feedback takes a haptic style.')
+      impact = resolveHaptic(haptic)?.style
+      inputTiming = timing
+    }
+    const { config, immediate } = curveOf(inputTiming, positional)
     preference()
     const compiled = [...requested].map(([property, value]) => {
       const port = channel(property),
@@ -411,7 +454,7 @@ export function finiteMotion<T extends object>(
         previous,
         settleLoop: reducing && transition.repeat === Infinity,
         track: createTrack(property, keyframes, transition, previous?.velocity() ?? 0, {
-          timeScale: settings.timeScale,
+          timeScale: ownSpeed ?? defaultSpeed(),
           reducedMotion: reducing,
         }),
       }
@@ -422,15 +465,47 @@ export function finiteMotion<T extends object>(
     const finished = new Promise<boolean>((resolve) => {
       settle = resolve
     })
+    const arrival = Math.max(...compiled.map((item) => item.track.arrival))
+    const signal =
+      feedback &&
+      impact &&
+      !immediate &&
+      !reducing &&
+      arrival > 0 &&
+      Number.isFinite(arrival)
+        ? feedback(impact, arrival)
+        : undefined
+    let handleHeld = false
+    const scheduled = {
+      update: () => signal?.update(handleHeld || suspended || !!activityHolds || hidden),
+      cancel: () => {
+        signals.delete(scheduled)
+        signal?.stop()
+      },
+    }
+    if (signal) signals.add(scheduled)
     const done = (completed: boolean) => {
+      if (!completed) scheduled.cancel()
       complete &&= completed
-      if (--remaining === 0) settle(complete)
+      if (--remaining === 0) {
+        if (
+          signals.delete(scheduled) &&
+          complete &&
+          !reducing &&
+          !hidden &&
+          !suspended &&
+          !activityHolds
+        )
+          signal?.finish()
+        else signal?.stop()
+        settle(complete)
+      }
     }
     for (const { previous, property } of compiled) {
       bindings.get(property)?.release()
       previous?.cancel()
     }
-    const runs: Run[] = []
+    const runs: Run<Key>[] = []
     let failure: { error: unknown } | undefined
     for (const { property, port, track, settleLoop } of compiled) {
       if (failure) {
@@ -445,14 +520,19 @@ export function finiteMotion<T extends object>(
       }
     }
     if (failure) throw failure.error
+    scheduled.update()
     const live = () => runs.filter((run) => active.get(run.property) === run)
     const pause = () => {
+      handleHeld = true
+      scheduled.update()
       for (const run of live()) {
         run.user = true
         run.hold()
       }
     }
     const play = () => {
+      handleHeld = false
+      scheduled.update()
       preference()
       for (const run of live()) {
         run.user = false
@@ -478,55 +558,94 @@ export function finiteMotion<T extends object>(
   return {
     target,
     animate,
-    read(property: DesktopProperty) {
+    read(property: DesktopProperty | Extra) {
       if (disposed) throw new Error('Desktop motion owner was disposed.')
-      if (!properties.includes(property))
-        throw new TypeError('Unsupported desktop property.')
+      if (!supported.has(property))
+        throw new TypeError('Unsupported desktop property: ' + property)
       return active.get(property)?.position() ?? channel(property).read()
     },
-    bind(inputs: Partial<Record<DesktopProperty | 'scale', {get():number;subscribe(cb:(value:number)=>void):()=>void}>>) {
+    bind(
+      inputs: Partial<
+        Record<
+          Key | 'scale',
+          { get(): number; subscribe(cb: (value: number) => void): () => void }
+        >
+      >,
+    ) {
       if (disposed) throw new Error('Desktop motion owner was disposed.')
-      const selected = new Map<DesktopProperty,NonNullable<typeof inputs.x>>()
-      for (const [key, input] of Object.entries(inputs)) {
+      const selected = new Map<Key, ValueSource>()
+      for (const [key, input] of Object.entries(inputs) as [
+        string,
+        ValueSource | undefined,
+      ][]) {
         if (!input) continue
         if (key === 'scale') {
-          for (const axis of ['scaleX','scaleY'] as const) if (!inputs[axis]) selected.set(axis,input)
-        } else if (properties.includes(key as DesktopProperty)) selected.set(key as DesktopProperty,input)
-        else throw new TypeError('Unsupported desktop binding: '+key)
+          for (const axis of ['scaleX', 'scaleY'] as const)
+            if (!inputs[axis]) selected.set(axis, input)
+        } else if (supported.has(key as Key)) selected.set(key as Key, input)
+        else throw new TypeError('Unsupported desktop binding: ' + key)
       }
-      const planned = [...selected].map(([key,input])=>{
-        const port=channel(key)
-        frames(key,input.get(),input.get())
-        return {key,input,port}
+      const planned = [...selected].map(([key, input]) => {
+        const port = channel(key)
+        frames(key, input.get(), input.get())
+        return { key, input, port }
       })
-      const installed: (()=>void)[]=[]
+      const installed: (() => void)[] = []
       try {
-        for(const {key,input,port} of planned) {
+        for (const { key, input, port } of planned) {
           active.get(key)?.cancel()
           bindings.get(key)?.release()
-          const sync=()=>{if(!disposed && !suspended && !hidden) port.write(frames(key,input.get(),input.get())[1]!)}
-          const off=input.subscribe(sync)
-          const binding={sync,release(){if(bindings.get(key)!==binding)return;bindings.delete(key);off()}}
-          bindings.set(key,binding)
+          const sync = () => {
+            if (!disposed && !suspended && !hidden && !activityHolds)
+              port.write(frames(key, input.get(), input.get())[1]!)
+          }
+          const off = input.subscribe(sync)
+          const binding = {
+            sync,
+            release() {
+              if (bindings.get(key) !== binding) return
+              bindings.delete(key)
+              off()
+            },
+          }
+          bindings.set(key, binding)
           installed.push(binding.release)
           sync()
         }
-      } catch(error){for(const off of installed)off();throw error}
-      return ()=>{for(const off of installed) off()}
+      } catch (error) {
+        for (const off of installed) off()
+        throw error
+      }
+      return () => {
+        for (const off of installed) off()
+      }
     },
     get reducedMotion() {
       return reduce()
     },
     get suspended() {
-      return suspended
+      return suspended || activityHolds > 0
     },
     configure(next: DesktopMotionOptions) {
       if (disposed) throw new Error('Desktop motion owner was disposed.')
       const before = pointOf(settings.origin)
       settings = configured(next, settings)
+      if (next.timeScale !== undefined) ownSpeed = next.timeScale
       const origin = pointOf(settings.origin)
       if (origin.x !== before.x || origin.y !== before.y) pivot?.(origin)
       preference()
+    },
+    holdActivity() {
+      let held = true
+      activityHolds++
+      activity()
+      return () => {
+        if (held) {
+          held = false
+          activityHolds--
+          if (!disposed) activity()
+        }
+      }
     },
     /** Hold every running track at its presented value until resume(). */
     suspend() {
@@ -541,7 +660,7 @@ export function finiteMotion<T extends object>(
       activity()
     },
     /** Cancel all tracks, or those of the listed properties, at their presented values. */
-    stop(selected?: readonly (DesktopProperty | 'scale')[]) {
+    stop(selected?: readonly (Key | 'scale')[]) {
       for (const run of [...active.values()])
         if (
           !selected ||
@@ -563,4 +682,4 @@ export function finiteMotion<T extends object>(
     },
   }
 }
-export type DesktopMotion = ReturnType<typeof finiteMotion>
+export type DesktopMotion = ReturnType<typeof finiteMotion<object, never>>

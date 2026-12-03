@@ -167,3 +167,5 @@ O que `animate()`, `decay()`, `sequence()` e os passos de uma sequência retorna
 [`/appkit` · `/windows`](./native-properties.md#desktop-regions)
 
 `stagger(owners, values, timing)`, `sequence(cues)`, `animateLayout(owners, measure)`, `layoutFrame`, `viewportEnter(source, owners, values, options)`, `scrollSource`, `scrollValue`, `scrollLinked`, `pointerSource`, `pointerFollow`.
+
+[Valores, presença e entrada no AppKit](./native-properties.md#appkit-values-presence) · `motionValue`, `springValue`, `bind`, `createPreset`, `presence`, `interactionSurface`, `press`.

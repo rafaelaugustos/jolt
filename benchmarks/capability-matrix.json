@@ -101,23 +101,82 @@
       {
         "entry": "./gestures",
         "file": "src/gestures/index.ts",
-        "exports": ["GestureSurface", "gestureRelations", "gestures", "scrollHandoff"]
+        "exports": [
+          "GestureSurface",
+          "gestureRelations",
+          "gestures",
+          "scrollHandoff"
+        ]
       },
       {
         "entry": "./appkit",
         "file": "src/desktop/appkit.ts",
         "exports": [
           "animateLayout",
+          "animateSize",
+          "animateText",
           "appKitMotion",
+          "bind",
+          "blur",
+          "bottomSheet",
+          "collectionChanges",
+          "conceal",
+          "confetti",
+          "configure",
+          "createPreset",
+          "drag",
+          "drawBatch",
+          "dropZones",
+          "gradient",
+          "gradientText",
+          "haptic",
+          "imageEffect",
+          "interactionSurface",
+          "interactiveNavigation",
           "layoutFrame",
+          "liquid",
+          "loader",
+          "mapKitCamera",
+          "mapKitCoordinate",
+          "motionBehaviors",
+          "motionScope",
+          "motionStates",
+          "motionValue",
+          "onReducedMotion",
+          "pan",
+          "particles",
+          "pinch",
           "pointerFollow",
           "pointerSource",
+          "presence",
+          "press",
+          "reducedMotion",
+          "registerNativeProperty",
+          "reorder",
+          "reveal",
+          "rollTo",
+          "rotate",
+          "sceneKitFieldOfView",
+          "sceneKitLightColor",
+          "sceneKitLightIntensity",
+          "sceneKitMaterialDiffuse",
+          "sceneKitMaterialEmission",
+          "sceneKitMaterialTransparency",
+          "sceneKitPose",
+          "scrollHeader",
           "scrollLinked",
           "scrollSource",
           "scrollValue",
+          "seekableTimeline",
           "sequence",
+          "shape",
+          "sharedElement",
+          "shimmer",
+          "springValue",
           "stagger",
-          "viewportEnter"
+          "tableChanges",
+          "viewportEnter",
+          "withTimelineCues"
         ]
       },
       {
@@ -162,7 +221,10 @@
       {
         "entry": "./bottom-sheet",
         "file": "src/bottom-sheet/index.ts",
-        "exports": ["GestureSurface", "bottomSheet"]
+        "exports": [
+          "GestureSurface",
+          "bottomSheet"
+        ]
       },
       {
         "entry": "./reorder",
@@ -179,7 +241,9 @@
       {
         "entry": "./shared-layout",
         "file": "src/shared-layout/index.ts",
-        "exports": ["sharedLayout"]
+        "exports": [
+          "sharedLayout"
+        ]
       },
       {
         "entry": "./testing",
@@ -224,47 +288,72 @@
       {
         "entry": "./shared-navigation",
         "file": "src/shared-navigation/index.ts",
-        "exports": ["resolveListTarget", "sharedNavigation", "sharedNavigationEntry"]
+        "exports": [
+          "resolveListTarget",
+          "sharedNavigation",
+          "sharedNavigationEntry"
+        ]
       },
       {
         "entry": "./interactive-navigation",
         "file": "src/interactive-navigation/index.ts",
-        "exports": ["interactiveModal", "interactiveNavigation"]
+        "exports": [
+          "interactiveModal",
+          "interactiveNavigation"
+        ]
       },
       {
         "entry": "./predictive-back",
         "file": "src/predictive-back/index.ts",
-        "exports": ["predictiveBack"]
+        "exports": [
+          "predictiveBack"
+        ]
       },
       {
         "entry": "./sensors",
         "file": "src/sensors/index.ts",
-        "exports": ["sensor"]
+        "exports": [
+          "sensor"
+        ]
       },
       {
         "entry": "./physics",
         "file": "src/physics/index.ts",
-        "exports": ["physicsWorld"]
+        "exports": [
+          "physicsWorld"
+        ]
       },
       {
         "entry": "./shapes",
         "file": "src/shapes/index.ts",
-        "exports": ["drawBatch", "drawingLimits", "shape"]
+        "exports": [
+          "drawBatch",
+          "drawingLimits",
+          "shape"
+        ]
       },
       {
         "entry": "./rig",
         "file": "src/rig/index.ts",
-        "exports": ["rig2d"]
+        "exports": [
+          "rig2d"
+        ]
       },
       {
         "entry": "./blur",
         "file": "src/blur/index.ts",
-        "exports": ["blur"]
+        "exports": [
+          "blur"
+        ]
       },
       {
         "entry": "./glass",
         "file": "src/glass/index.ts",
-        "exports": ["GlassContainer", "GlassView", "supportsLiquidGlass"]
+        "exports": [
+          "GlassContainer",
+          "GlassView",
+          "supportsLiquidGlass"
+        ]
       },
       {
         "entry": "./web",
@@ -297,32 +386,49 @@
       {
         "entry": "./react",
         "file": "src/react/index.ts",
-        "exports": ["useAnimate", "usePress"]
+        "exports": [
+          "useAnimate",
+          "usePress"
+        ]
       },
       {
         "entry": "./svelte",
         "file": "src/svelte/index.ts",
-        "exports": ["animate", "press"]
+        "exports": [
+          "animate",
+          "press"
+        ]
       },
       {
         "entry": "./solid",
         "file": "src/solid/index.ts",
-        "exports": ["animate", "press"]
+        "exports": [
+          "animate",
+          "press"
+        ]
       },
       {
         "entry": "./angular",
         "file": "src/angular/index.ts",
-        "exports": ["JoltAnimateDirective", "JoltIfDirective", "JoltPressDirective"]
+        "exports": [
+          "JoltAnimateDirective",
+          "JoltIfDirective",
+          "JoltPressDirective"
+        ]
       },
       {
         "entry": "./audio",
         "file": "src/audio/index.ts",
-        "exports": ["audioCue"]
+        "exports": [
+          "audioCue"
+        ]
       },
       {
         "entry": "./web/audio",
         "file": "src/web/audio.ts",
-        "exports": ["audioCue"]
+        "exports": [
+          "audioCue"
+        ]
       },
       {
         "entry": "./web/inspector",
@@ -349,7 +455,12 @@
       {
         "entry": "./web/react",
         "file": "src/web/react/index.ts",
-        "exports": ["useAnimate", "useMotion", "usePresence", "usePress"]
+        "exports": [
+          "useAnimate",
+          "useMotion",
+          "usePresence",
+          "usePress"
+        ]
       },
       {
         "entry": "./web/angular",
@@ -364,12 +475,24 @@
       {
         "entry": "./web/svelte",
         "file": "src/web/svelte/index.ts",
-        "exports": ["animate", "createActions", "createPresence", "motion", "press"]
+        "exports": [
+          "animate",
+          "createActions",
+          "createPresence",
+          "motion",
+          "press"
+        ]
       },
       {
         "entry": "./web/solid",
         "file": "src/web/solid/index.ts",
-        "exports": ["animate", "createDirectives", "createPresence", "motion", "press"]
+        "exports": [
+          "animate",
+          "createDirectives",
+          "createPresence",
+          "motion",
+          "press"
+        ]
       }
     ],
     "webRuntime": [
@@ -522,7 +645,9 @@
       "webStatus": "published",
       "counterpart": "WebRuntime.onKeyboard().snapshot",
       "contract": "Available in 0.1.0-rc.19: the last state reported while a keyboard listener is attached. The Web counterpart is the listener handle snapshot; an iOS keyboard already open before the first listener is reported at its next change.",
-      "issues": [566],
+      "issues": [
+        566
+      ],
       "evidence": [
         "src/keyboard.ts",
         "src/web/keyboard.ts",
@@ -536,7 +661,9 @@
       "webStatus": "published",
       "counterpart": "WebRuntime.haptic",
       "contract": "Available in 0.1.0-rc.19: callable impact request sharing the transition option gating. Returns backend and status like the Web call; native backends are impact (iOS) and feedback (Android). A requested status is not proof of vibration.",
-      "issues": [560],
+      "issues": [
+        560
+      ],
       "evidence": [
         "src/haptics.ts",
         "src/web/haptics.ts",
@@ -552,7 +679,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/index.ts"]
+      "evidence": [
+        "src/index.ts"
+      ]
     },
     {
       "entry": ".",
@@ -561,7 +690,9 @@
       "webStatus": "partial",
       "counterpart": "animate",
       "contract": "Shared numeric/color motion remains published. RC.12 adds Web paths/tangent orientation, rotateX/Y with parent CSS perspective and one outer zero-spread CSS shadow. Android elevation/translationZ remain native-specific; no pixel/performance equivalence is implied.",
-      "issues": [236],
+      "issues": [
+        236
+      ],
       "evidence": [
         "src/index.ts",
         "src/web/public.ts",
@@ -578,7 +709,10 @@
       "counterpart": "animateItems",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -587,7 +721,9 @@
       "webStatus": "published",
       "counterpart": "animateLayout",
       "contract": "Published API availability in RC.10. In 0.1.0-rc.18.3, a Web drag in the same runtime can hold the presented translation of its source and moving layout ancestors while sibling layout motions continue. RC.18.4 uses the translation displayed at pointer-down when the drag takes over the moving branch.",
-      "issues": [550],
+      "issues": [
+        550
+      ],
       "evidence": [
         "src/index.ts",
         "src/web/public.ts",
@@ -603,7 +739,10 @@
       "counterpart": "animateSize",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -612,8 +751,13 @@
       "webStatus": "published",
       "counterpart": "animateText",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [566],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "issues": [
+        566
+      ],
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -622,7 +766,9 @@
       "webStatus": "partial",
       "counterpart": "bind",
       "contract": "Shared numeric/color motion remains published. RC.12 adds Web paths/tangent orientation, rotateX/Y with parent CSS perspective and one outer zero-spread CSS shadow. Android elevation/translationZ remain native-specific; no pixel/performance equivalence is implied.",
-      "issues": [236],
+      "issues": [
+        236
+      ],
       "evidence": [
         "src/index.ts",
         "src/web/public.ts",
@@ -639,7 +785,10 @@
       "counterpart": "conceal",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -648,8 +797,13 @@
       "webStatus": "published",
       "counterpart": "confetti",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [566],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "issues": [
+        566
+      ],
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -659,7 +813,10 @@
       "counterpart": "configure",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -668,8 +825,13 @@
       "webStatus": "published",
       "counterpart": "cubicBezier",
       "contract": "Available in 0.1.0-rc.12.1: feasible browser equivalent with shared definitions, policies and lifecycle. Native availability is unchanged. See platform properties, units, accessibility and ownership limits in docs/guide/portable-composition.md.",
-      "issues": [386],
-      "evidence": ["src/index.ts", "benchmarks/portable-composition.md"]
+      "issues": [
+        386
+      ],
+      "evidence": [
+        "src/index.ts",
+        "benchmarks/portable-composition.md"
+      ]
     },
     {
       "entry": ".",
@@ -679,7 +841,10 @@
       "counterpart": "decay",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -689,7 +854,10 @@
       "counterpart": "definePreset",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -698,7 +866,9 @@
       "webStatus": "published",
       "counterpart": "drag",
       "contract": "Published API availability in RC.10. In 0.1.0-rc.18.3, a Web drag can start on a source or ancestor translated by a layout animation in the same runtime. Application transforms, rotated or scaled ancestors and zoom retain their existing restrictions. RC.18.4 holds the translation displayed at pointer-down, including when WebKit presents a different frame before the handler finishes.",
-      "issues": [550],
+      "issues": [
+        550
+      ],
       "evidence": [
         "src/index.ts",
         "src/web/public.ts",
@@ -714,7 +884,10 @@
       "counterpart": "followKeyboard",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -724,7 +897,10 @@
       "counterpart": "gradient",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -734,7 +910,10 @@
       "counterpart": "imageEffect",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -743,8 +922,12 @@
       "webStatus": "partial",
       "counterpart": "observeGeometry / refresh",
       "contract": "Runtime-owned browser geometry differs from the native interactionSurface adapter, including transformed ancestor and overlay limits.",
-      "issues": [236],
-      "evidence": ["src/index.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/index.ts"
+      ]
     },
     {
       "entry": ".",
@@ -754,7 +937,10 @@
       "counterpart": "liquid",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -763,8 +949,14 @@
       "webStatus": "published",
       "counterpart": "loader",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits. Since 0.1.0-rc.19 (#557), NativeScript Android draws dots, bars and the ring with a native overlay drawable and animator instead of returning an inert handle.",
-      "issues": [566, 557],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "issues": [
+        566,
+        557
+      ],
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -774,7 +966,11 @@
       "counterpart": "scope",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits. Native retained-resource retain/resource/release methods are proposed after RC.11; the Web scope does not gain those methods in this change.",
       "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts", "src/motion-scope.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts",
+        "src/motion-scope.ts"
+      ]
     },
     {
       "entry": ".",
@@ -784,7 +980,10 @@
       "counterpart": "motionStates",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -794,7 +993,10 @@
       "counterpart": "motionValue",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -804,7 +1006,10 @@
       "counterpart": "onKeyboard",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -813,8 +1018,13 @@
       "webStatus": "published",
       "counterpart": "WebRuntime.onReducedMotion",
       "contract": "Available in 0.1.0-rc.12.1: feasible browser equivalent with shared definitions, policies and lifecycle. Native availability is unchanged. See platform properties, units, accessibility and ownership limits in docs/guide/portable-composition.md.",
-      "issues": [386],
-      "evidence": ["src/index.ts", "benchmarks/portable-composition.md"]
+      "issues": [
+        386
+      ],
+      "evidence": [
+        "src/index.ts",
+        "benchmarks/portable-composition.md"
+      ]
     },
     {
       "entry": ".",
@@ -823,8 +1033,13 @@
       "webStatus": "published",
       "counterpart": "origamiSpring",
       "contract": "Available in 0.1.0-rc.12.1: feasible browser equivalent with shared definitions, policies and lifecycle. Native availability is unchanged. See platform properties, units, accessibility and ownership limits in docs/guide/portable-composition.md.",
-      "issues": [386],
-      "evidence": ["src/index.ts", "benchmarks/portable-composition.md"]
+      "issues": [
+        386
+      ],
+      "evidence": [
+        "src/index.ts",
+        "benchmarks/portable-composition.md"
+      ]
     },
     {
       "entry": ".",
@@ -833,8 +1048,13 @@
       "webStatus": "published",
       "counterpart": "particles",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [566],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "issues": [
+        566
+      ],
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -844,7 +1064,10 @@
       "counterpart": "playbackProgress",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -853,8 +1076,13 @@
       "webStatus": "published",
       "counterpart": "presets",
       "contract": "Available in 0.1.0-rc.12.1: feasible browser equivalent with shared definitions, policies and lifecycle. Native availability is unchanged. See platform properties, units, accessibility and ownership limits in docs/guide/portable-composition.md.",
-      "issues": [386],
-      "evidence": ["src/index.ts", "benchmarks/portable-composition.md"]
+      "issues": [
+        386
+      ],
+      "evidence": [
+        "src/index.ts",
+        "benchmarks/portable-composition.md"
+      ]
     },
     {
       "entry": ".",
@@ -864,7 +1092,10 @@
       "counterpart": "press",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -873,8 +1104,13 @@
       "webStatus": "published",
       "counterpart": "WebRuntime.reducedMotion",
       "contract": "Available in 0.1.0-rc.12.1: feasible browser equivalent with shared definitions, policies and lifecycle. Native availability is unchanged. See platform properties, units, accessibility and ownership limits in docs/guide/portable-composition.md.",
-      "issues": [386],
-      "evidence": ["src/index.ts", "benchmarks/portable-composition.md"]
+      "issues": [
+        386
+      ],
+      "evidence": [
+        "src/index.ts",
+        "benchmarks/portable-composition.md"
+      ]
     },
     {
       "entry": ".",
@@ -883,8 +1119,13 @@
       "webStatus": "published",
       "counterpart": "reveal",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [558],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "issues": [
+        558
+      ],
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -893,8 +1134,13 @@
       "webStatus": "published",
       "counterpart": "rollTo",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [566],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "issues": [
+        566
+      ],
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -903,8 +1149,14 @@
       "webStatus": "published",
       "counterpart": "scrollHeader",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [562, 566],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "issues": [
+        562,
+        566
+      ],
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -914,7 +1166,10 @@
       "counterpart": "scrollLinked",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -924,7 +1179,10 @@
       "counterpart": "scrollValue",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -934,7 +1192,10 @@
       "counterpart": "seekableTimeline",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -944,7 +1205,10 @@
       "counterpart": "sequence",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -953,7 +1217,9 @@
       "webStatus": "partial",
       "counterpart": "set",
       "contract": "Shared numeric/color motion remains published. RC.12 adds Web paths/tangent orientation, rotateX/Y with parent CSS perspective and one outer zero-spread CSS shadow. Android elevation/translationZ remain native-specific; no pixel/performance equivalence is implied.",
-      "issues": [236],
+      "issues": [
+        236
+      ],
       "evidence": [
         "src/index.ts",
         "src/web/public.ts",
@@ -969,8 +1235,14 @@
       "webStatus": "published",
       "counterpart": "shimmer",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits. Since 0.1.0-rc.19 (#557), NativeScript Android draws the sweep with a native overlay drawable and animator instead of returning an inert handle.",
-      "issues": [566, 557],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "issues": [
+        566,
+        557
+      ],
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -979,8 +1251,13 @@
       "webStatus": "published",
       "counterpart": "springValue",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [566],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "issues": [
+        566
+      ],
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -989,8 +1266,13 @@
       "webStatus": "published",
       "counterpart": "springs",
       "contract": "Available in 0.1.0-rc.12.1: feasible browser equivalent with shared definitions, policies and lifecycle. Native availability is unchanged. See platform properties, units, accessibility and ownership limits in docs/guide/portable-composition.md.",
-      "issues": [386],
-      "evidence": ["src/index.ts", "benchmarks/portable-composition.md"]
+      "issues": [
+        386
+      ],
+      "evidence": [
+        "src/index.ts",
+        "benchmarks/portable-composition.md"
+      ]
     },
     {
       "entry": ".",
@@ -999,7 +1281,9 @@
       "webStatus": "partial",
       "counterpart": "stop",
       "contract": "Shared numeric/color motion remains published. RC.12 adds Web paths/tangent orientation, rotateX/Y with parent CSS perspective and one outer zero-spread CSS shadow. Android elevation/translationZ remain native-specific; no pixel/performance equivalence is implied.",
-      "issues": [236],
+      "issues": [
+        236
+      ],
       "evidence": [
         "src/index.ts",
         "src/web/public.ts",
@@ -1016,7 +1300,10 @@
       "counterpart": "symbolEffect",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -1026,7 +1313,10 @@
       "counterpart": "timeline",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": ".",
@@ -1036,7 +1326,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/index.ts"]
+      "evidence": [
+        "src/index.ts"
+      ]
     },
     {
       "entry": ".",
@@ -1045,7 +1337,10 @@
       "webStatus": "published",
       "counterpart": "WebRuntime.viewportEnter",
       "contract": "Available in 0.1.0-rc.19: entrances for views inside a Core ScrollView from scroll and layout events, in DIPs. The Web version observes elements with IntersectionObserver and CSS margins; recycled list rows keep animateItems. Since 0.1.0-rc.20 (#576), both entries stagger the targets of one pass by arrival order; a target entering alone does not wait.",
-      "issues": [561, 576],
+      "issues": [
+        561,
+        576
+      ],
       "evidence": [
         "src/viewport.ts",
         "src/web/viewport.ts",
@@ -1062,7 +1357,10 @@
       "counterpart": "zoomable",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": "./vue",
@@ -1071,8 +1369,13 @@
       "webStatus": "partial",
       "counterpart": "useWebMotion",
       "contract": "Web useWebMotion owns browser resources/transitions; these individual native directives/hooks are not interchangeable DOM APIs.",
-      "issues": [236],
-      "evidence": ["src/vue/index.ts", "src/web/vue/index.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/vue/index.ts",
+        "src/web/vue/index.ts"
+      ]
     },
     {
       "entry": "./vue",
@@ -1081,8 +1384,13 @@
       "webStatus": "partial",
       "counterpart": "useWebMotion",
       "contract": "Web useWebMotion owns browser resources/transitions; these individual native directives/hooks are not interchangeable DOM APIs.",
-      "issues": [236],
-      "evidence": ["src/vue/index.ts", "src/web/vue/index.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/vue/index.ts",
+        "src/web/vue/index.ts"
+      ]
     },
     {
       "entry": "./vue",
@@ -1091,8 +1399,13 @@
       "webStatus": "partial",
       "counterpart": "useWebMotion",
       "contract": "Web useWebMotion owns browser resources/transitions; these individual native directives/hooks are not interchangeable DOM APIs.",
-      "issues": [236],
-      "evidence": ["src/vue/index.ts", "src/web/vue/index.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/vue/index.ts",
+        "src/web/vue/index.ts"
+      ]
     },
     {
       "entry": "./vue",
@@ -1101,8 +1414,13 @@
       "webStatus": "partial",
       "counterpart": "useWebMotion",
       "contract": "Web useWebMotion owns browser resources/transitions; these individual native directives/hooks are not interchangeable DOM APIs.",
-      "issues": [236],
-      "evidence": ["src/vue/index.ts", "src/web/vue/index.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/vue/index.ts",
+        "src/web/vue/index.ts"
+      ]
     },
     {
       "entry": "./vue",
@@ -1111,8 +1429,13 @@
       "webStatus": "partial",
       "counterpart": "useWebMotion",
       "contract": "Web useWebMotion owns browser resources/transitions; these individual native directives/hooks are not interchangeable DOM APIs.",
-      "issues": [236],
-      "evidence": ["src/vue/index.ts", "src/web/vue/index.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/vue/index.ts",
+        "src/web/vue/index.ts"
+      ]
     },
     {
       "entry": "./vue",
@@ -1121,8 +1444,13 @@
       "webStatus": "partial",
       "counterpart": "useWebMotion",
       "contract": "Web useWebMotion owns browser resources/transitions; these individual native directives/hooks are not interchangeable DOM APIs.",
-      "issues": [236],
-      "evidence": ["src/vue/index.ts", "src/web/vue/index.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/vue/index.ts",
+        "src/web/vue/index.ts"
+      ]
     },
     {
       "entry": "./vue",
@@ -1131,8 +1459,13 @@
       "webStatus": "partial",
       "counterpart": "useWebMotion",
       "contract": "Web useWebMotion owns browser resources/transitions; these individual native directives/hooks are not interchangeable DOM APIs.",
-      "issues": [236],
-      "evidence": ["src/vue/index.ts", "src/web/vue/index.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/vue/index.ts",
+        "src/web/vue/index.ts"
+      ]
     },
     {
       "entry": "./vue",
@@ -1141,8 +1474,13 @@
       "webStatus": "partial",
       "counterpart": "useWebMotion",
       "contract": "Web useWebMotion owns browser resources/transitions; these individual native directives/hooks are not interchangeable DOM APIs.",
-      "issues": [236],
-      "evidence": ["src/vue/index.ts", "src/web/vue/index.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/vue/index.ts",
+        "src/web/vue/index.ts"
+      ]
     },
     {
       "entry": "./vue",
@@ -1151,7 +1489,9 @@
       "webStatus": "published",
       "counterpart": "useReducedMotion",
       "contract": "Available in 0.1.0-rc.12.1: feasible browser equivalent with shared definitions, policies and lifecycle. Native availability is unchanged. See platform properties, units, accessibility and ownership limits in docs/guide/portable-composition.md.",
-      "issues": [386],
+      "issues": [
+        386
+      ],
       "evidence": [
         "src/vue/index.ts",
         "src/web/vue/index.ts",
@@ -1165,8 +1505,13 @@
       "webStatus": "partial",
       "counterpart": "useWebMotion",
       "contract": "Web useWebMotion owns browser resources/transitions; these individual native directives/hooks are not interchangeable DOM APIs.",
-      "issues": [236],
-      "evidence": ["src/vue/index.ts", "src/web/vue/index.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/vue/index.ts",
+        "src/web/vue/index.ts"
+      ]
     },
     {
       "entry": "./vue",
@@ -1175,8 +1520,13 @@
       "webStatus": "partial",
       "counterpart": "useWebMotion",
       "contract": "Web useWebMotion owns browser resources/transitions; these individual native directives/hooks are not interchangeable DOM APIs.",
-      "issues": [236],
-      "evidence": ["src/vue/index.ts", "src/web/vue/index.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/vue/index.ts",
+        "src/web/vue/index.ts"
+      ]
     },
     {
       "entry": "./vue",
@@ -1185,8 +1535,13 @@
       "webStatus": "partial",
       "counterpart": "useWebMotion",
       "contract": "Web useWebMotion owns browser resources/transitions; these individual native directives/hooks are not interchangeable DOM APIs.",
-      "issues": [236],
-      "evidence": ["src/vue/index.ts", "src/web/vue/index.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/vue/index.ts",
+        "src/web/vue/index.ts"
+      ]
     },
     {
       "entry": "./vue",
@@ -1195,8 +1550,13 @@
       "webStatus": "partial",
       "counterpart": "useWebMotion",
       "contract": "Web useWebMotion owns browser resources/transitions; these individual native directives/hooks are not interchangeable DOM APIs.",
-      "issues": [236],
-      "evidence": ["src/vue/index.ts", "src/web/vue/index.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/vue/index.ts",
+        "src/web/vue/index.ts"
+      ]
     },
     {
       "entry": "./gestures",
@@ -1206,7 +1566,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/gestures/index.ts"]
+      "evidence": [
+        "src/gestures/index.ts"
+      ]
     },
     {
       "entry": "./gestures",
@@ -1215,8 +1577,13 @@
       "webStatus": "published",
       "counterpart": "gestures",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [566],
-      "evidence": ["src/gestures/index.ts", "src/web/public.ts"]
+      "issues": [
+        566
+      ],
+      "evidence": [
+        "src/gestures/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": "./native",
@@ -1226,7 +1593,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/native/index.ts"]
+      "evidence": [
+        "src/native/index.ts"
+      ]
     },
     {
       "entry": "./native",
@@ -1236,7 +1605,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/native/index.ts"]
+      "evidence": [
+        "src/native/index.ts"
+      ]
     },
     {
       "entry": "./native",
@@ -1246,7 +1617,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/native/index.ts"]
+      "evidence": [
+        "src/native/index.ts"
+      ]
     },
     {
       "entry": "./native",
@@ -1256,7 +1629,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/native/index.ts"]
+      "evidence": [
+        "src/native/index.ts"
+      ]
     },
     {
       "entry": "./native",
@@ -1266,7 +1641,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/native/index.ts"]
+      "evidence": [
+        "src/native/index.ts"
+      ]
     },
     {
       "entry": "./native",
@@ -1276,7 +1653,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/native/index.ts"]
+      "evidence": [
+        "src/native/index.ts"
+      ]
     },
     {
       "entry": "./native",
@@ -1286,7 +1665,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/native/index.ts"]
+      "evidence": [
+        "src/native/index.ts"
+      ]
     },
     {
       "entry": "./native",
@@ -1296,7 +1677,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/native/index.ts"]
+      "evidence": [
+        "src/native/index.ts"
+      ]
     },
     {
       "entry": "./native",
@@ -1306,7 +1689,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/native/index.ts"]
+      "evidence": [
+        "src/native/index.ts"
+      ]
     },
     {
       "entry": "./native",
@@ -1316,7 +1701,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/native/index.ts"]
+      "evidence": [
+        "src/native/index.ts"
+      ]
     },
     {
       "entry": "./native",
@@ -1326,7 +1713,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/native/index.ts"]
+      "evidence": [
+        "src/native/index.ts"
+      ]
     },
     {
       "entry": "./native",
@@ -1336,7 +1725,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/native/index.ts"]
+      "evidence": [
+        "src/native/index.ts"
+      ]
     },
     {
       "entry": "./native",
@@ -1346,7 +1737,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/native/index.ts"]
+      "evidence": [
+        "src/native/index.ts"
+      ]
     },
     {
       "entry": "./native",
@@ -1356,7 +1749,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/native/index.ts"]
+      "evidence": [
+        "src/native/index.ts"
+      ]
     },
     {
       "entry": "./native",
@@ -1366,7 +1761,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/native/index.ts"]
+      "evidence": [
+        "src/native/index.ts"
+      ]
     },
     {
       "entry": "./bottom-sheet",
@@ -1376,7 +1773,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/bottom-sheet/index.ts"]
+      "evidence": [
+        "src/bottom-sheet/index.ts"
+      ]
     },
     {
       "entry": "./bottom-sheet",
@@ -1385,7 +1784,12 @@
       "webStatus": "published",
       "counterpart": "bottomSheet",
       "contract": "Published API availability in RC.10. Web bottom sheets in 0.1.0-rc.18.3 resume the selected snap after a stationary contact or a child double tap catches the moving panel. A new drag takes control at the displayed position. 0.1.0-rc.19 (#563): the Web sheet takes accessibility.label and accessibility.value(point) like the native controller, including the closed state; Expand, Collapse and Dismiss remain native actions because the Web handle is a slider with keyboard keys. 0.1.0-rc.20 (#574): onChange(point, cause) and onDismiss(cause) report 'drag', 'backdrop', 'back', 'accessibility' or 'program' on both backends, with Escape on the Web handle as 'back'. The native onBack hook can refuse an Android back and settle a preview back to its snap; the Web sheet has no onBack because a page cannot refuse browser back navigation before it happens.",
-      "issues": [548, 563, 567, 574],
+      "issues": [
+        548,
+        563,
+        567,
+        574
+      ],
       "evidence": [
         "src/bottom-sheet/index.ts",
         "src/web/public.ts",
@@ -1402,7 +1806,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/reorder/index.ts"]
+      "evidence": [
+        "src/reorder/index.ts"
+      ]
     },
     {
       "entry": "./reorder",
@@ -1412,7 +1818,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/reorder/index.ts"]
+      "evidence": [
+        "src/reorder/index.ts"
+      ]
     },
     {
       "entry": "./reorder",
@@ -1422,7 +1830,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/reorder/index.ts"]
+      "evidence": [
+        "src/reorder/index.ts"
+      ]
     },
     {
       "entry": "./reorder",
@@ -1432,7 +1842,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/reorder/index.ts"]
+      "evidence": [
+        "src/reorder/index.ts"
+      ]
     },
     {
       "entry": "./reorder",
@@ -1441,8 +1853,13 @@
       "webStatus": "published",
       "counterpart": "reorder",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
-      "issues": [566],
-      "evidence": ["src/reorder/index.ts", "src/web/public.ts"]
+      "issues": [
+        566
+      ],
+      "evidence": [
+        "src/reorder/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": "./shared-layout",
@@ -1452,7 +1869,10 @@
       "counterpart": "sharedLayout",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/shared-layout/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/shared-layout/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": "./testing",
@@ -1461,7 +1881,9 @@
       "webStatus": "published",
       "counterpart": "./web/testing",
       "contract": "Available in RC.12: versioned bounded semantic traces and replay through an explicit application adapter/clock. Not automatic OS gesture or sensor injection.",
-      "issues": [383],
+      "issues": [
+        383
+      ],
       "evidence": [
         "src/web/testing.ts",
         "benchmarks/web-interaction-depth/inspector.spec.ts"
@@ -1474,7 +1896,9 @@
       "webStatus": "published",
       "counterpart": "./web/testing",
       "contract": "Available in RC.12: versioned bounded semantic traces and replay through an explicit application adapter/clock. Not automatic OS gesture or sensor injection.",
-      "issues": [383],
+      "issues": [
+        383
+      ],
       "evidence": [
         "src/web/testing.ts",
         "benchmarks/web-interaction-depth/inspector.spec.ts"
@@ -1487,7 +1911,9 @@
       "webStatus": "published",
       "counterpart": "./web/testing",
       "contract": "Available in RC.12: versioned bounded semantic traces and replay through an explicit application adapter/clock. Not automatic OS gesture or sensor injection.",
-      "issues": [383],
+      "issues": [
+        383
+      ],
       "evidence": [
         "src/web/testing.ts",
         "benchmarks/web-interaction-depth/inspector.spec.ts"
@@ -1500,8 +1926,12 @@
       "webStatus": "pending",
       "counterpart": null,
       "contract": "Equivalent public browser interaction replay/sensor injection or editable inspector contract is pending. Runtime diagnostics are only a partial substitute.",
-      "issues": [236],
-      "evidence": ["src/testing/index.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/testing/index.ts"
+      ]
     },
     {
       "entry": "./testing",
@@ -1510,7 +1940,11 @@
       "webStatus": "published",
       "counterpart": "./web/testing",
       "contract": "Published in 0.1.0-rc.18.2: matching native/Web SensorReplay controls, manual advancement and retained sample provenance (#542). Native automatic playback stays on the native clock. Synthetic replay never establishes physical sensor availability.",
-      "issues": [434, 385, 542],
+      "issues": [
+        434,
+        385,
+        542
+      ],
       "evidence": [
         "src/core/sensor-replay.ts",
         "src/sensors/replay.ts",
@@ -1526,8 +1960,12 @@
       "webStatus": "pending",
       "counterpart": null,
       "contract": "Equivalent public browser interaction replay/sensor injection or editable inspector contract is pending. Runtime diagnostics are only a partial substitute.",
-      "issues": [236],
-      "evidence": ["src/testing/index.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/testing/index.ts"
+      ]
     },
     {
       "entry": "./testing",
@@ -1536,8 +1974,12 @@
       "webStatus": "pending",
       "counterpart": null,
       "contract": "Equivalent public browser interaction replay/sensor injection or editable inspector contract is pending. Runtime diagnostics are only a partial substitute.",
-      "issues": [236],
-      "evidence": ["src/testing/index.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/testing/index.ts"
+      ]
     },
     {
       "entry": "./testing/native",
@@ -1546,8 +1988,12 @@
       "webStatus": "pending",
       "counterpart": null,
       "contract": "Equivalent public browser interaction replay/sensor injection or editable inspector contract is pending. Runtime diagnostics are only a partial substitute.",
-      "issues": [236],
-      "evidence": ["src/testing/native.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/testing/native.ts"
+      ]
     },
     {
       "entry": "./testing/native",
@@ -1556,8 +2002,12 @@
       "webStatus": "pending",
       "counterpart": null,
       "contract": "Equivalent public browser interaction replay/sensor injection or editable inspector contract is pending. Runtime diagnostics are only a partial substitute.",
-      "issues": [236],
-      "evidence": ["src/testing/native.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/testing/native.ts"
+      ]
     },
     {
       "entry": "./testing/native",
@@ -1566,8 +2016,12 @@
       "webStatus": "pending",
       "counterpart": null,
       "contract": "Equivalent public browser interaction replay/sensor injection or editable inspector contract is pending. Runtime diagnostics are only a partial substitute.",
-      "issues": [236],
-      "evidence": ["src/testing/native.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/testing/native.ts"
+      ]
     },
     {
       "entry": "./testing/native",
@@ -1576,8 +2030,12 @@
       "webStatus": "pending",
       "counterpart": null,
       "contract": "Equivalent public browser interaction replay/sensor injection or editable inspector contract is pending. Runtime diagnostics are only a partial substitute.",
-      "issues": [236],
-      "evidence": ["src/testing/native.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/testing/native.ts"
+      ]
     },
     {
       "entry": "./testing/native",
@@ -1586,8 +2044,12 @@
       "webStatus": "pending",
       "counterpart": null,
       "contract": "Equivalent public browser interaction replay/sensor injection or editable inspector contract is pending. Runtime diagnostics are only a partial substitute.",
-      "issues": [236],
-      "evidence": ["src/testing/native.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/testing/native.ts"
+      ]
     },
     {
       "entry": "./testing/native",
@@ -1596,8 +2058,12 @@
       "webStatus": "pending",
       "counterpart": null,
       "contract": "Equivalent public browser interaction replay/sensor injection or editable inspector contract is pending. Runtime diagnostics are only a partial substitute.",
-      "issues": [236],
-      "evidence": ["src/testing/native.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/testing/native.ts"
+      ]
     },
     {
       "entry": "./testing/native",
@@ -1606,8 +2072,12 @@
       "webStatus": "pending",
       "counterpart": null,
       "contract": "Equivalent public browser interaction replay/sensor injection or editable inspector contract is pending. Runtime diagnostics are only a partial substitute.",
-      "issues": [236],
-      "evidence": ["src/testing/native.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/testing/native.ts"
+      ]
     },
     {
       "entry": "./testing/native",
@@ -1616,8 +2086,12 @@
       "webStatus": "pending",
       "counterpart": null,
       "contract": "Equivalent public browser interaction replay/sensor injection or editable inspector contract is pending. Runtime diagnostics are only a partial substitute.",
-      "issues": [236],
-      "evidence": ["src/testing/native.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/testing/native.ts"
+      ]
     },
     {
       "entry": "./testing/native",
@@ -1626,8 +2100,12 @@
       "webStatus": "pending",
       "counterpart": null,
       "contract": "Equivalent public browser interaction replay/sensor injection or editable inspector contract is pending. Runtime diagnostics are only a partial substitute.",
-      "issues": [236],
-      "evidence": ["src/testing/native.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/testing/native.ts"
+      ]
     },
     {
       "entry": "./testing/native",
@@ -1636,8 +2114,12 @@
       "webStatus": "pending",
       "counterpart": null,
       "contract": "Equivalent public browser interaction replay/sensor injection or editable inspector contract is pending. Runtime diagnostics are only a partial substitute.",
-      "issues": [236],
-      "evidence": ["src/testing/native.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/testing/native.ts"
+      ]
     },
     {
       "entry": "./testing/native",
@@ -1646,8 +2128,12 @@
       "webStatus": "pending",
       "counterpart": null,
       "contract": "Equivalent public browser interaction replay/sensor injection or editable inspector contract is pending. Runtime diagnostics are only a partial substitute.",
-      "issues": [236],
-      "evidence": ["src/testing/native.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/testing/native.ts"
+      ]
     },
     {
       "entry": "./inspector",
@@ -1656,7 +2142,10 @@
       "webStatus": "published",
       "counterpart": "./web/inspector",
       "contract": "Available in RC.12: optional pull-only Web editing and adapter ownership/cost collection. Application owns playback; no native sampling/GPU/total allocation estimates.",
-      "issues": [383, 415],
+      "issues": [
+        383,
+        415
+      ],
       "evidence": [
         "src/web/inspector.ts",
         "src/core/adapter-inspection.ts",
@@ -1670,7 +2159,9 @@
       "webStatus": "pending",
       "counterpart": "./web/inspector",
       "contract": "Shared bounded SVG with null observation gaps and semantic markers; browser computed-style observations differ from native observations. No automatic sampling or physical overhead claim.",
-      "issues": [415],
+      "issues": [
+        415
+      ],
       "evidence": [
         "src/core/inspection-plot.ts",
         "src/web/inspector.ts",
@@ -1684,7 +2175,10 @@
       "webStatus": "published",
       "counterpart": "./web/inspector",
       "contract": "Available in RC.12: optional pull-only Web editing and adapter ownership/cost collection. Application owns playback; no native sampling/GPU/total allocation estimates.",
-      "issues": [383, 415],
+      "issues": [
+        383,
+        415
+      ],
       "evidence": [
         "src/web/inspector.ts",
         "src/core/adapter-inspection.ts",
@@ -1698,7 +2192,10 @@
       "webStatus": "published",
       "counterpart": "./web/inspector",
       "contract": "Available in RC.12: optional pull-only Web editing and adapter ownership/cost collection. Application owns playback; no native sampling/GPU/total allocation estimates.",
-      "issues": [383, 415],
+      "issues": [
+        383,
+        415
+      ],
       "evidence": [
         "src/web/inspector.ts",
         "src/core/adapter-inspection.ts",
@@ -1713,7 +2210,9 @@
       "counterpart": "resolveListTarget",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/shared-navigation/index.ts"]
+      "evidence": [
+        "src/shared-navigation/index.ts"
+      ]
     },
     {
       "entry": "./shared-navigation",
@@ -1723,7 +2222,10 @@
       "counterpart": "sharedNavigation",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/shared-navigation/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/shared-navigation/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": "./shared-navigation",
@@ -1733,7 +2235,10 @@
       "counterpart": "sharedNavigationEntry",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/shared-navigation/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/shared-navigation/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": "./interactive-navigation",
@@ -1743,7 +2248,10 @@
       "counterpart": "interactiveModal",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/interactive-navigation/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/interactive-navigation/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": "./interactive-navigation",
@@ -1753,7 +2261,10 @@
       "counterpart": "interactiveNavigation",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/interactive-navigation/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/interactive-navigation/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": "./predictive-back",
@@ -1763,7 +2274,9 @@
       "counterpart": null,
       "contract": "Native view, platform service or list integration. DOM consumers use elements/browser adapters; this native target is not emulated.",
       "issues": [],
-      "evidence": ["src/predictive-back/index.ts"]
+      "evidence": [
+        "src/predictive-back/index.ts"
+      ]
     },
     {
       "entry": "./sensors",
@@ -1772,8 +2285,15 @@
       "webStatus": "partial",
       "counterpart": "sensor",
       "contract": "RC.12.1 adds browser proper/linear acceleration and gyroscope with shared demand-driven DeviceMotion acquisition, native-compatible units and explicit availability. Magnetic field is unavailable on Web. Permission, timestamps and delivery frequency differ; physical browser acceptance remains pending in #385.",
-      "issues": [236, 256, 385],
-      "evidence": ["src/sensors/index.ts", "src/web/public.ts"]
+      "issues": [
+        236,
+        256,
+        385
+      ],
+      "evidence": [
+        "src/sensors/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": "./physics",
@@ -1783,7 +2303,10 @@
       "counterpart": "physicsWorld",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/physics/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/physics/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": "./shapes",
@@ -1793,7 +2316,10 @@
       "counterpart": "shape",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/shapes/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/shapes/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": "./blur",
@@ -1803,7 +2329,10 @@
       "counterpart": "blur",
       "contract": "Published API availability in RC.10. Matching names do not establish identical options, rendering or hardware support; see contract limits.",
       "issues": [],
-      "evidence": ["src/blur/index.ts", "src/web/public.ts"]
+      "evidence": [
+        "src/blur/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": "./glass",
@@ -1812,8 +2341,13 @@
       "webStatus": "partial",
       "counterpart": "glass",
       "contract": "Browser backdrop blur/transparency with explicit fallback; no UIKit Liquid Glass optical/container equivalence.",
-      "issues": [236],
-      "evidence": ["src/glass/index.ts", "src/web/public.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/glass/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": "./glass",
@@ -1822,8 +2356,13 @@
       "webStatus": "partial",
       "counterpart": "glass",
       "contract": "Browser backdrop blur/transparency with explicit fallback; no UIKit Liquid Glass optical/container equivalence.",
-      "issues": [236],
-      "evidence": ["src/glass/index.ts", "src/web/public.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/glass/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": "./glass",
@@ -1832,8 +2371,13 @@
       "webStatus": "partial",
       "counterpart": "glass",
       "contract": "Browser backdrop blur/transparency with explicit fallback; no UIKit Liquid Glass optical/container equivalence.",
-      "issues": [236],
-      "evidence": ["src/glass/index.ts", "src/web/public.ts"]
+      "issues": [
+        236
+      ],
+      "evidence": [
+        "src/glass/index.ts",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": "./web",
@@ -1843,7 +2387,9 @@
       "counterpart": "createWebRuntime",
       "contract": "Browser-specific public context or Vue lifecycle adapter published in RC.10; not a missing native export.",
       "issues": [],
-      "evidence": ["src/web/public.ts"]
+      "evidence": [
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": "./web",
@@ -1853,7 +2399,9 @@
       "counterpart": "resolveListTarget",
       "contract": "Browser-specific public context or Vue lifecycle adapter published in RC.10; not a missing native export.",
       "issues": [],
-      "evidence": ["src/web/public.ts"]
+      "evidence": [
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": "./web/vue",
@@ -1863,7 +2411,9 @@
       "counterpart": "createViewportEnterDirective",
       "contract": "Browser-specific public context or Vue lifecycle adapter published in RC.10; not a missing native export.",
       "issues": [],
-      "evidence": ["src/web/vue/index.ts"]
+      "evidence": [
+        "src/web/vue/index.ts"
+      ]
     },
     {
       "entry": "./web/vue",
@@ -1873,7 +2423,9 @@
       "counterpart": "useWebMotion",
       "contract": "Browser-specific public context or Vue lifecycle adapter published in RC.10; not a missing native export.",
       "issues": [],
-      "evidence": ["src/web/vue/index.ts"]
+      "evidence": [
+        "src/web/vue/index.ts"
+      ]
     },
     {
       "entry": "./react",
@@ -1882,7 +2434,9 @@
       "webStatus": "published",
       "counterpart": "./web/react",
       "contract": "Native adapter already published since RC.11. A separate DOM adapter is available in 0.1.0-rc.13 with actual packed SSR/hydration, lifecycle and browser validation. Do not import native entries in DOM applications.",
-      "issues": [430],
+      "issues": [
+        430
+      ],
       "evidence": [
         "src/react/index.ts",
         "src/web/react/index.ts",
@@ -1897,7 +2451,9 @@
       "webStatus": "published",
       "counterpart": "./web/react",
       "contract": "Native adapter already published since RC.11. A separate DOM adapter is available in 0.1.0-rc.13 with actual packed SSR/hydration, lifecycle and browser validation. Do not import native entries in DOM applications.",
-      "issues": [430],
+      "issues": [
+        430
+      ],
       "evidence": [
         "src/react/index.ts",
         "src/web/react/index.ts",
@@ -1912,7 +2468,9 @@
       "webStatus": "published",
       "counterpart": "./web/svelte",
       "contract": "Native adapter already published since RC.11. A separate DOM adapter is available in 0.1.0-rc.13 with actual packed SSR/hydration, lifecycle and browser validation. Do not import native entries in DOM applications.",
-      "issues": [432],
+      "issues": [
+        432
+      ],
       "evidence": [
         "src/svelte/index.ts",
         "src/web/svelte/index.ts",
@@ -1927,7 +2485,9 @@
       "webStatus": "published",
       "counterpart": "./web/svelte",
       "contract": "Native adapter already published since RC.11. A separate DOM adapter is available in 0.1.0-rc.13 with actual packed SSR/hydration, lifecycle and browser validation. Do not import native entries in DOM applications.",
-      "issues": [432],
+      "issues": [
+        432
+      ],
       "evidence": [
         "src/svelte/index.ts",
         "src/web/svelte/index.ts",
@@ -1942,7 +2502,9 @@
       "webStatus": "published",
       "counterpart": "./web/solid",
       "contract": "Native adapter already published since RC.11. A separate DOM adapter is available in 0.1.0-rc.13 with actual packed SSR/hydration, lifecycle and browser validation. Do not import native entries in DOM applications.",
-      "issues": [433],
+      "issues": [
+        433
+      ],
       "evidence": [
         "src/solid/index.ts",
         "src/web/solid/index.ts",
@@ -1957,7 +2519,9 @@
       "webStatus": "published",
       "counterpart": "./web/solid",
       "contract": "Native adapter already published since RC.11. A separate DOM adapter is available in 0.1.0-rc.13 with actual packed SSR/hydration, lifecycle and browser validation. Do not import native entries in DOM applications.",
-      "issues": [433],
+      "issues": [
+        433
+      ],
       "evidence": [
         "src/solid/index.ts",
         "src/web/solid/index.ts",
@@ -1972,7 +2536,9 @@
       "webStatus": "published",
       "counterpart": "./web/angular",
       "contract": "Native adapter already published since RC.11. A separate DOM adapter is available in 0.1.0-rc.13 with actual packed SSR/hydration, lifecycle and browser validation. Do not import native entries in DOM applications.",
-      "issues": [431],
+      "issues": [
+        431
+      ],
       "evidence": [
         "src/angular/index.ts",
         "src/web/angular/index.ts",
@@ -1987,7 +2553,9 @@
       "webStatus": "published",
       "counterpart": "./web/angular",
       "contract": "Native adapter already published since RC.11. A separate DOM adapter is available in 0.1.0-rc.13 with actual packed SSR/hydration, lifecycle and browser validation. Do not import native entries in DOM applications.",
-      "issues": [431],
+      "issues": [
+        431
+      ],
       "evidence": [
         "src/angular/index.ts",
         "src/web/angular/index.ts",
@@ -2002,7 +2570,9 @@
       "webStatus": "published",
       "counterpart": "./web/angular",
       "contract": "Native adapter already published since RC.11. A separate DOM adapter is available in 0.1.0-rc.13 with actual packed SSR/hydration, lifecycle and browser validation. Do not import native entries in DOM applications.",
-      "issues": [431],
+      "issues": [
+        431
+      ],
       "evidence": [
         "src/angular/index.ts",
         "src/web/angular/index.ts",
@@ -2017,7 +2587,9 @@
       "webStatus": "published",
       "counterpart": "WebRuntime.gradientText",
       "contract": "Available in 0.1.0-rc.12.1: feasible browser equivalent with shared definitions, policies and lifecycle. Native availability is unchanged. See platform properties, units, accessibility and ownership limits in docs/guide/portable-composition.md.",
-      "issues": [426],
+      "issues": [
+        426
+      ],
       "evidence": [
         "src/gradient-text/index.ts",
         "docs/guide/native-composition.md",
@@ -2031,7 +2603,9 @@
       "webStatus": "published",
       "counterpart": "WebRuntime.motionBehaviors",
       "contract": "Available in 0.1.0-rc.12.1: feasible browser equivalent with shared definitions, policies and lifecycle. Native availability is unchanged. See platform properties, units, accessibility and ownership limits in docs/guide/portable-composition.md.",
-      "issues": [425],
+      "issues": [
+        425
+      ],
       "evidence": [
         "src/motion-behaviors.ts",
         "docs/guide/native-composition.md",
@@ -2045,7 +2619,9 @@
       "webStatus": "published",
       "counterpart": "WebRuntime.withTimelineCues",
       "contract": "Available in RC.12: shared named cues. Seeking cancels effects without firing them; reduced motion suppresses cues. Timer boundaries are not sample-accurate audio synchronization.",
-      "issues": [402],
+      "issues": [
+        402
+      ],
       "evidence": [
         "src/core/timeline-cues.ts",
         "benchmarks/web-interaction-depth/audio.spec.ts"
@@ -2058,7 +2634,9 @@
       "webStatus": "published",
       "counterpart": "useShape",
       "contract": "Available in 0.1.0-rc.12.1: feasible browser equivalent with shared definitions, policies and lifecycle. Native availability is unchanged. See platform properties, units, accessibility and ownership limits in docs/guide/portable-composition.md.",
-      "issues": [424],
+      "issues": [
+        424
+      ],
       "evidence": [
         "src/vue/index.ts",
         "docs/guide/native-composition.md",
@@ -2072,7 +2650,9 @@
       "webStatus": "published",
       "counterpart": "WebRuntime.rig2d",
       "contract": "Available in 0.1.0-rc.12.1: feasible browser equivalent with shared definitions, policies and lifecycle. Native availability is unchanged. See platform properties, units, accessibility and ownership limits in docs/guide/portable-composition.md.",
-      "issues": [427],
+      "issues": [
+        427
+      ],
       "evidence": [
         "src/rig/index.ts",
         "docs/guide/native-composition.md",
@@ -2086,7 +2666,9 @@
       "webStatus": "published",
       "counterpart": "runtime.pointerFollow / scope.pointerFollow",
       "contract": "Native local-DIP hover plus existing Web pointer source and immediate presence. iPhone unavailable; browser coordinates are viewport CSS bounds. Each native hover crosses JS. Available in 0.1.0-rc.12. Since 0.1.0-rc.14 (#491): Web available follows Pointer Events with (any-hover: hover), presence returns to rest when that capability or the Android input device goes away, and Android hover follows rotated and scaled targets.",
-      "issues": [412],
+      "issues": [
+        412
+      ],
       "evidence": [
         "docs/guide/portable-foundations.md",
         "benchmarks/web-portable/portable.spec.ts"
@@ -2099,7 +2681,9 @@
       "webStatus": "published",
       "counterpart": "runtime.renderActivity / scope.renderActivity",
       "contract": "Explicit renderer demand from borrowed playback and application holds; independent child owners, visibility and final redraw. No implicit renderer or permanent polling. Available in 0.1.0-rc.12.",
-      "issues": [416],
+      "issues": [
+        416
+      ],
       "evidence": [
         "docs/guide/portable-foundations.md",
         "benchmarks/web-portable/portable.spec.ts"
@@ -2112,7 +2696,9 @@
       "webStatus": "published",
       "counterpart": "runtime.propertyGroup / scope.propertyGroup",
       "contract": "Prepare all members before replacing playback; one logical clock, whole-group cancellation on any member replacement. Native compiled players; Web explicit main-thread custom adapters. Available in 0.1.0-rc.12.",
-      "issues": [413],
+      "issues": [
+        413
+      ],
       "evidence": [
         "docs/guide/portable-foundations.md",
         "benchmarks/web-portable/portable.spec.ts"
@@ -2125,7 +2711,10 @@
       "webStatus": "published",
       "counterpart": "runtime.drawBatch / scope.drawBatch",
       "contract": "Bounded retained drawing, stable item identity and shared styles. One native layer/drawable versus one SVG path per browser item; static geometry only. Available in 0.1.0-rc.12. 0.1.0-rc.18.2 (#543) adds Web unload: pause retention (default stop unchanged); native unload retains data and restores its painter only after holds end.",
-      "issues": [414, 543],
+      "issues": [
+        414,
+        543
+      ],
       "evidence": [
         "docs/guide/portable-foundations.md",
         "benchmarks/web-portable/portable.spec.ts",
@@ -2140,7 +2729,9 @@
       "webStatus": "published",
       "counterpart": "drawingLimits from /web",
       "contract": "Shared geometry/item/source budgets; no per-item sampled animation. Available in 0.1.0-rc.12.",
-      "issues": [414],
+      "issues": [
+        414
+      ],
       "evidence": [
         "docs/guide/portable-foundations.md",
         "benchmarks/web-portable/portable.spec.ts"
@@ -2153,7 +2744,9 @@
       "webStatus": "published",
       "counterpart": "drawingLimits from /shapes",
       "contract": "Shared bounded drawing limits; differing native and browser renderer costs. Available in 0.1.0-rc.12.",
-      "issues": [414],
+      "issues": [
+        414
+      ],
       "evidence": [
         "docs/guide/portable-foundations.md",
         "benchmarks/web-portable/portable.spec.ts"
@@ -2164,7 +2757,10 @@
       "symbol": "dropZones",
       "webStatus": "published",
       "counterpart": "WebRuntime.dropZones",
-      "issues": [399, 480],
+      "issues": [
+        399,
+        480
+      ],
       "contract": "Available in 0.1.0-rc.12. In-app AABB targets with synchronous acceptance, accessible request and owned effects; no cross-window/file import. Since 0.1.0-rc.14 (#480): drag.handle, onMove after hit testing, per-edge target padding 0-1,000 CSS px/DIP and re-anchoring on refresh/moves, with the same SwiftUI handle/padding contract.",
       "evidence": [
         "src/index.ts",
@@ -2179,90 +2775,148 @@
       "symbol": "audioCue",
       "webStatus": "published",
       "counterpart": "./web/audio",
-      "issues": [402],
+      "issues": [
+        402
+      ],
       "contract": "Available in 0.1.0-rc.12. Optional local one-shot audio, one voice per cue; no seeking/rate/mixer/streaming.",
-      "evidence": ["src/audio/index.ts", "docs/guide/interaction-depth.md"]
+      "evidence": [
+        "src/audio/index.ts",
+        "docs/guide/interaction-depth.md"
+      ]
     },
     {
       "entry": "./web/audio",
       "symbol": "audioCue",
       "webStatus": "published",
       "counterpart": "./web/audio",
-      "issues": [402],
+      "issues": [
+        402
+      ],
       "contract": "Available in 0.1.0-rc.12. Optional local one-shot audio, one voice per cue; no seeking/rate/mixer/streaming.",
-      "evidence": ["src/web/audio.ts", "docs/guide/interaction-depth.md"]
+      "evidence": [
+        "src/web/audio.ts",
+        "docs/guide/interaction-depth.md"
+      ]
     },
     {
       "entry": "./web/inspector",
       "symbol": "createMotionInspector",
       "webStatus": "published",
       "counterpart": "./web/inspector",
-      "issues": [383, 415],
+      "issues": [
+        383,
+        415
+      ],
       "contract": "Available in 0.1.0-rc.12. Optional bounded explicit inspection or semantic replay; application retains ownership and supplies replay adapters.",
-      "evidence": ["src/web/inspector.ts", "docs/guide/interaction-depth.md"]
+      "evidence": [
+        "src/web/inspector.ts",
+        "docs/guide/interaction-depth.md"
+      ]
     },
     {
       "entry": "./web/inspector",
       "symbol": "inspectorSpring",
       "webStatus": "published",
       "counterpart": "./web/inspector",
-      "issues": [383, 415],
+      "issues": [
+        383,
+        415
+      ],
       "contract": "Available in 0.1.0-rc.12. Optional bounded explicit inspection or semantic replay; application retains ownership and supplies replay adapters.",
-      "evidence": ["src/web/inspector.ts", "docs/guide/interaction-depth.md"]
+      "evidence": [
+        "src/web/inspector.ts",
+        "docs/guide/interaction-depth.md"
+      ]
     },
     {
       "entry": "./web/inspector",
       "symbol": "springCode",
       "webStatus": "published",
       "counterpart": "./web/inspector",
-      "issues": [383, 415],
+      "issues": [
+        383,
+        415
+      ],
       "contract": "Available in 0.1.0-rc.12. Optional bounded explicit inspection or semantic replay; application retains ownership and supplies replay adapters.",
-      "evidence": ["src/web/inspector.ts", "docs/guide/interaction-depth.md"]
+      "evidence": [
+        "src/web/inspector.ts",
+        "docs/guide/interaction-depth.md"
+      ]
     },
     {
       "entry": "./web/testing",
       "symbol": "parseTrace",
       "webStatus": "published",
       "counterpart": "./web/testing",
-      "issues": [383, 415],
+      "issues": [
+        383,
+        415
+      ],
       "contract": "Available in 0.1.0-rc.12. Optional bounded explicit inspection or semantic replay; application retains ownership and supplies replay adapters.",
-      "evidence": ["src/web/testing.ts", "docs/guide/interaction-depth.md"]
+      "evidence": [
+        "src/web/testing.ts",
+        "docs/guide/interaction-depth.md"
+      ]
     },
     {
       "entry": "./web/testing",
       "symbol": "recordInteraction",
       "webStatus": "published",
       "counterpart": "./web/testing",
-      "issues": [383, 415],
+      "issues": [
+        383,
+        415
+      ],
       "contract": "Available in 0.1.0-rc.12. Optional bounded explicit inspection or semantic replay; application retains ownership and supplies replay adapters.",
-      "evidence": ["src/web/testing.ts", "docs/guide/interaction-depth.md"]
+      "evidence": [
+        "src/web/testing.ts",
+        "docs/guide/interaction-depth.md"
+      ]
     },
     {
       "entry": "./web/testing",
       "symbol": "replayInteraction",
       "webStatus": "published",
       "counterpart": "./web/testing",
-      "issues": [383, 415],
+      "issues": [
+        383,
+        415
+      ],
       "contract": "Available in 0.1.0-rc.12. Optional bounded explicit inspection or semantic replay; application retains ownership and supplies replay adapters.",
-      "evidence": ["src/web/testing.ts", "docs/guide/interaction-depth.md"]
+      "evidence": [
+        "src/web/testing.ts",
+        "docs/guide/interaction-depth.md"
+      ]
     },
     {
       "entry": "./web/testing",
       "symbol": "replayPlot",
       "webStatus": "published",
       "counterpart": "./web/testing",
-      "issues": [383, 415],
+      "issues": [
+        383,
+        415
+      ],
       "contract": "Available in 0.1.0-rc.12. Optional bounded explicit inspection or semantic replay; application retains ownership and supplies replay adapters.",
-      "evidence": ["src/web/testing.ts", "docs/guide/interaction-depth.md"]
+      "evidence": [
+        "src/web/testing.ts",
+        "docs/guide/interaction-depth.md"
+      ]
     },
     {
       "entry": "./web/testing",
       "symbol": "traceRandom",
       "webStatus": "published",
       "counterpart": "./web/testing",
-      "issues": [383, 415],
+      "issues": [
+        383,
+        415
+      ],
       "contract": "Available in 0.1.0-rc.12. Optional bounded explicit inspection or semantic replay; application retains ownership and supplies replay adapters.",
-      "evidence": ["src/web/testing.ts", "docs/guide/interaction-depth.md"]
+      "evidence": [
+        "src/web/testing.ts",
+        "docs/guide/interaction-depth.md"
+      ]
     },
     {
       "entry": "./web",
@@ -2271,8 +2925,13 @@
       "webStatus": "published",
       "counterpart": "cubicBezier",
       "contract": "Available in 0.1.0-rc.12.1: feasible browser equivalent with shared definitions, policies and lifecycle. Native availability is unchanged. See platform properties, units, accessibility and ownership limits in docs/guide/portable-composition.md.",
-      "issues": [386],
-      "evidence": ["benchmarks/portable-composition.md", "src/web/public.ts"]
+      "issues": [
+        386
+      ],
+      "evidence": [
+        "benchmarks/portable-composition.md",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": "./web",
@@ -2281,8 +2940,13 @@
       "webStatus": "published",
       "counterpart": "origamiSpring",
       "contract": "Available in 0.1.0-rc.12.1: feasible browser equivalent with shared definitions, policies and lifecycle. Native availability is unchanged. See platform properties, units, accessibility and ownership limits in docs/guide/portable-composition.md.",
-      "issues": [386],
-      "evidence": ["benchmarks/portable-composition.md", "src/web/public.ts"]
+      "issues": [
+        386
+      ],
+      "evidence": [
+        "benchmarks/portable-composition.md",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": "./web",
@@ -2291,8 +2955,13 @@
       "webStatus": "published",
       "counterpart": "presets",
       "contract": "Available in 0.1.0-rc.12.1: feasible browser equivalent with shared definitions, policies and lifecycle. Native availability is unchanged. See platform properties, units, accessibility and ownership limits in docs/guide/portable-composition.md.",
-      "issues": [386],
-      "evidence": ["benchmarks/portable-composition.md", "src/web/public.ts"]
+      "issues": [
+        386
+      ],
+      "evidence": [
+        "benchmarks/portable-composition.md",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": "./web",
@@ -2301,8 +2970,13 @@
       "webStatus": "published",
       "counterpart": "springs",
       "contract": "Available in 0.1.0-rc.12.1: feasible browser equivalent with shared definitions, policies and lifecycle. Native availability is unchanged. See platform properties, units, accessibility and ownership limits in docs/guide/portable-composition.md.",
-      "issues": [386],
-      "evidence": ["benchmarks/portable-composition.md", "src/web/public.ts"]
+      "issues": [
+        386
+      ],
+      "evidence": [
+        "benchmarks/portable-composition.md",
+        "src/web/public.ts"
+      ]
     },
     {
       "entry": "./web/vue",
@@ -2311,8 +2985,13 @@
       "webStatus": "published",
       "counterpart": "useReducedMotion",
       "contract": "Available in 0.1.0-rc.12.1: feasible browser equivalent with shared definitions, policies and lifecycle. Native availability is unchanged. See platform properties, units, accessibility and ownership limits in docs/guide/portable-composition.md.",
-      "issues": [386],
-      "evidence": ["benchmarks/portable-composition.md", "src/web/vue/index.ts"]
+      "issues": [
+        386
+      ],
+      "evidence": [
+        "benchmarks/portable-composition.md",
+        "src/web/vue/index.ts"
+      ]
     },
     {
       "entry": "./web/vue",
@@ -2321,8 +3000,13 @@
       "webStatus": "published",
       "counterpart": "useShape",
       "contract": "Available in 0.1.0-rc.12.1: feasible browser equivalent with shared definitions, policies and lifecycle. Native availability is unchanged. See platform properties, units, accessibility and ownership limits in docs/guide/portable-composition.md.",
-      "issues": [424],
-      "evidence": ["benchmarks/portable-composition.md", "src/web/vue/index.ts"]
+      "issues": [
+        424
+      ],
+      "evidence": [
+        "benchmarks/portable-composition.md",
+        "src/web/vue/index.ts"
+      ]
     },
     {
       "entry": "./web/inspector",
@@ -2331,7 +3015,9 @@
       "webStatus": "pending",
       "counterpart": "./web/inspector",
       "contract": "Source candidate with explicit lifecycle, validated packed/browser acceptance and reviewed native/Web recordings. Merge/publication pending; see the capability-specific contract.",
-      "issues": [415],
+      "issues": [
+        415
+      ],
       "evidence": [
         "src/web/inspector.ts",
         "benchmarks/web-frameworks-swiftui.md",
@@ -2345,7 +3031,9 @@
       "webStatus": "published",
       "counterpart": "./web/testing",
       "contract": "Available in 0.1.0-rc.13 with explicit lifecycle, validated packed/browser acceptance and reviewed native/Web recordings. See the capability-specific contract.",
-      "issues": [434],
+      "issues": [
+        434
+      ],
       "evidence": [
         "src/web/testing.ts",
         "benchmarks/web-frameworks-swiftui.md",
@@ -2359,7 +3047,9 @@
       "webStatus": "published",
       "counterpart": "./web/react",
       "contract": "Available in 0.1.0-rc.13 with explicit lifecycle, validated packed/browser acceptance and reviewed native/Web recordings. See the capability-specific contract.",
-      "issues": [430],
+      "issues": [
+        430
+      ],
       "evidence": [
         "src/web/react/index.ts",
         "benchmarks/web-frameworks-swiftui.md",
@@ -2373,7 +3063,9 @@
       "webStatus": "published",
       "counterpart": "./web/react",
       "contract": "Available in 0.1.0-rc.13 with explicit lifecycle, validated packed/browser acceptance and reviewed native/Web recordings. See the capability-specific contract.",
-      "issues": [430],
+      "issues": [
+        430
+      ],
       "evidence": [
         "src/web/react/index.ts",
         "benchmarks/web-frameworks-swiftui.md",
@@ -2387,7 +3079,9 @@
       "webStatus": "published",
       "counterpart": "./web/angular",
       "contract": "Available in 0.1.0-rc.13 with explicit lifecycle, validated packed/browser acceptance and reviewed native/Web recordings. See the capability-specific contract.",
-      "issues": [431],
+      "issues": [
+        431
+      ],
       "evidence": [
         "src/web/angular/index.ts",
         "benchmarks/web-frameworks-swiftui.md",
@@ -2401,7 +3095,9 @@
       "webStatus": "published",
       "counterpart": "./web/angular",
       "contract": "Available in 0.1.0-rc.13 with explicit lifecycle, validated packed/browser acceptance and reviewed native/Web recordings. See the capability-specific contract.",
-      "issues": [431],
+      "issues": [
+        431
+      ],
       "evidence": [
         "src/web/angular/index.ts",
         "benchmarks/web-frameworks-swiftui.md",
@@ -2415,7 +3111,9 @@
       "webStatus": "published",
       "counterpart": "./web/angular",
       "contract": "Available in 0.1.0-rc.13 with explicit lifecycle, validated packed/browser acceptance and reviewed native/Web recordings. See the capability-specific contract.",
-      "issues": [431],
+      "issues": [
+        431
+      ],
       "evidence": [
         "src/web/angular/index.ts",
         "benchmarks/web-frameworks-swiftui.md",
@@ -2429,7 +3127,9 @@
       "webStatus": "published",
       "counterpart": "./web/svelte",
       "contract": "Available in 0.1.0-rc.13 with explicit lifecycle, validated packed/browser acceptance and reviewed native/Web recordings. See the capability-specific contract.",
-      "issues": [432],
+      "issues": [
+        432
+      ],
       "evidence": [
         "src/web/svelte/index.ts",
         "benchmarks/web-frameworks-swiftui.md",
@@ -2443,7 +3143,9 @@
       "webStatus": "published",
       "counterpart": "./web/svelte",
       "contract": "Browser-only factory for borrowing an application Web runtime. Native bindings use their existing native ownership contract without this factory. Available in 0.1.0-rc.13, validated through packed consumers and all three browsers.",
-      "issues": [432],
+      "issues": [
+        432
+      ],
       "evidence": [
         "src/web/svelte/index.ts",
         "benchmarks/web-frameworks-swiftui.md",
@@ -2457,7 +3159,9 @@
       "webStatus": "published",
       "counterpart": "./web/svelte",
       "contract": "Available in 0.1.0-rc.13 with explicit lifecycle, validated packed/browser acceptance and reviewed native/Web recordings. See the capability-specific contract.",
-      "issues": [432],
+      "issues": [
+        432
+      ],
       "evidence": [
         "src/web/svelte/index.ts",
         "benchmarks/web-frameworks-swiftui.md",
@@ -2471,7 +3175,9 @@
       "webStatus": "published",
       "counterpart": "./web/solid",
       "contract": "Available in 0.1.0-rc.13 with explicit lifecycle, validated packed/browser acceptance and reviewed native/Web recordings. See the capability-specific contract.",
-      "issues": [433],
+      "issues": [
+        433
+      ],
       "evidence": [
         "src/web/solid/index.ts",
         "benchmarks/web-frameworks-swiftui.md",
@@ -2485,7 +3191,9 @@
       "webStatus": "published",
       "counterpart": "./web/solid",
       "contract": "Browser-only factory for borrowing an application Web runtime. Native bindings use their existing native ownership contract without this factory. Available in 0.1.0-rc.13, validated through packed consumers and all three browsers.",
-      "issues": [433],
+      "issues": [
+        433
+      ],
       "evidence": [
         "src/web/solid/index.ts",
         "benchmarks/web-frameworks-swiftui.md",
@@ -2499,7 +3207,9 @@
       "webStatus": "published",
       "counterpart": "./web/solid",
       "contract": "Available in 0.1.0-rc.13 with explicit lifecycle, validated packed/browser acceptance and reviewed native/Web recordings. See the capability-specific contract.",
-      "issues": [433],
+      "issues": [
+        433
+      ],
       "evidence": [
         "src/web/solid/index.ts",
         "benchmarks/web-frameworks-swiftui.md",
@@ -2513,7 +3223,9 @@
       "webStatus": "published",
       "counterpart": "createPreset",
       "contract": "Available in 0.1.0-rc.13. Pure finite parameter recipes shared with generated Swift fixtures; explicit platform units and finite duration override.",
-      "issues": [441],
+      "issues": [
+        441
+      ],
       "evidence": [
         "src/index.ts",
         "benchmarks/swiftui-expansion.md",
@@ -2528,7 +3240,9 @@
       "webStatus": "published",
       "counterpart": "createPreset",
       "contract": "Available in 0.1.0-rc.13. Pure finite parameter recipes shared with generated Swift fixtures; explicit platform units and finite duration override.",
-      "issues": [441],
+      "issues": [
+        441
+      ],
       "evidence": [
         "src/web/public.ts",
         "benchmarks/swiftui-expansion.md",
@@ -2543,7 +3257,10 @@
       "webStatus": "published",
       "counterpart": "Existing scoped runtime / SwiftUI scope and presence",
       "contract": "Available in 0.1.0-rc.13. Framework-owned DOM setup/presence using existing Web runtime; SSR-safe acquisition, retained exit identity and transactional cleanup. Native and SwiftUI use their own scope/view adapters.",
-      "issues": [439, 440],
+      "issues": [
+        439,
+        440
+      ],
       "evidence": [
         "src/web/react/index.ts",
         "benchmarks/swiftui-expansion.md",
@@ -2558,7 +3275,9 @@
       "webStatus": "published",
       "counterpart": "Existing scoped runtime / SwiftUI scope and presence",
       "contract": "Available in 0.1.0-rc.13. Framework-owned DOM setup/presence using existing Web runtime; SSR-safe acquisition, retained exit identity and transactional cleanup. Native and SwiftUI use their own scope/view adapters.",
-      "issues": [437],
+      "issues": [
+        437
+      ],
       "evidence": [
         "src/web/react/index.ts",
         "benchmarks/swiftui-expansion.md",
@@ -2573,7 +3292,10 @@
       "webStatus": "published",
       "counterpart": "Existing scoped runtime / SwiftUI scope and presence",
       "contract": "Available in 0.1.0-rc.13. Framework-owned DOM setup/presence using existing Web runtime; SSR-safe acquisition, retained exit identity and transactional cleanup. Native and SwiftUI use their own scope/view adapters.",
-      "issues": [439, 440],
+      "issues": [
+        439,
+        440
+      ],
       "evidence": [
         "src/web/angular/index.ts",
         "benchmarks/swiftui-expansion.md",
@@ -2588,7 +3310,9 @@
       "webStatus": "published",
       "counterpart": "Existing scoped runtime / SwiftUI scope and presence",
       "contract": "Available in 0.1.0-rc.13. Framework-owned DOM setup/presence using existing Web runtime; SSR-safe acquisition, retained exit identity and transactional cleanup. Native and SwiftUI use their own scope/view adapters.",
-      "issues": [437],
+      "issues": [
+        437
+      ],
       "evidence": [
         "src/web/svelte/index.ts",
         "benchmarks/swiftui-expansion.md",
@@ -2603,7 +3327,10 @@
       "webStatus": "published",
       "counterpart": "Existing scoped runtime / SwiftUI scope and presence",
       "contract": "Available in 0.1.0-rc.13. Framework-owned DOM setup/presence using existing Web runtime; SSR-safe acquisition, retained exit identity and transactional cleanup. Native and SwiftUI use their own scope/view adapters.",
-      "issues": [439, 440],
+      "issues": [
+        439,
+        440
+      ],
       "evidence": [
         "src/web/svelte/index.ts",
         "benchmarks/swiftui-expansion.md",
@@ -2618,7 +3345,9 @@
       "webStatus": "published",
       "counterpart": "Existing scoped runtime / SwiftUI scope and presence",
       "contract": "Available in 0.1.0-rc.13. Framework-owned DOM setup/presence using existing Web runtime; SSR-safe acquisition, retained exit identity and transactional cleanup. Native and SwiftUI use their own scope/view adapters.",
-      "issues": [437],
+      "issues": [
+        437
+      ],
       "evidence": [
         "src/web/solid/index.ts",
         "benchmarks/swiftui-expansion.md",
@@ -2633,7 +3362,10 @@
       "webStatus": "published",
       "counterpart": "Existing scoped runtime / SwiftUI scope and presence",
       "contract": "Available in 0.1.0-rc.13. Framework-owned DOM setup/presence using existing Web runtime; SSR-safe acquisition, retained exit identity and transactional cleanup. Native and SwiftUI use their own scope/view adapters.",
-      "issues": [439, 440],
+      "issues": [
+        439,
+        440
+      ],
       "evidence": [
         "src/web/solid/index.ts",
         "benchmarks/swiftui-expansion.md",
@@ -2648,7 +3380,9 @@
       "webStatus": "published",
       "counterpart": "listChanges",
       "contract": "Available since RC.15; RC.16 adds an optional CollectionView adapter. Keyed Core ListView/explicit DOM adapters or Vue layout groups share lifecycle semantics; fixed-row native limits and bounded static exits apply.",
-      "issues": [499],
+      "issues": [
+        499
+      ],
       "evidence": [
         "docs/guide/values-scroll-lists.md",
         "benchmarks/values-scroll-lists/web.spec.ts",
@@ -2663,7 +3397,9 @@
       "webStatus": "published",
       "counterpart": "JoltTransitionGroup",
       "contract": "Available since RC.15; RC.16 adds an optional CollectionView adapter. Keyed Core ListView/explicit DOM adapters or Vue layout groups share lifecycle semantics; fixed-row native limits and bounded static exits apply.",
-      "issues": [498],
+      "issues": [
+        498
+      ],
       "evidence": [
         "docs/guide/values-scroll-lists.md",
         "benchmarks/values-scroll-lists/web.spec.ts",
@@ -2678,7 +3414,9 @@
       "webStatus": "published",
       "counterpart": "JoltTransitionGroup",
       "contract": "Available since RC.15; RC.16 adds an optional CollectionView adapter. Keyed Core ListView/explicit DOM adapters or Vue layout groups share lifecycle semantics; fixed-row native limits and bounded static exits apply.",
-      "issues": [498],
+      "issues": [
+        498
+      ],
       "evidence": [
         "docs/guide/values-scroll-lists.md",
         "benchmarks/values-scroll-lists/web.spec.ts",
@@ -2693,7 +3431,9 @@
       "webStatus": "published",
       "counterpart": "gestureRelations",
       "contract": "Available in RC.16 (Beta): setup-time simultaneous, waitFor and preemptive block between mounted idle Jolt recognizers. Native decisions stay in UIKit/Android; Web uses Pointer Events and pre-contact touch-action. Cycles reject; disposal cancels input and removes links. See motion-contracts for channels and navigation limits.",
-      "issues": [497],
+      "issues": [
+        497
+      ],
       "evidence": [
         "src/core/gesture-relations.ts",
         "src/gesture-relations-native.ts",
@@ -2709,7 +3449,9 @@
       "webStatus": "published",
       "counterpart": "gestureRelations",
       "contract": "Available in RC.16 (Beta): setup-time simultaneous, waitFor and preemptive block between mounted idle Jolt recognizers. Native decisions stay in UIKit/Android; Web uses Pointer Events and pre-contact touch-action. Cycles reject; disposal cancels input and removes links. See motion-contracts for channels and navigation limits.",
-      "issues": [497],
+      "issues": [
+        497
+      ],
       "evidence": [
         "src/core/gesture-relations.ts",
         "src/gesture-relations-native.ts",
@@ -2725,7 +3467,9 @@
       "webStatus": "published",
       "counterpart": "gestureRelations",
       "contract": "Available in RC.16 (Beta): setup-time simultaneous, waitFor and preemptive block between mounted idle Jolt recognizers. Native decisions stay in UIKit/Android; Web uses Pointer Events and pre-contact touch-action. Cycles reject; disposal cancels input and removes links. See motion-contracts for channels and navigation limits.",
-      "issues": [497],
+      "issues": [
+        497
+      ],
       "evidence": [
         "src/core/gesture-relations.ts",
         "src/gesture-relations-native.ts",
@@ -2741,8 +3485,13 @@
       "webStatus": "platform-specific",
       "counterpart": null,
       "contract": "RC.16 native-only optional endpoint for an app-owned UIKit recognizer or Android Jolt GesturePeer. Disposing removes Jolt links without destroying the app recognizer; no arbitrary Android detector/OS navigation adapter. Web applications coordinate Jolt pointer controllers.",
-      "issues": [497],
-      "evidence": ["src/gesture-relations-native.ts", "docs/guide/motion-contracts.md"]
+      "issues": [
+        497
+      ],
+      "evidence": [
+        "src/gesture-relations-native.ts",
+        "docs/guide/motion-contracts.md"
+      ]
     },
     {
       "entry": ".",
@@ -2751,7 +3500,11 @@
       "webStatus": "platform-specific",
       "counterpart": "listChanges",
       "contract": "Available in RC.16 (Beta): optional community CollectionView 6.1.x native vertical one-span adapter. Web reuses its explicit rows/render/anchor/recycling adapter; no shared virtualizer. RC.18 adds single-span horizontal and regular multi-column vertical collections.",
-      "issues": [511, 523, 525],
+      "issues": [
+        511,
+        523,
+        525
+      ],
       "evidence": [
         "src/collection-view.ts",
         "benchmarks/collections-scroll/README.md",
@@ -2765,7 +3518,11 @@
       "webStatus": "platform-specific",
       "counterpart": "reorder",
       "contract": "Available in RC.16 (Beta): vertical one-span UICollectionView/RecyclerView input, native edge scrolling and recycling. Web reorder cancels a contact when its realized keys or DOM targets change; pin the realized window for continuous drag. RC.18 adds single-span horizontal and regular multi-column vertical collections.",
-      "issues": [512, 523, 525],
+      "issues": [
+        512,
+        523,
+        525
+      ],
       "evidence": [
         "src/collection-view.ts",
         "benchmarks/collections-scroll/README.md",
@@ -2779,15 +3536,29 @@
       "webStatus": "platform-specific",
       "counterpart": "gestures",
       "contract": "RC.16 includes Core ListView, linear CollectionView and horizontal Core ScrollView. RC.18 adds forward uniform vertical CollectionView grids. Web accepts a scrollable CSS grid as its sheet scrollView.",
-      "issues": [496, 528],
-      "evidence": ["src/scroll-handoff.ts", "benchmarks/collection-layouts/README.md"]
+      "issues": [
+        496,
+        528
+      ],
+      "evidence": [
+        "src/scroll-handoff.ts",
+        "benchmarks/collection-layouts/README.md"
+      ]
     },
     {
       "entry": "./appkit",
       "symbol": "appKitMotion",
       "webStatus": "platform-specific",
       "counterpart": "WebRuntime.animate",
-      "issues": [516, 531, 532, 559, 570, 573, 580],
+      "issues": [
+        516,
+        531,
+        532,
+        559,
+        570,
+        573,
+        580
+      ],
       "contract": "Experimental AppKit Core Animation entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. 0.1.0-rc.19 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule with the system setting observed, and suspension that holds tracks until resume. Scale and rotation pivot on the centre by default; an origin option takes a unit point, and the anchor is restored after frame changes. Since 0.1.0-rc.20 (#573), an animation started in the same turn as a change without playback starts from the placed value, read from the model layer while no animation runs on the property. The development entry adds native endless repeats, region orchestration and event-driven scroll and pointer bindings.",
       "evidence": [
         "src/desktop/finite.ts",
@@ -2804,7 +3575,15 @@
       "symbol": "windowsMotion",
       "webStatus": "platform-specific",
       "counterpart": "WebRuntime.animate",
-      "issues": [519, 531, 532, 559, 570, 573, 580],
+      "issues": [
+        519,
+        531,
+        532,
+        559,
+        570,
+        573,
+        580
+      ],
       "contract": "Experimental Windows XAML Storyboard entry in RC.18. One owner per native control supports finite opacity, translation, scale and rotation in degrees. 0.1.0-rc.19 adds grouped properties under one handle, named and timed springs with velocity handoff, delay, the core easings, finite repeats, an owner time scale, the shared reduced-motion rule and suspension that holds tracks until resume. Scale and rotation pivot on the centre by default through RenderTransformOrigin, restored on dispose; an origin option takes a unit point. Since 0.1.0-rc.20 (#573), an animation started in the same turn as a change without playback starts from the placed value. The new cases run in the Windows workflow and in driver unit tests, not on a local Windows host. The development entry adds native endless repeats, region orchestration and event-driven scroll and pointer bindings.",
       "evidence": [
         "src/desktop/finite.ts",
@@ -2820,7 +3599,9 @@
       "symbol": "listTransferOptions",
       "webStatus": "published",
       "counterpart": "listTransferOptions",
-      "issues": [526],
+      "issues": [
+        526
+      ],
       "contract": "Available in RC.18 for two flat lists. The host supplies stable keys and realized row centers. Preview is provisional, synchronous acceptance controls one application-owned commit, and invalid snapshots or teardown prevent stale moves.",
       "evidence": [
         "src/core/list-transfer.ts",
@@ -2834,7 +3615,9 @@
       "symbol": "listTransferOptions",
       "webStatus": "published",
       "counterpart": "listTransferOptions",
-      "issues": [526],
+      "issues": [
+        526
+      ],
       "contract": "Available in RC.18 for two flat lists. The host supplies stable keys and realized row centers. Preview is provisional, synchronous acceptance controls one application-owned commit, and invalid snapshots or teardown prevent stale moves.",
       "evidence": [
         "src/core/list-transfer.ts",
@@ -2848,7 +3631,9 @@
       "symbol": "listTransferScroll",
       "webStatus": "published",
       "counterpart": "listTransferScroll",
-      "issues": [529],
+      "issues": [
+        529
+      ],
       "contract": "Optional vertical destination scrolling for controlled transfers. Native uses a mounted ScrollView and Web a DOM scroller. The shared policy updates the slot during stationary contact and stops on interruption or exhaustion.",
       "evidence": [
         "src/core/list-transfer.ts",
@@ -2862,7 +3647,9 @@
       "symbol": "listTransferScroll",
       "webStatus": "published",
       "counterpart": "listTransferScroll",
-      "issues": [529],
+      "issues": [
+        529
+      ],
       "contract": "Optional vertical destination scrolling for controlled transfers. Native uses a mounted ScrollView and Web a DOM scroller. The shared policy updates the slot during stationary contact and stops on interruption or exhaustion.",
       "evidence": [
         "src/core/list-transfer.ts",
@@ -2876,7 +3663,9 @@
       "symbol": "animateLayout",
       "webStatus": "platform-specific",
       "counterpart": "animateLayout",
-      "issues": [580],
+      "issues": [
+        580
+      ],
       "contract": "Captures presented translation before the host changes native layout. The resulting operation moves retained views, plays entrances and returns removed owners after a completed exit.",
       "evidence": [
         "src/desktop/region.ts",
@@ -2890,7 +3679,9 @@
       "symbol": "layoutFrame",
       "webStatus": "platform-specific",
       "counterpart": "animateLayout",
-      "issues": [580],
+      "issues": [
+        580
+      ],
       "contract": "Measures the untransformed layout slot of a native child in parent coordinates.",
       "evidence": [
         "src/desktop/region.ts",
@@ -2904,7 +3695,9 @@
       "symbol": "scrollSource",
       "webStatus": "platform-specific",
       "counterpart": "scrollValue",
-      "issues": [580],
+      "issues": [
+        580
+      ],
       "contract": "Adapts a native scroll container to viewport, target-frame and change observation in desktop layout units.",
       "evidence": [
         "src/desktop/region.ts",
@@ -2918,7 +3711,9 @@
       "symbol": "pointerSource",
       "webStatus": "platform-specific",
       "counterpart": "pointerFollow",
-      "issues": [580],
+      "issues": [
+        580
+      ],
       "contract": "Adapts native pointer movement and leave events to normalized coordinates for the region.",
       "evidence": [
         "src/desktop/region.ts",
@@ -2932,7 +3727,9 @@
       "symbol": "pointerFollow",
       "webStatus": "platform-specific",
       "counterpart": "pointerFollow",
-      "issues": [580],
+      "issues": [
+        580
+      ],
       "contract": "Uses an owner spring to approach pointer offsets and return to rest when the pointer leaves.",
       "evidence": [
         "src/desktop/region.ts",
@@ -2946,7 +3743,9 @@
       "symbol": "scrollValue",
       "webStatus": "platform-specific",
       "counterpart": "scrollValue",
-      "issues": [580],
+      "issues": [
+        580
+      ],
       "contract": "Reads an axis of the scroll container on demand and subscribes to native scroll changes.",
       "evidence": [
         "src/desktop/region.ts",
@@ -2960,7 +3759,9 @@
       "symbol": "scrollLinked",
       "webStatus": "platform-specific",
       "counterpart": "scrollLinked",
-      "issues": [580],
+      "issues": [
+        580
+      ],
       "contract": "Maps a finite offset range to keyframes when the native scroll container changes.",
       "evidence": [
         "src/desktop/region.ts",
@@ -2974,7 +3775,9 @@
       "symbol": "sequence",
       "webStatus": "platform-specific",
       "counterpart": "sequence",
-      "issues": [580],
+      "issues": [
+        580
+      ],
       "contract": "Schedules different desktop owners at offsets in milliseconds with one playback handle.",
       "evidence": [
         "src/desktop/region.ts",
@@ -2988,7 +3791,9 @@
       "symbol": "stagger",
       "webStatus": "platform-specific",
       "counterpart": "stagger",
-      "issues": [580],
+      "issues": [
+        580
+      ],
       "contract": "Uses shared arrival delays across desktop owners and exposes a single stop, pause and resume handle.",
       "evidence": [
         "src/desktop/region.ts",
@@ -3002,7 +3807,9 @@
       "symbol": "viewportEnter",
       "webStatus": "platform-specific",
       "counterpart": "viewportEnter",
-      "issues": [580],
+      "issues": [
+        580
+      ],
       "contract": "Plays entrances on viewport intersection with amount, margin and arrival-order staggering.",
       "evidence": [
         "src/desktop/region.ts",
@@ -3016,7 +3823,9 @@
       "symbol": "animateLayout",
       "webStatus": "platform-specific",
       "counterpart": "animateLayout",
-      "issues": [580],
+      "issues": [
+        580
+      ],
       "contract": "Captures presented translation before the host changes native layout. The resulting operation moves retained views, plays entrances and returns removed owners after a completed exit.",
       "evidence": [
         "src/desktop/region.ts",
@@ -3030,7 +3839,9 @@
       "symbol": "layoutFrame",
       "webStatus": "platform-specific",
       "counterpart": "animateLayout",
-      "issues": [580],
+      "issues": [
+        580
+      ],
       "contract": "Measures the untransformed layout slot of a native child in parent coordinates.",
       "evidence": [
         "src/desktop/region.ts",
@@ -3044,7 +3855,9 @@
       "symbol": "scrollSource",
       "webStatus": "platform-specific",
       "counterpart": "scrollValue",
-      "issues": [580],
+      "issues": [
+        580
+      ],
       "contract": "Adapts a native scroll container to viewport, target-frame and change observation in desktop layout units.",
       "evidence": [
         "src/desktop/region.ts",
@@ -3058,7 +3871,9 @@
       "symbol": "pointerSource",
       "webStatus": "platform-specific",
       "counterpart": "pointerFollow",
-      "issues": [580],
+      "issues": [
+        580
+      ],
       "contract": "Adapts native pointer movement and leave events to normalized coordinates for the region.",
       "evidence": [
         "src/desktop/region.ts",
@@ -3072,7 +3887,9 @@
       "symbol": "pointerFollow",
       "webStatus": "platform-specific",
       "counterpart": "pointerFollow",
-      "issues": [580],
+      "issues": [
+        580
+      ],
       "contract": "Uses an owner spring to approach pointer offsets and return to rest when the pointer leaves.",
       "evidence": [
         "src/desktop/region.ts",
@@ -3086,7 +3903,9 @@
       "symbol": "scrollValue",
       "webStatus": "platform-specific",
       "counterpart": "scrollValue",
-      "issues": [580],
+      "issues": [
+        580
+      ],
       "contract": "Reads an axis of the scroll container on demand and subscribes to native scroll changes.",
       "evidence": [
         "src/desktop/region.ts",
@@ -3100,7 +3919,9 @@
       "symbol": "scrollLinked",
       "webStatus": "platform-specific",
       "counterpart": "scrollLinked",
-      "issues": [580],
+      "issues": [
+        580
+      ],
       "contract": "Maps a finite offset range to keyframes when the native scroll container changes.",
       "evidence": [
         "src/desktop/region.ts",
@@ -3114,7 +3935,9 @@
       "symbol": "sequence",
       "webStatus": "platform-specific",
       "counterpart": "sequence",
-      "issues": [580],
+      "issues": [
+        580
+      ],
       "contract": "Schedules different desktop owners at offsets in milliseconds with one playback handle.",
       "evidence": [
         "src/desktop/region.ts",
@@ -3128,7 +3951,9 @@
       "symbol": "stagger",
       "webStatus": "platform-specific",
       "counterpart": "stagger",
-      "issues": [580],
+      "issues": [
+        580
+      ],
       "contract": "Uses shared arrival delays across desktop owners and exposes a single stop, pause and resume handle.",
       "evidence": [
         "src/desktop/region.ts",
@@ -3142,7 +3967,9 @@
       "symbol": "viewportEnter",
       "webStatus": "platform-specific",
       "counterpart": "viewportEnter",
-      "issues": [580],
+      "issues": [
+        580
+      ],
       "contract": "Plays entrances on viewport intersection with amount, margin and arrival-order staggering.",
       "evidence": [
         "src/desktop/region.ts",
@@ -3150,12 +3977,771 @@
         "benchmarks/desktop-motion/windows-region.mjs",
         "test/desktop-region.spec.ts"
       ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "motionValue",
+      "webStatus": "platform-specific",
+      "counterpart": "motionValue",
+      "issues": [
+        581
+      ],
+      "contract": "Continuous AppKit scalar sources and mapped bindings share one display link per active display. Bounds and spring velocity use the portable solvers.",
+      "evidence": [
+        "src/desktop/appkit-values.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "springValue",
+      "webStatus": "platform-specific",
+      "counterpart": "springValue",
+      "issues": [
+        581
+      ],
+      "contract": "Continuous AppKit scalar sources and mapped bindings share one display link per active display. Bounds and spring velocity use the portable solvers.",
+      "evidence": [
+        "src/desktop/appkit-values.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "bind",
+      "webStatus": "platform-specific",
+      "counterpart": "bind",
+      "issues": [
+        581
+      ],
+      "contract": "Continuous AppKit scalar sources and mapped bindings share one display link per active display. Bounds and spring velocity use the portable solvers.",
+      "evidence": [
+        "src/desktop/appkit-values.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "presence",
+      "webStatus": "platform-specific",
+      "counterpart": "presence",
+      "issues": [
+        582
+      ],
+      "contract": "AppKit presence retains a leaving control through its exit, restores input on reentry and uses the shared preset definitions.",
+      "evidence": [
+        "src/desktop/appkit-presence.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "createPreset",
+      "webStatus": "platform-specific",
+      "counterpart": "createPreset",
+      "issues": [
+        582
+      ],
+      "contract": "AppKit presence retains a leaving control through its exit, restores input on reentry and uses the shared preset definitions.",
+      "evidence": [
+        "src/desktop/appkit-presence.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "interactionSurface",
+      "webStatus": "platform-specific",
+      "counterpart": "interactionSurface",
+      "issues": [
+        583
+      ],
+      "contract": "Mouse and keyboard feedback preserve NSControl actions and disabled state.",
+      "evidence": [
+        "src/desktop/appkit-interaction.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "press",
+      "webStatus": "platform-specific",
+      "counterpart": "press",
+      "issues": [
+        583
+      ],
+      "contract": "Mouse and keyboard feedback preserve NSControl actions and disabled state.",
+      "evidence": [
+        "src/desktop/appkit-interaction.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "pan",
+      "webStatus": "platform-specific",
+      "counterpart": "pan",
+      "issues": [
+        584
+      ],
+      "contract": "Native AppKit pan, magnification and rotation recognizers operate in points. Physical trackpad acceptance is tracked separately.",
+      "evidence": [
+        "src/desktop/appkit-gestures.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "drag",
+      "webStatus": "platform-specific",
+      "counterpart": "drag",
+      "issues": [
+        584
+      ],
+      "contract": "Native AppKit pan, magnification and rotation recognizers operate in points. Physical trackpad acceptance is tracked separately.",
+      "evidence": [
+        "src/desktop/appkit-gestures.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "pinch",
+      "webStatus": "platform-specific",
+      "counterpart": "pinch",
+      "issues": [
+        584
+      ],
+      "contract": "Native AppKit pan, magnification and rotation recognizers operate in points. Physical trackpad acceptance is tracked separately.",
+      "evidence": [
+        "src/desktop/appkit-gestures.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "rotate",
+      "webStatus": "platform-specific",
+      "counterpart": "rotate",
+      "issues": [
+        584
+      ],
+      "contract": "Native AppKit pan, magnification and rotation recognizers operate in points. Physical trackpad acceptance is tracked separately.",
+      "evidence": [
+        "src/desktop/appkit-gestures.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "motionScope",
+      "webStatus": "platform-specific",
+      "counterpart": "motionScope",
+      "issues": [
+        596
+      ],
+      "contract": "Scopes own resources, coordinate named poses and preserve manual suspension across window visibility changes.",
+      "evidence": [
+        "src/desktop/appkit-scope.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "motionStates",
+      "webStatus": "platform-specific",
+      "counterpart": "motionStates",
+      "issues": [
+        596
+      ],
+      "contract": "Scopes own resources, coordinate named poses and preserve manual suspension across window visibility changes.",
+      "evidence": [
+        "src/desktop/appkit-scope.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "onReducedMotion",
+      "webStatus": "platform-specific",
+      "counterpart": "onReducedMotion",
+      "issues": [
+        596
+      ],
+      "contract": "Read and observe the workspace accessibility display setting.",
+      "evidence": [
+        "src/desktop/appkit-clock.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "reducedMotion",
+      "webStatus": "platform-specific",
+      "counterpart": "reducedMotion",
+      "issues": [
+        596
+      ],
+      "contract": "Read and observe the workspace accessibility display setting.",
+      "evidence": [
+        "src/desktop/appkit-clock.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "reorder",
+      "webStatus": "platform-specific",
+      "counterpart": "reorder",
+      "issues": [
+        585
+      ],
+      "contract": "AppKit stable-key reordering and same-window drop targets with programmatic accessibility alternatives.",
+      "evidence": [
+        "src/desktop/appkit-lists.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "dropZones",
+      "webStatus": "platform-specific",
+      "counterpart": "dropZones",
+      "issues": [
+        585
+      ],
+      "contract": "AppKit stable-key reordering and same-window drop targets with programmatic accessibility alternatives.",
+      "evidence": [
+        "src/desktop/appkit-lists.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "seekableTimeline",
+      "webStatus": "platform-specific",
+      "counterpart": "seekableTimeline",
+      "issues": [
+        586
+      ],
+      "contract": "Finite timelines bind native properties to one playhead and use portable cue ownership.",
+      "evidence": [
+        "src/desktop/appkit-timeline.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "withTimelineCues",
+      "webStatus": "platform-specific",
+      "counterpart": "withTimelineCues",
+      "issues": [
+        586
+      ],
+      "contract": "Finite timelines bind native properties to one playhead and use portable cue ownership.",
+      "evidence": [
+        "src/desktop/appkit-timeline.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "animateSize",
+      "webStatus": "platform-specific",
+      "counterpart": "animateSize",
+      "issues": [
+        587
+      ],
+      "contract": "AppKit frame resizing, a same-window snapshot transition, and native batch list updates.",
+      "evidence": [
+        "src/desktop/appkit-layout.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "sharedElement",
+      "webStatus": "platform-specific",
+      "counterpart": "sharedElement",
+      "issues": [
+        587
+      ],
+      "contract": "AppKit frame resizing, a same-window snapshot transition, and native batch list updates.",
+      "evidence": [
+        "src/desktop/appkit-layout.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "tableChanges",
+      "webStatus": "platform-specific",
+      "counterpart": "tableChanges",
+      "issues": [
+        587
+      ],
+      "contract": "AppKit frame resizing, a same-window snapshot transition, and native batch list updates.",
+      "evidence": [
+        "src/desktop/appkit-layout.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "collectionChanges",
+      "webStatus": "platform-specific",
+      "counterpart": "collectionChanges",
+      "issues": [
+        587
+      ],
+      "contract": "AppKit frame resizing, a same-window snapshot transition, and native batch list updates.",
+      "evidence": [
+        "src/desktop/appkit-layout.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "scrollHeader",
+      "webStatus": "platform-specific",
+      "counterpart": "scrollHeader",
+      "issues": [
+        588
+      ],
+      "contract": "An NSScrollView clip-view offset collapses the header in points.",
+      "evidence": [
+        "src/desktop/appkit-containers.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "bottomSheet",
+      "webStatus": "platform-specific",
+      "counterpart": "bottomSheet",
+      "issues": [
+        589
+      ],
+      "contract": "In-window snap geometry and interactive horizontal navigation use native input.",
+      "evidence": [
+        "src/desktop/appkit-containers.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "interactiveNavigation",
+      "webStatus": "platform-specific",
+      "counterpart": "interactiveNavigation",
+      "issues": [
+        589
+      ],
+      "contract": "In-window snap geometry and interactive horizontal navigation use native input.",
+      "evidence": [
+        "src/desktop/appkit-containers.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "animateText",
+      "webStatus": "platform-specific",
+      "counterpart": "animateText",
+      "issues": [
+        590
+      ],
+      "contract": "AppKit text, fixed-width rolling digits and gradient masks on an NSTextField.",
+      "evidence": [
+        "src/desktop/appkit-text.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "rollTo",
+      "webStatus": "platform-specific",
+      "counterpart": "rollTo",
+      "issues": [
+        590
+      ],
+      "contract": "AppKit text, fixed-width rolling digits and gradient masks on an NSTextField.",
+      "evidence": [
+        "src/desktop/appkit-text.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "gradientText",
+      "webStatus": "platform-specific",
+      "counterpart": "gradientText",
+      "issues": [
+        590
+      ],
+      "contract": "AppKit text, fixed-width rolling digits and gradient masks on an NSTextField.",
+      "evidence": [
+        "src/desktop/appkit-text.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "shimmer",
+      "webStatus": "platform-specific",
+      "counterpart": "shimmer",
+      "issues": [
+        591
+      ],
+      "contract": "Core Animation effects use native layers and observe window visibility.",
+      "evidence": [
+        "src/desktop/appkit-loading.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "loader",
+      "webStatus": "platform-specific",
+      "counterpart": "loader",
+      "issues": [
+        591
+      ],
+      "contract": "Core Animation effects use native layers and observe window visibility.",
+      "evidence": [
+        "src/desktop/appkit-loading.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "particles",
+      "webStatus": "platform-specific",
+      "counterpart": "particles",
+      "issues": [
+        591
+      ],
+      "contract": "Core Animation effects use native layers and observe window visibility.",
+      "evidence": [
+        "src/desktop/appkit-loading.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "confetti",
+      "webStatus": "platform-specific",
+      "counterpart": "confetti",
+      "issues": [
+        591
+      ],
+      "contract": "Core Animation effects use native layers and observe window visibility.",
+      "evidence": [
+        "src/desktop/appkit-loading.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "reveal",
+      "webStatus": "platform-specific",
+      "counterpart": "reveal",
+      "issues": [
+        591
+      ],
+      "contract": "Core Animation effects use native layers and observe window visibility.",
+      "evidence": [
+        "src/desktop/appkit-loading.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "conceal",
+      "webStatus": "platform-specific",
+      "counterpart": "conceal",
+      "issues": [
+        591
+      ],
+      "contract": "Core Animation effects use native layers and observe window visibility.",
+      "evidence": [
+        "src/desktop/appkit-loading.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "gradient",
+      "webStatus": "platform-specific",
+      "counterpart": "gradient",
+      "issues": [
+        592
+      ],
+      "contract": "AppKit vector, gradient and Core Image surfaces. Image effects require loaded NSImage inputs.",
+      "evidence": [
+        "src/desktop/appkit-surfaces.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "blur",
+      "webStatus": "platform-specific",
+      "counterpart": "blur",
+      "issues": [
+        592
+      ],
+      "contract": "AppKit vector, gradient and Core Image surfaces. Image effects require loaded NSImage inputs.",
+      "evidence": [
+        "src/desktop/appkit-surfaces.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "shape",
+      "webStatus": "platform-specific",
+      "counterpart": "shape",
+      "issues": [
+        592
+      ],
+      "contract": "AppKit vector, gradient and Core Image surfaces. Image effects require loaded NSImage inputs.",
+      "evidence": [
+        "src/desktop/appkit-surfaces.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "drawBatch",
+      "webStatus": "platform-specific",
+      "counterpart": "drawBatch",
+      "issues": [
+        592
+      ],
+      "contract": "AppKit vector, gradient and Core Image surfaces. Image effects require loaded NSImage inputs.",
+      "evidence": [
+        "src/desktop/appkit-surfaces.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "liquid",
+      "webStatus": "platform-specific",
+      "counterpart": "liquid",
+      "issues": [
+        592
+      ],
+      "contract": "AppKit vector, gradient and Core Image surfaces. Image effects require loaded NSImage inputs.",
+      "evidence": [
+        "src/desktop/appkit-surfaces.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "imageEffect",
+      "webStatus": "platform-specific",
+      "counterpart": "imageEffect",
+      "issues": [
+        592
+      ],
+      "contract": "AppKit vector, gradient and Core Image surfaces. Image effects require loaded NSImage inputs.",
+      "evidence": [
+        "src/desktop/appkit-surfaces.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "haptic",
+      "webStatus": "platform-specific",
+      "counterpart": "haptic",
+      "issues": [
+        594
+      ],
+      "contract": "Requests a native feedback pattern for an active pressure event. Physical delivery depends on hardware.",
+      "evidence": [
+        "src/desktop/appkit-haptic.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "registerNativeProperty",
+      "webStatus": "platform-specific",
+      "counterpart": "registerNativeProperty",
+      "issues": [
+        595
+      ],
+      "contract": "Explicit AppKit sinks use validated vectors. MapKit and SceneKit properties execute in the window of the supplied NSView.",
+      "evidence": [
+        "src/desktop/appkit-properties.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "mapKitCoordinate",
+      "webStatus": "platform-specific",
+      "counterpart": "mapKitCoordinate",
+      "issues": [
+        595
+      ],
+      "contract": "Explicit AppKit sinks use validated vectors. MapKit and SceneKit properties execute in the window of the supplied NSView.",
+      "evidence": [
+        "src/desktop/appkit-properties.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "mapKitCamera",
+      "webStatus": "platform-specific",
+      "counterpart": "mapKitCamera",
+      "issues": [
+        595
+      ],
+      "contract": "Explicit AppKit sinks use validated vectors. MapKit and SceneKit properties execute in the window of the supplied NSView.",
+      "evidence": [
+        "src/desktop/appkit-properties.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "sceneKitPose",
+      "webStatus": "platform-specific",
+      "counterpart": "sceneKitPose",
+      "issues": [
+        595
+      ],
+      "contract": "Explicit AppKit sinks use validated vectors. MapKit and SceneKit properties execute in the window of the supplied NSView.",
+      "evidence": [
+        "src/desktop/appkit-properties.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "sceneKitFieldOfView",
+      "webStatus": "platform-specific",
+      "counterpart": "sceneKitFieldOfView",
+      "issues": [
+        595
+      ],
+      "contract": "Explicit AppKit sinks use validated vectors. MapKit and SceneKit properties execute in the window of the supplied NSView.",
+      "evidence": [
+        "src/desktop/appkit-properties.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "sceneKitLightIntensity",
+      "webStatus": "platform-specific",
+      "counterpart": "sceneKitLightIntensity",
+      "issues": [
+        595
+      ],
+      "contract": "Explicit AppKit sinks use validated vectors. MapKit and SceneKit properties execute in the window of the supplied NSView.",
+      "evidence": [
+        "src/desktop/appkit-properties.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "sceneKitLightColor",
+      "webStatus": "platform-specific",
+      "counterpart": "sceneKitLightColor",
+      "issues": [
+        595
+      ],
+      "contract": "Explicit AppKit sinks use validated vectors. MapKit and SceneKit properties execute in the window of the supplied NSView.",
+      "evidence": [
+        "src/desktop/appkit-properties.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "sceneKitMaterialTransparency",
+      "webStatus": "platform-specific",
+      "counterpart": "sceneKitMaterialTransparency",
+      "issues": [
+        595
+      ],
+      "contract": "Explicit AppKit sinks use validated vectors. MapKit and SceneKit properties execute in the window of the supplied NSView.",
+      "evidence": [
+        "src/desktop/appkit-properties.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "sceneKitMaterialDiffuse",
+      "webStatus": "platform-specific",
+      "counterpart": "sceneKitMaterialDiffuse",
+      "issues": [
+        595
+      ],
+      "contract": "Explicit AppKit sinks use validated vectors. MapKit and SceneKit properties execute in the window of the supplied NSView.",
+      "evidence": [
+        "src/desktop/appkit-properties.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "sceneKitMaterialEmission",
+      "webStatus": "platform-specific",
+      "counterpart": "sceneKitMaterialEmission",
+      "issues": [
+        595
+      ],
+      "contract": "Explicit AppKit sinks use validated vectors. MapKit and SceneKit properties execute in the window of the supplied NSView.",
+      "evidence": [
+        "src/desktop/appkit-properties.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "motionBehaviors",
+      "webStatus": "platform-specific",
+      "counterpart": "motionBehaviors",
+      "issues": [
+        596
+      ],
+      "contract": "Named behavior runs own their private resources and follow the native window.",
+      "evidence": [
+        "src/desktop/appkit-scope.ts",
+        "src/desktop/appkit.ts"
+      ]
+    },
+    {
+      "entry": "./appkit",
+      "symbol": "configure",
+      "webStatus": "platform-specific",
+      "counterpart": "configure",
+      "issues": [
+        596
+      ],
+      "contract": "Global timing and reduced-motion policy for AppKit.",
+      "evidence": [
+        "src/desktop/appkit-clock.ts",
+        "src/desktop/appkit.ts"
+      ]
     }
   ],
   "contracts": [
     {
       "id": "motion-path",
-      "issues": [236, 380],
+      "issues": [
+        236,
+        380
+      ],
       "status": "published-with-limits",
       "limit": "Shared numeric/color motion remains published. RC.12 adds Web paths/tangent orientation, rotateX/Y with parent CSS perspective and one outer zero-spread CSS shadow. Android elevation/translationZ remain native-specific; no pixel/performance equivalence is implied.",
       "evidence": [
@@ -3167,7 +4753,10 @@
     },
     {
       "id": "3d-rotation",
-      "issues": [236, 381],
+      "issues": [
+        236,
+        381
+      ],
       "status": "published-with-limits",
       "limit": "RC.12 supports Web rotateX/Y with application-owned parent perspective. Authored projective target baselines and 3D FLIP/layout remain unsupported; native pixels may differ.",
       "evidence": [
@@ -3178,7 +4767,10 @@
     },
     {
       "id": "shadow-depth",
-      "issues": [236, 382],
+      "issues": [
+        236,
+        382
+      ],
       "status": "published-with-limits",
       "limit": "Shared numeric/color motion remains published. RC.12 adds Web paths/tangent orientation, rotateX/Y with parent CSS perspective and one outer zero-spread CSS shadow. Android elevation/translationZ remain native-specific; no pixel/performance equivalence is implied.",
       "evidence": [
@@ -3189,7 +4781,10 @@
     },
     {
       "id": "tooling",
-      "issues": [236, 383],
+      "issues": [
+        236,
+        383
+      ],
       "status": "published-with-limits",
       "limit": "RC.12 optional Web inspector with explicit application handles and shared bounded semantic replay. App supplies replay adapter/clock. No automatic OS gesture/sensor injection, GPU or native sampling measurements.",
       "evidence": [
@@ -3201,7 +4796,9 @@
     },
     {
       "id": "physical-gallery",
-      "issues": [117],
+      "issues": [
+        117
+      ],
       "status": "validated-emulator-scope",
       "limit": "Maintainer-selected simulator/emulator acceptance covers interruption, keyed/recycled/deleted return targets, rotation, large text, background/resume and zero terminal navigation resources. Physical hardware remains unverified for this candidate.",
       "evidence": [
@@ -3212,7 +4809,9 @@
     },
     {
       "id": "physical-scroll",
-      "issues": [116],
+      "issues": [
+        116
+      ],
       "status": "validated-emulator-scope",
       "limit": "Maintainer-selected simulator/emulator acceptance covers fling, short pull/refresh/error retry, late layout/reload/rotation anchors, large text, short/empty content and terminal native-resource cleanup. Physical hardware remains unverified.",
       "evidence": [
@@ -3223,7 +4822,9 @@
     },
     {
       "id": "mobile-browser-hardware",
-      "issues": [236],
+      "issues": [
+        236
+      ],
       "status": "local-unpublished",
       "limit": "Actual Safari simulator and Chrome emulator keyboard/permission/source/lifecycle acceptance passed. Candidate keyboard corrections handle resized and panned viewports and inactive VirtualKeyboard. Emulated sensor readings and a vibration request do not prove physical output.",
       "evidence": [
@@ -3235,14 +4836,23 @@
     },
     {
       "id": "sensor-contract",
-      "issues": [256, 236],
+      "issues": [
+        256,
+        236
+      ],
       "status": "local-unpublished",
       "limit": "Published native/Web support is rotation/gravity. New native proper/linear acceleration, angular rate and magnetic field are local/unpublished; Web does not expose them. Native hardware timestamps/frequency differ from browser event timestamps/delivery throttling.",
-      "evidence": ["src/sensors/index.ts", "src/web/sensors.ts"]
+      "evidence": [
+        "src/sensors/index.ts",
+        "src/web/sensors.ts"
+      ]
     },
     {
       "id": "glass-shaders",
-      "issues": [35, 236],
+      "issues": [
+        35,
+        236
+      ],
       "status": "validated-emulator-scope",
       "limit": "Static-image Metal/AGSL pixels, ownership and cold/warm native-draw/texture acceptance passed in the selected emulator/simulator scope. Browser rendering differs. Arbitrary live-view shaders and physical GPU performance are not supported claims.",
       "evidence": [
@@ -3255,7 +4865,12 @@
     },
     {
       "id": "framework-adapters",
-      "issues": [430, 431, 432, 433],
+      "issues": [
+        430,
+        431,
+        432,
+        433
+      ],
       "status": "published",
       "limit": "Available in 0.1.0-rc.13. Native adapters published since RC.11. New DOM entries reuse the Web runtime; actual React 19 Strict Mode, Angular 22 hydration, Svelte 5 and Solid 1 consumers validated. Renderer/version boundaries stay explicit.",
       "evidence": [
@@ -3266,7 +4881,10 @@
     },
     {
       "id": "recipes-comparison",
-      "issues": [66, 65],
+      "issues": [
+        66,
+        65
+      ],
       "status": "validated-emulator-scope",
       "limit": "Exact compiled gallery/sheet/list recipes passed real iOS/Android interactions with reviewed recordings. The first matched release-app comparison has a reproducible protocol and retained per-run traces; see its result summary for scope and metrics. Local and unpublished.",
       "evidence": [
@@ -3278,7 +4896,10 @@
     },
     {
       "id": "sensor-web-vectors",
-      "issues": [236, 385],
+      "issues": [
+        236,
+        385
+      ],
       "status": "pending",
       "limit": "RC.12.1 publishes browser proper/linear acceleration and gyroscope event adapters with shared acquisition and explicit availability; magnetic field reports unavailable. Overall physical browser delivery/accuracy acceptance remains pending in #385.",
       "evidence": [
@@ -3289,14 +4910,23 @@
     },
     {
       "id": "helpers-preferences",
-      "issues": [236, 386],
+      "issues": [
+        236,
+        386
+      ],
       "status": "pending",
       "limit": "Browser options support curves/presets and reduced motion, but reusable helper exports and scoped reduced-motion read/observation need an explicit portable public contract.",
-      "evidence": ["src/index.ts", "src/web/public.ts", "src/web/vue/index.ts"]
+      "evidence": [
+        "src/index.ts",
+        "src/web/public.ts",
+        "src/web/vue/index.ts"
+      ]
     },
     {
       "id": "web-layout-ergonomics",
-      "issues": [236],
+      "issues": [
+        236
+      ],
       "status": "local-unpublished",
       "limit": "Web element-relative scroll ranges automatically track layout with explicit anchor/ancestor restrictions. Structured surface conflicts retain string details and geometry/recreation guidance. Native numeric scroll contracts remain unchanged. Mavis adoption is tracked separately in getcortexlabs/mavis-ui#262.",
       "evidence": [
@@ -3309,7 +4939,14 @@
     },
     {
       "id": "portable-foundations-rc12",
-      "issues": [400, 401, 412, 413, 414, 416],
+      "issues": [
+        400,
+        401,
+        412,
+        413,
+        414,
+        416
+      ],
       "status": "published-with-limits",
       "limit": "iPadOS hover API and Android mouse/hovering stylus only; physical pointer accessory unverified. Android pointer replay is explicitly injected. Web custom adapters execute JS per frame. Retained native drawing reduces host count but did not beat the equivalent compound-path baseline in CPU or allocations on the measured ASUS device. Available in 0.1.0-rc.12; 0.1.0-rc.14 closes the audited #412/#413 code gaps (benchmarks/portable-foundations.md). Physical accessory acceptance remains open in #492.",
       "evidence": [
@@ -3320,7 +4957,15 @@
     },
     {
       "id": "interaction-depth-rc12",
-      "issues": [399, 402, 415, 383, 380, 381, 382],
+      "issues": [
+        399,
+        402,
+        415,
+        383,
+        380,
+        381,
+        382
+      ],
       "status": "published-with-limits",
       "limit": "Available in 0.1.0-rc.12; physical acceptance remains open. Audio runs at fixed rate 1 and does not seek. Native screen recordings have no audio; physical iOS silent-switch behavior remains unverified. Inspector timings cover JS work, not native rendering or GPU.",
       "evidence": [
@@ -3332,7 +4977,14 @@
     {
       "id": "portable-composition-rc12-1",
       "status": "published-with-limits",
-      "issues": [424, 425, 426, 427, 386, 385],
+      "issues": [
+        424,
+        425,
+        426,
+        427,
+        386,
+        385
+      ],
       "limit": "Available in 0.1.0-rc.12.1: retained ownership, behavior coordination, glyph-clipped text, articulated 2D boxes and preference helpers. Sensors use browser events; magneticField reports unavailable. Overall physical sensor acceptance remains pending in #385; emulator/injected readings do not prove hardware support.",
       "evidence": [
         "benchmarks/portable-composition.md",
@@ -3342,7 +4994,9 @@
     },
     {
       "id": "swiftui-initial-subset",
-      "issues": [435],
+      "issues": [
+        435
+      ],
       "status": "published",
       "limit": "Available in 0.1.0-rc.13. Standalone source Swift Package, iOS 17+/macOS 14+. Initial finite poses and 13 generated recipes, extended by the swiftui-expansion below. Actual iOS simulator/macOS acceptance, no JavaScript/NativeScript or performance parity. Web recipes reused and recorded.",
       "evidence": [
@@ -3355,8 +5009,30 @@
     {
       "id": "swiftui-expansion",
       "issues": [
-        437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452,
-        453, 454, 455, 456, 457, 458, 459, 460
+        437,
+        438,
+        439,
+        440,
+        441,
+        442,
+        443,
+        444,
+        445,
+        446,
+        447,
+        448,
+        449,
+        450,
+        451,
+        452,
+        453,
+        454,
+        455,
+        456,
+        457,
+        458,
+        459,
+        460
       ],
       "limit": "Available in 0.1.0-rc.13. Standalone iOS 17+/macOS 14+ Swift Package covering scoped sampled motion, native interaction, composition and retained graphics. Apple points/native DIP/Web CSS pixels; platform rendering and event timing differ. Initial polyline paths extended by swiftui-measured-geometry below; finite property-target behaviors, bounded retained Canvas, no sensors or hardware/performance parity. Native and Web local acceptance and EN/PT/ES/ZH recordings are provided.",
       "evidence": [
@@ -3373,7 +5049,14 @@
     },
     {
       "id": "swiftui-interaction-characters",
-      "issues": [461, 462, 463, 464, 465, 466],
+      "issues": [
+        461,
+        462,
+        463,
+        464,
+        465,
+        466
+      ],
       "status": "published",
       "limit": "Available in 0.1.0-rc.13. Standalone iOS 17+/macOS 14+ Swift Package: finite scalar keyframes, focal gestures, fixed-height realized reorder (measured opt-in added by swiftui-measured-geometry below), owned in-app drop zones, bounded Canvas particles and articulated symbol rigs. Existing Web APIs reused in packed framework consumers. Apple points and CSS pixels, platform input/rendering differences, no virtualization, OS file drop, mesh/IK or performance parity.",
       "evidence": [
@@ -3389,7 +5072,11 @@
     },
     {
       "id": "swiftui-measured-geometry",
-      "issues": [467, 468, 469],
+      "issues": [
+        467,
+        468,
+        469
+      ],
       "status": "published",
       "limit": "Available in 0.1.0-rc.13. Standalone iOS 17+/macOS 14+: in-app snap panels with host-relative keyboard overlap, measured realized reorder and bounded typed quadratic/cubic paths. Existing Web backends reused; Web reorder retains geometry observation between drags after FLIP. No system modal/focus trap, virtualizer, full SVG importer/morphing, continuous scroll-to-spring momentum handoff or physical-device/performance parity.",
       "evidence": [
@@ -3406,7 +5093,9 @@
     },
     {
       "id": "drop-ordered-insertion",
-      "issues": [480],
+      "issues": [
+        480
+      ],
       "status": "published-with-limits",
       "limit": "Available in 0.1.0-rc.14. Drop handles, move reports, per-edge hit padding and re-anchoring share one contract on the Web, NativeScript and SwiftUI. Chromium/Firefox/WebKit board checks, NativeScript adapter unit tests, the Native CI drop group on an iOS 27 simulator and an Android 16 emulator, and the SwiftUI iOS/macOS UI cases pass; reviewed recordings cover Chromium, the NativeScript board on both simulators/emulators and SwiftUI on iOS/macOS. Physical devices are not validated. On Android a source clipped by an ancestor counts as hidden and cancels the drag; containers it crosses need setClipChildren(false) and setClipToPadding(false). Re-anchoring follows the source's layout center: Web style-only changes and NativeScript ancestor moves wait for the next move or refresh(); scaling about a non-center origin counts as layout. Padding is not drawn.",
       "evidence": [
@@ -3424,7 +5113,14 @@
     },
     {
       "id": "rc15-values-scroll-lists",
-      "issues": [494, 495, 498, 499, 500, 501],
+      "issues": [
+        494,
+        495,
+        498,
+        499,
+        500,
+        501
+      ],
       "limit": "Available in 0.1.0-rc.15 (Beta): combined scalar programs, native scroll, static exits, keyed flat fixed-height Core ListView and explicit Web adapters, SwiftUI scroll header/ranges. #494 physical allocation/frame measurement pending; emulator results do not establish CPU/PSS improvement. RC.16 adds CollectionView changes/reorder and completes the documented #495 matrix and producer-only timing; #498/#499 full native screen-reader acceptance remains open.",
       "evidence": [
         "docs/guide/values-scroll-lists.md",
@@ -3434,7 +5130,14 @@
     },
     {
       "id": "motion-contracts-first-six",
-      "issues": [497, 502, 503, 504, 505, 508],
+      "issues": [
+        497,
+        502,
+        503,
+        504,
+        505,
+        508
+      ],
       "status": "published-with-limits",
       "limit": "Available in RC.16 (Beta). NativeScript iOS/Android and Web recognition relations; Web paused/hidden derivative propagation matches native. SwiftUI construction-time timeline velocity, public custom-grip edge scrolling, bounded continuous particles and compatible SVG path morph/style/trim reuse existing Web counterparts. Validated on dedicated iOS simulator/Android emulator, native macOS and Chromium; Firefox/WebKit mouse/pause cases pass, trusted multitouch Chromium-only. No new accessibility or hardware/performance acceptance.",
       "evidence": [
@@ -3448,7 +5151,14 @@
     },
     {
       "id": "collections-scroll-source-candidate",
-      "issues": [495, 496, 510, 511, 512, 513],
+      "issues": [
+        495,
+        496,
+        510,
+        511,
+        512,
+        513
+      ],
       "limit": "Available in RC.16 (Beta): native CollectionView adapters, continuous scroll ownership, SwiftUI sheet continuity and horizontal/RTL realized reorder. Simulator/emulator and browser acceptance; physical performance and accessibility expansion excluded. Producer-only measurements do not include later graph evaluation/rendering. Web virtualization remains application-owned and a recycled drag target cancels contact.",
       "evidence": [
         "docs/guide/collections-scroll.md",
@@ -3459,7 +5169,19 @@
     },
     {
       "id": "desktop-collections-development",
-      "issues": [516, 519, 523, 524, 525, 526, 528, 529, 530, 531, 532],
+      "issues": [
+        516,
+        519,
+        523,
+        524,
+        525,
+        526,
+        528,
+        529,
+        530,
+        531,
+        532
+      ],
       "limit": "Available in RC.18. Native desktop tracks support finite opacity, translation, scale, rotation and pause/resume. CollectionView supports forward single-span carousels and regular vertical grids. Core ListView reads mounted row geometry. Web virtualizers own anchoring and recycling, and cross-list updates are application controlled. Runtime and simulator evidence does not establish physical-device performance.",
       "evidence": [
         "benchmarks/desktop-motion/README.md",
@@ -3471,7 +5193,9 @@
     },
     {
       "id": "web-endless-repeat",
-      "issues": [564],
+      "issues": [
+        564
+      ],
       "status": "local-unpublished",
       "limit": "Since 0.1.0-rc.19, Web animate(), the scope's animate, presets and numeric motion values accept repeat: Infinity with repeatType and repeatDelay, as native animate() does. The browser plays a window of whole cycles that one timer renews; a hidden document or a suspended scope pauses it. duration is Infinity and progress throws, as on native. Under reduced motion transforms rest at their first keyframe and opacity keeps looping. Sequences, timelines, press and viewport animations stay finite on the Web. A loop needs room for two cycles in the keyframe budget.",
       "evidence": [
@@ -3483,7 +5207,10 @@
     },
     {
       "id": "mobile-keyboard-and-anchor-rc18",
-      "issues": [533, 534],
+      "issues": [
+        533,
+        534
+      ],
       "status": "published-with-limits",
       "limit": "RC.18 fixes bottom coverage for the iPad keyboard follower and live Android Core ScrollView offsets for same-turn anchor transactions. Native acceptance used iPadOS 26.2 and Android API 36 simulators. Web uses its existing viewport geometry and scroll anchoring.",
       "evidence": [
@@ -3495,7 +5222,11 @@
     },
     {
       "id": "native-handle-parity",
-      "issues": [560, 561, 566],
+      "issues": [
+        560,
+        561,
+        566
+      ],
       "status": "local-unpublished",
       "limit": "Available in 0.1.0-rc.19. NativeScript gains callable haptic(), viewportEnter() and currentKeyboard(). Native shimmer, loader, particles and confetti return a callable handle with pause, play, suspend and resume; animateText and rollTo gain pause and play, without the Web progress control. springValue gains stop() and jump(); gestures() gains onMove and onSettled, observed on the frame clock only when supplied; reorder() gains moveTo(key, index); scrollHeader().scrollToItem accepts a stable key and keeps the native index form. Shimmer and loaders remain iOS-only. iOS acceptance used an iPhone simulator. Android pause paths have unit coverage and compile; emulator acceptance is pending.",
       "evidence": [

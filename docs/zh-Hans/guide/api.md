@@ -167,3 +167,5 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 [`/appkit` · `/windows`](./native-properties.md#desktop-regions)
 
 `stagger(owners, values, timing)`, `sequence(cues)`, `animateLayout(owners, measure)`, `layoutFrame`, `viewportEnter(source, owners, values, options)`, `scrollSource`, `scrollValue`, `scrollLinked`, `pointerSource`, `pointerFollow`.
+
+[AppKit 数值、显示状态与输入](./native-properties.md#appkit-values-presence) · `motionValue`, `springValue`, `bind`, `createPreset`, `presence`, `interactionSurface`, `press`.

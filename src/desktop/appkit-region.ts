@@ -89,12 +89,16 @@ export function pointerSource(view: any): DesktopPointerSource {
       // Controls may handle mouseMoved: in their own responder chain. Observe
       // moves without consuming them so an NSButton keeps its native action.
       const monitor = api.NSEvent.addLocalMonitorForEventsMatchingMaskHandler(
-        api.NSEventMask.MouseMoved | api.NSEventMask.LeftMouseDragged, (event: any) => {
-          const point = view.convertPointFromView(event.locationInWindow,null)
+        api.NSEventMask.MouseMoved | api.NSEventMask.LeftMouseDragged,
+        (event: any) => {
+          const point = view.convertPointFromView(event.locationInWindow, null)
           const bounds = view.bounds
-          const hit = event.windowNumber === view.window?.windowNumber &&
-            point.x >= bounds.origin.x && point.y >= bounds.origin.y &&
-            point.x < bounds.origin.x + bounds.size.width && point.y < bounds.origin.y + bounds.size.height
+          const hit =
+            event.windowNumber === view.window?.windowNumber &&
+            point.x >= bounds.origin.x &&
+            point.y >= bounds.origin.y &&
+            point.x < bounds.origin.x + bounds.size.width &&
+            point.y < bounds.origin.y + bounds.size.height
           if (hit) owner.move(event)
           else if (inside) owner.leave()
           inside = hit

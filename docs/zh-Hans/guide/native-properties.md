@@ -260,3 +260,51 @@ const unfollow = pointerFollow(pointerSource(panel), artwork, { x: 12, y: 8 })
 开启减少动态效果时，无限循环停在首个关键帧。隐藏窗口或暂停所有者会暂停循环。指针跟随器向指针移动，离开后返回静止位置。移除区域时调用相应的清理函数。
 
 <Clip name="desktop-region-appkit" caption="macOS 26.6.2，AppKit。列表项依次进入、重排、滚动、浮动，并跟随脚本移动的鼠标。Windows 另有 XAML 验收测试。" />
+
+<Clip name="desktop-region-windows" caption="Windows Server 2025，XAML Islands。CI 滚动列表、调整行顺序、暂停原生循环，随后向蓝色区域发送合成笔输入。" />
+
+## AppKit 数值、显示状态与输入 {#appkit-values-presence}
+
+一个动态值可以驱动多个属性。绑定会中断该属性上已有的动画，新动画会解除该属性的绑定。`springValue` 跟随变化的源并保持速度连续，`to(input, output)` 映射数值范围。传入视图可跟随其窗口状态。弹簧和有界衰减在运动期间共享 macOS 14 及以上版本的显示链接。开启减少动态效果时，数值直接到达目标。移除视图时需要释放数值与跟随器。
+
+```ts
+const source = motionValue(0, { view })
+const follower = springValue(source, { view, duration: 420, bounce: 0.2 })
+const off = bind(owner, { x: follower, opacity: follower.to([0, 100], [0.5, 1]) })
+source.set(100)
+const coast = source.decay(260, { bounds: [0, 160] })
+```
+
+使用 `presence(owner, { enter, exit, onRemove })` 显示或隐藏视图。在退出期间显示视图会取消待执行的移除操作。可以把内置预设或 `createPreset` 返回的配方传给 `owner.animate`。不支持的属性在播放前会报错。
+
+<Clip name="appkit-values-presence" caption="macOS 26.6.2，AppKit。脚本改变源数值，驱动弹簧跟随器及有界衰减。详情按钮在退出途中重新出现，下一次退出结束后隐藏。" />
+
+使用 `interactionSurface(owner, { pressed, hover })` 设置 NSControl 的按下与悬停状态，移除视图时调用 `dispose()`。`press(owner, values)` 返回清理函数。开启减少动态效果时，控件保留原生操作并跳过缩放。
+
+<Clip name="appkit-press-hover" caption="macOS 26.6.2，NSButton。脚本模拟的鼠标和空格键触发原始操作，禁用后的按钮忽略最后一次点击。" />
+
+### 触控板手势和触觉反馈 {#appkit-trackpad}
+
+在视图上使用 `drag(owner, { axis, bounds, snap })`、`pinch(owner, [minScale, maxScale])` 和 `rotate(owner)`。位移以点为单位，旋转以度为单位。每个调用都会返回清理函数。在压力事件中调用 `haptic('medium', { view, event })` 可请求触觉反馈并读取请求状态。
+
+<Clip name="appkit-trackpad-gestures" caption="macOS 26.6.2，使用实体 Force Touch 触控板进行捏合和旋转。应用收到压力事件并请求触觉反馈，参与者在 Mac 上确认了测试。视频无法记录触感。" />
+
+### 文字、加载和图层效果 {#appkit-surfaces}
+
+`animateText(field, { by: 'word' })` 以富文本片段为单位播放入场动画。用 `pause()`、`play()` 和 `replay()` 控制播放。`rollTo(field, value)` 使用等宽数字。`gradientText(field, { colors })` 可在字形上播放扫光。支持 ARGB 数值和 CSS 十六进制颜色。图层还支持圆角、边框、阴影、颜色和以度为单位的透视旋转。
+
+<Clip name="appkit-type-and-style" caption="macOS 26.6.2, AppKit. 逐词和逐字入场，中断滚动数字，字形扫光。卡片中途暂停，窗口从浅色切换为深色。" />
+
+`shimmer(view)`、`loader(view, { style })`、`particles(view)` 和 `confetti(view)` 返回清理函数，可分别控制手动暂停和生命周期挂起。`reveal` 和 `conceal` 使用圆形蒙版。效果跟随窗口可见性及减少动态效果设置。
+
+<Clip name="appkit-loading" caption="macOS 26.6.2, AppKit. 占位扫光、圆点、条形和圆环加载指示，减少动态效果下的静态指示，圆形蒙版、粒子和彩纸。" />
+
+`gradient` 动画控制颜色和角度，`blur` 接收以点为单位的半径。`shape` 绘制 SVG 路径并插值兼容的命令。`imageEffect` 在已加载的 NSImageView 上提供波纹、扭曲和溶解，溶解需要第二张已加载图像。`liquid` 对当前图像执行液态变形。调用 `dispose()` 恢复表面。
+
+<Clip name="appkit-surfaces" caption="macOS 26.6.2, AppKit. 渐变旋转、模糊半径、描边绘制和曲线变形，随后在已加载图像上运行 Core Image 滤镜。脚本驱动。" />
+
+### MapKit 和 SceneKit {#appkit-map-scene}
+
+`mapKitCamera(map)` 使用经纬度、以米为单位的海拔、俯仰角和航向。`sceneKitPose(node, scnView)` 控制位置和四元数姿态。目标没有窗口时传入所属 NSView。移除目标时释放属性。Apple 为现有应用维护 SceneKit。 [WWDC25](https://developer.apple.com/videos/play/wwdc2025/288/)
+
+<Clip name="appkit-map-scene" caption="macOS 26.6.2, AppKit. 地图拉近至旧金山，同时 SceneKit 方块改变姿态、材质和镜头构图。真实窗口中的脚本动画。" />

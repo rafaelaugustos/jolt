@@ -260,3 +260,51 @@ Pasa un NSScrollView o ScrollViewer a `scrollSource`. El desplazamiento y los m�
 Con Reducir movimiento, una repetición infinita se queda en el primer fotograma clave. Ocultar la ventana o suspender el propietario pausa la repetición. El seguidor acompaña al puntero y vuelve al reposo cuando sale. Llama a las funciones de limpieza al retirar la región.
 
 <Clip name="desktop-region-appkit" caption="macOS 26.6.2, AppKit. Los elementos entran en secuencia, cambian de orden, se desplazan, flotan y siguen un ratón controlado por script. Windows tiene una prueba XAML aparte." />
+
+<Clip name="desktop-region-windows" caption="Windows Server 2025, XAML Islands. El CI desplaza y reordena la lista, pausa un bucle nativo e inyecta eventos de lápiz sobre la región azul." />
+
+## Valores, presencia y entrada en AppKit {#appkit-values-presence}
+
+Un valor controla una o más propiedades. Vincularlo interrumpe la animación anterior en la propiedad. Una animación nueva elimina ese vínculo. `springValue` sigue la fuente conservando la velocidad y `to(input, output)` transforma intervalos numéricos. Pasa una vista para seguir su ventana. Los muelles y la inercia con límites comparten un display link de macOS 14 o posterior mientras hay movimiento. Reducir movimiento coloca el valor en su destino. Libera los valores y seguidores al retirar la vista.
+
+```ts
+const source = motionValue(0, { view })
+const follower = springValue(source, { view, duration: 420, bounce: 0.2 })
+const off = bind(owner, { x: follower, opacity: follower.to([0, 100], [0.5, 1]) })
+source.set(100)
+const coast = source.decay(260, { bounds: [0, 160] })
+```
+
+Usa `presence(owner, { enter, exit, onRemove })` para mostrar u ocultar una vista. Mostrarla durante la salida cancela la eliminación pendiente. Pasa un preset o una receta de `createPreset` a `owner.animate`. Las propiedades incompatibles se rechazan antes de reproducirse.
+
+<Clip name="appkit-values-presence" caption="macOS 26.6.2, AppKit. Cambios programados mueven un seguidor y activan la inercia acotada. El botón reaparece durante la salida y se oculta al completar otra salida." />
+
+Usa `interactionSurface(owner, { pressed, hover })` para animar un NSControl y llama a `dispose()` al retirar la vista. `press(owner, values)` devuelve una función de limpieza. Con Reducir movimiento el control conserva la acción nativa y omite el cambio de escala.
+
+<Clip name="appkit-press-hover" caption="macOS 26.6.2, NSButton. El ratón y la barra espaciadora controlados por script activan la acción original. El botón desactivado ignora el último clic." />
+
+### Gestos del trackpad y respuesta háptica {#appkit-trackpad}
+
+Usa `drag(owner, { axis, bounds, snap })`, `pinch(owner, [minScale, maxScale])` y `rotate(owner)` en la vista. La traslación usa puntos y la rotación usa grados. Cada llamada devuelve una función de limpieza. Durante un evento de presión, `haptic('medium', { view, event })` solicita el pulso y devuelve su estado.
+
+<Clip name="appkit-trackpad-gestures" caption="macOS 26.6.2. Pinza y rotación en un trackpad Force Touch físico. La aplicación recibió la presión y solicitó la respuesta. El participante confirmó la prueba en el Mac. El vídeo no reproduce la sensación del pulso." />
+
+### Texto, carga y superficies {#appkit-surfaces}
+
+`animateText(field, { by: 'word' })` anima segmentos de texto. Usa `pause()`, `play()` y `replay()` para controlar la entrada. `rollTo(field, value)` usa dígitos de ancho fijo. `gradientText(field, { colors })` permite mover un brillo por los glifos. Los colores admiten ARGB y hexadecimal CSS. Las capas animan bordes, esquinas, sombras, colores y rotaciones en perspectiva, en grados.
+
+<Clip name="appkit-type-and-style" caption="macOS 26.6.2, AppKit. Entrada de palabras y letras, contador interrumpido y brillo en los glifos. La tarjeta pausa su transición. La ventana cambia de apariencia clara a oscura." />
+
+`shimmer(view)`, `loader(view, { style })`, `particles(view)` y `confetti(view)` devuelven funciones de limpieza con pausa y suspensión independientes. `reveal` y `conceal` usan una máscara circular. Los efectos observan la ventana y Reducir Movimiento.
+
+<Clip name="appkit-loading" caption="macOS 26.6.2, AppKit. Marcador de carga, puntos, barras, anillo, indicadores estáticos con movimiento reducido, máscara circular, partículas y confeti." />
+
+`gradient` anima el ángulo y los colores. `blur` recibe un radio en puntos. `shape` dibuja rutas SVG e interpola comandos compatibles. `imageEffect` recibe una NSImageView cargada y ofrece ondulación, distorsión y disolución. Pasa una segunda imagen para la disolución. `liquid` deforma la imagen actual. Llama a `dispose()` para restaurar la superficie.
+
+<Clip name="appkit-surfaces" caption="macOS 26.6.2, AppKit. Gradiente, radio de desenfoque, trazado y transformación de curvas, y filtros Core Image sobre imágenes cargadas. Reproducción por script." />
+
+### MapKit y SceneKit {#appkit-map-scene}
+
+`mapKitCamera(map)` usa latitud, longitud, altitud en metros, inclinación y rumbo. `sceneKitPose(node, scnView)` controla posición y orientación por cuaterniones. Pasa la NSView contenedora cuando el objeto carezca de ventana. Libera las propiedades al retirar los objetos. Apple mantiene SceneKit para aplicaciones existentes. [WWDC25](https://developer.apple.com/videos/play/wwdc2025/288/)
+
+<Clip name="appkit-map-scene" caption="macOS 26.6.2, AppKit. El mapa se acerca a San Francisco mientras una caja cambia de orientación, material y encuadre. Animación por script en una ventana real." />

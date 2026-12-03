@@ -19,6 +19,34 @@
       "bytes": 21510,
       "sha256": "728b63243407cd9384bddbcb6c0a73ba527df525bad95f92265a06bfad90bb07"
     },
+    "appkit-loading.mp4": {
+      "bytes": 461400,
+      "sha256": "651371c13b05180c221d3be51d6df8c2f8748e2baf54db92716de0518fbdfd3d"
+    },
+    "appkit-map-scene.mp4": {
+      "bytes": 328075,
+      "sha256": "196937a88d17c6d9328e7ee8210beade24d9fe081b585ac6c637319d296a28fc"
+    },
+    "appkit-press-hover.mp4": {
+      "bytes": 69476,
+      "sha256": "a48ed204f08bf04ccc442bb6d178bee937cf31b7bcca4e5b1239abb04e2b6574"
+    },
+    "appkit-surfaces.mp4": {
+      "bytes": 240403,
+      "sha256": "8791099ff2ee9d18841fef169e579d93c3538459dfaa8de31b3bfbb3a84cc1ea"
+    },
+    "appkit-trackpad-gestures.mp4": {
+      "bytes": 228090,
+      "sha256": "7c358780828ffdb9d7261968e769a925b08904a1e430acb7e25be304c87ebe78"
+    },
+    "appkit-type-and-style.mp4": {
+      "bytes": 202758,
+      "sha256": "70f9857af2fb2193a5f94a98ed84c9bf90cf8043c8dc61b97d5f4a25cae0010b"
+    },
+    "appkit-values-presence.mp4": {
+      "bytes": 58576,
+      "sha256": "7efe70e4585ece0c92b8ff9e1d32a37ef464dff6b680ac58ae9217a27839626f"
+    },
     "assistant-chat-android.mp4": {
       "bytes": 166042,
       "sha256": "84c6b11ab0977d99d9ea2cdd5054252dc587f38b5a0a29af8b9bdb362b252884"
@@ -314,6 +342,10 @@
     "desktop-region-appkit.mp4": {
       "bytes": 224965,
       "sha256": "2d46b811010731c8e402120e487070145d95c1453f8216968e55fa6e53ce0e0d"
+    },
+    "desktop-region-windows.mp4": {
+      "bytes": 39961,
+      "sha256": "bcb5ea83d2e64e0d591d6566d7da7d851ee60fc0aa4070e1fd91d0f75398adc3"
     },
     "desktop-springs-appkit.mp4": {
       "bytes": 57428,
