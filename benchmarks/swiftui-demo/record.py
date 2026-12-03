@@ -3,7 +3,7 @@ Usage: python3 benchmarks/swiftui-demo/record.py SIMULATOR_UUID|macos OUTPUT_DIR
 Requires generated Xcode project; records only the dedicated simulator or demo Mac window.
 """
 from pathlib import Path
-import shutil, signal, subprocess, sys, time, re
+import os, shutil, signal, subprocess, sys, time, re
 
 device, output = sys.argv[1:3]
 scene = sys.argv[3] if len(sys.argv)>3 else "standalone"
@@ -13,13 +13,13 @@ control = Path('/tmp/jolt-swiftui-recording-control-' + device)
 control.mkdir()  # Exclusive ownership, never attach to another capture.
 mac = device == 'macos'
 name = 'swiftui-' + ('' if scene == 'standalone' else scene + '-') + ('macos' if mac else 'ios')
-method = {'controlled-transfer':'testControlledListTransfer','sheet-continuity':'testSheetScrollContinuity','motion-contracts':'testMotionContractsExpansion','values-scroll':'testValuesScrollExpansion','standalone':'testStandaloneMacMotionAndLifecycle' if mac else 'testStandaloneMotionAndLifecycle','interaction':'testInteractionExpansion','composition':'testCompositionExpansion','scroll':'testScrollExpansion','dynamics':'testDynamicsExpansion','graphics':'testGraphicsExpansion','viewport':'testViewportExpansion','key-gesture':'testKeyGestureExpansion','transfer':'testTransferExpansion','character':'testCharacterExpansion','panel':'testPanelExpansion','geometry':'testGeometryExpansion','activity':'testActivityExpansion','text':'testTextExpansion','depth':'testDepthExpansion','effects':'testEffectsExpansion','character-handle':'testCharacterHandleExpansion'}[scene]
+method = {'sensor':'testSensorReplay','controlled-transfer':'testControlledListTransfer','sheet-continuity':'testSheetScrollContinuity','motion-contracts':'testMotionContractsExpansion','values-scroll':'testValuesScrollExpansion','standalone':'testStandaloneMacMotionAndLifecycle' if mac else 'testStandaloneMotionAndLifecycle','interaction':'testInteractionExpansion','composition':'testCompositionExpansion','scroll':'testScrollExpansion','dynamics':'testDynamicsExpansion','graphics':'testGraphicsExpansion','viewport':'testViewportExpansion','key-gesture':'testKeyGestureExpansion','transfer':'testTransferExpansion','character':'testCharacterExpansion','panel':'testPanelExpansion','geometry':'testGeometryExpansion','activity':'testActivityExpansion','text':'testTextExpansion','depth':'testDepthExpansion','effects':'testEffectsExpansion','character-handle':'testCharacterHandleExpansion'}[scene]
 scheme = 'JoltSwiftUIMac' if mac else 'JoltSwiftUIDemo'
 recorder = runner = None
 try:
     command = ['xcodebuild','test','-project',str(root/'benchmarks/swiftui-demo/JoltSwiftUIDemo.xcodeproj'),'-scheme',scheme,
         '-destination','platform=macOS,arch=arm64' if mac else 'platform=iOS Simulator,id='+device,
-        '-parallel-testing-enabled','NO','-collect-test-diagnostics','never','-derivedDataPath',str(output/'build'),
+        '-parallel-testing-enabled','NO','-collect-test-diagnostics','never','-derivedDataPath',os.environ.get('JOLT_SWIFTUI_DERIVED_DATA', str(output/'build')),
         '-resultBundlePath',str(output/'result.xcresult'),'-only-testing:'+scheme+'UITests/SwiftUIAcceptance/'+method]
     if not mac: command.append('CODE_SIGNING_ALLOWED=NO')
     with (output/'xctest.log').open('w') as log, (output/'record.log').open('w') as recording:

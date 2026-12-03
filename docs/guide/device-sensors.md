@@ -158,3 +158,15 @@ source.dispose()
 <Clip name="portable-lifecycle-android" caption="Android API 36 emulator: real ADB taps verify the same layout and replay controls, then return to emulator sensor input while an independent consumer continues. Synthetic inputs; no physical-device accuracy claim. English UI, original timing." />
 
 <Clip name="sensor-replay-web" caption="Chromium: real button clicks drive a manual replay, hold it paused, resume and finish with retained values still labeled replay. Synthetic inputs, English UI, original timing." />
+
+## SwiftUI on iOS {#swiftui}
+
+Add `NSMotionUsageDescription` to the app and explain why it uses motion. Start a source owned by the view’s scope. Observe `rotation.x/y/z` for relative radians and `gravity.x/y/z` for acceleration in m/s². Suspension and backgrounding stop acquisition. Resuming recalibrates rotation at the first sample. Reduce Motion sets both vectors to zero. A Mac or a device without the required hardware reports `.unavailable`. For a deterministic preview, use `source: .replay` and call `replay(_:)` with a `JoltSensorSample`.
+
+```swift
+let sensor = try scope.retain(JoltDeviceMotion())
+sensor.start()
+// sensor.rotation.y, sensor.gravity.x
+```
+
+<Clip name="swiftui-sensor-ios" :autoplay="false" caption="iPhone 17 Pro simulator, SwiftUI. Replayed samples tilt the card and shift its highlight. Pause holds the pose and Reduce Motion returns it to rest. The maintainer separately confirmed live tilt on a physical iPhone 17 Pro." />

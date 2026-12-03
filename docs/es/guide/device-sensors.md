@@ -158,3 +158,15 @@ source.dispose()
 <Clip name="portable-lifecycle-android" caption="Emulador Android API 36: toques reales por ADB verifican los mismos controles y el retorno al sensor del emulador mientras otro consumidor continúa. Entradas sintéticas; sin afirmar precisión física. Interfaz en inglés y tiempo original." />
 
 <Clip name="sensor-replay-web" caption="Chromium: clics reales avanzan una reproducción manual, pausan, reanudan y finalizan conservando la etiqueta replay. Entradas sintéticas, interfaz en inglés y tiempo original." />
+
+## SwiftUI en iOS {#swiftui}
+
+Añade `NSMotionUsageDescription` a la app y explica por qué necesita el movimiento. Inicia la fuente en el ámbito de la vista. Observa `rotation.x/y/z` en radianes relativos y `gravity.x/y/z` en m/s². La suspensión y el paso a segundo plano detienen el sensor. Al reanudar, la primera muestra recalibra la rotación. Reducir movimiento pone los dos vectores a cero. Un Mac o un dispositivo sin el hardware necesario informa `.unavailable`. Para una reproducción determinista, usa `source: .replay` y entrega un `JoltSensorSample` a `replay(_:)`.
+
+```swift
+let sensor = try scope.retain(JoltDeviceMotion())
+sensor.start()
+// sensor.rotation.y, sensor.gravity.x
+```
+
+<Clip name="swiftui-sensor-ios" :autoplay="false" caption="Simulador de iPhone 17 Pro, SwiftUI. Las muestras reproducidas inclinan la tarjeta y desplazan el brillo. La pausa mantiene la posición y Reducir movimiento la devuelve al reposo. El mantenedor confirmó por separado la inclinación en un iPhone 17 Pro físico." />

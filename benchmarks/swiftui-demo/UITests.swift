@@ -5,6 +5,24 @@ import XCTest
 #endif
 
 final class SwiftUIAcceptance: XCTestCase {
+  #if os(iOS)
+    @MainActor func testSensorReplay() {
+      let app = lab("--sensor-lab")
+      let replay = app.buttons["sensor-replay"]
+      XCTAssertTrue(replay.waitForExistence(timeout: 10))
+      cue("start")
+      click(replay)
+      click(app.buttons["sensor-pause"])
+      XCTAssertTrue(wait { self.label(app, "sensor-status").contains("Held") })
+      click(replay)
+      click(app.buttons["sensor-pause"])
+      XCTAssertTrue(wait { self.label(app, "sensor-status").contains("Replay") })
+      click(replay)
+      app.switches["sensor-reduce"].coordinate(withNormalizedOffset: .init(dx: 0.9, dy: 0.5)).tap()
+      XCTAssertTrue(wait { self.label(app, "sensor-status").contains("Reduced") })
+      cue("stop")
+    }
+  #endif
   @MainActor private func clickSheetControl(_ element: XCUIElement) {
     #if os(macOS)
       // XCTest's click tries to scroll the translated panel to reveal an already
@@ -653,6 +671,13 @@ final class SwiftUIAcceptance: XCTestCase {
       click(app.buttons["gesture-turn"])
       XCTAssertTrue(wait { self.label(app, "gesture-status").contains("angle 30") })
     #endif
+    let transformedCenter = card.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
+    #if os(iOS)
+      transformedCenter.tap()
+    #else
+      transformedCenter.click()
+    #endif
+    XCTAssertTrue(wait { self.label(app, "gesture-taps").contains("Taps: 1") })
     click(app.buttons["gesture-reset"])
     XCTAssertTrue(wait { self.label(app, "gesture-status").contains("scale 1.00 · angle 0") })
     #if os(iOS)
@@ -662,7 +687,7 @@ final class SwiftUIAcceptance: XCTestCase {
     #else
       click(card)
     #endif
-    XCTAssertTrue(label(app, "gesture-taps").contains("Taps: 1"))
+    XCTAssertTrue(label(app, "gesture-taps").contains("Taps: 2"))
     click(app.buttons["gesture-toggle"])
     XCTAssertFalse(card.exists)
     click(app.buttons["gesture-toggle"])
@@ -674,7 +699,7 @@ final class SwiftUIAcceptance: XCTestCase {
     #else
       click(card)
     #endif
-    XCTAssertTrue(label(app, "gesture-taps").contains("Taps: 2"))
+    XCTAssertTrue(label(app, "gesture-taps").contains("Taps: 3"))
     #if os(macOS)
       click(app.checkBoxes["character-reduce"])
     #else

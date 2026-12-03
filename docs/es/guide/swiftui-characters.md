@@ -26,7 +26,7 @@ scene.play()
 
 JoltGestureModel posee x/y, escala uniforme y rotación. joltGestures conecta entrada real y conserva el punto focal al cambiar escala/rotación, con transición entre contactos. Traslación: puntos Apple; rotación: grados; escala: positiva y sin unidad. Use límites x/y finitos y escala en (0,100]. Los límites pueden impedir conservar exactamente el punto focal. El padre debe carecer de transformaciones; ancestros transformados y perspectiva quedan fuera del contrato inicial. En iOS, los recognizers de ventana filtran por el rectángulo de entrada y no detectan oclusión por overlays SwiftUI. Deshabilite la región de gestos cubierta al presentar contenido superpuesto.
 
-En macOS, arrastre/pinza/rotación reconocidos tienen prioridad sobre el gesto del control; los clics normales siguen disponibles. La entrada interrumpe el movimiento desde la posición muestreada. Cancel mantiene la transformación; settle anima un destino validado. Deshabilitar, retirar o pasar a background cancela contactos y suspende movimiento, sin borrar una pausa manual. Incluye acciones accesibles de zoom, giro y reset; los botones visibles son otra alternativa. El vídeo macOS prueba ratón y botones, no trackpad físico. Web reutiliza scope.gestures, contactos de puntero y settleTo, con controles accesibles explícitos.
+En macOS, arrastre/pinza/rotación reconocidos tienen prioridad sobre el gesto del control; los clics normales siguen disponibles. La entrada interrumpe el movimiento desde la posición muestreada. Cancel mantiene la transformación; settle anima un destino validado. Deshabilitar, retirar o pasar a background cancela contactos y suspende movimiento, sin borrar una pausa manual. Incluye acciones accesibles de zoom, giro y reset; los botones visibles son otra alternativa. Si dos regiones se superponen en macOS, SwiftUI selecciona la vista elegible donde comienza el gesto. El filtro de región de UIKit se aplica en iOS. Web reutiliza scope.gestures, contactos de puntero y settleTo, con controles accesibles explícitos.
 
 ```swift
 let gesture = try scope.retain(JoltGestureModel(
@@ -39,6 +39,8 @@ try gesture.settle(to: .init(), reducedMotion: false)
 <Clip name="swiftui-key-gesture-ios" caption="Simulador iOS, SwiftUI nativo: keyframes, pausa/reanudación, drag/pinch/rotación táctil, reset y movimiento reducido. No es un dispositivo físico." />
 
 <Clip name="swiftui-key-gesture-macos" caption="macOS, SwiftUI nativo: keyframes, arrastre con ratón y botones de zoom/giro. Sin validación de trackpad físico." />
+
+<Clip name="swiftui-gesture-trackpad-macos" :autoplay="false" caption="Ventana nativa de macOS. La pinza fuera del centro en un trackpad físico alcanza 0,60× y 2,00× y el giro con dos dedos rota la flecha. En un segundo fragmento, un clic de ratón activa el botón en su posición transformada." />
 
 ## Reordenación de filas realizadas
 
