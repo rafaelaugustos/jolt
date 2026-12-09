@@ -28,6 +28,10 @@ The four locale-specific local-search indexes exceed Vite's default 500 kB chunk
 
 For a failed hosted build, inspect its final exit status and memory diagnostics. A V8 heap failure, a cgroup OOM kill and CPU quota throttling are different conditions. CPU throttling alone does not mean the build failed. Record the configured build memory/CPU limits as well as the Node version before comparing runs. See [the measured build investigation](benchmarks/docs-build-resources.md).
 
+## NitroUI beta releases
+
+The NitroUI package has its own version in `packages/nitro/package.json`. Prepare its archive with `npm pack ./packages/nitro --pack-destination /tmp` after the root install. Attach the tested archive to a GitHub prerelease draft named `nitro-v<VERSION>`. The [NitroUI consumer workflow](.github/workflows/nitro-consumers.yml) builds both renderers, compares the attached bytes with its tested archive and publishes that exact file under the npm `beta` dist-tag when the prerelease is published. Core Jolt and the Swift package use the existing `v<VERSION>` release workflow.
+
 ## A visual feature is complete only with a recording
 
 For each new visual feature or visible behavior change:

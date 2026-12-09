@@ -1,12 +1,25 @@
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  writeFileSync,
+} from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { installLaunchSurface } from '../../examples/kinetic-press/launch/install.mjs'
 
-const [host, directory, archive] = process.argv.slice(2)
-if (!['react', 'vue'].includes(host) || !directory || !archive)
+const [host, directory, archive, example = 'relay'] = process.argv.slice(2)
+if (
+  !['react', 'vue'].includes(host) ||
+  !directory ||
+  !archive ||
+  !['relay', 'kinetic-press'].includes(example)
+)
   throw new Error(
-    'Usage: node benchmarks/nitro/prepare.mjs react|vue EMPTY_DIRECTORY PACKAGE.tgz',
+    'Usage: node benchmarks/nitro/prepare.mjs react|vue EMPTY_DIRECTORY PACKAGE.tgz [kinetic-press]',
   )
 const root = resolve(directory)
 const tarball = resolve(archive)
@@ -35,10 +48,23 @@ Object.assign(
 dependencies['@rafaelaugusto/jolt-nitro'] = 'file:./' + basename(tarball)
 copyFileSync(tarball, join(root, basename(tarball)))
 const inputs = fileURLToPath(new URL('.', import.meta.url))
-copyFileSync(join(inputs, host, 'main.ts'), join(root, 'main.ts'))
-copyFileSync(join(inputs, 'scene.ts'), join(root, 'scene.ts'))
+if (example === 'kinetic-press') {
+  const press = resolve(inputs, '../../examples/kinetic-press')
+  copyFileSync(join(press, host + '.ts'), join(root, 'main.ts'))
+  for (const file of ['scene.ts', 'press.ts', 'artwork.ts', 'fonts']) {
+    cpSync(join(press, file), join(root, file), { recursive: true })
+  }
+} else {
+  copyFileSync(join(inputs, host, 'main.ts'), join(root, 'main.ts'))
+  copyFileSync(join(inputs, 'scene.ts'), join(root, 'scene.ts'))
+}
 copyFileSync(join(inputs, 'setup.ts'), join(root, 'setup.ts'))
-const name = host === 'react' ? 'JoltReact' : 'JoltVue'
+const name =
+  example === 'kinetic-press'
+    ? 'KineticPress'
+    : host === 'react'
+      ? 'JoltReact'
+      : 'JoltVue'
 const write = (file, data) =>
   writeFileSync(join(root, file), JSON.stringify(data, null, 2) + '\n')
 write('package.json', {
@@ -55,5 +81,6 @@ write('tsconfig.json', {
 })
 const run = (...args) => execFileSync('bun', args, { cwd: root, stdio: 'inherit' })
 run('install', '--linker', 'hoisted')
-run('setup.ts', host)
+run('setup.ts', host, example)
+if (example === 'kinetic-press') installLaunchSurface(root)
 run('run', 'nitro-ui', 'prepare')

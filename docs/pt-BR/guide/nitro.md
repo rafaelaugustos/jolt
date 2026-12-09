@@ -4,6 +4,13 @@ O beta roda no renderer React oficial do NitroUI (SDK 0.4.0) e no NitroUI Vue 0.
 
 ## Instalar o beta
 
+Quando o beta estiver no npm, rode estes comandos no seu app NitroUI e recompile o alvo nativo. Para testar o candidato a partir do código-fonte, use as instruções de empacotamento abaixo.
+
+```sh
+bun add @rafaelaugusto/jolt-nitro@0.1.0-beta.1
+bun run nitro-ui prepare
+```
+
 Rode os dois primeiros comandos no checkout do Jolt. Depois, entre no seu app NitroUI, adicione o arquivo como dependência direta e recompile o app após gerar os bindings nativos.
 
 ```sh
@@ -64,6 +71,14 @@ watchEffect(() => {
 ```
 
 :::
+
+## Kinetic Press
+
+O Kinetic Press é a mesma galeria em dois apps nativos. Na primeira tela, o Jolt monta a marca da editora. Sunsplice separa oito faixas de tinta, Undertow muda a escala de sete colunas e Night Bloom gira as pétalas de uma flor. Dá para pausar a obra, avançar para outra ou abrir as notas para suspender a reprodução. Nas notas, você também pode reduzir o movimento ou rever a abertura.
+
+A abertura animada começa quando o renderer monta a primeira tela. A imagem exibida antes disso pertence ao sistema operacional. [Rodar a galeria a partir do código](https://github.com/rafaelaugustos/jolt/tree/main/examples/kinetic-press).
+
+<Clip name="nitro-kinetic-press-comparison" :width="760" caption="React à esquerda e Vue à direita. Toques reais no simulador de iPhone 17 Pro com iOS 27.0 e no emulador de Pixel 6 com Android 15 acionam a abertura, a reprodução, as notas e a redução de movimento. Os dois lados estão em velocidade normal, com cortes alinhados pelo início de cada cena." />
 
 ## Reprodução
 
