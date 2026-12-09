@@ -4,14 +4,14 @@
 
 ## 安装测试版
 
-测试版发布到 npm 后，在 NitroUI 应用中运行以下命令并重新构建原生应用。要从源码试用候选版本，请按下方说明打包安装。
+在 NitroUI 应用目录中从 npm 安装测试版，生成原生绑定，然后重新构建 iOS 或 Android 应用。
 
 ```sh
 bun add @rafaelaugusto/jolt-nitro@0.1.0-beta.1
 bun run nitro-ui prepare
 ```
 
-在 Jolt 仓库中运行前两条命令。然后进入 NitroUI 应用目录，将压缩包添加为直接依赖，生成原生绑定并重新构建应用。
+要测试本地修改，请先在 Jolt 仓库中运行下面的前两条命令，再到 NitroUI 应用目录中运行最后两条命令并重新构建应用。
 
 ```sh
 npm ci

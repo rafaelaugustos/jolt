@@ -4,14 +4,14 @@ The beta runs on the official NitroUI React renderer (SDK 0.4.0) and NitroUI Vue
 
 ## Install the beta
 
-Once the beta is published, run these commands in the NitroUI app and rebuild the native target. To try the release candidate from source, use the archive instructions below.
+Install the beta from npm in your NitroUI app, prepare the native bindings and rebuild the iOS or Android target.
 
 ```sh
 bun add @rafaelaugusto/jolt-nitro@0.1.0-beta.1
 bun run nitro-ui prepare
 ```
 
-From the Jolt checkout, run the first two commands. Then change to your NitroUI app, add the archive as a direct dependency, and rebuild the app after preparing the native bindings.
+To try local changes, run the first two commands below in the Jolt checkout. Run the last two in your NitroUI app, then rebuild the native target.
 
 ```sh
 npm ci
