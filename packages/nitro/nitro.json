@@ -1,0 +1,7 @@
+{
+  "environment": "bare",
+  "cxxNamespace": ["joltmotion"],
+  "apple": { "moduleName": "JoltMotion" },
+  "android": { "namespace": ["joltmotion"], "cxxLibName": "JoltMotion" },
+  "ignorePaths": ["**/node_modules", "**/.build", "src", "dist"]
+}

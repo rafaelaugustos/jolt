@@ -1,0 +1,45 @@
+name: NitroUI consumers
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/nitro-consumers.yml'
+      - 'packages/nitro/**'
+      - 'benchmarks/nitro/**'
+      - 'src/core/**'
+      - 'src/desktop/finite.ts'
+      - 'package*.json'
+
+permissions:
+  contents: read
+
+jobs:
+  packed-consumers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.23.3
+          cache: npm
+      - run: npm ci
+      - run: npm install --prefix "$RUNNER_TEMP/bun" bun@1.4.5
+      - run: echo "$RUNNER_TEMP/bun/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Pack the candidate
+        run: npm pack ./packages/nitro --pack-destination "$RUNNER_TEMP"
+      - name: Generate native bindings, check types and compile both Hermes bundles
+        run: |
+          for host in react vue; do
+            app="$RUNNER_TEMP/nitro-$host"
+            node benchmarks/nitro/prepare.mjs "$host" "$app" "$RUNNER_TEMP"/rafaelaugusto-jolt-nitro-*.tgz
+            ./node_modules/.bin/tsc -p "$app/tsconfig.json"
+            (cd "$app" && bun run nitro-ui bundle --release --platform android --output main.hbc)
+            test -s "$app/main.hbc"
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jolt-nitro-beta
+          path: ${{ runner.temp }}/rafaelaugusto-jolt-nitro-*.tgz
+          if-no-files-found: error

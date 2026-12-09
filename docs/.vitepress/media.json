@@ -1187,6 +1187,22 @@
       "bytes": 87084,
       "sha256": "9d74dbd22f35523e5fc7849bbae2760d620100a97ab31ff0e676e60b1b36ce38"
     },
+    "nitro-react-android.mp4": {
+      "bytes": 49614,
+      "sha256": "97fcc9c80b0e395272736a38440c00bb651343d55bded14a02b6eef28d131889"
+    },
+    "nitro-react-ios.mp4": {
+      "bytes": 56563,
+      "sha256": "401e67b15367af273453340d7a30b1822c1e810e164775a090571bdc6cac1258"
+    },
+    "nitro-vue-android.mp4": {
+      "bytes": 39280,
+      "sha256": "ef5c6ef5b2cba06d8bf9d89350a7560365f4e85f55fafd077b6ae1f5527c8360"
+    },
+    "nitro-vue-ios.mp4": {
+      "bytes": 58225,
+      "sha256": "3a5b974c27781493af85cffa18c903c371867cdfbbd9f35482f26a888360dd2c"
+    },
     "opacity-rotation-ios.mp4": {
       "bytes": 234533,
       "sha256": "e12d31a41e61a639053b187298956b8ec7a6eb9299a80dbabf0c2877f9334714"

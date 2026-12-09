@@ -48,6 +48,8 @@ type Segment = Pick<Track, 'duration' | 'times' | 'values' | 'to'> & { loop?: bo
 export interface NativeChannel {
   read(): number
   write(value: number): void
+  /** Elapsed animation time for the current segment if the host scales its native clock. */
+  elapsed?(): number
   play(track: Segment, done: () => void): () => void
 }
 interface Run<P extends Property> {
@@ -299,6 +301,8 @@ export function finiteMotion<T extends object, Extra extends Property = never>(
       started = 0,
       generation = 0,
       held: number | undefined
+    const segmentElapsed = () =>
+      port.elapsed?.() ?? Math.max(0, performance.now() - started)
     const current = () => active.get(property) === run
     function finish(completed: boolean) {
       if (!current()) return
@@ -349,7 +353,7 @@ export function finiteMotion<T extends object, Extra extends Property = never>(
       hold() {
         if (!current() || held !== undefined) return
         held = port.read()
-        const time = elapsed + Math.max(0, performance.now() - started)
+        const time = elapsed + segmentElapsed()
         elapsed = whole.loop ? time % whole.duration : Math.min(whole.duration, time)
         generation++
         stop?.()
@@ -373,9 +377,7 @@ export function finiteMotion<T extends object, Extra extends Property = never>(
       },
       position: () => held ?? port.read(),
       velocity: () =>
-        held !== undefined || !stop
-          ? 0
-          : track.velocityAt(elapsed + Math.max(0, performance.now() - started)),
+        held !== undefined || !stop ? 0 : track.velocityAt(elapsed + segmentElapsed()),
     }
     active.set(property, run)
     if (run.parked && !immediate && whole.duration > 0) held = port.read()

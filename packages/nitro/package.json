@@ -1,0 +1,54 @@
+{
+  "name": "@rafaelaugusto/jolt-nitro",
+  "version": "0.1.0-beta.1",
+  "description": "Sampled Jolt springs and keyframes for native NitroUI views.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": "./src/react.ts",
+    "./vue": "./src/vue.ts",
+    "./package.json": "./package.json"
+  },
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "files": [
+    "dist",
+    "index.d.ts",
+    "src/types.ts",
+    "src/react.ts",
+    "src/vue.ts",
+    "native",
+    "ios",
+    "android",
+    "nitro.json",
+    "Package.swift",
+    "LICENSE"
+  ],
+  "scripts": {
+    "prepack": "node build.mjs"
+  },
+  "peerDependencies": {
+    "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+    "nitro-ui-renderer": "0.3.0 || 0.4.0",
+    "@vue/runtime-core": "^3.5.46",
+    "react": "^19.3.0"
+  },
+  "peerDependenciesMeta": {
+    "@vue/runtime-core": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rafaelaugustos/jolt.git",
+    "directory": "packages/nitro"
+  }
+}

@@ -4094,6 +4094,20 @@
         "test/desktop-motion.spec.ts",
         "docs/guide/native-properties.md"
       ]
+    },
+    {
+      "id": "nitroui-finite-playback",
+      "issues": [623],
+      "status": "local-unpublished",
+      "limit": "The tarball targets native views in NitroUI React SDK 0.4.0 and NitroUI Vue 0.4.0 on SDK 0.3.0. Both run finite transform and opacity tracks, including interruption, independent channels and disposal. The existing browser finite runtime owns the Web equivalent. Native recordings use simulators and emulators.",
+      "evidence": [
+        "packages/nitro/src/index.ts",
+        "benchmarks/nitro/scene.ts",
+        "benchmarks/nitro/check-android.py",
+        "benchmarks/nitro/PlaybackUITests.swift",
+        "benchmarks/web-runtime/runtime.spec.ts",
+        "docs/guide/nitro.md"
+      ]
     }
   ]
 }

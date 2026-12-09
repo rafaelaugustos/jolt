@@ -204,6 +204,15 @@ export function sidebar(
           page('nativeAdapters', 'frameworks'),
           localized(
             [
+              'NitroUI · React & Vue',
+              'NitroUI · React e Vue',
+              'NitroUI · React y Vue',
+              'NitroUI · React 和 Vue',
+            ],
+            'nitro',
+          ),
+          localized(
+            [
               'React · Angular · Svelte · Solid (Web)',
               'React · Angular · Svelte · Solid (Web)',
               'React · Angular · Svelte · Solid (Web)',

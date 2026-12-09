@@ -11,6 +11,7 @@ type Marker = {
 // Curated capability changes, not page edit timestamps. Review at each release.
 // Beta describes API maturity and does not expire with a release badge.
 const markers: Record<string, Marker> = {
+  nitro: { status: 'beta', availability: 'source' },
   'bottom-sheet': {
     status: 'updated',
     edition: '0.1.0-rc.20',
