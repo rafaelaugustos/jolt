@@ -4,14 +4,14 @@ O beta roda no renderer React oficial do NitroUI (SDK 0.4.0) e no NitroUI Vue 0.
 
 ## Instalar o beta
 
-Quando o beta estiver no npm, rode estes comandos no seu app NitroUI e recompile o alvo nativo. Para testar o candidato a partir do código-fonte, use as instruções de empacotamento abaixo.
+Instale o beta pelo npm no seu app NitroUI, gere os bindings nativos e recompile o app para iOS ou Android.
 
 ```sh
 bun add @rafaelaugusto/jolt-nitro@0.1.0-beta.1
 bun run nitro-ui prepare
 ```
 
-Rode os dois primeiros comandos no checkout do Jolt. Depois, entre no seu app NitroUI, adicione o arquivo como dependência direta e recompile o app após gerar os bindings nativos.
+Para testar mudanças locais, rode os dois primeiros comandos abaixo no checkout do Jolt. Rode os dois últimos no seu app NitroUI e recompile o app.
 
 ```sh
 npm ci

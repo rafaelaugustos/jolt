@@ -4,14 +4,14 @@ La beta funciona con el renderer React oficial de NitroUI (SDK 0.4.0) y con Nitr
 
 ## Instalar la beta
 
-Cuando la beta esté en npm, ejecuta estos comandos en tu aplicación NitroUI y vuelve a compilar el destino nativo. Para probar la versión candidata desde el código fuente, utiliza las instrucciones de empaquetado que aparecen a continuación.
+Instala la beta desde npm en tu aplicación NitroUI, genera los enlaces nativos y vuelve a compilar la aplicación para iOS o Android.
 
 ```sh
 bun add @rafaelaugusto/jolt-nitro@0.1.0-beta.1
 bun run nitro-ui prepare
 ```
 
-Ejecuta los dos primeros comandos en el repositorio de Jolt. Después, entra en tu aplicación NitroUI, añade el archivo como dependencia directa y recompila la aplicación tras generar los enlaces nativos.
+Para probar cambios locales, ejecuta los dos primeros comandos en el repositorio de Jolt. Ejecuta los dos últimos en tu aplicación NitroUI y vuelve a compilarla.
 
 ```sh
 npm ci
