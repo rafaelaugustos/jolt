@@ -33,6 +33,8 @@ Jolt computes the motion once, in JavaScript, when the animation starts, and han
 
 The [0.1.0-rc.22 release candidate](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.22) brings interactive navigation, photo zoom, keyboard following and lazy-list reordering to SwiftUI. A windowed browser list can keep a drag alive across recycled rows. AppKit and Windows hold endless playback when a view leaves its window. See the [release history and demonstrations](https://jolt.rafaelaugusto.dev/guide/release-history#rc-22) or install the matching [Swift package](https://github.com/rafaelaugustos/jolt-swift/tree/v0.1.0-rc.22).
 
+The [NitroUI beta](./docs/guide/nitro.md) brings springs, keyframes and five presets to iOS and Android in the official React renderer and NitroUI Vue. Both apps install the same package.
+
 For the browser, import **`@rafaelaugusto/jolt/web`**. It installs without NativeScript, Vue or React; **`@rafaelaugusto/jolt/web/vue`** optionally integrates Vue 3.5 DOM refs and enter/leave. Both entries use the same motion compiler as native playback. See [installation](https://jolt.rafaelaugusto.dev/guide/install#experimental-web-candidate), [finite Web playback](https://jolt.rafaelaugusto.dev/guide/web-runtime) and [Vue Web motion](https://jolt.rafaelaugusto.dev/guide/web-vue). Mavis integration and its shared application proof continue separately.
 
 ## Features

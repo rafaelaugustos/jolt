@@ -1212,3 +1212,28 @@ it('preserves host accessibility actions and cancels a reorder on disposal befor
   expect(onCommit).toHaveBeenCalledOnce()
   s.owner.dispose()
 })
+
+it('resumes a native segment using its animation clock at non-default system speed', () => {
+  const durations: number[] = []
+  const owner = finiteMotion(
+    {},
+    () => ({
+      read: () => 40,
+      write() {},
+      elapsed: () => 400,
+      play(segment) {
+        durations.push(segment.duration)
+        return () => {}
+      },
+    }),
+    () => false,
+  )
+  try {
+    const run = owner.animate({ x: [0, 100] }, { duration: 1000, ease: 'linear' })
+    run.pause()
+    run.play()
+    expect(durations).toEqual([1000, 600])
+  } finally {
+    owner.dispose()
+  }
+})

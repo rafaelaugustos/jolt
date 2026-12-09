@@ -1,0 +1,59 @@
+import { execFileSync } from 'node:child_process'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
+import { basename, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const [host, directory, archive] = process.argv.slice(2)
+if (!['react', 'vue'].includes(host) || !directory || !archive)
+  throw new Error(
+    'Usage: node benchmarks/nitro/prepare.mjs react|vue EMPTY_DIRECTORY PACKAGE.tgz',
+  )
+const root = resolve(directory)
+const tarball = resolve(archive)
+if (!existsSync(tarball)) throw new Error('Pack packages/nitro before preparing a host.')
+mkdirSync(root, { recursive: true })
+if (readdirSync(root).length) throw new Error('Use an empty fixture directory.')
+const sdk = host === 'react' ? '0.4.0' : '0.3.0'
+const dependencies = Object.fromEntries(
+  [
+    'nitro-ui-cli',
+    'nitro-ui-core',
+    'nitro-ui-layout',
+    'nitro-ui-renderer',
+    'nitro-ui-runtime',
+  ].map((name) => [name, sdk]),
+)
+Object.assign(
+  dependencies,
+  host === 'react'
+    ? { react: '19.3.0' }
+    : {
+        '@getcortexlabs/nitroui-vue': '0.4.0',
+        '@vue/runtime-core': '3.5.46',
+      },
+)
+dependencies['@rafaelaugusto/jolt-nitro'] = 'file:./' + basename(tarball)
+copyFileSync(tarball, join(root, basename(tarball)))
+const inputs = fileURLToPath(new URL('.', import.meta.url))
+copyFileSync(join(inputs, host, 'main.ts'), join(root, 'main.ts'))
+copyFileSync(join(inputs, 'scene.ts'), join(root, 'scene.ts'))
+copyFileSync(join(inputs, 'setup.ts'), join(root, 'setup.ts'))
+const name = host === 'react' ? 'JoltReact' : 'JoltVue'
+const write = (file, data) =>
+  writeFileSync(join(root, file), JSON.stringify(data, null, 2) + '\n')
+write('package.json', {
+  name: 'jolt-nitro-' + host,
+  private: true,
+  type: 'module',
+  dependencies,
+})
+write('app.json', { name, entry: 'main.ts', modules: [], reactCompiler: false })
+write('tsconfig.json', {
+  extends: 'nitro-ui-cli/tsconfig.json',
+  compilerOptions: { lib: ['ESNext', 'DOM'] },
+  include: ['main.ts', 'scene.ts'],
+})
+const run = (...args) => execFileSync('bun', args, { cwd: root, stdio: 'inherit' })
+run('install', '--linker', 'hoisted')
+run('setup.ts', host)
+run('run', 'nitro-ui', 'prepare')

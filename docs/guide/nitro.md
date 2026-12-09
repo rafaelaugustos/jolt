@@ -1,0 +1,86 @@
+# Jolt for NitroUI
+
+The beta runs on the official NitroUI React renderer (SDK 0.4.0) and NitroUI Vue 0.4.0 (SDK 0.3.0). Both use the same native module. Jolt samples a curve once per property and plays it through Core Animation on iOS and ObjectAnimator on Android.
+
+## Install the beta
+
+From the Jolt checkout, run the first two commands. Then change to your NitroUI app, add the archive as a direct dependency, and rebuild the app after preparing the native bindings.
+
+```sh
+npm ci
+npm pack ./packages/nitro --pack-destination /tmp
+
+# NitroUI app
+bun add /tmp/rafaelaugusto-jolt-nitro-0.1.0-beta.1.tgz
+bun run nitro-ui prepare
+```
+
+## Target a mounted view
+
+In React, attach the callback ref to the native View. In Vue, pass its template ref to the composable. Both bindings dispose the old owner when a target is removed or replaced.
+
+::: code-group
+
+```tsx [React]
+import { useEffect } from 'react'
+import { View } from 'nitro-ui-renderer'
+import { useNitroMotion } from '@rafaelaugusto/jolt-nitro/react'
+
+function Card() {
+  const { ref, motion } = useNitroMotion()
+  useEffect(() => {
+    motion.current?.preset('popIn')
+  }, [motion])
+  return (
+    <View
+      ref={ref}
+      layout={{ width: 80, height: 80 }}
+      style={{ background: '#387448' }}
+    />
+  )
+}
+```
+
+```vue [Vue]
+<script setup lang="ts">
+import { useTemplateRef, watchEffect } from '@vue/runtime-core'
+import { View, type ViewHandle } from '@getcortexlabs/nitroui-vue'
+import { useNitroMotion } from '@rafaelaugusto/jolt-nitro/vue'
+
+const card = useTemplateRef<ViewHandle>('card')
+const motion = useNitroMotion(card)
+watchEffect(() => {
+  motion.value?.preset('popIn')
+})
+</script>
+
+<template>
+  <View
+    ref="card"
+    :layout="{ width: 80, height: 80 }"
+    :style="{ background: '#387448' }"
+  />
+</template>
+```
+
+:::
+
+## Playback
+
+Translations use points on iOS and dp on Android. Opacity ranges from 0 to 1, scale must be positive, and rotation uses degrees. Duration and delay use milliseconds. Retargeting one property inherits its current position and spring velocity while other properties continue. The finished promise resolves false after replacement or cancellation. Handles support pause, play and cancel. The owner supports suspend, resume and dispose.
+
+The beta checks the platform motion preference when starting or resuming playback. Set reducedMotion to always to reduce movement explicitly. Give recycled content an item key. Stop a channel before changing its bound style. A raw owner created with nitroMotion(view) requires explicit disposal. Gestures in the demo belong to NitroUI.
+
+Use preset with fadeIn, fadeInUp, popIn, fadeOut or fadeOutDown. Pass index * 45 as the second argument for a 45 ms stagger. The browser equivalent is available in the [Web runtime](./web-runtime).
+
+## Native playback
+
+The tile changes direction while its scale pulse continues. Removing and restoring it exercises the renderer lifecycle.
+
+<Clip name="nitro-react-ios" caption="Official React · iPhone 17 Pro simulator, iOS 27.0. A tap reverses the spring while scale keeps playing. The tile is then removed, restored and animated again." />
+
+<Clip name="nitro-react-android" caption="Official React · Pixel 6 emulator, Android 15. A tap reverses the spring while scale keeps playing. The tile is then removed, restored and animated again." />
+
+<Clip name="nitro-vue-ios" caption="NitroUI Vue · iPhone 17 Pro simulator, iOS 27.0. A tap reverses the spring while scale keeps playing. The tile is then removed, restored and animated again." />
+
+<Clip name="nitro-vue-android" caption="NitroUI Vue · Pixel 6 emulator, Android 15. A tap reverses the spring while scale keeps playing. The tile is then removed, restored and animated again." />
