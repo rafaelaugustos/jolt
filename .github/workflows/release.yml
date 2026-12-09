@@ -19,6 +19,7 @@ concurrency:
 
 jobs:
   mavis:
+    if: ${{ !startsWith(github.event.release.tag_name || github.ref_name, 'nitro-v') }}
     uses: ./.github/workflows/mavis-consumer.yml
     permissions:
       contents: read

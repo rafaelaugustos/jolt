@@ -2,11 +2,15 @@ name: NitroUI consumers
 
 on:
   workflow_dispatch:
+  release:
+    types: [published]
   pull_request:
     paths:
       - '.github/workflows/nitro-consumers.yml'
       - 'packages/nitro/**'
       - 'benchmarks/nitro/**'
+      - 'examples/kinetic-press/**'
+      - 'scripts/publish-nitro.mjs'
       - 'src/core/**'
       - 'src/desktop/finite.ts'
       - 'package*.json'
@@ -16,6 +20,7 @@ permissions:
 
 jobs:
   packed-consumers:
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'nitro-v')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -32,14 +37,52 @@ jobs:
       - name: Generate native bindings, check types and compile both Hermes bundles
         run: |
           for host in react vue; do
-            app="$RUNNER_TEMP/nitro-$host"
-            node benchmarks/nitro/prepare.mjs "$host" "$app" "$RUNNER_TEMP"/rafaelaugusto-jolt-nitro-*.tgz
-            ./node_modules/.bin/tsc -p "$app/tsconfig.json"
-            (cd "$app" && bun run nitro-ui bundle --release --platform android --output main.hbc)
-            test -s "$app/main.hbc"
+            for example in relay kinetic-press; do
+              app="$RUNNER_TEMP/nitro-$host-$example"
+              node benchmarks/nitro/prepare.mjs "$host" "$app" "$RUNNER_TEMP"/rafaelaugusto-jolt-nitro-*.tgz "$example"
+              ./node_modules/.bin/tsc -p "$app/tsconfig.json"
+              (cd "$app" && bun run nitro-ui bundle --release --platform android --android-assets-dir assets --output main.hbc)
+              test -s "$app/main.hbc"
+            done
           done
+      - name: Check the tested beta archive and tag
+        run: |
+          archive=("$RUNNER_TEMP"/rafaelaugusto-jolt-nitro-*.tgz)
+          tag="nitro-v$(node -p "require('./packages/nitro/package.json').version")"
+          node scripts/publish-nitro.mjs --check "$tag" "${archive[0]}" "${archive[0]}"
       - uses: actions/upload-artifact@v7
         with:
           name: jolt-nitro-beta
           path: ${{ runner.temp }}/rafaelaugusto-jolt-nitro-*.tgz
           if-no-files-found: error
+
+  publish-nitro:
+    needs: packed-consumers
+    if: github.event_name == 'release' && github.event.release.prerelease && startsWith(github.event.release.tag_name, 'nitro-v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: npm install --global npm@11
+      - uses: actions/download-artifact@v8
+        with:
+          name: jolt-nitro-beta
+          path: ${{ runner.temp }}/tested-nitro
+      - name: Publish the reviewed release asset under the beta dist-tag
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          GH_TOKEN: ${{ github.token }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          archive=("$RUNNER_TEMP"/tested-nitro/rafaelaugusto-jolt-nitro-*.tgz)
+          name=$(basename "${archive[0]}")
+          gh release download "$TAG" --pattern "$name" --dir "$RUNNER_TEMP/release-nitro"
+          node scripts/publish-nitro.mjs --publish "$TAG" "${archive[0]}" "$RUNNER_TEMP/release-nitro/$name"

@@ -1,0 +1,7 @@
+<resources>
+  <style name="PressTheme" parent="@style/NitroUITheme">
+    <item name="android:windowBackground">#191B19</item>
+    <item name="android:windowSplashScreenBackground">#191B19</item>
+    <item name="android:windowSplashScreenAnimatedIcon">@drawable/press_icon</item>
+  </style>
+</resources>

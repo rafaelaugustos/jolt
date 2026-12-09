@@ -4,6 +4,13 @@
 
 ## 安装测试版
 
+测试版发布到 npm 后，在 NitroUI 应用中运行以下命令并重新构建原生应用。要从源码试用候选版本，请按下方说明打包安装。
+
+```sh
+bun add @rafaelaugusto/jolt-nitro@0.1.0-beta.1
+bun run nitro-ui prepare
+```
+
 在 Jolt 仓库中运行前两条命令。然后进入 NitroUI 应用目录，将压缩包添加为直接依赖，生成原生绑定并重新构建应用。
 
 ```sh
@@ -64,6 +71,14 @@ watchEffect(() => {
 ```
 
 :::
+
+## Kinetic Press
+
+Kinetic Press 用两个原生应用呈现同一个动态版画集。首屏上的标志由 Jolt 驱动，随后展示三幅作品。Sunsplice 将太阳分成八条色带，Undertow 让七根立柱起伏，Night Bloom 让每片花瓣独立旋转。可以暂停、翻到下一幅，或打开作品笔记以暂时挂起播放。笔记中还可开启减弱动态效果或重播开场。
+
+渲染器挂载首屏后才开始播放开场动画。在此之前显示的启动画面由操作系统管理。 [从源码运行画廊](https://github.com/rafaelaugustos/jolt/tree/main/examples/kinetic-press).
+
+<Clip name="nitro-kinetic-press-comparison" :width="760" caption="左侧是 React，右侧是 Vue。在运行 iOS 27.0 的 iPhone 17 Pro 模拟器及运行 Android 15 的 Pixel 6 模拟器上实际轻点按钮，展示开场、播放、作品笔记及减弱动态效果。两侧均以原速播放，剪辑按场景起点对齐。" />
 
 ## 播放控制
 
