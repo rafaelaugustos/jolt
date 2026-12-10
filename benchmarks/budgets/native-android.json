@@ -1,16 +1,22 @@
 {
   "fadeInUp-stagger-50": {
-    "factoryCalls": 100,
-    "arrays": 200,
-    "values": 3800,
+    "curves": 2,
+    "arrays": 4,
+    "values": 76,
     "distinctArrays": 4,
+    "nativeStarts": 100,
+    "markers": 50,
+    "listeners": 1,
     "sampledCurves": 2
   },
   "fadeInUp-stagger-200": {
-    "factoryCalls": 400,
-    "arrays": 800,
-    "values": 15200,
+    "curves": 2,
+    "arrays": 4,
+    "values": 76,
     "distinctArrays": 4,
+    "nativeStarts": 400,
+    "markers": 200,
+    "listeners": 1,
     "sampledCurves": 2
   }
 }

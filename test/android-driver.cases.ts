@@ -6,12 +6,13 @@ import { createAndroidDriver } from '../src/driver/android.js'
 import { createView, flush, state } from './helpers.js'
 import { createTrack } from '../src/track.js'
 import { resolveTransition } from '../src/transition.js'
+import { createKeyframePlayback } from './shims/keyframe-playback.js'
 
-vi.mock('@nativescript/core', async () => ({
-  ...(await import('./shims/core.js')),
-  isAndroid: true,
-  isIOS: false,
-}))
+let nativePlayback = false
+/** Runs every case against KeyframePlayback, as an app binary built with it does. */
+export function useNativePlayback() {
+  nativePlayback = true
+}
 
 let createDescriptor: PropertyDescriptor | undefined
 let time: number
@@ -391,7 +392,18 @@ beforeEach(() => {
     },
   })
   vi.stubGlobal('org', {
-    rafaelaugusto: { jolt: { ColorTarget, DecorationTarget, KeyframeFactory } },
+    rafaelaugusto: {
+      jolt: {
+        ColorTarget,
+        DecorationTarget,
+        KeyframeFactory,
+        ...(nativePlayback && {
+          KeyframePlayback: createKeyframePlayback(
+            () => org.rafaelaugusto.jolt.KeyframeFactory,
+          ),
+        }),
+      },
+    },
   })
   setDriver(createAndroidDriver())
 })
