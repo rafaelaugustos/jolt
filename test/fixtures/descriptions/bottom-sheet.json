@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "parameters": { "height": null, "backdropOpacity": 0.4 },
+  "interactions": {
+    "sheet": {
+      "inputs": {
+        "drag": { "kind": "pan", "target": "panel", "handle": "handle", "axis": "y" }
+      },
+      "values": {
+        "y": {
+          "kind": "drag",
+          "input": "drag",
+          "axis": "y",
+          "initial": { "param": "height", "scale": 0.6 },
+          "bounds": [0, { "param": "height" }],
+          "rubberband": 0.3,
+          "release": {
+            "snap": [0, { "param": "height", "scale": 0.6 }],
+            "spring": "smooth",
+            "dismiss": {
+              "to": { "param": "height" },
+              "distance": { "param": "height", "scale": 0.25 },
+              "velocity": 1200,
+              "event": "dismiss"
+            }
+          }
+        }
+      },
+      "bindings": [
+        { "target": "panel", "property": "y", "value": "y" },
+        {
+          "target": "backdrop",
+          "property": "opacity",
+          "value": "y",
+          "map": {
+            "input": [0, { "param": "height" }],
+            "output": [{ "param": "backdropOpacity" }, 0],
+            "clamp": true
+          }
+        }
+      ],
+      "events": { "expanded": { "value": "y", "crosses": 1, "direction": "down" } }
+    }
+  }
+}
