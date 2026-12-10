@@ -15,7 +15,9 @@ The [stagger startup harness](../README.md) ran on the phones and builds of the 
 
 Both variants were built from commit `2ff0fda4`. **Shared** is that commit. **Before** is the same commit with `src/core/track.ts` taken from `main` (`ef383d38`), so its reports say `dirty: true`. The variants were installed and run alternately, before, shared, before, shared, in the same session on both phones. Every run completed all full-stagger checks.
 
-Raw reports: [shared-sampling-2026-12-10](./shared-sampling-2026-12-10/).
+After review, the final commit (`c7b05d40`) ran twice more on each phone as a clean build. It keeps each trajectory's arrival on the trajectory itself and reports the driver calls of the untimed cancellation separately. Its timings match the shared variant.
+
+Raw reports: [shared-sampling-2026-12-10](./shared-sampling-2026-12-10/). `*-control-*` and `*-shared-*` are the A/B; `*-final-*` are the final commit.
 
 ## Idle and busy starts
 
@@ -35,10 +37,20 @@ Medians of two runs per variant, in milliseconds.
 | POCO M3 Pro 5G |   50 | Shared  |   27.9–28.8 |   23.5–24.0 |       12.6–12.8 |           15.6 |
 | POCO M3 Pro 5G |  200 | Before  | 107.9–111.7 | 105.9–110.4 |       50.3–50.8 |      66.1–66.6 |
 | POCO M3 Pro 5G |  200 | Shared  |   96.2–96.6 |   90.2–90.5 |       49.2–49.3 |      52.4–53.7 |
+| iPhone 17 Pro  |  200 | Final   |   57.8–58.1 |   29.3–29.4 |       36.3–36.4 |      21.7–22.1 |
+| POCO M3 Pro 5G |  200 | Final   |  95.9–100.6 |   87.9–93.5 |       48.0–51.3 |      52.4–54.8 |
 
-The driver and outside-driver columns come from the instrumented phase, which starts from idle. On the iPhone, time outside the driver fell from 53–55 ms to 22 ms, while `play()` rose from 24 ms to 37 ms. Its minimum rose as well (21.8–23.2 ms to 25.5–34.0 ms), and so did the native `sync` calls (7 ms to 10 ms), so this is not a garbage collection pause. Copying the key times before bridging them made no difference. The native calls run the same code on the same inputs; they start sooner after a shorter JavaScript phase, while the CPU is still clocked down. With 40 ms of CPU work first, a diagnostic build of the shared variant spent 19 ms in `play()` for 200 rows.
+The driver and outside-driver columns come from the instrumented phase, which starts from idle. On the iPhone, time outside the driver fell from 53–55 ms to 22 ms, while `play()` rose from 24 ms to 37 ms. Its minimum rose as well (21.8–23.2 ms to 25.5–34.0 ms), and so did the native `sync` calls (7 ms to 10 ms, cancellation included), so this is not a garbage collection pause. Copying the key times before bridging them made no difference. The native calls run the same code on the same inputs; they start sooner after a shorter JavaScript phase, while the CPU is still clocked down. With 40 ms of CPU work first, a diagnostic build of the shared variant spent 19 ms in `play()` for 200 rows.
 
-On the POCO, the largest cost left outside `play()` is the driver's `after`: one native marker per row, about 28 ms per 200 rows in both variants. These reports also count the driver calls of the untimed cancellation after each sample, such as `stop` (about 16 ms per 200 rows on the POCO). The harness now reports those separately under `cancellationDriverCalls`.
+Other driver calls in the final runs, per 200 rows:
+
+| Driver call                                          | iPhone 17 Pro | POCO M3 Pro 5G |
+| ---------------------------------------------------- | ------------: | -------------: |
+| `after`, one per row, during the call                |        0.6 ms |   26.7–29.0 ms |
+| `sync`, one per row, during the call                 |    7.1–7.2 ms |     2.8–3.0 ms |
+| `stop`, two per row, during the untimed cancellation |        0.4 ms |   15.9–17.6 ms |
+
+On Android, `after` creates one native marker per row and is the largest cost left outside `play()`. The A/B reports still count the cancellation's calls, such as `stop`, under `otherDriverCalls`.
 
 ## Without a device
 
