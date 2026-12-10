@@ -38,7 +38,7 @@ Medians of two runs per variant, in milliseconds.
 
 The driver and outside-driver columns come from the instrumented phase, which starts from idle. On the iPhone, time outside the driver fell from 53–55 ms to 22 ms, while `play()` rose from 24 ms to 37 ms. Its minimum rose as well (21.8–23.2 ms to 25.5–34.0 ms), and so did the native `sync` calls (7 ms to 10 ms), so this is not a garbage collection pause. Copying the key times before bridging them made no difference. The native calls run the same code on the same inputs; they start sooner after a shorter JavaScript phase, while the CPU is still clocked down. With 40 ms of CPU work first, a diagnostic build of the shared variant spent 19 ms in `play()` for 200 rows.
 
-On the POCO, most of the remaining time outside `play()` is in other driver calls: per 200 rows, `after` takes about 28 ms (one native marker per row) and `stop` about 16 ms, in both variants.
+On the POCO, the largest cost left outside `play()` is the driver's `after`: one native marker per row, about 28 ms per 200 rows in both variants. These reports also count the driver calls of the untimed cancellation after each sample, such as `stop` (about 16 ms per 200 rows on the POCO). The harness now reports those separately under `cancellationDriverCalls`.
 
 ## Without a device
 

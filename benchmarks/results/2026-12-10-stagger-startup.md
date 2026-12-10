@@ -49,7 +49,7 @@ The wrapper times the real driver's `play()` calls; the remainder includes track
 | POCO M3 Pro 5G |  200 |   1 |       115.08 |         51.22 |                 63.02 |
 | POCO M3 Pro 5G |  200 |   2 |       115.95 |         51.09 |                 65.24 |
 
-Run 3 on the iPhone also timed every other driver method. They add up to 4.1 ms for 50 rows and 8.3 ms for 200, and all of them scale with rows: `sync` (three calls per row, 6.9 ms at 200 rows), `presented` (two per row), `reducedMotion` and `after` (one per row each), `elapsed` and `stop`. Most of the time outside the driver is JavaScript.
+Run 3 on the iPhone also timed every other driver method, from the start of the call to the end of the untimed cancellation that follows it. They add up to 4.1 ms for 50 rows and 8.3 ms for 200, and all of them scale with rows. During the call, each row makes one `sync`, one `reducedMotion` and one `after` call; the cancellation adds two `sync`, two `presented`, two `elapsed` and two `stop` calls per row. `sync` takes 6.9 ms of the 8.3 at 200 rows. Most of the time outside the driver is JavaScript. The harness now reports the cancellation's calls separately.
 
 ## Compared with October
 
