@@ -758,7 +758,7 @@ Visual changes require reviewed recordings before completion or release. See [Co
 
 The tests run the engine against a fake platform driver ([`test/helpers.ts`](./test/helpers.ts)) with its own clock: it records the keyframes it would play and ends them when the clock passes their end.
 
-For on-device measurements, see the [iOS animation startup benchmark](./benchmarks/README.md).
+For on-device measurements, see the [animation startup benchmark](./benchmarks/README.md).
 
 ### Releasing
 

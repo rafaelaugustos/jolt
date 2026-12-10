@@ -242,6 +242,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npm run size:check
       - run: npm run core:check
       - run: npm run web:check
       - run: node benchmarks/inspector-production.mjs

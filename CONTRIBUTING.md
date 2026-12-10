@@ -10,6 +10,8 @@ Changes to the internal portable motion boundary also require `npm run build` fo
 
 Changes to package exports, peer dependencies or Web/framework entries also require `npm run package:check` after building. Install the pinned native build tools with `npm ci --prefix benchmarks/native-app` and Chromium with `npx playwright install chromium` first. The check installs the actual tarball into clean consumers, verifies Vite/SSR and declarations, and builds iOS/Android production JavaScript with NativeScript's resolver. It prints the retained candidate path for local consumers such as Mavis. See [package consumer verification](benchmarks/package-consumers.md). Add a packed framework consumer when a new Web framework entry is introduced; the check deliberately rejects an unverified entry.
 
+Package size and the work handed to native code have budgets. `npm run size:check` (after `npm run build`) fails when an entry or usage fixture grows past its gzip budget, and `npm test` fails when a stagger hands more animations, arrays or values to the iOS or Android driver than before. When the growth is intended, run `npm run size:update` or `npm run cost:update` and commit the budgets with the change. See [size and native cost budgets](benchmarks/budgets.md).
+
 The [Mavis acceptance suite](benchmarks/mavis-consumer/README.md) runs the packed release candidate against a pinned Mavis catalog on three browser engines, iOS Simulator and Android emulator. Publication uses the archives that passed those checks.
 
 ## Swift package
