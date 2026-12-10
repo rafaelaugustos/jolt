@@ -1,5 +1,5 @@
 import { clampDecoration, isDecorationProperty } from './decoration.js'
-import { isBuiltinEasing, linear } from './easing.js'
+import { isBuiltinEasing, linear, type EasingFunction } from './easing.js'
 import { sampleCurve, type SampledCurve } from './sampling.js'
 import { solveDecay } from './decay.js'
 import { solveGravity } from './gravity.js'
@@ -54,6 +54,72 @@ interface Motion {
 const SAMPLES_PER_SECOND = 60
 const MAX_DECAY_SAMPLES = 6000
 const ARRIVAL_TOLERANCE = 0.05
+const SHARED_MOTIONS = 64
+
+const motions = new Map<string, Motion>()
+const arrivals = new WeakMap<Motion, number>()
+const easingIds = new WeakMap<EasingFunction, number>()
+let nextEasingId = 0
+
+function easingKey(ease: EasingFunction) {
+  // A user function may not be pure, so only built-in easings and Bézier curves are shared.
+  if (!isBuiltinEasing(ease)) return undefined
+  let id = easingIds.get(ease)
+  if (id === undefined) easingIds.set(ease, (id = nextEasingId++))
+  return id
+}
+
+function curveKey(curve: Curve, velocity: number) {
+  switch (curve.type) {
+    case 'spring': {
+      const { stiffness, damping, mass } = curve.physics
+      return `s${stiffness};${damping};${mass};${curve.velocity ?? velocity}`
+    }
+    case 'gravity':
+      return `g${curve.acceleration};${curve.restitution};${curve.velocity ?? velocity}`
+    case 'decay':
+      return `d${curve.friction};${curve.velocity};${curve.snap ?? ''}`
+    case 'drag':
+      return `r${curve.velocity};${curve.friction};${curve.bounds};${curve.snap ?? ''};${curve.rubberband}`
+    case 'tween': {
+      const eases = curve.ease.map(easingKey)
+      const track = curve.track === undefined ? '' : easingKey(curve.track)
+      if (track === undefined || eases.includes(undefined)) return undefined
+      return `t${curve.duration};${eases};${curve.times ?? ''};${track}`
+    }
+  }
+}
+
+function motionKey(
+  property: Property,
+  keyframes: readonly number[],
+  curve: Curve,
+  velocity: number,
+  slowdown: number,
+) {
+  const shape = curveKey(curve, velocity)
+  return shape === undefined ? undefined : `${property}|${slowdown}|${keyframes}|${shape}`
+}
+
+function sharedMotion(key: string) {
+  const motion = motions.get(key)
+  if (motion) {
+    motions.delete(key)
+    motions.set(key, motion)
+  }
+  return motion
+}
+
+function shareMotion(key: string, motion: Motion) {
+  motions.set(key, motion)
+  if (motions.size > SHARED_MOTIONS) motions.delete(motions.keys().next().value!)
+}
+
+function sharedArrival(motion: Motion) {
+  let time = arrivals.get(motion)
+  if (time === undefined) arrivals.set(motion, (time = arrival(motion)))
+  return time
+}
 
 export function createTrack(
   property: Property,
@@ -74,18 +140,25 @@ export function createTrack(
     )
   const slowdown = 1 / settings.timeScale
   const delay = transition.delay * slowdown
-  const played = slow(
-    curve.type === 'spring'
-      ? spring(property, keyframes, curve, velocity * slowdown, slowdown)
-      : curve.type === 'drag'
-        ? dragMotion(property, keyframes[0]!, curve, slowdown)
-        : curve.type === 'decay'
-          ? decay(property, keyframes[0]!, curve, slowdown)
-          : curve.type === 'gravity'
-            ? gravity(property, keyframes, curve, velocity * slowdown, slowdown)
-            : tween(property, keyframes, curve, slowdown),
-    slowdown,
-  )
+  // Rows of a stagger, and repeated calls, sample the same trajectory once.
+  // Their tracks then share its keyframe arrays, which nothing mutates.
+  const key = motionKey(property, keyframes, curve, velocity, slowdown)
+  let played = key === undefined ? undefined : sharedMotion(key)
+  if (!played) {
+    played = slow(
+      curve.type === 'spring'
+        ? spring(property, keyframes, curve, velocity * slowdown, slowdown)
+        : curve.type === 'drag'
+          ? dragMotion(property, keyframes[0]!, curve, slowdown)
+          : curve.type === 'decay'
+            ? decay(property, keyframes[0]!, curve, slowdown)
+            : curve.type === 'gravity'
+              ? gravity(property, keyframes, curve, velocity * slowdown, slowdown)
+              : tween(property, keyframes, curve, slowdown),
+      slowdown,
+    )
+    if (key !== undefined) shareMotion(key, played)
+  }
   const { motion, repeat, reverse } = pauseBetweenRepeats(
     played,
     transition.repeat,
@@ -126,7 +199,7 @@ export function createTrack(
         curve.type === 'drag' ||
         (curve.type === 'decay' && curve.snap !== undefined)) &&
       transition.repeat === 0
-        ? delay + arrival(motion)
+        ? delay + sharedArrival(motion)
         : end,
     valueAt: (elapsed) => motion.position(localTime(elapsed)[0]),
     velocityAt: (elapsed) => {
