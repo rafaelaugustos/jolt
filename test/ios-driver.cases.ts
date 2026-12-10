@@ -5,6 +5,13 @@ import { animate, stop, interactionSurface } from '../src/index.js'
 import { setDriver } from '../src/driver/index.js'
 import { createIOSDriver } from '../src/driver/ios.js'
 import { createView, flush, state } from './helpers.js'
+import { createJoltKeyframePlayback } from './shims/jolt-keyframe-playback.js'
+
+let nativePlayback = false
+/** Runs every case against JoltKeyframePlayback, as an app binary built with it does. */
+export function useNativePlayback() {
+  nativePlayback = true
+}
 
 interface Transaction {
   pending: number
@@ -101,6 +108,11 @@ beforeEach(() => {
     setCompletionBlock: (callback: () => void) => (transaction.completion = callback),
     commit() {},
   })
+  if (nativePlayback) {
+    const { JoltKeyframeCurve, JoltKeyframePlayback } = createJoltKeyframePlayback()
+    vi.stubGlobal('JoltKeyframeCurve', JoltKeyframeCurve)
+    vi.stubGlobal('JoltKeyframePlayback', JoltKeyframePlayback)
+  }
   setDriver(createIOSDriver())
 })
 
