@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "parameters": { "width": null },
+  "interactions": {
+    "row": {
+      "inputs": { "swipe": { "kind": "pan", "target": "row", "axis": "x" } },
+      "values": {
+        "x": {
+          "kind": "drag",
+          "input": "swipe",
+          "axis": "x",
+          "release": {
+            "snap": [0],
+            "spring": "snappy",
+            "dismiss": {
+              "to": [{ "param": "width", "scale": -1 }, { "param": "width" }],
+              "distance": { "param": "width", "scale": 0.4 },
+              "velocity": 800,
+              "event": "dismiss"
+            }
+          }
+        },
+        "distance": {
+          "kind": "program",
+          "inputs": ["x"],
+          "program": [
+            { "op": "input", "a": 0 },
+            { "op": "abs", "a": 0 }
+          ]
+        }
+      },
+      "bindings": [
+        { "target": "row", "property": "x", "value": "x" },
+        {
+          "target": "row",
+          "property": "opacity",
+          "value": "distance",
+          "map": { "input": [0, { "param": "width" }], "output": [1, 0], "clamp": true }
+        }
+      ]
+    }
+  }
+}

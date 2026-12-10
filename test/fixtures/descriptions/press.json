@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "parameters": { "pressScale": 0.96 },
+  "curves": { "press": { "type": "spring", "duration": 250, "bounce": 0.2 } },
+  "interactions": {
+    "button": {
+      "inputs": { "touch": { "kind": "press", "target": "button" } },
+      "values": {
+        "pressed": {
+          "kind": "spring",
+          "follow": "touch.pressed",
+          "spring": "press",
+          "initial": 0
+        }
+      },
+      "bindings": [
+        {
+          "target": "button",
+          "property": "scale",
+          "value": "pressed",
+          "map": {
+            "input": [0, 1],
+            "output": [1, { "param": "pressScale" }],
+            "clamp": false
+          }
+        }
+      ]
+    }
+  }
+}
