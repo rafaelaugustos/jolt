@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "description": "Pinned motion libraries measured next to Jolt by npm run size:references.",
+  "dependencies": {
+    "gsap": "3.15.1",
+    "motion": "15.0.2"
+  }
+}
