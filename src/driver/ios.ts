@@ -15,6 +15,7 @@ import { after, type Driver } from './index.js'
 import { hasInteractionSurface } from '../interaction-surface.js'
 import { retainInteractiveLayout } from './ios-layout.js'
 import { frame } from './frame.js'
+import type { Track } from '../track.js'
 
 interface Handle {
   stop(): void
@@ -34,6 +35,50 @@ const keyPaths: Record<NumericProperty, string> = {
 }
 
 const radians = (degrees: number) => (degrees * Math.PI) / 180
+
+/** Views that ever played natively through an interaction surface: only they need its sync. */
+const interactiveViews = new WeakSet<object>()
+
+const completions = new Map<number, () => void>()
+let nextCompletion = 0
+let listening: typeof JoltKeyframePlayback | undefined
+
+/** The native playback class, once the app binary includes it. */
+function keyframePlayback() {
+  if (typeof JoltKeyframePlayback === 'undefined') return undefined
+  if (listening !== JoltKeyframePlayback) {
+    listening = JoltKeyframePlayback
+    JoltKeyframePlayback.setHandler((identifier) => {
+      const completed = completions.get(identifier)
+      completions.delete(identifier)
+      completed?.()
+    })
+  }
+  return JoltKeyframePlayback
+}
+
+const curves = new WeakMap<
+  readonly number[],
+  { times: readonly number[]; rotation: boolean; curve: JoltKeyframeCurve }[]
+>()
+
+/** Tracks that share a sampled trajectory share its native arrays. */
+function curveOf(track: Track, rotation: boolean) {
+  let known = curves.get(track.values)
+  const found = known?.find(
+    (entry) => entry.times === track.times && entry.rotation === rotation,
+  )
+  if (found) return found.curve
+  const curve = JoltKeyframeCurve.curveWithValuesTimes(
+    NSArray.arrayWithArray(
+      track.values.map((value) => (rotation ? radians(value) : value)),
+    ),
+    NSArray.arrayWithArray(track.times as number[]),
+  )
+  if (!known) curves.set(track.values, (known = []))
+  known.push({ times: track.times, rotation, curve })
+  return curve
+}
 
 function layersOf(view: View): CALayer[] {
   const nativeView = view.nativeViewProtected as UIView & {
@@ -107,6 +152,7 @@ export function createIOSDriver(): Driver {
           throw error
         }
         Application.on(Application.suspendEvent, suspend)
+        interactiveViews.add(view.nativeViewProtected)
         return {
           elapsed: () => native.elapsed,
           control: (time, paused) => native.controlPaused(time, paused),
@@ -119,10 +165,43 @@ export function createIOSDriver(): Driver {
       }
 
       const timing = iosPlayback(track, startedAt)
+      const native = keyframePlayback()
       let stopped = false,
-        generation = 0
+        generation = 0,
+        completion = -1
       const attach = () => {
         const instance = ++generation
+        completions.delete(completion)
+        completion = -1
+        if (native && !timing.paused) {
+          if (!infinite) {
+            completion = nextCompletion++
+            completions.set(completion, () => {
+              if (stopped || instance !== generation) return
+              stopped = true
+              onEnd()
+            })
+          }
+          native.addToViewLayerShadowKeyKeyPathCurveDurationRepeatCountAutoreversesBeginTimeRemovedOnCompletionCompletion(
+            view.nativeViewProtected,
+            layers[0]!,
+            layers[1] ?? null,
+            key,
+            keyPaths[track.property as NumericProperty],
+            curveOf(track, rotation),
+            Math.max(track.duration, 1) / 1000,
+            track.repeat > 0
+              ? track.reverse
+                ? (track.repeat + 1) / 2
+                : track.repeat + 1
+              : 0,
+            track.reverse,
+            timing.beginTime(),
+            !infinite,
+            completion,
+          )
+          return
+        }
         const animation = CAKeyframeAnimation.animationWithKeyPath(
           keyPaths[track.property as NumericProperty],
         )
@@ -177,6 +256,7 @@ export function createIOSDriver(): Driver {
           if (stopped) return
           stopped = true
           generation++
+          completions.delete(completion)
           for (const layer of layers) layer.removeAnimationForKey(key)
           onEnd(false)
         },
@@ -193,7 +273,11 @@ export function createIOSDriver(): Driver {
 
     sync(view, excluding) {
       syncIOSDecoration(view, excluding)
-      if (view.nativeViewProtected && typeof JoltInteractiveAnimation !== 'undefined')
+      if (
+        view.nativeViewProtected &&
+        interactiveViews.has(view.nativeViewProtected) &&
+        typeof JoltInteractiveAnimation !== 'undefined'
+      )
         JoltInteractiveAnimation.syncViewExcluding(
           view.nativeViewProtected,
           excluding ? (keyPaths[excluding as NumericProperty] ?? null) : null,

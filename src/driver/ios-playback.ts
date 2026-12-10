@@ -15,6 +15,8 @@ export function iosPlayback(track: Track, startedAt: number) {
     get paused() {
       return paused
     },
+    /** Start of the track in media time while playing; `elapsed` follows from it. */
+    beginTime: () => (anchor - offset + track.delay) / 1000,
     control(time: number, hold: boolean) {
       controlled = true
       offset = time
