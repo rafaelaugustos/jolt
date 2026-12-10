@@ -20,6 +20,7 @@ declare const __BENCHMARK_BUILD__: Record<string, unknown>
 const warmups = 5
 const repetitions = 30
 const pauseMs = 150
+const busyMs = 40
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 interface Host {
@@ -203,7 +204,7 @@ function reset(rows: Label[]) {
   }
 }
 
-async function measure(rows: Label[], instrumented: boolean, native: Driver) {
+async function measure(rows: Label[], instrumented: boolean, native: Driver, busy = 0) {
   let driverMs = 0
   let otherDriverCalls: Record<string, { calls: number; ms: number }> = {}
   const timed = (name: string, method: (...args: unknown[]) => unknown) =>
@@ -240,6 +241,8 @@ async function measure(rows: Label[], instrumented: boolean, native: Driver) {
       assertReady(rows)
       driverMs = 0
       otherDriverCalls = {}
+      const busyUntil = now() + busy
+      while (now() < busyUntil) {}
       const start = now()
       const animation = animate(rows, 'fadeInUp', { stagger: 30 })
       const totalMs = now() - start
@@ -356,7 +359,7 @@ function createPage() {
       build: __BENCHMARK_BUILD__,
       platform: host.name,
       device: host.device(),
-      settings: { warmups, repetitions, pauseMs, staggerMs: 30 },
+      settings: { warmups, repetitions, pauseMs, busyMs, staggerMs: 30 },
       cases: [] as unknown[],
       completed: false,
       error: undefined as string | undefined,
@@ -382,6 +385,7 @@ function createPage() {
         await pause(1000)
         const plain = await measure(rows, false, native)
         const diagnostic = await measure(rows, true, native)
+        const afterBusy = await measure(rows, false, native, busyMs)
         const workload = await inspectTracks(rows, native)
         reset(rows)
         await pause(pauseMs)
@@ -396,6 +400,7 @@ function createPage() {
           rows: count,
           plain,
           diagnostic,
+          afterBusy,
           workload,
           completionVerified: true,
         })
