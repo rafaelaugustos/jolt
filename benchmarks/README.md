@@ -4,7 +4,7 @@ For the separate Android container-opacity measurement, see the [fade-layer benc
 
 Measures the synchronous cost of `animate(rows, 'fadeInUp', { stagger: 30 })` on 50 and 200 loaded rows, on iOS and Android. This is the workload from [#11](https://github.com/rafaelaugustos/jolt/issues/11). `fadeInUp` uses two tracks per row: opacity and vertical translation.
 
-The first [device results](./results/2026-10-14-ios-startup.md) show medians of about 21 ms for 50 rows and 53–54 ms for 200 rows on an iPhone 17 Pro. The [0.1.0-rc.22 baseline](./results/2026-12-10-stagger-startup.md) adds a POCO M3 Pro 5G, which needs 31 ms for 50 rows and 113–114 ms for 200 rows.
+The first [device results](./results/2026-10-14-ios-startup.md) show medians of about 21 ms for 50 rows and 53–54 ms for 200 rows on an iPhone 17 Pro. The [0.1.0-rc.22 baseline](./results/2026-12-10-stagger-startup.md) measures 38–40 ms and 76–78 ms on the same iPhone, slower because of repeated curve sampling ([#642](https://github.com/rafaelaugustos/jolt/issues/642)), and 31 ms and 113–114 ms on a POCO M3 Pro 5G.
 
 The [ProMotion sampling comparison](./results/promotion-sampling.md) separately checks how 60 and 120 curve samples per second approximate fast springs.
 

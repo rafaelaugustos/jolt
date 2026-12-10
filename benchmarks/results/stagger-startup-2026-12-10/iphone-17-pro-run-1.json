@@ -1,0 +1,612 @@
+{
+  "schema": 1,
+  "startedAt": "2026-12-10T11:26:58.242Z",
+  "build": {
+    "commit": "d8fa53bc6eeeb4fba3846adf985b3f01aabd18c6",
+    "dirty": false,
+    "jolt": "0.1.0-rc.22",
+    "core": "9.1.4",
+    "webpack": "5.101.3",
+    "nativeScriptWebpack": "5.0.38",
+    "runtime": "9.1.0",
+    "driverSha256": "8f512892f692e80e51d3c1338d55aed4eabe65d431b17a880123f9adececd11a",
+    "bundleMode": "production",
+    "builtAt": "2026-12-10T11:21:36.800Z"
+  },
+  "platform": "iOS",
+  "device": {
+    "model": "iPhone",
+    "os": "27.3",
+    "osBuild": "Version 27.3 (Build 24C5058a)",
+    "simulator": false,
+    "maximumFramesPerSecond": 120,
+    "thermalState": "nominal",
+    "lowPowerMode": false,
+    "reduceMotion": false
+  },
+  "settings": {
+    "warmups": 5,
+    "repetitions": 30,
+    "pauseMs": 150,
+    "staggerMs": 30
+  },
+  "cases": [
+    {
+      "rows": 50,
+      "plain": {
+        "samples": [
+          {
+            "totalMs": 34.15320831537247
+          },
+          {
+            "totalMs": 37.47391667962074
+          },
+          {
+            "totalMs": 35.45070832967758
+          },
+          {
+            "totalMs": 37.157541662454605
+          },
+          {
+            "totalMs": 38.10824999213219
+          },
+          {
+            "totalMs": 40.56112498044968
+          },
+          {
+            "totalMs": 36.63241669535637
+          },
+          {
+            "totalMs": 37.046249985694885
+          },
+          {
+            "totalMs": 40.43116667866707
+          },
+          {
+            "totalMs": 36.85808330774307
+          },
+          {
+            "totalMs": 40.017166674137115
+          },
+          {
+            "totalMs": 39.02333331108093
+          },
+          {
+            "totalMs": 37.63212499022484
+          },
+          {
+            "totalMs": 39.91120833158493
+          },
+          {
+            "totalMs": 38.99920833110809
+          },
+          {
+            "totalMs": 37.8314583003521
+          },
+          {
+            "totalMs": 36.892666667699814
+          },
+          {
+            "totalMs": 40.344083338975906
+          },
+          {
+            "totalMs": 39.102666676044464
+          },
+          {
+            "totalMs": 36.96612501144409
+          },
+          {
+            "totalMs": 37.83774998784065
+          },
+          {
+            "totalMs": 40.42216667532921
+          },
+          {
+            "totalMs": 40.16354167461395
+          },
+          {
+            "totalMs": 37.92595833539963
+          },
+          {
+            "totalMs": 36.97491663694382
+          },
+          {
+            "totalMs": 38.036791652441025
+          },
+          {
+            "totalMs": 37.82245835661888
+          },
+          {
+            "totalMs": 40.59458336234093
+          },
+          {
+            "totalMs": 39.19083335995674
+          },
+          {
+            "totalMs": 39.282583355903625
+          }
+        ],
+        "totalMs": {
+          "min": 34.15320831537247,
+          "median": 37.981374993920326,
+          "p95": 40.56112498044968,
+          "max": 40.59458336234093
+        }
+      },
+      "diagnostic": {
+        "samples": [
+          {
+            "totalMs": 39.81575000286102,
+            "driverMs": 13.45716679096222,
+            "outsideDriverMs": 26.358583211898804
+          },
+          {
+            "totalMs": 37.10133332014084,
+            "driverMs": 12.19424968957901,
+            "outsideDriverMs": 24.90708363056183
+          },
+          {
+            "totalMs": 39.85437500476837,
+            "driverMs": 12.231792032718658,
+            "outsideDriverMs": 27.622582972049713
+          },
+          {
+            "totalMs": 42.311208337545395,
+            "driverMs": 13.075541913509369,
+            "outsideDriverMs": 29.235666424036026
+          },
+          {
+            "totalMs": 37.463416665792465,
+            "driverMs": 12.135666698217392,
+            "outsideDriverMs": 25.327749967575073
+          },
+          {
+            "totalMs": 40.425083339214325,
+            "driverMs": 13.417875111103058,
+            "outsideDriverMs": 27.007208228111267
+          },
+          {
+            "totalMs": 37.56170833110809,
+            "driverMs": 12.060458242893219,
+            "outsideDriverMs": 25.501250088214874
+          },
+          {
+            "totalMs": 33.39866665005684,
+            "driverMs": 11.478541642427444,
+            "outsideDriverMs": 21.920125007629395
+          },
+          {
+            "totalMs": 41.277625024318695,
+            "driverMs": 13.90979179739952,
+            "outsideDriverMs": 27.367833226919174
+          },
+          {
+            "totalMs": 37.50495836138725,
+            "driverMs": 12.182416647672653,
+            "outsideDriverMs": 25.3225417137146
+          },
+          {
+            "totalMs": 32.60195833444595,
+            "driverMs": 10.976666748523712,
+            "outsideDriverMs": 21.62529158592224
+          },
+          {
+            "totalMs": 42.80237501859665,
+            "driverMs": 13.830833435058594,
+            "outsideDriverMs": 28.971541583538055
+          },
+          {
+            "totalMs": 38.78583335876465,
+            "driverMs": 12.401541531085968,
+            "outsideDriverMs": 26.38429182767868
+          },
+          {
+            "totalMs": 38.835291653871536,
+            "driverMs": 13.311124831438065,
+            "outsideDriverMs": 25.52416682243347
+          },
+          {
+            "totalMs": 40.582541674375534,
+            "driverMs": 13.358708649873734,
+            "outsideDriverMs": 27.2238330245018
+          },
+          {
+            "totalMs": 40.50775000452995,
+            "driverMs": 13.20895829796791,
+            "outsideDriverMs": 27.298791706562042
+          },
+          {
+            "totalMs": 40.312875002622604,
+            "driverMs": 13.484124958515167,
+            "outsideDriverMs": 26.828750044107437
+          },
+          {
+            "totalMs": 39.36075001955032,
+            "driverMs": 13.369041442871094,
+            "outsideDriverMs": 25.99170857667923
+          },
+          {
+            "totalMs": 39.16787499189377,
+            "driverMs": 13.179541528224945,
+            "outsideDriverMs": 25.988333463668823
+          },
+          {
+            "totalMs": 40.77416667342186,
+            "driverMs": 13.520791739225388,
+            "outsideDriverMs": 27.253374934196472
+          },
+          {
+            "totalMs": 41.04445829987526,
+            "driverMs": 12.6408751308918,
+            "outsideDriverMs": 28.40358316898346
+          },
+          {
+            "totalMs": 40.82191666960716,
+            "driverMs": 12.809375137090683,
+            "outsideDriverMs": 28.01254153251648
+          },
+          {
+            "totalMs": 39.86191666126251,
+            "driverMs": 13.218666821718216,
+            "outsideDriverMs": 26.643249839544296
+          },
+          {
+            "totalMs": 39.20262497663498,
+            "driverMs": 12.688750207424164,
+            "outsideDriverMs": 26.513874769210815
+          },
+          {
+            "totalMs": 37.960124999284744,
+            "driverMs": 12.240000069141388,
+            "outsideDriverMs": 25.720124930143356
+          },
+          {
+            "totalMs": 39.770750015974045,
+            "driverMs": 13.127416908740997,
+            "outsideDriverMs": 26.643333107233047
+          },
+          {
+            "totalMs": 40.24645835161209,
+            "driverMs": 13.662375032901764,
+            "outsideDriverMs": 26.584083318710327
+          },
+          {
+            "totalMs": 38.90737500786781,
+            "driverMs": 13.123291611671448,
+            "outsideDriverMs": 25.784083396196365
+          },
+          {
+            "totalMs": 38.714291632175446,
+            "driverMs": 13.225583225488663,
+            "outsideDriverMs": 25.488708406686783
+          },
+          {
+            "totalMs": 42.39212495088577,
+            "driverMs": 13.392666727304459,
+            "outsideDriverMs": 28.999458223581314
+          }
+        ],
+        "totalMs": {
+          "min": 32.60195833444595,
+          "median": 39.793250009417534,
+          "p95": 42.39212495088577,
+          "max": 42.80237501859665
+        },
+        "driverMs": {
+          "min": 10.976666748523712,
+          "median": 13.153479218482971,
+          "p95": 13.830833435058594,
+          "max": 13.90979179739952
+        },
+        "outsideDriverMs": {
+          "min": 21.62529158592224,
+          "median": 26.54897904396057,
+          "p95": 28.999458223581314,
+          "max": 29.235666424036026
+        }
+      },
+      "workload": {
+        "tracks": 100,
+        "values": 1900,
+        "keyTimes": 1900,
+        "uniqueValueArrays": 2,
+        "uniqueKeyTimeArrays": 2,
+        "nativeArrays": 200,
+        "layerSubmissions": 100,
+        "properties": ["opacity", "y"],
+        "lastDelayMs": 1470
+      },
+      "completionVerified": true
+    },
+    {
+      "rows": 200,
+      "plain": {
+        "samples": [
+          {
+            "totalMs": 80.8891250193119
+          },
+          {
+            "totalMs": 68.92591664195061
+          },
+          {
+            "totalMs": 74.82025000452995
+          },
+          {
+            "totalMs": 86.16387501358986
+          },
+          {
+            "totalMs": 74.76516669988632
+          },
+          {
+            "totalMs": 81.75154167413712
+          },
+          {
+            "totalMs": 74.78929165005684
+          },
+          {
+            "totalMs": 79.76333332061768
+          },
+          {
+            "totalMs": 77.68216669559479
+          },
+          {
+            "totalMs": 81.9089583158493
+          },
+          {
+            "totalMs": 73.62345832586288
+          },
+          {
+            "totalMs": 80.15137502551079
+          },
+          {
+            "totalMs": 80.24533331394196
+          },
+          {
+            "totalMs": 78.56908333301544
+          },
+          {
+            "totalMs": 67.52204164862633
+          },
+          {
+            "totalMs": 75.92154169082642
+          },
+          {
+            "totalMs": 84.92645832896233
+          },
+          {
+            "totalMs": 74.79558336734772
+          },
+          {
+            "totalMs": 80.5812499821186
+          },
+          {
+            "totalMs": 74.85783332586288
+          },
+          {
+            "totalMs": 78.92908334732056
+          },
+          {
+            "totalMs": 74.72829166054726
+          },
+          {
+            "totalMs": 80.2344999909401
+          },
+          {
+            "totalMs": 75.7507916688919
+          },
+          {
+            "totalMs": 77.78895834088326
+          },
+          {
+            "totalMs": 68.23450002074242
+          },
+          {
+            "totalMs": 76.18175002932549
+          },
+          {
+            "totalMs": 85.02395835518837
+          },
+          {
+            "totalMs": 74.17416664958
+          },
+          {
+            "totalMs": 80.78558337688446
+          }
+        ],
+        "totalMs": {
+          "min": 67.52204164862633,
+          "median": 77.73556251823902,
+          "p95": 85.02395835518837,
+          "max": 86.16387501358986
+        }
+      },
+      "diagnostic": {
+        "samples": [
+          {
+            "totalMs": 80.14537498354912,
+            "driverMs": 23.81991657614708,
+            "outsideDriverMs": 56.32545840740204
+          },
+          {
+            "totalMs": 78.06937497854233,
+            "driverMs": 25.298375189304352,
+            "outsideDriverMs": 52.770999789237976
+          },
+          {
+            "totalMs": 77.69699999690056,
+            "driverMs": 24.823708564043045,
+            "outsideDriverMs": 52.87329143285751
+          },
+          {
+            "totalMs": 69.53604167699814,
+            "driverMs": 21.59199982881546,
+            "outsideDriverMs": 47.94404184818268
+          },
+          {
+            "totalMs": 74.63295832276344,
+            "driverMs": 24.362666457891464,
+            "outsideDriverMs": 50.27029186487198
+          },
+          {
+            "totalMs": 85.00795832276344,
+            "driverMs": 31.405041575431824,
+            "outsideDriverMs": 53.60291674733162
+          },
+          {
+            "totalMs": 78.58504167199135,
+            "driverMs": 25.533958166837692,
+            "outsideDriverMs": 53.051083505153656
+          },
+          {
+            "totalMs": 80.99050000309944,
+            "driverMs": 24.255250811576843,
+            "outsideDriverMs": 56.7352491915226
+          },
+          {
+            "totalMs": 74.68570831418037,
+            "driverMs": 24.107874125242233,
+            "outsideDriverMs": 50.57783418893814
+          },
+          {
+            "totalMs": 81.73608335852623,
+            "driverMs": 24.308208107948303,
+            "outsideDriverMs": 57.42787525057793
+          },
+          {
+            "totalMs": 75.23545834422112,
+            "driverMs": 24.309083312749863,
+            "outsideDriverMs": 50.92637503147125
+          },
+          {
+            "totalMs": 82.37791666388512,
+            "driverMs": 24.481583207845688,
+            "outsideDriverMs": 57.89633345603943
+          },
+          {
+            "totalMs": 75.0794166624546,
+            "driverMs": 24.50712502002716,
+            "outsideDriverMs": 50.572291642427444
+          },
+          {
+            "totalMs": 79.02304169535637,
+            "driverMs": 25.025292605161667,
+            "outsideDriverMs": 53.9977490901947
+          },
+          {
+            "totalMs": 67.25745832920074,
+            "driverMs": 21.040916919708252,
+            "outsideDriverMs": 46.21654140949249
+          },
+          {
+            "totalMs": 74.38362500071526,
+            "driverMs": 24.39745905995369,
+            "outsideDriverMs": 49.986165940761566
+          },
+          {
+            "totalMs": 87.58112499117851,
+            "driverMs": 32.62387502193451,
+            "outsideDriverMs": 54.957249969244
+          },
+          {
+            "totalMs": 76.99712499976158,
+            "driverMs": 25.12075048685074,
+            "outsideDriverMs": 51.87637451291084
+          },
+          {
+            "totalMs": 81.16433334350586,
+            "driverMs": 24.038208097219467,
+            "outsideDriverMs": 57.12612524628639
+          },
+          {
+            "totalMs": 74.50487497448921,
+            "driverMs": 24.176625281572342,
+            "outsideDriverMs": 50.32824969291687
+          },
+          {
+            "totalMs": 79.80845835804939,
+            "driverMs": 23.790625393390656,
+            "outsideDriverMs": 56.01783296465874
+          },
+          {
+            "totalMs": 76.5304583311081,
+            "driverMs": 24.675791770219803,
+            "outsideDriverMs": 51.85466656088829
+          },
+          {
+            "totalMs": 80.36258333921432,
+            "driverMs": 23.90516620874405,
+            "outsideDriverMs": 56.457417130470276
+          },
+          {
+            "totalMs": 74.91195833683014,
+            "driverMs": 24.683333069086075,
+            "outsideDriverMs": 50.228625267744064
+          },
+          {
+            "totalMs": 77.70654165744781,
+            "driverMs": 24.691666692495346,
+            "outsideDriverMs": 53.01487496495247
+          },
+          {
+            "totalMs": 67.67216670513153,
+            "driverMs": 21.301166266202927,
+            "outsideDriverMs": 46.371000438928604
+          },
+          {
+            "totalMs": 74.56729164719582,
+            "driverMs": 24.475208818912506,
+            "outsideDriverMs": 50.09208282828331
+          },
+          {
+            "totalMs": 85.15975001454353,
+            "driverMs": 23.697666376829147,
+            "outsideDriverMs": 61.462083637714386
+          },
+          {
+            "totalMs": 78.04750004410744,
+            "driverMs": 25.879791527986526,
+            "outsideDriverMs": 52.16770851612091
+          },
+          {
+            "totalMs": 81.60679167509079,
+            "driverMs": 24.154499977827072,
+            "outsideDriverMs": 57.45229169726372
+          }
+        ],
+        "totalMs": {
+          "min": 67.25745832920074,
+          "median": 77.87702085077763,
+          "p95": 85.15975001454353,
+          "max": 87.58112499117851
+        },
+        "driverMs": {
+          "min": 21.040916919708252,
+          "median": 24.380062758922577,
+          "p95": 31.405041575431824,
+          "max": 32.62387502193451
+        },
+        "outsideDriverMs": {
+          "min": 46.21654140949249,
+          "median": 52.822145611047745,
+          "p95": 57.89633345603943,
+          "max": 61.462083637714386
+        }
+      },
+      "workload": {
+        "tracks": 400,
+        "values": 7600,
+        "keyTimes": 7600,
+        "uniqueValueArrays": 2,
+        "uniqueKeyTimeArrays": 2,
+        "nativeArrays": 800,
+        "layerSubmissions": 400,
+        "properties": ["opacity", "y"],
+        "lastDelayMs": 5970
+      },
+      "completionVerified": true
+    }
+  ],
+  "completed": true,
+  "finishedAt": "2026-12-10T11:27:40.620Z",
+  "finalThermalState": "nominal"
+}
