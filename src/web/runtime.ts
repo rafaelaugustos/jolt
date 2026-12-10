@@ -722,6 +722,7 @@ class Surface {
       [...state.rest.values()],
       this.baseline,
       this.runtime.maxKeyframes,
+      this.runtime.linearEasing,
     )
     const animation =
       result.duration > 0
@@ -1037,6 +1038,8 @@ export class WebRuntime {
   private readonly preferenceListeners = new Set<() => void>()
   readonly view: Realm
   readonly maxKeyframes: number
+  /** Whether the browser parses CSS `linear()` easing, for springs as two keyframes. */
+  readonly linearEasing: boolean
   private settings: Required<WebConfig>
   private readonly presets = new Map<string, Preset>()
   private readonly surfaces = new Map<HTMLElement, Surface>()
@@ -1138,6 +1141,10 @@ export class WebRuntime {
       throw new Error('Web Animations API is required.')
     this.settings = this.validate(options, { timeScale: 1, reducedMotion: 'user' })
     this.maxKeyframes = options.maxKeyframes ?? 6001
+    this.linearEasing = !!this.view.CSS?.supports?.(
+      'animation-timing-function',
+      'linear(0, 1)',
+    )
     if (
       !Number.isSafeInteger(this.maxKeyframes) ||
       this.maxKeyframes < 2 ||

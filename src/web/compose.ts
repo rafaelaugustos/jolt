@@ -1,5 +1,6 @@
 import { sampleCurve } from '../core/sampling.js'
 import { sampled, type Point } from './curve.js'
+import { sharedProgress } from './linear-easing.js'
 import { identity, multiplicative, properties, type Property } from './types.js'
 import {
   isColor,
@@ -15,17 +16,13 @@ import {
 } from './properties.js'
 
 export type Pose = Record<TransformProperty, number> & Partial<Record<Property, number>>
-export interface Contribution {
-  property: Property
-  points: readonly Point[]
-  time: number
-  paused: boolean
-}
+export type { Contribution } from './linear-easing.js'
+import type { Contribution } from './linear-easing.js'
 export interface Rest {
   property: Property
   value: number
 }
-const tolerance: Pose = {
+export const tolerance: Pose = {
   x: 0.05,
   y: 0.05,
   rotate: 0.02,
@@ -121,6 +118,7 @@ export function compose(
   rest: readonly Rest[],
   baseline: string,
   maxKeyframes: number,
+  linearEasing = false,
 ) {
   const duration = Math.max(
     0,
@@ -161,6 +159,13 @@ export function compose(
       transform: transform(final),
       opacity: String(final.opacity),
       paint: formatPose(final, baseline).paint,
+    }
+  const easing = linearEasing ? sharedProgress(entries, duration, tolerance) : undefined
+  if (easing)
+    return {
+      duration,
+      frames: [{ ...frame(0, 'right'), easing }, frame(duration, 'left')],
+      ...formatPose(final, baseline),
     }
   const knots = [
     ...new Set([
