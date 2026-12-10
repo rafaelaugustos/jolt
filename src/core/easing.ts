@@ -21,6 +21,7 @@ export type Easing = EasingName | CubicBezier | EasingFunction
 
 export const linear: EasingFunction = (p) => p
 const builtins = new WeakSet<EasingFunction>([linear])
+const beziers = new WeakMap<EasingFunction, CubicBezier>()
 /** Internal sampler hint. Arbitrary callbacks are never assumed to be band limited. */
 export const isBuiltinEasing = (ease: EasingFunction) => builtins.has(ease)
 
@@ -63,8 +64,13 @@ export function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
 
   const result = (p: number) => (p <= 0 ? 0 : p >= 1 ? 1 : sampleY(solveX(p)))
   builtins.add(result)
+  beziers.set(result, [x1, y1, x2, y2])
   return result
 }
+
+/** The control points a `cubicBezier()` easing was made from. */
+export const bezierOf = (ease: EasingFunction): CubicBezier | undefined =>
+  beziers.get(ease)
 
 const backIn = cubicBezier(0.36, 0, 0.66, -0.56)
 const circIn: EasingFunction = (p) => 1 - Math.sqrt(1 - Math.min(p * p, 1))
@@ -116,6 +122,16 @@ const easings: Record<EasingName, EasingFunction> = {
   ...family('expo', (p) => (p <= 0 ? 0 : 2 ** (10 * p - 10))),
 }
 Object.values(easings).forEach((ease) => builtins.add(ease))
+const names = new Map<EasingFunction, EasingName>(
+  Object.entries(easings).map(([name, ease]) => [ease, name as EasingName]),
+)
+
+export const isEasingName = (name: unknown): name is EasingName =>
+  typeof name === 'string' && Object.hasOwn(easings, name)
+
+/** The name of a built-in easing function. */
+export const easingName = (ease: EasingFunction): EasingName | undefined =>
+  names.get(ease)
 
 export function resolveEasing(easing: Easing): EasingFunction {
   if (typeof easing === 'function') return easing
