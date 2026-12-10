@@ -25,6 +25,8 @@ npm run benchmark:typecheck
 
 The host benchmark bundles the source with the same Core shim used by unit tests, then runs Node with GC exposed. It compares interpolation with a 0.1 ms reference, reports keyframe count and scalar bridge payload, measures median preparation time after warm-up, and measures retained JS heap for 1,000 tracks across three GC rounds. These are retained allocations, not allocation churn, total native heap or compositor memory. The fixed-sampler baseline was captured from **dbdfbe0** before implementation with this same harness; timing/heap results depend on the host and runtime. Tests retain its duration, arrival and initial-velocity snapshots independently.
 
+Since [#642](https://github.com/rafaelaugustos/jolt/issues/642), tracks with identical inputs share one sampled trajectory. The host benchmark clears the shared trajectories before every track, so it still measures sampling itself; [shared sampling](./results/2026-12-10-shared-sampling.md) measures what sharing saves in a stagger.
+
 The optimization trades additional setup computation for accuracy where curves bend sharply and a smaller native payload where they do not. It is not a universal CPU or memory reduction: fast, sharp and custom curves often need more points. The slow four-second ease drops from 241 to 41 points; the fast 300-DIP spring improves from about 6.79 to 0.24 DIP maximum sampled error. See [numeric results](./results/curve-sampling/).
 
 ## Native presentation and recording
@@ -53,5 +55,7 @@ Both recordings use actual OS taps in the normal Vue demo. The fast comparison p
 ## Português
 
 A representação nativa passa a concentrar pontos onde a curva precisa de detalhe. A posição, velocidade, duração e chegada usada pelas sequências mantêm o contrato anterior. Springs e decays usam um limite analítico de curvatura; os demais caminhos usam verificações numéricas. Funções arbitrárias e fallback por limite não têm garantia matemática.
+
+Desde a [#642](https://github.com/rafaelaugustos/jolt/issues/642), tracks com as mesmas entradas compartilham uma única trajetória amostrada. O benchmark no host limpa essas trajetórias antes de cada track, então continua medindo a amostragem em si; [amostragem compartilhada](./results/2026-12-10-shared-sampling.md) mede quanto o compartilhamento economiza num stagger.
 
 O relatório distingue DIP de pixels físicos, custo de preparação em JS e no driver nativo, além do heap JS retido. Casos rápidos podem custar mais para preparar em troca de precisão; curvas suaves podem reduzir bastante os keyframes enviados. Os probes de 60/120 Hz usam tempos lógicos e não medem a taxa física do display. No vídeo, a comparação rápida é reproduzida quatro vezes mais devagar; a curva longa mantém a velocidade original.
