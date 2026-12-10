@@ -103,6 +103,43 @@ declare namespace org.rafaelaugusto.jolt {
       unit: number,
     ): android.animation.ObjectAnimator
   }
+  class KeyframePlayback {
+    static readonly START: number
+    static readonly RELEASE: number
+    static readonly END: number
+    static readonly MARKER: number
+    static readonly SEEK: number
+    static readonly PAUSE: number
+    static readonly PLAY: number
+    static setListener(listener: KeyframePlayback.Listener | null): void
+    static curve(
+      times: readonly number[],
+      values: readonly number[],
+      unit: number,
+    ): KeyframePlayback.Curve
+    static start(
+      view: android.view.View,
+      property: android.util.Property<android.view.View, java.lang.Float>,
+      curve: KeyframePlayback.Curve,
+      duration: number,
+      delay: number,
+      repeat: number,
+      reverse: boolean,
+      id: number,
+      notifyStart: boolean,
+      notifyRelease: boolean,
+    ): KeyframePlayback
+    static marker(ms: number, id: number): android.animation.ValueAnimator
+    elapsed(): number
+    control(position: number, paused: boolean, command: number): void
+    cancel(): void
+  }
+  namespace KeyframePlayback {
+    class Curve {}
+    class Listener {
+      constructor(callbacks: { onEvent(id: number, event: number): void })
+    }
+  }
   class ShapeLayer extends android.graphics.drawable.Drawable {
     constructor(options: string)
     static liveCount(): number

@@ -3,6 +3,7 @@ import {
   androidClockFactory,
   type AndroidPlayback,
 } from './android-playback.js'
+import { nativePlayback, nativeMarker, playbackClass } from './android-native-playback.js'
 import { isDecorationProperty } from '../decoration.js'
 import { syncLiveSprings } from '../live-spring-driver.js'
 import {
@@ -130,6 +131,20 @@ export function createAndroidDriver(): Driver {
         )
       }
 
+      if (track.property === 'opacity' && track.values.some((value) => value < 1))
+        keepOverflow(nativeView)
+      const native = playbackClass()
+      if (native)
+        return nativePlayback(
+          native,
+          nativeView,
+          nativeProperties[track.property],
+          track,
+          scale,
+          onEnd,
+          () => fadeLayer(view, nativeView),
+        )
+
       let animator: android.animation.ObjectAnimator
       const factory =
         typeof org !== 'undefined' ? org.rafaelaugusto?.jolt?.KeyframeFactory : undefined
@@ -190,8 +205,6 @@ export function createAndroidDriver(): Driver {
             : android.animation.ValueAnimator.RESTART,
         )
       }
-      if (track.property === 'opacity' && track.values.some((value) => value < 1))
-        keepOverflow(nativeView)
       accessors[track.property].set(nativeView, track.values[0]! * scale)
       return androidPlayback(
         animator,
@@ -277,6 +290,8 @@ export function createAndroidDriver(): Driver {
     },
 
     after(ms, callback) {
+      const native = playbackClass()
+      if (native) return nativeMarker(native, ms, callback)
       // A native marker follows animator duration scale, including changes during playback.
       // Only completion crosses the bridge; there is no JavaScript update listener.
       const values = Array.create('float', 2)
