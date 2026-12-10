@@ -127,7 +127,6 @@ module.exports = (env) => {
       if (
         env.hmr ||
         process.env.JOLT_BENCHMARK !== '1' ||
-        (env.benchmark && !env.ios) ||
         (env.bindingBenchmark && process.env.JOLT_BINDING_BENCHMARK !== '1') ||
         ((env.fadeBenchmark || env.busyBenchmark) && !env.android) ||
         [
@@ -143,7 +142,7 @@ module.exports = (env) => {
         ].filter(Boolean).length !== 1
       ) {
         throw new Error(
-          'Use JOLT_BENCHMARK=1 and --no-hmr with one benchmark flag. --env.benchmark requires iOS; --env.fadeBenchmark and --env.busyBenchmark require Android; --env.bindingBenchmark also requires JOLT_BINDING_BENCHMARK=1.',
+          'Use JOLT_BENCHMARK=1 and --no-hmr with one benchmark flag. --env.fadeBenchmark and --env.busyBenchmark require Android; --env.bindingBenchmark also requires JOLT_BINDING_BENCHMARK=1.',
         )
       }
       config
@@ -170,7 +169,7 @@ module.exports = (env) => {
                           ? '../benchmarks/android-busy.ts'
                           : env.fadeBenchmark
                             ? '../benchmarks/android-fade.ts'
-                            : '../benchmarks/ios-startup.ts',
+                            : '../benchmarks/stagger-startup.ts',
           ),
         )
       if (env.android) {

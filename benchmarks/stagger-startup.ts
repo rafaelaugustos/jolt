@@ -8,6 +8,7 @@ import {
   Page,
   ScrollView,
   StackLayout,
+  isIOS,
   knownFolders,
 } from '@nativescript/core'
 import { animate } from '../dist/index.js'
@@ -19,10 +20,150 @@ declare const __BENCHMARK_BUILD__: Record<string, unknown>
 const warmups = 5
 const repetitions = 30
 const pauseMs = 150
-const now = () => CACurrentMediaTime() * 1000
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
-const thermalNames = ['nominal', 'fair', 'serious', 'critical']
-const thermalState = () => thermalNames[NSProcessInfo.processInfo.thermalState]
+
+interface Host {
+  name: string
+  now(): number
+  thermalState(): string
+  assertConditions(): void
+  device(): Record<string, unknown>
+  keepAwake(awake: boolean): void
+  autorun(): boolean
+  save(json: string): string
+  nativeSubmissions(rows: Label[], tracks: number): Record<string, number>
+}
+
+function iosHost(): Host {
+  const thermalNames = ['nominal', 'fair', 'serious', 'critical']
+  const thermalState = () => thermalNames[NSProcessInfo.processInfo.thermalState]!
+  let previousIdleTimer = false
+  return {
+    name: 'iOS',
+    now: () => CACurrentMediaTime() * 1000,
+    thermalState,
+    assertConditions() {
+      if (UIApplication.sharedApplication.applicationState !== UIApplicationState.Active)
+        throw new Error('Keep the benchmark in the foreground for the entire run.')
+      if (NSProcessInfo.processInfo.thermalState !== NSProcessInfoThermalState.Nominal)
+        throw new Error('Let the device cool to a nominal thermal state, then run again.')
+      if (NSProcessInfo.processInfo.lowPowerModeEnabled)
+        throw new Error('Disable Low Power Mode before measuring.')
+    },
+    device: () => ({
+      model: Device.model,
+      os: Device.osVersion,
+      osBuild: NSProcessInfo.processInfo.operatingSystemVersionString,
+      simulator: !!NSProcessInfo.processInfo.environment.objectForKey(
+        'SIMULATOR_MODEL_IDENTIFIER',
+      ),
+      maximumFramesPerSecond: UIScreen.mainScreen.maximumFramesPerSecond,
+      thermalState: thermalState(),
+      lowPowerMode: NSProcessInfo.processInfo.lowPowerModeEnabled,
+      reduceMotion: UIAccessibilityIsReduceMotionEnabled(),
+    }),
+    keepAwake(awake) {
+      if (awake) previousIdleTimer = UIApplication.sharedApplication.idleTimerDisabled
+      UIApplication.sharedApplication.idleTimerDisabled = awake || previousIdleTimer
+    },
+    autorun: () =>
+      NSProcessInfo.processInfo.environment.objectForKey('JOLT_BENCHMARK_AUTORUN') ===
+      '1',
+    save(json) {
+      knownFolders.documents().getFile('jolt-startup.json').writeTextSync(json)
+      return 'Documents/jolt-startup.json'
+    },
+    nativeSubmissions: (rows, tracks) => ({
+      nativeArrays: tracks * 2,
+      layerSubmissions: rows.reduce(
+        (sum, row) =>
+          sum +
+          ((row.nativeViewProtected as UIView & { outerShadowContainerLayer?: CALayer })
+            .outerShadowContainerLayer
+            ? 4
+            : 2),
+        0,
+      ),
+    }),
+  }
+}
+
+function androidHost(): Host {
+  const thermalNames = [
+    'none',
+    'light',
+    'moderate',
+    'severe',
+    'critical',
+    'emergency',
+    'shutdown',
+  ]
+  const context = () => Application.android.context as android.content.Context
+  const power = () =>
+    context().getSystemService(
+      android.content.Context.POWER_SERVICE,
+    ) as android.os.PowerManager
+  const thermalState = () =>
+    android.os.Build.VERSION.SDK_INT >= 29
+      ? (thermalNames[power().getCurrentThermalStatus()] ?? 'unknown')
+      : 'unavailable'
+  const activity = () => Application.android.foregroundActivity as android.app.Activity
+  const keepScreenOn = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+  return {
+    name: 'Android',
+    now: () => java.lang.System.nanoTime() / 1e6,
+    thermalState,
+    assertConditions() {
+      if (Application.inBackground || !Application.android.foregroundActivity)
+        throw new Error('Keep the benchmark in the foreground for the entire run.')
+      const state = thermalState()
+      if (state !== 'none' && state !== 'unavailable')
+        throw new Error(`Let the device cool (thermal status ${state}), then run again.`)
+      if (power().isPowerSaveMode())
+        throw new Error('Disable Battery Saver before measuring.')
+    },
+    device() {
+      const Build = android.os.Build
+      const display = activity().getWindowManager().getDefaultDisplay()
+      return {
+        manufacturer: Build.MANUFACTURER,
+        model: Build.MODEL,
+        os: Device.osVersion,
+        sdk: Build.VERSION.SDK_INT,
+        emulator: /generic|emulator|sdk_gphone/i.test(
+          `${Build.FINGERPRINT} ${Build.MODEL}`,
+        ),
+        refreshRate: display.getRefreshRate(),
+        thermalState: thermalState(),
+        powerSaveMode: power().isPowerSaveMode(),
+      }
+    },
+    keepAwake(awake) {
+      const window = activity().getWindow()
+      if (awake) window.addFlags(keepScreenOn)
+      else window.clearFlags(keepScreenOn)
+    },
+    autorun: () =>
+      (Application.android.foregroundActivity ?? Application.android.startActivity)
+        ?.getIntent()
+        ?.getStringExtra('JOLT_BENCHMARK_AUTORUN') === '1',
+    save(json) {
+      const directory = context().getExternalFilesDir(null)!
+      const file = new java.io.File(directory, 'jolt-startup.json')
+      const writer = new java.io.FileWriter(file)
+      writer.write(json)
+      writer.close()
+      return file.getAbsolutePath()
+    },
+    nativeSubmissions: (_rows, tracks) => ({
+      nativeArrays: tracks * 2,
+      factoryCalls: tracks,
+    }),
+  }
+}
+
+const host = isIOS ? iosHost() : androidHost()
+const now = () => host.now()
 
 interface Sample {
   totalMs: number
@@ -43,15 +184,7 @@ function summary(values: number[]) {
 }
 
 function assertReady(rows: Label[]) {
-  if (UIApplication.sharedApplication.applicationState !== UIApplicationState.Active) {
-    throw new Error('Keep the benchmark in the foreground for the entire run.')
-  }
-  if (NSProcessInfo.processInfo.thermalState !== NSProcessInfoThermalState.Nominal) {
-    throw new Error('Let the device cool to a nominal thermal state, then run again.')
-  }
-  if (NSProcessInfo.processInfo.lowPowerModeEnabled) {
-    throw new Error('Disable Low Power Mode before measuring.')
-  }
+  host.assertConditions()
   if (
     rows.some(
       (row) =>
@@ -138,23 +271,11 @@ async function inspectTracks(rows: Label[], native: Driver) {
     const uniqueTimes = new Set(tracks.map((track) => JSON.stringify(track.times)))
     return {
       tracks: tracks.length,
-      nativeArrays: tracks.length * 2,
       values: tracks.reduce((sum, track) => sum + track.values.length, 0),
       keyTimes: tracks.reduce((sum, track) => sum + track.times.length, 0),
       uniqueValueArrays: uniqueValues.size,
       uniqueKeyTimeArrays: uniqueTimes.size,
-      layerSubmissions: rows.reduce(
-        (sum, row) =>
-          sum +
-          ((
-            row.nativeViewProtected as UIView & {
-              outerShadowContainerLayer?: CALayer
-            }
-          ).outerShadowContainerLayer
-            ? 4
-            : 2),
-        0,
-      ),
+      ...host.nativeSubmissions(rows, tracks.length),
       properties: [...new Set(tracks.map((track) => track.property))],
       lastDelayMs: Math.max(...tracks.map((track) => track.delay)),
     }
@@ -171,7 +292,7 @@ function createPage() {
   layout.rows = 'auto, auto, *'
   layout.padding = 16
   const status = new Label()
-  status.text = 'Jolt · iOS startup benchmark\n50 and 200 rows · fadeInUp · stagger 30 ms'
+  status.text = `Jolt · ${host.name} startup benchmark\n50 and 200 rows · fadeInUp · stagger 30 ms`
   status.color = new Color('#ffffff')
   status.textWrap = true
   layout.addChild(status)
@@ -192,24 +313,13 @@ function createPage() {
     running = true
     button.isEnabled = false
     const native = getDriver()
-    const previousIdleTimer = UIApplication.sharedApplication.idleTimerDisabled
-    UIApplication.sharedApplication.idleTimerDisabled = true
+    host.keepAwake(true)
     const report = {
       schema: 1,
       startedAt: new Date().toISOString(),
       build: __BENCHMARK_BUILD__,
-      device: {
-        model: Device.model,
-        os: Device.osVersion,
-        osBuild: NSProcessInfo.processInfo.operatingSystemVersionString,
-        simulator: !!NSProcessInfo.processInfo.environment.objectForKey(
-          'SIMULATOR_MODEL_IDENTIFIER',
-        ),
-        maximumFramesPerSecond: UIScreen.mainScreen.maximumFramesPerSecond,
-        thermalState: thermalState(),
-        lowPowerMode: NSProcessInfo.processInfo.lowPowerModeEnabled,
-        reduceMotion: UIAccessibilityIsReduceMotionEnabled(),
-      },
+      platform: host.name,
+      device: host.device(),
       settings: { warmups, repetitions, pauseMs, staggerMs: 30 },
       cases: [] as unknown[],
       completed: false,
@@ -255,31 +365,26 @@ function createPage() {
         })
       }
       report.completed = true
-      status.text = 'Done. Results saved to Documents/jolt-startup.json.'
     } catch (error) {
       report.error = String(error)
       status.text = `Benchmark failed: ${report.error}`
     } finally {
       setDriver(native)
       report.finishedAt = new Date().toISOString()
-      report.finalThermalState = thermalState()!
-      knownFolders
-        .documents()
-        .getFile('jolt-startup.json')
-        .writeTextSync(JSON.stringify(report, null, 2))
+      report.finalThermalState = host.thermalState()
+      const saved = host.save(JSON.stringify(report, null, 2))
+      if (report.completed) status.text = `Done. Results saved to ${saved}.`
       console.log(`JOLT_BENCHMARK ${JSON.stringify(report)}`)
-      UIApplication.sharedApplication.idleTimerDisabled = previousIdleTimer
+      host.keepAwake(false)
       button.isEnabled = true
       running = false
     }
   }
   button.on('tap', run)
   page.once('loaded', () => {
-    if (
-      NSProcessInfo.processInfo.environment.objectForKey('JOLT_BENCHMARK_AUTORUN') === '1'
-    ) {
-      setTimeout(run, 2000)
-    }
+    setTimeout(() => {
+      if (host.autorun()) run()
+    }, 2000)
   })
   return page
 }
