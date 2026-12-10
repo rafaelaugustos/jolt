@@ -1,0 +1,56 @@
+# Size and native cost budgets
+
+Two checks keep the weight of the package and the work handed to native code from growing unnoticed. They give every step of the [performance roadmap](https://github.com/rafaelaugustos/jolt/issues/628) a baseline to measure against.
+
+## Package size
+
+`npm run size:check` bundles every entry in `package.json` exports and every usage fixture in [`size/fixtures`](./size/fixtures) from the built `dist/`, the way an app bundler would: esbuild, minified ESM, ES2022, `process.env.NODE_ENV` set to `production`, and framework or NativeScript peers left external. It reports minified, gzip (level 9) and Brotli (quality 11) bytes. CI fails when an entry or fixture is over its gzip budget in [`budgets/size.json`](./budgets/size.json), has no budget, or has a budget but no longer exists.
+
+An entry is measured with all of its exports kept. A fixture is the import a typical app writes for one use: a single `animate()` call, a preset with stagger, a press, a sheet, the Vue composable. Fixtures show what tree shaking leaves; entries show the ceiling.
+
+When growth is intended, run `npm run size:update` and commit the new budgets with the change. It rounds each measurement up to the next 100 bytes. The check suggests the same command when something is more than 1 KB under its budget, so savings become the new limit.
+
+## Native cost per call
+
+`test/native-cost-ios.spec.ts` and `test/native-cost-android.spec.ts` run `animate(rows, 'fadeInUp', { stagger: 30 })` on 50 and 200 rows through the real iOS and Android drivers with recording fakes in place of the platform classes. They count what crosses into native code:
+
+- iOS: `CAKeyframeAnimation` instances, `NSArray`s built and their entries, distinct arrays, layer submissions and transactions;
+- Android: `KeyframeFactory.createCompact` calls, arrays and their entries, distinct arrays.
+
+The counts are deterministic, so `npm test` fails when any of them grows past [`budgets/native-ios.json`](./budgets/native-ios.json) or [`budgets/native-android.json`](./budgets/native-android.json). After an intended change, run `npm run cost:update` and commit the result. These are inputs to the bridge, not timings: time on a device is measured separately below.
+
+## Baseline
+
+Measured on main `d04a3741` (0.1.0-rc.22) with esbuild 0.28.2.
+
+| Usage                                    |       Minified |     gzip |         Brotli |
+| ---------------------------------------- | -------------: | -------: | -------------: |
+| Web, one `animate()` call                |       403.5 KB | 133.7 KB |       111.5 KB |
+| Web, preset with stagger, press or sheet | 403.5–403.6 KB | 133.7 KB | 111.5–111.7 KB |
+| Web, `useWebMotion` from `/web/vue`      |       409.3 KB | 135.8 KB |       113.1 KB |
+| NativeScript, one `animate()` call       |       115.0 KB |  38.9 KB |        33.9 KB |
+| NativeScript, `press`                    |       118.8 KB |  40.2 KB |        35.0 KB |
+| NativeScript, `bottomSheet`              |       132.2 KB |  43.4 KB |        38.4 KB |
+| Entry `@rafaelaugusto/jolt`              |       345.3 KB | 111.7 KB |        94.5 KB |
+| Entry `@rafaelaugusto/jolt/web`          |       410.7 KB | 136.5 KB |       113.8 KB |
+
+Every Web fixture costs the same because `createWebRuntime()` returns one object whose class imports every feature module. The full list of entries is printed by `npm run size:check`.
+
+The same setup applied to other motion libraries, pinned in [`size/references`](./size/references) and measured with `npm ci --prefix benchmarks/size/references && npm run size:references`:
+
+| Library                             | Minified |    gzip |  Brotli |
+| ----------------------------------- | -------: | ------: | ------: |
+| `animate` from `motion/mini` 15.0.2 |   8.5 KB |  3.2 KB |  3.0 KB |
+| `animate` from `motion` 15.0.2      |  78.0 KB | 29.7 KB | 27.1 KB |
+| `gsap` 3.15.1                       |  69.5 KB | 27.2 KB | 24.6 KB |
+
+Native cost of one `fadeInUp` stagger call:
+
+| Rows | Platform | Native animations | Arrays | Entries | Distinct arrays |
+| ---: | -------- | ----------------: | -----: | ------: | --------------: |
+|   50 | iOS      |               100 |    200 |   3,800 |               4 |
+|  200 | iOS      |               400 |    800 |  15,200 |               4 |
+|   50 | Android  |               100 |    200 |   3,800 |               4 |
+|  200 | Android  |               400 |    800 |  15,200 |               4 |
+
+Both drivers send every row its own copy of the same four arrays. The [2026-10-14 iPhone 17 Pro run](./results/2026-10-14-ios-startup.md) counted 21,200 entries for 200 rows on 0.1.0-beta.1; adaptive sampling has since reduced the curves, not the repetition. That run spent a median of 21 ms in the call for 50 rows and 53–54 ms for 200 rows. Device timings are refreshed with the [startup harness](./README.md) at each roadmap milestone.
