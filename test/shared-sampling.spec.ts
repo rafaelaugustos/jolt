@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { animate } from '../src/index.js'
 import { cubicBezier, type EasingFunction } from '../src/core/easing.js'
 import type { Property } from '../src/core/properties.js'
-import { createTrack } from '../src/core/track.js'
+import { presets } from '../src/core/presets.js'
+import { createTrack, forgetSharedMotions } from '../src/core/track.js'
 import type { Curve, ResolvedTransition } from '../src/core/transition.js'
+import type { PresetName } from '../src/presets.js'
 import { createView, driver } from './helpers.js'
 
 const settings = { timeScale: 1, reducedMotion: false }
@@ -99,6 +101,29 @@ describe('shared curve sampling', () => {
     const second = track('x', [0, 60], tween(ease))
     expect(second.values).not.toBe(first.values)
     expect(second.values).toEqual(first.values)
+  })
+
+  it('gives every preset the same tracks whether or not they were shared', () => {
+    const play = (name: PresetName) => {
+      driver.played = []
+      animate(createView(), name)
+      return driver.played.map(({ track }) => ({
+        property: track.property,
+        duration: track.duration,
+        arrival: track.arrival,
+        times: track.times,
+        values: track.values,
+        sampling: track.sampling,
+      }))
+    }
+    for (const name of Object.keys(presets) as PresetName[]) {
+      forgetSharedMotions()
+      const fresh = play(name)
+      const shared = play(name)
+      forgetSharedMotions()
+      expect(shared, name).toEqual(fresh)
+      expect(play(name), name).toEqual(fresh)
+    }
   })
 
   it('keeps a bounded number of trajectories, most recently used first', () => {
