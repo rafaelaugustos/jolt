@@ -17,7 +17,7 @@ Both variants were built from commit `2ff0fda4`. **Shared** is that commit. **Be
 
 After review, the final commit (`c7b05d40`) ran twice more on each phone as a clean build. It keeps each trajectory's arrival on the trajectory itself and reports the driver calls of the untimed cancellation separately. Its timings match the shared variant.
 
-Raw reports: [shared-sampling-2026-12-10](./shared-sampling-2026-12-10/). `*-control-*` and `*-shared-*` are the A/B; `*-final-*` are the final commit.
+Raw reports: [shared-sampling-2026-12-10](./shared-sampling-2026-12-10/). `*-control-*` and `*-shared-*` are the A/B; `*-final-*` are the final commit. The commit ids are from the [#643](https://github.com/rafaelaugustos/jolt/pull/643) branch before it was rebased onto [#641](https://github.com/rafaelaugustos/jolt/pull/641).
 
 ## Idle and busy starts
 
