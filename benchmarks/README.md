@@ -1,14 +1,14 @@
-# iOS animation startup
+# Animation startup
 
 For the separate Android container-opacity measurement, see the [fade-layer benchmark](./android-fade.md).
 
-Measures the synchronous cost of `animate(rows, 'fadeInUp', { stagger: 30 })` on 50 and 200 loaded rows. This is the workload from [#11](https://github.com/rafaelaugustos/jolt/issues/11). `fadeInUp` uses two tracks per row: opacity and vertical translation.
+Measures the synchronous cost of `animate(rows, 'fadeInUp', { stagger: 30 })` on 50 and 200 loaded rows, on iOS and Android. This is the workload from [#11](https://github.com/rafaelaugustos/jolt/issues/11). `fadeInUp` uses two tracks per row: opacity and vertical translation.
 
-The first [device results](./results/2026-10-14-ios-startup.md) show medians of about 21 ms for 50 rows and 53–54 ms for 200 rows on an iPhone 17 Pro.
+The first [device results](./results/2026-10-14-ios-startup.md) show medians of about 21 ms for 50 rows and 53–54 ms for 200 rows on an iPhone 17 Pro. The [0.1.0-rc.22 baseline](./results/2026-12-10-stagger-startup.md) adds a POCO M3 Pro 5G, which needs 31 ms for 50 rows and 113–114 ms for 200 rows.
 
 The [ProMotion sampling comparison](./results/promotion-sampling.md) separately checks how 60 and 120 curve samples per second approximate fast springs.
 
-## Run on a device
+## Run on an iPhone
 
 Use a Mac with the NativeScript CLI, Xcode, an iPhone with Developer Mode enabled, and a development signing team. The demo tracks its iOS `App_Resources`, including the Jolt icon and launch screen. Configure signing locally for a physical device. Android template resources remain generated separately.
 
@@ -41,21 +41,43 @@ xcrun devicectl device copy from --device YOUR_DEVICE_ID \
   --source Documents/jolt-startup.json --destination /tmp/jolt-startup.json
 ```
 
-Reports contain the source commit, dirty state, bundle mode, package versions, device model and OS, thermal state, all samples, and summaries. Check `completed: true` and `simulator: false` before using a result. Run the same build more than once to check variability. Simulator timings are useful for checking the harness, not for judging device performance.
+## Run on an Android phone
+
+Use the Android SDK with `ANDROID_HOME` set and a phone with USB debugging enabled. Release builds need a signing key; the debug keystore is enough for measuring:
+
+```sh
+# demo/, after the same root steps as on iOS
+JOLT_BENCHMARK=1 ns build android --release --env.production --env.benchmark --no-hmr \
+  --key-store-path ~/.android/debug.keystore --key-store-password android \
+  --key-store-alias androiddebugkey --key-store-alias-password android
+adb install -r platforms/android/app/build/outputs/apk/release/app-release.apk
+adb shell am start -W -S -n org.nativescript.jolt.benchmark/com.tns.NativeScriptActivity \
+  --es JOLT_BENCHMARK_AUTORUN 1
+```
+
+Keep the screen on and the app in the foreground for about a minute. Turn off Battery Saver. On Android 10 and later a run fails unless the thermal status is `none`; older versions report it as `unavailable`. When the app says **Done**, copy its report:
+
+```sh
+adb pull /sdcard/Android/data/org.nativescript.jolt.benchmark/files/jolt-startup.json /tmp/jolt-startup.json
+```
+
+## Reports
+
+Reports contain the source commit, dirty state, bundle mode, package versions, platform, device model and OS, refresh rate, thermal state, all samples, and summaries. Check `completed: true`, `dirty: false`, and `simulator: false` on iOS or `emulator: false` on Android before using a result. Run the same build more than once to check variability. Simulator and emulator timings are useful for checking the harness, not for judging device performance.
 
 ## What is timed
 
 Each case creates exactly 50 or 200 `Label` rows in a `StackLayout` inside a `ScrollView`, including attached offscreen rows. This is intentionally non-virtualized. View construction, loading, layout, resets, and cancellations are outside the timed interval.
 
-- **Plain:** elapsed time from entering `animate()` to receiving its handle, using `CACurrentMediaTime()`. Five warmups, then 30 retained samples, with 150 ms between starts. This is the primary result.
-- **Diagnostic:** the same workload, warmups, and sample count, with an internal driver wrapper timing each `play()` call. This includes `CAKeyframeAnimation` creation, JS-to-native array conversion, property setters, completion blocks, and layer submission. The rest includes track preparation, view property writes, promises, scheduling, and wrapper overhead. It is not a pure JavaScript measurement.
-- **Workload inspection:** a separate untimed pass counts tracks, values, key times, repeated arrays, and layer submissions. The current iOS driver constructs two native arrays per track. Counts describe inputs to the bridge, not measured memory allocations.
+- **Plain:** elapsed time from entering `animate()` to receiving its handle, using `CACurrentMediaTime()` on iOS and `System.nanoTime()` on Android. Five warmups, then 30 retained samples, with 150 ms between starts. This is the primary result.
+- **Diagnostic:** the same workload, warmups, and sample count, with an internal driver wrapper timing each `play()` call. On iOS this includes `CAKeyframeAnimation` creation, JS-to-native array conversion, property setters, completion blocks, and layer submission. On Android it includes `KeyframeFactory` calls, array conversion, `ObjectAnimator` setup, and listeners. The rest includes track preparation, view property writes, promises, scheduling, and wrapper overhead. It is not a pure JavaScript measurement.
+- **Workload inspection:** a separate untimed pass counts tracks, values, key times, repeated arrays, and layer submissions. Both drivers construct two native arrays per track; iOS also reports layer submissions and Android reports `KeyframeFactory` calls. Counts describe inputs to the bridge, not measured memory allocations. The same counts are checked without a device by `test/native-cost-*.spec.ts` (see [budgets](./budgets.md)).
 
 Each timed animation is stopped immediately after its handle is returned, then the harness yields before the next sample. One additional stagger per size runs to completion as a correctness check. Logging and file output happen after measurements. The diagnostic wrapper is only bundled into this app; the published driver is unchanged.
 
 The report uses a midpoint median and nearest-rank p95. Compare diagnostic totals with plain totals before interpreting the breakdown: clock calls and the wrapper add overhead, and the two phases can differ due to runtime or device noise. The phases always run plain first, diagnostic second; they are not a randomized A/B test.
 
-These numbers measure a warmed synchronous call, not app startup, the first visible frame, transaction flushing after the call, GPU time, memory usage, or sustained frame rate. A call longer than one refresh interval consumes that much main-thread time; the benchmark does not count dropped frames. Do not generalize one phone's results to older devices or Android.
+These numbers measure a warmed synchronous call, not app startup, the first visible frame, transaction flushing after the call, GPU time, memory usage, or sustained frame rate. A call longer than one refresh interval consumes that much main-thread time; the benchmark does not count dropped frames. Do not generalize one phone's results to other devices.
 
 ## Checking changes
 

@@ -53,4 +53,15 @@ Native cost of one `fadeInUp` stagger call:
 |   50 | Android  |               100 |    200 |   3,800 |               4 |
 |  200 | Android  |               400 |    800 |  15,200 |               4 |
 
-Both drivers send every row its own copy of the same four arrays. The [2026-10-14 iPhone 17 Pro run](./results/2026-10-14-ios-startup.md) counted 21,200 entries for 200 rows on 0.1.0-beta.1; adaptive sampling has since reduced the curves, not the repetition. That run spent a median of 21 ms in the call for 50 rows and 53–54 ms for 200 rows. Device timings are refreshed with the [startup harness](./README.md) at each roadmap milestone.
+Both drivers send every row its own copy of the same four arrays. The [2026-10-14 iPhone 17 Pro run](./results/2026-10-14-ios-startup.md) counted 21,200 entries for 200 rows on 0.1.0-beta.1; adaptive sampling has since reduced the curves, not the repetition.
+
+The [rc.22 device baseline](./results/2026-12-10-stagger-startup.md) found the same counts on a POCO M3 Pro 5G and timed the call itself:
+
+| Rows | Device                 | Median call | Driver median | Outside driver median |
+| ---: | ---------------------- | ----------: | ------------: | --------------------: |
+|   50 | iPhone 17 Pro (beta.1) |       21 ms |         14 ms |                  7 ms |
+|  200 | iPhone 17 Pro (beta.1) |    53–54 ms |         36 ms |                 17 ms |
+|   50 | POCO M3 Pro 5G (rc.22) |       31 ms |         13 ms |                 16 ms |
+|  200 | POCO M3 Pro 5G (rc.22) |  113–114 ms |         51 ms |              63–65 ms |
+
+At 90 Hz, 200 rows block the POCO's main thread for about ten frames before the first row moves. Device timings are refreshed with the [startup harness](./README.md) at each roadmap milestone.
