@@ -45,10 +45,16 @@ try {
     },
   })
   process.stdout.write(
-    execFileSync(process.execPath, ['--expose-gc', entry], {
-      encoding: 'utf8',
-      env: { ...process.env, JOLT_RETENTION_BASELINE: baseline ?? '' },
-    }),
+    // Concurrent compile jobs hold objects from the call they compile against until
+    // they are installed, which can outlive the collections below.
+    execFileSync(
+      process.execPath,
+      ['--expose-gc', '--no-concurrent-recompilation', entry],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, JOLT_RETENTION_BASELINE: baseline ?? '' },
+      },
+    ),
   )
 } finally {
   await rm(directory, { recursive: true, force: true })

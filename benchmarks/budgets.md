@@ -46,14 +46,14 @@ The same setup applied to other motion libraries, pinned in [`size/references`](
 
 Native cost of one `fadeInUp` stagger call:
 
-| Rows | Platform | Native animations | Arrays | Entries | Distinct arrays |
-| ---: | -------- | ----------------: | -----: | ------: | --------------: |
-|   50 | iOS      |               100 |    200 |   3,800 |               4 |
-|  200 | iOS      |               400 |    800 |  15,200 |               4 |
-|   50 | Android  |               100 |    200 |   3,800 |               4 |
-|  200 | Android  |               400 |    800 |  15,200 |               4 |
+| Rows | Platform | Native animations | Arrays | Entries | Distinct arrays | Sampled curves |
+| ---: | -------- | ----------------: | -----: | ------: | --------------: | -------------: |
+|   50 | iOS      |               100 |    200 |   3,800 |               4 |              2 |
+|  200 | iOS      |               400 |    800 |  15,200 |               4 |              2 |
+|   50 | Android  |               100 |    200 |   3,800 |               4 |              2 |
+|  200 | Android  |               400 |    800 |  15,200 |               4 |              2 |
 
-Both drivers send every row its own copy of the same four arrays. The [2026-10-14 iPhone 17 Pro run](./results/2026-10-14-ios-startup.md) counted 21,200 entries for 200 rows on 0.1.0-beta.1; adaptive sampling has since reduced the curves, not the repetition.
+Sampled curves counts distinct trajectories handed to the driver; rows of one stagger share them. Both drivers still send every row its own copy of the same four arrays. The [2026-10-14 iPhone 17 Pro run](./results/2026-10-14-ios-startup.md) counted 21,200 entries for 200 rows on 0.1.0-beta.1; adaptive sampling has since reduced the curves, not the repetition.
 
 The [rc.22 device baseline](./results/2026-12-10-stagger-startup.md) found the same counts on an iPhone 17 Pro and a POCO M3 Pro 5G, and timed the call itself:
 
@@ -66,4 +66,4 @@ The [rc.22 device baseline](./results/2026-12-10-stagger-startup.md) found the s
 |   50 | POCO M3 Pro 5G (rc.22) |       31 ms |         13 ms |                 16 ms |
 |  200 | POCO M3 Pro 5G (rc.22) |  113–114 ms |         51 ms |              63–65 ms |
 
-Since #213 every row samples its curves again, which costs more than the smaller bridge saves on iOS; [#642](https://github.com/rafaelaugustos/jolt/issues/642) tracks the fix. At 90 Hz, 200 rows block the POCO's main thread for about ten frames before the first row moves. Device timings are refreshed with the [startup harness](./README.md) at each roadmap milestone.
+From #213 until [#642](https://github.com/rafaelaugustos/jolt/issues/642), every row sampled its curves again, which cost more than the smaller bridge saved on iOS. Rows now share them: the [shared sampling results](./results/2026-12-10-shared-sampling.md) bring 200 rows on the iPhone to 58 ms from idle and 29 ms during CPU work, and on the POCO to 97 and 90 ms. At 90 Hz, 200 rows block the POCO's main thread for about ten frames before the first row moves. Device timings are refreshed with the [startup harness](./README.md) at each roadmap milestone.

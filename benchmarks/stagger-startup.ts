@@ -20,6 +20,7 @@ declare const __BENCHMARK_BUILD__: Record<string, unknown>
 const warmups = 5
 const repetitions = 30
 const pauseMs = 150
+const busyMs = 40
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 interface Host {
@@ -165,11 +166,14 @@ function androidHost(): Host {
 const host = isIOS ? iosHost() : androidHost()
 const now = () => host.now()
 
+type DriverCalls = Record<string, { calls: number; ms: number }>
+
 interface Sample {
   totalMs: number
   driverMs?: number
   outsideDriverMs?: number
-  otherDriverCalls?: Record<string, { calls: number; ms: number }>
+  otherDriverCalls?: DriverCalls
+  cancellationDriverCalls?: DriverCalls
 }
 
 function summary(values: number[]) {
@@ -182,6 +186,19 @@ function summary(values: number[]) {
     p95: sorted[Math.ceil(sorted.length * 0.95) - 1],
     max: sorted[sorted.length - 1],
   }
+}
+
+function summarizeCalls(samples: DriverCalls[]) {
+  const names = [...new Set(samples.flatMap((calls) => Object.keys(calls)))]
+  return Object.fromEntries(
+    names.map((name) => [
+      name,
+      {
+        calls: summary(samples.map((calls) => calls[name]?.calls ?? 0)),
+        ms: summary(samples.map((calls) => calls[name]?.ms ?? 0)),
+      },
+    ]),
+  )
 }
 
 function assertReady(rows: Label[]) {
@@ -203,16 +220,16 @@ function reset(rows: Label[]) {
   }
 }
 
-async function measure(rows: Label[], instrumented: boolean, native: Driver) {
+async function measure(rows: Label[], instrumented: boolean, native: Driver, busy = 0) {
   let driverMs = 0
-  let otherDriverCalls: Record<string, { calls: number; ms: number }> = {}
+  let driverCalls: DriverCalls = {}
   const timed = (name: string, method: (...args: unknown[]) => unknown) =>
     function (this: unknown, ...args: unknown[]) {
       const start = now()
       try {
         return method.apply(native, args)
       } finally {
-        const entry = (otherDriverCalls[name] ??= { calls: 0, ms: 0 })
+        const entry = (driverCalls[name] ??= { calls: 0, ms: 0 })
         entry.calls++
         entry.ms += now() - start
       }
@@ -239,17 +256,26 @@ async function measure(rows: Label[], instrumented: boolean, native: Driver) {
       await pause(pauseMs)
       assertReady(rows)
       driverMs = 0
-      otherDriverCalls = {}
+      const otherDriverCalls: DriverCalls = (driverCalls = {})
+      const busyUntil = now() + busy
+      while (now() < busyUntil) {}
       const start = now()
       const animation = animate(rows, 'fadeInUp', { stagger: 30 })
       const totalMs = now() - start
+      const cancellationDriverCalls: DriverCalls = (driverCalls = {})
       // Cancellation, native transaction flushing, and the next run's reset are not timed.
       animation.stop()
       if (await animation.finished) throw new Error('Expected the run to be cancelled.')
       if (i >= 0) {
         samples.push(
           instrumented
-            ? { totalMs, driverMs, outsideDriverMs: totalMs - driverMs, otherDriverCalls }
+            ? {
+                totalMs,
+                driverMs,
+                outsideDriverMs: totalMs - driverMs,
+                otherDriverCalls,
+                cancellationDriverCalls,
+              }
             : { totalMs },
         )
       }
@@ -261,22 +287,11 @@ async function measure(rows: Label[], instrumented: boolean, native: Driver) {
         ? {
             driverMs: summary(samples.map((sample) => sample.driverMs!)),
             outsideDriverMs: summary(samples.map((sample) => sample.outsideDriverMs!)),
-            otherDriverCalls: Object.fromEntries(
-              [
-                ...new Set(
-                  samples.flatMap((sample) => Object.keys(sample.otherDriverCalls!)),
-                ),
-              ].map((name) => [
-                name,
-                {
-                  calls: summary(
-                    samples.map((sample) => sample.otherDriverCalls![name]?.calls ?? 0),
-                  ),
-                  ms: summary(
-                    samples.map((sample) => sample.otherDriverCalls![name]?.ms ?? 0),
-                  ),
-                },
-              ]),
+            otherDriverCalls: summarizeCalls(
+              samples.map((sample) => sample.otherDriverCalls!),
+            ),
+            cancellationDriverCalls: summarizeCalls(
+              samples.map((sample) => sample.cancellationDriverCalls!),
             ),
           }
         : {}),
@@ -356,7 +371,7 @@ function createPage() {
       build: __BENCHMARK_BUILD__,
       platform: host.name,
       device: host.device(),
-      settings: { warmups, repetitions, pauseMs, staggerMs: 30 },
+      settings: { warmups, repetitions, pauseMs, busyMs, staggerMs: 30 },
       cases: [] as unknown[],
       completed: false,
       error: undefined as string | undefined,
@@ -382,6 +397,7 @@ function createPage() {
         await pause(1000)
         const plain = await measure(rows, false, native)
         const diagnostic = await measure(rows, true, native)
+        const afterBusy = await measure(rows, false, native, busyMs)
         const workload = await inspectTracks(rows, native)
         reset(rows)
         await pause(pauseMs)
@@ -396,6 +412,7 @@ function createPage() {
           rows: count,
           plain,
           diagnostic,
+          afterBusy,
           workload,
           completionVerified: true,
         })

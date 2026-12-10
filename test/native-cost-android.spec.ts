@@ -4,7 +4,7 @@ import { animate } from '../src/index.js'
 import { setDriver } from '../src/driver/index.js'
 import { createAndroidDriver } from '../src/driver/android.js'
 import { createView } from './helpers.js'
-import { expectWithinBudget, type Cost } from './native-cost.js'
+import { countSampledCurves, expectWithinBudget, type Cost } from './native-cost.js'
 
 vi.mock('@nativescript/core', async () => ({
   ...(await import('./shims/core.js')),
@@ -157,7 +157,7 @@ beforeEach(() => {
       },
     },
   })
-  setDriver(createAndroidDriver())
+  setDriver(countSampledCurves(createAndroidDriver(), cost))
 })
 
 afterEach(() => {
