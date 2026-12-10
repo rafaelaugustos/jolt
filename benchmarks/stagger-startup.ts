@@ -169,6 +169,7 @@ interface Sample {
   totalMs: number
   driverMs?: number
   outsideDriverMs?: number
+  otherDriverCalls?: Record<string, { calls: number; ms: number }>
 }
 
 function summary(values: number[]) {
@@ -204,8 +205,25 @@ function reset(rows: Label[]) {
 
 async function measure(rows: Label[], instrumented: boolean, native: Driver) {
   let driverMs = 0
+  let otherDriverCalls: Record<string, { calls: number; ms: number }> = {}
+  const timed = (name: string, method: (...args: unknown[]) => unknown) =>
+    function (this: unknown, ...args: unknown[]) {
+      const start = now()
+      try {
+        return method.apply(native, args)
+      } finally {
+        const entry = (otherDriverCalls[name] ??= { calls: 0, ms: 0 })
+        entry.calls++
+        entry.ms += now() - start
+      }
+    }
   const driver: Driver = {
-    ...native,
+    ...(Object.fromEntries(
+      Object.entries(native).map(([name, value]) => [
+        name,
+        typeof value === 'function' && name !== 'now' ? timed(name, value) : value,
+      ]),
+    ) as unknown as Driver),
     play(...args) {
       const start = now()
       const handle = native.play(...args)
@@ -221,6 +239,7 @@ async function measure(rows: Label[], instrumented: boolean, native: Driver) {
       await pause(pauseMs)
       assertReady(rows)
       driverMs = 0
+      otherDriverCalls = {}
       const start = now()
       const animation = animate(rows, 'fadeInUp', { stagger: 30 })
       const totalMs = now() - start
@@ -230,7 +249,7 @@ async function measure(rows: Label[], instrumented: boolean, native: Driver) {
       if (i >= 0) {
         samples.push(
           instrumented
-            ? { totalMs, driverMs, outsideDriverMs: totalMs - driverMs }
+            ? { totalMs, driverMs, outsideDriverMs: totalMs - driverMs, otherDriverCalls }
             : { totalMs },
         )
       }
@@ -242,6 +261,23 @@ async function measure(rows: Label[], instrumented: boolean, native: Driver) {
         ? {
             driverMs: summary(samples.map((sample) => sample.driverMs!)),
             outsideDriverMs: summary(samples.map((sample) => sample.outsideDriverMs!)),
+            otherDriverCalls: Object.fromEntries(
+              [
+                ...new Set(
+                  samples.flatMap((sample) => Object.keys(sample.otherDriverCalls!)),
+                ),
+              ].map((name) => [
+                name,
+                {
+                  calls: summary(
+                    samples.map((sample) => sample.otherDriverCalls![name]?.calls ?? 0),
+                  ),
+                  ms: summary(
+                    samples.map((sample) => sample.otherDriverCalls![name]?.ms ?? 0),
+                  ),
+                },
+              ]),
+            ),
           }
         : {}),
     }
