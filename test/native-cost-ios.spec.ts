@@ -3,7 +3,7 @@ import { animate } from '../src/index.js'
 import { setDriver } from '../src/driver/index.js'
 import { createIOSDriver } from '../src/driver/ios.js'
 import { createView } from './helpers.js'
-import { expectWithinBudget, type Cost } from './native-cost.js'
+import { countSampledCurves, expectWithinBudget, type Cost } from './native-cost.js'
 
 let cost: Cost
 let distinct: Set<string>
@@ -65,7 +65,7 @@ beforeEach(() => {
     setCompletionBlock() {},
     commit() {},
   })
-  setDriver(createIOSDriver())
+  setDriver(countSampledCurves(createIOSDriver(), cost))
 })
 
 afterEach(() => {

@@ -5,7 +5,8 @@
     "values": 3800,
     "distinctArrays": 4,
     "layerSubmissions": 100,
-    "transactions": 100
+    "transactions": 100,
+    "sampledCurves": 2
   },
   "fadeInUp-stagger-200": {
     "animations": 400,
@@ -13,6 +14,7 @@
     "values": 15200,
     "distinctArrays": 4,
     "layerSubmissions": 400,
-    "transactions": 400
+    "transactions": 400,
+    "sampledCurves": 2
   }
 }
