@@ -1,0 +1,14 @@
+{
+  "fadeInUp-stagger-50": {
+    "factoryCalls": 100,
+    "arrays": 200,
+    "values": 3800,
+    "distinctArrays": 4
+  },
+  "fadeInUp-stagger-200": {
+    "factoryCalls": 400,
+    "arrays": 800,
+    "values": 15200,
+    "distinctArrays": 4
+  }
+}
