@@ -49,6 +49,7 @@ interface Motion {
   times: number[]
   values: number[]
   sampling?: SampledCurve['sampling']
+  arrival?: number
 }
 
 const SAMPLES_PER_SECOND = 60
@@ -57,7 +58,6 @@ const ARRIVAL_TOLERANCE = 0.05
 const SHARED_MOTIONS = 64
 
 const motions = new Map<string, Motion>()
-const arrivals = new WeakMap<Motion, number>()
 const easingIds = new WeakMap<EasingFunction, number>()
 let nextEasingId = 0
 
@@ -115,10 +115,13 @@ function shareMotion(key: string, motion: Motion) {
   if (motions.size > SHARED_MOTIONS) motions.delete(motions.keys().next().value!)
 }
 
+/** Sampling benchmarks measure the work itself, not a shared result. */
+export function forgetSharedMotions() {
+  motions.clear()
+}
+
 function sharedArrival(motion: Motion) {
-  let time = arrivals.get(motion)
-  if (time === undefined) arrivals.set(motion, (time = arrival(motion)))
-  return time
+  return (motion.arrival ??= arrival(motion))
 }
 
 export function createTrack(

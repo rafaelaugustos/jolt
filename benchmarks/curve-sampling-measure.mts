@@ -1,3 +1,4 @@
+import { forgetSharedMotions } from '../src/core/track.js'
 import { createTrack, type Track } from '../src/track.js'
 import { resolveTransition } from '../src/transition.js'
 import { configure } from '../src/config.js'
@@ -25,7 +26,10 @@ export function denseError(track: Track) {
 }
 const results = samplingCases.map((c) => {
   const resolved = resolveTransition(c.transition, c.property, c.frames.length)
-  const make = () => createTrack(c.property, c.frames, resolved, c.velocity ?? 0)
+  const make = () => {
+    forgetSharedMotions()
+    return createTrack(c.property, c.frames, resolved, c.velocity ?? 0)
+  }
   for (let i = 0; i < 300; i++) make()
   const measurements = []
   let count = 0
