@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import type { demo } from './fixture.js'
+import type {} from '../web-shared/features.js'
 declare global {
   interface Window {
     demo: typeof demo
@@ -56,7 +57,7 @@ test('repeated paused rolling replacements keep presentation depth and cleanup b
     window.demo.setup('roll')
     const target = document.querySelector<HTMLElement>('#text')!
     for (let i = 0; i < 80; i++) {
-      const animation = window.demo.runtime.rollTo(target, i + 100)
+      const animation = jolt.rollTo(window.demo.runtime, target, i + 100)
       animation.pause()
       animation.progress = 0.1
     }
@@ -153,7 +154,7 @@ test('all gradient geometries render and resize without taking application backg
       const el = document.querySelector<HTMLElement>('#surface')!
       window.demo.gradient.dispose()
       el.style.backgroundImage = 'linear-gradient(black,white)'
-      const g = window.demo.scope.gradient(el, {
+      const g = jolt.gradient(window.demo.scope, el, {
         type,
         colors: ['#ff0080', '#7928ca00'],
         radius: 0.5,
@@ -187,7 +188,7 @@ test('gradient bindings suspend demand, borrow values, resume and preserve newer
 }) => {
   const result = await page.evaluate(async () => {
     const { runtime, gradient, scope } = window.demo
-    const angle = runtime.motionValue(30)
+    const angle = jolt.motionValue(runtime, 30)
     const off = gradient.bind({ angle })
     angle.set(90)
     await window.demo.frame()
@@ -199,7 +200,7 @@ test('gradient bindings suspend demand, borrow values, resume and preserve newer
     scope.resume()
     await window.demo.frame()
     const resumed = getComputedStyle(document.querySelector('#surface')!).backgroundImage
-    const newer = runtime.motionValue(180)
+    const newer = jolt.motionValue(runtime, 180)
     gradient.bind({ angle: newer })
     off()
     newer.set(200)
@@ -225,7 +226,7 @@ test('gradient binding rejects foreign values and leaves no demand after disposa
     } catch {
       rejected = true
     }
-    const v = runtime.motionValue(0)
+    const v = jolt.motionValue(runtime, 0)
     const color = v.to([0, 1], ['red', 'blue'])
     gradient.bind({ colors: [color, 'white'] })
     runtime.animate(v, 1, { duration: 100 })
@@ -280,7 +281,7 @@ test('all loader styles preserve authored content and mask and honor reduced mot
         target = document.querySelector<HTMLElement>('#surface')!
       target.style.clipPath = 'inset(4px round 14px)'
       const before = target.querySelector('#text')
-      const effect = runtime.loader(target, { style })
+      const effect = jolt.loader(runtime, target, { style })
       runtime.configure({ reducedMotion: 'always' })
       const staticFrame = document.getAnimations().every((a) => a.playState === 'paused')
       effect()
@@ -306,7 +307,7 @@ test('loading replacement is transactional and target removal cleans runtime res
     const el = document.querySelector<HTMLElement>('#text')!
     let rejected = false
     try {
-      window.demo.runtime.shimmer(el, { duration: -1 })
+      jolt.shimmer(window.demo.runtime, el, { duration: -1 })
     } catch {
       rejected = true
     }
@@ -336,10 +337,10 @@ test('circular conceal/reveal preserve layout, masks and semantic content', asyn
     window.demo.setup('reveal')
     const target = document.querySelector<HTMLElement>('#surface')!,
       before = target.getBoundingClientRect().height
-    const first = window.demo.scope.conceal(target, { duration: 50 })
+    const first = jolt.conceal(window.demo.scope, target, { duration: 50 })
     await first
     const hidden = getComputedStyle(target).visibility
-    const second = window.demo.scope.reveal(target, { duration: 50 })
+    const second = jolt.reveal(window.demo.scope, target, { duration: 50 })
     await second
     return {
       hidden,
@@ -363,11 +364,11 @@ test('circular reversal begins at the displayed circle and reports cancellation'
   const result = await page.evaluate(async () => {
     window.demo.setup('reveal')
     const target = document.querySelector<HTMLElement>('#surface')!
-    const first = window.demo.runtime.conceal(target, { duration: 1000 })
+    const first = jolt.conceal(window.demo.runtime, target, { duration: 1000 })
     first.pause()
     first.progress = 0.45
     const before = getComputedStyle(target).clipPath
-    const second = window.demo.runtime.reveal(target, { duration: 1000 })
+    const second = jolt.reveal(window.demo.runtime, target, { duration: 1000 })
     second.pause()
     second.progress = 0
     const after = getComputedStyle(target).clipPath
@@ -390,7 +391,7 @@ test('reveal intersects authored clip paths and restores app changes on cancella
     window.demo.setup('reveal')
     const el = document.querySelector<HTMLElement>('#surface')!
     el.style.clipPath = 'inset(12px round 8px)'
-    const run = window.demo.runtime.conceal(el, { duration: 1000 })
+    const run = jolt.conceal(window.demo.runtime, el, { duration: 1000 })
     run.pause()
     run.progress = 0.5
     const mask = el.style.maskImage,
@@ -415,7 +416,10 @@ test('text entrance preserves the original node, shapes Unicode and clears acces
     el.dir = 'rtl'
     const original = el.firstChild,
       width = el.getBoundingClientRect().width
-    const animation = window.demo.scope.animateText(el, { duration: 80, stagger: 1 })
+    const animation = jolt.animateText(window.demo.scope, el, {
+      duration: 80,
+      stagger: 1,
+    })
     animation.pause()
     animation.progress = 0.4
     const hidden = [...el.querySelectorAll('[data-jolt-effect]')].every(
@@ -448,7 +452,7 @@ test('text replacement and resize reveal current content without leaving observe
     window.demo.setup('text')
     const el = document.querySelector<HTMLElement>('#text')!
     const node = el.firstChild as Text
-    const run = window.demo.runtime.animateText(el, { duration: 1200 })
+    const run = jolt.animateText(window.demo.runtime, el, { duration: 1200 })
     node.data = 'New application text'
     await window.demo.frame()
     return {
@@ -477,12 +481,12 @@ test('rolling numbers format negative decimals and digit changes while retaining
     window.demo.setup('roll')
     const el = document.querySelector<HTMLElement>('#text')!,
       node = el.firstChild
-    const first = window.demo.scope.rollTo(el, -12.34, {
+    const first = jolt.rollTo(window.demo.scope, el, -12.34, {
       format: (n) => `€${n.toFixed(2)}`,
       duration: 80,
     })
     await first
-    const second = window.demo.scope.rollTo(el, 98765.43, {
+    const second = jolt.rollTo(window.demo.scope, el, 98765.43, {
       format: (n) => `€${n.toFixed(2)}`,
       duration: 80,
     })
@@ -506,10 +510,10 @@ test('rolling interruption retains an actual presentation snapshot and settles t
   const result = await page.evaluate(async () => {
     window.demo.setup('roll')
     const el = document.querySelector<HTMLElement>('#text')!
-    const first = window.demo.runtime.rollTo(el, 99999, { duration: 1000 })
+    const first = jolt.rollTo(window.demo.runtime, el, 99999, { duration: 1000 })
     first.pause()
     first.progress = 0.35
-    const second = window.demo.runtime.rollTo(el, 12, { duration: 1000 })
+    const second = jolt.rollTo(window.demo.runtime, el, 12, { duration: 1000 })
     second.pause()
     const snapshots = el.querySelectorAll('[data-jolt-effect="text-snapshot"]').length
     second.progress = 1
@@ -539,13 +543,13 @@ test('invalid text options preserve current text and reduced motion reaches the 
       before = el.textContent
     let invalid = false
     try {
-      window.demo.runtime.rollTo(el, 22, { bounce: 8 })
+      jolt.rollTo(window.demo.runtime, el, 22, { bounce: 8 })
     } catch {
       invalid = true
     }
     const preserved = el.textContent === before
     window.demo.runtime.configure({ reducedMotion: 'always' })
-    const run = window.demo.scope.rollTo(el, 300)
+    const run = jolt.rollTo(window.demo.scope, el, 300)
     await run
     await window.demo.frame()
     return {
@@ -573,10 +577,10 @@ test('all visual resources are released by runtime disposal including paused ani
     const { runtime, scope } = window.demo
     const surface = document.querySelector<HTMLElement>('#surface')!,
       text = document.querySelector<HTMLElement>('#text')!
-    scope.gradient(surface, { type: 'conic', colors: ['red', 'blue'] })
-    scope.loader(surface)
-    scope.shimmer(surface)
-    const textRun = scope.animateText(text, { duration: 1000 })
+    jolt.gradient(scope, surface, { type: 'conic', colors: ['red', 'blue'] })
+    jolt.loader(scope, surface)
+    jolt.shimmer(scope, surface)
+    const textRun = jolt.animateText(scope, text, { duration: 1000 })
     scope.suspend()
     runtime.dispose()
     await window.demo.frame()

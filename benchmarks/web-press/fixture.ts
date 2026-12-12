@@ -1,5 +1,9 @@
 import { createWebRuntime, type WebPress } from '../../src/web/public.js'
 import { createWebRuntime as createInternalRuntime } from '../../src/web/runtime.js'
+import { press } from '../../src/web/entries/press.js'
+import { exposeFeatures } from '../web-shared/features.js'
+
+exposeFeatures()
 
 const button = document.querySelector<HTMLButtonElement>('#card')!
 const status = document.querySelector<HTMLElement>('#status')!
@@ -15,7 +19,7 @@ const reset = () => {
   button.disabled = false
   base = 1.1
   motion.set(button, { scale: base })
-  feedback = motion.press(button)
+  feedback = press(motion, button)
   render('Hold the button, then press G to retarget the application.')
 }
 reset()

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 const errors = new WeakMap<Page, string[]>()
 test.beforeEach(async ({ page }) => {
   errors.set(page, [])
@@ -111,7 +112,7 @@ test('timeline pauses current children and future callbacks, then completes both
 }) => {
   const out = await page.evaluate(async () => {
     let calls = 0
-    const value = rt.motionValue(0)
+    const value = jolt.motionValue(rt, 0)
     const group = rt.timeline([
       [value, [0, 100], { duration: 240, ease: 'linear' }],
       {
@@ -290,7 +291,7 @@ test('aggregate progress reads the same finite timeline clock and stops observat
     const child = rt.animate(target, { x: 100 }, { duration: 160, ease: 'linear' })
     await child.ready
     const group = rt.timeline([() => child])
-    const progress = rt.playbackProgress(group),
+    const progress = jolt.playbackProgress(rt, group),
       samples: number[] = []
     const off = progress.subscribe((p) => samples.push(p))
     group.pause()

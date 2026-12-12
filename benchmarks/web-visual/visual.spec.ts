@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 const errors = new WeakMap<Page, string[]>()
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 test.beforeEach(async ({ page }) => {
   errors.set(page, [])
   page.on('pageerror', (error) => errors.get(page)!.push(String(error)))
@@ -80,13 +81,13 @@ test('continuous perceptual color and radius bindings keep press and release cle
   page,
 }) => {
   await page.evaluate(() => {
-    const input = rt.motionValue(0)
-    rt.bind(target, {
+    const input = jolt.motionValue(rt, 0)
+    jolt.bind(rt, target, {
       backgroundColor: input.to([0, 1], ['red', 'blue']),
       borderTopLeftRadius: input.to([0, 1], [0, 30]),
       scale: input.to([0, 1], [1, 1.2]),
     })
-    rt.press(target)
+    jolt.press(rt, target)
     input.set(0.5)
   })
   await expect
@@ -109,7 +110,8 @@ test('real width and auto height reflow text and restore semantic auto', async (
     target.style.cssText =
       'width:240px;height:40px;overflow:hidden;display:block;flex:none'
     target.textContent = 'Real text reflows through width changes. '.repeat(8)
-    const a = rt.animateSize(
+    const a = jolt.animateSize(
+      rt,
       target,
       { width: 120, height: 'auto' },
       { duration: 500, ease: 'linear' },
@@ -155,7 +157,8 @@ test('size interruption keeps current pixels, pause is idle, auto remeasures new
     target.style.cssText =
       'width:200px;height:50px;display:block;flex:none;overflow:hidden'
     target.textContent = 'Short text'
-    const first = rt.animateSize(
+    const first = jolt.animateSize(
+      rt,
       target,
       { height: 240 },
       { duration: 500, ease: 'linear' },
@@ -164,7 +167,8 @@ test('size interruption keeps current pixels, pause is idle, auto remeasures new
     first.pause()
     const held = target.offsetHeight
     const idle = rt.inspect(target).scheduler.pending
-    const second = rt.animateSize(
+    const second = jolt.animateSize(
+      rt,
       target,
       { height: 'auto' },
       () => {
@@ -198,13 +202,18 @@ test('size restores both axes on removal and respects external ownership', async
 }) => {
   const result = await page.evaluate(async () => {
     target.style.cssText = 'width:200px;height:50px;flex:none'
-    const a = rt.animateSize(target, { width: 100, height: 220 }, { duration: 1000 })
+    const a = jolt.animateSize(
+      rt,
+      target,
+      { width: 100, height: 220 },
+      { duration: 1000 },
+    )
     await new Promise((r) => setTimeout(r, 40))
     target.style.width = '177px'
     await a.finished
     const external = target.style.width,
       restored = target.style.height
-    const b = rt.animateSize(target, { height: 300 }, { duration: 1000 })
+    const b = jolt.animateSize(rt, target, { height: 300 }, { duration: 1000 })
     target.remove()
     const removed = await b.finished
     return {
@@ -232,9 +241,10 @@ test('FLIP preserves visual position and size across reorder and resize', async 
     const other = lab.makeTarget()
     target.style.transformOrigin = '20% 70%'
     rt.set(target, { scale: 1.1 })
-    rt.press(target)
+    jolt.press(rt, target)
     const before = target.getBoundingClientRect()
-    const motion = rt.animateLayout(
+    const motion = jolt.animateLayout(
+      rt,
       parent,
       () => {
         parent.append(target)
@@ -271,7 +281,8 @@ test('FLIP interruption recaptures the live pose, insertion fades and stopping s
     const parent = document.querySelector('#stage')! as HTMLElement
     parent.style.position = 'relative'
     lab.makeTarget()
-    const first = rt.animateLayout(
+    const first = jolt.animateLayout(
+      rt,
       parent,
       () => {
         parent.append(target)
@@ -280,7 +291,8 @@ test('FLIP interruption recaptures the live pose, insertion fades and stopping s
     )
     await new Promise((r) => setTimeout(r, 100))
     const before = target.getBoundingClientRect().x
-    const second = rt.animateLayout(
+    const second = jolt.animateLayout(
+      rt,
       parent,
       () => {
         parent.prepend(target)
@@ -314,11 +326,12 @@ test('scene coordinates nested element, color, radius and numeric value tracks w
   page,
 }) => {
   const result = await page.evaluate(async () => {
-    const input = rt.motionValue(0),
+    const input = jolt.motionValue(rt, 0),
       other = lab.makeTarget()
-    rt.bind(other, { x: input })
-    rt.press(target)
-    const scene = rt.seekableTimeline(
+    jolt.bind(rt, other, { x: input })
+    jolt.press(rt, target)
+    const scene = jolt.seekableTimeline(
+      rt,
       [
         {
           target,
@@ -377,8 +390,9 @@ test('scene partial takeover keeps unrelated channels and stale completion canno
   page,
 }) => {
   const result = await page.evaluate(async () => {
-    const input = rt.motionValue(0)
-    const scene = rt.seekableTimeline(
+    const input = jolt.motionValue(rt, 0)
+    const scene = jolt.seekableTimeline(
+      rt,
       [
         {
           target,
@@ -415,12 +429,12 @@ test('value-only scene finishes, cancels and disposes without retained frames', 
   page,
 }) => {
   const result = await page.evaluate(async () => {
-    const input = rt.motionValue(0)
-    const a = rt.seekableTimeline([
+    const input = jolt.motionValue(rt, 0)
+    const a = jolt.seekableTimeline(rt, [
       { value: input, keyframes: [0, 10], transition: { duration: 60 } },
     ])
     const completed = await a.finished
-    const b = rt.seekableTimeline([
+    const b = jolt.seekableTimeline(rt, [
       { value: input, keyframes: [10, 20], transition: { duration: 2000 } },
     ])
     input.dispose()
@@ -509,16 +523,16 @@ test('color source teardown holds latest paint, rejects foreign nodes and does n
   page,
 }) => {
   const result = await page.evaluate(async () => {
-    const input = rt.motionValue(0),
+    const input = jolt.motionValue(rt, 0),
       color = input.to([1, 0], ['blue', 'red'])
-    rt.bind(target, { backgroundColor: color })
+    jolt.bind(rt, target, { backgroundColor: color })
     input.set(0.8)
     await new Promise<void>((r) => requestAnimationFrame(() => r()))
     const before = getComputedStyle(target).backgroundColor
     const other = lab.createWebRuntime(document)
     let rejected = false
     try {
-      other.bind(lab.makeTarget(), { backgroundColor: color })
+      jolt.bind(other, lab.makeTarget(), { backgroundColor: color })
     } catch {
       rejected = true
     }
@@ -552,7 +566,8 @@ for (const display of ['block', 'grid', 'flex'] as const)
         'box-sizing:content-box;display:block;width:120px;height:50px;padding:10px;border:4px solid;min-width:80px;max-width:210px;flex:0 0 auto'
       const sibling = lab.makeTarget()
       sibling.style.flex = '1 1 auto'
-      const done = await rt.animateSize(
+      const done = await jolt.animateSize(
+        rt,
         target,
         { width: 300, height: 100 },
         { duration: 80 },
@@ -576,7 +591,12 @@ test('size completion preserves other finite motion across changing transform or
   const result = await page.evaluate(async () => {
     target.style.flex = 'none'
     const move = rt.animate(target, { x: [0, 100] }, { duration: 250, ease: 'linear' })
-    const size = rt.animateSize(target, { width: 250, height: 180 }, { duration: 60 })
+    const size = jolt.animateSize(
+      rt,
+      target,
+      { width: 250, height: 180 },
+      { duration: 60 },
+    )
     await size.finished
     const x = rt.inspect(target).pose!.x
     const moved = await move.finished
@@ -591,9 +611,15 @@ test('live reduced motion settles a paused intrinsic operation and active spatia
 }) => {
   const result = await page.evaluate(async () => {
     target.style.flex = 'none'
-    const size = rt.animateSize(target, { width: 240, height: 180 }, { duration: 1000 })
+    const size = jolt.animateSize(
+      rt,
+      target,
+      { width: 240, height: 180 },
+      { duration: 1000 },
+    )
     size.pause()
-    const scene = rt.seekableTimeline(
+    const scene = jolt.seekableTimeline(
+      rt,
       [
         {
           target,
@@ -628,12 +654,12 @@ test('invalid size mutation and options do not cancel a running operation', asyn
 }) => {
   const result = await page.evaluate(async () => {
     target.style.flex = 'none'
-    const op = rt.animateSize(target, { height: 200 }, { duration: 100 })
+    const op = jolt.animateSize(rt, target, { height: 200 }, { duration: 100 })
     let errors = 0
     for (const call of [
-      () => rt.animateSize(target, { height: -1 }),
-      () => rt.animateSize(target, { height: 10 }, async () => {}),
-      () => rt.animateSize(target, { height: 100 }, { repeat: 2 } as never),
+      () => jolt.animateSize(rt, target, { height: -1 }),
+      () => jolt.animateSize(rt, target, { height: 10 }, async () => {}),
+      () => jolt.animateSize(rt, target, { height: 100 }, { repeat: 2 } as never),
     ])
       try {
         call()
@@ -651,11 +677,17 @@ test('empty layout and runtime disposal release pending observers and operations
     rt.release(target)
     target.remove()
     const parent = document.querySelector('#stage')! as HTMLElement
-    const empty = await rt.animateLayout(parent).finished
+    const empty = await jolt.animateLayout(rt, parent).finished
     const clean = rt.inspect(parent)
     target = lab.makeTarget()
-    const size = rt.animateSize(target, { width: 250, height: 300 }, { duration: 1000 })
-    const layout = rt.animateLayout(
+    const size = jolt.animateSize(
+      rt,
+      target,
+      { width: 250, height: 300 },
+      { duration: 1000 },
+    )
+    const layout = jolt.animateLayout(
+      rt,
       parent,
       () => {
         parent.append(lab.makeTarget())
@@ -691,7 +723,8 @@ test('FLIP handles nested 2D transforms, noncentral origins and actual hit geome
     lab.makeTarget()
     rt.set(target, { scale: 1.1, rotate: 5 })
     const before = target.getBoundingClientRect()
-    const op = rt.animateLayout(
+    const op = jolt.animateLayout(
+      rt,
       parent,
       () => {
         parent.append(target)
@@ -725,7 +758,8 @@ test('position-only FLIP and disabled insertion keep the requested contract', as
   const result = await page.evaluate(async () => {
     const parent = document.querySelector('#stage')! as HTMLElement
     lab.makeTarget()
-    const op = rt.animateLayout(
+    const op = jolt.animateLayout(
+      rt,
       parent,
       () => {
         parent.append(target)
@@ -750,20 +784,20 @@ test('scene invalid setup is atomic and cross-runtime values stay isolated', asy
     a.pause()
     a.progress = 0.3
     const other = lab.createWebRuntime(document),
-      input = other.motionValue(0)
+      input = jolt.motionValue(other, 0)
     let errors = 0
     for (const call of [
       () =>
-        rt.seekableTimeline([
+        jolt.seekableTimeline(rt, [
           { target, keyframes: { x: [0, 50] } },
           { value: input, keyframes: [0, 1] },
         ]),
       () =>
-        rt.seekableTimeline([
+        jolt.seekableTimeline(rt, [
           { target, keyframes: { x: [0, 2] } },
           { target, keyframes: { x: [3, 4] } },
         ]),
-      () => rt.seekableTimeline([{ target, keyframes: { x: [null, 2] } }]),
+      () => jolt.seekableTimeline(rt, [{ target, keyframes: { x: [null, 2] } }]),
     ])
       try {
         call()
@@ -783,8 +817,9 @@ test('scene repeats and delayed layers share a clock while held press stays inde
 }) => {
   const result = await page.evaluate(async () => {
     rt.set(target, { scale: 1.2 })
-    const press = rt.press(target)
-    const scene = rt.seekableTimeline(
+    const press = jolt.press(rt, target)
+    const scene = jolt.seekableTimeline(
+      rt,
       [
         {
           target,
@@ -829,7 +864,12 @@ for (const mode of ['grow', 'shrink'] as const)
       const sibling = lab.makeTarget()
       sibling.style.cssText = target.style.cssText
       const start = target.getBoundingClientRect().width
-      const op = rt.animateSize(target, { width: 300 }, { duration: 120, ease: 'linear' })
+      const op = jolt.animateSize(
+        rt,
+        target,
+        { width: 300 },
+        { duration: 120, ease: 'linear' },
+      )
       const first = target.getBoundingClientRect().width
       const done = await op.finished,
         end = target.getBoundingClientRect().width,
@@ -850,10 +890,11 @@ test('content-box border width can change the pivot while color bindings and sce
 }) => {
   const result = await page.evaluate(async () => {
     target.style.boxSizing = 'content-box'
-    const value = rt.motionValue(0),
+    const value = jolt.motionValue(rt, 0),
       color = value.to([0, 1], ['red', 'blue'])
-    rt.bind(target, { backgroundColor: color })
-    const scene = rt.seekableTimeline(
+    jolt.bind(rt, target, { backgroundColor: color })
+    const scene = jolt.seekableTimeline(
+      rt,
       [
         { value, keyframes: [0, 1], transition: { duration: 120, ease: 'linear' } },
         {
@@ -936,7 +977,8 @@ test('interrupting a size-changing FLIP preserves the displayed dimensions and p
     const parent = document.querySelector('#stage')! as HTMLElement
     lab.makeTarget()
     target.style.transformOrigin = '0% 100%'
-    const first = rt.animateLayout(
+    const first = jolt.animateLayout(
+      rt,
       parent,
       () => {
         target.style.width = '300px'
@@ -946,7 +988,8 @@ test('interrupting a size-changing FLIP preserves the displayed dimensions and p
     )
     await new Promise((r) => setTimeout(r, 180))
     const before = target.getBoundingClientRect()
-    const second = rt.animateLayout(
+    const second = jolt.animateLayout(
+      rt,
       parent,
       () => {
         parent.append(target)
@@ -984,9 +1027,9 @@ test('unresolved mapping colors fail atomically instead of reusing a previous ca
   page,
 }) => {
   const result = await page.evaluate(() => {
-    const input = rt.motionValue(0)
+    const input = jolt.motionValue(rt, 0)
     const good = input.to([0, 1], ['red', 'blue'])
-    rt.bind(target, { backgroundColor: good })
+    jolt.bind(rt, target, { backgroundColor: good })
     let failed = false
     try {
       input.to([0, 1], ['red', 'var(--missing-color)'])

@@ -1,7 +1,8 @@
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { bottomSheet } from '@rafaelaugusto/jolt/web/bottom-sheet'
 
 const motion = createWebRuntime()
-motion.bottomSheet(document.querySelector('.sheet'), {
+bottomSheet(motion, document.querySelector('.sheet'), {
   host: document.body,
   handle: document.querySelector('.handle'),
   snap: ['40%', '100%'],

@@ -7,6 +7,17 @@ import type {
   WebImageEffect,
   WebAnimation,
 } from '../../src/web/public.js'
+import {
+  particles,
+  confetti,
+  liquid,
+  imageEffect,
+} from '../../src/web/entries/effects.js'
+import { blur } from '../../src/web/entries/blur.js'
+import { shape } from '../../src/web/entries/shapes.js'
+import { exposeFeatures } from '../web-shared/features.js'
+
+exposeFeatures()
 
 const runtime = createWebRuntime(document)
 const surface = document.querySelector<HTMLElement>('#surface')!
@@ -103,7 +114,7 @@ function reset(next = mode) {
 function start() {
   if (scope.disposed) scope = runtime.scope()
   if (mode === 'particles')
-    owner = scope.particles(surface, {
+    owner = particles(scope, surface, {
       source: 'bottom',
       shape: alternate ? 'ring' : 'circle',
       colors: ['#c4a9ff', '#67e8f9', '#fff0a3'],
@@ -113,9 +124,9 @@ function start() {
       velocity: 100,
       spread: 60,
     })
-  if (mode === 'confetti') owner = scope.confetti(inside, { count: 110 })
+  if (mode === 'confetti') owner = confetti(scope, inside, { count: 110 })
   if (mode === 'blur') {
-    if (!owner || owner.disposed) owner = scope.blur(surface)
+    if (!owner || owner.disposed) owner = blur(scope, surface)
     playback = (owner as WebBlur).animate(alternate ? 0 : 0.8, {
       duration: 1800,
       ease: 'linear',
@@ -123,7 +134,7 @@ function start() {
   }
   if (mode === 'shape') {
     if (!owner || owner.disposed)
-      owner = scope.shape(surface, {
+      owner = shape(scope, surface, {
         d: paths[0]!,
         viewBox: [0, 0, 100, 120],
         fill: '#6848a8',
@@ -135,11 +146,11 @@ function start() {
       { duration: 1800, ease: 'linear' },
     )
   }
-  if (mode === 'liquid') owner = scope.liquid(photo, { intensity: 1, duration: 4000 })
+  if (mode === 'liquid') owner = liquid(scope, photo, { intensity: 1, duration: 4000 })
   if (mode === 'image') {
     const effect = ['ripple', 'dissolve', 'distortion'][imageMode % 3] as
       'ripple' | 'dissolve' | 'distortion'
-    owner = scope.imageEffect(photo, effect, {
+    owner = imageEffect(scope, photo, effect, {
       amplitude: 50,
       radius: 160,
       duration: 2200,

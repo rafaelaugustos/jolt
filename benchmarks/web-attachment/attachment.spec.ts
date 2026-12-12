@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 
 test('cancelled detached enters never finish a newer transition', async ({ page }) => {
   await page.goto('/?test')
@@ -56,7 +57,7 @@ for (const directive of [false, true]) {
       window.app = lab.mountDetached(directive)
       let rejected = false
       try {
-        app.runtime.viewportEnter(app.target!)
+        jolt.viewportEnter(app.runtime, app.target!)
       } catch {
         rejected = true
       }

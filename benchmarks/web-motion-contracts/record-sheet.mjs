@@ -14,7 +14,15 @@ const photo = readFileSync(resolve(root, 'demo/src/assets/image-target.png')).to
   'base64',
 )
 const bundle = await build({
-  entryPoints: [resolve(root, 'src/web/public.ts')],
+  stdin: {
+    contents: [
+      "export * from './src/web/public.ts'",
+      "export { bottomSheet } from './src/web/entries/bottom-sheet.ts'",
+      "export { zoomable } from './src/web/entries/zoom.ts'",
+    ].join('\n'),
+    resolveDir: root,
+    loader: 'ts',
+  },
   globalName: 'Jolt',
   format: 'iife',
   bundle: true,
@@ -41,7 +49,7 @@ try {
     await document.querySelector('img').decode()
     const get = (id) => document.getElementById(id)
     const runtime = Jolt.createWebRuntime(document, { reducedMotion: 'never' })
-    const sheet = runtime.bottomSheet(get('panel'), {
+    const sheet = Jolt.bottomSheet(runtime, get('panel'), {
       host: get('host'),
       content: get('content'),
       handle: get('grip'),
@@ -49,7 +57,7 @@ try {
       dismissible: false,
       spring: { duration: 850, bounce: 0 },
     })
-    const zoom = runtime.zoomable(get('photo'), {
+    const zoom = Jolt.zoomable(runtime, get('photo'), {
       viewport: get('viewport'),
       dismiss: false,
     })

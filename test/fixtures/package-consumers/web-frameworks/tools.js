@@ -2,6 +2,8 @@ import { createWebRuntime } from '@rafaelaugusto/jolt/web'
 import { createMotionInspector } from '@rafaelaugusto/jolt/web/inspector'
 import { animate, press, createActions } from '@rafaelaugusto/jolt/web/svelte'
 import { replaySensor } from '@rafaelaugusto/jolt/web/testing'
+import { sensor } from '@rafaelaugusto/jolt/web/sensors'
+import { bind, springValue } from '@rafaelaugusto/jolt/web/values'
 
 const runtime = createWebRuntime(document)
 const owners = new Set()
@@ -22,7 +24,7 @@ const plot = () => {
   document.querySelector('[data-plot]').innerHTML = inspector.plot('card', 'x')
 }
 function make(kind = 'acceleration', options = {}) {
-  const source = runtime.sensor(kind, options),
+  const source = sensor(runtime, kind, options),
     off = source.x.subscribe(() => {})
   owners.add(source)
   return { source, off }
@@ -40,12 +42,12 @@ function reset() {
 document.querySelector('[data-replay]').onclick = () => {
   reset()
   inspector.clearSamples()
-  source = runtime.sensor('acceleration', { reducedMotion: 'continue' })
-  drawing = runtime.springValue(source.x.to([-1, 1], [-110, 110]), {
+  source = sensor(runtime, 'acceleration', { reducedMotion: 'continue' })
+  drawing = springValue(runtime, source.x.to([-1, 1], [-110, 110]), {
     stiffness: 180,
     damping: 26,
   })
-  binding = runtime.bind(node, { x: drawing })
+  binding = bind(runtime, node, { x: drawing })
   replay = replaySensor(source, samples)
   document.querySelector('[data-status]').textContent =
     'Synthetic replay · m/s² · no physical sensor claim'
@@ -96,6 +98,7 @@ document.querySelector('[data-preset]').onclick = () => {
 window.tools = {
   animate,
   press,
+  sensor,
   createActions,
   runtime,
   inspector,

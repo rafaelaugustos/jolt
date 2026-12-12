@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import type { demo } from './fixture.js'
+import type {} from '../web-shared/features.js'
 declare global {
   interface Window {
     board: ReturnType<typeof demo.layoutHandoff>
@@ -161,7 +162,8 @@ test('a fast FLIP holds the presented column at the original pointer contact', a
     // Bracket the runtime's capture listener. WebKit can advance its compositor
     // even between consecutive listeners in the same trusted pointerdown.
     window.addEventListener('pointerdown', sample, { capture: true, once: true })
-    window.demo.runtime.animateLayout(
+    jolt.animateLayout(
+      window.demo.runtime,
       column.parentElement!,
       () => {
         column.style.top = '16px'
@@ -210,7 +212,7 @@ test('a press awaiting movement slop lets the column continue until admission', 
     const button = document.createElement('button')
     button.textContent = 'Hold to drag'
     card.replaceChildren(button)
-    const drag = window.demo.runtime.drag(card, { dragFromPress: true })
+    const drag = jolt.drag(window.demo.runtime, card, { dragFromPress: true })
     button.addEventListener('pointerdown', () => {
       card.dataset.pressed = String(drag.dragging)
     })
@@ -281,7 +283,8 @@ test('a drop reparenting the held layout child releases its previous layout', as
   await page.mouse.down()
   await page.evaluate(() => {
     const card = document.querySelector<HTMLElement>('#build')!
-    const layout = window.demo.runtime.animateLayout(
+    const layout = jolt.animateLayout(
+      window.demo.runtime,
       card.parentElement!,
       () => {
         card.style.marginTop = '60px'
@@ -322,7 +325,7 @@ test('unrelated ancestor transforms remain invalid during a layout move', async 
   )
   const error = await page.evaluate(() => {
     try {
-      window.demo.runtime.drag(document.querySelector<HTMLElement>('#build')!)
+      jolt.drag(window.demo.runtime, document.querySelector<HTMLElement>('#build')!)
       return null
     } catch (error) {
       return String(error)

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/?test')
@@ -21,8 +22,9 @@ for (const rtl of [false, true])
       await page.evaluate(
         ({ rtl, execution }) => {
           window.source = lab.makeSource(rtl)
-          window.input = rt.scrollValue(source, { axis: 'x' })
-          window.link = rt.scrollLinked(
+          window.input = jolt.scrollValue(rt, source, { axis: 'x' })
+          window.link = jolt.scrollLinked(
+            rt,
             source,
             target,
             { x: [0, 200], opacity: [1, 0.5] },
@@ -67,12 +69,12 @@ test('horizontal document scrolling, derived values and independent vertical sou
   await page.evaluate(() => {
     document.body.style.width = '2400px'
     document.body.style.height = '1800px'
-    window.input = rt.scrollValue(document, { axis: 'x' })
-    rt.bind(target, { scale: input.to([0, 1000], [1, 2]) })
+    window.input = jolt.scrollValue(rt, document, { axis: 'x' })
+    jolt.bind(rt, target, { scale: input.to([0, 1000], [1, 2]) })
     window.source = lab.makeSource()
     source.firstElementChild!.setAttribute('style', 'width:1300px;height:800px')
-    const vertical = rt.scrollValue(source)
-    rt.bind(target, { y: vertical })
+    const vertical = jolt.scrollValue(rt, source)
+    jolt.bind(rt, target, { y: vertical })
     window.scrollTo(500, 100)
     source.scrollTop = 200
   })
@@ -90,8 +92,8 @@ test('direction changes, geometry refresh and source removal release resources',
 }) => {
   await page.evaluate(() => {
     window.source = lab.makeSource()
-    window.input = rt.scrollValue(source, { axis: 'x' })
-    rt.bind(target, { x: input })
+    window.input = jolt.scrollValue(rt, source, { axis: 'x' })
+    jolt.bind(rt, target, { x: input })
     source.scrollLeft = 300
   })
   await expect.poll(() => page.evaluate(() => input.get())).toBe(300)
@@ -120,7 +122,7 @@ test('invalid axes and reversed flows reject before taking ownership', async ({
     const errors: boolean[] = []
     for (const options of [{ axis: 'z' }, { other: true }, null]) {
       try {
-        rt.scrollValue(source, options as never)
+        jolt.scrollValue(rt, source, options as never)
         errors.push(false)
       } catch {
         errors.push(true)
@@ -132,7 +134,13 @@ test('invalid axes and reversed flows reject before taking ownership', async ({
     ]) {
       source.style.cssText += ';' + style
       try {
-        rt.scrollLinked(source, target, { x: [0, 100] }, { range: [0, 500], axis: 'x' })
+        jolt.scrollLinked(
+          rt,
+          source,
+          target,
+          { x: [0, 100] },
+          { range: [0, 500], axis: 'x' },
+        )
         errors.push(false)
       } catch {
         errors.push(true)

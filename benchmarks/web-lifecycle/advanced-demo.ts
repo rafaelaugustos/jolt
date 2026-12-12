@@ -1,5 +1,8 @@
 import type { LifecycleLab } from './fixture.js'
 import { interactionRecipes } from './recipes.js'
+import { drag } from '../../src/web/entries/gestures.js'
+import { sharedLayout } from '../../src/web/features/layout.js'
+import { diagnostics as runDiagnostics } from '../../src/web/features/diagnostics.js'
 
 export function advancedDemo(
   lab: LifecycleLab,
@@ -49,7 +52,7 @@ export function advancedDemo(
     const open = () => {
       dialog.showModal()
       owner = lab.rt.scope()
-      owner.drag(dialog.querySelector<HTMLElement>('#overlay-sheet')!, {
+      drag(owner, dialog.querySelector<HTMLElement>('#overlay-sheet')!, {
         axis: 'y',
         bounds: { top: 0, bottom: 90 },
         snap: { y: [0] },
@@ -95,7 +98,7 @@ export function advancedDemo(
       photo = false,
       current = make(false, false)
     root.append(current)
-    const shared = lab.rt.sharedLayout(root, {
+    const shared = sharedLayout(lab.rt, root, {
       transition: { duration: 900, ease: 'easeInOut' },
       layoutTimeout: 250,
     })
@@ -126,7 +129,7 @@ export function advancedDemo(
     description.textContent =
       'Inspect on demand: owner IDs, channel takeover and remaining resources. No polling loop.'
     lab.region.style.display = 'grid'
-    const diagnostics = lab.rt.diagnostics({ development: true, maxEvents: 12 })
+    const diagnostics = runDiagnostics(lab.rt, { development: true, maxEvents: 12 })
     const scope = lab.rt.scope()
     const report = document.createElement('pre')
     report.style.cssText =

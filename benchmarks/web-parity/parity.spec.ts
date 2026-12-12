@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 const drag = async (
   page: Page,
   selector: string,
@@ -111,7 +112,7 @@ test('gravity numeric values, layers, reduced motion and stopped result', async 
   expect(
     await page.evaluate(async () => {
       const r = window.fixture.runtime,
-        v = r.motionValue(0)
+        v = jolt.motionValue(r, 0)
       const a = r.animate(v, 100, { type: 'gravity', restitution: 0 })
       await a.ready
       a.pause()
@@ -142,14 +143,14 @@ test('haptic capability is honest when missing, declined or reduced', async ({
   const result = await page.evaluate(() => {
     const r = window.fixture.runtime
     Object.defineProperty(navigator, 'vibrate', { configurable: true, value: undefined })
-    const absent = r.haptic('light')
+    const absent = jolt.haptic(r, 'light')
     Object.defineProperty(navigator, 'vibrate', {
       configurable: true,
       value: () => false,
     })
-    const declined = r.haptic('light')
+    const declined = jolt.haptic(r, 'light')
     r.configure({ reducedMotion: 'always' })
-    const reduced = r.haptic('heavy')
+    const reduced = jolt.haptic(r, 'heavy')
     return { absent, declined, reduced }
   })
   expect(result).toMatchObject({
@@ -297,7 +298,7 @@ test('sensor acquisition is shared, demand-driven and disposed with scope', asyn
   const result = await page.evaluate(() => {
     const w = window as any,
       r = window.fixture.runtime
-    const second = r.sensor('rotation')
+    const second = jolt.sensor(r, 'rotation')
     const idle = second.status
     const off = second.z.subscribe(() => {})
     const activeListeners = { ...w.sensorListeners }
@@ -447,7 +448,7 @@ test('route scope disposal aborts pending navigation and restores transform', as
       e = f.el('stage')
     let signal: AbortSignal | undefined
     f.runtime.configure({ reducedMotion: 'always' })
-    const nav = f.scope.interactiveNavigation(e, {
+    const nav = jolt.interactiveNavigation(f.scope, e, {
       commit: (c) => {
         signal = c.signal
         return new Promise(() => {})
@@ -578,7 +579,7 @@ test('press haptics emit once per accepted press and invalid haptic options reta
     b.id = 'feedback'
     b.textContent = 'Feedback'
     window.fixture.el('stage').append(b)
-    window.fixture.scope.press(b, { scale: 0.95 }, { haptic: 'medium' })
+    jolt.press(window.fixture.scope, b, { scale: 0.95 }, { haptic: 'medium' })
   })
   await page.locator('#feedback').click()
   expect(await page.evaluate(() => (window as any).impacts)).toEqual([20])
@@ -615,12 +616,12 @@ test('permission rejection, resolution after disposal and invalid intervals stay
     const result = await promise
     let invalid = false
     try {
-      window.fixture.runtime.sensor('rotation', { interval: 0 })
+      jolt.sensor(window.fixture.runtime, 'rotation', { interval: 0 })
     } catch {
       invalid = true
     }
     w.DeviceOrientationEvent.requestPermission = () => Promise.reject(new Error('denied'))
-    const s = window.fixture.runtime.sensor('rotation')
+    const s = jolt.sensor(window.fixture.runtime, 'rotation')
     const permission = await s.requestPermission()
     return {
       result,
@@ -712,7 +713,7 @@ test('interactive route timeout aborts callback and ignores a late acceptance', 
     const f = window.fixture
     f.runtime.configure({ reducedMotion: 'always' })
     let signal: AbortSignal | undefined, resolve!: (v: boolean) => void
-    const nav = f.scope.interactiveNavigation(f.el('stage'), {
+    const nav = jolt.interactiveNavigation(f.scope, f.el('stage'), {
       navigationTimeout: 40,
       commit: (c) => {
         signal = c.signal
@@ -738,7 +739,7 @@ test('shared entry timeout aborts target realization and coalesces duplicate ret
       '<div id="a" style="width:50px;height:50px;background:red"></div><div id="b" style="width:100px;height:100px;background:blue"></div>'
     let calls = 0,
       signal: AbortSignal | undefined
-    const entry = f.scope.sharedNavigationEntry(c, {
+    const entry = jolt.sharedNavigationEntry(f.scope, c, {
       tag: 'a',
       source: () => f.el('a'),
       detail: () => f.el('b'),
@@ -784,7 +785,7 @@ test('shared entry disposal aborts pending route and never resurrects visual wor
       c = f.el('stage')
     let signal: AbortSignal | undefined, resolve!: () => void
     c.innerHTML = '<div id="source" style="width:50px;height:50px;background:red"></div>'
-    const entry = f.scope.sharedNavigationEntry(c, {
+    const entry = jolt.sharedNavigationEntry(f.scope, c, {
       tag: 'a',
       source: () => f.el('source'),
       detail: () => undefined,
@@ -846,7 +847,7 @@ test('glass rejects a transparent fallback before replacing existing ownership',
       const f = window.fixture
       let rejected = false
       try {
-        f.runtime.glass(f.el('glass'), { fallbackColor: 'transparent' })
+        jolt.glass(f.runtime, f.el('glass'), { fallbackColor: 'transparent' })
       } catch {
         rejected = true
       }
@@ -891,7 +892,7 @@ test('screen orientation remaps retained sensor samples without new hardware inp
     const f = window.fixture,
       w = window as any
     Object.defineProperty(screen.orientation, 'angle', { configurable: true, value: 0 })
-    const device = f.scope.sensor('gravity', { coordinates: 'device' })
+    const device = jolt.sensor(f.scope, 'gravity', { coordinates: 'device' })
     f.scope.add(device.x.subscribe(() => {}))
     w.orientation(0, 0, 0)
     w.orientation(0, 30, 0)

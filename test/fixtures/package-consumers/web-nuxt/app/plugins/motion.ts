@@ -1,6 +1,7 @@
 import type { ObjectDirective } from 'vue'
 import * as adapter from '@rafaelaugusto/jolt/web/vue'
 import { createWebRuntime, type WebViewportOptions } from '@rafaelaugusto/jolt/web'
+import { viewportEnter } from '@rafaelaugusto/jolt/web/scroll'
 
 export default defineNuxtPlugin((app) => {
   if (import.meta.client)
@@ -22,7 +23,10 @@ export default defineNuxtPlugin((app) => {
       })
     : {
         mounted(el) {
-          legacy.set(el, runtime!.viewportEnter(el, { keyframes: { opacity: [0.2, 1] } }))
+          legacy.set(
+            el,
+            viewportEnter(runtime!, el, { keyframes: { opacity: [0.2, 1] } }),
+          )
         },
         beforeUnmount(el) {
           legacy.get(el)?.dispose()

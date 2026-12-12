@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 import { drawingOptions } from './drawing-retention.js'
 const errors = new WeakMap<Page, string[]>()
 test.beforeEach(async ({ page }) => {
@@ -115,7 +116,7 @@ for (const unload of [undefined, 'stop'] as const) {
         const runtime = window.composition.runtime,
           target = document.createElement('div')
         document.body.append(target)
-        const drawing = runtime.drawBatch(target, options)
+        const drawing = jolt.drawBatch(runtime, target, options)
         drawing.suspend()
         target.remove()
         await new Promise(requestAnimationFrame)
@@ -140,7 +141,7 @@ test('retention survives runtime surface release and defers writes until manual 
     const runtime = window.composition.runtime,
       target = document.createElement('div')
     document.body.append(target)
-    const drawing = runtime.drawBatch(target, options),
+    const drawing = jolt.drawBatch(runtime, target, options),
       before = target.innerHTML
     runtime.set(target, { opacity: 0.8 })
     drawing.suspend()
@@ -193,7 +194,7 @@ test('retention crosses shadow-root caching and runtime disposal releases a deta
     document.body.append(container)
     const shadow = container.attachShadow({ mode: 'closed' })
     shadow.append(target)
-    const drawing = runtime.drawBatch(target, options),
+    const drawing = jolt.drawBatch(runtime, target, options),
       svg = target.querySelector('svg')
     container.remove()
     await new Promise(requestAnimationFrame)
@@ -234,7 +235,7 @@ for (const damage of ['layer', 'svg', 'document'] as const) {
         const runtime = window.composition.runtime,
           target = document.createElement('div')
         document.body.append(target)
-        const drawing = runtime.drawBatch(target, options)
+        const drawing = jolt.drawBatch(runtime, target, options)
         target.remove()
         await new Promise(requestAnimationFrame)
         if (damage === 'layer') target.firstElementChild!.remove()
@@ -266,12 +267,12 @@ test('invalid unload policies reject before acquiring a surface', async ({ page 
     document.body.append(target)
     let rejected = false
     try {
-      runtime.drawBatch(target, { ...options, unload: 'retain' as 'pause' })
+      jolt.drawBatch(runtime, target, { ...options, unload: 'retain' as 'pause' })
     } catch {
       rejected = true
     }
     const clean = target.childElementCount === 0 && target.style.position === ''
-    const drawing = runtime.drawBatch(target, options)
+    const drawing = jolt.drawBatch(runtime, target, options)
     drawing.dispose()
     return { rejected, clean }
   }, drawingOptions())

@@ -187,7 +187,7 @@ test('replay respects no demand, page visibility and system reduced motion', asy
     .toBe(true)
   const paused = await page.evaluate(() => {
     const t = (window as any).tools,
-      source = t.runtime.sensor('gravity')
+      source = t.sensor(t.runtime, 'gravity')
     t.source = source
     t.replay = t.replaySensor(
       source,
@@ -252,7 +252,7 @@ test('synthetic replay preserves denied permission and handles disposal from a s
     source.dispose()
     let disposeOnStart = false,
       other: any
-    other = t.runtime.sensor('gravity', {
+    other = t.sensor(t.runtime, 'gravity', {
       reducedMotion: 'continue',
       onStatus(status: string) {
         if (disposeOnStart && status === 'starting') other.dispose()

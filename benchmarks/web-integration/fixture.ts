@@ -17,6 +17,10 @@ import {
 import { useWebMotion } from '../../src/web/vue/index.js'
 import { createWebRuntime } from '../../src/web/runtime.js'
 import type { WebPress } from '../../src/web/public.js'
+import { exposeFeatures } from '../web-shared/features.js'
+import { press } from '../../src/web/entries/press.js'
+
+exposeFeatures()
 
 let app: ReturnType<typeof createApp>
 let state: {
@@ -64,7 +68,7 @@ function mount(
           (value) => {
             if (value && config.press !== false) {
               motion.set({ scale: 1.1 })
-              feedback = motion.press({ scale: 0.96 })
+              feedback = press(motion.scope(), value, { scale: 0.96 })
             }
           },
           { flush: 'post' },

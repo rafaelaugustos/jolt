@@ -1,4 +1,8 @@
 import { createWebRuntime } from '../../src/web/public.js'
+import { press } from '../../src/web/entries/press.js'
+import { motionValue, springValue, bind } from '../../src/web/entries/values.js'
+import { animateSize, animateLayout } from '../../src/web/entries/layout.js'
+import { seekableTimeline } from '../../src/web/entries/timeline.js'
 
 export function mountDemo(mode: string) {
   if (!['paint', 'size', 'layout', 'scene'].includes(mode)) return
@@ -63,7 +67,7 @@ export function mountDemo(mode: string) {
     const card = stage.querySelector<HTMLElement>('#paint-card')!,
       live = stage.querySelector<HTMLElement>('#live-card')!
     motion.set(card, { scale: 1.05 })
-    motion.press(card)
+    press(motion, card)
     let alternate = false
     button('paint', 'Change paint & corners', () => {
       alternate = !alternate
@@ -84,9 +88,9 @@ export function mountDemo(mode: string) {
         'Colors, independent borders and elliptical corners share playback. Press remains independent.',
       )
     })
-    const input = motion.motionValue(0),
-      follower = motion.springValue(input, { stiffness: 180, damping: 24 })
-    motion.bind(live, {
+    const input = motionValue(motion, 0),
+      follower = springValue(motion, input, { stiffness: 180, damping: 24 })
+    bind(motion, live, {
       backgroundColor: follower.to([0, 1], ['#7655e8', '#ed8b46']),
       borderRadius: follower.to([0, 1], [12, 64]),
       borderLeftWidth: follower.to([0, 1], [3, 16]),
@@ -100,10 +104,11 @@ export function mountDemo(mode: string) {
       '<article id="size-card"><strong>Content has a real size.</strong><p>Changing width rewraps this text. Changing height moves the following row through actual browser layout.</p></article><div class="following">Following row · hit target remains in the layout</div>'
     const card = stage.querySelector<HTMLElement>('#size-card')!
     let expanded = false,
-      operation: ReturnType<typeof motion.animateSize> | undefined
+      operation: ReturnType<typeof animateSize> | undefined
     button('resize', 'Resize / reverse', () => {
       expanded = !expanded
-      operation = motion.animateSize(
+      operation = animateSize(
+        motion,
         card,
         { width: expanded ? 580 : 320, height: 'auto' },
         () => {
@@ -147,7 +152,7 @@ export function mountDemo(mode: string) {
     }
     for (let i = 0; i < 4; i++) insert()
     const change = (fn: () => void) => {
-      motion.animateLayout(tiles, fn, { type: 'spring', duration: 1100, bounce: 0.12 })
+      animateLayout(motion, tiles, fn, { type: 'spring', duration: 1100, bounce: 0.12 })
       status('The final layout is applied; inverse position and size animate into place.')
     }
     button('reorder', 'Reorder', () =>
@@ -175,12 +180,13 @@ export function mountDemo(mode: string) {
     const a = stage.querySelector<HTMLElement>('#scene-a')!,
       b = stage.querySelector<HTMLElement>('#scene-b')!,
       output = stage.querySelector<HTMLOutputElement>('#scene-value')!
-    const value = motion.motionValue(0)
+    const value = motionValue(motion, 0)
     value.subscribe((v) => {
       output.value = String(Math.round(v))
     })
     const create = () =>
-      motion.seekableTimeline(
+      seekableTimeline(
+        motion,
         [
           {
             target: a,

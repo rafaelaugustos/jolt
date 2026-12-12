@@ -23,7 +23,8 @@ const result = await build({
 })
 for (const [name, input] of Object.entries(result.metafile.inputs)) {
   assert(
-    name.startsWith('src/core/') ||
+    name.startsWith('benchmarks/web-shared/') ||
+      name.startsWith('src/core/') ||
       name.startsWith('src/web/') ||
       name.startsWith('benchmarks/web-platforms/') ||
       name.startsWith('node_modules/@vue/') ||

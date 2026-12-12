@@ -11,6 +11,11 @@ import {
 } from 'vue'
 import { createWebRuntime } from '../../src/web/runtime.js'
 import { useWebMotion, createViewportEnterDirective } from '../../src/web/vue/index.js'
+import { gestures } from '../../src/web/entries/gestures.js'
+import { viewportEnter } from '../../src/web/entries/scroll.js'
+import { exposeFeatures } from '../web-shared/features.js'
+
+exposeFeatures()
 
 function makeTarget() {
   const el = document.createElement('button')
@@ -39,8 +44,8 @@ function mountDetached(directive = false) {
         motion.use((scope, surface) => {
           events.push('setup')
           // The same connection boundary must own new continuous input resources.
-          scope.gestures(surface, { pan: true, pinch: true })
-          scope.viewportEnter(surface, {
+          gestures(scope, surface, { pan: true, pinch: true })
+          viewportEnter(scope, surface, {
             keyframes: { opacity: [0.1, 1] },
             transition: { duration: 120 },
           })

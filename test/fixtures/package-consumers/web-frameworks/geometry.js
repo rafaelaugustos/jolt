@@ -1,3 +1,5 @@
+import { bottomSheet } from '@rafaelaugusto/jolt/web/bottom-sheet'
+import { reorder } from '@rafaelaugusto/jolt/web/reorder'
 /** Existing Web backends, owned by each real framework's scoped resource boundary. */
 export function geometrySetup(scope, host, runtime) {
   host.innerHTML = `<section data-geometry><h2>Panels that make room.</h2><p>Measured snap points · nested scroll · focus return</p>
@@ -23,7 +25,7 @@ export function geometrySetup(scope, host, runtime) {
   const on = (selector, action) =>
     q(selector).addEventListener('click', action, { signal: abort.signal })
   const owner = { scope, host }
-  owner.sheet = scope.bottomSheet(q('[data-panel]'), {
+  owner.sheet = bottomSheet(scope, q('[data-panel]'), {
     host: q('[data-panel-host]'),
     handle: q('[data-panel-handle]'),
     snap: [220, '85%', 'content'],
@@ -97,7 +99,7 @@ export function geometrySetup(scope, host, runtime) {
     q('[data-measured-status]').textContent = keys.slice(0, 3).join(', ')
   }
   render()
-  owner.reorder = scope.reorder(list, {
+  owner.reorder = reorder(scope, list, {
     items: () => keys.map((key) => ({ key, target: rows.get(key) })),
     handle: '[data-measured-handle]',
     scrollContainer: list,

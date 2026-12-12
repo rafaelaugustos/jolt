@@ -1,4 +1,6 @@
 import type { WebRuntime } from '../../src/web/public.js'
+import { animateLayout } from '../../src/web/entries/layout.js'
+import { dropZones } from '../../src/web/entries/gestures.js'
 
 export function layoutHandoffStory(runtime: WebRuntime) {
   const stage = document.querySelector<HTMLElement>('#stage')!
@@ -26,7 +28,8 @@ export function layoutHandoffStory(runtime: WebRuntime) {
   let alternate = false
   function arrange() {
     alternate = !alternate
-    return runtime.animateLayout(
+    return animateLayout(
+      runtime,
       columns,
       () => {
         backlog.style.top = alternate ? '140px' : '16px'
@@ -36,7 +39,7 @@ export function layoutHandoffStory(runtime: WebRuntime) {
     )
   }
   let commits = 0
-  const zones = runtime.dropZones(card, {
+  const zones = dropZones(runtime, card, {
     targets: [{ id: 'ready', target: ready }],
     drag: { snap: [0] },
     onEnter: () => {

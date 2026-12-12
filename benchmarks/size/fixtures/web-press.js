@@ -1,4 +1,5 @@
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { press } from '@rafaelaugusto/jolt/web/press'
 
 const motion = createWebRuntime()
-motion.press(document.querySelector('button'), { scale: 0.96 })
+press(motion, document.querySelector('button'), { scale: 0.96 })

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import type {} from '../web-shared/features.js'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -13,7 +14,7 @@ test('combined partial interruption, controls and press disposal preserve unrela
     document.body.append(el)
     const runtime = integrationLab.createWebRuntime(document, { reducedMotion: 'never' })
     runtime.set(el, { scale: 1.2 })
-    const press = runtime.press(el, { scale: 0.96 })
+    const press = jolt.press(runtime, el, { scale: 0.96 })
     const a = runtime.animate(el, { x: 150, y: 90, rotate: 20 }, { duration: 800 })
     await a.ready
     await new Promise((r) => setTimeout(r, 100))

@@ -95,7 +95,7 @@ export async function prepareFrameworks({ root, scratch, artifact, run }) {
     const entry = join(consumer, `${name}-client-entry.js`)
     writeFileSync(
       entry,
-      `import {createWebRuntime} from '@rafaelaugusto/jolt/web'; const runtime=createWebRuntime(document); const diagnostics=runtime.diagnostics({development:true}); window.expansionDiagnostics=diagnostics; ${clients[name]} window.fixture={runtime,unmount,dispose(){unmount();runtime.dispose()},diagnostics};`,
+      `import {createWebRuntime} from '@rafaelaugusto/jolt/web'; import {diagnostics as createDiagnostics} from '@rafaelaugusto/jolt/web/diagnostics'; const runtime=createWebRuntime(document); const diagnostics=createDiagnostics(runtime,{development:true}); window.expansionDiagnostics=diagnostics; ${clients[name]} window.fixture={runtime,unmount,dispose(){unmount();runtime.dispose()},diagnostics};`,
     )
     const bundle = await build({
       entryPoints: [entry],

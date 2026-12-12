@@ -3,6 +3,10 @@ import {
   type WebAnimation,
   type TimelineAnimation,
 } from '../../src/web/public.js'
+import { playbackProgress, bind, motionValue } from '../../src/web/entries/values.js'
+import { drawPath } from '../../src/web/entries/stroke.js'
+import { decay } from '../../src/web/entries/physics.js'
+import { motionStates } from '../../src/web/entries/states.js'
 
 export function demo(mode: string) {
   const motion = createWebRuntime(document, { reducedMotion: 'never' }),
@@ -32,9 +36,9 @@ export function demo(mode: string) {
     status.textContent = message
   }
   const trackProgress = (source: WebAnimation) => {
-    const p = scope.playbackProgress(source),
+    const p = playbackProgress(scope, source),
       bar = document.querySelector<HTMLElement>('#bar')!
-    scope.bind(bar, { scaleX: p })
+    bind(scope, bar, { scaleX: p })
     scope.subscribe(p, (v) => {
       document.querySelector('#percentage')!.textContent = `${Math.round(v * 100)}%`
     })
@@ -84,7 +88,7 @@ export function demo(mode: string) {
       text.textContent = label
       svg.append(text)
     }
-    const drawings = paths.map((path) => scope.drawPath(path, { progress: 0 }))
+    const drawings = paths.map((path) => drawPath(scope, path, { progress: 0 }))
     let playing: WebAnimation[] = []
     const go = (progress: number) => {
       playing = drawings.map((drawing) =>
@@ -126,8 +130,8 @@ export function demo(mode: string) {
     description.textContent =
       'Keyframes, additive layers and live progress share the playback clock.'
     const tile = card('VALUE'),
-      value = scope.motionValue(0)
-    scope.bind(tile, { x: value })
+      value = motionValue(scope, 0)
+    bind(scope, tile, { x: value })
     scope.subscribe(value, (v) => {
       tile.textContent = String(Math.round(v))
     })
@@ -190,7 +194,8 @@ export function demo(mode: string) {
       animation: WebAnimation | undefined
     const read = () => new DOMMatrix(getComputedStyle(tile).transform).e
     const release = (v: number) => {
-      animation = scope.decay(
+      animation = decay(
+        scope,
         tile,
         { x: v },
         { friction: 0.992, snap: [0, 140, 280, 420] },
@@ -313,7 +318,8 @@ export function demo(mode: string) {
       badge = card('STATUS', 'badge')
     badge.style.top = '175px'
     badge.style.width = '180px'
-    const states = scope.motionStates(
+    const states = motionStates(
+      scope,
       { card: tile, badge },
       {
         ready: {

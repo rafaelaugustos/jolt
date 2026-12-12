@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import type {} from '../web-shared/features.js'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/?test')
@@ -37,7 +38,7 @@ async function overlay(
       l.dialog = dialog
       l.sheet = sheet
       try {
-        l.drag = l.rt.drag(sheet, {
+        l.drag = jolt.drag(l.rt, sheet, {
           axis: 'y',
           snap: { y: [0] },
           bounds: { top: 0, bottom: 120 },
@@ -82,7 +83,7 @@ for (const transform of [
     await page.evaluate(() => {
       const l = lifecycleLab
       l.dialog!.showModal()
-      l.drag = l.rt.drag(l.sheet!, { axis: 'y', snap: { y: [0] } })
+      l.drag = jolt.drag(l.rt, l.sheet!, { axis: 'y', snap: { y: [0] } })
     })
     await drag(page, 45)
     await page.mouse.up()
@@ -108,7 +109,7 @@ test('moving parent, reduced motion and explicit inert outside a modal do not bl
     l.region.style.transform = ''
     l.rt.animate(l.region, { x: [0, 100, 0], rotate: [0, 15, 0] }, { duration: 2000 })
     l.region.inert = true
-    l.rt.press(l.sheet!)
+    jolt.press(l.rt, l.sheet!)
   })
   await drag(page, 60)
   await expect
@@ -149,7 +150,7 @@ test('transforms within a modal still affect geometry and are not silently ignor
       l.rt.release(l.sheet!)
       l.dialog!.style.transform = 'scale(0.8)'
       try {
-        l.rt.drag(l.sheet!)
+        jolt.drag(l.rt, l.sheet!)
         return ''
       } catch (error) {
         return String(error)
@@ -177,7 +178,7 @@ test('popover establishes the same geometry boundary, including through Shadow D
     shadow.append(popover)
     popover.showPopover()
     l.sheet = sheet
-    l.drag = l.rt.drag(sheet, { axis: 'y' })
+    l.drag = jolt.drag(l.rt, sheet, { axis: 'y' })
     return sheet.getBoundingClientRect().width
   })
   expect(result).toBe(180)
@@ -203,7 +204,7 @@ async function shared(page: Page, duration = 500) {
     detail.style.cssText =
       'position:absolute;left:270px;top:100px;width:280px;height:180px;border-radius:20px;background:#86c5b8;color:#17243a;padding:20px;'
     l.detail = detail
-    l.shared = l.rt.sharedLayout(l.region, {
+    l.shared = jolt.sharedLayout(l.rt, l.region, {
       transition: { duration, ease: 'linear' },
       layoutTimeout: 80,
     })
@@ -509,7 +510,7 @@ test('diagnostics report actual channel owners, takeover/stop reasons and bounde
 }) => {
   const result = await page.evaluate(async () => {
     const l = lifecycleLab
-    l.diagnostic = l.rt.diagnostics({ development: true, maxEvents: 40 })
+    l.diagnostic = jolt.diagnostics(l.rt, { development: true, maxEvents: 40 })
     const old = l.rt.animate(l.target, { x: 100, y: 100 }, { duration: 2000 })
     const before = l.diagnostic
       .snapshot()
@@ -546,19 +547,19 @@ test('diagnostics are opt-in, pull-only, isolated and retain a final resource sn
       const l = lifecycleLab
       let rejected = false
       try {
-        l.rt.diagnostics({ development: false } as never)
+        jolt.diagnostics(l.rt, { development: false } as never)
       } catch {
         rejected = true
       }
       l.rt.animate(l.target, { x: 10 }, { duration: 0 })
       const before = l.rt.inspect(l.target).scheduler.frames
-      l.diagnostic = l.rt.diagnostics({ development: true })
+      l.diagnostic = jolt.diagnostics(l.rt, { development: true })
       const initial = l.diagnostic.snapshot()
       const second = l.createWebRuntime(document),
-        other = second.diagnostics({ development: true })
+        other = jolt.diagnostics(second, { development: true })
       const scope = l.rt.scope()
-      scope.motionValue(10)
-      scope.pointerFollow(l.region)
+      jolt.motionValue(scope, 10)
+      jolt.pointerFollow(scope, l.region)
       scope.dispose()
       l.rt.dispose()
       const final = l.diagnostic.snapshot()
@@ -591,7 +592,7 @@ test('runtime disposal during viewport/shared playback does not throw or leave e
   await expect(page.locator('[data-jolt-shared-copy]')).toHaveCount(2)
   await page.evaluate(() => {
     const l = lifecycleLab
-    l.rt.viewportEnter(l.sibling, { transition: { duration: 3000 } })
+    jolt.viewportEnter(l.rt, l.sibling, { transition: { duration: 3000 } })
   })
   await page.waitForTimeout(60)
   await page.evaluate(() => lifecycleLab.rt.dispose())

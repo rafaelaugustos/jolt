@@ -9,6 +9,14 @@ import {
 } from '../../src/web/public.js'
 import { useShape, useReducedMotion } from '../../src/web/vue/index.js'
 import { companionRig } from '../../demo/src/composition-recipe.js'
+import { motionBehaviors } from '../../src/web/entries/states.js'
+import { gradientText } from '../../src/web/entries/effects.js'
+import { rig2d } from '../../src/web/entries/rig.js'
+import { sensor } from '../../src/web/entries/sensors.js'
+import { bind } from '../../src/web/entries/values.js'
+import { exposeFeatures } from '../web-shared/features.js'
+
+exposeFeatures()
 
 const runtime = createWebRuntime(document, { reducedMotion: 'never' })
 export function button(container: string, label: string, action: () => unknown) {
@@ -105,7 +113,8 @@ for (const [label, action] of [
 report()
 
 const card = document.querySelector<HTMLElement>('#behavior-card')!
-const behavior = runtime.motionBehaviors(
+const behavior = motionBehaviors(
+  runtime,
   {
     rest: {
       priority: -1,
@@ -158,7 +167,7 @@ button('#behavior-controls', 'Resume', () => behavior.play())
 button('#behavior-controls', 'Cancel', () => behavior.cancel())
 const textTarget = document.querySelector<HTMLElement>('#gradient-title')!
 textTarget.textContent = 'A little more wonder'
-const text = runtime.gradientText(textTarget, {
+const text = gradientText(runtime, textTarget, {
   colors: ['#b5a4ff', '#58dce4', '#f7a4d9'],
   angle: 10,
   sheen: { width: 0.3 },
@@ -203,7 +212,7 @@ const rigTargets = Object.fromEntries(
     document.querySelector<HTMLElement>(`#rig-${name}`)!,
   ]),
 )
-const rig = runtime.rig2d(companionRig, rigTargets)
+const rig = rig2d(runtime, companionRig, rigTargets)
 const flower = document.querySelector<HTMLElement>('#rig-flower')!
 rig.accessory('grip', flower)
 for (const pose of ['wave', 'reach', 'rest'])
@@ -249,11 +258,11 @@ const selectVector = (
   vectorScope.reset()
   vectorOff?.()
   vector?.dispose()
-  vector = vectorScope.sensor(kind, {
+  vector = sensor(vectorScope, kind, {
     coordinates: 'device',
     onStatus: () => queueMicrotask(sensorReport),
   })
-  vectorBinding = vectorScope.bind(vectorCard, {
+  vectorBinding = bind(vectorScope, vectorCard, {
     rotate: vectorScope.map(vector.z, [-4, 4], [-60, 60]),
   })
   vectorOff = vector.z.subscribe(sensorReport)

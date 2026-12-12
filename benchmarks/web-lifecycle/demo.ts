@@ -1,5 +1,10 @@
 import type { LifecycleLab } from './fixture.js'
 import { advancedDemo } from './advanced-demo.js'
+import { pointerFollow } from '../../src/web/entries/gestures.js'
+import { bind, motionValue, springValue } from '../../src/web/entries/values.js'
+import { press as webPress } from '../../src/web/entries/press.js'
+import { viewportEnter } from '../../src/web/features/scroll.js'
+import { press as runPress } from '../../src/web/features/press.js'
 
 export function demo(lab: LifecycleLab) {
   const mode = new URLSearchParams(location.search).get('demo')!
@@ -26,12 +31,12 @@ export function demo(lab: LifecycleLab) {
     description.textContent =
       'Move inside the region. The button follows with a spring; press and pulse keep their own motion.'
     const scope = lab.rt.scope()
-    const pointer = scope.pointerFollow(lab.region, {
+    const pointer = pointerFollow(scope, lab.region, {
       range: { x: [-90, 90], y: [-45, 45] },
       spring: { stiffness: 150, damping: 18 },
     })
-    scope.bind(lab.target, { x: pointer.x, y: pointer.y })
-    scope.press(lab.target)
+    bind(scope, lab.target, { x: pointer.x, y: pointer.y })
+    webPress(scope, lab.target)
     lab.target.textContent = 'Press'
     lab.target.addEventListener('click', () => scope.animate(lab.target, 'pulse'))
     control('reduced', 'Reduce motion', () => {
@@ -53,7 +58,7 @@ export function demo(lab: LifecycleLab) {
       'Scroll the cards into view. Cards that arrive together stagger in arrival order; scrolling out cancels pending entrances.'
     lab.scroller.style.height = '330px'
     lab.scroller.style.width = '600px'
-    lab.rt.viewportEnter(lab.cards, {
+    viewportEnter(lab.rt, lab.cards, {
       root: lab.scroller,
       once: false,
       keyframes: { y: [36, 0], opacity: [0, 1] },
@@ -97,7 +102,7 @@ export function demo(lab: LifecycleLab) {
       card('08', 'alone'),
       gap,
     ].join('')
-    lab.rt.viewportEnter([...lab.scroller.querySelectorAll<HTMLElement>('.arrival')], {
+    viewportEnter(lab.rt, [...lab.scroller.querySelectorAll<HTMLElement>('.arrival')], {
       root: lab.scroller,
       threshold: 0.6,
       keyframes: { y: [48, 0], opacity: [0, 1] },
@@ -110,11 +115,11 @@ export function demo(lab: LifecycleLab) {
       'Retarget both springs, remove one interaction, and keep using the other.'
     const first = lab.rt.scope(),
       second = lab.rt.scope()
-    const a = first.motionValue(0),
-      b = second.motionValue(0)
-    first.bind(lab.target, { x: first.springValue(a) })
-    second.bind(lab.sibling, { x: second.springValue(b) })
-    lab.rt.press(lab.target)
+    const a = motionValue(first, 0),
+      b = motionValue(second, 0)
+    bind(first, lab.target, { x: springValue(first, a) })
+    bind(second, lab.sibling, { x: springValue(second, b) })
+    runPress(lab.rt, lab.target)
     lab.target.textContent = 'Press'
     let removed = false
     control('retarget', 'Retarget both', () => {

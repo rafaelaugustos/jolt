@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -24,13 +25,13 @@ test('group validation is transactional; seek, replacement and activity share on
       encode: (n: number) => [n],
       decode: (v: readonly number[]) => v[0]!,
     }
-    const pa = runtime.property(a, definition),
-      pb = runtime.property(b, definition),
-      pc = runtime.property(unrelated, definition)
-    const group = runtime.propertyGroup({ a: pa, b: pb }),
+    const pa = jolt.property(runtime, a, definition),
+      pb = jolt.property(runtime, b, definition),
+      pc = jolt.property(runtime, unrelated, definition)
+    const group = jolt.propertyGroup(runtime, { a: pa, b: pb }),
       transitions: boolean[] = []
     let redraws = 0
-    const activity = runtime.renderActivity({
+    const activity = jolt.renderActivity(runtime, {
       change(active) {
         transitions.push(active)
       },
@@ -106,9 +107,9 @@ test('groups restore partial setter failures, reject duplicate channels and stop
       encode: (n: number) => [n],
       decode: (v: readonly number[]) => v[0]!,
     }
-    const a = runtime.property(targets[0]!, definition),
-      b = runtime.property(targets[1]!, definition)
-    const group = runtime.propertyGroup({ a, b })
+    const a = jolt.property(runtime, targets[0]!, definition),
+      b = jolt.property(runtime, targets[1]!, definition)
+    const group = jolt.propertyGroup(runtime, { a, b })
     let rollback = false,
       duplicate = false
     try {
@@ -117,7 +118,10 @@ test('groups restore partial setter failures, reject duplicate channels and stop
       rollback = targets[0]!.value === 1 && targets[1]!.value === 2
     }
     try {
-      runtime.propertyGroup({ a, alias: runtime.property(targets[0]!, definition) })
+      jolt.propertyGroup(runtime, {
+        a,
+        alias: jolt.property(runtime, targets[0]!, definition),
+      })
     } catch {
       duplicate = true
     }
@@ -143,7 +147,7 @@ test('scope ownership survives idle, isolates child demand and cleans recurring 
     const runtime = window.portable.runtime,
       scope = runtime.scope(),
       changes: boolean[] = []
-    const activity = scope.renderActivity({
+    const activity = jolt.renderActivity(scope, {
       change(active) {
         changes.push(active)
       },
@@ -164,7 +168,8 @@ test('scope ownership survives idle, isolates child demand and cleans recurring 
     scope.dispose()
     for (let i = 0; i < 25; i++) {
       const child = runtime.scope()
-      const property = child.property(
+      const property = jolt.property(
+        child,
         { n: 0 },
         {
           name: 'test/value',
@@ -177,9 +182,9 @@ test('scope ownership survives idle, isolates child demand and cleans recurring 
           decode: (v) => v[0]!,
         },
       )
-      const group = child.propertyGroup({ property })
-      child
-        .renderActivity({ change() {}, redraw() {} })
+      const group = jolt.propertyGroup(child, { property })
+      jolt
+        .renderActivity(child, { change() {}, redraw() {} })
         .track(group.animate({ property: 1 }, { duration: 5000 }))
       child.dispose()
     }
@@ -206,7 +211,7 @@ test('pointer presence follows real mouse entry/exit, keeps clicks and suppresse
       region = document.createElement('div')
     region.style.cssText = 'position:fixed;left:0;bottom:0;width:200px;height:80px'
     document.body.append(region)
-    const pointer = runtime.pointerFollow(region, { spring: false })
+    const pointer = jolt.pointerFollow(runtime, region, { spring: false })
     const b = region.getBoundingClientRect()
     const send = (type: string) =>
       region.dispatchEvent(
@@ -252,7 +257,7 @@ test('batch preserves ordered items, targeted identity, validation and disposal'
     const runtime = window.portable.runtime,
       target = document.getElementById('stage')!
     const items = window.portable.dots(259)
-    const drawing = runtime.drawBatch(target, {
+    const drawing = jolt.drawBatch(runtime, target, {
       viewBox: [0, 0, 760, 300],
       styles: { dots: { fill: '#63e3c2', strokeWidth: 0 } },
       items,
@@ -311,7 +316,7 @@ test('browser shape remains local after transformed resize, and press does not d
     target.style.cssText =
       'position:relative;width:200px;height:200px;transform:scale(1.25) rotate(35deg)'
     document.body.append(target)
-    const shape = runtime.shape(target, {
+    const shape = jolt.shape(runtime, target, {
       viewBox: [0, 0, 100, 100],
       d: 'M0 0L100 0L100 100L0 100Z',
       fill: '#ffffff',
@@ -363,7 +368,7 @@ test('pointer availability follows hover capability; losing it while active or s
     const probe = document.createElement('div')
     probe.style.cssText = 'position:fixed;right:0;top:0;width:40px;height:40px'
     document.body.append(probe)
-    const plain = runtime.pointerFollow(probe, { spring: false })
+    const plain = jolt.pointerFollow(runtime, probe, { spring: false })
     const untouched = plain.available === reported
     plain.dispose()
     probe.remove()
@@ -388,9 +393,9 @@ test('pointer availability follows hover capability; losing it while active or s
     const region = document.createElement('div')
     region.style.cssText = 'position:fixed;left:0;bottom:0;width:200px;height:80px'
     document.body.append(region)
-    let pointer: ReturnType<typeof runtime.pointerFollow>
+    let pointer: import('../../src/web/pointer.js').WebPointerFollow
     try {
-      pointer = runtime.pointerFollow(region, { spring: false })
+      pointer = jolt.pointerFollow(runtime, region, { spring: false })
     } finally {
       window.matchMedia = native
     }
@@ -440,7 +445,7 @@ test('pointer availability follows hover capability; losing it while active or s
     await frame()
     const disposed = [...read(), pointer.available, listeners]
     region.remove()
-    const diagnostics = runtime.diagnostics({ development: true })
+    const diagnostics = jolt.diagnostics(runtime, { development: true })
     const resources = diagnostics.snapshot().resources
     diagnostics.dispose()
     return {
@@ -487,7 +492,7 @@ test('real pointer movement keeps application focus and an unrelated drag; Reduc
     document.getElementById('region')!.append(knob)
     const log: string[] = []
     Object.assign(window, { gestureLog: log })
-    window.portable.scope.drag(knob, {
+    jolt.drag(window.portable.scope, knob, {
       onStart: () => log.push('start'),
       onRelease: (event) => log.push(`release ${Math.round(event.x)}`),
     })
@@ -510,7 +515,7 @@ test('real pointer movement keeps application focus and an unrelated drag; Reduc
   const reduced = await page.evaluate(async () => {
     const { runtime, scope } = window.portable
     const region = document.getElementById('region')!
-    const pointer = scope.pointerFollow(region, { spring: false })
+    const pointer = jolt.pointerFollow(scope, region, { spring: false })
     const b = region.getBoundingClientRect()
     const send = () =>
       region.dispatchEvent(
@@ -539,11 +544,11 @@ test('real pointer movement keeps application focus and an unrelated drag; Reduc
     const restored = pointer.presence.get()
     for (let i = 0; i < 25; i++) {
       const child = runtime.scope()
-      child.pointerFollow(region, { spring: i % 2 ? false : undefined })
+      jolt.pointerFollow(child, region, { spring: i % 2 ? false : undefined })
       child.dispose()
     }
     scope.dispose()
-    const diagnostics = runtime.diagnostics({ development: true })
+    const diagnostics = jolt.diagnostics(runtime, { development: true })
     const resources = diagnostics.snapshot().resources
     diagnostics.dispose()
     return {
@@ -575,11 +580,11 @@ test('a behavior run owns its pointer: the lane suspends it and interruption dis
       region = document.createElement('div')
     region.style.cssText = 'position:fixed;left:0;bottom:0;width:200px;height:80px'
     document.body.append(region)
-    let pointer!: ReturnType<typeof runtime.pointerFollow>
-    const behaviors = runtime.motionBehaviors({
+    let pointer!: { dispose(): void }
+    const behaviors = jolt.motionBehaviors(runtime, {
       hover: {
         run(context) {
-          pointer = context.scope.pointerFollow(region, { spring: false })
+          pointer = jolt.pointerFollow(context.scope, region, { spring: false })
           return context.wait(new Promise(() => {}))
         },
       },
@@ -661,9 +666,9 @@ test('overlapping groups, partial replacement and a lost target settle each run 
       for (let i = 0; i < count; i++)
         await new Promise((resolve) => requestAnimationFrame(resolve))
     }
-    const [a, b, c] = targets.map((target) => runtime.property(target, definition))
-    const first = runtime.propertyGroup({ a: a!, b: b! }),
-      second = runtime.propertyGroup({ b: b!, c: c! })
+    const [a, b, c] = targets.map((target) => jolt.property(runtime, target, definition))
+    const first = jolt.propertyGroup(runtime, { a: a!, b: b! }),
+      second = jolt.propertyGroup(runtime, { b: b!, c: c! })
     const settled: string[] = []
     const older = first.animate({ a: 10, b: 10 }, { duration: 1000, ease: 'linear' })
     void older.then((done) => settled.push(`older ${done}`))
@@ -715,7 +720,7 @@ test('overlapping groups, partial replacement and a lost target settle each run 
     >[]
     for (const members of foreign)
       try {
-        runtime.propertyGroup(members)
+        jolt.propertyGroup(runtime, members)
       } catch (error) {
         refused.push((error as Error).message)
       }

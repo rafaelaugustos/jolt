@@ -1,5 +1,10 @@
 import { gestureRelations, type WebRuntime } from '../../src/web/public.js'
 import { replaySensor } from '../../src/web/testing.js'
+import { animateLayout } from '../../src/web/entries/layout.js'
+import { drag as webDrag } from '../../src/web/entries/gestures.js'
+import { press as webPress } from '../../src/web/entries/press.js'
+import { sensor } from '../../src/web/entries/sensors.js'
+import { bind } from '../../src/web/entries/values.js'
 
 export function portableStory(
   runtime: WebRuntime,
@@ -34,7 +39,8 @@ export function portableStory(
       await Promise.all(
         ['ltr', 'rtl'].map(
           (id) =>
-            runtime.animateLayout(
+            animateLayout(
+              runtime,
               element(id),
               () => {
                 const child = element(id).firstElementChild as HTMLElement
@@ -54,8 +60,12 @@ export function portableStory(
       'One drag wins. The losing drag returns to rest before the contact ends.'
     stage.innerHTML =
       '<button id="reverse">Switch winner</button><div id="parent" style="position:relative;margin-top:20px;width:600px;height:250px;background:#315c91;padding:20px">Outer drag<div id="child" style="margin:40px 0 0 90px;width:300px;height:100px;background:#a7a4ff;padding:24px;color:#10111c">Inner drag · drag here</div></div>'
-    const outer = runtime.drag(element('parent'), { axis: 'x', snap: [0], onMove: show }),
-      inner = runtime.drag(element('child'), { axis: 'x', snap: [0], onMove: show })
+    const outer = webDrag(runtime, element('parent'), {
+        axis: 'x',
+        snap: [0],
+        onMove: show,
+      }),
+      inner = webDrag(runtime, element('child'), { axis: 'x', snap: [0], onMove: show })
     let winner = 'inner',
       relation = gestureRelations([{ gesture: inner, other: outer, relation: 'block' }])
     function show() {
@@ -84,8 +94,8 @@ export function portableStory(
     stage.innerHTML =
       '<div id="carousel" style="width:640px;padding:24px;background:#315c91;border-radius:16px"><button id="press-card" style="width:560px;height:140px;font-size:24px;background:#a7a4ff;color:#10111c">Tap me · or swipe this card</button><p>Editable controls keep their own input</p><input id="editor" value="You can still edit this text" style="font-size:18px;width:100%;padding:12px"></div>'
     let clicks = 0
-    const press = runtime.press(element('press-card'), { scale: 0.95 })
-    const drag = runtime.drag(element('carousel'), {
+    const press = webPress(runtime, element('press-card'), { scale: 0.95 })
+    const drag = webDrag(runtime, element('carousel'), {
       axis: 'x',
       dragFromPress: true,
       snap: [0],
@@ -110,11 +120,11 @@ export function portableStory(
     'The same explicit controls on Web, iOS and Android. These samples are synthetic.'
   stage.innerHTML =
     '<div style="height:100px;background:#26394e;margin-bottom:28px;padding:20px"><div id="sensor-dot" style="width:60px;height:60px;border-radius:50%;background:#a7a4ff"></div></div><div style="display:flex;gap:10px"><button id="advance">Advance 600 ms</button><button id="pause">Pause / resume</button><button id="stop">Stop replay</button></div><p>Manual clock · 0 → 600 → 1200 → 1800 ms</p>'
-  const source = runtime.sensor('acceleration', {
+  const source = sensor(runtime, 'acceleration', {
     reducedMotion: 'continue',
     coordinates: 'device',
   })
-  runtime.bind(element('sensor-dot'), { x: source.x })
+  bind(runtime, element('sensor-dot'), { x: source.x })
   const replay = replaySensor(
     source,
     [0, 600, 1200, 1800].map((time) => ({ time, values: [time / 4, 0, 0] })),

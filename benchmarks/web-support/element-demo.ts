@@ -1,4 +1,5 @@
 import { createWebRuntime } from '../../src/web/runtime.js'
+import { scrollLinked } from '../../src/web/features/scroll.js'
 
 export function elementDemo() {
   document.querySelector('main')!.innerHTML = `
@@ -32,7 +33,8 @@ export function elementDemo() {
   const source = document.querySelector<HTMLElement>('#range-source')!
   const anchor = document.querySelector<HTMLElement>('#range-anchor')!
   const target = document.querySelector<HTMLElement>('#range-card')!
-  motion.scrollLinked(
+  scrollLinked(
+    motion,
     source,
     target,
     { x: [0, 160], opacity: [1, 0.4] },

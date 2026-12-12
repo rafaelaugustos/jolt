@@ -7,6 +7,8 @@ import type {
 import { audioCue } from '../../src/web/audio.js'
 import { createMotionInspector } from '../../src/web/inspector.js'
 import { portableScene } from '../web-portable/scene.js'
+import { withTimelineCues } from '../../src/web/entries/timeline.js'
+import { propertyGroup, renderActivity } from '../../src/web/entries/property.js'
 
 export function mountDemo(mode: string, runtime: WebRuntime, scope: WebMotionScope) {
   const el = (id: string) => document.getElementById(id)!
@@ -57,7 +59,8 @@ export function mountDemo(mode: string, runtime: WebRuntime, scope: WebMotionSco
         { x: [0, 430, 0], rotate: [0, 15, 0] },
         { duration: 2400 },
       )
-      playback = scope.withTimelineCues(
+      playback = withTimelineCues(
+        scope,
         visual,
         ['entry', 'complete'].map((name, i) => ({
           name,
@@ -80,12 +83,12 @@ export function mountDemo(mode: string, runtime: WebRuntime, scope: WebMotionSco
     scope.add(() => inspector.dispose())
     const scene = portableScene(el('scene') as HTMLCanvasElement, scope)
     if (!scene) throw new Error('This inspector fixture requires WebGL.')
-    const group = scope.propertyGroup({
+    const group = propertyGroup(scope, {
       a: scene.properties[0]!,
       b: scene.properties[1]!,
       c: scene.properties[2]!,
     })
-    const activity = scope.renderActivity({ change: scene.render, redraw: scene.draw })
+    const activity = renderActivity(scope, { change: scene.render, redraw: scene.draw })
     scene.properties.forEach((property, i) =>
       inspector.adapters.watch(property, `material${i}`),
     )

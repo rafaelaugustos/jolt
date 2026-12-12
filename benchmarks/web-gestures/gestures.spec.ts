@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import type { Demo } from './fixture.js'
+import type {} from '../web-shared/features.js'
 declare global {
   interface Window {
     demo: Demo
@@ -443,7 +444,9 @@ test('scope suspension blocks new gesture input, resumes controls and disposes c
     window.demo.controller.dispose()
     const runtime = window.demo.runtime,
       scope = runtime.scope(),
-      g = scope.gestures(document.querySelector<HTMLElement>('#surface')!, { pan: true })
+      g = jolt.gestures(scope, document.querySelector<HTMLElement>('#surface')!, {
+        pan: true,
+      })
     Object.assign(window, { gestureScope: scope, scopedGesture: g })
     scope.suspend()
   })
@@ -546,7 +549,7 @@ test('nested RTL scroll consumes each horizontal delta once and reverses within 
     outer.scrollLeft = -(outer.scrollWidth - outer.clientWidth)
     inner.scrollLeft = -(inner.scrollWidth - inner.clientWidth)
     Object.assign(window, {
-      nestedGesture: window.demo.runtime.gestures(surface, {
+      nestedGesture: jolt.gestures(window.demo.runtime, surface, {
         pan: { axis: 'x', bounds: { left: 0, right: 0 } },
         scroll: { element: outer, axis: 'x' },
       }),

@@ -2,6 +2,17 @@ import { createWebRuntime } from '../../src/web/runtime.js'
 import { createApp, defineComponent, h, KeepAlive, nextTick, ref, shallowRef } from 'vue'
 import { useWebMotion } from '../../src/web/vue/index.js'
 import type { WebAnimation, WebGradient, WebMotionScope } from '../../src/web/public.js'
+import {
+  gradient as webGradient,
+  shimmer,
+  loader,
+  reveal,
+  conceal,
+} from '../../src/web/entries/effects.js'
+import { animateText, rollTo } from '../../src/web/entries/text.js'
+import { exposeFeatures } from '../web-shared/features.js'
+
+exposeFeatures()
 
 let runtime = createWebRuntime(document, { reducedMotion: 'never' })
 let scope: WebMotionScope = runtime.scope()
@@ -22,7 +33,7 @@ function setup(next = 'gradient') {
   const surface = document.querySelector<HTMLElement>('#surface')!
   const text = document.querySelector<HTMLElement>('#text')!
   if (next === 'gradient' || next === 'angle')
-    gradient = scope.gradient(surface, {
+    gradient = webGradient(scope, surface, {
       type: 'linear',
       colors: ['#4135c2', '#af4e86'],
       angle: next === 'angle' ? 0 : 120,
@@ -31,12 +42,12 @@ function setup(next = 'gradient') {
     text.textContent = ''
     text.style.cssText =
       'display:block;width:65%;height:30px;background:#59688d;border-radius:8px;position:absolute;top:40px'
-    scope.shimmer(text)
+    shimmer(scope, text)
     const area = document.createElement('div')
     area.id = 'indicator'
     area.style.cssText = 'position:absolute;bottom:25px;width:90px;height:90px'
     surface.append(area)
-    scope.loader(area, { style: 'dots', color: '#f3be7c', size: 70 })
+    loader(scope, area, { style: 'dots', color: '#f3be7c', size: 70 })
   }
   if (next === 'roll') text.textContent = '$1,249.90'
   if (next === 'reveal')
@@ -74,17 +85,17 @@ function action(reverse = false) {
   }
   if (mode === 'reveal')
     animation = reverse
-      ? scope.reveal(surface, { from: { x: 80, y: 80 }, duration: 1100 })
-      : scope.conceal(surface, { to: { x: 80, y: 80 }, duration: 1100 })
+      ? reveal(scope, surface, { from: { x: 80, y: 80 }, duration: 1100 })
+      : conceal(scope, surface, { to: { x: 80, y: 80 }, duration: 1100 })
   if (mode === 'text')
-    animation = scope.animateText(text, {
+    animation = animateText(scope, text, {
       by: reverse ? 'word' : 'letter',
       duration: 700,
       stagger: reverse ? 120 : 50,
       y: 20,
     })
   if (mode === 'roll')
-    animation = scope.rollTo(text, reverse ? 899.25 : 12980.6 + iteration, {
+    animation = rollTo(scope, text, reverse ? 899.25 : 12980.6 + iteration, {
       format: (n) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' }),
       duration: 1100,
       stagger: 35,
@@ -128,10 +139,10 @@ export const demo = {
         const motion = useWebMotion(el, { runtime })
         motion.use((scope, target) => {
           events.push('setup')
-          scope.gradient(target, { type: 'linear', colors: ['red', 'blue'] })
-          scope.shimmer(target)
-          scope.loader(target)
-          scope.animateText(target, { duration: 10000 }).pause()
+          webGradient(scope, target, { type: 'linear', colors: ['red', 'blue'] })
+          shimmer(scope, target)
+          loader(scope, target)
+          animateText(scope, target, { duration: 10000 }).pause()
           scope.add(() => events.push('cleanup'))
         })
         return () =>

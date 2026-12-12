@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await page.waitForFunction(() => !!window.depth)
@@ -131,9 +132,9 @@ test('numeric bindings support both 3D axes and tear down without idle frames', 
       target = document.getElementById('source')!
     runtime.release(target)
     const scope = runtime.scope(),
-      x = scope.motionValue(20),
-      y = scope.motionValue(-30)
-    scope.bind(target, { rotateX: x, rotateY: y })
+      x = jolt.motionValue(scope, 20),
+      y = jolt.motionValue(scope, -30)
+    jolt.bind(scope, target, { rotateX: x, rotateY: y })
     x.set(45)
     y.set(25)
     Object.assign(window, { depthBindingScope: scope })
@@ -152,7 +153,8 @@ test('numeric bindings support both 3D axes and tear down without idle frames', 
     const scope = (window as unknown as { depthBindingScope: { dispose(): void } })
       .depthBindingScope
     scope.dispose()
-    return window.depth.runtime.diagnostics({ development: true }).snapshot().resources
+    return jolt.diagnostics(window.depth.runtime, { development: true }).snapshot()
+      .resources
   })
   expect(resources.values).toBe(0)
   expect(resources.frameTasks).toBe(0)
@@ -177,7 +179,7 @@ test('3D motion rejects a 2D FLIP inverse without stopping the application owner
     await motion.ready
     motion.pause()
     motion.progress = 0.5
-    const layout = runtime.animateLayout(container, () => {
+    const layout = jolt.animateLayout(runtime, container, () => {
       target.style.marginLeft = '50px'
     })
     let error = ''

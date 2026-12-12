@@ -1,5 +1,8 @@
 import { demo } from './demo.js'
 import { createWebRuntime } from '../../src/web/runtime.js'
+import { exposeFeatures } from '../web-shared/features.js'
+
+exposeFeatures()
 export const lab = {
   createWebRuntime,
   makePath() {

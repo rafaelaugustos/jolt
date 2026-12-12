@@ -1,6 +1,7 @@
 import { createWebRuntime } from '../../src/web/public.js'
 import { createMotionInspector } from '../../src/web/inspector.js'
 import { portableScene } from '../web-portable/scene.js'
+import { propertyGroup, renderActivity } from '../../src/web/entries/property.js'
 /** Actual WebGL sinks. Recording is disabled; identical RAF probe in both variants. */
 export async function measureInspection() {
   const runtime = createWebRuntime(document),
@@ -12,12 +13,12 @@ export async function measureInspection() {
   const scene = portableScene(canvas, scope)
   if (!scene) throw new Error('WebGL is required for this measured example.')
   const properties = scene.properties,
-    group = scope.propertyGroup({
+    group = propertyGroup(scope, {
       a: properties[0]!,
       b: properties[1]!,
       c: properties[2]!,
     })
-  const activity = scope.renderActivity({ change: scene.render, redraw: scene.draw })
+  const activity = renderActivity(scope, { change: scene.render, redraw: scene.draw })
   const report = {
     browser: navigator.userAgent,
     clock: 'performance.now',

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/?test')
@@ -16,7 +17,8 @@ test('keyed updates retain in-flight rows and animate new identities', async ({
   page,
 }) => {
   await page.evaluate(() => {
-    window.items = rt.animateItems(
+    window.items = jolt.animateItems(
+      rt,
       rows,
       { x: [0, 100] },
       { duration: 2000, ease: 'linear', once: true },
@@ -47,7 +49,8 @@ test('once follows identity across recycled DOM and forget explicitly re-enables
   page,
 }) => {
   await page.evaluate(() => {
-    window.items = rt.animateItems(
+    window.items = jolt.animateItems(
+      rt,
       [rows[0]!],
       { opacity: [0.2, 1] },
       { duration: 1000, once: true },
@@ -72,7 +75,7 @@ test('once follows identity across recycled DOM and forget explicitly re-enables
 
 test('invalid batches leave current ownership intact', async ({ page }) => {
   await page.evaluate(() => {
-    window.items = rt.animateItems(rows, { opacity: [0.2, 1] }, { duration: 2000 })
+    window.items = jolt.animateItems(rt, rows, { opacity: [0.2, 1] }, { duration: 2000 })
   })
   await expect.poll(() => page.evaluate(() => items.pending)).toBe(3)
   const result = await page.evaluate(() => {
@@ -108,7 +111,8 @@ test('empty collection can acquire rows and scope cleanup preserves newer channe
 }) => {
   await page.evaluate(() => {
     const scope = rt.scope()
-    window.items = scope.animateItems(
+    window.items = jolt.animateItems(
+      scope,
       [],
       { x: [0, 100], opacity: [0.1, 1] },
       { duration: 2000 },
@@ -140,7 +144,7 @@ test('reduced motion keeps content visible and suspension has no pending work', 
 }) => {
   await page.evaluate(() => {
     rt.configure({ reducedMotion: 'always' })
-    window.items = rt.animateItems(rows, 'fadeInUp')
+    window.items = jolt.animateItems(rt, rows, 'fadeInUp')
   })
   expect(
     await page.evaluate(() => rows.map((row) => getComputedStyle(row.target).opacity)),

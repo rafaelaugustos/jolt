@@ -11,6 +11,17 @@ import {
   type WebNavigationEntry,
   type WebZoomable,
 } from '../../src/web/public.js'
+import { press } from '../../src/web/entries/press.js'
+import { haptic } from '../../src/web/entries/haptics.js'
+import { sensor as webSensor } from '../../src/web/entries/sensors.js'
+import { bind } from '../../src/web/entries/values.js'
+import { glass as webGlass } from '../../src/web/entries/glass.js'
+import { interactiveNavigation } from '../../src/web/entries/interactive-navigation.js'
+import { sharedNavigationEntry } from '../../src/web/entries/shared-navigation.js'
+import { zoomable } from '../../src/web/entries/zoom.js'
+import { exposeFeatures } from '../web-shared/features.js'
+
+exposeFeatures()
 const el = (id: string) => document.getElementById(id)!
 const labels = {
   gravity: [
@@ -127,8 +138,8 @@ function boot(next: Mode) {
   } else if (next === 'haptics') {
     el('stage').innerHTML =
       '<button id="impact" style="position:absolute;left:35%;top:160px">Press for feedback</button><div id="pulse" class="ball" style="left:50px;top:290px">→</div>'
-    scope.press(el('impact'), { scale: 0.94 })
-    el('impact').onclick = () => status(JSON.stringify(runtime.haptic('light')))
+    press(scope, el('impact'), { scale: 0.94 })
+    el('impact').onclick = () => status(JSON.stringify(haptic(runtime, 'light')))
     actions.run = () => {
       runtime.set(el('pulse'), { x: 0 })
       animation = scope.animate(
@@ -138,18 +149,18 @@ function boot(next: Mode) {
       )
       status('Two scheduled requests · pause and seeking do not replay old cues')
     }
-    actions.reverse = () => status(JSON.stringify(runtime.haptic('heavy')))
+    actions.reverse = () => status(JSON.stringify(haptic(runtime, 'heavy')))
     el('reverse').textContent = 'Request heavy'
   } else if (next === 'sensors') {
     el('stage').innerHTML =
       '<div id="sensor-card" class="card sensor-card">Live device input</div>'
-    sensor = scope.sensor('rotation', {
+    sensor = webSensor(scope, 'rotation', {
       onStatus: (s) => status(`Rotation: ${s}\nGravity: ${gravity?.status ?? 'idle'}`),
     })
-    gravity = scope.sensor('gravity', {
+    gravity = webSensor(scope, 'gravity', {
       onStatus: (s) => status(`Rotation: ${sensor?.status ?? 'idle'}\nGravity: ${s}`),
     })
-    scope.bind(el('sensor-card'), {
+    bind(scope, el('sensor-card'), {
       rotate: scope.map(sensor.z, [-Math.PI, Math.PI], [-180, 180]),
       x: scope.map(gravity.x, [-10, 10], [-70, 70]),
       y: scope.map(gravity.y, [-10, 10], [70, -70]),
@@ -171,7 +182,7 @@ function boot(next: Mode) {
   } else if (next === 'glass') {
     el('stage').innerHTML =
       '<div class="scene"></div><div id="orb" class="orb"></div><section id="glass" class="glass"><h2>Keep content readable</h2><span>Backdrop filter · controlled intensity</span><button id="inside">Interactive content</button></section>'
-    glass = scope.glass(el('glass'), { amount: 1, radius: 28 })
+    glass = webGlass(scope, el('glass'), { amount: 1, radius: 28 })
     scope.animate(
       el('orb'),
       { x: [0, 480, 0] },
@@ -192,7 +203,7 @@ function boot(next: Mode) {
   } else if (next === 'navigation') {
     el('stage').innerHTML =
       '<h2 style="padding:30px">List route</h2><section id="route" class="route"><h2>Detail route</h2><p>Drag from this left edge →</p><button id="nested">Nested button</button></section>'
-    navigation = scope.interactiveNavigation(el('route'), {
+    navigation = interactiveNavigation(scope, el('route'), {
       distance: el('stage').clientWidth,
       commit: () => {
         commits++
@@ -255,7 +266,7 @@ function boot(next: Mode) {
       zoom?.dispose()
       const source = thumb(key)
       await source?.decode()
-      entry = scope.sharedNavigationEntry(el('stage'), {
+      entry = sharedNavigationEntry(scope, el('stage'), {
         tag: key,
         source: () => thumb(key),
         detail: () => photo,
@@ -292,7 +303,7 @@ function boot(next: Mode) {
         detail.hidden = false
       })
       if (result.navigated && entry.state === 'idle')
-        zoom = scope.zoomable(photo, {
+        zoom = zoomable(scope, photo, {
           viewport: el('viewport'),
           onDismiss: (intent) => {
             void entry!.returnFrom(intent)

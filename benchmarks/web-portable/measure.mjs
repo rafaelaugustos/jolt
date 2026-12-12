@@ -98,7 +98,7 @@ try {
                       const circle = (i) =>
                         `M${i.cx - i.radius} ${i.cy}a${i.radius} ${i.radius} 0 1 0 ${i.radius * 2} 0a${i.radius} ${i.radius} 0 1 0 ${-i.radius * 2} 0Z`
                       if (variant === 'candidate') {
-                        const drawing = scope.drawBatch(stage, {
+                        const drawing = jolt.drawBatch(scope, stage, {
                           viewBox: [0, 0, 760, 300],
                           styles: { dots: { fill: '#63e3c2', strokeWidth: 0 } },
                           items,
@@ -116,7 +116,7 @@ try {
                           layer.style.cssText = 'position:absolute;inset:0'
                           stage.append(layer)
                           drawings.push(
-                            scope.shape(layer, {
+                            jolt.shape(scope, layer, {
                               viewBox: [0, 0, 760, 300],
                               d: items
                                 .slice(index, index + 32)
@@ -162,7 +162,7 @@ try {
                         return { el, n: 0, i }
                       })
                       const properties = targets.map((target) =>
-                        scope.property(target, {
+                        jolt.property(scope, target, {
                           name: 'bench/value',
                           units: ['number'],
                           read: (t) => t.n,
@@ -177,7 +177,7 @@ try {
                           decode: (v) => v[0],
                         }),
                       )
-                      const group = scope.propertyGroup({
+                      const group = jolt.propertyGroup(scope, {
                         a: properties[0],
                         b: properties[1],
                         c: properties[2],
@@ -202,7 +202,7 @@ try {
                           raf = requestAnimationFrame(draw)
                         }
                       }
-                      const activity = scope.renderActivity({
+                      const activity = jolt.renderActivity(scope, {
                         change: render,
                         redraw() {
                           renderFrames++

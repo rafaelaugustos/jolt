@@ -96,7 +96,7 @@ function scene(reduced: boolean, onSettled: () => void) {
     },
     refresh: vi.fn(),
     register: () => vi.fn(),
-  } as unknown as InteractionHost
+  } as unknown as Parameters<typeof createZoomable>[2]
   const zoom = createZoomable(image, { backdrop, chrome, onSettled }, host)
   return {
     zoom,
