@@ -229,7 +229,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const command = process.argv[2]
   if (command === 'dist') {
     const count = transformDirectory(join(root, 'dist'))
-    console.log(`Production error codes: ${count} messages guarded in dist/.`)
+    console.error(`Production error codes: ${count} messages guarded in dist/.`)
   } else {
     const codes = collect(root)
     const stale = []
