@@ -3,6 +3,8 @@ import {
   listTransferOptions,
   listTransferScroll,
 } from '../../src/web/public.js'
+import { bottomSheet } from '../../src/web/entries/bottom-sheet.js'
+import { dropZones } from '../../src/web/entries/gestures.js'
 
 export function collectionContinuity(
   mode: string,
@@ -24,7 +26,7 @@ export function collectionContinuity(
     }
     const min = 135,
       max = 300
-    const sheet = runtime.bottomSheet(panel, {
+    const sheet = bottomSheet(runtime, panel, {
       host,
       handle: grip,
       scrollView: grid,
@@ -52,7 +54,7 @@ export function collectionContinuity(
   let commits = 0,
     index = -1,
     slot = -1
-  const owner = runtime.dropZones(card, {
+  const owner = dropZones(runtime, card, {
     drag: { snap: [0] },
     ...listTransferOptions<HTMLElement, string>({
       key: 'Atlas',

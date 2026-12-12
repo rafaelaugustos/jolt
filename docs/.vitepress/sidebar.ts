@@ -388,6 +388,10 @@ export function sidebar(
             ],
             'accessibility-text',
           ),
+          localized(
+            ['Error codes', 'Códigos de erro', 'Códigos de error', '错误代码'],
+            'errors',
+          ),
           page('internals', 'how-it-works'),
           page('limits', 'not-there-yet'),
         ],

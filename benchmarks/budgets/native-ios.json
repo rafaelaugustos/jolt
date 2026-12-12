@@ -1,20 +1,26 @@
 {
   "fadeInUp-stagger-50": {
-    "animations": 100,
-    "arrays": 200,
-    "values": 3800,
+    "curves": 2,
+    "arrays": 4,
+    "values": 76,
     "distinctArrays": 4,
-    "layerSubmissions": 100,
-    "transactions": 100,
+    "nativeAdds": 100,
+    "blocks": 1,
+    "animations": 0,
+    "layerSubmissions": 0,
+    "transactions": 0,
     "sampledCurves": 2
   },
   "fadeInUp-stagger-200": {
-    "animations": 400,
-    "arrays": 800,
-    "values": 15200,
+    "curves": 2,
+    "arrays": 4,
+    "values": 76,
     "distinctArrays": 4,
-    "layerSubmissions": 400,
-    "transactions": 400,
+    "nativeAdds": 400,
+    "blocks": 1,
+    "animations": 0,
+    "layerSubmissions": 0,
+    "transactions": 0,
     "sampledCurves": 2
   }
 }

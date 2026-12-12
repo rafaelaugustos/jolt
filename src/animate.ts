@@ -25,13 +25,8 @@ import {
   type Plan,
 } from './engine.js'
 import { getPreset, type PresetName } from './presets.js'
-import {
-  asRoot,
-  detachBindings,
-  isMotionValue,
-  type MotionValue,
-  type ValueAnimationOptions,
-} from './motion-value.js'
+import type { MotionValue, ValueAnimationOptions } from './motion-value.js'
+import { valueHooks } from './value-hooks.js'
 import { resolveHaptic, type Haptic } from './haptics.js'
 import { layerable } from './mixer.js'
 import { isProperty, precision, type Property } from './properties.js'
@@ -91,8 +86,10 @@ export function animate(
   animation: Keyframes | PresetName | number | readonly (number | null)[],
   options?: AnimateOptions | SpringName,
 ): PlaybackAnimation | Animation {
-  if (isMotionValue(target))
-    return asRoot(target).animate(
+  const values = valueHooks.current
+  if (values?.is(target))
+    return values.animate(
+      target,
       animation as number | readonly (number | null)[],
       options as ValueAnimationOptions | SpringName | undefined,
     )
@@ -123,7 +120,7 @@ export function prepareAnimation(
     const plans = plan(keyframes, base, overrides, 0, relative, path, layer)
     return () => {
       if (layer === undefined)
-        detachBindings(
+        valueHooks.current?.detach(
           view,
           plans.map(({ property }) => property),
         )
@@ -153,7 +150,7 @@ export function prepareAnimation(
     playbackGroup(
       views.map((view, index) => {
         if (layer === undefined)
-          detachBindings(
+          valueHooks.current?.detach(
             view,
             plans[index]!.map(({ property }) => property),
           )
@@ -250,8 +247,9 @@ export function stop(
   properties?: readonly KeyframeProperty[] | { layer?: string },
   options?: { layer?: string },
 ) {
-  if (isMotionValue(target))
-    return asRoot(target).stop((properties as { layer?: string } | undefined)?.layer)
+  const values = valueHooks.current
+  if (values?.is(target))
+    return values.stop(target, (properties as { layer?: string } | undefined)?.layer)
   if (properties && !Array.isArray(properties))
     throw new TypeError('View properties must be an array.')
   const expanded = (
@@ -278,7 +276,8 @@ export function set(
   target: Target | readonly Target[] | MotionValue,
   values: Values | number,
 ) {
-  if (isMotionValue(target)) return asRoot(target).set(values as number)
+  const hooks = valueHooks.current
+  if (hooks?.is(target)) return hooks.set(target, values as number)
   if (values === null || typeof values !== 'object' || Array.isArray(values))
     throw new TypeError('set() takes an object of values.')
   const keyframes: Record<string, unknown> = {}

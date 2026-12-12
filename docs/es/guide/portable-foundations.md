@@ -19,7 +19,7 @@ scope.use(() =>
 scope.dispose()
 ```
 
-En Web usa `runtime.scope().pointerFollow(element, options)` y `scope.bind()`. Ambos ofrecen `x`, `y`, `presence`, `active`, `available`, `disposed`, `suspended`, `update({ disabled })`, `refresh()`, `suspend()`, `resume()` y `dispose()`. `presence` es un valor numérico inmediato. En nativo, `spring: false` entrega valores sin suavizado compatibles con bindings compilados de propiedades externas. Los nodos de los resortes predeterminados no son aceptados por el sampler actual de esos bindings; usa valores sin suavizado o una suscripción JS con propietario explícito.
+En Web usa `pointerFollow(scope, element, options)` y `bind(scope, …)`. Ambos ofrecen `x`, `y`, `presence`, `active`, `available`, `disposed`, `suspended`, `update({ disabled })`, `refresh()`, `suspend()`, `resume()` y `dispose()`. `presence` es un valor numérico inmediato. En nativo, `spring: false` entrega valores sin suavizado compatibles con bindings compilados de propiedades externas. Los nodos de los resortes predeterminados no son aceptados por el sampler actual de esos bindings; usa valores sin suavizado o una suscripción JS con propietario explícito.
 
 | Contrato       | NativeScript                                                   | Web                                             |
 | -------------- | -------------------------------------------------------------- | ----------------------------------------------- |
@@ -57,7 +57,7 @@ Los miembros son adapters tipados existentes. El grupo toma prestados entre 1 y 
 
 Sustituir un miembro cancela todo el grupo, conservando canales ajenos. Esto incluye otro grupo que comparte un miembro, `set()` o `bind()` sobre un miembro y un miembro cuyo player nativo informa la pérdida del destino: todos los miembros se cancelan una vez, los canales se liberan y el grupo anterior puede volver a empezar. Los callbacks nativos de fin tardíos, `stop()` y `progress = 1` después de que una ejecución termina no cambian su resultado. La nueva animación usa la presentación actual y la velocidad proyectada de los resortes. `finished` se resuelve una sola vez, `false` al cancelar. Si falla `set()`, intenta restaurar los valores escritos y agrupa errores de rollback; no reinicia animaciones canceladas. Un fallo parcial de preparación nativa cancela los players creados, sin deshacer efectos externos. El reloj lógico compartido no garantiza escrituras GPU atómicas entre renderers.
 
-Nativo requiere `@rafaelaugusto/jolt-native` y coordina players compilados con un reloj lógico, sincronizando su posición tras el setup. Web usa `scope.property(target, definition)` con `name`, `units`, `read`, `write`, `encode`, `decode` y, opcionalmente, `alive`, `spatial`, `validate`, `interpolate`; `scope.propertyGroup()` agrupa adapters de un runtime/documento. Una tarea del scheduler escribe en la thread principal; WAAPI normal conserva su ejecución. Los destinos DOM deben permanecer conectados; usa `alive()` para recursos externos y destruye primero sus adapters. Movimiento reducido lleva el grupo espacial al destino y la suspensión conserva las pausas manuales.
+Nativo requiere `@rafaelaugusto/jolt-native` y coordina players compilados con un reloj lógico, sincronizando su posición tras el setup. Web usa `property(scope, target, definition)` con `name`, `units`, `read`, `write`, `encode`, `decode` y, opcionalmente, `alive`, `spatial`, `validate`, `interpolate`; `propertyGroup()` agrupa adapters de un runtime/documento. Una tarea del scheduler escribe en la thread principal; WAAPI normal conserva su ejecución. Los destinos DOM deben permanecer conectados; usa `alive()` para recursos externos y destruye primero sus adapters. Movimiento reducido lleva el grupo espacial al destino y la suspensión conserva las pausas manuales.
 
 Cada propiedad admite hasta 64 componentes numéricos. Las animaciones muestreadas tienen un límite de 262.144 componentes por miembro y 1.048.576 por grupo; solicitudes mayores fallan antes de interrumpir una reproducción válida. Son límites de asignación, no una garantía de duración.
 
@@ -102,7 +102,7 @@ drawing.update([
 ])
 ```
 
-Web usa `scope.drawBatch(element, sameOptions)`. Admite círculos, rectángulos y paths SVG validados. IDs únicos: 1–128 letras/dígitos/puntos/guiones/guiones bajos. El orden del array es el de pintura. `set({ items, styles })` reemplaza las colecciones suministradas para insertar, quitar o reordenar. `update(items)` reemplaza elementos completos existentes por ID. Los estilos compartidos usan las opciones de relleno/trazo de `shape`; rechaza campos desconocidos antes de sustituir el dibujo válido.
+Web usa `drawBatch(scope, element, sameOptions)`. Admite círculos, rectángulos y paths SVG validados. IDs únicos: 1–128 letras/dígitos/puntos/guiones/guiones bajos. El orden del array es el de pintura. `set({ items, styles })` reemplaza las colecciones suministradas para insertar, quitar o reordenar. `update(items)` reemplaza elementos completos existentes por ID. Los estilos compartidos usan las opciones de relleno/trazo de `shape`; rechaza campos desconocidos antes de sustituir el dibujo válido.
 
 El `viewBox` inmutable se ajusta proporcionalmente, centra y recorta en bounds locales; geometría y trazo usan sus unidades. Resize actualiza ese mapeo. iOS retiene paths en una layer; Android usa un drawable y primitivas Canvas para círculos/rectángulos. Web conserva un SVG decorativo con un path por elemento y reutiliza nodos sin cambios. Menos vistas nativas no implica menos DOM o CPU.
 
@@ -125,7 +125,7 @@ El `viewBox` inmutable se ajusta proporcionalmente, centra y recorta en bounds l
 Disponible en 0.1.0-rc.18.2 (#543): los dibujos Web pueden elegir la misma política de desconexión que `shape`. Esta opción no está disponible en 0.1.0-rc.18.1.
 
 ```ts
-const drawing = scope.drawBatch(element, {
+const drawing = drawBatch(scope, element, {
   viewBox: [0, 0, 360, 180],
   styles: { bars: { fill: '#63e3c2', strokeWidth: 0 } },
   items: [

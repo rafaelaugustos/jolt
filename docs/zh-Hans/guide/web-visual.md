@@ -14,6 +14,7 @@
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { bind, motionValue, springValue } from '@rafaelaugusto/jolt/web/values'
 const motion = createWebRuntime(document)
 motion.animate(
   card,
@@ -27,9 +28,9 @@ motion.animate(
   'snappy',
 )
 
-const input = motion.motionValue(0)
-const follower = motion.springValue(input)
-const paint = motion.bind(card, {
+const input = motionValue(motion, 0)
+const follower = springValue(motion, input)
+const paint = bind(motion, card, {
   backgroundColor: follower.to([0, 1], ['#7655e8', '#ed8b46']),
   borderRadius: follower.to([0, 1], [12, 64]),
 })
@@ -47,7 +48,8 @@ input.set(1)
 `animateLayout()` 按元素身份捕获容器的直接 HTMLElement 子项，应用变更后在下一帧测量。它通过私有贡献插值逆向位置和尺寸，保留应用/press、静态二维变换及原点。新子项可淡入，移除的子项立即离开。`size: false` 关闭尺寸反转，`enter: false` 关闭入场。替换会重新捕获当前视觉姿态。`stop()` 清除反转变换并保留新布局。handle 提供 `finished` 和 `stop()`。投影或奇异几何没有受支持的二维逆变换。
 
 ```ts
-const size = motion.animateSize(
+const size = animateSize(
+  motion,
   card,
   { width: 420, height: 'auto' },
   () => {
@@ -59,7 +61,8 @@ size.pause()
 size.play()
 await size.finished
 
-const layout = motion.animateLayout(
+const layout = animateLayout(
+  motion,
   list,
   () => {
     list.append(list.firstElementChild!)
@@ -80,8 +83,9 @@ await layout.finished
 暂停、继续、停止和 `progress` 保留有限播放契约。暂停终点仍可倒退。替换单一通道或对数值执行 `set()` 不影响其他 track；旧 handle 无法取回通道，最终以 `false` 完成。观察数值需要共享调度器；符合条件的纯元素场景仍使用 WAAPI。
 
 ```ts
-const progress = motion.motionValue(0)
-const scene = motion.seekableTimeline(
+const progress = motionValue(motion, 0)
+const scene = seekableTimeline(
+  motion,
   [
     {
       target: card,

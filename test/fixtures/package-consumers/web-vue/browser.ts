@@ -9,6 +9,18 @@ import {
 } from 'vue'
 import { useWebMotion } from '@rafaelaugusto/jolt/web/vue'
 import type { WebMotionValue } from '@rafaelaugusto/jolt/web'
+import { gestures as webGestures } from '@rafaelaugusto/jolt/web/gestures'
+import {
+  motionValue,
+  springValue,
+  bind,
+  playbackProgress,
+} from '@rafaelaugusto/jolt/web/values'
+import { drawPath } from '@rafaelaugusto/jolt/web/stroke'
+import { motionStates } from '@rafaelaugusto/jolt/web/states'
+import { decay } from '@rafaelaugusto/jolt/web/physics'
+import { press } from '@rafaelaugusto/jolt/web/press'
+import { animateLayout, animateSize } from '@rafaelaugusto/jolt/web/layout'
 
 createApp(
   defineComponent({
@@ -27,12 +39,12 @@ createApp(
         inputSurface.style.cssText = 'width:120px;height:40px'
         element.parentElement!.append(inputSurface)
         scope.add(() => inputSurface.remove())
-        const gestures = scope.gestures(inputSurface, { pan: true, pinch: true })
+        const gestures = webGestures(scope, inputSurface, { pan: true, pinch: true })
         gestures.jumpTo({ x: 10 })
         element.dataset.gestureReady = String(gestures.position.x === 10)
-        input = scope.motionValue(0)
-        const follower = scope.springValue(input)
-        scope.bind(element, { x: follower })
+        input = motionValue(scope, 0)
+        const follower = springValue(scope, input)
+        bind(scope, element, { x: follower })
         scope.observeGeometry(element)
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
         const path = document.createElementNS(svg.namespaceURI, 'path') as SVGPathElement
@@ -40,19 +52,20 @@ createApp(
         path.setAttribute('stroke', 'red')
         svg.append(path)
         element.append(svg)
-        const drawing = scope.drawPath(path, { progress: 0 })
+        const drawing = drawPath(scope, path, { progress: 0 })
         scope.add(() => svg.remove())
-        const states = scope.motionStates(
+        const states = motionStates(
+          scope,
           { card: element },
           { ready: { card: { rotate: 0 } }, working: { card: { rotate: 10 } } },
           { transition: { duration: 40 } },
         )
         orchestrate = async () => {
           const animation = scope.animate(input, [55, 80], { duration: 60 })
-          const progress = scope.playbackProgress(animation)
+          const progress = playbackProgress(scope, animation)
           const sequence = scope.sequence([
             () => animation,
-            () => scope.decay(element, { y: 100 }, { snap: [0] }),
+            () => decay(scope, element, { y: 100 }, { snap: [0] }),
           ])
           const timeline = scope.timeline([
             {
@@ -74,7 +87,7 @@ createApp(
       })
       onMounted(() => {
         motion.set({ scale: 1.1 })
-        motion.press()
+        press(motion.scope(), target.value!)
       })
       return () =>
         h('main', [
@@ -106,12 +119,16 @@ createApp(
                   { backgroundColor: '#0f0', borderRadius: '20px 8px' },
                   { duration: 60 },
                 )
-                const size = motion.animateSize(
+                const size = animateSize(
+                  motion.scope(),
+                  target.value!,
                   { width: 220, height: 120 },
                   { duration: 80 },
                 )
                 const done = await Promise.all([paint.finished, size.finished])
-                const layout = await motion.animateLayout(
+                const layout = await animateLayout(
+                  motion.scope(),
+                  target.value!,
                   () => {
                     target.value!.textContent = 'Resized and recolored'
                   },

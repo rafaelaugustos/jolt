@@ -11,6 +11,8 @@ import {
   inputChild,
   releasePointer,
   type WebInteraction,
+  type Uses,
+  type HostFeatures,
 } from './interaction.js'
 import { assertDragSpace } from './drag.js'
 import { identityTransform } from './geometry.js'
@@ -125,7 +127,7 @@ export function createPhysicsWorld(
   container: HTMLElement,
   bodies: readonly WebCircleBody[],
   options: WebPhysicsOptions,
-  host: PlatformHost,
+  host: PlatformHost & Uses<'bindLayer' | 'motionValue'>,
 ): WebPhysicsWorld {
   const view = effectTarget(container, host)
   assertDragSpace(container, true)
@@ -354,10 +356,10 @@ export function createPhysicsWorld(
     last = host.scheduler.now()
   const off: (() => void)[] = [],
     styles: EffectStyles[] = [],
-    bindings: ReturnType<PlatformHost['bindLayer']>[] = []
+    bindings: ReturnType<HostFeatures['bindLayer']>[] = []
   const values: {
-    x: ReturnType<PlatformHost['motionValue']>
-    y: ReturnType<PlatformHost['motionValue']>
+    x: ReturnType<HostFeatures['motionValue']>
+    y: ReturnType<HostFeatures['motionValue']>
   }[] = []
   const pointers = new Map<
     number,

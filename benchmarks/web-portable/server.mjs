@@ -24,6 +24,7 @@ const result = await build({
 for (const [name, input] of Object.entries(result.metafile.inputs)) {
   assert(
     name === 'demo/src/portable-recipe.ts' ||
+      name.startsWith('benchmarks/web-shared/') ||
       name.startsWith('src/core/') ||
       name.startsWith('src/web/') ||
       name.startsWith('benchmarks/web-portable/') ||

@@ -1,5 +1,8 @@
 import { collectionContinuity } from './continuity-web.js'
 import { createWebRuntime, listTransferOptions } from '../../src/web/public.js'
+import { dropZones } from '../../src/web/entries/gestures.js'
+import { listChanges } from '../../src/web/entries/lists.js'
+import { reorder } from '../../src/web/entries/reorder.js'
 const runtime = createWebRuntime(document),
   list = document.querySelector<HTMLElement>('#list')!,
   status = document.querySelector('output')!
@@ -54,7 +57,7 @@ if (mode === 'GridSheet' || mode === 'EdgeTransfer') {
   list.append(left, target)
   let reject = false,
     revision = 0
-  const owners: ReturnType<typeof runtime.dropZones>[] = []
+  const owners: ReturnType<typeof dropZones>[] = []
   function draw() {
     for (const o of owners.splice(0)) o.dispose()
     for (const retained of nodes.values()) runtime.release(retained)
@@ -66,7 +69,7 @@ if (mode === 'GridSheet' || mode === 'EdgeTransfer') {
     ] as const)
       for (const key of from) {
         owners.push(
-          runtime.dropZones(card(key), {
+          dropZones(runtime, card(key), {
             ...listTransferOptions({
               key,
               target: container,
@@ -114,13 +117,13 @@ if (mode === 'GridSheet' || mode === 'EdgeTransfer') {
 } else {
   render(items)
   const rows = () => items.map((key) => ({ key, target: card(key) }))
-  const changes = runtime.listChanges(list, {
+  const changes = listChanges(runtime, list, {
     axis: horizontal ? 'x' : 'y',
     key: (s: string) => s,
     adapter: { items: () => items, render, rows },
   })
   if (mode !== 'Heights')
-    runtime.reorder(list, {
+    reorder(runtime, list, {
       items: rows,
       axis: horizontal ? 'x' : 'y',
       layout: horizontal ? 'linear' : 'grid',

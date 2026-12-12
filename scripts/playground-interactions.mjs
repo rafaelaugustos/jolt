@@ -136,9 +136,9 @@ export async function reviewPlaygroundShell(page, base, engine) {
   if (engine === 'chromium') {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.locator('.lab-copy').click()
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
-      'scope.gradient',
-    )
+    const copied = await page.evaluate(() => navigator.clipboard.readText())
+    expect(copied).toContain("import { gradient } from '@rafaelaugusto/jolt/web/effects'")
+    expect(copied).toContain('gradient(scope, panel')
   }
   for (const locale of ['', '/pt-BR', '/es', '/zh-Hans']) {
     await page.goto(`${base}${locale}/?play=physics#playground`)

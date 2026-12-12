@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await page.waitForFunction(() => !!window.depth)
@@ -115,9 +116,9 @@ test('bindings keep signed offsets, reduced motion settles numeric shadows, and 
     runtime.release(target)
     target.style.boxShadow = 'none'
     const scope = runtime.scope(),
-      x = scope.motionValue(-16),
-      opacity = scope.motionValue(0.6)
-    scope.bind(target, { shadowOffsetX: x, shadowOpacity: opacity })
+      x = jolt.motionValue(scope, -16),
+      opacity = jolt.motionValue(scope, 0.6)
+    jolt.bind(scope, target, { shadowOffsetX: x, shadowOpacity: opacity })
     const before = getComputedStyle(target).boxShadow
     runtime.configure({ reducedMotion: 'always' })
     const reduced = runtime.animate(
@@ -137,7 +138,7 @@ test('bindings keep signed offsets, reduced motion settles numeric shadows, and 
       reduced: await reduced.finished,
       retained: target.style.boxShadow === external,
       priority: target.style.getPropertyPriority('box-shadow'),
-      resources: runtime.diagnostics({ development: true }).snapshot().resources,
+      resources: jolt.diagnostics(runtime, { development: true }).snapshot().resources,
     }
   })
   expect(result.before).toContain('-16px 0px 0px')

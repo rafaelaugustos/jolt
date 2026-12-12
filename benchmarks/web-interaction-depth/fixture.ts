@@ -5,6 +5,10 @@ import { createMotionInspector, springCode } from '../../src/web/inspector.js'
 import { recordInteraction, replayInteraction } from '../../src/web/testing.js'
 import { audioCue } from '../../src/web/audio.js'
 import { createWebRuntime, type DropZones } from '../../src/web/public.js'
+import { dropZones } from '../../src/web/entries/gestures.js'
+import { exposeFeatures } from '../web-shared/features.js'
+
+exposeFeatures()
 const el = (id: string) => document.getElementById(id)!
 let runtime = createWebRuntime(document),
   scope = runtime.scope()
@@ -31,7 +35,7 @@ function boot() {
   el('stage').innerHTML =
     '<div id="source">CARD</div><div id="accept" class="zone">Accept</div><div id="reject" class="zone">Reject</div>'
   el('status').textContent = 'Ready · drag or use the button'
-  drop = scope.dropZones(el('source'), {
+  drop = dropZones(scope, el('source'), {
     targets: [
       { id: 'accept', target: el('accept') },
       { id: 'reject', target: el('reject'), accept: () => false },

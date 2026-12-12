@@ -1,6 +1,13 @@
 import { createWebRuntime } from '../../src/web/runtime.js'
 import { createApp, h, ref } from 'vue'
 import { JoltTransitionGroup } from '../../src/web/vue/index.js'
+import { bind, motionValue } from '../../src/web/features/values.js'
+import { scrollValue } from '../../src/web/features/scroll.js'
+import { animateLayout } from '../../src/web/features/layout.js'
+import { listChanges } from '../../src/web/features/lists.js'
+import { exposeFeatures } from '../web-shared/features.js'
+
+exposeFeatures()
 const runtime = createWebRuntime(document)
 const el = (id: string) => document.getElementById(id)!
 function scene(name: string) {
@@ -14,7 +21,7 @@ function scene(name: string) {
     )
   if (name === 'scroll') {
     scrollBinding?.dispose()
-    scrollBinding = runtime.bind(el('meter'), { scaleX: progress })
+    scrollBinding = bind(runtime, el('meter'), { scaleX: progress })
     scroll.refresh()
   }
   if (name === 'values') {
@@ -25,13 +32,13 @@ function scene(name: string) {
 document
   .querySelectorAll<HTMLButtonElement>('[data-scene]')
   .forEach((button) => (button.onclick = () => scene(button.dataset.scene!)))
-const a = runtime.motionValue(0),
-  b = runtime.motionValue(0),
+const a = motionValue(runtime, 0),
+  b = motionValue(runtime, 0),
   sum = a.add(b),
   position = sum.mul(1.4).clamp(0, 530),
   angle = a.div(70).sin().mul(30)
 const scale = sum.div(400).add(1).clamp(1, 1.7)
-const bindValues = () => runtime.bind(el('orb'), { x: position, rotate: angle, scale })
+const bindValues = () => bind(runtime, el('orb'), { x: position, rotate: angle, scale })
 let binding = bindValues()
 el('combine').onclick = () => {
   a.set(0)
@@ -47,11 +54,11 @@ el('scroll').firstElementChild!.innerHTML = Array.from(
   { length: 18 },
   (_, i) => `<p>Native browser scroll · checkpoint ${i + 1}</p>`,
 ).join('')
-const scroll = runtime.scrollValue(el('scroll')),
+const scroll = scrollValue(runtime, el('scroll')),
   progress = scroll.to([0, 500], [0, 1])
-let scrollBinding: ReturnType<typeof runtime.bind> | undefined
+let scrollBinding: ReturnType<typeof bind> | undefined
 let cardId = 0,
-  layout: ReturnType<typeof runtime.animateLayout> | undefined
+  layout: ReturnType<typeof animateLayout> | undefined
 function card() {
   const target = document.createElement('div')
   target.className = 'card'
@@ -65,7 +72,7 @@ function resetLayout() {
   el('cards').replaceChildren(...Array.from({ length: 4 }, card))
 }
 function layoutChange(change: () => void) {
-  layout = runtime.animateLayout(el('cards'), change, {
+  layout = animateLayout(runtime, el('cards'), change, {
     duration: 800,
     ease: 'easeInOut',
     exit: { opacity: 0, y: 24, scale: 0.92 },
@@ -111,7 +118,7 @@ function render(next: readonly { id: number }[]) {
     `${items.length} rows · updates only animate visible keys`
 }
 render(items)
-const rows = runtime.listChanges(list, {
+const rows = listChanges(runtime, list, {
   key: (item) => item.id,
   exit: 'fadeOut',
   move: { duration: 650, ease: 'easeInOut' },

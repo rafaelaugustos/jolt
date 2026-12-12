@@ -8,6 +8,15 @@ import {
   resetWords,
   photo,
 } from './types'
+import { press } from '../../../../../src/web/entries/press.js'
+import {
+  drag as webDrag,
+  gestures,
+  pointerFollow,
+} from '../../../../../src/web/entries/gestures.js'
+import { bind } from '../../../../../src/web/entries/values.js'
+import { zoomable } from '../../../../../src/web/entries/zoom.js'
+import { reorder as webReorder } from '../../../../../src/web/entries/reorder.js'
 
 export const touchExperiments: Experiment[] = [
   {
@@ -29,10 +38,10 @@ export const touchExperiments: Experiment[] = [
     apis: ['press'],
     manual: true,
     runLabel: ['Focus button', 'Focar o botão', 'Enfocar botón', '聚焦按钮'],
-    code: `scope.press(button, { scale: .88, rotate: -6 },\n  { transition: 'bouncy' })`,
+    code: `press(scope, button, { scale: .88, rotate: -6 },\n  { transition: 'bouncy' })`,
     mount(ctx) {
       const card = tile(ctx, '↓')
-      ctx.scope.press(card, { scale: 0.88, rotate: -6 }, { transition: 'bouncy' })
+      press(ctx.scope, card, { scale: 0.88, rotate: -6 }, { transition: 'bouncy' })
       return { run: () => card.focus({ preventScroll: true }) }
     },
   },
@@ -57,8 +66,8 @@ export const touchExperiments: Experiment[] = [
     runLabel: resetWords,
     code:
       id === 'drag'
-        ? `scope.drag(card, {\n  bounds: { left: -100, right: 100, top: -65, bottom: 65 },\n  snap: { x: [0], y: [0] }, rubberband: true,\n  spring: { bounce: .4, duration: 650 }\n})`
-        : `scope.drag(card, {\n  axis: 'x', release: 'decay', friction: .994,\n  bounds: { left: -100, right: 100 },\n  snap: { x: [-100, 0, 100] }, rubberband: true\n})`,
+        ? `drag(scope, card, {\n  bounds: { left: -100, right: 100, top: -65, bottom: 65 },\n  snap: { x: [0], y: [0] }, rubberband: true,\n  spring: { bounce: .4, duration: 650 }\n})`
+        : `drag(scope, card, {\n  axis: 'x', release: 'decay', friction: .994,\n  bounds: { left: -100, right: 100 },\n  snap: { x: [-100, 0, 100] }, rubberband: true\n})`,
     mount(ctx) {
       const card = tile(ctx)
       card.classList.add('draggable')
@@ -79,12 +88,12 @@ export const touchExperiments: Experiment[] = [
               snap: { x: [-d, 0, d] },
               rubberband: true,
             }
-      let drag = ctx.scope.drag(card, options)
+      let drag = webDrag(ctx.scope, card, options)
       return {
         run() {
           drag.dispose()
           ctx.scope.set(card, { x: 0, y: 0 })
-          drag = ctx.scope.drag(card, options)
+          drag = webDrag(ctx.scope, card, options)
         },
       }
     },
@@ -107,15 +116,15 @@ export const touchExperiments: Experiment[] = [
     guide: 'web-gestures#contacts',
     apis: ['gestures', 'bind'],
     runLabel: resetWords,
-    code: `const gesture = scope.gestures(surface, {\n  pan: { bounds: { left: -100, right: 100, top: -80, bottom: 80 } },\n  pinch: { min: .6, max: 2 }, rotate: true\n})\nscope.bind(card, { x: gesture.x, y: gesture.y,\n  scale: gesture.scale, rotate: gesture.rotate })`,
+    code: `const gesture = gestures(scope, surface, {\n  pan: { bounds: { left: -100, right: 100, top: -80, bottom: 80 } },\n  pinch: { min: .6, max: 2 }, rotate: true\n})\nbind(scope, card, { x: gesture.x, y: gesture.y,\n  scale: gesture.scale, rotate: gesture.rotate })`,
     mount(ctx) {
       const card = element(ctx.host, 'div', 'lab-tile lab-object', '✳︎')
-      const gesture = ctx.scope.gestures(ctx.host, {
+      const gesture = gestures(ctx.scope, ctx.host, {
         pan: { bounds: { left: -travel(ctx), right: travel(ctx), top: -80, bottom: 80 } },
         pinch: { min: 0.6, max: 2 },
         rotate: true,
       })
-      ctx.scope.bind(card, {
+      bind(ctx.scope, card, {
         x: gesture.x,
         y: gesture.y,
         scale: gesture.scale,
@@ -147,14 +156,14 @@ export const touchExperiments: Experiment[] = [
     guide: 'web-lifecycle#pointer',
     apis: ['pointerFollow', 'bind', 'observeGeometry', 'refresh'],
     runLabel: resetWords,
-    code: `const pointer = scope.pointerFollow(region, {\n  range: { x: [-90, 90], y: [-60, 60] },\n  spring: { stiffness: 160, damping: 18 }\n})\nscope.bind(card, { x: pointer.x, y: pointer.y })\nscope.observeGeometry(card)`,
+    code: `const pointer = pointerFollow(scope, region, {\n  range: { x: [-90, 90], y: [-60, 60] },\n  spring: { stiffness: 160, damping: 18 }\n})\nbind(scope, card, { x: pointer.x, y: pointer.y })\nscope.observeGeometry(card)`,
     mount(ctx) {
       const card = element(ctx.host, 'div', 'lab-tile lab-object', '↗')
-      const pointer = ctx.scope.pointerFollow(ctx.host, {
+      const pointer = pointerFollow(ctx.scope, ctx.host, {
         range: { x: [-travel(ctx), travel(ctx)], y: [-60, 60] },
         spring: { stiffness: 160, damping: 18 },
       })
-      ctx.scope.bind(card, { x: pointer.x, y: pointer.y })
+      bind(ctx.scope, card, { x: pointer.x, y: pointer.y })
       ctx.scope.observeGeometry(card)
       ctx.motion.refresh(card)
       return {
@@ -178,14 +187,14 @@ export const touchExperiments: Experiment[] = [
     guide: 'web-gestures#zoom',
     apis: ['zoomable'],
     runLabel: ['Zoom', 'Ampliar', 'Ampliar', '缩放'],
-    code: `await photo.decode()\nconst zoom = scope.zoomable(photo, {\n  viewport, scale: [1, 4], doubleTap: 2.5, dismiss: false\n})\nzoom.zoomTo(2.5)\n// zoom.reset()`,
+    code: `await photo.decode()\nconst zoom = zoomable(scope, photo, {\n  viewport, scale: [1, 4], doubleTap: 2.5, dismiss: false\n})\nzoom.zoomTo(2.5)\n// zoom.reset()`,
     mount(ctx) {
       const viewport = element(ctx.host, 'div', 'lab-zoom')
       const image = photo(ctx, viewport)
       let zoom: WebZoomable | undefined
       const ready = image.decode().then(() => {
         if (ctx.alive())
-          zoom = ctx.scope.zoomable(image, {
+          zoom = zoomable(ctx.scope, image, {
             viewport,
             scale: [1, 4],
             doubleTap: 2.5,
@@ -217,7 +226,7 @@ export const touchExperiments: Experiment[] = [
     guide: 'web-gestures#reorder',
     apis: ['reorder'],
     runLabel: ['Move first down', 'Descer o primeiro', 'Bajar el primero', '下移首项'],
-    code: `scope.reorder(list, {\n  items: () => rows.map(row => ({ key: row.id, target: row.element })),\n  handle: '[data-reorder-handle]',\n  onCommit: ({ key, beforeKey }) => moveItemBefore(key, beforeKey)\n})`,
+    code: `reorder(scope, list, {\n  items: () => rows.map(row => ({ key: row.id, target: row.element })),\n  handle: '[data-reorder-handle]',\n  onCommit: ({ key, beforeKey }) => moveItemBefore(key, beforeKey)\n})`,
     mount(ctx) {
       const list = element(ctx.host, 'div', 'lab-list')
       const rows = ['01', '02', '03', '04'].map((key) => {
@@ -232,7 +241,7 @@ export const touchExperiments: Experiment[] = [
         element(row, 'span', '', ctx.t(['Track ', 'Faixa ', 'Pista ', '音轨 ']) + key)
         return { key, target: row }
       })
-      const reorder = ctx.scope.reorder(list, {
+      const reorder = webReorder(ctx.scope, list, {
         items: () => rows,
         handle: '[data-reorder-handle]',
         onCommit: ({ fromIndex, toIndex }) => {

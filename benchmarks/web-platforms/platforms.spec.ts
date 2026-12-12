@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 const errors = new WeakMap<object, string[]>()
 test.beforeEach(async ({ page }) => {
   const list: string[] = []
@@ -275,13 +276,14 @@ test('symbols animate pixels, pause loops, retain replacement and restore styles
   expect(await page.evaluate(() => window.fixture.symbol.progress)).toBeCloseTo(0.35)
   expect(await page.locator('#stage').screenshot()).not.toEqual(original)
   await page.evaluate(() => {
-    window.fixture.runtime.symbolEffect(window.fixture.el('symbol'), 'pulse', {
+    jolt.symbolEffect(window.fixture.runtime, window.fixture.el('symbol'), 'pulse', {
       repeat: true,
     })
   })
   await page.waitForTimeout(120)
   const paused = await page.evaluate(() => {
-    const handle = window.fixture.runtime.symbolEffect(
+    const handle = jolt.symbolEffect(
+      window.fixture.runtime,
       window.fixture.el('symbol'),
       'pulse',
       { repeat: true },
@@ -302,7 +304,8 @@ test('reduced symbol effects skip decoration, replacement still commits', async 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const done = await page.evaluate(
     async () =>
-      window.fixture.runtime.symbolEffect(window.fixture.el('symbol'), 'bounce').finished,
+      jolt.symbolEffect(window.fixture.runtime, window.fixture.el('symbol'), 'bounce')
+        .finished,
   )
   expect(done).toBe(false)
   await page.locator('#reverse').click()
@@ -361,16 +364,16 @@ test('all new factories participate in motion scopes and reject invalid setup', 
   const result = await page.evaluate(() => {
     const f = window.fixture,
       scope = f.runtime.scope()
-    const keyboard = scope.onKeyboard(() => {})
+    const keyboard = jolt.onKeyboard(scope, () => {})
     scope.suspend()
     const paused = keyboard.paused
     scope.resume()
     scope.dispose()
     let rejected = 0
     for (const run of [
-      () => f.runtime.symbolEffect(f.el('stage'), 'unknown' as never),
-      () => f.runtime.physicsWorld(f.el('stage'), []),
-      () => f.runtime.interactiveModal(f.el('stage') as HTMLDialogElement),
+      () => jolt.symbolEffect(f.runtime, f.el('stage'), 'unknown' as never),
+      () => jolt.physicsWorld(f.runtime, f.el('stage'), []),
+      () => jolt.interactiveModal(f.runtime, f.el('stage') as HTMLDialogElement),
     ])
       try {
         run()
@@ -391,7 +394,7 @@ test('sheet owns initial backdrop presentation and does not lose paused work on 
     const panel = f.el('sheet'),
       backdrop = f.el('backdrop')
     backdrop.style.opacity = '1'
-    const owner = f.runtime.bottomSheet(panel, {
+    const owner = jolt.bottomSheet(f.runtime, panel, {
       host: f.el('stage'),
       handle: f.el('sheet-handle'),
       snap: [160],
@@ -415,10 +418,13 @@ test('sheet speaks the replaced label and value for each stop and the closed sta
       handle.getAttribute('aria-label'),
       handle.getAttribute('aria-valuetext'),
     ]
-    const defaults = f.runtime.bottomSheet(f.el('sheet'), base)
+    const defaults = jolt.bottomSheet(f.runtime, f.el('sheet'), base)
     const untouched = read()
     defaults.dispose()
-    const legacy = f.runtime.bottomSheet(f.el('sheet'), { ...base, label: 'Painel' })
+    const legacy = jolt.bottomSheet(f.runtime, f.el('sheet'), {
+      ...base,
+      label: 'Painel',
+    })
     const legacyLabel = read()[0]
     legacy.dispose()
     let locale = 'pt'
@@ -426,7 +432,7 @@ test('sheet speaks the replaced label and value for each stop and the closed sta
       pt: { closed: 'Fechado', 160: 'Recolhido', '75%': 'Meio aberto' },
       es: { closed: 'Cerrado', 160: 'Plegado', '75%': 'Medio abierto' },
     }
-    const owner = f.runtime.bottomSheet(f.el('sheet'), {
+    const owner = jolt.bottomSheet(f.runtime, f.el('sheet'), {
       ...base,
       label: 'Painel',
       accessibility: {
@@ -446,7 +452,7 @@ test('sheet speaks the replaced label and value for each stop and the closed sta
     const dismissed = read()[1]
     owner.dispose()
     const restored = read()
-    const numeric = f.runtime.bottomSheet(f.el('sheet'), {
+    const numeric = jolt.bottomSheet(f.runtime, f.el('sheet'), {
       ...base,
       accessibility: { value: () => undefined },
     })
@@ -457,8 +463,8 @@ test('sheet speaks the replaced label and value for each stop and the closed sta
     const rejected = [{ label: 1 }, { value: 'Open' }, { expand: 'Expand' }].filter(
       (accessibility) => {
         try {
-          f.runtime
-            .bottomSheet(f.el('sheet'), { ...base, accessibility } as never)
+          jolt
+            .bottomSheet(f.runtime, f.el('sheet'), { ...base, accessibility } as never)
             .dispose()
           return false
         } catch {
@@ -503,11 +509,11 @@ test('navigation missing target falls back and invalid timeout cannot claim the 
     f.nav.dispose()
     let rejected = false
     try {
-      f.runtime.sharedNavigation(f.el('stage'), { layoutTimeout: -1 })
+      jolt.sharedNavigation(f.runtime, f.el('stage'), { layoutTimeout: -1 })
     } catch {
       rejected = true
     }
-    const navigation = f.runtime.sharedNavigation(f.el('stage'), {
+    const navigation = jolt.sharedNavigation(f.runtime, f.el('stage'), {
       navigationTimeout: 50,
       layoutTimeout: 50,
     })
@@ -578,7 +584,7 @@ test('reentrant lifecycle callbacks cannot restart disposed input or reverse a r
       configurable: true,
       value: source,
     })
-    const control = f.runtime.onKeyboard(() => {
+    const control = jolt.onKeyboard(f.runtime, () => {
       if (++calls === 2) control.dispose()
     })
     control.pause()
@@ -594,18 +600,22 @@ test('reentrant lifecycle callbacks cannot restart disposed input or reverse a r
     f.modal.dispose()
     await new Promise<void>((resolve) => {
       let reentered = false
-      const modal = f.runtime.interactiveModal(f.el('dialog') as HTMLDialogElement, {
-        onState(state) {
-          if (state === 'opening' && !reentered) {
-            reentered = true
-            modal.close()
-          }
-          if (state === 'closed') {
-            modal.dispose()
-            resolve()
-          }
+      const modal = jolt.interactiveModal(
+        f.runtime,
+        f.el('dialog') as HTMLDialogElement,
+        {
+          onState(state) {
+            if (state === 'opening' && !reentered) {
+              reentered = true
+              modal.close()
+            }
+            if (state === 'closed') {
+              modal.dispose()
+              resolve()
+            }
+          },
         },
-      })
+      )
       modal.open()
     })
   })
@@ -620,7 +630,7 @@ test('held symbol scale survives unrelated DOM changes and pause/resume without 
   await page.evaluate(() => {
     const f = window.fixture
     f.boot('symbols')
-    f.runtime.symbolEffect(f.el('symbol'), 'scale', { speed: 10 })
+    jolt.symbolEffect(f.runtime, f.el('symbol'), 'scale', { speed: 10 })
   })
   await expect
     .poll(() => page.locator('#symbol').evaluate((e) => getComputedStyle(e).scale))
@@ -636,7 +646,7 @@ test('held symbol scale survives unrelated DOM changes and pause/resume without 
   )
   const result = await page.evaluate(async () => {
     const f = window.fixture,
-      handle = f.runtime.symbolEffect(f.el('symbol'), 'scale', { speed: 10 })
+      handle = jolt.symbolEffect(f.runtime, f.el('symbol'), 'scale', { speed: 10 })
     await new Promise((resolve) => setTimeout(resolve, 100))
     handle.pause()
     handle.play()

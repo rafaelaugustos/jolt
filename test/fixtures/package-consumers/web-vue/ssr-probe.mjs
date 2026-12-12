@@ -49,7 +49,12 @@ else {
         motion.use(() => {
           throw new Error('Queued setup ran during SSR')
         })
-        assert.throws(() => motion.animate({ x: 10 }), /mounted HTMLElement/)
+        assert.throws(
+          () => motion.animate({ x: 10 }),
+          process.env.NODE_ENV === 'production'
+            ? /: Jolt J[0-9A-Z]{6}: https:\/\/jolt\.rafaelaugusto\.dev\/guide\/errors#j[0-9a-z]{6}$/
+            : /mounted HTMLElement/,
+        )
         return () => h('main', 'SSR')
       },
     }),

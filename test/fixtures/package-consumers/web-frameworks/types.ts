@@ -28,6 +28,9 @@ import { createWebRuntime, createPreset } from '@rafaelaugusto/jolt/web'
 import { replaySensor } from '@rafaelaugusto/jolt/web/testing'
 import { inspectorPlot } from '@rafaelaugusto/jolt/web/inspector'
 import type { Action } from 'svelte/action'
+import { sensor as webSensor } from '@rafaelaugusto/jolt/web/sensors'
+import { pointerFollow, drag } from '@rafaelaugusto/jolt/web/gestures'
+import { motionValue, springValue, bind } from '@rafaelaugusto/jolt/web/values'
 const ref = createRef<HTMLButtonElement>()
 const declaration: AnimateValue = [{ x: 120 }, { duration: 500 }]
 function Component() {
@@ -50,7 +53,7 @@ const retained = null as unknown as JoltIfDirective
 retained.joltIfEnter = 'fadeIn'
 const feedback = null as unknown as JoltPressDirective
 feedback.joltPress = { scale: 0.9 }
-const sensor = runtime.sensor('gravity')
+const sensor = webSensor(runtime, 'gravity')
 replaySensor(
   sensor,
   [
@@ -67,10 +70,10 @@ inspectorPlot([{ at: 0, expected: 0, observed: 0, event: 'user-name' }])
 void [Component, action]
 
 const setup: MotionSetup = (scope, node) => {
-  const pointer = scope.pointerFollow(node)
-  const value = scope.motionValue(0)
-  const spring = scope.springValue(value)
-  scope.bind(node, { x: spring, y: pointer.y })
+  const pointer = pointerFollow(scope, node)
+  const value = motionValue(scope, 0)
+  const spring = springValue(scope, value)
+  bind(scope, node, { x: spring, y: pointer.y })
   return () => {}
 }
 const scopedAction: Action<HTMLElement, MotionSetup> = motion
@@ -90,6 +93,6 @@ createPreset('popOut')
 const invalidSetup: MotionSetup = async () => {}
 void invalidSetup
 
-runtime.drag(button.parentElement!, { axis: 'x', dragFromPress: true })
+drag(runtime, button.parentElement!, { axis: 'x', dragFromPress: true })
 // @ts-expect-error Descendant press dragging is an explicit boolean opt-in.
-runtime.drag(button.parentElement!, { dragFromPress: 'yes' })
+drag(runtime, button.parentElement!, { dragFromPress: 'yes' })

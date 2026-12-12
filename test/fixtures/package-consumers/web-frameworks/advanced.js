@@ -1,3 +1,15 @@
+import { gradientText } from '@rafaelaugusto/jolt/web/effects'
+import { drag as webDrag } from '@rafaelaugusto/jolt/web/gestures'
+import {
+  property as webProperty,
+  propertyGroup,
+  renderActivity,
+} from '@rafaelaugusto/jolt/web/property'
+import { viewportEnter } from '@rafaelaugusto/jolt/web/scroll'
+import { drawBatch, shape } from '@rafaelaugusto/jolt/web/shapes'
+import { motionBehaviors, motionStates } from '@rafaelaugusto/jolt/web/states'
+import { seekableTimeline, withTimelineCues } from '@rafaelaugusto/jolt/web/timeline'
+import { bind, motionValue } from '@rafaelaugusto/jolt/web/values'
 /** Reuse the published Web capabilities through each actual framework's resource owner. */
 export function advancedSetup(scope, host, runtime) {
   host.innerHTML = `<section data-advanced>
@@ -23,17 +35,17 @@ export function advancedSetup(scope, host, runtime) {
   scope.add(() => abort.abort())
   const on = (selector, callback) =>
     q(selector).addEventListener('click', callback, { signal: abort.signal })
-  const source = scope.motionValue(0),
+  const source = motionValue(scope, 0),
     mapped = scope.map(source, [0, 0.5, 1], [-100, 0, 100]),
     color = scope.map(source, [0, 1], ['#7766ff', '#dbff7a'])
-  scope.bind(q('[data-map]'), { x: mapped, backgroundColor: color })
+  bind(scope, q('[data-map]'), { x: mapped, backgroundColor: color })
   const model = { x: 0, scale: 1 },
     render = () => {
       const node = q('[data-group]')
       if (node) node.style.transform = `translateX(${model.x}px) scale(${model.scale})`
     }
   const property = (name, unit) =>
-    scope.property(model, {
+    webProperty(scope, model, {
       name: 'demo/' + name,
       units: [unit],
       spatial: true,
@@ -45,11 +57,11 @@ export function advancedSetup(scope, host, runtime) {
       encode: (value) => [value],
       decode: (values) => values[0],
     })
-  const group = scope.propertyGroup({
+  const group = propertyGroup(scope, {
     x: property('x', 'px'),
     scale: property('scale', 'ratio'),
   })
-  const activity = scope.renderActivity({
+  const activity = renderActivity(scope, {
     change: (active) => {
       const node = q('[data-activity]')
       if (node) node.textContent = 'Renderer: ' + (active ? 'active' : 'idle')
@@ -72,12 +84,14 @@ export function advancedSetup(scope, host, runtime) {
   on('[data-group-left]', () =>
     track(group.animate({ x: -100, scale: 0.8 }, { duration: 800 })),
   )
-  const states = scope.motionStates(
+  const states = motionStates(
+    scope,
     { card: q('[data-state]') },
     { rest: { card: { x: 0, scale: 1 } }, focus: { card: { x: 80, scale: 1.3 } } },
     { transition: { duration: 500 } },
   )
-  const behaviors = scope.motionBehaviors(
+  const behaviors = motionBehaviors(
+    scope,
     {
       rest: {
         priority: -1,
@@ -125,7 +139,8 @@ export function advancedSetup(scope, host, runtime) {
       q('[data-behavior]').textContent = name + ': ' + (allowed ? 'running' : 'blocked')
     })
   let events = 0
-  const seekScene = scope.seekableTimeline(
+  const seekScene = seekableTimeline(
+    scope,
     [
       {
         target: q('[data-seek]'),
@@ -139,7 +154,8 @@ export function advancedSetup(scope, host, runtime) {
     events++
     q('[data-seek-status]').textContent = `Events: ${events} · ${name}`
   }
-  const seek = scope.withTimelineCues(
+  const seek = withTimelineCues(
+    scope,
     seekScene,
     [
       { name: 'first', at: 1000, effect: () => cue('first') },
@@ -161,7 +177,7 @@ export function advancedSetup(scope, host, runtime) {
     seek.play()
   })
   const path = 'M25 100 L95 25 L165 100 L235 25 L295 100'
-  const drawing = scope.drawBatch(q('[data-vectors]'), {
+  const drawing = drawBatch(scope, q('[data-vectors]'), {
     viewBox: [0, 0, 320, 185],
     styles: { dot: { fill: '#7766ff' } },
     items: Array.from({ length: 20 }, (_, i) => ({
@@ -173,7 +189,7 @@ export function advancedSetup(scope, host, runtime) {
       radius: 5,
     })),
   })
-  const stroke = scope.shape(q('[data-stroke]'), {
+  const stroke = shape(scope, q('[data-stroke]'), {
     d: path,
     viewBox: [0, 0, 320, 185],
     stroke: '#dbff7a',
@@ -181,7 +197,7 @@ export function advancedSetup(scope, host, runtime) {
     strokeEnd: 0,
     unload: 'pause',
   })
-  const title = scope.gradientText(q('[data-gradient]'), {
+  const title = gradientText(scope, q('[data-gradient]'), {
     colors: ['#dbff7a', '#7766ff'],
     sheen: { width: 0.25 },
   })
@@ -207,7 +223,7 @@ export function advancedSetup(scope, host, runtime) {
     scope.release(stroke)
     q('[data-drawing-status]').textContent = 'Retained shapes: 0'
   })
-  const drag = scope.drag(q('[data-inertia]'), {
+  const drag = webDrag(scope, q('[data-inertia]'), {
     axis: 'x',
     bounds: { left: -115, right: 115 },
     release: 'decay',
@@ -220,13 +236,13 @@ export function advancedSetup(scope, host, runtime) {
     },
   })
   const viewport = q('[data-viewport]')
-  const once = scope.viewportEnter(q('[data-entry-once]'), {
+  const once = viewportEnter(scope, q('[data-entry-once]'), {
     root: viewport,
     threshold: 0.5,
     once: true,
     transition: { duration: 500 },
   })
-  const replay = scope.viewportEnter(q('[data-entry-replay]'), {
+  const replay = viewportEnter(scope, q('[data-entry-replay]'), {
     root: viewport,
     threshold: 0.5,
     once: false,

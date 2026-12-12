@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { useMotion } from './useMotion'
+import { scrollLinked } from '../../../../src/web/entries/scroll.js'
 
 const root = ref<HTMLElement>()
 const { ready, reduced } = useMotion((motion) => {
@@ -14,11 +15,11 @@ const { ready, reduced } = useMotion((motion) => {
   for (const section of page.querySelectorAll<HTMLElement>('.showcase-feature')) {
     const stage = section.querySelector<HTMLElement>('.showcase-stage')!
     const range = { element: section, start: 'start end', end: 'end start' } as const
-    motion.scrollLinked(document, stage, { y: [48, -48] }, { range })
+    scrollLinked(motion, document, stage, { y: [48, -48] }, { range })
     motion.observeGeometry(stage)
     const art = section.querySelector<HTMLElement>('.showcase-art')
     if (art) {
-      motion.scrollLinked(document, art, { y: [-25, 55], rotate: [-12, -5] }, { range })
+      scrollLinked(motion, document, art, { y: [-25, 55], rotate: [-12, -5] }, { range })
       motion.observeGeometry(art)
     }
   }
@@ -26,7 +27,8 @@ const { ready, reduced } = useMotion((motion) => {
   for (const [i, figure] of [
     ...screens.querySelectorAll<HTMLElement>('figure'),
   ].entries()) {
-    motion.scrollLinked(
+    scrollLinked(
+      motion,
       document,
       figure,
       { y: [i === 1 ? 65 : 25, i === 1 ? -35 : -15] },

@@ -8,15 +8,16 @@ Additions available since **0.1.0-rc.8**, tracked by #327–#333. These APIs use
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { bind, motionValue, playbackProgress } from '@rafaelaugusto/jolt/web/values'
 
 const motion = createWebRuntime(document)
 const scope = motion.scope()
-const x = scope.motionValue(0)
-scope.bind(card, { x })
+const x = motionValue(scope, 0)
+bind(scope, card, { x })
 const travel = scope.animate(x, [0, 240, 100], { duration: 1200 })
 scope.animate(x, 24, { layer: 'accent', duration: 200 })
-const progress = scope.playbackProgress(travel)
-scope.bind(meter, { scaleX: progress })
+const progress = playbackProgress(scope, travel)
+bind(scope, meter, { scaleX: progress })
 travel.pause()
 travel.progress = 0.5
 travel.play()
@@ -55,7 +56,7 @@ await scene.finished
 const steps = scope.sequence([
   [card, 'fadeInUp'],
   [badge, 'fadeIn', { at: '-100' }],
-  () => scope.decay(card, { x: 400 }, { snap: [0, 240] }),
+  () => decay(scope, card, { x: 400 }, { snap: [0, 240] }),
 ])
 // Stops started participants and prevents future factories:
 steps.stop()
@@ -74,7 +75,8 @@ steps.stop()
 `current` is the latest requested state; `settled` is the last successfully completed state. Definitions contain absolute endpoints and named target overrides. Invalid definitions/transitions reject before changing ownership. Replacements inherit motion; omitted old channels hold their current values. `attach()` or a stable `ref(name)` callback can change a declared surface: the old owned child stops, the new child joins from its current presentation, and completion waits for it. A settled state applies immediately to a newly attached surface. `null` detaches; missing targets are skipped. Unrelated owners survive cleanup.
 
 ```ts
-const states = scope.motionStates(
+const states = motionStates(
+  scope,
   { card, badge: null as HTMLElement | null },
   {
     idle: { card: { x: 0, scale: 1 }, badge: { opacity: 0 } },
@@ -104,7 +106,7 @@ Run `npm run web:orchestration:test` for Chromium, Firefox and WebKit conformanc
 `drawPath(svgGeometry, { progress? })` creates an owned drawing controller (#333). Its `animate()` accepts a normalized destination or keyframes, returning the same finite pause/play/seek/stop contract. Animate toward `0` to erase or reverse an unfinished draw; replacement starts from the current position and velocity. `playback.progress` is timeline progress, while `drawing.snapshot().progress` is the visible normalized stroke fraction. A newer draw survives old-handle cleanup.
 
 ```ts
-const drawing = scope.drawPath(connectionPath, { progress: 0 })
+const drawing = drawPath(scope, connectionPath, { progress: 0 })
 const playback = drawing.animate(1, {
   duration: 1100,
   ease: [0.16, 1, 0.3, 1],

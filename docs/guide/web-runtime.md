@@ -46,6 +46,30 @@ motion.release(card)
 motion.dispose()
 ```
 
+## Core and feature entries {#feature-entries}
+
+`createWebRuntime()` returns the core: `animate`, `set`, `stop`, `sequence`, `timeline`, `scope`, `configure`, `definePreset`, `release`, `dispose`, `refresh`, `observeGeometry`, `reducedMotion` and `onReducedMotion`. Every other capability is a function in its own entry, listed in the [API reference](./api#entries), and takes the runtime or a scope as its first argument. A scope owns what it creates, as before. A page pays only for the entries it imports: one `animate()` call bundles to 30.8 KB gzip, down from 134 KB when the runtime carried every capability.
+
+```ts
+import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { press } from '@rafaelaugusto/jolt/web/press'
+import { bind, motionValue } from '@rafaelaugusto/jolt/web/values'
+
+const motion = createWebRuntime(document)
+motion.animate(card, { opacity: [0, 1], y: [12, 0] }, 'gentle')
+press(motion, button, { scale: 0.96 })
+motion.scope((scope) => {
+  const x = motionValue(scope, 0)
+  bind(scope, card, { x })
+})
+```
+
+### Upgrading {#upgrading}
+
+Move each method call to its function: `motion.reorder(list, options)` becomes `reorder(motion, list, options)`, and `scope.drag(card)` becomes `drag(scope, card)`. Framework adapters keep `animate`, `press` and their directives. The Vue `useWebMotion()` helper drops `press`, `animateSize` and `animateLayout`; pass `motion.scope()` to the functions instead: `press(motion.scope(), el, { scale: 0.96 })`.
+
+Production builds also drop the validation messages and throw a short [error code](./errors) when the bundler defines `process.env.NODE_ENV` as `"production"`.
+
 ## Controls, composition and cleanup {#controls-and-cleanup}
 
 Each call owns its logical channels and one source clock. Translation/rotation contributions add; scale/opacity contributions multiply. One composed visual effect per surface plays the result. Replacing `x` preserves other channels and private contributions. The old handle cannot reclaim replacements, including when it seeks or completes later. A failed preparation or keyframe-budget check leaves existing playback intact.

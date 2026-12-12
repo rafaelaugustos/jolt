@@ -46,6 +46,30 @@ motion.release(card)
 motion.dispose()
 ```
 
+## Núcleo y entradas de capacidades {#feature-entries}
+
+`createWebRuntime()` devuelve el núcleo: `animate`, `set`, `stop`, `sequence`, `timeline`, `scope`, `configure`, `definePreset`, `release`, `dispose`, `refresh`, `observeGeometry`, `reducedMotion` y `onReducedMotion`. Cada otra capacidad es una función en su propia entrada, listada en la [referencia de la API](./api#entries), y recibe el runtime o un scope como primer argumento. El scope sigue siendo dueño de lo que crea. Una página paga solo por las entradas que importa: una llamada a `animate()` ocupa 30,8 KB gzip, frente a 134 KB cuando el runtime incluía todas las capacidades.
+
+```ts
+import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { press } from '@rafaelaugusto/jolt/web/press'
+import { bind, motionValue } from '@rafaelaugusto/jolt/web/values'
+
+const motion = createWebRuntime(document)
+motion.animate(card, { opacity: [0, 1], y: [12, 0] }, 'gentle')
+press(motion, button, { scale: 0.96 })
+motion.scope((scope) => {
+  const x = motionValue(scope, 0)
+  bind(scope, card, { x })
+})
+```
+
+### Actualización {#upgrading}
+
+Cambia cada llamada de método por su función: `motion.reorder(list, options)` pasa a ser `reorder(motion, list, options)`, y `scope.drag(card)` pasa a ser `drag(scope, card)`. Los adaptadores de frameworks conservan `animate`, `press` y sus directivas. El helper `useWebMotion()` de Vue pierde `press`, `animateSize` y `animateLayout`; pasa `motion.scope()` a las funciones: `press(motion.scope(), el, { scale: 0.96 })`.
+
+Las compilaciones de producción también eliminan los mensajes de validación y lanzan un [código de error](./errors) corto cuando el bundler define `process.env.NODE_ENV` como `"production"`.
+
 ## Controles, composición y limpieza {#controls-and-cleanup}
 
 Cada llamada controla sus canales lógicos y un reloj de origen. Traslación/rotación se suman; escala/opacidad se multiplican. Un efecto visual compuesto por superficie reproduce el resultado. Sustituir `x` conserva los demás canales y las contribuciones privadas. El handle anterior no recupera canales sustituidos al hacer seek o finalizar. Un fallo de preparación o del presupuesto de keyframes conserva la reproducción anterior.

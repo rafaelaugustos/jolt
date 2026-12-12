@@ -6,14 +6,15 @@ Disponible en `0.1.0-rc.12.1`, mediante [PR #428](https://github.com/rafaelaugus
 
 `retain(resource)` y `resource(factory)` conservan recursos hasta release, reset o eliminación, incluso reproducciones terminadas. `release(resource)` destruye solo recursos del scope. La suspensión pausa recursos compatibles y conserva una pausa manual previa; los recursos estáticos retenidos permanecen. `add()` mantiene su ciclo transitorio y es idempotente para recursos ya retenidos por ese scope. Convertir un recurso transitorio en retenido se rechaza: elige su ciclo al adoptarlo. Las factories limpian recursos nuevos si falla la adopción.
 
-`useShape` de Vue utiliza el adaptador SVG existente. `.current` está disponible tras montar; el callback ref también acepta componentes con un único HTMLElement raíz. KeepAlive pausa y conserva el dibujo; desmontarlo realmente o sustituir la ref lo elimina. `{ runtime }` opcional es prestado. `useWebMotion(ref).resource(setup)` ofrece el mismo ciclo retenido; `.use(setup)` sigue recreándolo al activar. `unload: 'pause'` conserva un shape desconectado dentro del mismo documento; `motion.shape` lo elimina por defecto al retirarlo. Release o eliminación explícita del runtime siempre destruye el recurso.
+`useShape` de Vue utiliza el adaptador SVG existente. `.current` está disponible tras montar; el callback ref también acepta componentes con un único HTMLElement raíz. KeepAlive pausa y conserva el dibujo; desmontarlo realmente o sustituir la ref lo elimina. `{ runtime }` opcional es prestado. `useWebMotion(ref).resource(setup)` ofrece el mismo ciclo retenido; `.use(setup)` sigue recreándolo al activar. `unload: 'pause'` conserva un shape desconectado dentro del mismo documento; `shape(motion, …)` lo elimina por defecto al retirarlo. Release o eliminación explícita del runtime siempre destruye el recurso.
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { shape } from '@rafaelaugusto/jolt/web/shapes'
 const motion = createWebRuntime(document)
 const scope = motion.scope()
 const drawing = scope.resource(() =>
-  motion.shape(host, {
+  shape(motion, host, {
     d: 'M10 50 L50 10 L90 50 Z',
     viewBox: [0, 0, 100, 100],
     stroke: '#7858db',
@@ -47,7 +48,8 @@ const drawing = useShape({
 Nativo y Web comparten una política de ejecución exclusiva: prioridad, `when`, `blocks`, rechazo/sustitución de igual prioridad y reposo explícito. Una prioridad mayor interrumpe salvo que la acción actual la bloquee; los coordinadores separados siguen siendo independientes. Cada ejecución posee un scope hijo. Usa `wait`, `checkpoint` y `guard` para impedir cambios asíncronos tardíos tras cancelar. Una Promise arbitraria no puede cancelarse por la fuerza. El segundo plano y la pausa manual suspenden la reproducción; terminar/cancelar restaura el reposo, `stop()` cancela sin restaurarlo y eliminar impide nuevas solicitudes. El estado de dominio pertenece a la aplicación.
 
 ```ts
-const actions = scope.motionBehaviors(
+const actions = motionBehaviors(
+  scope,
   {
     rest: { priority: -1, run: ({ scope }) => scope.animate(card, { x: 0 }).finished },
     touch: {
@@ -79,7 +81,7 @@ Ambas plataformas admiten 2–8 colores, stops ordenados en 0..1, ángulo horari
 El navegador pinta el texto original seleccionable mediante recorte CSS del fondo; admite HTMLElement de texto simple sin elementos hijos. Conserva su nombre accesible y restaura estilos propios sin sobrescribir cambios posteriores de la aplicación. Colores forzados o falta de recorte utilizan texto normal legible y cancelan el brillo decorativo. No combines degradado de fondo y de texto en el mismo destino. Nativo pinta glifos reales; el recorte, coste de repintado y los píxeles del navegador difieren.
 
 ```ts
-const title = scope.gradientText(heading, {
+const title = gradientText(scope, heading, {
   colors: ['#7858db', '#197a88'],
   angle: 10,
   sheen: { color: '#ffffffbf', width: 0.3, direction: 'right' },
@@ -101,7 +103,8 @@ La definición compartida admite 1–64 partes y `x`, `y`, `scaleX`, `scaleY`, `
 Las partes Web deben ser cajas 2D conectadas en la jerarquía DOM directa declarada, con padres posicionados como `offsetParent`; zoom CSS, perspectiva, 3D y propiedades individuales de transformación se rechazan. Los accesorios son hijos directos sin otro propietario en la parte del anclaje. Los transportan las transformaciones de sus padres nativos o DOM. `point()` devuelve coordenadas de la caja con borde del padre raíz; llama a `refresh()` tras cambiar offsets de layout. Redimensionar actualiza los anclajes. `attach` sustituye partes; las poses Web comparten una reproducción, por lo que liberar una parte cancela ese grupo. La limpieza restaura solo canales aún poseídos por el rig. Conserva etiquetas semánticas para imágenes significativas; rigs no proporcionan hit testing ni semántica accesible.
 
 ```ts
-const character = scope.rig2d(
+const character = rig2d(
+  scope,
   {
     parts: {
       body: { rest: { rotate: 0 } },
@@ -166,11 +169,11 @@ Se requiere contexto seguro, soporte del navegador/dispositivo y política de pe
 Las grabaciones originales usan **eventos inyectados** y la vista previa nativa en simulador. El [informe posterior](https://github.com/rafaelaugustos/jolt/tree/main/benchmarks/acceptance-closure) añade eventos de confianza de Chrome mediante sensores virtuales de Android, con aceptación emulada aprobada para #385. Ninguna prueba demuestra precisión o entrega físicas.
 
 ```ts
-const sensor = scope.sensor('gyroscope', { coordinates: 'interface', interval: 50 })
+const gyro = sensor(scope, 'gyroscope', { coordinates: 'interface', interval: 50 })
 // Invoke directly from a click/tap handler:
-await sensor.requestPermission()
-scope.bind(card, { rotate: scope.map(sensor.z, [-Math.PI, Math.PI], [-45, 45]) })
-console.log(sensor.snapshot())
+await gyro.requestPermission()
+bind(scope, card, { rotate: scope.map(gyro.z, [-Math.PI, Math.PI], [-45, 45]) })
+console.log(gyro.snapshot())
 ```
 
 <Clip name="composition-sensors-web" :width="900" caption="Chromium en macOS: eventos DeviceMotion explícitamente inyectados, pausa/reanudación e indisponibilidad magnética. Sin medición de sensores físicos." />

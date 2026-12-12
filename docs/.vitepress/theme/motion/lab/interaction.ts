@@ -1,4 +1,6 @@
 import { action, element, tile, type Experiment } from './types'
+import { dropZones } from '../../../../../src/web/entries/gestures.js'
+import { withTimelineCues } from '../../../../../src/web/entries/timeline.js'
 
 export const interactionExperiments: Experiment[] = [
   {
@@ -13,7 +15,7 @@ export const interactionExperiments: Experiment[] = [
       'Arrastra o acepta con el botón.',
       '拖动，或使用按钮接受。',
     ],
-    code: `const drop = scope.dropZones(card, {\n  targets: [{ id: 'accept', target: zone }],\n  onDrop: () => scope.animate(card, { scale: [1, .7, 1] })\n})\n// Accessible alternative:\ndrop.request('accept')`,
+    code: `const drop = dropZones(scope, card, {\n  targets: [{ id: 'accept', target: zone }],\n  onDrop: () => scope.animate(card, { scale: [1, .7, 1] })\n})\n// Accessible alternative:\ndrop.request('accept')`,
     mount(ctx) {
       const row = element(ctx.host, 'div', '')
       row.style.cssText = 'width:100%;height:220px;position:relative'
@@ -28,7 +30,7 @@ export const interactionExperiments: Experiment[] = [
       const card = element(row, 'button', 'lab-tile lab-object', '↗')
       card.type = 'button'
       card.style.cssText = 'position:absolute;left:12px;top:110px;touch-action:none'
-      const drop = ctx.scope.dropZones(card, {
+      const drop = dropZones(ctx.scope, card, {
         targets: [{ id: 'accept', target: zone }],
         drag: { snap: [0] },
         onEnter: () => {
@@ -64,16 +66,17 @@ export const interactionExperiments: Experiment[] = [
       'Dos marcadores; buscar no dispara efectos.',
       '两个标记；定位不会触发效果。',
     ],
-    code: `const animation = scope.animate(card, { x: [0, 90, 0] }, { duration: 2000 })\nconst cues = scope.withTimelineCues(animation, [\n  { name: 'impact', at: 500, effect: () => flash() },\n  { name: 'rest', at: 1500, effect: () => flash() }\n])\ncues.progress = .7 // no side effects while seeking`,
+    code: `const animation = scope.animate(card, { x: [0, 90, 0] }, { duration: 2000 })\nconst cues = withTimelineCues(scope, animation, [\n  { name: 'impact', at: 500, effect: () => flash() },\n  { name: 'rest', at: 1500, effect: () => flash() }\n])\ncues.progress = .7 // no side effects while seeking`,
     mount(ctx) {
       const card = tile(ctx),
         marker = element(ctx.host, 'span', '', '·')
-      let current: ReturnType<typeof ctx.scope.withTimelineCues> | undefined
+      let current: ReturnType<typeof withTimelineCues> | undefined
       return {
         run() {
           current?.dispose()
           const visual = ctx.scope.animate(card, { x: [0, 90, 0] }, { duration: 2000 })
-          current = ctx.scope.withTimelineCues(
+          current = withTimelineCues(
+            ctx.scope,
             visual,
             ['impact', 'rest'].map((name, i) => ({
               name,

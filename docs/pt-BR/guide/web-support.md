@@ -12,15 +12,15 @@ Desde a **0.1.0-rc.6**, `@rafaelaugusto/jolt/web` inclui mapeamentos numéricos,
 
 ```ts
 const motion = createWebRuntime(document)
-const input = motion.motionValue(0)
+const input = motionValue(motion, 0)
 const mapped = input.to([0, 100], [0, 200])
-const follower = motion.springValue(mapped)
-const binding = motion.bind(card, {
+const follower = springValue(motion, mapped)
+const binding = bind(motion, card, {
   x: follower,
   scale: input.to([0, 100], [1, 1.2]),
   opacity: input.to([0, 100], [0.4, 1]),
 })
-motion.press(card)
+press(motion, card)
 input.set(50) // Escala da aplicação 1.1; o press padrão multiplica por 0.96.
 ```
 
@@ -49,7 +49,8 @@ O baseline CSS continua fixo. Troca de classe, escritores externos de transform/
 ## Scroll vertical {#scroll}
 
 ```ts
-const linked = motion.scrollLinked(
+const linked = scrollLinked(
+  motion,
   scroller,
   card,
   {
@@ -62,7 +63,7 @@ const linked = motion.scrollLinked(
 // linked.execution: 'scroll-timeline' | 'scheduler' | 'released'
 // linked.refresh(); linked.dispose()
 
-const scroll = motion.scrollValue(scroller) // Sem argumento: Document do runtime.
+const scroll = scrollValue(motion, scroller) // Sem argumento: Document do runtime.
 const progress = scroll.to([0, 400], [0, 1])
 // Observar/vincular progress usa o scheduler; também pode alimentar springValue().
 // scroll.refresh(); scroll.dispose()
@@ -90,7 +91,8 @@ Execute `npm run web:support:typecheck` e `npm run web:support:test`. A suíte v
 Disponível desde a **0.1.0-rc.11**. Substitua o cálculo manual da faixa e a recriação do vínculo por uma seção de referência:
 
 ```ts
-const linked = motion.scrollLinked(
+const linked = scrollLinked(
+  motion,
   document,
   ribbon,
   { x: [0, -220] },

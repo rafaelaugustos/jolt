@@ -5,6 +5,16 @@ import {
   type WebZoomable,
 } from '../../../../../src/web/public'
 import { type Experiment, element, photo, action, onRun, resetWords } from './types'
+import { bottomSheet } from '../../../../../src/web/entries/bottom-sheet.js'
+import {
+  interactiveModal,
+  interactiveNavigation,
+} from '../../../../../src/web/entries/interactive-navigation.js'
+import {
+  sharedNavigation,
+  sharedNavigationEntry,
+} from '../../../../../src/web/entries/shared-navigation.js'
+import { zoomable } from '../../../../../src/web/entries/zoom.js'
 
 export const navigationExperiments: Experiment[] = [
   {
@@ -21,7 +31,7 @@ export const navigationExperiments: Experiment[] = [
     apis: ['bottomSheet'],
     manual: true,
     runLabel: ['Open sheet', 'Abrir painel', 'Abrir panel', '打开面板'],
-    code: `const sheet = scope.bottomSheet(panel, {\n  host, handle, scrollView, snap: [80, '60%', '90%'],\n  label: 'Sheet height'\n})\nsheet.open('60%')\n// sheet.expand(); sheet.collapse(); sheet.dismiss()`,
+    code: `const sheet = bottomSheet(scope, panel, {\n  host, handle, scrollView, snap: [80, '60%', '90%'],\n  label: 'Sheet height'\n})\nsheet.open('60%')\n// sheet.expand(); sheet.collapse(); sheet.dismiss()`,
     mount(ctx) {
       const host = element(ctx.host, 'div', 'lab-sheet-host')
       element(host, 'span', 'lab-art-word', '♫')
@@ -47,7 +57,7 @@ export const navigationExperiments: Experiment[] = [
           'lab-header-row',
           `${String(i + 1).padStart(2, '0')} — ${ctx.t(['Something to feel', 'Algo para sentir', 'Algo que sentir', '感受此刻'])}`,
         )
-      const sheet = ctx.scope.bottomSheet(panel, {
+      const sheet = bottomSheet(ctx.scope, panel, {
         host,
         handle,
         scrollView: scroll,
@@ -91,7 +101,7 @@ export const navigationExperiments: Experiment[] = [
     apis: ['interactiveModal'],
     manual: true,
     runLabel: ['Open dialog', 'Abrir diálogo', 'Abrir diálogo', '打开弹窗'],
-    code: `const modal = scope.interactiveModal(dialog, { handle })\nmodal.open()\n// Browser dialog semantics own focus and inertness.\n// modal.close(); modal.cancel()`,
+    code: `const modal = interactiveModal(scope, dialog, { handle })\nmodal.open()\n// Browser dialog semantics own focus and inertness.\n// modal.close(); modal.cancel()`,
     mount(ctx) {
       const preview = element(ctx.host, 'div', 'lab-modal-preview', '↗')
       preview.setAttribute('aria-hidden', 'true')
@@ -130,7 +140,7 @@ export const navigationExperiments: Experiment[] = [
         'lab-dialog-close',
         ctx.t(['Close', 'Fechar', 'Cerrar', '关闭']),
       )
-      const modal = ctx.scope.interactiveModal(dialog, { handle })
+      const modal = interactiveModal(ctx.scope, dialog, { handle })
       onRun(ctx, close, () => modal.close())
       ctx.scope.add(() => {
         if (dialog.open) dialog.close()
@@ -157,10 +167,10 @@ export const navigationExperiments: Experiment[] = [
     apis: ['sharedNavigation'],
     manual: true,
     runLabel: ['Change scene', 'Mudar de cena', 'Cambiar escena', '切换场景'],
-    code: `const navigation = scope.sharedNavigation(region)\nnavigation.attach(cover, 'album')\nnavigation.navigate({ tag: 'album', navigate() {\n  showLocalDetail()\n  navigation.attach(detailCover, 'album')\n} })\n// Your application still owns the route.`,
+    code: `const navigation = sharedNavigation(scope, region)\nnavigation.attach(cover, 'album')\nnavigation.navigate({ tag: 'album', navigate() {\n  showLocalDetail()\n  navigation.attach(detailCover, 'album')\n} })\n// Your application still owns the route.`,
     mount(ctx) {
       const region = element(ctx.host, 'div', 'lab-route-region')
-      const navigation = ctx.scope.sharedNavigation(region, {
+      const navigation = sharedNavigation(ctx.scope, region, {
         transition: { duration: 750, ease: 'easeInOut' },
       })
       let detail = false
@@ -218,7 +228,7 @@ export const navigationExperiments: Experiment[] = [
     apis: ['interactiveNavigation'],
     manual: true,
     runLabel: ['Back / reopen', 'Voltar / reabrir', 'Volver / reabrir', '返回 / 重开'],
-    code: `const back = scope.interactiveNavigation(page, {\n  axis: 'x', edgeWidth: 32, distance: page.clientWidth,\n  commit: ({ signal }) => commitLocalRoute(signal)\n})\nback.back()\n// back.cancel() rolls an in-flight gesture back.`,
+    code: `const back = interactiveNavigation(scope, page, {\n  axis: 'x', edgeWidth: 32, distance: page.clientWidth,\n  commit: ({ signal }) => commitLocalRoute(signal)\n})\nback.back()\n// back.cancel() rolls an in-flight gesture back.`,
     mount(ctx) {
       const region = element(ctx.host, 'div', 'lab-back-region')
       element(
@@ -239,7 +249,7 @@ export const navigationExperiments: Experiment[] = [
       function attach() {
         back?.dispose()
         page.hidden = false
-        back = ctx.scope.interactiveNavigation(page, {
+        back = interactiveNavigation(ctx.scope, page, {
           axis: 'x',
           edgeWidth: 40,
           distance: region.clientWidth,
@@ -280,7 +290,7 @@ export const navigationExperiments: Experiment[] = [
     apis: ['sharedNavigationEntry', 'zoomable'],
     manual: true,
     runLabel: ['Open / return', 'Abrir / voltar', 'Abrir / volver', '打开 / 返回'],
-    code: `const entry = scope.sharedNavigationEntry(region, {\n  tag: key, source: () => thumbnail, detail: () => photo,\n  back: commitLocalCollection,\n  returnTarget: { key, resolve: context =>\n    resolveListTarget(context, { container: list, indexOf,\n      scrollToIndex, viewForKey, keyOf }), fallbackFocus: () => heading }\n})\nawait entry.open(commitLocalDetail)\nscope.zoomable(photo, { viewport,\n  onDismiss: intent => void entry.returnFrom(intent) })`,
+    code: `const entry = sharedNavigationEntry(scope, region, {\n  tag: key, source: () => thumbnail, detail: () => photo,\n  back: commitLocalCollection,\n  returnTarget: { key, resolve: context =>\n    resolveListTarget(context, { container: list, indexOf,\n      scrollToIndex, viewForKey, keyOf }), fallbackFocus: () => heading }\n})\nawait entry.open(commitLocalDetail)\nzoomable(scope, photo, { viewport,\n  onDismiss: intent => void entry.returnFrom(intent) })`,
     mount(ctx) {
       const region = element(ctx.host, 'div', 'lab-gallery')
       const heading = element(
@@ -319,7 +329,7 @@ export const navigationExperiments: Experiment[] = [
       }
       const setup = () => {
         entry?.dispose()
-        entry = ctx.scope.sharedNavigationEntry(region, {
+        entry = sharedNavigationEntry(ctx.scope, region, {
           tag: 'dune',
           source: () => (button.isConnected ? thumbnail : undefined),
           detail: () => image,
@@ -351,7 +361,7 @@ export const navigationExperiments: Experiment[] = [
           if (signal.aborted || !ctx.alive()) return
           list.hidden = true
           viewport.hidden = false
-          zoom = ctx.scope.zoomable(image, {
+          zoom = zoomable(ctx.scope, image, {
             viewport,
             scale: [1, 4],
             dismiss: 'vertical',

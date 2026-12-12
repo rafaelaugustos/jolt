@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await page.waitForFunction(() => !!window.depth)
@@ -112,7 +113,8 @@ test('named browser cues fire once, pause their effects and seek silently', asyn
       { duration: 1200, ease: 'linear' },
     )
     await animation.ready
-    const cue = runtime.withTimelineCues(
+    const cue = jolt.withTimelineCues(
+      runtime,
       animation,
       [
         {
@@ -144,7 +146,9 @@ test('named browser cues fire once, pause their effects and seek silently', asyn
     cue.progress = 0.8
     const after = calls
     cue.dispose()
-    const resources = runtime.diagnostics({ development: true }).snapshot().resources
+    const resources = jolt
+      .diagnostics(runtime, { development: true })
+      .snapshot().resources
     return {
       before,
       after,

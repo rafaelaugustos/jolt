@@ -1,3 +1,4 @@
+import type { Uses, HostFeatures } from './interaction.js'
 import { effectOptions, effectOwnership, effectTarget } from './effect.js'
 import { bounded } from './surface-effect.js'
 import type { PlatformHost } from './platform-host.js'
@@ -31,7 +32,7 @@ interface VirtualKeyboard extends EventTarget {
   readonly overlaysContent?: boolean
 }
 const sources = new WeakMap<object, KeyboardSource>()
-function source(host: PlatformHost) {
+function source(host: PlatformHost & Uses<'bindLayer' | 'motionValue'>) {
   let entry = sources.get(host.identity)
   if (!entry) {
     entry = new KeyboardSource(host)
@@ -52,7 +53,7 @@ class KeyboardSource {
   private value: WebKeyboardState
   private restingHeight = 0
   private restingWidth = 0
-  constructor(readonly host: PlatformHost) {
+  constructor(readonly host: PlatformHost & Uses<'bindLayer' | 'motionValue'>) {
     this.value = this.measure()
   }
   private measure(): WebKeyboardState {
@@ -169,7 +170,7 @@ class KeyboardSource {
 
 export function createKeyboardSubscription(
   callback: (state: WebKeyboardState) => void,
-  host: PlatformHost,
+  host: PlatformHost & Uses<'bindLayer' | 'motionValue'>,
 ): WebKeyboardSubscription {
   if (typeof callback !== 'function') throw new TypeError('onKeyboard needs a callback.')
   const keyboard = source(host)
@@ -222,7 +223,7 @@ export function createKeyboardSubscription(
 export function createKeyboardFollower(
   target: HTMLElement,
   options: WebKeyboardOptions,
-  host: PlatformHost,
+  host: PlatformHost & Uses<'bindLayer' | 'motionValue'>,
 ): WebKeyboardSubscription {
   const view = effectTarget(target, host)
   effectOptions(options, ['offset'])
@@ -232,7 +233,7 @@ export function createKeyboardFollower(
     keyboard: WebKeyboardSubscription | undefined
   const y = host.motionValue(0),
     off: (() => void)[] = []
-  let binding: ReturnType<PlatformHost['bindLayer']> | undefined
+  let binding: ReturnType<HostFeatures['bindLayer']> | undefined
   const stop = () => {
     if (ended) return
     ended = true

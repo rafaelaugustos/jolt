@@ -92,9 +92,25 @@ function available() {
         typeof org.rafaelaugusto.jolt.LiveSpring === 'function'
     : typeof JoltLiveSpring !== 'undefined'
 }
+/** Native views with live bindings. A view without one has nothing to sync. */
+const boundViews = new WeakMap<object, number>()
+function retainBound(native: object) {
+  boundViews.set(native, (boundViews.get(native) ?? 0) + 1)
+  let released = false
+  return () => {
+    if (released) return
+    released = true
+    boundViews.set(native, boundViews.get(native)! - 1)
+  }
+}
 export function syncLiveSprings(view: View) {
   if (override) override.sync(view)
-  else if (available() && view.nativeViewProtected) nativeDriver.sync(view)
+  else if (
+    view.nativeViewProtected &&
+    boundViews.get(view.nativeViewProtected) &&
+    available()
+  )
+    nativeDriver.sync(view)
 }
 /** Validate every loaded native target before bind() replaces any existing owner. */
 export function validateLivePaintRuntime(view: View, property: string) {
@@ -185,10 +201,14 @@ const nativeDriver: LiveSpringDriver = {
             property,
             JSON.stringify(maps),
           )
+          const release = retainBound(view.nativeViewProtected)
           return {
             value: () => binding.getValue(),
             layers: (inputs) => binding.setLayers(JSON.stringify(inputs)),
-            cancel: () => binding.cancel(),
+            cancel: () => {
+              binding.cancel()
+              release()
+            },
           }
         },
         dispose: () => native.dispose(),
@@ -253,12 +273,14 @@ const nativeDriver: LiveSpringDriver = {
           releaseLayout()
           throw error
         }
+        const release = retainBound(view.nativeViewProtected)
         return {
           value: () => binding.value,
           layers: (inputs) => binding.setLayers(JSON.stringify(inputs)),
           cancel: () => {
             binding.cancel()
             releaseLayout()
+            release()
           },
         }
       },

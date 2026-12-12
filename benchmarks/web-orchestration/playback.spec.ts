@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 const errors = new WeakMap<Page, string[]>()
 test.beforeEach(async ({ page }) => {
   errors.set(page, [])
@@ -19,7 +20,7 @@ test('numeric keyframes, additive layers and selective cancellation share a live
   page,
 }) => {
   const out = await page.evaluate(async () => {
-    const value = rt.motionValue(10)
+    const value = jolt.motionValue(rt, 10)
     const base = rt.animate(value, [10, 110], { duration: 1000, ease: 'linear' })
     base.pause()
     base.progress = 0.5
@@ -31,7 +32,7 @@ test('numeric keyframes, additive layers and selective cancellation share a live
     layer.pause()
     layer.progress = 0.5
     const combined = value.get()
-    rt.bind(target, { x: value })
+    jolt.bind(rt, target, { x: value })
     await new Promise<void>((r) =>
       requestAnimationFrame(() => requestAnimationFrame(() => r())),
     )
@@ -71,7 +72,7 @@ test('set clears settled and running value layers without stale cleanup overwrit
   page,
 }) => {
   const out = await page.evaluate(async () => {
-    const value = rt.motionValue(3)
+    const value = jolt.motionValue(rt, 3)
     const settled = rt.animate(value, 7, { duration: 0, layer: 'offset' })
     await settled.finished
     const withLayer = value.get()
@@ -99,7 +100,7 @@ test('value takeover carries analytical position and velocity and rejects foreig
   page,
 }) => {
   const out = await page.evaluate(() => {
-    const value = rt.motionValue(0)
+    const value = jolt.motionValue(rt, 0)
     const first = rt.animate(value, [0, 1000], { duration: 10_000, ease: 'linear' })
     first.pause()
     first.progress = 0.04
@@ -125,7 +126,7 @@ test('value takeover carries analytical position and velocity and rejects foreig
     second.progress = 0
     const after = value.get()
     const foreignRuntime = lab.createWebRuntime(document),
-      foreign = foreignRuntime.motionValue(5)
+      foreign = jolt.motionValue(foreignRuntime, 5)
     let rejected = 0
     try {
       rt.animate(value, NaN)
@@ -169,8 +170,9 @@ test('direct and scene value playback preserve other channels and settle once', 
   page,
 }) => {
   const out = await page.evaluate(async () => {
-    const value = rt.motionValue(0)
-    const scene = rt.seekableTimeline(
+    const value = jolt.motionValue(rt, 0)
+    const scene = jolt.seekableTimeline(
+      rt,
       [
         { value, keyframes: [0, 100], transition: { duration: 1000, ease: 'linear' } },
         {
@@ -202,7 +204,7 @@ test('unobserved finite values use their existing clock without a frame task and
   page,
 }) => {
   const out = await page.evaluate(async () => {
-    const value = rt.motionValue(0)
+    const value = jolt.motionValue(rt, 0)
     const a = rt.animate(value, 100, { duration: 100, ease: 'linear' })
     const pending = rt.inspect(target).scheduler.pending
     const completed = await a.finished
@@ -230,14 +232,14 @@ test('progress binds to the source clock through pause and seek, disposal preser
 }) => {
   const out = await page.evaluate(async () => {
     const a = rt.animate(target, { x: [0, 200] }, { duration: 1000, ease: 'linear' })
-    const p = rt.playbackProgress(a)
+    const p = jolt.playbackProgress(rt, a)
     const idle = rt.inspect(target).scheduler.pending
     a.pause()
     a.progress = 0.35
     const held = p.get(),
       velocity = p.getVelocity()
     const other = lab.makeTarget()
-    rt.bind(other, { scale: p.to([0, 1], [1, 2]) })
+    jolt.bind(rt, other, { scale: p.to([0, 1], [1, 2]) })
     await new Promise<void>((r) =>
       requestAnimationFrame(() => requestAnimationFrame(() => r())),
     )
@@ -260,10 +262,10 @@ test('value progress and subscriptions settle and leave no idle scheduler', asyn
   page,
 }) => {
   const out = await page.evaluate(async () => {
-    const value = rt.motionValue(0),
+    const value = jolt.motionValue(rt, 0),
       samples: number[] = []
     const a = rt.animate(value, 1, { duration: 120, ease: 'linear' })
-    const progress = rt.playbackProgress(a)
+    const progress = jolt.playbackProgress(rt, a)
     const off = progress.subscribe((p) => samples.push(p))
     await a.finished
     await new Promise<void>((r) =>
@@ -292,19 +294,19 @@ test('decay uses projected snap, inherited velocity and partial element ownershi
     const y = rt.animate(target, { y: [0, 100] }, { duration: 1000, ease: 'linear' })
     y.pause()
     y.progress = 0.5
-    const d = rt.decay(target, { x: 600 }, { friction: 0.99 })
+    const d = jolt.decay(rt, target, { x: 600 }, { friction: 0.99 })
     d.pause()
     d.progress = 0.5
     const halfway = rt.inspect(target).pose!
     let rejected = false
     try {
-      rt.decay(target, { x: 5, y: Infinity })
+      jolt.decay(rt, target, { x: 5, y: Infinity })
     } catch {
       rejected = true
     }
     const still = rt.inspect(target).pose!.x
     d.stop()
-    const snap = rt.decay(target, { x: -1000 }, { snap: [0, 320] })
+    const snap = jolt.decay(rt, target, { x: -1000 }, { snap: [0, 320] })
     snap.pause()
     snap.progress = 1
     snap.play()
@@ -334,7 +336,7 @@ test('infinite scalar repeats stay analytic, pause safely and reject finite prog
   page,
 }) => {
   const out = await page.evaluate(async () => {
-    const value = rt.motionValue(0),
+    const value = jolt.motionValue(rt, 0),
       a = rt.animate(value, [0, 10], {
         duration: 50,
         repeat: Infinity,
@@ -350,7 +352,7 @@ test('infinite scalar repeats stay analytic, pause safely and reject finite prog
       rejected++
     }
     try {
-      rt.playbackProgress(a)
+      jolt.playbackProgress(rt, a)
     } catch {
       rejected++
     }
@@ -375,8 +377,8 @@ test('reduced motion removes decay displacement while progress remains readable'
 }) => {
   const out = await page.evaluate(async () => {
     rt.configure({ reducedMotion: 'always' })
-    const a = rt.decay(target, { x: 800 }, { snap: [0, 180] })
-    const progress = rt.playbackProgress(a)
+    const a = jolt.decay(rt, target, { x: 800 }, { snap: [0, 180] })
+    const progress = jolt.playbackProgress(rt, a)
     const completed = await a.finished
     return {
       completed,
@@ -399,8 +401,9 @@ test('disposing a scalar cancels its playback but preserves other scene particip
   page,
 }) => {
   const out = await page.evaluate(async () => {
-    const value = rt.motionValue(0)
-    const a = rt.seekableTimeline(
+    const value = jolt.motionValue(rt, 0)
+    const a = jolt.seekableTimeline(
+      rt,
       [
         { value, keyframes: [0, 1], transition: { duration: 500 } },
         {

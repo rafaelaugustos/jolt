@@ -110,7 +110,7 @@ controller.moveTo('row-7', 0)
 
 ## Reordenar uma lista virtualizada na Web {#web-virtual-reorder}
 
-Passe `virtual` para `scope.reorder()` quando uma lista vertical montar apenas as linhas próximas da área visível. `items()` retorna os pares de chave e elemento montados. `virtual.keys()` retorna todas as chaves na ordem dos dados. `offsetAt(index)` e `indexAt(offset)` convertem entre posições lógicas e pixels CSS no conteúdo rolável, incluindo o espaço entre linhas. As funções podem usar alturas medidas. Limite o índice ao intervalo dos dados.
+Passe `virtual` para `reorder()` quando uma lista vertical montar apenas as linhas próximas da área visível. `items()` retorna os pares de chave e elemento montados. `virtual.keys()` retorna todas as chaves na ordem dos dados. `offsetAt(index)` e `indexAt(offset)` convertem entre posições lógicas e pixels CSS no conteúdo rolável, incluindo o espaço entre linhas. As funções podem usar alturas medidas. Limite o índice ao intervalo dos dados.
 
 `retain(key)` mantém a linha arrastada montada na posição lógica original e retorna uma função para liberá-la. As demais linhas podem ser recicladas. Aplique `onCommit` aos dados de forma síncrona. `moveUp`, `moveDown` e `moveTo` aceitam chaves fora da tela. A troca da ordem dos dados, a perda do elemento retido, a pausa e o descarte cancelam o arrasto. O adaptador atende listas verticais.
 

@@ -10,7 +10,7 @@ import {
   type OnChanges,
   type OnDestroy,
 } from '@angular/core'
-import { type WebRuntime } from '../public.js'
+import type { WebRuntime } from '../public.js'
 import {
   animateBinding,
   fromCurrent,

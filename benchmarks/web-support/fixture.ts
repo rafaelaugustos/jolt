@@ -3,6 +3,12 @@ import { createWebRuntime, type WebRuntime } from '../../src/web/runtime.js'
 import type { WebReadableValue, WebMotionValue, WebBinding } from '../../src/web/value.js'
 import type { WebScrollLink, WebScrollValue } from '../../src/web/scroll.js'
 import type { PlaybackAnimation } from '../../src/web/types.js'
+import { motionValue, springValue, bind } from '../../src/web/features/values.js'
+import { press } from '../../src/web/features/press.js'
+import { scrollLinked } from '../../src/web/features/scroll.js'
+import { exposeFeatures } from '../web-shared/features.js'
+
+exposeFeatures()
 const makeTarget = () => {
   const element = document.createElement('button')
   element.className = 'test-target'
@@ -41,14 +47,14 @@ if (location.search.includes('element-range')) elementDemo()
 else if (!location.search.includes('test')) {
   const motion = createWebRuntime(document, { reducedMotion: 'never' })
   const card = document.querySelector<HTMLElement>('#mapped')!
-  const input = motion.motionValue(35),
-    follower = motion.springValue(input, { stiffness: 150, damping: 20 })
-  motion.bind(card, {
+  const input = motionValue(motion, 35),
+    follower = springValue(motion, input, { stiffness: 150, damping: 20 })
+  bind(motion, card, {
     x: follower.to([0, 100], [0, 160]),
     scale: follower.to([0, 100], [0.8, 1.2]),
     opacity: follower.to([0, 100], [0.4, 1]),
   })
-  motion.press(card)
+  press(motion, card)
   motion.observeGeometry(card)
   const slider = document.querySelector<HTMLInputElement>('#progress')!
   slider.addEventListener('input', () => input.set(Number(slider.value)))
@@ -64,13 +70,14 @@ else if (!location.search.includes('test')) {
     input.set(input.get() > 50 ? 15 : 85)
     slider.value = String(input.get())
   })
-  const scroll = motion.scrollLinked(
+  const scroll = scrollLinked(
+    motion,
     document.querySelector<HTMLElement>('#scroller')!,
     document.querySelector<HTMLElement>('#scroll-card')!,
     { x: [0, 120], rotate: [0, 12], scale: [1, 1.12], opacity: [1, 0.55] },
     { range: [0, 600] },
   )
-  motion.press(document.querySelector<HTMLElement>('#scroll-card')!)
+  press(motion, document.querySelector<HTMLElement>('#scroll-card')!)
   document.querySelector('#cleanup')!.addEventListener('click', () => {
     motion.dispose()
     document.querySelector('#status')!.textContent =

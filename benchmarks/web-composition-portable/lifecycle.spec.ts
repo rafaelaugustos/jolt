@@ -28,7 +28,7 @@ test('Vue cached drawing keeps identity and progress; actual unmount frees it wi
     const same = lifecycle.drawing === drawing,
       stillPaused = playback.paused
     lifecycle.unmount()
-    const alive = runtime.motionValue(1)
+    const alive = jolt.motionValue(runtime, 1)
     const borrowed = alive.get()
     alive.dispose()
     return {
@@ -91,7 +91,8 @@ test('behavior priority cancels late work, blocks exclusions and restores rest',
     const runtime = window.composition.runtime,
       events: string[] = []
     let old!: () => void, done!: () => void, late!: () => void
-    const behavior = runtime.motionBehaviors(
+    const behavior = jolt.motionBehaviors(
+      runtime,
       {
         rest: {
           priority: -1,
@@ -148,7 +149,8 @@ test('background and manual pause hold behavior continuation; disposal cancels w
     const runtime = window.composition.runtime,
       events: string[] = []
     let done!: () => void
-    const behavior = runtime.motionBehaviors(
+    const behavior = jolt.motionBehaviors(
+      runtime,
       {
         task: {
           run: async ({ wait }) => {

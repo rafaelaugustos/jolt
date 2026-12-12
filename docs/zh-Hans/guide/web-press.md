@@ -1,6 +1,6 @@
 # Web 按压反馈
 
-`motion.press()` 为声明的 HTML 表面添加有限时长的指针和键盘反馈。它使用 [Web 运行时](./web-runtime)，无需 Vue、React 或永久逐帧循环。该 API 自 **0.1.0-rc.5** 起可用；参见[安装](./install#experimental-web-candidate)。Mavis 集成仍单独推进。
+`press()` 为声明的 HTML 表面添加有限时长的指针和键盘反馈。它使用 [Web 运行时](./web-runtime)，无需 Vue、React 或永久逐帧循环。该 API 自 **0.1.0-rc.5** 起可用；参见[安装](./install#experimental-web-candidate)。Mavis 集成仍单独推进。
 
 <Clip name="web-press-chromium" :width="720" caption="macOS arm64 上的 Chromium 156，原速真实浏览器录制，使用实际指针按住和键盘输入：应用缩放 1.1、按压系数 0.96、按住时目标改为 1.2、松开、Space/Enter、区域外松开、销毁反馈及 loading 取消。这不是实体设备性能测量。" />
 
@@ -8,10 +8,11 @@
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { press } from '@rafaelaugusto/jolt/web/press'
 
 const motion = createWebRuntime(document) // 挂载之后
 motion.set(button, { scale: 1.1 })
-const feedback = motion.press(button) // scale: 0.96，snappy 弹簧
+const feedback = press(motion, button) // scale: 0.96，snappy 弹簧
 
 // 指针或 Space/Enter 按住期间，应用仍可改变缩放。
 motion.animate(button, { scale: 1.2 }, 'snappy')
@@ -24,7 +25,7 @@ motion.release(button) // 表面生命周期结束时，释放整个表面
 motion.dispose() // 不再需要时销毁上下文
 ```
 
-可选值使用运行时的数值通道：`motion.press(button, { scale: 0.96, opacity: 0.8 }, { transition: 'snappy', disabled: false, loading: false })`。缩放和透明度相乘，位移和旋转相加。反馈返回自身的中性贡献，不会恢复应用之前的旧值。
+可选值使用运行时的数值通道：`press(motion, button, { scale: 0.96, opacity: 0.8 }, { transition: 'snappy', disabled: false, loading: false })`。缩放和透明度相乘，位移和旋转相加。反馈返回自身的中性贡献，不会恢复应用之前的旧值。
 
 | 状态               | 视觉缩放 |
 | ------------------ | -------- |

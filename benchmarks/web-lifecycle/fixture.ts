@@ -23,6 +23,12 @@ import type {
   WebDiagnostics,
   WebDrag,
 } from '../../src/web/public.js'
+import { motionValue, springValue, bind } from '../../src/web/entries/values.js'
+import { press as webPress } from '../../src/web/entries/press.js'
+import { press as runPress } from '../../src/web/features/press.js'
+import { exposeFeatures } from '../web-shared/features.js'
+
+exposeFeatures()
 
 const rt = createWebRuntime(document)
 const region = document.querySelector<HTMLElement>('#region')!
@@ -51,16 +57,16 @@ function mountVue(borrow = false, fail = false) {
       motion.use((scope, target) => {
         current = target
         events.push('setup')
-        input = scope.motionValue(0)
-        output = scope.springValue(input, { stiffness: 200, damping: 24 })
-        scope.bind(target, { x: output })
+        input = motionValue(scope, 0)
+        output = springValue(scope, input, { stiffness: 200, damping: 24 })
+        bind(scope, target, { x: output })
         scope.observeGeometry(target)
-        if (!borrow) scope.press(target)
+        if (!borrow) webPress(scope, target)
         scope.add(() => events.push('cleanup'))
         if (fail) throw new Error('intentional setup failure')
       })
       onMounted(() => {
-        if (borrow) rt.press(el.value!)
+        if (borrow) runPress(rt, el.value!)
       })
       onScopeDispose(() => events.push('unmount'))
       return () => {

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, it, vi } from 'vitest'
 import { animate } from '../src/index.js'
 import { setDriver } from '../src/driver/index.js'
 import { createAndroidDriver } from '../src/driver/android.js'
+import { forgetSharedMotions } from '../src/core/track.js'
 import { createView } from './helpers.js'
 import { countSampledCurves, expectWithinBudget, type Cost } from './native-cost.js'
 
@@ -77,18 +78,63 @@ class NativeAnimator {
 }
 
 function record(times: number[], values: number[]) {
-  cost.factoryCalls!++
+  cost.curves!++
   cost.arrays! += 2
   cost.values! += times.length + values.length
   distinct.add(JSON.stringify(times))
   distinct.add(JSON.stringify(values))
   cost.distinctArrays = distinct.size
-  return new NativeAnimator()
+}
+
+/** A fresh class per test, so no test reuses another's listener or curves. */
+function createPlayback() {
+  return class Playback {
+    static START = 0
+    static RELEASE = 1
+    static END = 2
+    static MARKER = 3
+    static SEEK = 0
+    static PAUSE = 1
+    static PLAY = 2
+    static Listener = class {
+      constructor(callbacks: object) {
+        cost.listeners!++
+        return callbacks
+      }
+    }
+    static setListener() {}
+    static curve(times: number[], values: number[]) {
+      record(times, values)
+      return {}
+    }
+    static start() {
+      cost.nativeStarts!++
+      return new Playback()
+    }
+    static marker() {
+      cost.markers!++
+      return new NativeAnimator()
+    }
+    elapsed() {
+      return 0
+    }
+    control() {}
+    cancel() {}
+  }
 }
 
 beforeEach(() => {
-  cost = { factoryCalls: 0, arrays: 0, values: 0, distinctArrays: 0 }
+  cost = {
+    curves: 0,
+    arrays: 0,
+    values: 0,
+    distinctArrays: 0,
+    nativeStarts: 0,
+    markers: 0,
+    listeners: 0,
+  }
   distinct = new Set()
+  forgetSharedMotions()
   vi.useFakeTimers()
   createDescriptor = Object.getOwnPropertyDescriptor(Array, 'create')
   Object.defineProperty(Array, 'create', {
@@ -137,6 +183,7 @@ beforeEach(() => {
       Animator: {
         AnimatorListener: class {
           constructor(listener: object) {
+            cost.listeners!++
             return listener
           }
         },
@@ -146,14 +193,7 @@ beforeEach(() => {
   vi.stubGlobal('org', {
     rafaelaugusto: {
       jolt: {
-        KeyframeFactory: {
-          createCompact: (
-            _view: unknown,
-            _property: string,
-            times: number[],
-            values: number[],
-          ) => record(times, values),
-        },
+        KeyframePlayback: createPlayback(),
       },
     },
   })
@@ -179,7 +219,7 @@ function rows(count: number) {
 
 describe('Android native cost per animate() call', () => {
   for (const count of [50, 200])
-    it(`counts what a ${count}-row fadeInUp stagger hands to the keyframe factory`, () => {
+    it(`counts what a ${count}-row fadeInUp stagger hands to native playback`, () => {
       animate(rows(count), 'fadeInUp', { stagger: 30 })
       expectWithinBudget('android', `fadeInUp-stagger-${count}`, cost)
     })

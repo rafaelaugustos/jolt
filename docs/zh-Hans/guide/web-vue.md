@@ -34,7 +34,7 @@ const motion = useWebMotion(surface, {
 </template>
 ```
 
-在 `setup` 中同步调用 composable。它按需为目标所属的 document 创建运行时。导入和 SSR 渲染不需要浏览器全局对象。`animate`、`set`、`press` 和 `stop` 操作当前已挂载的 DOM ref；挂载前或作用域销毁后调用会抛出错误。`configure` 遵循 Web 策略。组件实例、通过 `$el` 查找目标以及通用复合组件 ref 不在此合同之内。
+在 `setup` 中同步调用 composable。它按需为目标所属的 document 创建运行时。导入和 SSR 渲染不需要浏览器全局对象。`animate`、`set`、`stop` 和 `scope` 操作当前已挂载的 DOM ref；挂载前或作用域销毁后调用会抛出错误。`scope()` 返回拥有该元素上工作的作用域，供功能函数使用：`press(motion.scope(), el, { scale: 0.96 })`。`configure` 遵循 Web 策略。组件实例、通过 `$el` 查找目标以及通用复合组件 ref 不在此合同之内。
 
 返回的 `transition` 对象提供 `css: false`、进场、离场和取消钩子。将其绑定到 Vue `Transition`，同时保留 `@before-leave`、`@after-leave` 等应用钩子。配方采用命令式运行时相同的 keyframes 和 transition，且必须具有有限时长。适配器不会增加物理解算器或逐帧循环。
 

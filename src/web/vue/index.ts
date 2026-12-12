@@ -29,10 +29,7 @@ import {
   type Values,
   type WebAnimation,
   type WebConfig,
-  type WebPressOptions,
   type WebRuntime,
-  type WebSizeValues,
-  type WebSizeOptions,
   type WebLayoutOptions,
   type WebMotionScope,
   type WebMotionResource,
@@ -40,6 +37,8 @@ import {
   type WebShapeOptions,
 } from '../public.js'
 import { observeConnection } from './attachment.js'
+import { animateLayout } from '../entries/layout.js'
+import { shape } from '../entries/shapes.js'
 export { createViewportEnterDirective } from './viewport-directive.js'
 export type { WebViewportDirectiveOptions } from './viewport-directive.js'
 
@@ -361,24 +360,9 @@ export function useWebMotion(
       const el = element(target.value)
       return remember(el, owned(el).set(el, values))
     },
-    animateSize(
-      values: WebSizeValues,
-      changeOrOptions?: (() => void) | WebSizeOptions | SpringName,
-      options?: WebSizeOptions | SpringName,
-    ) {
-      const el = element(target.value)
-      return owned(el).animateSize(el, values, changeOrOptions, options)
-    },
-    animateLayout(
-      changeOrOptions?: (() => void) | WebLayoutOptions | SpringName,
-      options?: WebLayoutOptions | SpringName,
-    ) {
-      const el = element(target.value)
-      return owned(el).animateLayout(el, changeOrOptions, options)
-    },
-    press(values?: Values, config?: WebPressOptions) {
-      const el = element(target.value)
-      return owned(el).press(el, values, config)
+    /** The scope that owns work on the current element, for feature functions. */
+    scope() {
+      return owned(element(target.value))
     },
     stop(properties?: readonly KeyframeProperty[], config?: { layer?: string }) {
       const el = element(target.value)
@@ -402,7 +386,7 @@ export function useShape(options: WebShapeOptions, context: WebMotionOptions = {
   const motion = useWebMotion(target, context)
   let drawing: WebShape | undefined
   motion.resource((_scope, element, runtime) => {
-    drawing = runtime.shape(element, { ...options, unload: options.unload ?? 'pause' })
+    drawing = shape(runtime, element, { ...options, unload: options.unload ?? 'pause' })
     return drawing
   })
   return {
@@ -462,7 +446,7 @@ export function useReducedMotion(borrowed?: WebRuntime): Readonly<Ref<boolean>> 
 }
 
 /** DOM counterpart to the native group; children must have stable Vue keys. */
-export const JoltTransitionGroup = defineComponent({
+export const JoltTransitionGroup = /* @__PURE__ */ defineComponent({
   name: 'JoltTransitionGroup',
   inheritAttrs: false,
   props: {
@@ -490,7 +474,7 @@ export const JoltTransitionGroup = defineComponent({
       const runtime =
         props.runtime ?? (owned ??= createWebRuntime(host.value.ownerDocument))
       const move = typeof props.move === 'string' ? springs[props.move] : props.move
-      animation = runtime.animateLayout(host.value, {
+      animation = animateLayout(runtime, host.value, {
         ...move,
         enter: props.enter,
         exit: props.leave,

@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import type { demo } from './fixture.js'
 import type { WebDrag, WebPress } from '../../src/web/public.js'
+import type {} from '../web-shared/features.js'
 declare global {
   interface Window {
     demo: typeof demo
@@ -33,7 +34,8 @@ for (const direction of ['ltr', 'rtl'] as const) {
       child.style.cssText = 'width:180px;height:50px;background:#b9a7ff;margin:0'
       const before = child.getBoundingClientRect(),
         frames: number[][] = []
-      const animation = window.demo.runtime.animateLayout(
+      const animation = jolt.animateLayout(
+        window.demo.runtime,
         host,
         () => {
           child.style.width = '240px'
@@ -71,12 +73,12 @@ for (const winner of ['outer', 'inner'] as const) {
           clicks: 0,
           cancellations: 0,
         } as Window['regression'])
-      state.outer = runtime.drag(document.querySelector<HTMLElement>('#outer')!, {
+      state.outer = jolt.drag(runtime, document.querySelector<HTMLElement>('#outer')!, {
         axis: 'x',
         snap: [0],
         onCancel: () => state.cancellations++,
       })
-      state.inner = runtime.drag(document.querySelector<HTMLElement>('#inner')!, {
+      state.inner = jolt.drag(runtime, document.querySelector<HTMLElement>('#inner')!, {
         axis: 'x',
         snap: [0],
         onCancel: () => state.cancellations++,
@@ -118,9 +120,13 @@ test('manual drag cancel keeps its public freeze semantics', async ({ page }) =>
     window.regression = {
       clicks: 0,
       cancellations: 0,
-      outer: window.demo.runtime.drag(document.querySelector<HTMLElement>('#outer')!, {
-        axis: 'x',
-      }),
+      outer: jolt.drag(
+        window.demo.runtime,
+        document.querySelector<HTMLElement>('#outer')!,
+        {
+          axis: 'x',
+        },
+      ),
     }
   })
   const b = (await page.locator('#outer').boundingBox())!,
@@ -153,8 +159,9 @@ async function pressFixture(page: Page, enabled = true, relations = false) {
         } as Window['regression']),
         card = document.querySelector<HTMLElement>('#card')!
       card.onclick = () => state.clicks++
-      state.press = window.demo.runtime.press(card, { scale: 0.95 })
-      state.outer = window.demo.runtime.drag(
+      state.press = jolt.press(window.demo.runtime, card, { scale: 0.95 })
+      state.outer = jolt.drag(
+        window.demo.runtime,
         document.querySelector<HTMLElement>('#swipe')!,
         { axis: 'x', snap: [0], ...(enabled ? { dragFromPress: true } : {}) },
       )
@@ -286,7 +293,8 @@ for (const direction of ['ltr', 'rtl'] as const) {
       const child = host.firstElementChild as HTMLElement
       const before = child.getBoundingClientRect(),
         positions: number[] = []
-      const animation = window.demo.runtime.animateLayout(
+      const animation = jolt.animateLayout(
+        window.demo.runtime,
         host,
         () => {
           child.style.marginTop = '80px'

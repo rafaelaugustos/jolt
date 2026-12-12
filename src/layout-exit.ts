@@ -2,7 +2,7 @@ import { isIOS, type View } from '@nativescript/core'
 import { capture, type Flight } from './shared-layout/native.js'
 import { createTrack } from './track.js'
 import { resolveTransition, type Transition } from './transition.js'
-import { type ResolvedLayoutExit } from './core/layout-exit.js'
+import type { ResolvedLayoutExit } from './core/layout-exit.js'
 import type { Animation } from './engine.js'
 
 export interface ExitCapture {

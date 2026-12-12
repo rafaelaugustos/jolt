@@ -6,7 +6,7 @@ The original Android recordings remain compatibility evidence. The [acceptance f
 
 ## Drop zones
 
-Native `dropZones(view, options)` and Web `runtime.dropZones(element, options)` build on Jolt drag. Both scopes expose `dropZones`. This is an in-app target coordinator, not OS drag-and-drop or file import.
+Native `dropZones(view, options)` and Web `dropZones(runtime, element, options)` build on Jolt drag. Both scopes expose `dropZones`. This is an in-app target coordinator, not OS drag-and-drop or file import.
 
 ```ts
 const drop = scope.dropZones(card, {
@@ -94,7 +94,7 @@ const sound = scope.add(
 await sound.ready
 // Invoke from a user-initiated action after preload.
 const motion = scope.animate(card, { x: [0, 100, 0] }, { duration: 1500 })
-const timeline = scope.withTimelineCues(motion, [
+const timeline = withTimelineCues(scope, motion, [
   { name: 'impact', at: 300, effect: () => sound.play() },
 ])
 ```

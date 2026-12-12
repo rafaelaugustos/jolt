@@ -1,4 +1,5 @@
 import type { WebMotionScope } from '../../src/web/public.js'
+import { property as webProperty } from '../../src/web/entries/property.js'
 /** Actual WebGL uniforms. The application owns this renderer, Jolt owns playback. */
 export function portableScene(canvas: HTMLCanvasElement, scope: WebMotionScope) {
   const gl = canvas.getContext('webgl', { antialias: true, preserveDrawingBuffer: true })
@@ -71,7 +72,7 @@ void main(){vec3 color=vec3(0.086,0.153,0.235);for(int i=0;i<3;i++){vec2 p=vec2(
     encode: (value: number) => [value],
     decode: (value: readonly number[]) => value[0]!,
   }
-  const properties = targets.map((target) => scope.property(target, definition))
+  const properties = targets.map((target) => webProperty(scope, target, definition))
   properties.forEach((property) => property.set(0.1))
   draw()
   scope.add(() => {

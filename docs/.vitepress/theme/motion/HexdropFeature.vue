@@ -5,6 +5,7 @@ import { useWords } from './copy'
 import { useMotion } from './useMotion'
 import { hexdropCaption } from './recipes'
 import NativeVideo from './NativeVideo.vue'
+import { scrollLinked } from '../../../../src/web/entries/scroll.js'
 
 const { t, link } = useWords()
 const section = ref<HTMLElement>()
@@ -12,13 +13,14 @@ const phone = ref<HTMLElement>()
 const orbit = ref<HTMLElement>()
 const { ready } = useMotion((motion) => {
   const range = { element: section.value!, start: 'start end', end: 'end start' } as const
-  motion.scrollLinked(
+  scrollLinked(
+    motion,
     document,
     phone.value!,
     { y: [35, -35], rotate: [-5, 3] },
     { range },
   )
-  motion.scrollLinked(document, orbit.value!, { rotate: [-25, 30] }, { range })
+  scrollLinked(motion, document, orbit.value!, { rotate: [-25, 30] }, { range })
   motion.observeGeometry(phone.value!)
   motion.observeGeometry(orbit.value!)
 })

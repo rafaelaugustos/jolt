@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, it, vi } from 'vitest'
 import { animate } from '../src/index.js'
 import { setDriver } from '../src/driver/index.js'
 import { createIOSDriver } from '../src/driver/ios.js'
+import { forgetSharedMotions } from '../src/core/track.js'
 import { createView } from './helpers.js'
 import { countSampledCurves, expectWithinBudget, type Cost } from './native-cost.js'
 
@@ -23,14 +24,18 @@ class Layer {
 
 beforeEach(() => {
   cost = {
-    animations: 0,
+    curves: 0,
     arrays: 0,
     values: 0,
     distinctArrays: 0,
+    nativeAdds: 0,
+    blocks: 0,
+    animations: 0,
     layerSubmissions: 0,
     transactions: 0,
   }
   distinct = new Set()
+  forgetSharedMotions()
   vi.useFakeTimers()
   vi.stubGlobal('CACurrentMediaTime', () => 1)
   vi.stubGlobal('UIAccessibilityIsReduceMotionEnabled', () => false)
@@ -62,8 +67,19 @@ beforeEach(() => {
   vi.stubGlobal('CATransaction', {
     begin: () => cost.transactions!++,
     setDisableActions() {},
-    setCompletionBlock() {},
+    setCompletionBlock: () => cost.blocks!++,
     commit() {},
+  })
+  vi.stubGlobal('JoltKeyframeCurve', {
+    curveWithValuesTimes: () => {
+      cost.curves!++
+      return {}
+    },
+  })
+  vi.stubGlobal('JoltKeyframePlayback', {
+    setHandler: () => cost.blocks!++,
+    addToViewLayerShadowKeyKeyPathCurveDurationRepeatCountAutoreversesBeginTimeRemovedOnCompletionCompletion:
+      () => cost.nativeAdds!++,
   })
   setDriver(countSampledCurves(createIOSDriver(), cost))
 })
@@ -84,7 +100,7 @@ function rows(count: number) {
 
 describe('iOS native cost per animate() call', () => {
   for (const count of [50, 200])
-    it(`counts what a ${count}-row fadeInUp stagger hands to Core Animation`, () => {
+    it(`counts what a ${count}-row fadeInUp stagger hands to native playback`, () => {
       animate(rows(count), 'fadeInUp', { stagger: 30 })
       expectWithinBudget('ios', `fadeInUp-stagger-${count}`, cost)
     })

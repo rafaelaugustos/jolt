@@ -4,7 +4,7 @@
 
 ## Geometria do teclado {#keyboard}
 
-`scope.onKeyboard(callback)` e `scope.followKeyboard(composer, { offset: 12 })` retornam funções de limpeza com `pause/play`, `dispose`, `disposed` e `snapshot()`. As assinaturas compartilham observadores dentro do runtime. O acompanhamento usa uma camada de translação separada, removida no descarte. Use um alvo alinhado aos eixos dentro de um host sem transformação.
+`onKeyboard(scope, callback)` e `followKeyboard(scope, composer, { offset: 12 })` retornam funções de limpeza com `pause/play`, `dispose`, `disposed` e `snapshot()`. As assinaturas compartilham observadores dentro do runtime. O acompanhamento usa uma camada de translação separada, removida no descarte. Use um alvo alinhado aos eixos dentro de um host sem transformação.
 
 O estado informa `visible`, `height`, `rect`, `backend`, `accuracy`, `duration` e `transition`. A altura representa a cobertura inferior do **layout viewport em pixels CSS**, evitando descontar novamente um viewport já redimensionado. Um teclado flutuante pode estar visível com cobertura inferior zero. A [API VirtualKeyboard](https://www.w3.org/TR/virtual-keyboard/) fornece o retângulo informado pelo navegador. Sem ela, um campo editável focado e uma redução maior que 80 px no VisualViewport sem zoom produzem uma **estimativa**. Barras do navegador e teclados físicos ou flutuantes limitam essa estimativa; sem geometria, a precisão é `unavailable`.
 
@@ -17,9 +17,10 @@ O navegador não fornece a curva nativa de animação: a duração é sempre zer
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { bottomSheet } from '@rafaelaugusto/jolt/web/bottom-sheet'
 const motion = createWebRuntime(document)
 const scope = motion.scope()
-const sheet = scope.bottomSheet(panel, {
+const sheet = bottomSheet(scope, panel, {
   host,
   handle,
   snap: [160, '75%'],
@@ -45,7 +46,7 @@ Um toque parado pode segurar o painel durante o retorno ao ponto de encaixe. Ao 
 
 ## Modal interativo {#modal}
 
-`scope.interactiveModal(dialog, { handle: modalHandle })` recebe um `HTMLDialogElement` montado e inicialmente fechado. `open()` usa a [camada modal, a inércia do fundo e o foco do navegador](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element). `handle` limita o início do arrasto; `canBegin` pode vetá-lo. O botão de fechamento, `close(returnValue)` e Escape fecham o diálogo. Um arrasto curto ou `cancel()` retorna à posição aberta. `state` e `onState` distinguem closed/opening/open/dragging/closing/disposed.
+`interactiveModal(scope, dialog, { handle: modalHandle })` recebe um `HTMLDialogElement` montado e inicialmente fechado. `open()` usa a [camada modal, a inércia do fundo e o foco do navegador](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element). `handle` limita o início do arrasto; `canBegin` pode vetá-lo. O botão de fechamento, `close(returnValue)` e Escape fecham o diálogo. Um arrasto curto ou `cancel()` retorna à posição aberta. `state` e `onState` distinguem closed/opening/open/dragging/closing/disposed.
 
 `dialog.close()` externo e formulários com `method="dialog"` continuam válidos. A pausa congela o movimento. O descarte remove o comportamento adicional e deixa um diálogo aberto sob responsabilidade da aplicação, que deve fechá-lo ou removê-lo ao desmontar. Esta API DOM não implementa o delegate de transição do iOS nem o predictive back do Android.
 
@@ -55,7 +56,7 @@ Um toque parado pode segurar o painel durante o retorno ao ponto de encaixe. Ao 
 ## Navegação controlada pelo roteador {#navigation}
 
 ```ts
-const navigation = scope.sharedNavigation(routeHost)
+const navigation = sharedNavigation(scope, routeHost)
 const detach = navigation.attach(card, 'cover')
 const operation = navigation.navigate({
   tag: 'cover',
@@ -79,7 +80,7 @@ Uma operação concorrente retorna `unavailable/busy` sem chamar seu callback. O
 ## Física de círculos {#physics}
 
 ```ts
-const world = scope.physicsWorld(arena, [
+const world = physicsWorld(scope, arena, [
   {
     id: 'ball',
     view: ball,
@@ -104,7 +105,7 @@ Cada corpo pode usar arrasto direto, mola até o ponteiro, `attachment` fixo ou 
 
 ## Ícones da aplicação {#symbols}
 
-`scope.symbolEffect(iconWrapper, 'bounce', { speed: 1 })` anima um wrapper HTML dedicado. Bounce, pulse e `variableColor` podem repetir. `scale` mantém a ampliação até parar. `variableColor` faz ondas de opacidade em 1–32 descendentes marcados com `[data-jolt-symbol-layer]`; não carrega SF Symbols nem recolore uma imagem arbitrária.
+`symbolEffect(scope, iconWrapper, 'bounce', { speed: 1 })` anima um wrapper HTML dedicado. Bounce, pulse e `variableColor` podem repetir. `scale` mantém a ampliação até parar. `variableColor` faz ondas de opacidade em 1–32 descendentes marcados com `[data-jolt-symbol-layer]`; não carrega SF Symbols nem recolore uma imagem arbitrária.
 
 `{ replace: detachedIconElement }` substitui os filhos pelo elemento decorativo HTML/SVG da aplicação, desconectado e pertencente ao mesmo documento. A substituição permanece após parar ou descartar. Atualize o nome acessível e o estado da aplicação. Repetição e scale têm duração lógica infinita e não aceitam seek; efeitos finitos oferecem progresso, pausa e conclusão booleana. Movimento reduzido pula decoração (`false`), mas confirma a substituição (`true`). O cancelamento restaura as propriedades animadas sem reverter o estado novo da aplicação.
 

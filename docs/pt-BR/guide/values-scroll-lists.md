@@ -19,7 +19,7 @@ animate(b, 90, 'smooth')
 // Ao desmontar: detach(); x.dispose(); a.dispose(); b.dispose()
 ```
 
-Na Web, crie as entradas no mesmo `runtime.motionValue()` e use `runtime.bind()` / `runtime.animate()`. O binding Web expõe `dispose()`; o nativo retorna uma função de limpeza. Os mapeamentos `.to()` e seguidores existentes continuam disponíveis.
+Na Web, crie as entradas no mesmo `motionValue()` e use `bind()` / `runtime.animate()`. O binding Web expõe `dispose()`; o nativo retorna uma função de limpeza. Os mapeamentos `.to()` e seguidores existentes continuam disponíveis.
 
 `add`, `sub`, `mul`, `div`, `min` e `max` aceitam outro valor numérico ou uma constante finita. `abs`, `clamp`, `sin`, `cos` e `velocity` completam a álgebra. Trigonometria usa radianos; velocidade usa unidades da entrada por segundo. Divisão por zero e resultados não finitos produzem zero. Empates de min/max e extremos limitados têm velocidade zero. A derivada do nó `velocity()` é zero: ele não estima aceleração. Os grafos imutáveis não permitem ciclos; limite de 32 níveis e programa nativo de 1.024 nós. Cores ficam fora dessa álgebra.
 
@@ -42,7 +42,7 @@ const detach = bind(meter, { scaleX: progress })
 
 Offsets usam DIPs no Android e pontos no iOS. O iOS normaliza o inset inicial ajustado e preserva bounce negativo. ListView Android exige linhas fixas e considera divisores; RecyclerView precisa de layout linear, stride fixo, sem ordem invertida, stack-from-end, grids ou seções. iOS aceita subclasses UIScrollView, incluindo tabelas e coleções. `scrollLinked()` compila keyframes elegíveis de transform, opacidade e pintura em bindings; outras propriedades mantêm o caminho anterior de scrub.
 
-Na Web, reutilizamos `runtime.scrollValue()` e `scrollLinked()`. Um `.to()` numérico direto e limitado, com intervalo não negativo compartilhado, pode usar ScrollTimeline. Álgebra, intervalos diferentes, falta de suporte e escala com extremos não positivos usam o scheduler compartilhado. Isso não promete pixels, overscroll ou execução em threads iguais aos nativos.
+Na Web, reutilizamos `scrollValue()` e `scrollLinked()`. Um `.to()` numérico direto e limitado, com intervalo não negativo compartilhado, pode usar ScrollTimeline. Álgebra, intervalos diferentes, falta de suporte e escala com extremos não positivos usam o scheduler compartilhado. Isso não promete pixels, overscroll ou execução em threads iguais aos nativos.
 
 ## Saídas e grupos Vue {#exits-and-vue-groups}
 
@@ -51,7 +51,7 @@ animateLayout(container, () => container.removeChild(card), {
   duration: 500,
   exit: { opacity: 0, y: 16, scale: 0.92 },
 })
-// Web: runtime.animateLayout(container, () => card.remove(), mesmasOpcoes)
+// Web: animateLayout(runtime, container, () => card.remove(), mesmasOpcoes)
 ```
 
 A remoção imediata continua sendo o padrão. `exit` aceita `'fadeOut'`, `false` ou objeto com `opacity`, `x`, `y` e `scale` uniforme positivo. A mesma transição finita dirige movimentos e saídas. `maxSnapshotPixels` soma os pixels das cópias da operação: padrão 8 milhões, intervalo de 1 a 32 milhões. Só filhos efetivamente removidos durante a mutação/próximo layout são capturados. `finished` aguarda movimentos e saídas.
@@ -92,7 +92,7 @@ O adaptador nativo embutido atende Core ListView plano. `rowHeight` define uma a
 `stop()` cancela movimento e mantém os dados já aplicados. `pause()` torna atualizações seguintes imediatas até `play()`. Unload descarta o controlador nativo; crie outro no próximo carregamento. Background e movimento reduzido cancelam transições decorativas. A restauração de foco procura a chave visível sobrevivente e o caminho de descendentes quando o template permanece compatível. Itens removidos/fora da tela não forçam mudança de foco.
 
 ```ts
-const changes = runtime.listChanges(container, {
+const changes = listChanges(runtime, container, {
   key: (item) => item.id,
   scroll: viewport,
   exit: 'fadeOut',

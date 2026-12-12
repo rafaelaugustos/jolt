@@ -10,16 +10,18 @@ Os gradientes são desenhados acima das imagens de fundo existentes e restauram 
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { gradient } from '@rafaelaugusto/jolt/web/effects'
+import { motionValue } from '@rafaelaugusto/jolt/web/values'
 const motion = createWebRuntime(document)
 const scope = motion.scope()
-const paint = scope.gradient(card, {
+const paint = gradient(scope, card, {
   type: 'radial',
   colors: ['#4135c2', '#f5cf8e'],
   center: { x: 0.3, y: 0.4 },
   radius: 0.7,
 })
 await paint.animate({ center: { x: 0.7 }, colors: ['#087e8b', '#ffe1b2'] }, 'snappy')
-const centerX = scope.motionValue(0.3)
+const centerX = motionValue(scope, 0.3)
 const unbind = paint.bind({ center: { x: centerX } })
 // unbind(); paint.stop(); paint.suspend(); paint.resume(); paint.dispose()
 ```
@@ -31,7 +33,7 @@ const unbind = paint.bind({ center: { x: centerX } })
 Inicie um gradiente linear ou cônico em zero grau. O handle permite pausar e retomar entre as voltas. Cancelar mantém o ângulo atual. Com movimento reduzido, o gradiente assume o ângulo de destino. Descartar o gradiente libera a camada de pintura.
 
 ```ts
-const paint = scope.gradient(card, {
+const paint = gradient(scope, card, {
   type: 'linear',
   colors: ['#4135c2', '#ef647d'],
   angle: 0,
@@ -55,13 +57,13 @@ const turn = paint.animate(
 `shimmer()` adiciona uma faixa decorativa recortada. `loader()` aceita `dots`, `bars` e `ring`; o tamanho usa pixels CSS. Ambos retornam funções de limpeza com `pause`, `play`, `suspend`, `resume` e `dispose`. As camadas temporárias são inertes e ocultas da acessibilidade. Conteúdo, transformações e fundo do app são preservados. O app fornece os rótulos de carregamento e `aria-busy`. Movimento reduzido oculta a faixa e mantém um indicador estático; ocultar o documento pausa a reprodução.
 
 ```ts
-const shimmer = scope.shimmer(placeholder, { duration: 1500 })
-const loader = scope.loader(indicator, { style: 'ring', color: '#f3be7c', size: 48 })
-shimmer.pause()
-shimmer.play()
-loader.pause()
-loader.play()
-// shimmer(); loader.dispose()
+const placeholderShimmer = shimmer(scope, placeholder, { duration: 1500 })
+const spinner = loader(scope, indicator, { style: 'ring', color: '#f3be7c', size: 48 })
+placeholderShimmer.pause()
+placeholderShimmer.play()
+spinner.pause()
+spinner.play()
+// placeholderShimmer(); spinner.dispose()
 ```
 
 <Clip name="web-loading-chromium" :width="900" caption="Chromium no macOS, interface em inglês: cliques reais demonstram reprodução, pausa/retomada, substituição, movimento reduzido e limpeza na velocidade original. Captura de navegador; sem alegação de desempenho em aparelho físico." />
@@ -71,8 +73,8 @@ loader.play()
 As origens usam pixels CSS locais. A reversão começa no círculo exibido. Conceal termina com `visibility: hidden`, preservando layout e DOM; reveal restaura a visibilidade. Mova o foco antes de ocultar conteúdo interativo focado. Um clip path existente é intersectado por uma máscara temporária, preservando o recorte do app. Redimensionar cancela o círculo antigo e restaura seus estilos.
 
 ```ts
-const hiding = scope.conceal(panel, { to: { x: 24, y: 24 }, duration: 600 })
-const showing = scope.reveal(panel, { from: { x: 24, y: 24 }, duration: 600 })
+const hiding = conceal(scope, panel, { to: { x: 24, y: 24 }, duration: 600 })
+const showing = reveal(scope, panel, { from: { x: 24, y: 24 }, duration: 600 })
 showing.pause()
 showing.progress = 0.5
 showing.play()
@@ -88,8 +90,8 @@ await showing
 Use uma folha de texto simples block ou inline-block, com até um nó Text e 256 grafemas. Markup interno, controles editáveis, escrita vertical e transformações com rotação, inclinação ou escala negativa são rejeitados. Transformações positivas alinhadas aos eixos são aceitas. Redimensionamento, mudanças de fonte e substituição do texto cancelam com segurança. Os snapshots de números são achatados e limitados a 2048 fragmentos visíveis; exceder esse limite rejeita o próximo destino antes de substituir a animação atual. Algarismos tabulares são temporários; use CSS `font-variant-numeric: tabular-nums` para mantê-los em repouso.
 
 ```ts
-await scope.animateText(label, { by: 'word', duration: 400, stagger: 60, y: 12 })
-await scope.rollTo(amount, 12980.6, {
+await animateText(scope, label, { by: 'word', duration: 400, stagger: 60, y: 12 })
+await rollTo(scope, amount, 12980.6, {
   format: (value) =>
     value.toLocaleString('en-US', { style: 'currency', currency: 'USD' }),
   direction: 'auto',
@@ -110,10 +112,11 @@ Um alvo aceita um controlador por tipo de efeito. A substituição no mesmo runt
 
 ```ts
 import { useWebMotion } from '@rafaelaugusto/jolt/web/vue'
+import { gradient, shimmer } from '@rafaelaugusto/jolt/web/effects'
 const motion = useWebMotion(elementRef)
 motion.use((scope, element) => {
-  scope.shimmer(element)
-  scope.gradient(element, { type: 'linear', colors: ['#4135c2', '#087e8b'] })
+  shimmer(scope, element)
+  gradient(scope, element, { type: 'linear', colors: ['#4135c2', '#087e8b'] })
 })
 ```
 

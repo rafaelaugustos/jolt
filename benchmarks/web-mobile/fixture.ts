@@ -1,9 +1,14 @@
 import { createWebRuntime, type WebKeyboardState } from '../../src/web/public.js'
+import { diagnostics as webDiagnostics } from '../../src/web/entries/diagnostics.js'
+import { sensor } from '../../src/web/entries/sensors.js'
+import { bind } from '../../src/web/entries/values.js'
+import { followKeyboard, onKeyboard } from '../../src/web/entries/keyboard.js'
+import { haptic } from '../../src/web/entries/haptics.js'
 
 const el = (id: string) => document.getElementById(id)!
 const runtime = createWebRuntime(document)
 const scope = runtime.scope()
-const diagnostics = runtime.diagnostics({ development: true })
+const diagnostics = webDiagnostics(runtime, { development: true })
 const session = `${Date.now()}-${Math.random().toString(36).slice(2)}`
 const events: unknown[] = []
 let keyboard: WebKeyboardState | undefined
@@ -45,20 +50,20 @@ function snapshot(name: string, extra?: unknown) {
     }),
   })
 }
-const rotation = scope.sensor('rotation', {
+const rotation = sensor(scope, 'rotation', {
   coordinates: 'interface',
   onStatus: () => snapshot('rotation-status'),
 })
-const gravity = scope.sensor('gravity', {
+const gravity = sensor(scope, 'gravity', {
   coordinates: 'interface',
   onStatus: () => snapshot('gravity-status'),
 })
-scope.bind(el('card'), {
+bind(scope, el('card'), {
   rotate: scope.map(rotation.z, [-Math.PI, Math.PI], [-180, 180]),
   x: scope.map(gravity.x, [-9.80665, 9.80665], [-40, 40]),
 })
-scope.followKeyboard(el('bar'), { offset: 12 })
-scope.onKeyboard((value) => {
+followKeyboard(scope, el('bar'), { offset: 12 })
+onKeyboard(scope, (value) => {
   keyboard = value
   snapshot('keyboard')
 })
@@ -66,7 +71,7 @@ el('blur').onclick = () => {
   ;(document.activeElement as HTMLElement)?.blur()
   snapshot('blur')
 }
-el('haptic').onclick = () => snapshot('haptic', runtime.haptic('light'))
+el('haptic').onclick = () => snapshot('haptic', haptic(runtime, 'light'))
 el('sensors').onclick = async () => {
   const result = await Promise.all([
     rotation.requestPermission(),

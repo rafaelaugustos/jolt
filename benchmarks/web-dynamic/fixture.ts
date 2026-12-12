@@ -3,6 +3,12 @@ import type { WebRuntime } from '../../src/web/runtime.js'
 import type { WebMotionValue, WebReadableValue, WebBinding } from '../../src/web/value.js'
 import type { WebSpringValue } from '../../src/web/spring-value.js'
 import type { WebDrag } from '../../src/web/drag.js'
+import { motionValue, springValue, bind } from '../../src/web/features/values.js'
+import { press } from '../../src/web/features/press.js'
+import { drag as runDrag } from '../../src/web/features/gestures.js'
+import { exposeFeatures } from '../web-shared/features.js'
+
+exposeFeatures()
 const makeTarget = (css = '') => {
   const target = document.createElement('button')
   target.className = 'test-target'
@@ -25,12 +31,12 @@ const motion = createWebRuntime(document, { reducedMotion: 'never' })
 const stage = document.querySelector<HTMLElement>('#follow-stage')!
 const marker = document.querySelector<HTMLElement>('#marker')!,
   follower = document.querySelector<HTMLElement>('#follower')!
-const x = motion.motionValue(0),
-  y = motion.motionValue(0)
-const sx = motion.springValue(x, { stiffness: 130, damping: 13 }),
-  sy = motion.springValue(y, { stiffness: 130, damping: 13 })
-motion.bind(marker, { x, y })
-motion.bind(follower, { x: sx, y: sy })
+const x = motionValue(motion, 0),
+  y = motionValue(motion, 0)
+const sx = springValue(motion, x, { stiffness: 130, damping: 13 }),
+  sy = springValue(motion, y, { stiffness: 130, damping: 13 })
+bind(motion, marker, { x, y })
+bind(motion, follower, { x: sx, y: sy })
 let alternate = false,
   reduced = false
 stage.addEventListener('pointermove', (event) => {
@@ -41,12 +47,12 @@ stage.addEventListener('pointermove', (event) => {
 const status = document.querySelector<HTMLElement>('#status')!
 const card = document.querySelector<HTMLElement>('#card')!,
   parent = card.parentElement!
-let feedback: ReturnType<typeof motion.press>, cardDrag: WebDrag
+let feedback: ReturnType<typeof press>, cardDrag: WebDrag
 const mount = () => {
   parent.append(card)
   motion.set(card, { scale: 1.1 })
-  feedback = motion.press(card)
-  cardDrag = motion.drag(card, {
+  feedback = press(motion, card)
+  cardDrag = runDrag(motion, card, {
     bounds: { left: -120, right: 120, top: -45, bottom: 95 },
     snap: { x: [-100, 0, 100], y: [0] },
     spring: { stiffness: 180, damping: 19 },

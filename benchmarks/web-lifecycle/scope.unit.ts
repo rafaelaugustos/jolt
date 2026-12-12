@@ -4,7 +4,7 @@ import {
   type WebMotionResource,
   type WebMotionScope,
 } from '../../src/web/scope.js'
-import type { WebRuntime } from '../../src/web/public.js'
+import type { WebRuntime } from '../../src/web/runtime.js'
 
 function context() {
   const owners = new WeakMap<WebMotionResource, object>()

@@ -34,7 +34,7 @@ const fall = scope.animate(
 fall.pause()
 fall.progress = 0.3
 fall.play()
-const height = scope.motionValue(0)
+const height = motionValue(scope, 0)
 scope.animate(height, 280, { type: 'gravity', velocity: -600 })
 ```
 
@@ -46,8 +46,8 @@ scope.animate(height, 280, { type: 'gravity', velocity: -600 })
 `haptic()` 返回 `backend: 'vibration' | 'none'` 和 `status: 'requested' | 'unavailable' | 'blocked' | 'disabled'`。`requested` 只表示浏览器接受请求，不证明硬件振动。[Vibration API](https://www.w3.org/TR/vibration/) 使用 10/20/30 毫秒的短时长提示，不等价于原生 light/medium/heavy 强度。要求文档可见且用户曾激活页面；减少动态效果会禁用请求。不会强制振动。Press 每次接受触摸或按键只触发一次，并遵循 disabled/loading。动画默认在到达时触发，也可使用不包含初始延迟、位于 `(0, 1]` 的递增 `times`。暂停重新调度，跳转消耗跳过的提示，中断取消提示，超过 100 毫秒的迟到提示会被丢弃。
 
 ```ts
-const result = motion.haptic('light')
-scope.press(button, { scale: 0.96 }, { haptic: 'light' })
+const result = haptic(motion, 'light')
+press(scope, button, { scale: 0.96 }, { haptic: 'light' })
 scope.animate(
   card,
   { x: 240 },
@@ -66,9 +66,9 @@ scope.animate(
 `sensor('rotation')` 提供以**弧度**表示的相对 XYZ、归一化 Hamilton 四元数（`xyzw`）与 `recenter()`。`sensor('gravity')` 提供单位为 **m/s²** 的向下重力；屏幕朝上平放时 Z 为负。重力取线性加速度减去包含重力的加速度；任一读数缺失时，不以总加速度替代。默认采用屏幕界面坐标，`device` 保持设备轴。[Device Orientation and Motion API](https://www.w3.org/TR/orientation-event/) 要求安全上下文，并可能需要权限。必须从用户操作直接调用 `requestPermission()`；构造与恢复不会自动请求。存在 API 不证明存在硬件：有效样本到达后 `available` 才为 true；两秒没有可用数据会报告 `unavailable` / `no-data`。还包括 `permission-required`、`denied`、`idle`、`starting`、`active`、`paused` 和 `disposed`。时间戳是浏览器单调事件时间，不承诺硬件时间戳。`interval: 'auto' | 5–1000` 限制读数交付，不设置硬件采样率。绑定或订阅需求启动按事件/文档共享的采集；最后一个消费者离开、scope 暂停、后台、减少动态效果与销毁都会停止采集。重新启动保留相对旋转姿态。仅对有意的非装饰性输入使用 `reducedMotion: 'continue'`。
 
 ```ts
-const rotation = scope.sensor('rotation')
-const gravity = scope.sensor('gravity', { coordinates: 'interface' })
-scope.bind(card, {
+const rotation = sensor(scope, 'rotation')
+const gravity = sensor(scope, 'gravity', { coordinates: 'interface' })
+bind(scope, card, {
   rotate: scope.map(rotation.z, [-Math.PI, Math.PI], [-180, 180]),
   x: scope.map(gravity.x, [-10, 10], [-80, 80]),
 })
@@ -88,7 +88,7 @@ console.log(gravity.snapshot())
 `glass()` 提供 `set`、`animate`、`stop`、`suspend`、`resume`、`dispose` 和 `snapshot`。实际后端为 `css-backdrop-filter` 或 `solid`。缺少支持、减少透明度或强制颜色模式会使用实色回退；不承诺 UIKit Liquid Glass 折射或融合。滤镜作用于背景，子控件仍可交互。强度范围为 `[0, 1]`，半径为 `1–64` CSS 像素。销毁仅恢复仍由效果持有的样式，保留应用写入。不要让两个 blur/glass 实例拥有同一背景通道。
 
 ```ts
-const surface = scope.glass(panel, {
+const surface = glass(scope, panel, {
   amount: 0.7,
   radius: 24,
   tint: 'rgba(30, 38, 58, 0.35)',
@@ -106,7 +106,7 @@ console.log(surface.snapshot().backend)
 `interactiveNavigation()` 复用手势引擎并使用独立平移图层。水平手势默认从边缘前 32 CSS 像素开始，垂直手势使用整个表面。释放位置和速度决定取消或退出。弹簧从当前姿态和速度继续，退出后 `commit` 调用应用路由一次。返回 `false`、拒绝或超时会回滚视图。`cancel()` 反转进行中的退出；`back()` 支持按钮和键盘。路由必须遵循取消信号，并在路由确认后完成 Promise。Jolt 无法撤销应用已更改的路由，不拦截浏览器历史、不实现操作系统预测返回，也不自动管理路由焦点。scope 销毁会移除自身图层与输入监听器。
 
 ```ts
-const backGesture = scope.interactiveNavigation(page, {
+const backGesture = interactiveNavigation(scope, page, {
   axis: 'x',
   edgeWidth: 32,
   canBegin: () => !editorIsBusy(),
@@ -125,7 +125,9 @@ backButton.onclick = () => backGesture.back()
 
 ```ts
 import { resolveListTarget } from '@rafaelaugusto/jolt/web'
-const entry = scope.sharedNavigationEntry(region, {
+import { sharedNavigationEntry } from '@rafaelaugusto/jolt/web/shared-navigation'
+import { zoomable } from '@rafaelaugusto/jolt/web/zoom'
+const entry = sharedNavigationEntry(scope, region, {
   tag: photoKey,
   source: () => thumbnailForKey(photoKey),
   detail: () => detailImage,
@@ -144,7 +146,7 @@ const entry = scope.sharedNavigationEntry(region, {
   },
 })
 await entry.open(({ animated, signal }) => showPhoto({ animated, signal }))
-scope.zoomable(detailImage, {
+zoomable(scope, detailImage, {
   viewport,
   onDismiss: (intent) => {
     void entry.returnFrom(intent)

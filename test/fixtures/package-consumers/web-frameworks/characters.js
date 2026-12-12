@@ -1,3 +1,9 @@
+import { confetti, particles as webParticles } from '@rafaelaugusto/jolt/web/effects'
+import { dropZones, gestures } from '@rafaelaugusto/jolt/web/gestures'
+import { reorder } from '@rafaelaugusto/jolt/web/reorder'
+import { rig2d } from '@rafaelaugusto/jolt/web/rig'
+import { seekableTimeline, withTimelineCues } from '@rafaelaugusto/jolt/web/timeline'
+import { motionValue } from '@rafaelaugusto/jolt/web/values'
 /** Reuse the public Web contracts under the actual framework's lifecycle owner. */
 export function characterSetup(scope, host, runtime) {
   host.innerHTML = `<section data-characters><h2>Keyframes, interaction & characters</h2>
@@ -52,7 +58,7 @@ export function characterSetup(scope, host, runtime) {
     q('[data-gesture-status]').textContent =
       `x ${p.x.toFixed(0)} · scale ${p.scale.toFixed(2)} · angle ${p.rotate.toFixed(0)}`
   }
-  owner.gestures = scope.gestures(q('[data-gesture]'), {
+  owner.gestures = gestures(scope, q('[data-gesture]'), {
     pan: { bounds: { left: -100, right: 100, top: -70, bottom: 70 } },
     pinch: { min: 0.6, max: 2 },
     rotate: true,
@@ -74,7 +80,7 @@ export function characterSetup(scope, host, runtime) {
   const dropStatus = (text) => {
     q('[data-drop-status]').textContent = `${text} · effects ${effects}`
   }
-  owner.drop = scope.dropZones(q('[data-gift]'), {
+  owner.drop = dropZones(scope, q('[data-gift]'), {
     targets: [
       { id: 'basket', target: q('[data-basket]') },
       { id: 'locked', target: q('[data-locked]'), priority: 10, accept: () => false },
@@ -118,7 +124,7 @@ export function characterSetup(scope, host, runtime) {
     q('[data-order-status]').textContent = keys.slice(0, 4).join(', ')
   }
   render()
-  owner.reorder = scope.reorder(list, {
+  owner.reorder = reorder(scope, list, {
     items: () => keys.map((key) => ({ key, target: rows.get(key) })),
     handle: '[data-handle]',
     scrollContainer: list,
@@ -137,7 +143,8 @@ export function characterSetup(scope, host, runtime) {
     owner.reorder.refresh()
     list.scrollTop = 0
   })
-  owner.rig = scope.rig2d(
+  owner.rig = rig2d(
+    scope,
     {
       parts: {
         body: { rest: { x: 70, y: 100 } },
@@ -177,24 +184,29 @@ export function characterSetup(scope, host, runtime) {
     owner.rig.to('rest', 'smooth')
     q('[data-rig-status]').textContent = 'rest'
   })
-  const cue = scope.motionValue(0)
+  const cue = motionValue(scope, 0)
   on('[data-celebrate]', () => {
     if (owner.effect) scope.release(owner.effect)
     cue.set(0)
-    const timeline = runtime.seekableTimeline([
+    const timeline = seekableTimeline(runtime, [
       { value: cue, keyframes: [0, 1], transition: { duration: 4000 } },
     ])
-    owner.effect = scope.withTimelineCues(
+    owner.effect = withTimelineCues(
+      scope,
       timeline,
       [
         {
           name: 'celebrate',
           at: 200,
           effect: () => {
-            const particles = (owner.particles = runtime.confetti(q('[data-character]'), {
-              count: 100,
-              colors: ['#dbff7a', '#7766ff', '#ff9dce'],
-            }))
+            const particles = (owner.particles = confetti(
+              runtime,
+              q('[data-character]'),
+              {
+                count: 100,
+                colors: ['#dbff7a', '#7766ff', '#ff9dce'],
+              },
+            ))
             q('[data-particle-status]').textContent = '100 · running'
             particles.finished.then(() => {
               if (!scope.disposed && owner.particles === particles)
@@ -211,7 +223,7 @@ export function characterSetup(scope, host, runtime) {
   on('[data-emit]', () => {
     owner.effect?.dispose()
     owner.particles?.dispose()
-    const particles = (owner.particles = scope.particles(q('[data-character]'), {
+    const particles = (owner.particles = webParticles(scope, q('[data-character]'), {
       colors: ['#dbff7a', '#7766ff', '#ff9dce'],
       shape: 'rectangle',
       rate: 24,

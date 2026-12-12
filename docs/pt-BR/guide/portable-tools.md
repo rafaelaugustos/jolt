@@ -22,7 +22,7 @@ Observe elementos montados com IDs Ãºnicos sem dados pessoais. Libere a observaÃ
 
 ```ts
 import { replaySensor } from '@rafaelaugusto/jolt/web/testing'
-const source = runtime.sensor('gravity', { reducedMotion: 'continue' })
+const source = sensor(runtime, 'gravity', { reducedMotion: 'continue' })
 const unsubscribe = source.x.subscribe((value) => console.log(value))
 const replay = replaySensor(
   source,

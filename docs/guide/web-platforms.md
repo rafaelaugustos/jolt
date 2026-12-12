@@ -4,20 +4,26 @@
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { bottomSheet } from '@rafaelaugusto/jolt/web/bottom-sheet'
+import { symbolEffect } from '@rafaelaugusto/jolt/web/effects'
+import { interactiveModal } from '@rafaelaugusto/jolt/web/interactive-navigation'
+import { followKeyboard, onKeyboard } from '@rafaelaugusto/jolt/web/keyboard'
+import { physicsWorld } from '@rafaelaugusto/jolt/web/physics'
+import { sharedNavigation } from '@rafaelaugusto/jolt/web/shared-navigation'
 const motion = createWebRuntime(document)
 const scope = motion.scope()
-const keyboard = scope.onKeyboard((state) => console.log(state.accuracy, state.height))
-scope.followKeyboard(composer, { offset: 12 })
-const sheet = scope.bottomSheet(panel, {
+const keyboard = onKeyboard(scope, (state) => console.log(state.accuracy, state.height))
+followKeyboard(scope, composer, { offset: 12 })
+const sheet = bottomSheet(scope, panel, {
   host,
   handle,
   snap: [160, '75%'],
   scrollView: content,
 })
 sheet.open()
-const modal = scope.interactiveModal(dialog, { handle: modalHandle })
+const modal = interactiveModal(scope, dialog, { handle: modalHandle })
 modal.open()
-const navigation = scope.sharedNavigation(routeHost)
+const navigation = sharedNavigation(scope, routeHost)
 const detach = navigation.attach(card, 'cover')
 const flight = navigation.navigate({
   tag: 'cover',
@@ -26,7 +32,7 @@ const flight = navigation.navigate({
     navigation.attach(nextCard, 'cover')
   },
 })
-const world = scope.physicsWorld(arena, [
+const world = physicsWorld(scope, arena, [
   {
     id: 'ball',
     view: ball,
@@ -37,7 +43,7 @@ const world = scope.physicsWorld(arena, [
   },
 ])
 world.impulse('ball', { x: 200, y: -500 })
-scope.symbolEffect(iconWrapper, 'bounce')
+symbolEffect(scope, iconWrapper, 'bounce')
 // scope.suspend(); scope.resume(); detach(); scope.dispose(); motion.dispose()
 ```
 

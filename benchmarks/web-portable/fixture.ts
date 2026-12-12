@@ -1,6 +1,18 @@
 import { portableDots } from '../../demo/src/portable-recipe.js'
 import { createWebRuntime, type WebAnimation } from '../../src/web/public.js'
 import { portableScene } from './scene.js'
+import { pointerFollow } from '../../src/web/entries/gestures.js'
+import { bind } from '../../src/web/entries/values.js'
+import { press } from '../../src/web/entries/press.js'
+import { drawBatch } from '../../src/web/entries/shapes.js'
+import {
+  property as webProperty,
+  propertyGroup,
+  renderActivity,
+} from '../../src/web/entries/property.js'
+import { exposeFeatures } from '../web-shared/features.js'
+
+exposeFeatures()
 const el = (id: string) => document.getElementById(id)!
 const status = (text: string) => {
   el('status').textContent = text
@@ -24,10 +36,10 @@ function boot(next = mode) {
   if (mode === 'pointer') {
     el('stage').innerHTML =
       '<div id="region"><div id="dot"></div><button id="inside">Tap still works</button></div>'
-    const pointer = scope.pointerFollow(el('region'), {
+    const pointer = pointerFollow(scope, el('region'), {
       range: { x: [-300, 300], y: [-110, 110] },
     })
-    scope.bind(el('dot'), { x: pointer.x, y: pointer.y })
+    bind(scope, el('dot'), { x: pointer.x, y: pointer.y })
     scope.subscribe(pointer.presence, (value) =>
       status(
         `Presence ${value} · mouse or hovering pen\nTouch does not synthesize hover`,
@@ -38,7 +50,7 @@ function boot(next = mode) {
       el('inside').dataset.actions = String(++taps)
       status(`Button actions: ${taps}`)
     }
-    scope.press(el('inside'))
+    press(scope, el('inside'))
     run = () => {
       el('region').style.inset = '55px'
       pointer.refresh()
@@ -47,7 +59,7 @@ function boot(next = mode) {
     status('Move the pointer into the chart region')
   } else if (mode === 'drawing') {
     const items = dots()
-    const drawing = scope.drawBatch(el('stage'), {
+    const drawing = drawBatch(scope, el('stage'), {
       viewBox: [0, 0, 760, 300],
       styles: {
         dots: { fill: '#63e3c2', strokeWidth: 0 },
@@ -114,22 +126,22 @@ function boot(next = mode) {
     const scene = portableScene(el('scene') as HTMLCanvasElement, scope)
     sceneFrames = () => scene?.frames ?? 0
     sceneValues = () => scene?.properties.map((property) => property.get()) ?? []
-    const properties = bars.map((bar) => scope.property(bar, definition))
-    const group = scope.propertyGroup({
+    const properties = bars.map((bar) => webProperty(scope, bar, definition))
+    const group = propertyGroup(scope, {
       a: properties[0]!,
       b: properties[1]!,
       c: properties[2]!,
     })
     const uniforms =
       scene &&
-      scope.propertyGroup({
+      propertyGroup(scope, {
         a: scene.properties[0]!,
         b: scene.properties[1]!,
         c: scene.properties[2]!,
       })
     let boundaries = 0,
       phase = false
-    const activity = scope.renderActivity({
+    const activity = renderActivity(scope, {
       change(active) {
         scene?.render(active)
         status(

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 const errors = new WeakMap<Page, string[]>()
 test.beforeEach(async ({ page }) => {
   errors.set(page, [])
@@ -20,7 +21,8 @@ test('named states compose endpoints with per-target transitions and atomic vali
 }) => {
   const out = await page.evaluate(async () => {
     const other = lab.makeTarget()
-    const states = rt.motionStates(
+    const states = jolt.motionStates(
+      rt,
       { card: target, badge: other },
       {
         open: { card: { x: 100, scale: 1.2 }, badge: { opacity: 0.4 } },
@@ -75,7 +77,8 @@ test('state replacement inherits position, freezes omitted channels and ignores 
   page,
 }) => {
   const out = await page.evaluate(async () => {
-    const states = rt.motionStates(
+    const states = jolt.motionStates(
+      rt,
       { card: target },
       { a: { card: { x: 200, y: 100 } }, b: { card: { x: 0 } } },
       { transition: { duration: 500, ease: 'linear' } },
@@ -115,7 +118,8 @@ test('replacement refs join completion and cancel only the old owned channels', 
   page,
 }) => {
   const out = await page.evaluate(async () => {
-    const states = rt.motionStates(
+    const states = jolt.motionStates(
+      rt,
       { card: target },
       { open: { card: { x: 100 } } },
       { transition: { duration: 120, ease: 'linear' } },
@@ -161,7 +165,8 @@ test('late attachments are awaited; settled attachments receive the endpoint', a
   page,
 }) => {
   const out = await page.evaluate(async () => {
-    const states = rt.motionStates(
+    const states = jolt.motionStates(
+      rt,
       { card: target, badge: null },
       { open: { card: { x: 100 }, badge: { opacity: 0.2 } } },
       { transition: { duration: 100 } },
@@ -196,13 +201,14 @@ test('definitions reject invalid absent endpoints and scope suspend controls act
       { open: { card: { backgroundColor: 'invalid-color' } } },
     ]) {
       try {
-        rt.motionStates({ card: null }, definitions as any)
+        jolt.motionStates(rt, { card: null }, definitions as any)
       } catch {
         invalid++
       }
     }
     const scope = rt.scope(),
-      states = scope.motionStates(
+      states = jolt.motionStates(
+        scope,
         { card: target },
         { open: { card: { x: 100 } } },
         { transition: { duration: 500 } },

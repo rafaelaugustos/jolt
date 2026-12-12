@@ -69,6 +69,8 @@ Intervals are at most 100 ms of playback. Each sampled segment has a 6,000-inter
 
 Tracks with the same property, keyframes, curve, starting velocity and time scale share one sampled trajectory, so a stagger samples each curve once instead of once per element. Jolt keeps the 64 most recently used trajectories. Easing functions written by the app are still sampled for every track, because Jolt can't tell whether they always return the same values.
 
+On iOS and Android, one `animate()` call hands all its tracks to the platform in a single native call, and each shared curve becomes one native object that every view in the call reuses. Views without live bindings or an interaction surface skip the per-frame sync. In browsers that support CSS `linear()`, an element whose motion follows one curve from the start plays two keyframes with a `linear()` easing instead of one keyframe per sample. Layered, paused or seeked motion, and properties other than transform and opacity, keep the sampled keyframes.
+
 Experiment **58 — Curve precision** includes the comparison and native probes. The probes inspect native positions at 60/120 Hz logical timestamps; Android seek uses integer milliseconds, recorded separately from the requested time. This does not certify physical 120 Hz rendering. See [measurements, limits and reproduction](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/curve-sampling.md).
 
 The native probe pauses at each timestamp, waits beyond NativeScript's initial scheduling task and two display callbacks, then compares one presentation read with the curve. It keeps the 0.28-DIP tolerance and a bounded timeout; it does not retry a wrong value until it passes. Failed CI reports include the seek phase, clock and recent native observations.

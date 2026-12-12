@@ -1,6 +1,6 @@
 import type { SpringParams } from '../core/spring.js'
 import { effectOptions, effectOwnership, effectTarget } from './effect.js'
-import type { WebInteraction } from './interaction.js'
+import type { WebInteraction, Uses, HostFeatures } from './interaction.js'
 import type { PlatformHost } from './platform-host.js'
 import type { WebGestures } from './gestures.js'
 
@@ -25,7 +25,7 @@ export interface WebInteractiveModal extends WebInteraction {
 export function createInteractiveModal(
   dialog: HTMLDialogElement,
   options: WebInteractiveModalOptions,
-  host: PlatformHost,
+  host: PlatformHost & Uses<'bindLayer' | 'gestures'>,
 ): WebInteractiveModal {
   const view = effectTarget(dialog, host)
   effectOptions(options, ['handle', 'spring', 'canBegin', 'onState', 'returnFocus'])
@@ -49,7 +49,7 @@ export function createInteractiveModal(
     held = false,
     result = ''
   let gesture: WebGestures | undefined,
-    binding: ReturnType<PlatformHost['bindLayer']> | undefined,
+    binding: ReturnType<HostFeatures['bindLayer']> | undefined,
     focus: HTMLElement | undefined
   const off: (() => void)[] = []
   const notify = (next: WebModalState) => {

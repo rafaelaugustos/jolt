@@ -1,0 +1,53 @@
+import { build } from 'esbuild'
+import { readFileSync, readdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
+
+const root = fileURLToPath(new URL('../', import.meta.url))
+const entries = readdirSync(new URL('../src/web/entries/', import.meta.url))
+  .filter((file) => file.endsWith('.ts'))
+  .map((file) => file.slice(0, -3))
+  .sort()
+
+async function bundled(contents) {
+  const result = await build({
+    stdin: { contents, resolveDir: root, loader: 'ts' },
+    bundle: true,
+    write: false,
+    format: 'esm',
+    platform: 'neutral',
+    metafile: true,
+    logLevel: 'silent',
+  })
+  const inputs = Object.values(result.metafile.outputs)[0].inputs
+  return Object.keys(inputs).filter((name) => inputs[name].bytesInOutput > 0)
+}
+
+describe('Web feature entries', () => {
+  it('keeps every feature out of the core', async () => {
+    const modules = await bundled(
+      "import { createWebRuntime } from './src/web/public.ts'\ncreateWebRuntime(document).animate(document.body, { x: 1 }, 'gentle')",
+    )
+    expect(modules.filter((name) => /src\/web\/(features|entries)\//.test(name))).toEqual(
+      [],
+    )
+  })
+
+  it.each(entries)('%s pulls in no other entry', async (entry) => {
+    const modules = await bundled(`export * from './src/web/entries/${entry}.ts'`)
+    expect(modules.filter((name) => name.startsWith('src/web/entries/'))).toEqual([
+      `src/web/entries/${entry}.ts`,
+    ])
+  })
+
+  it('exports every entry from the package', () => {
+    const manifest = JSON.parse(
+      readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+    )
+    for (const entry of entries)
+      expect(manifest.exports[`./web/${entry}`]).toEqual({
+        types: `./dist/web/entries/${entry}.d.ts`,
+        default: `./dist/web/entries/${entry}.js`,
+      })
+  })
+})

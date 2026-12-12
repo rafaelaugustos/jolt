@@ -1,3 +1,5 @@
+import type { WebMotionValue } from '../../src/web/value.js'
+import type { WebSpringValue } from '../../src/web/spring-value.js'
 import { layoutHandoffStory } from './layout-handoff-fixture.js'
 import { portableStory } from './portable-fixture.js'
 import {
@@ -10,6 +12,15 @@ import {
   type WebReorder,
   type WebPress,
 } from '../../src/web/public.js'
+import { gestures } from '../../src/web/entries/gestures.js'
+import { bind, motionValue, springValue } from '../../src/web/entries/values.js'
+import { press as webPress } from '../../src/web/entries/press.js'
+import { bottomSheet } from '../../src/web/entries/bottom-sheet.js'
+import { zoomable } from '../../src/web/entries/zoom.js'
+import { reorder as webReorder } from '../../src/web/entries/reorder.js'
+import { exposeFeatures } from '../web-shared/features.js'
+
+exposeFeatures()
 const stage = document.querySelector<HTMLElement>('#stage')!,
   status = document.querySelector<HTMLElement>('#status')!
 const element = (id: string) => document.getElementById(id)!
@@ -21,8 +32,7 @@ let outer: WebGestures | undefined,
   photo: WebZoomable | undefined,
   reorder: WebReorder<string> | undefined,
   press: WebPress | undefined
-let source: ReturnType<typeof runtime.motionValue> | undefined,
-  spring: ReturnType<typeof runtime.springValue> | undefined
+let source: WebMotionValue | undefined, spring: WebSpringValue | undefined
 let derivative: ReturnType<NonNullable<typeof spring>['mul']> | undefined,
   velocity: ReturnType<NonNullable<typeof derivative>['velocity']> | undefined
 const log: string[] = []
@@ -49,20 +59,20 @@ async function setup(mode: string) {
   stage.innerHTML =
     '<div id="outer">Outer surface<div id="inner">Inner surface</div></div>'
   if (mode === 'inner' || mode === 'outer') {
-    outer = runtime.gestures(element('outer'), {
+    outer = gestures(runtime, element('outer'), {
       pan: { axis: mode === 'inner' ? 'y' : 'x' },
       onStart: () => record('outer start'),
       onCancel: () => record('outer cancel'),
       onEnd: () => record('outer end'),
     })
-    inner = runtime.gestures(element('inner'), {
+    inner = gestures(runtime, element('inner'), {
       pan: { axis: mode === 'inner' ? 'x' : 'y' },
       onStart: () => record('inner start'),
       onCancel: () => record('inner cancel'),
       onEnd: () => record('inner end'),
     })
-    runtime.bind(element('outer'), { x: outer.x, y: outer.y })
-    runtime.bind(element('inner'), { x: inner.x, y: inner.y })
+    bind(runtime, element('outer'), { x: outer.x, y: outer.y })
+    bind(runtime, element('inner'), { x: inner.x, y: inner.y })
     relations = gestureRelations([
       {
         gesture: mode === 'inner' ? inner : outer,
@@ -77,14 +87,14 @@ async function setup(mode: string) {
   } else if (mode === 'press') {
     element('outer').textContent = ''
     element('outer').innerHTML = '<div id="inner">Press, then pan the carousel</div>'
-    press = runtime.press(element('inner'), { scale: 0.9 })
-    outer = runtime.gestures(element('outer'), {
+    press = webPress(runtime, element('inner'), { scale: 0.9 })
+    outer = gestures(runtime, element('outer'), {
       pan: { axis: 'x' },
       onStart: () => record('carousel start'),
       onEnd: () => record('carousel end'),
       onCancel: () => record('carousel cancel'),
     })
-    runtime.bind(element('outer'), { x: outer.x })
+    bind(runtime, element('outer'), { x: outer.x })
     relations = gestureRelations([{ gesture: outer, other: press, relation: 'block' }])
   } else if (mode === 'photo') {
     stage.innerHTML =
@@ -96,14 +106,14 @@ async function setup(mode: string) {
         '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="500"><rect width="1000" height="500" fill="#315c91"/><circle cx="750" cy="100" r="60" fill="#ffd286"/><path d="M0 500L260 80 550 500M400 500L740 160 1000 500" fill="#8db6b5"/><text x="40" y="70" fill="white" font-size="40">Explore with Jolt</text></svg>',
       )
     await img.decode()
-    sheet = runtime.bottomSheet(element('panel'), {
+    sheet = bottomSheet(runtime, element('panel'), {
       host: stage,
       handle: element('grip'),
       snap: [180, 400],
       dismissible: false,
       keyboard: 'none',
     })
-    photo = runtime.zoomable(img, { viewport: element('photo-space'), dismiss: false })
+    photo = zoomable(runtime, img, { viewport: element('photo-space'), dismiss: false })
     await frame()
     relations = gestureRelations([
       { gesture: sheet, other: photo, relation: 'waitFor', otherKind: 'pan' },
@@ -122,7 +132,7 @@ async function setup(mode: string) {
       row.textContent = name + ' · swipe or hold to reorder'
       list.append(row)
     }
-    reorder = runtime.reorder(list, {
+    reorder = webReorder(runtime, list, {
       items: () =>
         [...list.children].map((row) => ({ key: row.id, target: row as HTMLElement })),
       longPress: 350,
@@ -136,24 +146,24 @@ async function setup(mode: string) {
         record('reorder commit')
       },
     })
-    inner = runtime.gestures(element('Alpha'), {
+    inner = gestures(runtime, element('Alpha'), {
       pan: { axis: 'x' },
       onStart: () => record('swipe start'),
       onEnd: () => record('swipe end'),
       onCancel: () => record('swipe cancel'),
     })
-    runtime.bind(element('Alpha'), { x: inner.x })
+    bind(runtime, element('Alpha'), { x: inner.x })
     relations = gestureRelations([
       { gesture: inner, other: reorder, relation: 'waitFor' },
     ])
   } else if (mode === 'velocity') {
     stage.innerHTML =
       '<div style="padding:24px"><button id="launch">Move</button> <button id="pause">Pause</button> <button id="resume">Resume</button> <button id="stop">Stop</button></div><div class="dot" id="dot"></div><div class="metrics" id="metrics"></div>'
-    source = runtime.motionValue(0)
-    spring = runtime.springValue(source, { stiffness: 15, damping: 1.2 })
+    source = motionValue(runtime, 0)
+    spring = springValue(runtime, source, { stiffness: 15, damping: 1.2 })
     derivative = spring.mul(2)
     velocity = derivative.velocity()
-    runtime.bind(element('dot'), { x: spring })
+    bind(runtime, element('dot'), { x: spring })
     element('launch').onclick = () => source!.set(source!.get() ? 0 : 500)
     element('pause').onclick = () => {
       spring!.pause()

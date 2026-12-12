@@ -12,15 +12,15 @@
 
 ```ts
 const motion = createWebRuntime(document)
-const input = motion.motionValue(0)
+const input = motionValue(motion, 0)
 const mapped = input.to([0, 100], [0, 200])
-const follower = motion.springValue(mapped)
-motion.bind(card, {
+const follower = springValue(motion, mapped)
+bind(motion, card, {
   x: follower,
   scale: input.to([0, 100], [1, 1.2]),
   opacity: input.to([0, 100], [0.4, 1]),
 })
-motion.press(card)
+press(motion, card)
 input.set(50) // 应用缩放为 1.1；默认按压再乘以 0.96。
 ```
 
@@ -48,7 +48,8 @@ motion.refresh(card) // 同步改变大小或二维 transform-origin 后调用�
 ## 垂直滚动 {#scroll}
 
 ```ts
-const linked = motion.scrollLinked(
+const linked = scrollLinked(
+  motion,
   scroller,
   card,
   {
@@ -60,7 +61,7 @@ const linked = motion.scrollLinked(
 )
 // linked.execution: 'scroll-timeline' | 'scheduler' | 'released'
 // linked.refresh(); linked.dispose()
-const scroll = motion.scrollValue(scroller) // 省略参数时使用 runtime 的 Document。
+const scroll = scrollValue(motion, scroller) // 省略参数时使用 runtime 的 Document。
 const progress = scroll.to([0, 400], [0, 1])
 // scroll.refresh(); scroll.dispose()
 ```
@@ -87,7 +88,8 @@ const progress = scroll.to([0, 400], [0, 1])
 自 **0.1.0-rc.11** 起可用。使用布局锚点，替代手动范围计算和观察器驱动的绑定重建：
 
 ```ts
-const linked = motion.scrollLinked(
+const linked = scrollLinked(
+  motion,
   document,
   ribbon,
   { x: [0, -220] },

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -518,7 +519,7 @@ test('keeps endless repeats to animate(), presets and numeric values', async ({
       () => rt.animate(target, { x: 10 }, { repeat: Infinity, delay: Infinity }),
       () => rt.sequence([[target, { x: 10 }, loop]]),
       () => rt.timeline([[target, { x: 10 }, loop]]),
-      () => rt.press(target, { scale: 0.9 }, { transition: loop }),
+      () => jolt.press(rt, target, { scale: 0.9 }, { transition: loop }),
     ])
       try {
         operation()
@@ -531,7 +532,7 @@ test('keeps endless repeats to animate(), presets and numeric values', async ({
       transition: { duration: 100, repeat: Infinity, repeatType: 'reverse' },
     })
     const preset = rt.animate(target, 'breathe')
-    const value = rt.motionValue(0)
+    const value = jolt.motionValue(rt, 0)
     const seen: number[] = []
     let wrapped!: () => void
     const twice = new Promise<void>((resolve) => (wrapped = resolve))

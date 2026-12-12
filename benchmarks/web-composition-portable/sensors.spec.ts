@@ -41,7 +41,7 @@ test('vector kinds share acquisition, preserve units and reject incomplete sampl
       'gravity',
       'gyroscope',
       'magneticField',
-    ].map((kind) => scope.sensor(kind as 'acceleration', { coordinates: 'device' }))
+    ].map((kind) => jolt.sensor(scope, kind as 'acceleration', { coordinates: 'device' }))
     const before = added.length
     const off = sensors.map((s) => s.x.subscribe(() => {}))
     const emit = (linear: object | null) =>
@@ -122,7 +122,7 @@ test('permission requires an explicit gesture, retries denied data and cannot re
         },
       }),
     })
-    const s = window.composition.runtime.sensor('gyroscope')
+    const s = jolt.sensor(window.composition.runtime, 'gyroscope')
     const off = s.z.subscribe(() => {}),
       initial = s.status,
       unprompted = prompts
@@ -168,7 +168,7 @@ test('missing API and no data remain unavailable; interval, orientation and redu
       value: undefined,
     })
     const runtime = window.composition.runtime,
-      missing = runtime.sensor('acceleration')
+      missing = jolt.sensor(runtime, 'acceleration')
     if (missing.snapshot().reason !== 'missing-api')
       throw Error('missing source claimed support')
     missing.dispose()
@@ -176,7 +176,7 @@ test('missing API and no data remain unavailable; interval, orientation and redu
       configurable: true,
       value: function () {},
     })
-    const s = runtime.sensor('linearAcceleration', { interval: 100 })
+    const s = jolt.sensor(runtime, 'linearAcceleration', { interval: 100 })
     const off = s.x.subscribe(() => {})
     Object.assign(window, { vectorTest: { s, off } })
   })

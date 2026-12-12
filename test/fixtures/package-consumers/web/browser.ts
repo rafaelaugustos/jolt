@@ -7,6 +7,59 @@ import {
   type WebRuntime,
   type WebElementScrollRange,
 } from '@rafaelaugusto/jolt/web'
+import { press } from '@rafaelaugusto/jolt/web/press'
+import {
+  scrollLinked,
+  viewportEnter,
+  scrollValue,
+  scrollHeader,
+} from '@rafaelaugusto/jolt/web/scroll'
+import {
+  particles,
+  confetti,
+  liquid,
+  imageEffect,
+  gradient as webGradient,
+  shimmer as webShimmer,
+  loader as webLoader,
+  conceal,
+  reveal,
+  symbolEffect,
+} from '@rafaelaugusto/jolt/web/effects'
+import { blur } from '@rafaelaugusto/jolt/web/blur'
+import { shape } from '@rafaelaugusto/jolt/web/shapes'
+import {
+  dropZones,
+  pointerFollow,
+  drag as webDrag,
+  gestures,
+} from '@rafaelaugusto/jolt/web/gestures'
+import { withTimelineCues, seekableTimeline } from '@rafaelaugusto/jolt/web/timeline'
+import { drawPath } from '@rafaelaugusto/jolt/web/stroke'
+import {
+  motionValue,
+  bind,
+  springValue,
+  playbackProgress,
+} from '@rafaelaugusto/jolt/web/values'
+import { motionStates } from '@rafaelaugusto/jolt/web/states'
+import { diagnostics as webDiagnostics } from '@rafaelaugusto/jolt/web/diagnostics'
+import { sharedLayout } from '@rafaelaugusto/jolt/web/shared-layout'
+import { animateItems } from '@rafaelaugusto/jolt/web/lists'
+import { animateSize, animateLayout } from '@rafaelaugusto/jolt/web/layout'
+import { decay, physicsWorld } from '@rafaelaugusto/jolt/web/physics'
+import { zoomable } from '@rafaelaugusto/jolt/web/zoom'
+import { reorder as webReorder } from '@rafaelaugusto/jolt/web/reorder'
+import { animateText, rollTo } from '@rafaelaugusto/jolt/web/text'
+import { onKeyboard, followKeyboard } from '@rafaelaugusto/jolt/web/keyboard'
+import { bottomSheet } from '@rafaelaugusto/jolt/web/bottom-sheet'
+import { interactiveModal } from '@rafaelaugusto/jolt/web/interactive-navigation'
+import { sharedNavigation } from '@rafaelaugusto/jolt/web/shared-navigation'
+import { glass } from '@rafaelaugusto/jolt/web/glass'
+import { haptic } from '@rafaelaugusto/jolt/web/haptics'
+import { property } from '@rafaelaugusto/jolt/web/property'
+import { rig2d } from '@rafaelaugusto/jolt/web/rig'
+import { sensor } from '@rafaelaugusto/jolt/web/sensors'
 
 const surface = document.getElementById('card')!
 const motion: WebRuntime = createWebRuntime(document, { reducedMotion: 'never' })
@@ -25,7 +78,7 @@ void animation.finished.then((completed) => {
     methods: Object.keys(motion).sort(),
   })
   motion.set(surface, { scale: 1.1 })
-  const feedback = motion.press(surface, { scale: 0.96 })
+  const feedback = press(motion, surface, { scale: 0.96 })
   feedback.update({ loading: false })
   window.addEventListener('pagehide', () => motion.dispose(), { once: true })
 })
@@ -39,10 +92,10 @@ function typeBoundary(context: WebRuntime) {
     end: 'end start',
   }
   const child = document.createElement('div')
-  effects.scrollLinked(document, child, { x: [0, -220] }, { range }).refresh()
+  scrollLinked(effects, document, child, { x: [0, -220] }, { range }).refresh()
   // @ts-expect-error Alignments use element and viewport edges.
   range.start = 'top bottom'
-  const emitter = effects.particles(surface, {
+  const emitter = particles(effects, surface, {
     shape: 'ring',
     source: 'bottom',
     rate: 20,
@@ -50,25 +103,44 @@ function typeBoundary(context: WebRuntime) {
   emitter.pause()
   emitter.resume()
   emitter()
-  effects.confetti(surface, { count: 60 }).dispose()
-  effects.blur(surface, { amount: 0.3 }).animate(0.8, 'smooth').pause()
-  const vector = effects.shape(surface, { d: 'M0 0 L20 20', viewBox: [0, 0, 40, 40] })
+  confetti(effects, surface, { count: 60 }).dispose()
+  blur(effects, surface, { amount: 0.3 }).animate(0.8, 'smooth').pause()
+  glass(effects, surface, { amount: 0.2 }).dispose()
+  const glow = { level: 0 }
+  property(effects, glow, {
+    name: 'consumer/glow',
+    units: ['intensity'],
+    read: () => glow.level,
+    write: (_, value: number) => {
+      glow.level = value
+    },
+    encode: (value) => [value],
+    decode: (values) => values[0]!,
+  })
+  rig2d(
+    effects,
+    { parts: { body: { rest: { rotate: 0 } } }, poses: { rest: {} } },
+    { body: surface },
+  )
+  sensor(effects, 'rotation').dispose()
+  haptic(effects, 'light')
+  const vector = shape(effects, surface, { d: 'M0 0 L20 20', viewBox: [0, 0, 40, 40] })
   vector.animate({ d: 'M0 20 L20 0', strokeEnd: 0.5 }).progress = 0.5
   const raster = document.createElement('img')
-  effects.liquid(raster).resume()
-  effects.imageEffect(raster, 'dissolve', { to: raster, paused: true }).reverse()
+  liquid(effects, raster).resume()
+  imageEffect(effects, raster, 'dissolve', { to: raster, paused: true }).reverse()
   // @ts-expect-error Pixel effects require an image, not an arbitrary container.
-  effects.liquid(surface)
+  liquid(effects, surface)
   // @ts-expect-error Shape topology is described by an SVG path string.
-  effects.shape(surface, { d: 12, viewBox: [0, 0, 40, 40] })
+  shape(effects, surface, { d: 12, viewBox: [0, 0, 40, 40] })
   effects.dispose()
   // @ts-expect-error Diagnostics are internal, not part of the package API.
   context.inspect(surface)
   context.animate(surface, { rotateX: 20, rotateY: -30, shadowRadius: 12 })
   context.animate(surface, { path: 'M0 0 L20 20', orient: true })
-  const drop = effects.dropZones(surface, { targets: [{ id: 'zone', target: child }] })
+  const drop = dropZones(effects, surface, { targets: [{ id: 'zone', target: child }] })
   drop.request('zone')
-  effects.withTimelineCues(context.animate(surface, { x: 30 }), [
+  withTimelineCues(effects, context.animate(surface, { x: 30 }), [
     { name: 'cue', at: 0, effect: () => {} },
   ])
   const audio = audioCue(document, '/cue.wav')
@@ -85,29 +157,29 @@ function typeBoundary(context: WebRuntime) {
   // @ts-expect-error A target must be an actual HTMLElement.
   context.animate({ nativeView: {} }, { x: 10 })
   // @ts-expect-error Stroke drawing requires SVG geometry, not an HTML surface.
-  context.drawPath(surface)
-  const readonly = context.motionValue(0).to([0, 1], [0, 100])
+  drawPath(context, surface)
+  const readonly = motionValue(context, 0).to([0, 1], [0, 100])
   // @ts-expect-error Derived values are readonly.
   readonly.set(1)
   // @ts-expect-error Derived inputs cannot be animated as mutable motion values.
   context.animate(readonly, 1)
-  const states = context.motionStates({ card: surface }, { open: { card: { x: 20 } } })
+  const states = motionStates(context, { card: surface }, { open: { card: { x: 20 } } })
   states.to('open', { card: { duration: 100, ease: 'linear' } })
   // @ts-expect-error Named state inference excludes undeclared states.
   states.to('closed')
   // @ts-expect-error Only declared surface slots may attach.
   states.attach('badge', surface)
   // @ts-expect-error State endpoints cannot be keyframe arrays.
-  context.motionStates({ card: surface }, { open: { card: { x: [0, 100] } } })
+  motionStates(context, { card: surface }, { open: { card: { x: [0, 100] } } })
   // @ts-expect-error Timeline factories must return playable animation handles.
   context.timeline([() => context.sequence([])])
   // @ts-expect-error Scroll requires explicit numeric keyframes.
-  context.scrollLinked(document, surface, { x: 20 }, { range: [0, 100] })
+  scrollLinked(context, document, surface, { x: 20 }, { range: [0, 100] })
 }
 void typeBoundary
 
 document.getElementById('lifecycle')!.addEventListener('click', async () => {
-  const diagnostics = motion.diagnostics({ development: true })
+  const diagnostics = webDiagnostics(motion, { development: true })
   const owner = motion.scope()
   const region = document.createElement('div'),
     probe = document.createElement('div')
@@ -115,14 +187,14 @@ document.getElementById('lifecycle')!.addEventListener('click', async () => {
   probe.style.cssText = 'width:40px;height:40px;background:orange'
   region.append(probe)
   document.body.append(region)
-  const pointer = owner.pointerFollow(region, { spring: false })
-  owner.bind(probe, { x: pointer.x })
-  const entrance = owner.viewportEnter(probe, {
+  const pointer = pointerFollow(owner, region, { spring: false })
+  bind(owner, probe, { x: pointer.x })
+  const entrance = viewportEnter(owner, probe, {
     keyframes: { opacity: [1, 1] },
     transition: { duration: 10 },
   })
   entrance.dispose()
-  const shared = owner.sharedLayout(region, { transition: { duration: 40 } })
+  const shared = sharedLayout(owner, region, { transition: { duration: 40 } })
   shared.attach(probe, 'probe')
   const result = await shared.transition(() => {
     probe.style.marginLeft = '80px'
@@ -135,19 +207,19 @@ document.getElementById('lifecycle')!.addEventListener('click', async () => {
   diagnostics.dispose()
 })
 
-const input = motion.motionValue(0)
-const follower = motion.springValue(input.to([0, 100], [0, 100]), {
+const input = motionValue(motion, 0)
+const follower = springValue(motion, input.to([0, 100], [0, 100]), {
   stiffness: 200,
   damping: 26,
 })
 const dynamic = document.getElementById('dynamic-card')!
-const binding = motion.bind(dynamic, { x: follower })
+const binding = bind(motion, dynamic, { x: follower })
 const geometry = motion.observeGeometry(dynamic)
 motion.refresh(dynamic)
 const itemOwner = motion.scope()
 const item = document.createElement('button')
 document.body.append(item)
-const collection = itemOwner.animateItems([{ key: 'first', target: item }], 'fadeInUp', {
+const collection = animateItems(itemOwner, [{ key: 'first', target: item }], 'fadeInUp', {
   once: true,
 })
 collection.update([{ key: 'replacement', target: item }])
@@ -156,17 +228,18 @@ itemOwner.dispose()
 if (!collection.disposed) throw new Error('Packed collection scope leaked')
 motion.release(item)
 item.remove()
-const horizontal = motion.scrollValue(document, { axis: 'x' })
+const horizontal = scrollValue(motion, document, { axis: 'x' })
 horizontal.refresh()
 horizontal.dispose()
-const scroll = motion.scrollValue(document)
+const scroll = scrollValue(motion, document)
 const progress = scroll.to([0, 500], [0, 1])
 scroll.refresh()
 if (!Number.isFinite(progress.get())) throw new Error('Invalid packed scroll value')
 scroll.dispose()
 const scrollProbe = document.createElement('div')
 document.body.append(scrollProbe)
-const linked = motion.scrollLinked(
+const linked = scrollLinked(
+  motion,
   document,
   scrollProbe,
   { opacity: [0, 1] },
@@ -176,7 +249,7 @@ linked.refresh()
 linked.dispose()
 motion.release(scrollProbe)
 scrollProbe.remove()
-let drag: ReturnType<typeof motion.drag> | undefined
+let drag: ReturnType<typeof webDrag> | undefined
 const dynamicResult = document.getElementById('dynamic-result')!
 document.getElementById('dynamic')!.addEventListener('click', () => {
   input.set(40)
@@ -184,7 +257,7 @@ document.getElementById('dynamic')!.addEventListener('click', () => {
     if (Math.abs(value - 40) > 0.001 || follower.moving) return
     stop()
     binding.dispose()
-    drag = motion.drag(dynamic, { axis: 'x', snap: { x: [100] } })
+    drag = webDrag(motion, dynamic, { axis: 'x', snap: { x: [100] } })
     dynamicResult.textContent = 'ready'
   })
 })
@@ -200,10 +273,11 @@ document.getElementById('dynamic-dispose')!.addEventListener('click', () => {
 document.getElementById('visual')!.addEventListener('click', async () => {
   const group = document.getElementById('visual-group')!
   const first = group.firstElementChild as HTMLElement
-  const value = motion.motionValue(0)
+  const value = motionValue(motion, 0)
   const color = value.to([0, 1], ['#ff0000', '#0000ff'])
-  const live = motion.bind(first, { backgroundColor: color })
-  const scene = motion.seekableTimeline(
+  const live = bind(motion, first, { backgroundColor: color })
+  const scene = seekableTimeline(
+    motion,
     [
       { value, keyframes: [0, 1], transition: { duration: 100, ease: 'linear' } },
       {
@@ -220,12 +294,13 @@ document.getElementById('visual')!.addEventListener('click', async () => {
   scene.progress = 1
   scene.play()
   const completed = await scene.finished
-  const sized = await motion.animateSize(
+  const sized = await animateSize(
+    motion,
     first,
     { width: 180, height: 'auto' },
     { duration: 50 },
   ).finished
-  const layout = await motion.animateLayout(group, () => group.append(first), {
+  const layout = await animateLayout(motion, group, () => group.append(first), {
     duration: 60,
   }).finished
   document.getElementById('visual-result')!.textContent = JSON.stringify({
@@ -248,19 +323,20 @@ document.getElementById('orchestration')!.addEventListener('click', async () => 
     probe = document.createElement('div')
   probe.style.cssText = 'width:60px;height:60px;background:gold'
   document.body.append(probe)
-  const value = scope.motionValue(0)
-  scope.bind(probe, { x: value })
+  const value = motionValue(scope, 0)
+  bind(scope, probe, { x: value })
   const valueAnimation = scope.animate(value, [0, 40, 80], {
     duration: 100,
     ease: 'linear',
   })
-  const progress = scope.playbackProgress(valueAnimation)
+  const progress = playbackProgress(scope, valueAnimation)
   const sequence = scope.sequence([
     () => valueAnimation,
-    () => scope.decay(probe, { y: 100 }, { snap: [30] }),
+    () => decay(scope, probe, { y: 100 }, { snap: [30] }),
   ])
   const sequenceDone = await sequence.finished
-  const states = scope.motionStates(
+  const states = motionStates(
+    scope,
     { card: probe },
     { open: { card: { scale: 1.2 } }, closed: { card: { scale: 1 } } },
     { transition: { duration: 40 } },
@@ -279,7 +355,7 @@ document.getElementById('orchestration')!.addEventListener('click', async () => 
   path.setAttribute('stroke', 'red')
   svg.append(path)
   document.body.append(svg)
-  const drawing = scope.drawPath(path, { progress: 0 })
+  const drawing = drawPath(scope, path, { progress: 0 })
   const strokeDone = await drawing.animate(1, { duration: 40 }).finished
   document.getElementById('orchestration-result')!.textContent =
     `${sequenceDone}:${groupDone}:${stateDone}:${value.get()}:${progress.get()}:${strokeDone}`
@@ -301,8 +377,8 @@ interactionButton.onclick = async () => {
   region.style.cssText = 'position:relative;width:300px;height:200px;overflow:auto'
   document.body.append(region)
   try {
-    const value = owner.motionValue(0)
-    const drag = owner.drag(region, {
+    const value = motionValue(owner, 0)
+    const drag = webDrag(owner, region, {
       axis: 'x',
       value,
       release: 'decay',
@@ -311,7 +387,7 @@ interactionButton.onclick = async () => {
     drag.pause()
     drag.play()
     drag.dispose()
-    const gesture = owner.gestures(region, { pan: true, pinch: true, rotate: true })
+    const gesture = gestures(owner, region, { pan: true, pinch: true, rotate: true })
     gesture.jumpTo({ x: 25, scale: 1.2 })
     gesture.pause()
     gesture.play()
@@ -326,7 +402,7 @@ interactionButton.onclick = async () => {
       )
     region.append(image)
     await image.decode()
-    const zoom = owner.zoomable(image)
+    const zoom = zoomable(owner, image)
     zoom.zoomTo(2, undefined, false)
     const zoomWorks = zoom.ready && zoom.state.scale === 2
     zoom.dispose()
@@ -334,7 +410,7 @@ interactionButton.onclick = async () => {
     const heading = document.createElement('div')
     heading.style.cssText = 'position:absolute;height:100px;width:200px'
     region.append(heading)
-    const header = owner.scrollHeader(region, {
+    const header = scrollHeader(owner, region, {
       header: heading,
       expanded: 100,
       minimum: 40,
@@ -350,7 +426,7 @@ interactionButton.onclick = async () => {
       row.textContent = key
       region.append(row)
     }
-    const reorder = owner.reorder(region, {
+    const reorder = webReorder(owner, region, {
       items: () =>
         keys.map((key) => ({
           key,
@@ -383,21 +459,24 @@ interactionButton.onclick = async () => {
 document.getElementById('effects')!.onclick = async () => {
   const target = document.getElementById('effect-card')!
   const scope = motion.scope()
-  const color = scope.motionValue(0).to([0, 1], ['red', 'blue'])
-  const gradient = scope.gradient(target, { type: 'radial', colors: [color, 'white'] })
+  const color = motionValue(scope, 0).to([0, 1], ['red', 'blue'])
+  const gradient = webGradient(scope, target, {
+    type: 'radial',
+    colors: [color, 'white'],
+  })
   const paint = await gradient.animate({ radius: 0.8 }, { duration: 50 })
-  const shimmer = scope.shimmer(target)
-  const loader = scope.loader(target, { style: 'ring' })
+  const shimmer = webShimmer(scope, target)
+  const loader = webLoader(scope, target, { style: 'ring' })
   shimmer.pause()
   shimmer.play()
   loader.pause()
   loader.play()
   shimmer()
   loader.dispose()
-  const hidden = await scope.conceal(target, { duration: 30 })
-  const shown = await scope.reveal(target, { duration: 30 })
-  const text = await scope.animateText(target, { duration: 30, stagger: 1 })
-  const roll = await scope.rollTo(target, 123, { duration: 30 })
+  const hidden = await conceal(scope, target, { duration: 30 })
+  const shown = await reveal(scope, target, { duration: 30 })
+  const text = await animateText(scope, target, { duration: 30, stagger: 1 })
+  const roll = await rollTo(scope, target, 123, { duration: 30 })
   scope.dispose()
   document.getElementById('effects-result')!.textContent =
     `${paint && hidden && shown && text && roll}:${target.querySelectorAll('[data-jolt-effect]').length}:${target.textContent}`
@@ -412,17 +491,17 @@ export function platformContracts(
   ball: HTMLElement,
 ) {
   const scope = motion.scope()
-  const keyboard = scope.onKeyboard((state) => void state.accuracy)
-  scope.followKeyboard(panel, { offset: 8 })
-  scope.bottomSheet(panel, { host: root, handle, snap: [160, '75%'] })
-  const modal = scope.interactiveModal(dialog)
-  const navigation = scope.sharedNavigation(root)
+  const keyboard = onKeyboard(scope, (state) => void state.accuracy)
+  followKeyboard(scope, panel, { offset: 8 })
+  bottomSheet(scope, panel, { host: root, handle, snap: [160, '75%'] })
+  const modal = interactiveModal(scope, dialog)
+  const navigation = sharedNavigation(scope, root)
   const detach = navigation.attach(panel, 'card')
-  const world = scope.physicsWorld(root, [
+  const world = physicsWorld(scope, root, [
     { id: 'ball', view: ball, radius: 24, x: 60, y: 60, drag: { type: 'spring' } },
   ])
   world.impulse('ball', { x: 20, y: -50 })
-  scope.symbolEffect(handle, 'bounce')
+  symbolEffect(scope, handle, 'bounce')
   keyboard.pause()
   modal.pause()
   navigation.pause()

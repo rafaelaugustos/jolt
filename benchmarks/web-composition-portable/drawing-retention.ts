@@ -1,6 +1,7 @@
 import { createApp, defineComponent, h, KeepAlive, nextTick, ref, shallowRef } from 'vue'
 import { useWebMotion } from '../../src/web/vue/index.js'
 import type { Drawing, DrawingOptions, WebRuntime } from '../../src/web/public.js'
+import { drawBatch } from '../../src/web/entries/shapes.js'
 
 export function drawingOptions(
   unload: DrawingOptions['unload'] = 'pause',
@@ -40,7 +41,7 @@ export function mountDrawingRetention(runtime: WebRuntime) {
       const motion = useWebMotion(element, { runtime })
       motion.resource((_scope, host) => {
         target = host
-        drawing = runtime.drawBatch(host, drawingOptions())
+        drawing = drawBatch(runtime, host, drawingOptions())
         created++
         originals.push(...host.querySelectorAll('path'))
         const dispose = drawing.dispose.bind(drawing)

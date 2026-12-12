@@ -25,6 +25,7 @@ for (const [name, input] of Object.entries(result.metafile.inputs)) {
   assert(
     name === 'demo/src/portable-recipe.ts' ||
       name === 'benchmarks/web-portable/scene.ts' ||
+      name.startsWith('benchmarks/web-shared/') ||
       name.startsWith('src/core/') ||
       name.startsWith('src/web/') ||
       name.startsWith('benchmarks/web-interaction-depth/') ||

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await page.waitForFunction(() => !!window.depth)
@@ -17,7 +18,7 @@ test('adapter inspection identifies replacement, updates, renderer demand and te
       capacity: 24,
     })
     const target = { value: 0 },
-      property = scope.property(target, {
+      property = jolt.property(scope, target, {
         name: 'fixture/uniform',
         units: ['ratio'],
         read: (o) => (o as typeof target).value,
@@ -27,7 +28,7 @@ test('adapter inspection identifies replacement, updates, renderer demand and te
         encode: (v) => [v],
         decode: (v) => v[0]!,
       })
-    const activity = scope.renderActivity({ change() {}, redraw() {} })
+    const activity = jolt.renderActivity(scope, { change() {}, redraw() {} })
     inspector.adapters.watch(property, 'material')
     inspector.adapters.activity(activity, 'scene')
     const first = property.animate(1, { duration: 1000 })
@@ -79,7 +80,7 @@ test('editing uses existing application handles and borrows diagnostics without 
     const runtime = window.depth.runtime,
       target = document.getElementById('source')!
     runtime.release(target)
-    const diagnostic = runtime.diagnostics({ development: true })
+    const diagnostic = jolt.diagnostics(runtime, { development: true })
     const inspector = window.depth.createMotionInspector(document, runtime, {
       development: true,
       diagnostics: diagnostic,

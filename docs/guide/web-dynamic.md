@@ -10,11 +10,12 @@ Since **0.1.0-rc.6**, `motionValue()`, `bind()`, `springValue()` and `drag()` ar
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { bind, motionValue, springValue } from '@rafaelaugusto/jolt/web/values'
 
 const motion = createWebRuntime(document)
-const input = motion.motionValue(0)
-const follower = motion.springValue(input, { stiffness: 170, damping: 22 })
-const binding = motion.bind(card, { x: follower })
+const input = motionValue(motion, 0)
+const follower = springValue(motion, input, { stiffness: 170, damping: 22 })
+const binding = bind(motion, card, { x: follower })
 input.set(180)
 input.set(60) // Retarget the same follower, retaining position and velocity.
 
@@ -45,15 +46,15 @@ Reduced-motion changes settle all generic spring followers immediately, includin
 ## Drag and finite snap {#drag}
 
 ```ts
-const drag = motion.drag(card, {
+const dragging = drag(motion, card, {
   axis: 'x',
   bounds: { left: -120, right: 120 },
   snap: { x: [-100, 0, 100] },
   spring: { stiffness: 180, damping: 20 },
 })
-// drag.update({ disabled: true })
-// drag.cancel() // Hold the owned input position without snapping.
-// drag.dispose()
+// dragging.update({ disabled: true })
+// dragging.cancel() // Hold the owned input position without snapping.
+// dragging.dispose()
 ```
 
 Drag uses one primary pointer and x/y translation in CSS pixels. The static target baseline must be identity; affecting ancestors must not introduce transforms, perspective or CSS zoom. RC.7 accepts identity ancestor transforms and stops at a real modal/popover top-layer root, whose own geometry still matters; see [overlay geometry](./web-interactions#overlays). Jolt rotation/scale and press compose after translation. Scroll and resize cancel the drag; arbitrary transformed input spaces, pinch and nested-scroll handoff remain unsupported.

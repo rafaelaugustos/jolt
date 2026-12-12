@@ -88,11 +88,11 @@ Web ya ofrece velocidad de timeline, emisión continua, estilo/morph SVG y autos
 
 Disponible en **0.1.0-rc.18.2**.
 
-En Web, `dragFromPress: true` permite iniciar un arrastre desde un botón, enlace o `role="button"` descendiente tras 8 px de movimiento. El valor predeterminado sigue siendo `false`. Al reconocer el arrastre, se cancela la respuesta de presión de Jolt para ese contacto y se suprime el siguiente clic del puntero. Los toques por debajo del umbral y la activación por teclado siguen funcionando. Inputs, selects, textareas y contenteditable siguen excluidos. El `WebPress` de `runtime.press()` ya es un endpoint `tap` para `gestureRelations()`.
+En Web, `dragFromPress: true` permite iniciar un arrastre desde un botón, enlace o `role="button"` descendiente tras 8 px de movimiento. El valor predeterminado sigue siendo `false`. Al reconocer el arrastre, se cancela la respuesta de presión de Jolt para ese contacto y se suprime el siguiente clic del puntero. Los toques por debajo del umbral y la activación por teclado siguen funcionando. Inputs, selects, textareas y contenteditable siguen excluidos. El `WebPress` de `press()` ya es un endpoint `tap` para `gestureRelations()`.
 
 ```ts
-const feedback = runtime.press(card, { scale: 0.96 })
-const carousel = runtime.drag(track, {
+const feedback = press(runtime, card, { scale: 0.96 })
+const carousel = drag(runtime, track, {
   axis: 'x',
   dragFromPress: true,
   snap: [0, -320],

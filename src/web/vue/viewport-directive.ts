@@ -8,6 +8,7 @@ import {
   type WebViewportEntrance,
 } from '../public.js'
 import { observeConnection } from './attachment.js'
+import { viewportEnter } from '../entries/scroll.js'
 
 export interface WebViewportDirectiveOptions {
   /** A borrowed application context; cleanup only releases this directive's work. */
@@ -55,7 +56,7 @@ export function createViewportEnterDirective(
       if (completed && (current?.once ?? options.viewport?.once ?? true)) return
       setup = lifetime.scope()
       try {
-        entrance = setup.viewportEnter(element, { ...options.viewport, ...current })
+        entrance = viewportEnter(setup, element, { ...options.viewport, ...current })
       } catch (error) {
         lifetime.dispose()
         throw error

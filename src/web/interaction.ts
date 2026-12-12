@@ -1,4 +1,4 @@
-import type { WebRuntime } from './public.js'
+import type { WebRuntimeMethods } from './runtime-methods.js'
 import type { WebBinding } from './value.js'
 import type { FrameScheduler } from './scheduler.js'
 import { renderedAncestors } from './geometry.js'
@@ -16,24 +16,22 @@ export interface WebInteraction {
   cancel(): void
   dispose(): void
 }
-export interface InteractionHost extends Pick<
-  WebRuntime,
-  | 'gestures'
-  | 'motionValue'
-  | 'animate'
-  | 'bind'
-  | 'set'
-  | 'stop'
-  | 'refresh'
-  | 'scrollValue'
-  | 'animateLayout'
-  | 'scope'
+/** Feature calls a host offers only when the feature using it passes them in. */
+export interface HostFeatures extends Pick<
+  WebRuntimeMethods,
+  'gestures' | 'motionValue' | 'bind' | 'scrollValue' | 'animateLayout' | 'sharedLayout'
 > {
   bindLayer(
     target: HTMLElement,
     values: import('./value.js').WebBindings,
     layer: string,
   ): OwnedBinding
+}
+export type Uses<K extends keyof HostFeatures> = Pick<HostFeatures, K>
+export interface InteractionHost extends Pick<
+  WebRuntimeMethods,
+  'animate' | 'set' | 'stop' | 'refresh' | 'scope'
+> {
   /** Retain size/origin tracking across idle periods between interactions. */
   geometry(target: HTMLElement): WebBinding
   layer(name: string): string

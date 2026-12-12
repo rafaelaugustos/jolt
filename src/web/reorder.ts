@@ -22,6 +22,7 @@ import {
   type InteractionHost,
   type WebInteraction,
   type OwnedBinding,
+  type Uses,
 } from './interaction.js'
 import type { WebMotionValue } from './value.js'
 import type { Animation } from '../core/playback.js'
@@ -95,7 +96,7 @@ interface Preview<K extends ReorderKey> {
 export function createReorder<K extends ReorderKey>(
   container: HTMLElement,
   options: WebReorderOptions<K>,
-  host: InteractionHost,
+  host: InteractionHost & Uses<'animateLayout' | 'bindLayer' | 'motionValue'>,
 ): WebReorder<K> {
   if (
     !options ||

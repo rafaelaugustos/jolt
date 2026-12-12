@@ -14,6 +14,10 @@ import HexdropFeature from './HexdropFeature.vue'
 import AuralisFeature from './AuralisFeature.vue'
 import VenaFeature from './VenaFeature.vue'
 import { version } from '../../../../package.json'
+import { pointerFollow } from '../../../../src/web/entries/gestures.js'
+import { press } from '../../../../src/web/entries/press.js'
+import { viewportEnter } from '../../../../src/web/entries/scroll.js'
+import { bind } from '../../../../src/web/entries/values.js'
 
 const { t, link } = useWords()
 const { frontmatter } = useData()
@@ -46,17 +50,17 @@ useMotion((runtime) => {
   headline.forEach((line) => runtime.observeGeometry(line))
   const actionRegion = root.value!.querySelector<HTMLElement>('.hero-actions')!
   const action = actionRegion.querySelector<HTMLElement>('.button-acid')!
-  const magnet = runtime.pointerFollow(actionRegion, {
+  const magnet = pointerFollow(runtime, actionRegion, {
     range: { x: [-7, 7], y: [-5, 5] },
     spring: { stiffness: 180, damping: 16 },
   })
-  runtime.bind(action, { x: magnet.x, y: magnet.y })
-  runtime.press(action, { scale: 0.95 }, { transition: 'snappy' })
+  bind(runtime, action, { x: magnet.x, y: magnet.y })
+  press(runtime, action, { scale: 0.95 }, { transition: 'snappy' })
   runtime.observeGeometry(action)
   const items = [...root.value!.querySelectorAll<HTMLElement>('[data-entrance]')]
   runtime.set(items, { y: 0 })
   items.forEach((item) => runtime.observeGeometry(item))
-  runtime.viewportEnter(items, {
+  viewportEnter(runtime, items, {
     keyframes: { y: [36, 0], opacity: [0, 1] },
     transition: { duration: 700, ease: 'easeOut' },
     threshold: 0.08,

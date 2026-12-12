@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await page.waitForFunction(() => !!window.depth)
@@ -83,7 +84,7 @@ test('keyboard alternative, pause, removed targets and repeated scope teardown r
   expect(await page.evaluate(() => window.depth.drop.request('accept'))).toBe(false)
   for (let i = 0; i < 5; i++) await page.locator('#reset').click()
   const result = await page.evaluate(() => {
-    const diagnostics = window.depth.runtime.diagnostics({ development: true })
+    const diagnostics = jolt.diagnostics(window.depth.runtime, { development: true })
     window.depth.scope.dispose()
     return diagnostics.snapshot().resources
   })

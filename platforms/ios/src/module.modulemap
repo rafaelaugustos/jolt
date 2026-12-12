@@ -20,5 +20,6 @@ module JoltMotion {
     header "JoltRealizedReorder.h"
     header "JoltSharedLayoutFlight.h"
     header "JoltMotionProbe.h"
+    header "JoltKeyframePlayback.h"
     export *
 }

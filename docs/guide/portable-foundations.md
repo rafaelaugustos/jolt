@@ -21,7 +21,7 @@ const stopPresence = scope.use(() =>
 scope.dispose()
 ```
 
-On Web, use `runtime.scope().pointerFollow(element, options)` and `scope.bind()`. Both expose `x`, `y`, `presence`, `active`, `available`, `disposed`, `suspended`, `update({ disabled })`, `refresh()`, `suspend()`, `resume()` and `dispose()`. Presence is an immediate numeric value, suitable for subscriptions and bindings. Native `spring: false` exposes raw motion values for compiled custom-property bindings; the default spring follows smoothly but those spring nodes are not accepted by the existing custom-property `bind()` sampler. Use raw values there or an explicitly owned JS subscription.
+On Web, use `pointerFollow(scope, element, options)` and `bind(scope, …)`. Both expose `x`, `y`, `presence`, `active`, `available`, `disposed`, `suspended`, `update({ disabled })`, `refresh()`, `suspend()`, `resume()` and `dispose()`. Presence is an immediate numeric value, suitable for subscriptions and bindings. Native `spring: false` exposes raw motion values for compiled custom-property bindings; the default spring follows smoothly but those spring nodes are not accepted by the existing custom-property `bind()` sampler. Use raw values there or an explicitly owned JS subscription.
 
 | Contract    | NativeScript                                                                       | Web                                                                     |
 | ----------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
@@ -67,7 +67,7 @@ Replacing any member cancels the whole running group, preserving unrelated chann
 Native groups use one logical clock with compiled member players and require the optional `@rafaelaugusto/jolt-native` plugin. The elapsed position is synchronized after setup. Web uses one scheduler task, writes on the browser main thread, and does not change ordinary WAAPI animation. Create Web adapters explicitly:
 
 ```ts
-const a = scope.property(target, {
+const a = property(scope, target, {
   name: 'scene/glow',
   units: ['intensity'],
   read: (target) => renderer.readGlow(target),
@@ -76,7 +76,7 @@ const a = scope.property(target, {
   decode: (values) => values[0]!,
   alive: (target) => renderer.contains(target),
 })
-const group = scope.propertyGroup({ a })
+const group = propertyGroup(scope, { a })
 group.animate({ a: 1 }, { duration: 600 })
 ```
 
@@ -125,7 +125,7 @@ drawing.update([
 ])
 ```
 
-Use `scope.drawBatch(element, sameOptions)` on Web. Items support circles, rectangles and validated SVG paths. IDs are unique 1–128-character letters/digits/dots/underscores/hyphens. Array order is paint order. `set({ items, styles })` replaces supplied collections; use it to insert, remove or reorder. `update(items)` replaces complete existing items by ID while preserving order. Shared styles use the ordinary shape fill/stroke options; unknown fields are rejected. Complete updates are validated before changing a valid drawing.
+Use `drawBatch(scope, element, sameOptions)` on Web. Items support circles, rectangles and validated SVG paths. IDs are unique 1–128-character letters/digits/dots/underscores/hyphens. Array order is paint order. `set({ items, styles })` replaces supplied collections; use it to insert, remove or reorder. `update(items)` replaces complete existing items by ID while preserving order. Shared styles use the ordinary shape fill/stroke options; unknown fields are rejected. Complete updates are validated before changing a valid drawing.
 
 The immutable `viewBox` fits proportionally, centers and clips in local host bounds; geometry and stroke widths use viewBox units. Host resize updates that mapping. iOS retains paths in one drawing layer; Android retains geometry in one drawable and uses Canvas primitives for circles/rectangles. Web uses one decorative SVG surface with one path per item, reusing unchanged nodes. Fewer native views does not imply fewer browser DOM nodes or lower CPU.
 
@@ -148,7 +148,7 @@ The immutable `viewBox` fits proportionally, centers and clips in local host bou
 Available in 0.1.0-rc.18.2 (#543): Web drawings can opt into the same detach policy as `shape`. This option is not available in 0.1.0-rc.18.1.
 
 ```ts
-const drawing = scope.drawBatch(element, {
+const drawing = drawBatch(scope, element, {
   viewBox: [0, 0, 360, 180],
   styles: { bars: { fill: '#63e3c2', strokeWidth: 0 } },
   items: [

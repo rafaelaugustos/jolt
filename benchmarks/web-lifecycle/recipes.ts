@@ -1,4 +1,7 @@
 import type { WebRuntime } from '../../src/web/public.js'
+import { drag as webDrag } from '../../src/web/entries/gestures.js'
+import { press } from '../../src/web/entries/press.js'
+import { animateSize, animateLayout } from '../../src/web/entries/layout.js'
 
 /** Application decisions are the buttons/data order; Jolt owns motion and lifetime. */
 export function interactionRecipes(runtime: WebRuntime, root: HTMLElement) {
@@ -11,11 +14,11 @@ export function interactionRecipes(runtime: WebRuntime, root: HTMLElement) {
       <p><button id="recipe-reorder">Reorder list</button> <button id="recipe-remove">Remove item</button></p>
       <div id="recipe-list" style="display:flex;gap:8px"><button>A</button><button>B</button><button>C</button></div></div></div>`
   const drag = root.querySelector<HTMLElement>('#recipe-drag')!
-  scope.drag(drag, {
+  webDrag(scope, drag, {
     bounds: { left: -10, right: 120, top: -10, bottom: 80 },
     snap: { x: [0], y: [0] },
   })
-  scope.press(drag)
+  press(scope, drag)
   const listen = (id: string, action: () => void) => {
     const target = root.querySelector(id)!
     target.addEventListener('click', action)
@@ -31,12 +34,13 @@ export function interactionRecipes(runtime: WebRuntime, root: HTMLElement) {
     trigger.textContent = open ? 'Collapse panel' : 'Expand panel'
     if (!open && panel.contains(panel.ownerDocument.activeElement)) trigger.focus()
     panel.inert = !open
-    scope.animateSize(panel, { height: open ? 'auto' : 0 }, 'snappy')
+    animateSize(scope, panel, { height: open ? 'auto' : 0 }, 'snappy')
   })
   const list = root.querySelector<HTMLElement>('#recipe-list')!
-  for (const item of list.children) scope.press(item as HTMLElement)
+  for (const item of list.children) press(scope, item as HTMLElement)
   listen('#recipe-reorder', () =>
-    scope.animateLayout(
+    animateLayout(
+      scope,
       list,
       () => {
         if (list.lastElementChild) list.prepend(list.lastElementChild)
@@ -45,7 +49,7 @@ export function interactionRecipes(runtime: WebRuntime, root: HTMLElement) {
     ),
   )
   listen('#recipe-remove', () =>
-    scope.animateLayout(list, () => list.lastElementChild?.remove(), 'snappy'),
+    animateLayout(scope, list, () => list.lastElementChild?.remove(), 'snappy'),
   )
   return scope
 }

@@ -44,6 +44,9 @@ else if (entry.endsWith('/web/testing')) {
     'parseTrace',
   ])
     assert.equal(typeof module[name], 'function')
+} else if (entry !== '@rafaelaugusto/jolt/web') {
+  assert(Object.keys(module).length > 0)
+  for (const value of Object.values(module)) assert.equal(typeof value, 'function')
 } else
   assert.deepEqual(Object.keys(module), [
     'createPreset',

@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { version } from '../../../../package.json'
 import { useMotion } from './useMotion'
 import { useWords } from './copy'
+import { scrollLinked } from '../../../../src/web/entries/scroll.js'
 
 const root = ref<HTMLElement>()
 const { t, link } = useWords()
@@ -16,7 +17,8 @@ const { ready } = useMotion((motion) => {
       { duration: 520, ease: 'easeOut' },
     )
   const line = root.value!.querySelector<HTMLElement>('.doc-reading-progress')!
-  motion.scrollLinked(
+  scrollLinked(
+    motion,
     document,
     line,
     // Keep the transform invertible so WebKit interpolates rather than jumping.

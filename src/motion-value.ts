@@ -1,3 +1,4 @@
+import { valueHooks } from './value-hooks.js'
 import {
   createNativeScrollSource,
   nativeScrollAvailable,
@@ -2186,4 +2187,12 @@ export function scrollValue(
     throw error
   }
   return result
+}
+
+valueHooks.current = {
+  is: isMotionValue,
+  animate: (value, animation, options) => asRoot(value).animate(animation, options),
+  stop: (value, layer) => asRoot(value).stop(layer),
+  set: (value, next) => asRoot(value).set(next),
+  detach: detachBindings,
 }

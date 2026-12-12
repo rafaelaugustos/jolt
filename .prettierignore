@@ -82,3 +82,6 @@ benchmarks/web-motion-contracts/captures/
 
 # Raw acceptance evidence is preserved byte-for-byte.
 benchmarks/acceptance-closure/evidence/**
+
+docs/guide/errors.md
+docs/*/guide/errors.md

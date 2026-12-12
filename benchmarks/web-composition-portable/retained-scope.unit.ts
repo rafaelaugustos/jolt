@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { createWebScope, type WebMotionResource } from '../../src/web/scope.js'
-import type { WebRuntime } from '../../src/web/public.js'
+import type { WebRuntime } from '../../src/web/runtime.js'
 
 function owner(owners = new WeakMap<WebMotionResource, object>()) {
   return createWebScope({} as WebRuntime, owners, vi.fn())

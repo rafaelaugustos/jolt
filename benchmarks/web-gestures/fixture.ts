@@ -1,3 +1,4 @@
+import type { WebMotionValue } from '../../src/web/value.js'
 import { createWebRuntime as createInternalRuntime } from '../../src/web/runtime.js'
 import type {
   WebDrag,
@@ -8,6 +9,14 @@ import type {
   WebRefreshContext,
 } from '../../src/web/public.js'
 import { virtualList } from './virtual-list.js'
+import { zoomable } from '../../src/web/features/zoom.js'
+import { scrollHeader } from '../../src/web/features/scroll.js'
+import { reorder as runReorder } from '../../src/web/features/lists.js'
+import { motionValue, bind } from '../../src/web/features/values.js'
+import { drag, gestures } from '../../src/web/features/gestures.js'
+import { exposeFeatures } from '../web-shared/features.js'
+
+exposeFeatures()
 const stage = document.querySelector<HTMLElement>('#stage')!,
   status = document.querySelector<HTMLElement>('#status')!
 let runtime = createInternalRuntime(document),
@@ -19,7 +28,7 @@ let zoom: WebZoomable | undefined,
 let resolveRefresh: (() => void) | undefined,
   rejectRefresh: ((error: unknown) => void) | undefined
 let order = ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot', 'Golf', 'Hotel']
-let value: ReturnType<typeof runtime.motionValue> | undefined
+let value: WebMotionValue | undefined
 let lastDismiss: import('../../src/web/public.js').WebPhotoDismissal | undefined
 const log: string[] = []
 const frame = () =>
@@ -63,7 +72,7 @@ function setup(mode = 'drag', config: Record<string, unknown> = {}) {
       stage.append(chrome)
     }
     image.src = `data:image/svg+xml,${encodeURIComponent(svg)}`
-    zoom = runtime.zoomable(image, {
+    zoom = zoomable(runtime, image, {
       viewport: surface,
       ...(mode === 'zoom-close' ? { backdrop, chrome } : {}),
       onDismiss(intent) {
@@ -92,7 +101,7 @@ function setup(mode = 'drag', config: Record<string, unknown> = {}) {
       row.style.cssText = `height:${64 + (i % 3) * 12}px;padding:20px;border-bottom:1px solid #455`
       rows.append(row)
     }
-    header = runtime.scrollHeader(document.querySelector<HTMLElement>('#scroll')!, {
+    header = scrollHeader(runtime, document.querySelector<HTMLElement>('#scroll')!, {
       header: document.querySelector<HTMLElement>('#header')!,
       title: document.querySelector<HTMLElement>('#title')!,
       toolbarTitle: document.querySelector<HTMLElement>('#compact')!,
@@ -117,7 +126,7 @@ function setup(mode = 'drag', config: Record<string, unknown> = {}) {
     surface.innerHTML = '<div id="list"></div>'
     order = Array.from({ length: 1000 }, (_, i) => String(i + 1))
     const list = surface.querySelector<HTMLElement>('#list')!
-    reorder = runtime.reorder(list, {
+    reorder = runReorder(runtime, list, {
       ...virtualList(list, order, (key, index) => {
         log.push('commit')
         status.textContent =
@@ -144,7 +153,7 @@ function setup(mode = 'drag', config: Record<string, unknown> = {}) {
       row.innerHTML = `<span>${key}</span><button data-grip aria-label="Move ${key}">Move</button>`
       list.append(row)
     }
-    reorder = runtime.reorder(list, {
+    reorder = runReorder(runtime, list, {
       items: () =>
         order.map((key) => ({
           key,
@@ -161,10 +170,10 @@ function setup(mode = 'drag', config: Record<string, unknown> = {}) {
     })
   } else if (mode === 'drag' || mode === 'value') {
     if (mode === 'value') {
-      value = runtime.motionValue(0)
-      runtime.bind(card, { x: value })
+      value = motionValue(runtime, 0)
+      bind(runtime, card, { x: value })
     }
-    controller = runtime.drag(mode === 'value' ? surface : card, {
+    controller = drag(runtime, mode === 'value' ? surface : card, {
       axis: 'x',
       bounds: { left: -220, right: 220 },
       release: 'decay',
@@ -181,7 +190,8 @@ function setup(mode = 'drag', config: Record<string, unknown> = {}) {
     if (mode === 'scroll')
       surface.innerHTML =
         '<div id="panel" style="position:absolute;inset:20px 30px 0;height:430px;border-radius:18px;background:#426588;overflow:hidden"><strong style="display:block;padding:12px 20px">Panel · drag to expand, then scroll</strong><div id="scroll" style="top:45px;height:385px"><div id="content">One contact: expand → scroll → reverse</div></div></div>'
-    const g = runtime.gestures(
+    const g = gestures(
+      runtime,
       surface,
       mode === 'scroll'
         ? {
@@ -204,9 +214,9 @@ function setup(mode = 'drag', config: Record<string, unknown> = {}) {
     )
     controller = g
     if (mode !== 'scroll')
-      runtime.bind(card, { x: g.x, y: g.y, scale: g.scale, rotate: g.rotate })
+      bind(runtime, card, { x: g.x, y: g.y, scale: g.scale, rotate: g.rotate })
     else {
-      runtime.bind(document.querySelector<HTMLElement>('#panel')!, { y: g.y })
+      bind(runtime, document.querySelector<HTMLElement>('#panel')!, { y: g.y })
       g.y.subscribe((y) => {
         status.textContent = `Panel ${y.toFixed(1)} · scroll ${document.querySelector('#scroll')!.scrollTop.toFixed(1)}`
       })

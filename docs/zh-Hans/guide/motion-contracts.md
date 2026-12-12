@@ -88,11 +88,11 @@ Web 已支持对应的 timeline 速度、持续发射、SVG 样式/morph 和按�
 
 **0.1.0-rc.18.2** 起可用。
 
-在 Web 上，`dragFromPress: true` 允许从后代按钮、链接或 `role="button"` 元素开始拖动，达到 8 px 移动阈值后识别。默认值仍为 `false`。识别拖动后，会取消该触点的 Jolt 按压反馈，并阻止随后的指针点击。低于阈值的轻点和键盘激活仍然有效。Input、select、textarea 和 contenteditable 仍不启动拖动。`runtime.press()` 返回的 `WebPress` 已是 `gestureRelations()` 的 `tap` 端点。
+在 Web 上，`dragFromPress: true` 允许从后代按钮、链接或 `role="button"` 元素开始拖动，达到 8 px 移动阈值后识别。默认值仍为 `false`。识别拖动后，会取消该触点的 Jolt 按压反馈，并阻止随后的指针点击。低于阈值的轻点和键盘激活仍然有效。Input、select、textarea 和 contenteditable 仍不启动拖动。`press()` 返回的 `WebPress` 已是 `gestureRelations()` 的 `tap` 端点。
 
 ```ts
-const feedback = runtime.press(card, { scale: 0.96 })
-const carousel = runtime.drag(track, {
+const feedback = press(runtime, card, { scale: 0.96 })
+const carousel = drag(runtime, track, {
   axis: 'x',
   dragFromPress: true,
   snap: [0, -320],

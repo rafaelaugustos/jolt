@@ -5,6 +5,7 @@ import type {
   WebBottomSheet,
   WebZoomable,
 } from '../../src/web/public.js'
+import type {} from '../web-shared/features.js'
 
 declare global {
   interface Window {
@@ -51,7 +52,7 @@ async function setup(page: Page, relation?: 'waitFor' | 'block', shade = false) 
       dismissed: unknown[] = []
     const backdrop = document.getElementById('shade') ?? undefined
     if (backdrop) backdrop.style.cssText = 'position:absolute;inset:0'
-    const sheet = window.demo.runtime.bottomSheet(panel, {
+    const sheet = jolt.bottomSheet(window.demo.runtime, panel, {
       host,
       backdrop,
       content,
@@ -68,7 +69,7 @@ async function setup(page: Page, relation?: 'waitFor' | 'block', shade = false) 
         dismissed.push(cause)
       },
     })
-    const photo = window.demo.runtime.zoomable(image, { viewport, dismiss: false })
+    const photo = jolt.zoomable(window.demo.runtime, image, { viewport, dismiss: false })
     window.sheetTest = { sheet, photo, changes, causes, dismissals: 0, dismissed }
     if (relation)
       window.sheetTest.relation = window.demo.gestureRelations([

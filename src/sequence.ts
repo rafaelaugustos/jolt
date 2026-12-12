@@ -5,11 +5,8 @@ import type { View } from '@nativescript/core'
 import { animate, startingValues, toViews } from './animate.js'
 import { stopView, type Animation } from './engine.js'
 import { composePrepared, parsePosition } from './core/sequence.js'
-import {
-  isMotionValue,
-  type MotionValue,
-  type ValueAnimationOptions,
-} from './motion-value.js'
+import type { MotionValue, ValueAnimationOptions } from './motion-value.js'
+import { valueHooks } from './value-hooks.js'
 import type { PresetName } from './presets.js'
 import { writeValue, type Property } from './properties.js'
 import type { SpringName } from './transition.js'
@@ -99,7 +96,7 @@ function compose(
   applyStartingValues(
     prepared
       .map(({ step }) => step as Step)
-      .filter((step) => typeof step === 'function' || !isMotionValue(step[0])),
+      .filter((step) => typeof step === 'function' || !valueHooks.current?.is(step[0])),
   )
 
   return composePrepared(

@@ -1,6 +1,6 @@
 import { effectOptions, effectTarget } from './effect.js'
 import type { PlatformHost } from './platform-host.js'
-import type { WebInteraction } from './interaction.js'
+import type { WebInteraction, Uses } from './interaction.js'
 import type {
   WebSharedLayoutOptions,
   WebSharedLayoutResult,
@@ -43,7 +43,7 @@ export interface WebSharedNavigation extends WebInteraction {
 export function createSharedNavigation(
   container: HTMLElement,
   options: WebSharedNavigationOptions,
-  host: PlatformHost,
+  host: PlatformHost & Uses<'sharedLayout'>,
 ): WebSharedNavigation {
   effectTarget(container, host)
   effectOptions(options, [

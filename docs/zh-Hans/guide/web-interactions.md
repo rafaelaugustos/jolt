@@ -11,7 +11,7 @@
 ```ts
 dialog.showModal() // 应用控制焦点、选择和关闭。
 const open = runtime.scope()
-open.drag(panel, { axis: 'y', snap: { y: [0] } })
+drag(open, panel, { axis: 'y', snap: { y: [0] } })
 dialog.addEventListener('close', () => open.dispose(), { once: true })
 ```
 
@@ -27,7 +27,7 @@ dialog.addEventListener('close', () => open.dispose(), { once: true })
 `sharedLayout()` 在声明的 container 内连接最多八个互不重叠的身份。捕获离场视觉，执行应用同步变更，然后等待目标的下一次布局。Vue 可在随后 microtask 中替换/绑定 ref。controller 不负责导航或内容选择。
 
 ```ts
-const shared = owner.sharedLayout(container, { transition: 'smooth' })
+const shared = sharedLayout(owner, container, { transition: 'smooth' })
 const detach = shared.attach(card, 'cover')
 const flight = shared.transition(() => {
   card.remove()
@@ -66,10 +66,10 @@ const result = await flight.finished
 ## 集成诊断 {#diagnostics}
 
 ```ts
-const diagnostics = runtime.diagnostics({ development: true, maxEvents: 200 })
-console.log(diagnostics.snapshot())
-diagnostics.clear()
-diagnostics.dispose()
+const report = diagnostics(runtime, { development: true, maxEvents: 200 })
+console.log(report.snapshot())
+report.clear()
+report.dispose()
 ```
 
 快照报告逻辑通道/layers、当前动画/值所有者 ID、保留的静止通道、执行路径及资源计数。事件标识接管、完成、替换、显式停止、释放、减少动态效果及作用域/runtime 生命周期。ID 仅在本诊断会话内有效，历史只保存数字和枚举，不含 DOM 或应用值。部分替换保留其他通道；失去通道的动画即使完成其余轨道，也可能以 false 结束。

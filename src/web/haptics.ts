@@ -3,13 +3,18 @@ import { playbackSource, type PlaybackAnimation } from '../core/playback.js'
 import type { Track } from '../core/track.js'
 import type { EffectHost } from './effect.js'
 
+export type HapticHost = Pick<EffectHost, 'document' | 'reduced' | 'after' | 'visibility'>
+
 export type { Haptic, HapticStyle, HapticOptions } from '../core/haptic.js'
 export interface WebHapticResult {
   readonly backend: 'vibration' | 'none'
   /** Requested means the browser accepted a request, never proof of tactile output. */
   readonly status: 'requested' | 'unavailable' | 'blocked' | 'disabled'
 }
-export function requestHaptic(style: HapticStyle, host: EffectHost): WebHapticResult {
+export function requestHaptic(
+  style: HapticStyle,
+  host: Pick<HapticHost, 'document' | 'reduced'>,
+): WebHapticResult {
   if (!resolveHaptic(style))
     throw new TypeError('A haptic request needs an impact style.')
   const view = host.document.defaultView!,
@@ -37,7 +42,7 @@ export function animationHaptics(
   animation: PlaybackAnimation,
   tracks: readonly Track[],
   options: HapticOptions,
-  host: EffectHost,
+  host: HapticHost,
   active: () => boolean,
 ) {
   const moving = tracks.filter(

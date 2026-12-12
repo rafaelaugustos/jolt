@@ -167,7 +167,7 @@ The Web [`scrollHeader`](./web-gestures#header) draws no indicator, so there is 
 ```
 
 ```ts
-scope.scrollHeader(scroller, {
+scrollHeader(scope, scroller, {
   // ...
   async onRefresh(context) {
     status.textContent = 'Refreshing'

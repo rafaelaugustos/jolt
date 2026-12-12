@@ -28,7 +28,7 @@ export default defineNuxtPlugin((nuxt) => {
 
 工厂在 SSR 中安全，不输出隐藏内容的样式。`runtime` 可借用宿主上下文；`config` 配置自有上下文，`viewport` 提供默认选项。指令绑定覆盖默认值；更改配方时替换选项对象。卸载会取消等待，断开连接仅清理该入场效果。KeepAlive 重新创建未完成或重复入场，保留已完成的一次性历史；更换绑定重置历史。支持已知 ShadowRoot 及其宿主；移动到未知的封闭 shadow 树不在此适配器合同内。
 
-`useWebMotion().use()` 和进入过渡同样等待实际插入。引用替换、停用、取消和 scope 销毁都会取消等待。命令式 `animate()`、`set()` 和 `runtime.viewportEnter()` 仍要求已挂载目标。异步数据应在同步 scope 回调之前准备。
+`useWebMotion().use()` 和进入过渡同样等待实际插入。引用替换、停用、取消和 scope 销毁都会取消等待。命令式 `animate()`、`set()` 和 `viewportEnter()` 仍要求已挂载目标。异步数据应在同步 scope 回调之前准备。
 
 如果页面过渡只改变透明度，而异步内容会改变页面高度，请像 Nuxt 示例一样为页面设置固定的 `transform-origin: 0 0`。默认的百分比原点会随尺寸变化而移动。如果变换需要随尺寸调整的中心点，请使用 runtime 的 `observeGeometry()`；等待元素插入文档并不代表接管外部几何变化。
 
@@ -43,7 +43,7 @@ export default defineNuxtPlugin((nuxt) => {
 `animateItems()` 管理动态行入场，不实现虚拟化或 FLIP 重排。唯一 key 可以是字符串、有限数值或对象身份。DOM 目标也必须唯一并挂载于运行时 document。更新先验证整个集合，再替换所有权。Vue 中在 `nextTick()` 后或 post-flush watcher 中调用 `update()`。
 
 ```ts
-const rows = runtime.animateItems([{ key: item.id, target: rowElement }], 'fadeInUp', {
+const rows = animateItems(runtime, [{ key: item.id, target: rowElement }], 'fadeInUp', {
   root: scroller,
   once: true,
   duration: 400,
@@ -68,9 +68,10 @@ rows.dispose()
 ## LTR 与 RTL 横向滚动 {#horizontal}
 
 ```ts
-const offset = runtime.scrollValue(rail, { axis: 'x' })
+const offset = scrollValue(runtime, rail, { axis: 'x' })
 const progress = offset.to([0, 600], [0, 1])
-const link = runtime.scrollLinked(
+const link = scrollLinked(
+  runtime,
   rail,
   indicator,
   { scaleX: [0.02, 1] },

@@ -9,7 +9,7 @@ import {
   type MotionValue,
 } from './motion-value.js'
 import { defaults, type NumericProperty } from './core/properties.js'
-import { type PlaybackAnimation } from './playback.js'
+import type { PlaybackAnimation } from './playback.js'
 import { TimedAnimation } from './timed-animation.js'
 import { createTrack, type Track } from './track.js'
 import {

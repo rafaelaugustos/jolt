@@ -6,14 +6,15 @@
 
 `retain(resource)` 与 `resource(factory)` 将资源保留至 release、reset 或销毁，包括已经结束的播放对象。`release(resource)` 只销毁该 scope 拥有的资源。挂起会暂停支持暂停的资源，并保留之前的手动暂停状态；静态保留资源不会因此销毁。`add()` 保持原有临时生命周期；对同一 scope 已保留的资源重复调用是幂等的。不能将临时资源改为保留资源，应在接管时确定生命周期。接管失败时，factory 会清理新建资源。
 
-Vue 的 `useShape` 使用现有 SVG 适配器。挂载后可读取 `.current`；回调 ref 也支持只有一个 HTMLElement 根节点的组件。KeepAlive 暂停并保留绘图；真正卸载或替换 ref 时销毁。可选 `{ runtime }` 是借用对象。`useWebMotion(ref).resource(setup)` 提供同样的保留生命周期；普通 `.use(setup)` 仍在激活时重建。`unload: 'pause'` 保留同一文档内暂时脱离 DOM 的 shape；普通 `motion.shape` 默认在移除时销毁。显式 release 或销毁 runtime 始终会销毁资源。
+Vue 的 `useShape` 使用现有 SVG 适配器。挂载后可读取 `.current`；回调 ref 也支持只有一个 HTMLElement 根节点的组件。KeepAlive 暂停并保留绘图；真正卸载或替换 ref 时销毁。可选 `{ runtime }` 是借用对象。`useWebMotion(ref).resource(setup)` 提供同样的保留生命周期；普通 `.use(setup)` 仍在激活时重建。`unload: 'pause'` 保留同一文档内暂时脱离 DOM 的 shape；普通 `shape(motion, …)` 默认在移除时销毁。显式 release 或销毁 runtime 始终会销毁资源。
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { shape } from '@rafaelaugusto/jolt/web/shapes'
 const motion = createWebRuntime(document)
 const scope = motion.scope()
 const drawing = scope.resource(() =>
-  motion.shape(host, {
+  shape(motion, host, {
     d: 'M10 50 L50 10 L90 50 Z',
     viewBox: [0, 0, 100, 100],
     stroke: '#7858db',
@@ -47,7 +48,8 @@ const drawing = useShape({
 原生和 Web 共用互斥执行策略：优先级、`when`、`blocks`、同优先级拒绝/替换以及显式静止动作。较高优先级会打断当前动作，除非当前动作明确阻止它；不同协调器彼此独立。每次执行拥有子 scope。异步工作应使用 `wait`、`checkpoint`、`guard`，防止取消后继续产生延迟修改。任意 Promise 无法被强制取消。后台和手动暂停会挂起播放；完成或 cancel 会恢复静止动作，`stop()` 取消但不恢复，销毁后不能再发起请求。业务状态仍由应用负责。
 
 ```ts
-const actions = scope.motionBehaviors(
+const actions = motionBehaviors(
+  scope,
   {
     rest: { priority: -1, run: ({ scope }) => scope.animate(card, { x: 0 }).finished },
     touch: {
@@ -79,7 +81,7 @@ actions.request('dress')
 浏览器使用 CSS 背景裁剪绘制原始、可选择的文字；仅支持不包含子元素的纯文本 HTMLElement。无障碍名称不变，清理只恢复自身样式，不覆盖应用之后的修改。强制颜色模式或不支持裁剪时，使用普通可读文字并取消装饰性高光。请勿在同一目标上同时使用背景渐变和文字渐变。原生绘制真实字形；浏览器的裁剪、重绘开销和像素结果存在差异。
 
 ```ts
-const title = scope.gradientText(heading, {
+const title = gradientText(scope, heading, {
   colors: ['#7858db', '#197a88'],
   angle: 10,
   sheen: { color: '#ffffffbf', width: 0.3, direction: 'right' },
@@ -101,7 +103,8 @@ title.stop()
 Web 部件必须是已连接的 2D 盒子，遵循声明的直接 DOM 父子关系，且定位父元素必须是 `offsetParent`。不支持 CSS zoom、透视、3D 或独立 transform 属性。配件必须是挂点部件的无其他所有者的直接子元素。原生或 DOM 父级变换会带动配件。`point()` 返回根部件父级边框盒坐标；改变布局偏移后应调用 `refresh()`。尺寸变化会更新挂点。`attach` 可替换部件；Web 姿态共用一个播放组，因此释放一个部件会取消该组。清理只恢复仍由 rig 拥有的通道。有意义的图形应保留语义标签；rig 不提供命中测试或无障碍语义。
 
 ```ts
-const character = scope.rig2d(
+const character = rig2d(
+  scope,
   {
     parts: {
       body: { rest: { rotate: 0 } },
@@ -166,11 +169,11 @@ scope.animate(
 下方原始录像使用**注入事件**及原生模拟器预览。[后续验收报告](https://github.com/rafaelaugustos/jolt/tree/main/benchmarks/acceptance-closure)补充了 Android 虚拟系统传感器向 Chrome 交付可信事件的证据，维护者批准 #385 使用此模拟器验收。两次测试都不证明实体精度或硬件交付。
 
 ```ts
-const sensor = scope.sensor('gyroscope', { coordinates: 'interface', interval: 50 })
+const gyro = sensor(scope, 'gyroscope', { coordinates: 'interface', interval: 50 })
 // Invoke directly from a click/tap handler:
-await sensor.requestPermission()
-scope.bind(card, { rotate: scope.map(sensor.z, [-Math.PI, Math.PI], [-45, 45]) })
-console.log(sensor.snapshot())
+await gyro.requestPermission()
+bind(scope, card, { rotate: scope.map(gyro.z, [-Math.PI, Math.PI], [-45, 45]) })
+console.log(gyro.snapshot())
 ```
 
 <Clip name="composition-sensors-web" :width="900" caption="macOS 上的 Chromium：明确注入的 DeviceMotion 事件、暂停/继续和磁场不可用状态；不代表物理传感器测量。" />

@@ -11,7 +11,7 @@ Esto corrige la reproducción de [Mavis #197](https://github.com/getcortexlabs/m
 ```ts
 dialog.showModal() // La aplicación controla foco, selección y cierre.
 const open = runtime.scope()
-open.drag(panel, { axis: 'y', snap: { y: [0] } })
+drag(open, panel, { axis: 'y', snap: { y: [0] } })
 dialog.addEventListener('close', () => open.dispose(), { once: true })
 ```
 
@@ -27,7 +27,7 @@ Cerrar un dialog libera superficies sin caja renderizada. Cancelar/descartar tra
 `sharedLayout()` conecta hasta ocho identidades no superpuestas en un container declarado. Captura la presentación saliente, ejecuta el cambio síncrono de aplicación y espera el siguiente layout del destino. Vue puede sustituir/adjuntar la ref en la microtask resultante. El controller no navega ni elige contenido.
 
 ```ts
-const shared = owner.sharedLayout(container, { transition: 'smooth' })
+const shared = sharedLayout(owner, container, { transition: 'smooth' })
 const detach = shared.attach(card, 'cover')
 const flight = shared.transition(() => {
   card.remove()
@@ -66,10 +66,10 @@ Cambios rápidos e interrupciones reutilizan continuidad y propiedad existentes.
 ## Diagnóstico de integración {#diagnostics}
 
 ```ts
-const diagnostics = runtime.diagnostics({ development: true, maxEvents: 200 })
-console.log(diagnostics.snapshot())
-diagnostics.clear()
-diagnostics.dispose()
+const report = diagnostics(runtime, { development: true, maxEvents: 200 })
+console.log(report.snapshot())
+report.clear()
+report.dispose()
 ```
 
 Snapshots informan canales/layers, IDs de propietarios de animación/valor, reposo, rutas de ejecución y recuentos de recursos. Eventos identifican adquisición, finalización, sustitución, stop explícito, liberación, movimiento reducido y ciclo de vida. IDs locales a la sesión; historial con números/enums, sin DOM o valores de aplicación. Sustitución parcial conserva otros canales. Perder un canal puede resolver la animación con false aunque los restantes terminen.

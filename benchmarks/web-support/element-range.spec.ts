@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/?test')
@@ -27,7 +28,8 @@ for (const execution of ['auto', 'scheduler'] as const) {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
     await page.evaluate((execution) => {
-      window.linked = rt.scrollLinked(
+      window.linked = jolt.scrollLinked(
+        rt,
         source,
         target,
         { x: [0, 100] },
@@ -62,8 +64,8 @@ for (const execution of ['auto', 'scheduler'] as const) {
     })
     await near(page, 25)
     await page.evaluate(() => {
-      window.value = rt.motionValue(0.7)
-      rt.bind(target, { opacity: value })
+      window.value = jolt.motionValue(rt, 0.7)
+      jolt.bind(rt, target, { opacity: value })
       document.querySelector<HTMLElement>('#before')!.style.height = '400px'
     })
     await near(page, 50)
@@ -101,7 +103,8 @@ test('document ranges preserve negative entry offsets and custom alignments', as
     const spacer = document.createElement('div')
     spacer.style.height = '2000px'
     document.body.append(spacer)
-    window.linked = rt.scrollLinked(
+    window.linked = jolt.scrollLinked(
+      rt,
       document,
       target,
       { x: [0, 100] },
@@ -111,7 +114,8 @@ test('document ranges preserve negative entry offsets and custom alignments', as
   await near(page, (740 / 940) * 100)
   await page.evaluate(() => {
     linked.dispose()
-    window.linked = rt.scrollLinked(
+    window.linked = jolt.scrollLinked(
+      rt,
       document,
       target,
       { x: [0, 100] },
@@ -134,7 +138,8 @@ test('horizontal RTL alignments use the source reading direction', async ({ page
       'width:300px;height:200px;overflow:auto;display:flex;direction:rtl;overflow-anchor:none'
     for (const child of source.children)
       (child as HTMLElement).style.cssText = 'flex:0 0 400px;height:100px'
-    window.linked = rt.scrollLinked(
+    window.linked = jolt.scrollLinked(
+      rt,
       source,
       target,
       { x: [0, 100] },
@@ -150,7 +155,8 @@ test('invalid anchors fail before claiming motion resources', async ({ page }) =
     const anchor = document.querySelector<HTMLElement>('#anchor')!
     const attempt = (element: HTMLElement, start?: string) => {
       try {
-        rt.scrollLinked(
+        jolt.scrollLinked(
+          rt,
           source,
           target,
           { x: [0, 100] },
@@ -219,7 +225,8 @@ test('detaching the layout anchor releases its observers and reports the contrac
   page.on('pageerror', (e) => errors.push(e.message))
   await page.evaluate(() => {
     const anchor = document.querySelector<HTMLElement>('#anchor')!
-    window.linked = rt.scrollLinked(
+    window.linked = jolt.scrollLinked(
+      rt,
       source,
       target,
       { x: [0, 100] },
@@ -240,7 +247,8 @@ test('CSS custom-property layout shifts refresh a stable-sized anchor', async ({
   await page.evaluate(() => {
     const anchor = document.querySelector<HTMLElement>('#anchor')!
     anchor.style.cssText += ';position:relative;top:var(--section-offset, 0px)'
-    window.linked = rt.scrollLinked(
+    window.linked = jolt.scrollLinked(
+      rt,
       source,
       target,
       { x: [0, 100] },

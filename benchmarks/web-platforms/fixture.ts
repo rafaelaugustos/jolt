@@ -8,6 +8,15 @@ import {
   type WebSymbolEffect,
   type WebKeyboardState,
 } from '../../src/web/public.js'
+import { followKeyboard, onKeyboard } from '../../src/web/entries/keyboard.js'
+import { bottomSheet } from '../../src/web/entries/bottom-sheet.js'
+import { interactiveModal } from '../../src/web/entries/interactive-navigation.js'
+import { sharedNavigation } from '../../src/web/entries/shared-navigation.js'
+import { physicsWorld } from '../../src/web/entries/physics.js'
+import { symbolEffect } from '../../src/web/entries/effects.js'
+import { exposeFeatures } from '../web-shared/features.js'
+
+exposeFeatures()
 const el = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T
 const stage = el('stage'),
@@ -62,8 +71,8 @@ function boot(mode: Mode) {
   if (mode === 'keyboard') {
     stage.innerHTML =
       '<div id="keyboard-bar"><label>Message <input id="message" placeholder="Focus to type"></label></div>'
-    keyboard = runtime.followKeyboard(el('keyboard-bar'), { offset: 12 })
-    runtime.onKeyboard((state) => {
+    keyboard = followKeyboard(runtime, el('keyboard-bar'), { offset: 12 })
+    onKeyboard(runtime, (state) => {
       keyboardStates.push(state)
       status.textContent = `${state.backend} / ${state.accuracy}\nVisible: ${state.visible} · Covered height: ${Math.round(state.height)} CSS px · Duration: ${state.duration} ms`
     })
@@ -77,7 +86,7 @@ function boot(mode: Mode) {
       '<div id="backdrop"></div><section id="sheet" class="panel"><div id="sheet-handle">Drag · ↑ expand · ↓ collapse</div><div id="content"><input placeholder="Input remains interactive">' +
       Array.from({ length: 12 }, (_, i) => `<p>Scrollable row ${i + 1}</p>`).join('') +
       '</div></section>'
-    sheet = runtime.bottomSheet(el('sheet'), {
+    sheet = bottomSheet(runtime, el('sheet'), {
       host: stage,
       handle: el('sheet-handle'),
       snap: [160, '75%'],
@@ -102,7 +111,7 @@ function boot(mode: Mode) {
     dialog.innerHTML =
       '<div id="modal-handle">Drag down to dismiss</div><h2>Native browser dialog</h2><input id="modal-input" placeholder="Type here"><p>Short drag: return. Long drag: close.</p><button id="modal-close">Close</button>'
     document.body.append(dialog)
-    modal = runtime.interactiveModal(dialog, {
+    modal = interactiveModal(runtime, dialog, {
       handle: el('modal-handle'),
       returnFocus: el('action'),
       onState: (state) => {
@@ -119,7 +128,7 @@ function boot(mode: Mode) {
   } else if (mode === 'navigation') {
     stage.innerHTML =
       '<div id="route"><div id="card" class="card">Library<br>Motion systems</div></div>'
-    nav = runtime.sharedNavigation(stage, {
+    nav = sharedNavigation(runtime, stage, {
       transition: { duration: 850, ease: 'easeInOut' },
       navigationTimeout: 2000,
       layoutTimeout: 500,
@@ -149,7 +158,8 @@ function boot(mode: Mode) {
   } else if (mode === 'physics') {
     stage.innerHTML =
       '<div id="a" class="ball">A</div><div id="b" class="ball" style="background:#a8a5f8">B</div><div id="c" class="ball" style="background:#f3c382">C</div>'
-    physics = runtime.physicsWorld(
+    physics = physicsWorld(
+      runtime,
       stage,
       [
         {
@@ -199,7 +209,7 @@ function boot(mode: Mode) {
     let count = 0
     action = () => {
       const name = (['bounce', 'pulse', 'variableColor', 'scale'] as const)[count++ % 4]!
-      symbol = runtime.symbolEffect(el('symbol'), name, {
+      symbol = symbolEffect(runtime, el('symbol'), name, {
         repeat: name === 'variableColor',
       })
       status.textContent = name
@@ -208,7 +218,7 @@ function boot(mode: Mode) {
       const icon = document.createElement('span')
       icon.textContent = '✓'
       icon.setAttribute('aria-hidden', 'true')
-      symbol = runtime.symbolEffect(el('symbol'), { replace: icon })
+      symbol = symbolEffect(runtime, el('symbol'), { replace: icon })
       status.textContent = 'Replacement retained after cancellation'
     }
     pause = () => symbol?.pause()

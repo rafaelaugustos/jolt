@@ -29,7 +29,7 @@ export interface Experiment {
   title: Words
   hint: Words
   guide: string
-  apis: readonly (keyof WebRuntime)[]
+  apis: readonly string[]
   code: string
   runLabel?: Words
   parameter?: { label: Words; min: number; max: number; step: number; value: number }

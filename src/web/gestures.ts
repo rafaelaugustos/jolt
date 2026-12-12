@@ -13,6 +13,7 @@ import {
   releasePointer,
   type InteractionHost,
   type WebInteraction,
+  type Uses,
 } from './interaction.js'
 import { createGestureScroll, type WebGestureScrollOptions } from './gesture-scroll.js'
 import type { FrameTask } from './scheduler.js'
@@ -100,7 +101,7 @@ export function setGesturePanPolicy(controller: WebGestures, accepts: () => bool
 export function createGestures(
   target: HTMLElement,
   options: WebGesturesOptions,
-  host: InteractionHost,
+  host: InteractionHost & Uses<'motionValue'>,
 ): WebGestures {
   if (!options || typeof options !== 'object')
     throw new TypeError('Expected gesture options.')

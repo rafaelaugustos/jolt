@@ -1,6 +1,9 @@
 import { companionRig } from '../../../../../demo/src/composition-recipe'
 import { cubicBezier } from '../../../../../src/web/public'
 import { type Experiment, element, tile, action } from './types'
+import { motionBehaviors } from '../../../../../src/web/entries/states.js'
+import { gradientText } from '../../../../../src/web/entries/effects.js'
+import { rig2d } from '../../../../../src/web/entries/rig.js'
 
 export const compositionExperiments: Experiment[] = [
   {
@@ -20,10 +23,11 @@ export const compositionExperiments: Experiment[] = [
     ],
     guide: 'portable-composition#behaviors',
     apis: ['motionBehaviors'],
-    code: `const actions = scope.motionBehaviors({\n  rest: { priority: -1, run: ({ scope }) => scope.animate(card, { x: 0 }).finished },\n  touch: { run: ({ scope }) => scope.animate(card, { x: -70 }, { duration: 2000 }).finished },\n  dress: { priority: 2, run: ({ scope }) => scope.animate(card, { x: 70 }).finished }\n}, { rest: 'rest' })\nactions.request('touch')\nactions.request('dress')`,
+    code: `const actions = motionBehaviors(scope, {\n  rest: { priority: -1, run: ({ scope }) => scope.animate(card, { x: 0 }).finished },\n  touch: { run: ({ scope }) => scope.animate(card, { x: -70 }, { duration: 2000 }).finished },\n  dress: { priority: 2, run: ({ scope }) => scope.animate(card, { x: 70 }).finished }\n}, { rest: 'rest' })\nactions.request('touch')\nactions.request('dress')`,
     mount(ctx) {
       const card = tile(ctx, '✦')
-      const actions = ctx.scope.motionBehaviors(
+      const actions = motionBehaviors(
+        ctx.scope,
         {
           rest: {
             priority: -1,
@@ -64,7 +68,7 @@ export const compositionExperiments: Experiment[] = [
     ],
     guide: 'portable-composition#gradient-text',
     apis: ['gradientText'],
-    code: `const title = scope.gradientText(element, {\n  colors: ['#7858db', '#197a88'], sheen: { width: .3 }\n})\ntitle.play({ duration: 1800 })`,
+    code: `const title = gradientText(scope, element, {\n  colors: ['#7858db', '#197a88'], sheen: { width: .3 }\n})\ntitle.play({ duration: 1800 })`,
     mount(ctx) {
       const target = element(
         ctx.host,
@@ -72,7 +76,7 @@ export const compositionExperiments: Experiment[] = [
         'lab-composition-title',
         ctx.t(['Made to move', 'Feito para mover', 'Hecho para moverse', '为动效而生']),
       )
-      const title = ctx.scope.gradientText(target, {
+      const title = gradientText(ctx.scope, target, {
         colors: ['#7858db', '#197a88'],
         sheen: { width: 0.3 },
       })
@@ -99,14 +103,14 @@ export const compositionExperiments: Experiment[] = [
     ],
     guide: 'portable-composition#rig',
     apis: ['rig2d'],
-    code: `const character = scope.rig2d(definition, { body, head, hand })\ncharacter.accessory('grip', flower)\ncharacter.to('wave', 'bouncy')\ncharacter.blend([{ pose: 'wave', weight: .5 }, { pose: 'reach', weight: .5 }])`,
+    code: `const character = rig2d(scope, definition, { body, head, hand })\ncharacter.accessory('grip', flower)\ncharacter.to('wave', 'bouncy')\ncharacter.blend([{ pose: 'wave', weight: .5 }, { pose: 'reach', weight: .5 }])`,
     mount(ctx) {
       const stage = element(ctx.host, 'div', 'lab-composition-rig')
       const body = element(stage, 'div', 'lab-rig-body'),
         head = element(body, 'div', 'lab-rig-head', '•ᴗ•'),
         hand = element(body, 'div', 'lab-rig-hand'),
         flower = element(hand, 'div', 'lab-rig-flower', '✿')
-      const rig = ctx.scope.rig2d(companionRig, { body, head, hand })
+      const rig = rig2d(ctx.scope, companionRig, { body, head, hand })
       rig.accessory('grip', flower)
       let wave = false
       return {

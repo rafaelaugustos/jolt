@@ -4,6 +4,7 @@ import type {
   WebMotionScope,
   WebRuntime,
 } from '../../src/web/public.js'
+import { dropZones } from '../../src/web/entries/gestures.js'
 
 export interface BoardMove {
   id: string | undefined
@@ -97,7 +98,7 @@ export function mountBoard(runtime: WebRuntime, scope: WebMotionScope) {
     })
     return scope.animate(card, { x: 0, y: 0 }, 'snappy')
   }
-  const drop: DropZones = scope.dropZones(card, {
+  const drop: DropZones = dropZones(scope, card, {
     targets: [
       { id: 'todo', target: el('todo'), padding: { bottom: 60 } },
       { id: 'done', target: el('done'), padding: { bottom: 60 } },

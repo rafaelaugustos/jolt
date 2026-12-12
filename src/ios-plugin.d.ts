@@ -505,3 +505,28 @@ declare class JoltScrollSource extends NSObject {
   snapshot(): string
   dispose(): void
 }
+
+declare class JoltKeyframeCurve extends NSObject {
+  static curveWithValuesTimes(
+    values: NSArray<number>,
+    times: NSArray<number>,
+  ): JoltKeyframeCurve
+}
+
+declare class JoltKeyframePlayback extends NSObject {
+  static setHandler(handler: ((identifier: number) => void) | null): void
+  static addToViewLayerShadowKeyKeyPathCurveDurationRepeatCountAutoreversesBeginTimeRemovedOnCompletionCompletion(
+    view: UIView,
+    layer: CALayer,
+    shadow: CALayer | null,
+    key: string,
+    keyPath: string,
+    curve: JoltKeyframeCurve,
+    duration: number,
+    repeatCount: number,
+    autoreverses: boolean,
+    beginTime: number,
+    removedOnCompletion: boolean,
+    completion: number,
+  ): void
+}

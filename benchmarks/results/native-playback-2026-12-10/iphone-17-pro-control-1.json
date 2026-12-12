@@ -1,0 +1,2937 @@
+{
+  "schema": 1,
+  "startedAt": "2026-12-10T14:49:01.760Z",
+  "build": {
+    "commit": "424c59b847eb177dd38cb5f99519b2aeca31087b",
+    "dirty": false,
+    "jolt": "0.1.0-rc.22",
+    "core": "9.1.4",
+    "webpack": "5.101.3",
+    "nativeScriptWebpack": "5.0.38",
+    "runtime": "9.1.0",
+    "driverSha256": "8f512892f692e80e51d3c1338d55aed4eabe65d431b17a880123f9adececd11a",
+    "bundleMode": "production",
+    "builtAt": "2026-12-10T14:20:51.019Z"
+  },
+  "platform": "iOS",
+  "device": {
+    "model": "iPhone",
+    "os": "27.3",
+    "osBuild": "Version 27.3 (Build 24C5058a)",
+    "simulator": false,
+    "maximumFramesPerSecond": 120,
+    "thermalState": "nominal",
+    "lowPowerMode": false,
+    "reduceMotion": false
+  },
+  "settings": {
+    "warmups": 5,
+    "repetitions": 30,
+    "pauseMs": 150,
+    "busyMs": 40,
+    "staggerMs": 30
+  },
+  "cases": [
+    {
+      "rows": 50,
+      "plain": {
+        "samples": [
+          {
+            "totalMs": 24.15554165840149
+          },
+          {
+            "totalMs": 26.164208352565765
+          },
+          {
+            "totalMs": 23.08529168367386
+          },
+          {
+            "totalMs": 22.83187499642372
+          },
+          {
+            "totalMs": 22.439583331346512
+          },
+          {
+            "totalMs": 26.233833342790604
+          },
+          {
+            "totalMs": 25.70458334684372
+          },
+          {
+            "totalMs": 24.37079167366028
+          },
+          {
+            "totalMs": 25.52004164457321
+          },
+          {
+            "totalMs": 24.446625024080276
+          },
+          {
+            "totalMs": 25.29658332467079
+          },
+          {
+            "totalMs": 24.531375020742416
+          },
+          {
+            "totalMs": 23.689249992370605
+          },
+          {
+            "totalMs": 24.311708331108093
+          },
+          {
+            "totalMs": 24.65595832467079
+          },
+          {
+            "totalMs": 23.82012501358986
+          },
+          {
+            "totalMs": 24.30679166316986
+          },
+          {
+            "totalMs": 26.68958330154419
+          },
+          {
+            "totalMs": 24.511291652917862
+          },
+          {
+            "totalMs": 27.519249975681305
+          },
+          {
+            "totalMs": 25.017500013113022
+          },
+          {
+            "totalMs": 22.603583335876465
+          },
+          {
+            "totalMs": 24.309750020503998
+          },
+          {
+            "totalMs": 23.446749985218048
+          },
+          {
+            "totalMs": 24.564499974250793
+          },
+          {
+            "totalMs": 25.40387499332428
+          },
+          {
+            "totalMs": 25.721374988555908
+          },
+          {
+            "totalMs": 24.352166652679443
+          },
+          {
+            "totalMs": 24.8869166970253
+          },
+          {
+            "totalMs": 26.068083316087723
+          }
+        ],
+        "totalMs": {
+          "min": 22.439583331346512,
+          "median": 24.52133333683014,
+          "p95": 26.68958330154419,
+          "max": 27.519249975681305
+        }
+      },
+      "diagnostic": {
+        "samples": [
+          {
+            "totalMs": 24.61245834827423,
+            "driverMs": 15.953374683856964,
+            "outsideDriverMs": 8.659083664417267,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.15504184365272522
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.4669166207313538
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.302166610956192
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.29037532210350037
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.1318749189376831
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.6143331229686737
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.2725834548473358
+              }
+            }
+          },
+          {
+            "totalMs": 23.78454166650772,
+            "driverMs": 15.343291640281677,
+            "outsideDriverMs": 8.441250026226044,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.13679152727127075
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.704958349466324
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.25929170846939087
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.271749883890152
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.10995855927467346
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.3622082471847534
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.24074989557266235
+              }
+            }
+          },
+          {
+            "totalMs": 24.642416656017303,
+            "driverMs": 15.890541762113571,
+            "outsideDriverMs": 8.751874893903732,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.14570850133895874
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.536958009004593
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.29379159212112427
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.32308363914489746
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.12650036811828613
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.9601664543151855
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.29549989104270935
+              }
+            }
+          },
+          {
+            "totalMs": 24.155624985694885,
+            "driverMs": 15.297333240509033,
+            "outsideDriverMs": 8.858291745185852,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.13274997472763062
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.3813750445842743
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.2622917890548706
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.3000832796096802
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.4275832772254944
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.3396667540073395
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.2540834844112396
+              }
+            }
+          },
+          {
+            "totalMs": 25.721750020980835,
+            "driverMs": 16.30320844054222,
+            "outsideDriverMs": 9.418541580438614,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.14695844054222107
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.596875011920929
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.28529149293899536
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.3216663897037506
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.12795844674110413
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.4397915303707123
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.2655414640903473
+              }
+            }
+          },
+          {
+            "totalMs": 23.993291676044464,
+            "driverMs": 15.868291735649109,
+            "outsideDriverMs": 8.124999940395355,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.146416574716568
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.694291651248932
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.2682500183582306
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.2963334619998932
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.12216654419898987
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.387416958808899
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.26700013875961304
+              }
+            }
+          },
+          {
+            "totalMs": 25.368458330631256,
+            "driverMs": 16.711624801158905,
+            "outsideDriverMs": 8.656833529472351,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.1575416922569275
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.588416486978531
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.28254175186157227
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.33787474036216736
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.5583334863185883
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.4719164371490479
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.29462504386901855
+              }
+            }
+          },
+          {
+            "totalMs": 25.170875012874603,
+            "driverMs": 16.3990415930748,
+            "outsideDriverMs": 8.771833419799805,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.1441667377948761
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.5841665863990784
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.28708332777023315
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.32566672563552856
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.11737507581710815
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.4264170229434967
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.2762503921985626
+              }
+            }
+          },
+          {
+            "totalMs": 27.658416658639908,
+            "driverMs": 15.499875009059906,
+            "outsideDriverMs": 12.158541649580002,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.17137500643730164
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.56741663813591
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.32929161190986633
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.2854999303817749
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.11733335256576538
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.4251666069030762
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.256333589553833
+              }
+            }
+          },
+          {
+            "totalMs": 23.625291645526886,
+            "driverMs": 14.563666701316833,
+            "outsideDriverMs": 9.061624944210052,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.153791606426239
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.3263332843780518
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.25616684556007385
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.2710415720939636
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.11229175329208374
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.302958369255066
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.3067917823791504
+              }
+            }
+          },
+          {
+            "totalMs": 25.599749982357025,
+            "driverMs": 16.58250007033348,
+            "outsideDriverMs": 9.017249912023544,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.14912492036819458
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.5992498993873596
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.29912489652633667
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.31104138493537903
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.11520838737487793
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.3911249935626984
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.28595831990242004
+              }
+            }
+          },
+          {
+            "totalMs": 23.978791683912277,
+            "driverMs": 16.078000128269196,
+            "outsideDriverMs": 7.900791555643082,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.1448749303817749
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.521125018596649
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.2645832300186157
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.8437502384185791
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.11016657948493958
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.4693333208560944
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.2708754241466522
+              }
+            }
+          },
+          {
+            "totalMs": 24.871333330869675,
+            "driverMs": 16.273916453123093,
+            "outsideDriverMs": 8.597416877746582,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.16408318281173706
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.444416493177414
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.27870845794677734
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.289291650056839
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.13741645216941833
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.329541563987732
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.2959168255329132
+              }
+            }
+          },
+          {
+            "totalMs": 26.350333362817764,
+            "driverMs": 17.212916642427444,
+            "outsideDriverMs": 9.13741672039032,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.14937514066696167
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.6388334929943085
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.33454185724258423
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.29670846462249756
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.10833308100700378
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.3871665596961975
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.3090832531452179
+              }
+            }
+          },
+          {
+            "totalMs": 23.62995833158493,
+            "driverMs": 15.706333339214325,
+            "outsideDriverMs": 7.9236249923706055,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.1624583601951599
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.4222081303596497
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.2898333966732025
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.2795000970363617
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.11470821499824524
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.8543331325054169
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.28220832347869873
+              }
+            }
+          },
+          {
+            "totalMs": 26.58641669154167,
+            "driverMs": 16.38554161787033,
+            "outsideDriverMs": 10.200875073671341,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.18745845556259155
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.7827917337417603
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.3058333396911621
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.30837491154670715
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.12858325242996216
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.8582915961742401
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.29216668009757996
+              }
+            }
+          },
+          {
+            "totalMs": 24.25179162621498,
+            "driverMs": 15.72558331489563,
+            "outsideDriverMs": 8.526208311319351,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.17137494683265686
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 3.111125022172928
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.25162503123283386
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.278083473443985
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.11783340573310852
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.3280417025089264
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.2400832176208496
+              }
+            }
+          },
+          {
+            "totalMs": 25.017333328723907,
+            "driverMs": 16.713500171899796,
+            "outsideDriverMs": 8.303833156824112,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.14550000429153442
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.5607499480247498
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.3804165720939636
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.3161667287349701
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.1305832862854004
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.4642499387264252
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.2591664493083954
+              }
+            }
+          },
+          {
+            "totalMs": 25.0757916867733,
+            "driverMs": 16.290541648864746,
+            "outsideDriverMs": 8.785250037908554,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.14591670036315918
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.5114997029304504
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.27345848083496094
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.3125835955142975
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.11316680908203125
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.4723334312438965
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.2741665244102478
+              }
+            }
+          },
+          {
+            "totalMs": 25.50904169678688,
+            "driverMs": 16.072500228881836,
+            "outsideDriverMs": 9.436541467905045,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.15037518739700317
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 3.2621249854564667
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.29124993085861206
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.32474979758262634
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.12458297610282898
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.4366250336170197
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.2844584584236145
+              }
+            }
+          },
+          {
+            "totalMs": 27.33712500333786,
+            "driverMs": 15.095250576734543,
+            "outsideDriverMs": 12.241874426603317,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.16120842099189758
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.560583472251892
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.32479164004325867
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.2667085528373718
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.11545825004577637
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.2641665935516357
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.2695419192314148
+              }
+            }
+          },
+          {
+            "totalMs": 25.283499985933304,
+            "driverMs": 16.383500039577484,
+            "outsideDriverMs": 8.89999994635582,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.15229180455207825
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.5302915573120117
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.2561250329017639
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.34249988198280334
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.1124582290649414
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 2.1617918014526367
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.2931666374206543
+              }
+            }
+          },
+          {
+            "totalMs": 25.68912500143051,
+            "driverMs": 17.00654172897339,
+            "outsideDriverMs": 8.682583272457123,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.14545831084251404
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.5563333332538605
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.3063332140445709
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.3067084550857544
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.11495822668075562
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.3932915925979614
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.2590416967868805
+              }
+            }
+          },
+          {
+            "totalMs": 22.97316664457321,
+            "driverMs": 14.688750237226486,
+            "outsideDriverMs": 8.284416407346725,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.14145833253860474
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.3369583189487457
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.2611251473426819
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.3076249063014984
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.12316656112670898
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.9806248843669891
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.26279178261756897
+              }
+            }
+          },
+          {
+            "totalMs": 25.1732916533947,
+            "driverMs": 16.54745826125145,
+            "outsideDriverMs": 8.62583339214325,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.16783350706100464
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.495666414499283
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.2607083022594452
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.3189578652381897
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.11808332800865173
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.4216248095035553
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.27391645312309265
+              }
+            }
+          },
+          {
+            "totalMs": 23.807583332061768,
+            "driverMs": 16.195416748523712,
+            "outsideDriverMs": 7.612166583538055,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.1429583728313446
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.477374851703644
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.2535001337528229
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.29412493109703064
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.11670851707458496
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.3668332993984222
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.26904115080833435
+              }
+            }
+          },
+          {
+            "totalMs": 24.781833291053772,
+            "driverMs": 16.22416678071022,
+            "outsideDriverMs": 8.557666510343552,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.15116643905639648
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.60370796918869
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.2928333580493927
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.304333359003067
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.11808335781097412
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.5542080104351044
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.2732914686203003
+              }
+            }
+          },
+          {
+            "totalMs": 26.3717083632946,
+            "driverMs": 17.417750000953674,
+            "outsideDriverMs": 8.953958362340927,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.18120837211608887
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.634124994277954
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.29754143953323364
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.32020825147628784
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.11420825123786926
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.8573335409164429
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.2599167227745056
+              }
+            }
+          },
+          {
+            "totalMs": 26.40625,
+            "driverMs": 16.65104168653488,
+            "outsideDriverMs": 9.755208313465118,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.15375015139579773
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.6864167749881744
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.3019165098667145
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.2977498173713684
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.1214165985584259
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.3985003232955933
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.2787915766239166
+              }
+            }
+          },
+          {
+            "totalMs": 23.940416663885117,
+            "driverMs": 15.58570846915245,
+            "outsideDriverMs": 8.354708194732666,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 50,
+                "ms": 0.1368750035762787
+              },
+              "sync": {
+                "calls": 50,
+                "ms": 2.6595414876937866
+              },
+              "after": {
+                "calls": 50,
+                "ms": 0.30345839262008667
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 100,
+                "ms": 0.28266674280166626
+              },
+              "elapsed": {
+                "calls": 100,
+                "ms": 0.11991652846336365
+              },
+              "sync": {
+                "calls": 100,
+                "ms": 1.8257500529289246
+              },
+              "stop": {
+                "calls": 100,
+                "ms": 0.273708313703537
+              }
+            }
+          }
+        ],
+        "totalMs": {
+          "min": 22.97316664457321,
+          "median": 25.046562507748604,
+          "p95": 27.33712500333786,
+          "max": 27.658416658639908
+        },
+        "driverMs": {
+          "min": 14.563666701316833,
+          "median": 16.209791764616966,
+          "p95": 17.212916642427444,
+          "max": 17.417750000953674
+        },
+        "outsideDriverMs": {
+          "min": 7.612166583538055,
+          "median": 8.717229083180428,
+          "p95": 12.158541649580002,
+          "max": 12.241874426603317
+        },
+        "otherDriverCalls": {
+          "reducedMotion": {
+            "calls": {
+              "min": 50,
+              "median": 50,
+              "p95": 50,
+              "max": 50
+            },
+            "ms": {
+              "min": 0.13274997472763062,
+              "median": 0.14987516403198242,
+              "p95": 0.18120837211608887,
+              "max": 0.18745845556259155
+            }
+          },
+          "sync": {
+            "calls": {
+              "min": 50,
+              "median": 50,
+              "p95": 50,
+              "max": 50
+            },
+            "ms": {
+              "min": 2.3263332843780518,
+              "median": 2.56408329308033,
+              "p95": 3.111125022172928,
+              "max": 3.2621249854564667
+            }
+          },
+          "after": {
+            "calls": {
+              "min": 50,
+              "median": 50,
+              "p95": 50,
+              "max": 50
+            },
+            "ms": {
+              "min": 0.25162503123283386,
+              "median": 0.28845836222171783,
+              "p95": 0.33454185724258423,
+              "max": 0.3804165720939636
+            }
+          }
+        },
+        "cancellationDriverCalls": {
+          "presented": {
+            "calls": {
+              "min": 100,
+              "median": 100,
+              "p95": 100,
+              "max": 100
+            },
+            "ms": {
+              "min": 0.2667085528373718,
+              "median": 0.3055209070444107,
+              "p95": 0.34249988198280334,
+              "max": 0.8437502384185791
+            }
+          },
+          "elapsed": {
+            "calls": {
+              "min": 100,
+              "median": 100,
+              "p95": 100,
+              "max": 100
+            },
+            "ms": {
+              "min": 0.10833308100700378,
+              "median": 0.11795836687088013,
+              "p95": 0.4275832772254944,
+              "max": 0.5583334863185883
+            }
+          },
+          "sync": {
+            "calls": {
+              "min": 100,
+              "median": 100,
+              "p95": 100,
+              "max": 100
+            },
+            "ms": {
+              "min": 1.2641665935516357,
+              "median": 1.4315210282802582,
+              "p95": 1.9806248843669891,
+              "max": 2.1617918014526367
+            }
+          },
+          "stop": {
+            "calls": {
+              "min": 100,
+              "median": 100,
+              "p95": 100,
+              "max": 100
+            },
+            "ms": {
+              "min": 0.2400832176208496,
+              "median": 0.27349989116191864,
+              "p95": 0.3067917823791504,
+              "max": 0.3090832531452179
+            }
+          }
+        }
+      },
+      "afterBusy": {
+        "samples": [
+          {
+            "totalMs": 12.527333348989487
+          },
+          {
+            "totalMs": 9.501375019550323
+          },
+          {
+            "totalMs": 10.966791659593582
+          },
+          {
+            "totalMs": 11.16975000500679
+          },
+          {
+            "totalMs": 10.642750024795532
+          },
+          {
+            "totalMs": 11.271958321332932
+          },
+          {
+            "totalMs": 12.976000010967255
+          },
+          {
+            "totalMs": 10.794874966144562
+          },
+          {
+            "totalMs": 12.113124966621399
+          },
+          {
+            "totalMs": 10.530083358287811
+          },
+          {
+            "totalMs": 12.676458328962326
+          },
+          {
+            "totalMs": 9.419958353042603
+          },
+          {
+            "totalMs": 10.215624988079071
+          },
+          {
+            "totalMs": 10.361791640520096
+          },
+          {
+            "totalMs": 11.060291677713394
+          },
+          {
+            "totalMs": 10.944250017404556
+          },
+          {
+            "totalMs": 9.72983330488205
+          },
+          {
+            "totalMs": 11.080291658639908
+          },
+          {
+            "totalMs": 11.343333303928375
+          },
+          {
+            "totalMs": 10.605208307504654
+          },
+          {
+            "totalMs": 11.744333356618881
+          },
+          {
+            "totalMs": 10.216916680335999
+          },
+          {
+            "totalMs": 10.325208336114883
+          },
+          {
+            "totalMs": 11.336041688919067
+          },
+          {
+            "totalMs": 11.013958364725113
+          },
+          {
+            "totalMs": 10.618208318948746
+          },
+          {
+            "totalMs": 10.315416663885117
+          },
+          {
+            "totalMs": 10.785791665315628
+          },
+          {
+            "totalMs": 10.58899998664856
+          },
+          {
+            "totalMs": 10.100416660308838
+          }
+        ],
+        "totalMs": {
+          "min": 9.419958353042603,
+          "median": 10.790333315730095,
+          "p95": 12.676458328962326,
+          "max": 12.976000010967255
+        }
+      },
+      "workload": {
+        "tracks": 100,
+        "values": 1900,
+        "keyTimes": 1900,
+        "uniqueValueArrays": 2,
+        "uniqueKeyTimeArrays": 2,
+        "nativeArrays": 200,
+        "layerSubmissions": 100,
+        "properties": ["opacity", "y"],
+        "lastDelayMs": 1470
+      },
+      "completionVerified": true
+    },
+    {
+      "rows": 200,
+      "plain": {
+        "samples": [
+          {
+            "totalMs": 60.14954164624214
+          },
+          {
+            "totalMs": 73.17829167842865
+          },
+          {
+            "totalMs": 60.748500019311905
+          },
+          {
+            "totalMs": 59.778708308935165
+          },
+          {
+            "totalMs": 77.10808336734772
+          },
+          {
+            "totalMs": 58.4995833337307
+          },
+          {
+            "totalMs": 56.33650001883507
+          },
+          {
+            "totalMs": 65.89675003290176
+          },
+          {
+            "totalMs": 58.64591667056084
+          },
+          {
+            "totalMs": 72.87345832586288
+          },
+          {
+            "totalMs": 58.557666659355164
+          },
+          {
+            "totalMs": 59.286833345890045
+          },
+          {
+            "totalMs": 73.85154166817665
+          },
+          {
+            "totalMs": 61.550833344459534
+          },
+          {
+            "totalMs": 68.14837500452995
+          },
+          {
+            "totalMs": 62.55670836567879
+          },
+          {
+            "totalMs": 53.67595833539963
+          },
+          {
+            "totalMs": 62.08299997448921
+          },
+          {
+            "totalMs": 62.83187499642372
+          },
+          {
+            "totalMs": 60.26037499308586
+          },
+          {
+            "totalMs": 59.224041640758514
+          },
+          {
+            "totalMs": 59.51437497138977
+          },
+          {
+            "totalMs": 60.01891666650772
+          },
+          {
+            "totalMs": 64.20625001192093
+          },
+          {
+            "totalMs": 64.42458334565163
+          },
+          {
+            "totalMs": 59.331333339214325
+          },
+          {
+            "totalMs": 55.855000019073486
+          },
+          {
+            "totalMs": 62.78645831346512
+          },
+          {
+            "totalMs": 61.336041659116745
+          },
+          {
+            "totalMs": 62.03504168987274
+          }
+        ],
+        "totalMs": {
+          "min": 53.67595833539963,
+          "median": 61.042270839214325,
+          "p95": 73.85154166817665,
+          "max": 77.10808336734772
+        }
+      },
+      "diagnostic": {
+        "samples": [
+          {
+            "totalMs": 64.20991668105125,
+            "driverMs": 41.08758318424225,
+            "outsideDriverMs": 23.122333496809006,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.3556666374206543
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 7.5128335654735565
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.6404581665992737
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.5132495760917664
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.26045772433280945
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.711708128452301
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.518583744764328
+              }
+            }
+          },
+          {
+            "totalMs": 62.796125024557114,
+            "driverMs": 37.64445844292641,
+            "outsideDriverMs": 25.151666581630707,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.34045839309692383
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 7.4468748569488525
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.6782497763633728
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.46866634488105774
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.2578335702419281
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.4682502448558807
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.4205836355686188
+              }
+            }
+          },
+          {
+            "totalMs": 58.097500026226044,
+            "driverMs": 37.481082916259766,
+            "outsideDriverMs": 20.616417109966278,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.3028334975242615
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 8.1304170191288
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.5869167745113373
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.49074968695640564
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.24754157662391663
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.731541723012924
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.4595416486263275
+              }
+            }
+          },
+          {
+            "totalMs": 56.88499999046326,
+            "driverMs": 34.27458372712135,
+            "outsideDriverMs": 22.610416263341904,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.28250011801719666
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 7.8629584312438965
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.5849166214466095
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.4746248722076416
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.2516661286354065
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.683832824230194
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.4571252763271332
+              }
+            }
+          },
+          {
+            "totalMs": 64.50354167819023,
+            "driverMs": 38.33966761827469,
+            "outsideDriverMs": 26.163874059915543,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.31662482023239136
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 7.253500461578369
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.6161668300628662
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.4859999716281891
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.25741690397262573
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.5405415892601013
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.4553338289260864
+              }
+            }
+          },
+          {
+            "totalMs": 66.49666666984558,
+            "driverMs": 42.53912499547005,
+            "outsideDriverMs": 23.957541674375534,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.33550047874450684
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 8.396041631698608
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.6301665604114532
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.489250123500824
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.2617494761943817
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.58512482047081
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.4831254184246063
+              }
+            }
+          },
+          {
+            "totalMs": 65.94320836663246,
+            "driverMs": 40.56700003147125,
+            "outsideDriverMs": 25.37620833516121,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.3584996163845062
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 7.602249771356583
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.652125209569931
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.49824950098991394
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.267083078622818
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.782833307981491
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.4581254720687866
+              }
+            }
+          },
+          {
+            "totalMs": 67.3730833530426,
+            "driverMs": 39.60750010609627,
+            "outsideDriverMs": 27.765583246946335,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.3441670835018158
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 8.115374743938446
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.6594582498073578
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.491208553314209
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.26487481594085693
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.744917005300522
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.5308753252029419
+              }
+            }
+          },
+          {
+            "totalMs": 65.11550000309944,
+            "driverMs": 40.38383328914642,
+            "outsideDriverMs": 24.731666713953018,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.326291561126709
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 7.951083481311798
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.653250128030777
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.49945881962776184
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.2589169442653656
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.6805828511714935
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.46908313035964966
+              }
+            }
+          },
+          {
+            "totalMs": 60.90241667628288,
+            "driverMs": 37.92870885133743,
+            "outsideDriverMs": 22.97370782494545,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.3074166178703308
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 7.712208151817322
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.6100417971611023
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.5199582576751709
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.2726247012615204
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.780541181564331
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.5483749210834503
+              }
+            }
+          },
+          {
+            "totalMs": 66.64408332109451,
+            "driverMs": 38.343667060136795,
+            "outsideDriverMs": 28.300416260957718,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.3340831696987152
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 7.667666703462601
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.6756249070167542
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.481291800737381
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.2511250376701355
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.6707918643951416
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.4322082996368408
+              }
+            }
+          },
+          {
+            "totalMs": 59.889541655778885,
+            "driverMs": 38.80870798230171,
+            "outsideDriverMs": 21.080833673477173,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.3185417354106903
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 7.147708714008331
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.6325001418590546
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.4938749074935913
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.2513745129108429
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.6767913103103638
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.4381248354911804
+              }
+            }
+          },
+          {
+            "totalMs": 63.20933333039284,
+            "driverMs": 39.4015836417675,
+            "outsideDriverMs": 23.807749688625336,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.30895859003067017
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 7.517208755016327
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.6659997403621674
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.4867916703224182
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.2835415303707123
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.7264158725738525
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.49216607213020325
+              }
+            }
+          },
+          {
+            "totalMs": 60.02520835399628,
+            "driverMs": 36.654875457286835,
+            "outsideDriverMs": 23.370332896709442,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.32574957609176636
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 7.862791180610657
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.648125171661377
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.4687500298023224
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.24808377027511597
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.5090831518173218
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.43012556433677673
+              }
+            }
+          },
+          {
+            "totalMs": 64.05225002765656,
+            "driverMs": 40.05012494325638,
+            "outsideDriverMs": 24.002125084400177,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.33066660165786743
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 7.894749939441681
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.6594167053699493
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.4835829734802246
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.25383344292640686
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.7463334798812866
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.4810831546783447
+              }
+            }
+          },
+          {
+            "totalMs": 60.6576666533947,
+            "driverMs": 37.43008315563202,
+            "outsideDriverMs": 23.22758349776268,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.29991674423217773
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 8.202541708946228
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.6158336102962494
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.5105836689472198
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.2856246829032898
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.7875422835350037
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.5140416324138641
+              }
+            }
+          },
+          {
+            "totalMs": 64.98033332824707,
+            "driverMs": 38.83712521195412,
+            "outsideDriverMs": 26.143208116292953,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.32500001788139343
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 8.633792012929916
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.6462089717388153
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.4802497625350952
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.2470414936542511
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.706542283296585
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.42983344197273254
+              }
+            }
+          },
+          {
+            "totalMs": 64.74187502264977,
+            "driverMs": 40.99158349633217,
+            "outsideDriverMs": 23.750291526317596,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.34737494587898254
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 8.200625032186508
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.6856252551078796
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.48424988985061646
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.25504183769226074
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.562458038330078
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.556416779756546
+              }
+            }
+          },
+          {
+            "totalMs": 58.518375009298325,
+            "driverMs": 36.11912500858307,
+            "outsideDriverMs": 22.399250000715256,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.30049970746040344
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 7.474666923284531
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.570583313703537
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.48112452030181885
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.26258355379104614
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.6710005402565002
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.44341638684272766
+              }
+            }
+          },
+          {
+            "totalMs": 63.571166694164276,
+            "driverMs": 37.4049998819828,
+            "outsideDriverMs": 26.166166812181473,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.31433311104774475
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 8.216958105564117
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.6739164292812347
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.4867914915084839
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.4089577794075012
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.501083254814148
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.43920817971229553
+              }
+            }
+          },
+          {
+            "totalMs": 64.7496666610241,
+            "driverMs": 39.48099997639656,
+            "outsideDriverMs": 25.268666684627533,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.33583319187164307
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 8.41212522983551
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.6865001618862152
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.4927501082420349
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.25883355736732483
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.8738750517368317
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.46987491846084595
+              }
+            }
+          },
+          {
+            "totalMs": 57.731374979019165,
+            "driverMs": 36.79433283209801,
+            "outsideDriverMs": 20.937042146921158,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.2919587790966034
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 7.061500161886215
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.6198335587978363
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.4723328948020935
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.2597082853317261
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.6955421566963196
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.4500417113304138
+              }
+            }
+          },
+          {
+            "totalMs": 63.80916666984558,
+            "driverMs": 38.40512475371361,
+            "outsideDriverMs": 25.404041916131973,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.33583325147628784
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 7.225833147764206
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.6188747584819794
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.4874580204486847
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.24875009059906006
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.5021252632141113
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.4469165503978729
+              }
+            }
+          },
+          {
+            "totalMs": 56.343458354473114,
+            "driverMs": 35.6462088227272,
+            "outsideDriverMs": 20.69724953174591,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.29254162311553955
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 7.0251666605472565
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.5693747997283936
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.46700015664100647
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.2367916703224182
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.41554194688797
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.41341686248779297
+              }
+            }
+          },
+          {
+            "totalMs": 56.72612500190735,
+            "driverMs": 36.056416451931,
+            "outsideDriverMs": 20.66970854997635,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.2889583706855774
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 7.087875247001648
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.5588336288928986
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.47962507605552673
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.25770822167396545
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.682249754667282
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.45358359813690186
+              }
+            }
+          },
+          {
+            "totalMs": 65.360749989748,
+            "driverMs": 37.80979144573212,
+            "outsideDriverMs": 27.550958544015884,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.3259168863296509
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 7.833874851465225
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.6312083005905151
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.47591692209243774
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.2492082715034485
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.496083766222
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.4228336811065674
+              }
+            }
+          },
+          {
+            "totalMs": 62.60466665029526,
+            "driverMs": 39.29349982738495,
+            "outsideDriverMs": 23.31116682291031,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.32891640067100525
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 7.888916492462158
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.6214165389537811
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.47308334708213806
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.2594585418701172
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.6735416054725647
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.45787420868873596
+              }
+            }
+          },
+          {
+            "totalMs": 64.98162496089935,
+            "driverMs": 41.867792040109634,
+            "outsideDriverMs": 23.11383292078972,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.31729134917259216
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 7.485749930143356
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.6419584453105927
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.4764580726623535
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.2467498779296875
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.6287501454353333
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.4549170434474945
+              }
+            }
+          },
+          {
+            "totalMs": 61.70883330702782,
+            "driverMs": 37.06858268380165,
+            "outsideDriverMs": 24.640250623226166,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.3302082121372223
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 6.992541611194611
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.6737914979457855
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.4744165539741516
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.24929147958755493
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.488417327404022
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.4353334903717041
+              }
+            }
+          },
+          {
+            "totalMs": 58.610666662454605,
+            "driverMs": 38.49758344888687,
+            "outsideDriverMs": 20.113083213567734,
+            "otherDriverCalls": {
+              "reducedMotion": {
+                "calls": 200,
+                "ms": 0.31712523102760315
+              },
+              "sync": {
+                "calls": 200,
+                "ms": 6.953875541687012
+              },
+              "after": {
+                "calls": 200,
+                "ms": 0.6174580752849579
+              }
+            },
+            "cancellationDriverCalls": {
+              "presented": {
+                "calls": 400,
+                "ms": 0.48641660809516907
+              },
+              "elapsed": {
+                "calls": 400,
+                "ms": 0.2552913725376129
+              },
+              "sync": {
+                "calls": 400,
+                "ms": 2.7217504382133484
+              },
+              "stop": {
+                "calls": 400,
+                "ms": 0.45708349347114563
+              }
+            }
+          }
+        ],
+        "totalMs": {
+          "min": 56.343458354473114,
+          "median": 63.39025001227856,
+          "p95": 66.64408332109451,
+          "max": 67.3730833530426
+        },
+        "driverMs": {
+          "min": 34.27458372712135,
+          "median": 38.3743959069252,
+          "p95": 41.867792040109634,
+          "max": 42.53912499547005
+        },
+        "outsideDriverMs": {
+          "min": 20.113083213567734,
+          "median": 23.779020607471466,
+          "p95": 27.765583246946335,
+          "max": 28.300416260957718
+        },
+        "otherDriverCalls": {
+          "reducedMotion": {
+            "calls": {
+              "min": 200,
+              "median": 200,
+              "p95": 200,
+              "max": 200
+            },
+            "ms": {
+              "min": 0.28250011801719666,
+              "median": 0.3253747969865799,
+              "p95": 0.3556666374206543,
+              "max": 0.3584996163845062
+            }
+          },
+          "sync": {
+            "calls": {
+              "min": 200,
+              "median": 200,
+              "p95": 200,
+              "max": 200
+            },
+            "ms": {
+              "min": 6.953875541687012,
+              "median": 7.689937427639961,
+              "p95": 8.41212522983551,
+              "max": 8.633792012929916
+            }
+          },
+          "after": {
+            "calls": {
+              "min": 200,
+              "median": 200,
+              "p95": 200,
+              "max": 200
+            },
+            "ms": {
+              "min": 0.5588336288928986,
+              "median": 0.6364791542291641,
+              "p95": 0.6856252551078796,
+              "max": 0.6865001618862152
+            }
+          }
+        },
+        "cancellationDriverCalls": {
+          "presented": {
+            "calls": {
+              "min": 400,
+              "median": 400,
+              "p95": 400,
+              "max": 400
+            },
+            "ms": {
+              "min": 0.46700015664100647,
+              "median": 0.48512493073940277,
+              "p95": 0.5132495760917664,
+              "max": 0.5199582576751709
+            }
+          },
+          "elapsed": {
+            "calls": {
+              "min": 400,
+              "median": 400,
+              "p95": 400,
+              "max": 400
+            },
+            "ms": {
+              "min": 0.2367916703224182,
+              "median": 0.2575625628232956,
+              "p95": 0.2856246829032898,
+              "max": 0.4089577794075012
+            }
+          },
+          "sync": {
+            "calls": {
+              "min": 400,
+              "median": 400,
+              "p95": 400,
+              "max": 400
+            },
+            "ms": {
+              "min": 2.41554194688797,
+              "median": 2.6786870807409286,
+              "p95": 2.7875422835350037,
+              "max": 2.8738750517368317
+            }
+          },
+          "stop": {
+            "calls": {
+              "min": 400,
+              "median": 400,
+              "p95": 400,
+              "max": 400
+            },
+            "ms": {
+              "min": 0.41341686248779297,
+              "median": 0.45620866119861603,
+              "p95": 0.5483749210834503,
+              "max": 0.556416779756546
+            }
+          }
+        }
+      },
+      "afterBusy": {
+        "samples": [
+          {
+            "totalMs": 37.190666645765305
+          },
+          {
+            "totalMs": 36.686416655778885
+          },
+          {
+            "totalMs": 36.845791697502136
+          },
+          {
+            "totalMs": 38.05583333969116
+          },
+          {
+            "totalMs": 38.282999992370605
+          },
+          {
+            "totalMs": 36.248458325862885
+          },
+          {
+            "totalMs": 35.21212500333786
+          },
+          {
+            "totalMs": 37.01479163765907
+          },
+          {
+            "totalMs": 36.42783331871033
+          },
+          {
+            "totalMs": 36.22254166007042
+          },
+          {
+            "totalMs": 37.35629168152809
+          },
+          {
+            "totalMs": 37.98104164004326
+          },
+          {
+            "totalMs": 36.218708366155624
+          },
+          {
+            "totalMs": 35.77949997782707
+          },
+          {
+            "totalMs": 40.09495833516121
+          },
+          {
+            "totalMs": 35.078500002622604
+          },
+          {
+            "totalMs": 33.64220830798149
+          },
+          {
+            "totalMs": 35.805500000715256
+          },
+          {
+            "totalMs": 33.090333342552185
+          },
+          {
+            "totalMs": 37.65033331513405
+          },
+          {
+            "totalMs": 38.312666684389114
+          },
+          {
+            "totalMs": 35.44012501835823
+          },
+          {
+            "totalMs": 38.08112499117851
+          },
+          {
+            "totalMs": 41.94450002908707
+          },
+          {
+            "totalMs": 38.09774997830391
+          },
+          {
+            "totalMs": 36.84112501144409
+          },
+          {
+            "totalMs": 37.01250001788139
+          },
+          {
+            "totalMs": 37.05254170298576
+          },
+          {
+            "totalMs": 37.10041669011116
+          },
+          {
+            "totalMs": 38.42479166388512
+          }
+        ],
+        "totalMs": {
+          "min": 33.090333342552185,
+          "median": 37.01364582777023,
+          "p95": 40.09495833516121,
+          "max": 41.94450002908707
+        }
+      },
+      "workload": {
+        "tracks": 400,
+        "values": 7600,
+        "keyTimes": 7600,
+        "uniqueValueArrays": 2,
+        "uniqueKeyTimeArrays": 2,
+        "nativeArrays": 800,
+        "layerSubmissions": 400,
+        "properties": ["opacity", "y"],
+        "lastDelayMs": 5970
+      },
+      "completionVerified": true
+    }
+  ],
+  "completed": true,
+  "finishedAt": "2026-12-10T14:49:59.013Z",
+  "finalThermalState": "nominal"
+}

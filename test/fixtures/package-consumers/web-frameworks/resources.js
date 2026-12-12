@@ -3,6 +3,11 @@ import { characterSetup } from './characters.js'
 import { advancedSetup } from './advanced.js'
 import { createPreset } from '@rafaelaugusto/jolt/web'
 import { createMotionInspector } from '@rafaelaugusto/jolt/web/inspector'
+import { drag as webDrag, pointerFollow } from '@rafaelaugusto/jolt/web/gestures'
+import { scrollLinked, scrollValue } from '@rafaelaugusto/jolt/web/scroll'
+import { sharedLayout } from '@rafaelaugusto/jolt/web/shared-layout'
+import { withTimelineCues } from '@rafaelaugusto/jolt/web/timeline'
+import { bind, motionValue, springValue } from '@rafaelaugusto/jolt/web/values'
 
 /** The actual framework owns this host; its scoped setup owns this adapter-generated scene. */
 export function resourceSetup(scope, host, runtime) {
@@ -28,23 +33,23 @@ export function resourceSetup(scope, host, runtime) {
   scope.add(() => abort.abort())
   const on = (selector, action) =>
     query(selector).addEventListener('click', action, { signal: abort.signal })
-  const value = scope.motionValue(0),
-    spring = scope.springValue(value, { stiffness: 170, damping: 18 })
-  scope.bind(query('[data-value]'), { x: spring })
+  const value = motionValue(scope, 0),
+    spring = springValue(scope, value, { stiffness: 170, damping: 18 })
+  bind(scope, query('[data-value]'), { x: spring })
   on('[data-value-right]', () => value.set(100))
   on('[data-value-left]', () => value.set(-80))
-  const pointer = scope.pointerFollow(query('[data-pointer-region]'), {
+  const pointer = pointerFollow(scope, query('[data-pointer-region]'), {
     coordinates: 'normalized',
     spring: false,
   })
-  scope.bind(query('[data-pointer]'), {
+  bind(scope, query('[data-pointer]'), {
     x: scope.map(pointer.x, [-1, 1], [-80, 80]),
     y: scope.map(pointer.y, [-1, 1], [-25, 25]),
   })
   scope.subscribe(pointer.presence, (active) => {
     query('[data-pointer-status]').textContent = active ? 'active' : 'centered'
   })
-  const drag = scope.drag(query('[data-drag]'), {
+  const drag = webDrag(scope, query('[data-drag]'), {
     axis: 'x',
     bounds: { left: -100, right: 100 },
     snap: [-100, 0, 100],
@@ -73,7 +78,8 @@ export function resourceSetup(scope, host, runtime) {
         { duration: 700, at: index * 1500 },
       ]),
     )
-    timeline = scope.withTimelineCues(
+    timeline = withTimelineCues(
+      scope,
       scene,
       [
         {
@@ -108,7 +114,7 @@ export function resourceSetup(scope, host, runtime) {
     timeline?.stop?.()
     query('[data-cues]').textContent = `Cancelled · Events: ${cueCount}`
   })
-  const layout = scope.sharedLayout(query('[data-layout-host]'), {
+  const layout = sharedLayout(scope, query('[data-layout-host]'), {
     transition: { duration: 550 },
   })
   scope.add(layout.attach(query('[data-layout]'), 'card'))
@@ -123,8 +129,9 @@ export function resourceSetup(scope, host, runtime) {
       })
     }),
   )
-  const scroll = scope.scrollValue(query('[data-scroll]'))
-  scope.scrollLinked(
+  const scroll = scrollValue(scope, query('[data-scroll]'))
+  scrollLinked(
+    scope,
     query('[data-scroll]'),
     query('[data-scroll-header]'),
     { scale: [1, 0.7], y: [0, -20] },

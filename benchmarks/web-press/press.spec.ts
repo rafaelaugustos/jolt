@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import type { WebRuntime } from '../../src/web/runtime.js'
 import type { WebPress } from '../../src/web/press.js'
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 
 declare global {
   var specimen: {
@@ -35,7 +36,7 @@ test.beforeEach(async ({ page }) => {
     document.body.append(form)
     const motion = pressLab.createWebRuntime(document)
     motion.set(button, { scale: 1.1 })
-    const press = motion.press(button)
+    const press = jolt.press(motion, button)
     specimen = { motion, button, press, clicks: 0, submits: 0, pointerId: -1 }
     button.addEventListener('click', () => specimen.clicks++)
     button.addEventListener('pointerdown', (e) => {
@@ -280,9 +281,9 @@ test('unmount, replacement, explicit release and context disposal detach input',
       new PointerEvent('pointerdown', { isPrimary: true, button: 0, pointerId: 99 }),
     )
     const oldPressed = press.pressed
-    const replacement = motion.press(button)
+    const replacement = jolt.press(motion, button)
     motion.release(button)
-    const third = motion.press(button)
+    const third = jolt.press(motion, button)
     motion.dispose()
     motion.dispose()
     button.dispatchEvent(
@@ -339,7 +340,8 @@ test('non-buttons get pointer feedback only and nested controls keep ownership',
     card.append(child)
     document.body.append(card)
     const before = { role: card.getAttribute('role'), tabIndex: card.tabIndex }
-    const press = specimen.motion.press(
+    const press = jolt.press(
+      specimen.motion,
       card,
       { opacity: 0.5 },
       { transition: { duration: 0 } },
@@ -389,7 +391,7 @@ test('invalid setup and duplicate binding preserve existing ownership', async ({
       reserved = false,
       invalid = false
     try {
-      motion.press(button)
+      jolt.press(motion, button)
     } catch {
       duplicate = true
     }
@@ -400,11 +402,11 @@ test('invalid setup and duplicate binding preserve existing ownership', async ({
     }
     press.dispose()
     try {
-      motion.press(button, { scale: NaN })
+      jolt.press(motion, button, { scale: NaN })
     } catch {
       invalid = true
     }
-    const valid = motion.press(button)
+    const valid = jolt.press(motion, button)
     valid.dispose()
     return { duplicate, reserved, invalid, pose: motion.inspect(button).pose }
   })
@@ -456,7 +458,7 @@ test('synchronous unmount disposal and shadow-root cancellation leave no input l
     }
     let next: WebPress
     try {
-      next = motion.press(button, { scale: 0.96 }, { transition: { duration: 0 } })
+      next = jolt.press(motion, button, { scale: 0.96 }, { transition: { duration: 0 } })
     } finally {
       prototype.addEventListener = original
     }
@@ -512,7 +514,7 @@ test('real touch scrolling cancels press and preserves browser scroll takeover',
     scroll.append(content)
     document.body.append(scroll)
     specimen.motion.set(specimen.button, { scale: 1.1 })
-    specimen.press = specimen.motion.press(specimen.button)
+    specimen.press = jolt.press(specimen.motion, specimen.button)
   })
   const session = await page.context().newCDPSession(page)
   await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })

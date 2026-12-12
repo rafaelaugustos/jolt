@@ -22,7 +22,7 @@ Watch mounted elements under unique non-personal IDs. Release a watch before reu
 
 ```ts
 import { replaySensor } from '@rafaelaugusto/jolt/web/testing'
-const source = runtime.sensor('gravity', { reducedMotion: 'continue' })
+const source = sensor(runtime, 'gravity', { reducedMotion: 'continue' })
 const unsubscribe = source.x.subscribe((value) => console.log(value))
 const replay = replaySensor(
   source,

@@ -167,7 +167,7 @@ Web 的 [`scrollHeader`](./web-gestures#header) 不绘制指示器，因此没�
 ```
 
 ```ts
-scope.scrollHeader(scroller, {
+scrollHeader(scope, scroller, {
   // ...
   async onRefresh(context) {
     status.textContent = '正在刷新'

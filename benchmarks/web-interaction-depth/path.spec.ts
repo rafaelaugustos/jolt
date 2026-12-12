@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await page.waitForFunction(() => !!window.depth)
@@ -115,7 +116,8 @@ test('scene paths scrub in sync and invalid descriptors retain the previous owne
     const runtime = window.depth.runtime,
       target = document.getElementById('source')!
     runtime.release(target)
-    const scene = runtime.seekableTimeline(
+    const scene = jolt.seekableTimeline(
+      runtime,
       [
         {
           at: 200,
@@ -154,7 +156,7 @@ test('scene paths scrub in sync and invalid descriptors retain the previous owne
       invalid,
       kept,
       final: [final.m41, final.m42],
-      resources: runtime.diagnostics({ development: true }).snapshot().resources,
+      resources: jolt.diagnostics(runtime, { development: true }).snapshot().resources,
     }
   })
   expect(result.start).toEqual([60, 30])

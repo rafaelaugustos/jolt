@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 const errors = new WeakMap<Page, string[]>()
 
 test.beforeEach(async ({ page }) => {
@@ -47,14 +48,14 @@ test('derived values share one input, coexist with press and independently dispo
   page,
 }) => {
   await page.evaluate(() => {
-    window.value = rt.motionValue(0)
+    window.value = jolt.motionValue(rt, 0)
     window.mapped = value.to([0, 100], [0, 200])
-    rt.bind(target, {
+    jolt.bind(rt, target, {
       x: mapped,
       scale: value.to([0, 100], [1, 1.2]),
       opacity: value.to([0, 100], [0.4, 1]),
     })
-    rt.press(target)
+    jolt.press(rt, target)
     value.set(50)
   })
   await near(page, 'x', 100)
@@ -83,10 +84,10 @@ test('mapped follower inputs retain velocity, reject cross-context and do not ex
   page,
 }) => {
   const result = await page.evaluate(async () => {
-    const input = rt.motionValue(0),
+    const input = jolt.motionValue(rt, 0),
       mapped = input.to([100, 0], [200, 0], { clamp: false })
-    const follower = rt.springValue(mapped, { stiffness: 180, damping: 24 })
-    rt.bind(target, { x: follower.to([0, 200], [0, 100], { clamp: false }) })
+    const follower = jolt.springValue(rt, mapped, { stiffness: 180, damping: 24 })
+    jolt.bind(rt, target, { x: follower.to([0, 200], [0, 100], { clamp: false }) })
     input.set(100)
     await new Promise((r) => setTimeout(r, 100))
     rt.scheduler.hidden(true)
@@ -99,7 +100,7 @@ test('mapped follower inputs retain velocity, reject cross-context and do not ex
     const other = lab.createWebRuntime(document)
     let rejected = false
     try {
-      other.springValue(mapped)
+      jolt.springValue(other, mapped)
     } catch {
       rejected = true
     } finally {
@@ -149,8 +150,8 @@ test('automatic geometry preserves live mappings on text/size changes and old le
   page,
 }) => {
   await page.evaluate(() => {
-    window.value = rt.motionValue(1)
-    rt.bind(target, { scale: value })
+    window.value = jolt.motionValue(rt, 1)
+    jolt.bind(rt, target, { scale: value })
     window.lease = rt.observeGeometry(target)
     rt.observeGeometry(target)
     target.style.width = '180px'
@@ -190,7 +191,7 @@ test('failed refresh cannot replace valid ownership and drag still cancels on re
   expect(result.failed).toBe(true)
   expect(result.pose!.x).toBe(22)
   await page.evaluate(() => {
-    rt.drag(target)
+    jolt.drag(rt, target)
     rt.observeGeometry(target)
   })
   const box = await page.locator('.test-target').boundingBox()
@@ -210,7 +211,8 @@ for (const execution of ['auto', 'scheduler'] as const) {
     browserName,
   }) => {
     await page.evaluate((execution) => {
-      window.linked = rt.scrollLinked(
+      window.linked = jolt.scrollLinked(
+        rt,
         source,
         target,
         { x: [10, 110, 210], opacity: [1, 0.75, 0.5] },
@@ -243,13 +245,14 @@ for (const execution of ['auto', 'scheduler'] as const) {
     page,
   }) => {
     await page.evaluate((execution) => {
-      window.linked = rt.scrollLinked(
+      window.linked = jolt.scrollLinked(
+        rt,
         source,
         target,
         { x: [0, 200], scale: [1, 1.2] },
         { range: [0, 500], execution },
       )
-      rt.press(target)
+      jolt.press(rt, target)
     }, execution)
     await scrollTo(page, 250)
     await near(page, 'scale', 1.1)
@@ -276,7 +279,8 @@ for (const execution of ['auto', 'scheduler'] as const) {
     page,
   }) => {
     await page.evaluate((execution) => {
-      window.linked = rt.scrollLinked(
+      window.linked = jolt.scrollLinked(
+        rt,
         source,
         target,
         { x: [0, 200], opacity: [1, 0.4] },
@@ -313,9 +317,9 @@ test('raw scroll mappings and spring inputs refresh without leaking observers af
   page,
 }) => {
   await page.evaluate(() => {
-    window.scrollInput = rt.scrollValue(source)
-    rt.bind(target, {
-      x: rt.springValue(scrollInput.to([0, 500], [0, 100]), {
+    window.scrollInput = jolt.scrollValue(rt, source)
+    jolt.bind(rt, target, {
+      x: jolt.springValue(rt, scrollInput.to([0, 500], [0, 100]), {
         stiffness: 250,
         damping: 30,
       }),
@@ -337,7 +341,13 @@ test('native scroll observers do not force visual JS writes; wheel and keyboard 
   browserName,
 }) => {
   await page.evaluate(() => {
-    window.linked = rt.scrollLinked(source, target, { x: [0, 200] }, { range: [0, 500] })
+    window.linked = jolt.scrollLinked(
+      rt,
+      source,
+      target,
+      { x: [0, 200] },
+      { range: [0, 500] },
+    )
   })
   await page.locator('.test-source').scrollIntoViewIfNeeded()
   await page.locator('.test-source').hover()
@@ -350,7 +360,7 @@ test('native scroll observers do not force visual JS writes; wheel and keyboard 
   await page.waitForTimeout(150)
   const path = await page.evaluate(() => linked.execution)
   await page.evaluate(() => {
-    window.scrollInput = rt.scrollValue(source)
+    window.scrollInput = jolt.scrollValue(rt, source)
     scrollInput.subscribe(() => {})
   })
   await scrollTo(page, 250)
@@ -380,7 +390,8 @@ test('document source, invalid ranges and detached sources preserve existing mot
       [0, Infinity],
     ])
       try {
-        rt.scrollLinked(
+        jolt.scrollLinked(
+          rt,
           source,
           target,
           { x: [0, 100] },
@@ -392,7 +403,7 @@ test('document source, invalid ranges and detached sources preserve existing mot
     const detached = lab.makeSource()
     detached.remove()
     try {
-      rt.scrollLinked(detached, target, { x: [0, 100] }, { range: [0, 100] })
+      jolt.scrollLinked(rt, detached, target, { x: [0, 100] }, { range: [0, 100] })
     } catch {
       rejected++
     }
@@ -403,7 +414,8 @@ test('document source, invalid ranges and detached sources preserve existing mot
     document.body.style.height = '2400px'
     target.style.position = 'fixed'
     target.style.top = '20px'
-    window.linked = rt.scrollLinked(
+    window.linked = jolt.scrollLinked(
+      rt,
       document,
       target,
       { x: [0, 200] },
@@ -421,7 +433,13 @@ test('finite clocks survive scroll fallback, pause, geometry refresh and return 
   page,
 }) => {
   await page.evaluate(() => {
-    window.linked = rt.scrollLinked(source, target, { x: [0, 200] }, { range: [0, 500] })
+    window.linked = jolt.scrollLinked(
+      rt,
+      source,
+      target,
+      { x: [0, 200] },
+      { range: [0, 500] },
+    )
     window.animation = rt.animate(
       target,
       { y: [0, 80] },
@@ -447,7 +465,8 @@ test('hidden fallback resumes latest input and observed text geometry without re
   page,
 }) => {
   await page.evaluate(() => {
-    window.linked = rt.scrollLinked(
+    window.linked = jolt.scrollLinked(
+      rt,
       source,
       target,
       { x: [0, 200] },
@@ -474,7 +493,13 @@ test('real touch scroll drives the linked surface and source disposal removes al
 }) => {
   test.skip(browserName !== 'chromium', 'CDP touch injection is Chromium-only.')
   await page.evaluate(() => {
-    window.linked = rt.scrollLinked(source, target, { x: [0, 200] }, { range: [0, 500] })
+    window.linked = jolt.scrollLinked(
+      rt,
+      source,
+      target,
+      { x: [0, 200] },
+      { range: [0, 500] },
+    )
   })
   await page.locator('.test-source').scrollIntoViewIfNeeded()
   const box = await page.locator('.test-source').boundingBox()

@@ -34,7 +34,7 @@ const motion = useWebMotion(surface, {
 </template>
 ```
 
-Call the composable synchronously in `setup`. It creates a runtime lazily for the target's document. Imports and SSR rendering do not require browser globals. `animate`, `set`, `press` and `stop` operate on the current mounted DOM ref; calling them before mounting or after scope disposal throws. `configure` uses the Web runtime policy. Framework component instances, `$el` discovery and generic compound-component refs are outside this contract.
+Call the composable synchronously in `setup`. It creates a runtime lazily for the target's document. Imports and SSR rendering do not require browser globals. `animate`, `set`, `stop` and `scope` operate on the current mounted DOM ref; calling them before mounting or after scope disposal throws. `scope()` returns the scope that owns work on that element, for the feature functions: `press(motion.scope(), el, { scale: 0.96 })`. `configure` uses the Web runtime policy. Framework component instances, `$el` discovery and generic compound-component refs are outside this contract.
 
 The returned `transition` object supplies `css: false`, enter/leave and cancellation hooks. Bind it to Vue's `Transition`; retain application hooks such as `@before-leave` and `@after-leave`. Recipes use the same keyframes and transitions as the imperative runtime and must have finite duration. The adapter has no solver or frame loop of its own.
 

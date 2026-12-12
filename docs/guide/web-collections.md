@@ -28,7 +28,7 @@ export default defineNuxtPlugin((nuxt) => {
 
 The factory is SSR safe and never emits hidden server styles. `runtime` optionally borrows a host context; `config` configures a self-owned context and `viewport` supplies defaults. A directive binding overrides those defaults. Replace the options object when changing the recipe. Unmount cancels pending attachment; disconnection disposes only this entrance. KeepAlive reactivation rebuilds unfinished/repeat entrances and preserves completed once history. A changed binding resets that history. A known ShadowRoot and its host are observed; arbitrary moves into an unrelated closed shadow tree are outside this adapter contract.
 
-`useWebMotion().use()` and transition enters also wait for real insertion; ref replacement, deactivation, cancellation and scope disposal cancel pending work. Imperative `animate()`, `set()` and `runtime.viewportEnter()` still require mounted targets. Async application setup belongs before the synchronous scope callback.
+`useWebMotion().use()` and transition enters also wait for real insertion; ref replacement, deactivation, cancellation and scope disposal cancel pending work. Imperative `animate()`, `set()` and `viewportEnter()` still require mounted targets. Async application setup belongs before the synchronous scope callback.
 
 For an opacity-only page transition whose async children change its height, declare a fixed `transform-origin: 0 0` on the page surface, as the Nuxt fixture does. The default percentage origin moves when the box grows. If a transform needs a responsive pivot, use the runtime’s `observeGeometry()` contract instead; actual attachment does not grant ownership of external geometry changes.
 
@@ -43,7 +43,7 @@ The packed Nuxt 4.6.3/Vue 3.5.44 consumer verifies SSR, history, detached insert
 `animateItems()` owns entrances for changing rows; it does not virtualize data or perform FLIP reordering. Keys are unique strings, finite numbers or object identities. DOM targets must also be unique and mounted in the runtime document. Validate the complete next collection before replacing ownership. In Vue, call `update()` after `nextTick()` or in a post-flush watcher.
 
 ```ts
-const rows = runtime.animateItems([{ key: item.id, target: rowElement }], 'fadeInUp', {
+const rows = animateItems(runtime, [{ key: item.id, target: rowElement }], 'fadeInUp', {
   root: scroller,
   once: true,
   duration: 400,
@@ -68,9 +68,10 @@ The default `once: false` follows native row reentry. With `once: true`, history
 ## Horizontal scroll in LTR and RTL {#horizontal}
 
 ```ts
-const offset = runtime.scrollValue(rail, { axis: 'x' })
+const offset = scrollValue(runtime, rail, { axis: 'x' })
 const progress = offset.to([0, 600], [0, 1])
-const link = runtime.scrollLinked(
+const link = scrollLinked(
+  runtime,
   rail,
   indicator,
   { scaleX: [0.02, 1] },

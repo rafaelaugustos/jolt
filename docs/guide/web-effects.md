@@ -10,16 +10,18 @@ Gradients paint above existing background images and restore only the styles the
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { gradient } from '@rafaelaugusto/jolt/web/effects'
+import { motionValue } from '@rafaelaugusto/jolt/web/values'
 const motion = createWebRuntime(document)
 const scope = motion.scope()
-const paint = scope.gradient(card, {
+const paint = gradient(scope, card, {
   type: 'radial',
   colors: ['#4135c2', '#f5cf8e'],
   center: { x: 0.3, y: 0.4 },
   radius: 0.7,
 })
 await paint.animate({ center: { x: 0.7 }, colors: ['#087e8b', '#ffe1b2'] }, 'snappy')
-const centerX = scope.motionValue(0.3)
+const centerX = motionValue(scope, 0.3)
 const unbind = paint.bind({ center: { x: centerX } })
 // unbind(); paint.stop(); paint.suspend(); paint.resume(); paint.dispose()
 ```
@@ -31,7 +33,7 @@ const unbind = paint.bind({ center: { x: centerX } })
 Start a linear or conic gradient at zero degrees. The handle can pause and resume between turns. Cancelling keeps the current angle. Reduced motion settles at the requested angle. Disposing the gradient releases the paint layer.
 
 ```ts
-const paint = scope.gradient(card, {
+const paint = gradient(scope, card, {
   type: 'linear',
   colors: ['#4135c2', '#ef647d'],
   angle: 0,
@@ -55,13 +57,13 @@ const turn = paint.animate(
 `shimmer()` adds a clipped decorative sweep. `loader()` supports `dots`, `bars` and `ring`; size is in CSS pixels. Both return callable cleanup handles with `pause`, `play`, `suspend`, `resume` and `dispose`. Temporary layers are inert and hidden from accessibility. They preserve application content, transforms and background. Supply loading labels and `aria-busy` in the application. Reduced motion hides the sweep and holds a static loader; document hiding pauses playback.
 
 ```ts
-const shimmer = scope.shimmer(placeholder, { duration: 1500 })
-const loader = scope.loader(indicator, { style: 'ring', color: '#f3be7c', size: 48 })
-shimmer.pause()
-shimmer.play()
-loader.pause()
-loader.play()
-// shimmer(); loader.dispose()
+const placeholderShimmer = shimmer(scope, placeholder, { duration: 1500 })
+const spinner = loader(scope, indicator, { style: 'ring', color: '#f3be7c', size: 48 })
+placeholderShimmer.pause()
+placeholderShimmer.play()
+spinner.pause()
+spinner.play()
+// placeholderShimmer(); spinner.dispose()
 ```
 
 <Clip name="web-loading-chromium" :width="900" caption="Chromium on macOS, English UI: actual clicks demonstrate playback, pause/resume, replacement, reduced motion and cleanup at original speed. Browser capture; no physical-device performance claim." />
@@ -71,8 +73,8 @@ loader.play()
 Origins are local CSS pixels. Reversal starts at the displayed circle. Conceal ends with `visibility: hidden`, retaining layout and the original DOM; reveal restores visibility. Move focus before concealing focused interactive content. An existing clip path is intersected through a temporary mask, preserving authored clipping. Resizing cancels the old circle and restores its owned styles.
 
 ```ts
-const hiding = scope.conceal(panel, { to: { x: 24, y: 24 }, duration: 600 })
-const showing = scope.reveal(panel, { from: { x: 24, y: 24 }, duration: 600 })
+const hiding = conceal(scope, panel, { to: { x: 24, y: 24 }, duration: 600 })
+const showing = reveal(scope, panel, { from: { x: 24, y: 24 }, duration: 600 })
 showing.pause()
 showing.progress = 0.5
 showing.play()
@@ -88,8 +90,8 @@ await showing
 Use a plain-text block or inline-block leaf with at most one Text node and 256 graphemes. Inline markup, editable controls, vertical writing and rotated/skewed/negative transforms are rejected. Positive axis-aligned transforms are supported. Resize, font changes and application text replacement cancel safely. Rolling snapshots are flattened and bounded to 2048 visible fragments; exceeding that budget rejects the next retarget before replacing the current animation. Tabular figures are temporary; use CSS `font-variant-numeric: tabular-nums` when the resting label must keep them.
 
 ```ts
-await scope.animateText(label, { by: 'word', duration: 400, stagger: 60, y: 12 })
-await scope.rollTo(amount, 12980.6, {
+await animateText(scope, label, { by: 'word', duration: 400, stagger: 60, y: 12 })
+await rollTo(scope, amount, 12980.6, {
   format: (value) =>
     value.toLocaleString('en-US', { style: 'currency', currency: 'USD' }),
   direction: 'auto',
@@ -110,10 +112,11 @@ A target accepts one owner per effect kind. Replacement within a runtime cleans 
 
 ```ts
 import { useWebMotion } from '@rafaelaugusto/jolt/web/vue'
+import { gradient, shimmer } from '@rafaelaugusto/jolt/web/effects'
 const motion = useWebMotion(elementRef)
 motion.use((scope, element) => {
-  scope.shimmer(element)
-  scope.gradient(element, { type: 'linear', colors: ['#4135c2', '#087e8b'] })
+  shimmer(scope, element)
+  gradient(scope, element, { type: 'linear', colors: ['#4135c2', '#087e8b'] })
 })
 ```
 

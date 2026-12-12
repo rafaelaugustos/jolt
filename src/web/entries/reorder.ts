@@ -1,0 +1,13 @@
+import { call, use, type WebMotion } from '../context.js'
+import { reorder as reorderInLists } from '../features/lists.js'
+import type { ReorderKey } from '../../core/reorder.js'
+import type { WebReorderOptions, WebReorder } from '../reorder.js'
+
+export function reorder<K extends ReorderKey>(
+  motion: WebMotion,
+  container: HTMLElement,
+  options: WebReorderOptions<K>,
+): WebReorder<K>
+export function reorder(motion: WebMotion, ...args: unknown[]) {
+  return use(motion, (runtime) => call(reorderInLists, runtime, args))
+}

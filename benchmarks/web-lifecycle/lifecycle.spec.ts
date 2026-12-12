@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import type {} from '../web-shared/features.js'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/?test')
@@ -26,11 +27,11 @@ const pointer = (page: Page, spring = false) =>
   page.evaluate((spring) => {
     const l = lifecycleLab
     l.scope = l.rt.scope()
-    l.pointer = l.scope.pointerFollow(l.region, {
+    l.pointer = jolt.pointerFollow(l.scope, l.region, {
       range: { x: [-80, 80], y: [-40, 40] },
       spring: spring ? { stiffness: 200, damping: 24 } : false,
     })
-    l.scope.bind(l.target, { x: l.pointer.x, y: l.pointer.y })
+    jolt.bind(l.scope, l.target, { x: l.pointer.x, y: l.pointer.y })
   }, spring)
 
 test('disposing one scope preserves borrowed values, a sibling binding and host press', async ({
@@ -38,14 +39,14 @@ test('disposing one scope preserves borrowed values, a sibling binding and host 
 }) => {
   await page.evaluate(() => {
     const l = lifecycleLab
-    l.value = l.rt.motionValue(15)
+    l.value = jolt.motionValue(l.rt, 15)
     l.scope = l.rt.scope()
     l.other = l.rt.scope()
     l.scope.borrow(l.value)
-    l.scope.bind(l.target, { x: l.value })
-    l.other.bind(l.sibling, { x: l.value })
+    jolt.bind(l.scope, l.target, { x: l.value })
+    jolt.bind(l.other, l.sibling, { x: l.value })
     l.rt.set(l.target, { scale: 1.1 })
-    l.rt.press(l.target, { scale: 0.96 })
+    jolt.press(l.rt, l.target, { scale: 0.96 })
     l.scope.dispose()
     l.value.set(60)
   })
@@ -72,11 +73,11 @@ test('stale scope cleanup cannot overwrite a newer binding or animation', async 
     const l = lifecycleLab
     l.scope = l.rt.scope()
     l.other = l.rt.scope()
-    const old = l.scope.motionValue(20),
-      current = l.other.motionValue(90)
-    l.scope.bind(l.target, { x: old })
+    const old = jolt.motionValue(l.scope, 20),
+      current = jolt.motionValue(l.other, 90)
+    jolt.bind(l.scope, l.target, { x: old })
     l.scope.animate(l.target, { y: 100 }, { duration: 5000 })
-    l.other.bind(l.target, { x: current })
+    jolt.bind(l.other, l.target, { x: current })
     l.animation = l.other.animate(l.target, { y: 30 }, { duration: 150 })
     l.scope.dispose()
   })
@@ -92,15 +93,15 @@ test('scope setup rolls back acquired resources and runtime disposal reaches nes
       const l = lifecycleLab
       try {
         l.rt.scope((scope) => {
-          scope.motionValue(1)
-          scope.pointerFollow(l.region)
+          jolt.motionValue(scope, 1)
+          jolt.pointerFollow(scope, l.region)
           throw new Error('rollback')
         })
       } catch {}
       const after = l.rt.inspect(l.target)
       l.scope = l.rt.scope()
       l.other = l.scope.scope()
-      l.other.motionValue(10)
+      jolt.motionValue(l.other, 10)
       l.rt.dispose()
       return {
         values: after.values,
@@ -119,12 +120,12 @@ test('scope suspension preserves manual pause and rebuilds use resources once', 
   const result = await page.evaluate(async () => {
     const l = lifecycleLab
     l.scope = l.rt.scope()
-    const input = l.scope.motionValue(0),
-      follower = l.scope.springValue(input)
+    const input = jolt.motionValue(l.scope, 0),
+      follower = jolt.springValue(l.scope, input)
     let setups = 0
     l.scope.use((s) => {
       setups++
-      s.bind(l.target, { x: follower })
+      jolt.bind(s, l.target, { x: follower })
     })
     follower.pause()
     l.scope.suspend()
@@ -180,14 +181,14 @@ test('pointer pixels, axis and nonzero rest have explicit semantics', async ({
 }) => {
   await page.evaluate(() => {
     const l = lifecycleLab
-    l.pointer = l.rt.pointerFollow(l.region, {
+    l.pointer = jolt.pointerFollow(l.rt, l.region, {
       coordinates: 'pixels',
       axis: 'x',
       range: { x: [-35, 35] },
       rest: { x: 5, y: 12 },
       spring: false,
     })
-    l.rt.bind(l.target, { x: l.pointer.x, y: l.pointer.y })
+    jolt.bind(l.rt, l.target, { x: l.pointer.x, y: l.pointer.y })
   })
   await move(page)
   expect(await page.evaluate(() => lifecycleLab.read())).toMatchObject({ x: 35, y: 12 })
@@ -224,7 +225,7 @@ test('pointer keeps press and finite pulse independent, without capturing activa
   await page.evaluate(() => {
     const l = lifecycleLab
     l.rt.set(l.target, { scale: 1.1 })
-    l.rt.press(l.target)
+    jolt.press(l.rt, l.target)
     l.target.onclick = () => {
       l.target.dataset.clicked = 'yes'
       l.rt.animate(l.target, 'pulse')
@@ -292,7 +293,7 @@ test('pointer refreshes resized regions and rejects rotated input spaces atomica
       l.scope!.dispose()
       l.region.style.rotate = '12deg'
       try {
-        l.rt.pointerFollow(l.region)
+        jolt.pointerFollow(l.rt, l.region)
         return ''
       } catch (error) {
         return String(error)
@@ -313,11 +314,11 @@ test('pointer removal and repeated teardown release values, listeners and frame 
     const l = lifecycleLab
     for (let i = 0; i < 30; i++) {
       const scope = l.rt.scope()
-      const p = scope.pointerFollow(l.region)
-      scope.bind(l.target, { x: p.x })
+      const p = jolt.pointerFollow(scope, l.region)
+      jolt.bind(scope, l.target, { x: p.x })
       scope.dispose()
     }
-    l.pointer = l.rt.pointerFollow(l.region)
+    l.pointer = jolt.pointerFollow(l.rt, l.region)
     l.region.remove()
   })
   await expect
@@ -340,7 +341,7 @@ test('viewport starts on actual visibility, staggers targets entering together a
 }) => {
   await page.evaluate(() => {
     const l = lifecycleLab
-    l.entrance = l.rt.viewportEnter(l.cards, {
+    l.entrance = jolt.viewportEnter(l.rt, l.cards, {
       root: l.scroller,
       threshold: 0.2,
       keyframes: { y: [40, 0], opacity: [0, 1] },
@@ -388,7 +389,7 @@ test('viewport staggers by arrival order under real scrolling', async ({ page })
       l.cards.length,
       ...l.scroller.querySelectorAll<HTMLElement>('.card'),
     )
-    l.entrance = l.rt.viewportEnter(l.cards, {
+    l.entrance = jolt.viewportEnter(l.rt, l.cards, {
       root: l.scroller,
       keyframes: { y: [40, 0] },
       transition: { duration: 600, ease: 'linear', stagger: 600 },
@@ -418,7 +419,7 @@ test('viewport repeat supports reentry and cancellation leaves readable content'
 }) => {
   await page.evaluate(() => {
     const l = lifecycleLab
-    l.entrance = l.rt.viewportEnter(l.cards, {
+    l.entrance = jolt.viewportEnter(l.rt, l.cards, {
       root: l.scroller,
       once: false,
       keyframes: { y: [50, 0], opacity: [0, 1] },
@@ -445,7 +446,7 @@ test('viewport disposal never completes over a newer owner and removes queued en
 }) => {
   await page.evaluate(() => {
     const l = lifecycleLab
-    l.entrance = l.rt.viewportEnter(l.cards, {
+    l.entrance = jolt.viewportEnter(l.rt, l.cards, {
       root: l.scroller,
       keyframes: { y: [40, 0], opacity: [0, 1] },
       transition: { duration: 2000, stagger: 200 },
@@ -477,8 +478,8 @@ test('viewport handles initially visible targets, reduced motion, removal and no
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.evaluate(() => {
     const l = lifecycleLab
-    l.entrance = l.rt.viewportEnter(l.target)
-    l.rt.viewportEnter(l.cards, { root: l.scroller })
+    l.entrance = jolt.viewportEnter(l.rt, l.target)
+    jolt.viewportEnter(l.rt, l.cards, { root: l.scroller })
     l.cards[2]!.remove()
   })
   await frames(page)
@@ -495,7 +496,7 @@ test('viewport handles initially visible targets, reduced motion, removal and no
         configurable: true,
         writable: true,
       })
-      const controller = l.rt.viewportEnter(l.sibling)
+      const controller = jolt.viewportEnter(l.rt, l.sibling)
       window.IntersectionObserver = original
       const result = { pending: controller.pending, visible: l.read(l.sibling).opacity }
       controller.dispose()
@@ -509,7 +510,7 @@ test('viewport live reduced motion finishes only its remaining channels', async 
 }) => {
   await page.evaluate(() => {
     const l = lifecycleLab
-    l.entrance = l.rt.viewportEnter(l.target, {
+    l.entrance = jolt.viewportEnter(l.rt, l.target, {
       keyframes: { y: [60, 0], opacity: [0, 1] },
       transition: { duration: 3000 },
     })
@@ -535,7 +536,7 @@ test('viewport rejects invalid recipes and observer configuration without resour
       { keyframes: 'missing-preset' },
     ])
       try {
-        l.rt.viewportEnter(l.cards, options)
+        jolt.viewportEnter(l.rt, l.cards, options)
       } catch (error) {
         errors.push(String(error))
       }
@@ -556,7 +557,7 @@ test('removing a viewport target during entry cancels without seeking a detached
   page.on('pageerror', (error) => errors.push(String(error)))
   await page.evaluate(() => {
     const l = lifecycleLab
-    l.entrance = l.rt.viewportEnter(l.target, { transition: { duration: 3000 } })
+    l.entrance = jolt.viewportEnter(l.rt, l.target, { transition: { duration: 3000 } })
   })
   await expect.poll(() => page.evaluate(() => lifecycleLab.entrance!.pending)).toBe(1)
   await page.evaluate(() => lifecycleLab.target.remove())
@@ -635,8 +636,8 @@ test('Vue borrowing a host runtime preserves host press and sibling resources', 
 }) => {
   await page.evaluate(() => {
     const l = lifecycleLab
-    l.value = l.rt.motionValue(0)
-    l.rt.bind(l.sibling, { x: l.value })
+    l.value = jolt.motionValue(l.rt, 0)
+    jolt.bind(l.rt, l.sibling, { x: l.value })
     l.vue = l.mountVue(true)
     l.rt.set(l.vue.target(), { scale: 1.1 })
   })

@@ -7,6 +7,7 @@ import type {
   WebImageEffect,
 } from '../../src/web/public.js'
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 
 const errors = new WeakMap<Page, string[]>()
 test.beforeEach(async ({ page }) => {
@@ -27,7 +28,7 @@ test('paused image owners cancel on source changes after setup has settled', asy
     await page.evaluate(async () => {
       const f = window.surfaces
       f.reset('image')
-      const e = f.runtime.imageEffect(f.photo, 'dissolve', {
+      const e = jolt.imageEffect(f.runtime, f.photo, 'dissolve', {
         to: f.destination,
         paused: true,
       })
@@ -45,8 +46,8 @@ test('live reduced motion pauses liquid and clears a bounded emitter without a b
     await page.evaluate(async () => {
       const f = window.surfaces
       f.reset('liquid')
-      const liquid = f.runtime.liquid(f.photo),
-        particles = f.runtime.particles(f.surface)
+      const liquid = jolt.liquid(f.runtime, f.photo),
+        particles = jolt.particles(f.runtime, f.surface)
       await new Promise((r) => setTimeout(r, 100))
       f.runtime.configure({ reducedMotion: 'always' })
       const hidden = {
@@ -94,7 +95,7 @@ test('image filters resolve with a base URL and in a shadow tree', async ({ page
     const image = document
       .querySelector('#shadow-host')!
       .shadowRoot!.querySelector('img')!
-    const e = f.runtime.liquid(image)
+    const e = jolt.liquid(f.runtime, image)
     f.scope.add(e)
     e.pause()
   })
@@ -110,7 +111,7 @@ test('external filter writes cancel running blur without overwriting the applica
   expect(
     await page.evaluate(async () => {
       const f = window.surfaces
-      const blur = f.runtime.blur(f.surface)
+      const blur = jolt.blur(f.runtime, f.surface)
       const a = blur.animate(1, { duration: 1000 })
       f.surface.style.filter = 'contrast(2)'
       return {
@@ -128,7 +129,7 @@ test('document hiding freezes continuous time and resumes without a burst of mis
   expect(
     await page.evaluate(async () => {
       const f = window.surfaces
-      const p = f.runtime.particles(f.surface, { rate: 100, lifetime: 1000 })
+      const p = jolt.particles(f.runtime, f.surface, { rate: 100, lifetime: 1000 })
       await new Promise((r) => setTimeout(r, 100))
       Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
       document.dispatchEvent(new Event('visibilitychange'))
@@ -222,7 +223,11 @@ test('particle options fail atomically and finite populations remain bounded aft
   expect(
     await page.evaluate(async () => {
       const { runtime, surface } = window.surfaces
-      const old = runtime.particles(surface, { rate: 100, lifetime: 100, duration: 100 })
+      const old = jolt.particles(runtime, surface, {
+        rate: 100,
+        lifetime: 100,
+        duration: 100,
+      })
       let rejected = 0
       for (const input of [
         { rate: Infinity },
@@ -232,7 +237,7 @@ test('particle options fail atomically and finite populations remain bounded aft
         { fadeOut: 1 },
       ]) {
         try {
-          runtime.particles(surface, input as never)
+          jolt.particles(runtime, surface, input as never)
         } catch {
           rejected++
         }
@@ -252,7 +257,7 @@ test('blur preserves existing filters, seeks and retargets the displayed intensi
   const result = await page.evaluate(async () => {
     const { runtime, surface } = window.surfaces
     surface.style.filter = 'brightness(0.8)'
-    const blur = runtime.blur(surface, { radius: 24 })
+    const blur = jolt.blur(runtime, surface, { radius: 24 })
     const first = blur.animate(1, { duration: 1000, ease: 'linear' })
     first.pause()
     first.progress = 0.4
@@ -284,10 +289,10 @@ test('blur never restores over external writes and backdrop reports its backend'
   expect(
     await page.evaluate(() => {
       const { runtime, surface } = window.surfaces
-      const blur = runtime.blur(surface, { amount: 0.8 })
+      const blur = jolt.blur(runtime, surface, { amount: 0.8 })
       surface.style.setProperty('filter', 'contrast(2)', 'important')
       blur.dispose()
-      const backdrop = runtime.blur(surface, { mode: 'backdrop', amount: 0.5 })
+      const backdrop = jolt.blur(runtime, surface, { mode: 'backdrop', amount: 0.5 })
       const backend = backdrop.snapshot().backend
       backdrop.dispose()
       return {
@@ -340,7 +345,10 @@ test('shape rejects mismatched morph topology before interrupting and set accept
   expect(
     await page.evaluate(async () => {
       const { runtime, surface, paths } = window.surfaces
-      const shape = runtime.shape(surface, { d: paths[0]!, viewBox: [0, 0, 100, 120] })
+      const shape = jolt.shape(runtime, surface, {
+        d: paths[0]!,
+        viewBox: [0, 0, 100, 120],
+      })
       const a = shape.animate({ d: paths[1]! }, { duration: 200 })
       a.pause()
       let error = false
@@ -411,7 +419,7 @@ test('dissolve renders both images at midpoint and commits only on forward succe
   const original = await page.locator('#photo').screenshot()
   await page.evaluate(() => {
     const f = window.surfaces
-    const e = f.runtime.imageEffect(f.photo, 'dissolve', {
+    const e = jolt.imageEffect(f.runtime, f.photo, 'dissolve', {
       to: f.destination,
       paused: true,
       duration: 1000,
@@ -441,7 +449,7 @@ test('dissolve renders both images at midpoint and commits only on forward succe
   expect(
     await page.evaluate(async () => {
       const f = window.surfaces
-      const e = f.runtime.imageEffect(f.photo, 'dissolve', {
+      const e = jolt.imageEffect(f.runtime, f.photo, 'dissolve', {
         to: f.destination,
         paused: true,
       })
@@ -459,7 +467,7 @@ test('pointer distortion uses real capture and restores touch styles on cancella
     const f = window.surfaces
     f.reset('image')
     f.scope.add(
-      f.runtime.imageEffect(f.photo, 'distortion', { amplitude: 60, radius: 200 }),
+      jolt.imageEffect(f.runtime, f.photo, 'distortion', { amplitude: 60, radius: 200 }),
     )
   })
   const original = await page.locator('#photo').screenshot()
@@ -486,15 +494,15 @@ test('image replacement and source changes cancel all owned resources', async ({
     await page.evaluate(async () => {
       const f = window.surfaces
       f.reset('image')
-      const a = f.runtime.liquid(f.photo)
+      const a = jolt.liquid(f.runtime, f.photo)
       let rejected = false
       try {
-        f.runtime.imageEffect(f.photo, 'ripple', { amplitude: -1 })
+        jolt.imageEffect(f.runtime, f.photo, 'ripple', { amplitude: -1 })
       } catch {
         rejected = true
       }
       const survived = !a.disposed
-      const b = f.runtime.imageEffect(f.photo, 'ripple', { duration: 2000 })
+      const b = jolt.imageEffect(f.runtime, f.photo, 'ripple', { duration: 2000 })
       const replaced = a.disposed
       f.photo.src = f.second
       await new Promise((r) => setTimeout(r, 100))
@@ -523,12 +531,12 @@ test('reduced motion suppresses decorations and commits dissolve content', async
       const f = window.surfaces
       f.reset('image')
       f.runtime.configure({ reducedMotion: 'always' })
-      const ripple = f.runtime.imageEffect(f.photo, 'ripple')
-      const dissolve = f.runtime.imageEffect(f.photo, 'dissolve', {
+      const ripple = jolt.imageEffect(f.runtime, f.photo, 'ripple')
+      const dissolve = jolt.imageEffect(f.runtime, f.photo, 'dissolve', {
         to: f.destination,
         paused: true,
       })
-      const confetti = f.runtime.confetti(f.surface)
+      const confetti = jolt.confetti(f.runtime, f.surface)
       return {
         ripple: await ripple.finished,
         reason: ripple.diagnostics.reason,
@@ -555,12 +563,12 @@ test('removing targets disposes every renderer and runtime tasks drain', async (
     await page.evaluate(async () => {
       const f = window.surfaces
       f.reset('liquid')
-      const liquid = f.runtime.liquid(f.photo)
-      const shape = f.runtime.shape(f.surface, {
+      const liquid = jolt.liquid(f.runtime, f.photo)
+      const shape = jolt.shape(f.runtime, f.surface, {
         d: f.paths[0]!,
         viewBox: [0, 0, 100, 120],
       })
-      const particles = f.runtime.particles(f.surface)
+      const particles = jolt.particles(f.runtime, f.surface)
       f.surface.remove()
       await new Promise((r) => setTimeout(r, 100))
       f.runtime.dispose()
@@ -579,10 +587,10 @@ test('independent runtimes cannot steal an effect target', async ({ page }) => {
     await page.evaluate(() => {
       const f = window.surfaces
       const other = f.createRuntime(document)
-      const p = f.runtime.particles(f.surface)
+      const p = jolt.particles(f.runtime, f.surface)
       let error = false
       try {
-        other.particles(f.surface)
+        jolt.particles(other, f.surface)
       } catch {
         error = true
       }

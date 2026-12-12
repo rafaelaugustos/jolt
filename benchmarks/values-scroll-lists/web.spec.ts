@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import type {} from '../web-shared/features.js'
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await page.waitForFunction(() => !!(window as any).lab)
@@ -173,7 +174,7 @@ test('eligible mapped scroll uses ScrollTimeline and singular scale uses the sch
     l.scene('scroll')
     const meter = document.getElementById('meter')!,
       viewport = document.getElementById('scroll')!
-    l.runtime.bind(meter, {
+    jolt.bind(l.runtime, meter, {
       x: l.scroll.to([0, 500], [0, 100]),
       scaleX: l.scroll.to([0, 500], [1, 1]),
     })
@@ -183,7 +184,7 @@ test('eligible mapped scroll uses ScrollTimeline and singular scale uses the sch
       x: new DOMMatrix(getComputedStyle(meter).transform).e,
       path: l.runtime.inspect(meter).execution,
     }
-    l.runtime.bind(meter, { scaleX: l.scroll.to([0, 500], [0, 1]) })
+    jolt.bind(l.runtime, meter, { scaleX: l.scroll.to([0, 500], [0, 1]) })
     await new Promise((resolve) => setTimeout(resolve, 100))
     return {
       eligible,
@@ -241,7 +242,7 @@ test('virtualizer notifies before recycling an animated element and removes its 
         )
       },
     }
-    const controller = runtime.listChanges(container, {
+    const controller = jolt.listChanges(runtime, container, {
       key: (item: { id: number }) => item.id,
       adapter,
       move: { duration: 700 },

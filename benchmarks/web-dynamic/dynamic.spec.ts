@@ -4,6 +4,7 @@ test.afterEach(async ({ page }) => {
   expect(errors.get(page) ?? []).toEqual([])
 })
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 test.beforeEach(async ({ page }) => {
   const seen: string[] = []
   errors.set(page, seen)
@@ -21,8 +22,8 @@ test('numeric bindings coexist with finite channels and stale unbind cannot recl
   page,
 }) => {
   const result = await page.evaluate(async () => {
-    values.x = rt.motionValue(0)
-    binding = rt.bind(target, { x: values.x })
+    values.x = jolt.motionValue(rt, 0)
+    binding = jolt.bind(rt, target, { x: values.x })
     const other = rt.animate(
       target,
       { y: 80, scale: 1.2 },
@@ -53,12 +54,12 @@ test('rejects cross-context binding atomically and releases disposed inputs', as
   page,
 }) => {
   const result = await page.evaluate(async () => {
-    values.x = rt.motionValue(20)
-    binding = rt.bind(target, { x: values.x })
+    values.x = jolt.motionValue(rt, 20)
+    binding = jolt.bind(rt, target, { x: values.x })
     const foreign = lab.createWebRuntime(document)
     let rejected = false
     try {
-      rt.bind(target, { x: values.x, y: foreign.motionValue(9) })
+      jolt.bind(rt, target, { x: values.x, y: jolt.motionValue(foreign, 9) })
     } catch {
       rejected = true
     }
@@ -79,9 +80,9 @@ test('continuous spring retargets, pauses, settles and honors live reduced motio
   page,
 }) => {
   await page.evaluate(() => {
-    values.x = rt.motionValue(0)
-    spring = rt.springValue(values.x, { stiffness: 170, damping: 18 })
-    binding = rt.bind(target, { x: spring })
+    values.x = jolt.motionValue(rt, 0)
+    spring = jolt.springValue(rt, values.x, { stiffness: 170, damping: 18 })
+    binding = jolt.bind(rt, target, { x: spring })
     values.x.set(180)
   })
   await expect
@@ -115,8 +116,8 @@ test('real pointer drag composes press, releases to WAAPI, can be caught and sto
 }) => {
   await page.evaluate(() => {
     rt.set(target, { scale: 1.1 })
-    rt.press(target)
-    drag = rt.drag(target, {
+    jolt.press(rt, target)
+    drag = jolt.drag(rt, target, {
       axis: 'x',
       bounds: { left: -20, right: 220 },
       snap: { x: [0, 160] },
@@ -160,7 +161,7 @@ test('disabling and detaching during drag cancels capture and releases all targe
   page,
 }) => {
   await page.evaluate(() => {
-    drag = rt.drag(target, { axis: 'x' })
+    drag = jolt.drag(rt, target, { axis: 'x' })
   })
   await page.locator('.test-target').hover()
   await page.mouse.down()
@@ -189,7 +190,7 @@ test('rejects transformed ancestor coordinates before modifying input styles', a
     parent.append(target)
     let message = ''
     try {
-      rt.drag(target)
+      jolt.drag(rt, target)
     } catch (e) {
       message = String(e)
     }
@@ -211,11 +212,11 @@ test('partial replacement preserves the other live channel and held press contri
   page,
 }) => {
   const state = await page.evaluate(async () => {
-    values.x = rt.motionValue(20)
-    values.y = rt.motionValue(30)
-    binding = rt.bind(target, { x: values.x, y: values.y })
+    values.x = jolt.motionValue(rt, 20)
+    values.y = jolt.motionValue(rt, 30)
+    binding = jolt.bind(rt, target, { x: values.x, y: values.y })
     rt.set(target, { scale: 1.1 })
-    const feedback = rt.press(target)
+    const feedback = jolt.press(rt, target)
     await rt.animate(target, { x: 90 }, { duration: 80 })
     values.x.set(-200)
     values.y.set(60)
@@ -231,13 +232,13 @@ test('context disposal settles finite controls and drops input listeners and sch
   page,
 }) => {
   const state = await page.evaluate(async () => {
-    values.x = rt.motionValue(0)
-    spring = rt.springValue(values.x)
-    rt.bind(target, { x: spring })
+    values.x = jolt.motionValue(rt, 0)
+    spring = jolt.springValue(rt, values.x)
+    jolt.bind(rt, target, { x: spring })
     values.x.set(300)
     const finite = rt.animate(target, { y: 100 }, { duration: 1000 })
-    rt.press(target)
-    drag = rt.drag(target, { axis: 'y' })
+    jolt.press(rt, target)
+    drag = jolt.drag(rt, target, { axis: 'y' })
     rt.dispose()
     rt.dispose()
     const result = await finite.finished
@@ -265,7 +266,7 @@ test('held drag cancellation preserves unrelated animation and does not snap', a
   page,
 }) => {
   await page.evaluate(() => {
-    drag = rt.drag(target, { axis: 'x', snap: { x: [0] } })
+    drag = jolt.drag(rt, target, { axis: 'x', snap: { x: [0] } })
     target.addEventListener('pointerdown', (event) => {
       target.dataset.pointer = String(event.pointerId)
     })
@@ -294,7 +295,7 @@ test('a newer application owner cancels a held drag without old cleanup restorin
   page,
 }) => {
   await page.evaluate(() => {
-    drag = rt.drag(target, { axis: 'x' })
+    drag = jolt.drag(rt, target, { axis: 'x' })
   })
   await page.locator('.test-target').hover()
   await page.mouse.down()
@@ -309,7 +310,7 @@ test('a drag suppresses only its generated click, while taps and keyboard clicks
   page,
 }) => {
   await page.evaluate(() => {
-    drag = rt.drag(target, { axis: 'x' })
+    drag = jolt.drag(rt, target, { axis: 'x' })
     target.dataset.clicks = '0'
     target.addEventListener('click', () => {
       target.dataset.clicks = String(Number(target.dataset.clicks) + 1)
@@ -334,9 +335,9 @@ test('hidden-time policy freezes continuous state and resumes without a catch-up
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))
   await page.evaluate(setup)
   await page.evaluate(() => {
-    values.x = rt.motionValue(0)
-    spring = rt.springValue(values.x, { stiffness: 100, damping: 10 })
-    rt.bind(target, { x: spring })
+    values.x = jolt.motionValue(rt, 0)
+    spring = jolt.springValue(rt, values.x, { stiffness: 100, damping: 10 })
+    jolt.bind(rt, target, { x: spring })
     values.x.set(150)
   })
   await page.clock.runFor(70)
@@ -365,12 +366,12 @@ test('repeated bindings and spring disposal leave no retained context work', asy
   const state = await page.evaluate(async () => {
     for (let i = 0; i < 40; i++) {
       const element = lab.makeTarget(),
-        input = rt.motionValue(0),
-        follow = rt.springValue(input)
-      rt.bind(element, { x: follow })
+        input = jolt.motionValue(rt, 0),
+        follow = jolt.springValue(rt, input)
+      jolt.bind(rt, element, { x: follow })
       input.set(100)
-      rt.press(element)
-      rt.drag(element, { axis: 'y' })
+      jolt.press(rt, element)
+      jolt.drag(rt, element, { axis: 'y' })
       await new Promise(requestAnimationFrame)
       rt.release(element)
       element.remove()
@@ -398,7 +399,7 @@ test('touch scroll takeover cancels horizontal drag and leaves native vertical s
   )
   await page.evaluate(() => {
     document.body.style.paddingBottom = '1500px'
-    drag = rt.drag(target, { axis: 'x' })
+    drag = jolt.drag(rt, target, { axis: 'x' })
   })
   const box = await page.locator('.test-target').boundingBox()
   const session = await context.newCDPSession(page)
@@ -437,7 +438,7 @@ test('release transfers input position and nonzero velocity into the finite spri
       },
       { once: true },
     )
-    drag = rt.drag(target, {
+    drag = jolt.drag(rt, target, {
       axis: 'x',
       snap: { x: [200] },
       spring: { stiffness: 150, damping: 18 },
@@ -483,14 +484,14 @@ test('a shared input drives 32 followers and the scheduler returns to idle', asy
   page,
 }, info) => {
   const result = await page.evaluate(async () => {
-    const source = rt.motionValue(0),
+    const source = jolt.motionValue(rt, 0),
       targets: HTMLElement[] = [],
       followers = []
     const start = performance.now()
     for (let i = 0; i < 32; i++) {
       const el = lab.makeTarget()
-      const follow = rt.springValue(source, { stiffness: 240, damping: 30 })
-      rt.bind(el, { x: follow })
+      const follow = jolt.springValue(rt, source, { stiffness: 240, damping: 30 })
+      jolt.bind(rt, el, { x: follow })
       targets.push(el)
       followers.push(follow)
     }

@@ -4,6 +4,9 @@ import {
   type PlaybackAnimation,
 } from '../../src/web/index.js'
 import { createTrack, resolveTransition } from '../../src/core/index.js'
+import { exposeFeatures } from '../web-shared/features.js'
+
+exposeFeatures()
 
 const makeTarget = (css = '') => {
   const target = document.createElement('div')

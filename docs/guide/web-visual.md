@@ -14,6 +14,7 @@ Color mappings are target-independent: pass resolved colors rather than target C
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { bind, motionValue, springValue } from '@rafaelaugusto/jolt/web/values'
 const motion = createWebRuntime(document)
 motion.animate(
   card,
@@ -27,9 +28,9 @@ motion.animate(
   'snappy',
 )
 
-const input = motion.motionValue(0)
-const follower = motion.springValue(input)
-const paint = motion.bind(card, {
+const input = motionValue(motion, 0)
+const follower = springValue(motion, input)
+const paint = bind(motion, card, {
   backgroundColor: follower.to([0, 1], ['#7655e8', '#ed8b46']),
   borderRadius: follower.to([0, 1], [12, 64]),
 })
@@ -47,7 +48,8 @@ The mutation runs synchronously after capture; queued framework microtasks run b
 `animateLayout()` captures the container’s direct HTMLElement children by identity, applies the mutation, then measures on the next frame. It animates inverse position and size through private transform contributions, preserving application/press motion, static 2D transforms and origins. New children can fade in; removed children leave immediately. `size: false` disables size inversion and `enter: false` disables insertion motion. A replacement recaptures the current visual pose. `stop()` removes its inverse transforms and keeps the mutated layout. The handle offers `finished` and `stop()`, not intrinsic-size or playback controls. Projective/singular geometry has no supported 2D inverse.
 
 ```ts
-const size = motion.animateSize(
+const size = animateSize(
+  motion,
   card,
   { width: 420, height: 'auto' },
   () => {
@@ -59,7 +61,8 @@ size.pause()
 size.play()
 await size.finished
 
-const layout = motion.animateLayout(
+const layout = animateLayout(
+  motion,
   list,
   () => {
     list.append(list.firstElementChild!)
@@ -80,8 +83,9 @@ await layout.finished
 Pause, resume, stop and `progress` retain the finite playback contract. A paused endpoint can rewind. Replacing one channel or calling `set()` on a numeric value leaves the scene’s other tracks running; its old handle cannot reclaim the replacement and eventually resolves `false`. Numeric-value observation needs the shared scheduler, while eligible element-only scenes retain WAAPI playback.
 
 ```ts
-const progress = motion.motionValue(0)
-const scene = motion.seekableTimeline(
+const progress = motionValue(motion, 0)
+const scene = seekableTimeline(
+  motion,
   [
     {
       target: card,

@@ -10,16 +10,18 @@
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { gradient } from '@rafaelaugusto/jolt/web/effects'
+import { motionValue } from '@rafaelaugusto/jolt/web/values'
 const motion = createWebRuntime(document)
 const scope = motion.scope()
-const paint = scope.gradient(card, {
+const paint = gradient(scope, card, {
   type: 'radial',
   colors: ['#4135c2', '#f5cf8e'],
   center: { x: 0.3, y: 0.4 },
   radius: 0.7,
 })
 await paint.animate({ center: { x: 0.7 }, colors: ['#087e8b', '#ffe1b2'] }, 'snappy')
-const centerX = scope.motionValue(0.3)
+const centerX = motionValue(scope, 0.3)
 const unbind = paint.bind({ center: { x: centerX } })
 // unbind(); paint.stop(); paint.suspend(); paint.resume(); paint.dispose()
 ```
@@ -31,7 +33,7 @@ const unbind = paint.bind({ center: { x: centerX } })
 将线性或锥形渐变的初始角度设为零。播放句柄支持暂停与继续。取消时保留当前角度，开启减少动态效果时停在目标角度。销毁渐变会释放绘制层。
 
 ```ts
-const paint = scope.gradient(card, {
+const paint = gradient(scope, card, {
   type: 'linear',
   colors: ['#4135c2', '#ef647d'],
   angle: 0,
@@ -55,13 +57,13 @@ const turn = paint.animate(
 `shimmer()` 添加裁剪后的装饰性光带。`loader()` 支持 `dots`、`bars` 和 `ring`，大小使用 CSS 像素。两者返回可调用的清理句柄，带有 `pause`、`play`、`suspend`、`resume` 和 `dispose`。临时图层不可交互，并从无障碍树中隐藏。应用内容、变换和背景保持不变。加载标签与 `aria-busy` 由应用提供。减少动态效果时隐藏光带并显示静态加载图形；文档隐藏时暂停播放。
 
 ```ts
-const shimmer = scope.shimmer(placeholder, { duration: 1500 })
-const loader = scope.loader(indicator, { style: 'ring', color: '#f3be7c', size: 48 })
-shimmer.pause()
-shimmer.play()
-loader.pause()
-loader.play()
-// shimmer(); loader.dispose()
+const placeholderShimmer = shimmer(scope, placeholder, { duration: 1500 })
+const spinner = loader(scope, indicator, { style: 'ring', color: '#f3be7c', size: 48 })
+placeholderShimmer.pause()
+placeholderShimmer.play()
+spinner.pause()
+spinner.play()
+// placeholderShimmer(); spinner.dispose()
 ```
 
 <Clip name="web-loading-chromium" :width="900" caption="macOS 上的 Chromium，英文界面：真实点击展示播放、暂停/继续、替换、减少动态效果和清理，保持原始速度。浏览器录制，不代表物理设备性能。" />
@@ -71,8 +73,8 @@ loader.play()
 原点使用局部 CSS 像素。反向播放从当前可见圆形开始。Conceal 最终设置 `visibility: hidden`，保留布局和原始 DOM；reveal 恢复可见性。隐藏拥有焦点的交互内容前，应先移动焦点。已有 clip path 通过临时遮罩求交保留。尺寸变化会取消旧圆形并恢复其样式。
 
 ```ts
-const hiding = scope.conceal(panel, { to: { x: 24, y: 24 }, duration: 600 })
-const showing = scope.reveal(panel, { from: { x: 24, y: 24 }, duration: 600 })
+const hiding = conceal(scope, panel, { to: { x: 24, y: 24 }, duration: 600 })
+const showing = reveal(scope, panel, { from: { x: 24, y: 24 }, duration: 600 })
 showing.pause()
 showing.progress = 0.5
 showing.play()
@@ -88,8 +90,8 @@ await showing
 使用纯文本 block 或 inline-block 叶节点，最多一个 Text 节点和 256 个字素。不支持内部标记、可编辑控件、竖排文字以及旋转、倾斜或负缩放。支持正向轴对齐变换。尺寸、字体或应用文本变化会安全取消。滚动快照被扁平化，最多保留 2048 个可见片段；超出预算会在替换当前动画前拒绝新目标。等宽数字样式是临时的；若静止时也需要保留，请使用 CSS `font-variant-numeric: tabular-nums`。
 
 ```ts
-await scope.animateText(label, { by: 'word', duration: 400, stagger: 60, y: 12 })
-await scope.rollTo(amount, 12980.6, {
+await animateText(scope, label, { by: 'word', duration: 400, stagger: 60, y: 12 })
+await rollTo(scope, amount, 12980.6, {
   format: (value) =>
     value.toLocaleString('en-US', { style: 'currency', currency: 'USD' }),
   direction: 'auto',
@@ -110,10 +112,11 @@ await scope.rollTo(amount, 12980.6, {
 
 ```ts
 import { useWebMotion } from '@rafaelaugusto/jolt/web/vue'
+import { gradient, shimmer } from '@rafaelaugusto/jolt/web/effects'
 const motion = useWebMotion(elementRef)
 motion.use((scope, element) => {
-  scope.shimmer(element)
-  scope.gradient(element, { type: 'linear', colors: ['#4135c2', '#087e8b'] })
+  shimmer(scope, element)
+  gradient(scope, element, { type: 'linear', colors: ['#4135c2', '#087e8b'] })
 })
 ```
 

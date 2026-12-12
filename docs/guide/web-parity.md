@@ -34,7 +34,7 @@ const fall = scope.animate(
 fall.pause()
 fall.progress = 0.3
 fall.play()
-const height = scope.motionValue(0)
+const height = motionValue(scope, 0)
 scope.animate(height, 280, { type: 'gravity', velocity: -600 })
 ```
 
@@ -46,8 +46,8 @@ scope.animate(height, 280, { type: 'gravity', velocity: -600 })
 `haptic()` returns `backend: 'vibration' | 'none'` and `status: 'requested' | 'unavailable' | 'blocked' | 'disabled'`. A requested result acknowledges the browser request, not hardware output. The [Vibration API](https://www.w3.org/TR/vibration/) provides short duration hints (10/20/30 ms), not native light/medium/heavy intensity equivalence. A visible document and prior user activation are required; reduced motion suppresses requests. There is no forced vibration fallback. Press feedback fires once on accepted contact or keyboard press; disabled/loading controls do not fire. Animation cues default to arrival; optional increasing `times` are in `(0, 1]` after the initial delay. Pause reschedules cues; seeking consumes skipped cues, interruption cancels them, and cues over 100 ms late are dropped.
 
 ```ts
-const result = motion.haptic('light')
-scope.press(button, { scale: 0.96 }, { haptic: 'light' })
+const result = haptic(motion, 'light')
+press(scope, button, { scale: 0.96 }, { haptic: 'light' })
 scope.animate(
   card,
   { x: 240 },
@@ -66,9 +66,9 @@ scope.animate(
 `sensor('rotation')` exposes relative XYZ **radians**, a normalized Hamilton quaternion (`xyzw`) and `recenter()`. `sensor('gravity')` exposes downward gravitational acceleration in **m/s²**; a flat face-up device has negative Z. Gravity is linear acceleration minus acceleration including gravity; if either reading is absent, Jolt does not substitute total acceleration. Coordinates default to the screen interface; `device` retains device axes. The [Device Orientation and Motion API](https://www.w3.org/TR/orientation-event/) requires a secure context and may require permission. Call `requestPermission()` directly from user input; construction and resume never prompt. API presence is not hardware availability: `available` becomes true after a valid sample, while a two-second wait without usable data reports `unavailable` / `no-data`. States also include `permission-required`, `denied`, `idle`, `starting`, `active`, `paused` and `disposed`. Snapshot timestamps are monotonic browser event timestamps, not promised hardware timestamps. `interval: 'auto' | 5–1000` throttles delivered readings; it does not configure hardware frequency. Binding or subscription demand starts acquisition, shared per event/document. Removing the last consumer, scope suspension, backgrounding, reduced motion and disposal stop it. Rotation preserves its relative pose across restart. Use `reducedMotion: 'continue'` only for intentional nondecorative input.
 
 ```ts
-const rotation = scope.sensor('rotation')
-const gravity = scope.sensor('gravity', { coordinates: 'interface' })
-scope.bind(card, {
+const rotation = sensor(scope, 'rotation')
+const gravity = sensor(scope, 'gravity', { coordinates: 'interface' })
+bind(scope, card, {
   rotate: scope.map(rotation.z, [-Math.PI, Math.PI], [-180, 180]),
   x: scope.map(gravity.x, [-10, 10], [-80, 80]),
 })
@@ -88,7 +88,7 @@ console.log(gravity.snapshot())
 `glass()` returns `set`, `animate`, `stop`, `suspend`, `resume`, `dispose` and `snapshot`. The actual backend is `css-backdrop-filter` or `solid`. Missing support, reduced transparency and forced colors select a solid fallback; captions and capability reporting never claim UIKit Liquid Glass refraction or fusion. Filtering affects the backdrop, leaving child controls interactive. Intensity is `[0, 1]`, radius is `1–64` CSS pixels. Disposal restores only styles still owned by the effect, preserving application writes. Do not assign another blur/glass owner to the same backdrop channel.
 
 ```ts
-const surface = scope.glass(panel, {
+const surface = glass(scope, panel, {
   amount: 0.7,
   radius: 24,
   tint: 'rgba(30, 38, 58, 0.35)',
@@ -106,7 +106,7 @@ console.log(surface.snapshot().backend)
 `interactiveNavigation()` uses the existing gesture engine and a private translation layer. A horizontal gesture starts within 32 CSS pixels of the leading edge by default; vertical gestures use the whole surface. Release position and velocity choose cancellation or exit. A spring settles from the current pose and velocity, then `commit` calls the application router exactly once. Returning `false`, rejecting or timing out rolls the view back. `cancel()` reverses an in-flight exit; `back()` supplies a keyboard/button path. The router must honor its abort signal and resolve after route commitment. Jolt cannot undo an application route that already changed, and does not intercept browser history, implement OS predictive back or manage route focus automatically. Scope disposal removes its own contribution and input handlers.
 
 ```ts
-const backGesture = scope.interactiveNavigation(page, {
+const backGesture = interactiveNavigation(scope, page, {
   axis: 'x',
   edgeWidth: 32,
   canBegin: () => !editorIsBusy(),
@@ -125,7 +125,9 @@ backButton.onclick = () => backGesture.back()
 
 ```ts
 import { resolveListTarget } from '@rafaelaugusto/jolt/web'
-const entry = scope.sharedNavigationEntry(region, {
+import { sharedNavigationEntry } from '@rafaelaugusto/jolt/web/shared-navigation'
+import { zoomable } from '@rafaelaugusto/jolt/web/zoom'
+const entry = sharedNavigationEntry(scope, region, {
   tag: photoKey,
   source: () => thumbnailForKey(photoKey),
   detail: () => detailImage,
@@ -144,7 +146,7 @@ const entry = scope.sharedNavigationEntry(region, {
   },
 })
 await entry.open(({ animated, signal }) => showPhoto({ animated, signal }))
-scope.zoomable(detailImage, {
+zoomable(scope, detailImage, {
   viewport,
   onDismiss: (intent) => {
     void entry.returnFrom(intent)

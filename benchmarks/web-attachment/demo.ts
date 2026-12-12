@@ -1,4 +1,7 @@
 import { createWebRuntime } from '../../src/web/public.js'
+import { press } from '../../src/web/entries/press.js'
+import { animateItems } from '../../src/web/entries/lists.js'
+import { scrollValue, scrollLinked } from '../../src/web/entries/scroll.js'
 const mode = new URLSearchParams(location.search).get('demo') ?? 'items'
 document.head.insertAdjacentHTML(
   'beforeend',
@@ -19,11 +22,12 @@ if (mode === 'items') {
     target.className = 'card'
     target.innerHTML = `<strong>Item ${String(key).padStart(2, '0')}</strong><span>Press ↗</span>`
     host.append(target)
-    runtime.press(target)
+    press(runtime, target)
     return { key, target }
   }
   const rows = Array.from({ length: 3 }, make)
-  const items = runtime.animateItems(
+  const items = animateItems(
+    runtime,
     rows,
     { opacity: [0.15, 1], x: [-40, 0] },
     { duration: 700, ease: 'easeOut', root: host, once: true },
@@ -61,9 +65,10 @@ if (mode === 'items') {
     { length: 6 },
     (_, i) => `<div class="chapter">Chapter ${i + 1}<br>→</div>`,
   ).join('')
-  const input = runtime.scrollValue(rail, { axis: 'x' })
+  const input = scrollValue(runtime, rail, { axis: 'x' })
   const maximum = rail.scrollWidth - rail.clientWidth
-  const link = runtime.scrollLinked(
+  const link = scrollLinked(
+    runtime,
     rail,
     progress,
     { scaleX: [0.02, 1] },

@@ -4,6 +4,8 @@ import type { WebReadableValue } from './value.js'
 import type { WebSpringOptions } from './spring-value.js'
 import { pointerPoint, resolvePointerOptions } from '../core/pointer.js'
 import { renderedAncestors } from './geometry.js'
+import { use } from './context.js'
+import { motionValue, springValue } from './features/values.js'
 
 export interface WebPointerOptions {
   axis?: 'x' | 'y' | 'both'
@@ -84,23 +86,27 @@ export function createPointerFollow(
   // Spring validation and allocation are transactional, before listeners attach.
   const resources = host.runtime.scope()
   let raw: {
-    x: ReturnType<WebRuntime['motionValue']>
-    y: ReturnType<WebRuntime['motionValue']>
-    presence: ReturnType<WebRuntime['motionValue']>
+    x: import('./value.js').WebMotionValue
+    y: import('./value.js').WebMotionValue
+    presence: import('./value.js').WebMotionValue
   }
   let output: { x: WebReadableValue; y: WebReadableValue }
   try {
     raw = {
-      x: resources.motionValue(rest.x),
-      y: resources.motionValue(rest.y),
-      presence: resources.motionValue(0),
+      x: use(resources, (runtime) => motionValue(runtime, rest.x)),
+      y: use(resources, (runtime) => motionValue(runtime, rest.y)),
+      presence: use(resources, (runtime) => motionValue(runtime, 0)),
     }
     output =
       input.spring === false
         ? raw
         : {
-            x: resources.springValue(raw.x, { ...input.spring, initial: rest.x }),
-            y: resources.springValue(raw.y, { ...input.spring, initial: rest.y }),
+            x: use(resources, (runtime) =>
+              springValue(runtime, raw.x, { ...input.spring, initial: rest.x }),
+            ),
+            y: use(resources, (runtime) =>
+              springValue(runtime, raw.y, { ...input.spring, initial: rest.y }),
+            ),
           }
   } catch (error) {
     resources.dispose()

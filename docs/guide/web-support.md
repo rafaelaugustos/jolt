@@ -12,15 +12,15 @@ Since **0.1.0-rc.6**, `@rafaelaugusto/jolt/web` includes numeric mappings, geome
 
 ```ts
 const motion = createWebRuntime(document)
-const input = motion.motionValue(0)
+const input = motionValue(motion, 0)
 const mapped = input.to([0, 100], [0, 200])
-const follower = motion.springValue(mapped)
-const binding = motion.bind(card, {
+const follower = springValue(motion, mapped)
+const binding = bind(motion, card, {
   x: follower,
   scale: input.to([0, 100], [1, 1.2]),
   opacity: input.to([0, 100], [0.4, 1]),
 })
-motion.press(card)
+press(motion, card)
 input.set(50) // Application scale 1.1; held default press multiplies it by 0.96.
 ```
 
@@ -49,7 +49,8 @@ The static CSS baseline remains fixed. Class replacement, external transform/opa
 ## Vertical scroll {#scroll}
 
 ```ts
-const linked = motion.scrollLinked(
+const linked = scrollLinked(
+  motion,
   scroller,
   card,
   {
@@ -62,7 +63,7 @@ const linked = motion.scrollLinked(
 // linked.execution: 'scroll-timeline' | 'scheduler' | 'released'
 // linked.refresh(); linked.dispose()
 
-const scroll = motion.scrollValue(scroller) // Omit for this runtime's Document.
+const scroll = scrollValue(motion, scroller) // Omit for this runtime's Document.
 const progress = scroll.to([0, 400], [0, 1])
 // Binding/observing progress uses the scheduler. It may also feed springValue().
 // scroll.refresh(); scroll.dispose()
@@ -90,7 +91,8 @@ Run `npm run web:support:typecheck` and `npm run web:support:test`. The suite ch
 Available since **0.1.0-rc.11**. Replace manual range calculations and observer-driven link recreation with a layout anchor:
 
 ```ts
-const linked = motion.scrollLinked(
+const linked = scrollLinked(
+  motion,
   document,
   ribbon,
   { x: [0, -220] },

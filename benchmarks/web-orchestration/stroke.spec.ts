@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import type {} from './fixture.js'
+import type {} from '../web-shared/features.js'
 const errors = new WeakMap<Page, string[]>()
 test.beforeEach(async ({ page }) => {
   errors.set(page, [])
@@ -21,9 +22,9 @@ test('SVG drawing measures authored length and shares progress with playback con
   const out = await page.evaluate(async () => {
     const path = lab.makePath()
     path.setAttribute('pathLength', '10')
-    const drawing = rt.drawPath(path, { progress: 0 }),
+    const drawing = jolt.drawPath(rt, path, { progress: 0 }),
       animation = drawing.animate(1, { duration: 1000, ease: 'linear' })
-    const progress = rt.playbackProgress(animation)
+    const progress = jolt.playbackProgress(rt, animation)
     animation.pause()
     animation.progress = 0.4
     await new Promise<void>((r) => requestAnimationFrame(() => r()))
@@ -61,7 +62,7 @@ test('reversing an unfinished stroke inherits its presentation and stale handles
 }) => {
   const out = await page.evaluate(async () => {
     const path = lab.makePath(),
-      drawing = rt.drawPath(path, { progress: 0 })
+      drawing = jolt.drawPath(rt, path, { progress: 0 })
     const forward = drawing.animate(1, { duration: 1000, ease: 'linear' })
     forward.pause()
     forward.progress = 0.6
@@ -99,7 +100,7 @@ test('geometry refresh preserves the paused normalized position and the existing
 }) => {
   const out = await page.evaluate(async () => {
     const path = lab.makePath(),
-      drawing = rt.drawPath(path, { progress: 0 }),
+      drawing = jolt.drawPath(rt, path, { progress: 0 }),
       a = drawing.animate(1, { duration: 1000, ease: 'linear' })
     a.pause()
     a.progress = 0.25
@@ -131,11 +132,11 @@ test('drawings restore authored styles and preserve newer owners and external in
     path.style.strokeDashoffset = '2'
     path.style.strokeOpacity = '.7'
     const original = path.style.strokeDasharray
-    const first = rt.drawPath(path, { progress: 0 }),
+    const first = jolt.drawPath(rt, path, { progress: 0 }),
       a = first.animate(1, { duration: 1000 })
     a.pause()
     a.progress = 0.4
-    const second = rt.drawPath(path),
+    const second = jolt.drawPath(rt, path),
       before = second.snapshot().progress
     first.dispose()
     a.stop()
@@ -170,8 +171,8 @@ test('scope disposal cancels drawings without touching another path, including s
     const scope = rt.scope(),
       path = lab.makePath(),
       other = lab.makePath()
-    const drawing = scope.drawPath(path, { progress: 0 }),
-      sibling = rt.drawPath(other, { progress: 0 })
+    const drawing = jolt.drawPath(scope, path, { progress: 0 }),
+      sibling = jolt.drawPath(rt, other, { progress: 0 })
     const a = drawing.animate(1, { duration: 1000 }),
       b = sibling.animate(1, { duration: 1000 })
     b.pause()
@@ -199,7 +200,7 @@ test('stroke playback composes with imperative timelines, pause and progress obs
 }) => {
   const out = await page.evaluate(async () => {
     const path = lab.makePath(),
-      drawing = rt.drawPath(path, { progress: 0 })
+      drawing = jolt.drawPath(rt, path, { progress: 0 })
     let a: ReturnType<typeof drawing.animate> | undefined
     const timeline = rt.timeline([
       {
@@ -215,7 +216,7 @@ test('stroke playback composes with imperative timelines, pause and progress obs
     const held = drawing.snapshot().progress
     await new Promise((r) => setTimeout(r, 100))
     const frozen = drawing.snapshot().progress
-    const p = rt.playbackProgress(a!)
+    const p = jolt.playbackProgress(rt, a!)
     timeline.play()
     const done = await timeline.finished
     return { held, frozen, done, progress: p.get(), x: rt.inspect(target).pose!.x }
@@ -231,7 +232,7 @@ test('reduced motion completes to the endpoint and cancels visual activity on pr
 }) => {
   const out = await page.evaluate(async () => {
     const path = lab.makePath(),
-      drawing = rt.drawPath(path, { progress: 0 })
+      drawing = jolt.drawPath(rt, path, { progress: 0 })
     const a = drawing.animate(1, { duration: 1000 })
     a.pause()
     a.progress = 0.3
@@ -255,7 +256,7 @@ test('invalid endpoints, multi-contour geometry and foreign contexts reject with
 }) => {
   const out = await page.evaluate(async () => {
     const path = lab.makePath(),
-      drawing = rt.drawPath(path, { progress: 0 }),
+      drawing = jolt.drawPath(rt, path, { progress: 0 }),
       a = drawing.animate(1, { duration: 1000, ease: 'linear' })
     a.pause()
     a.progress = 0.4
@@ -272,14 +273,14 @@ test('invalid endpoints, multi-contour geometry and foreign contexts reject with
       rejected++
     }
     try {
-      foreign.drawPath(path)
+      jolt.drawPath(foreign, path)
     } catch {
       rejected++
     }
     const bad = lab.makePath()
     bad.setAttribute('d', 'M0 0L10 10 M20 20L30 30')
     try {
-      rt.drawPath(bad)
+      jolt.drawPath(rt, bad)
     } catch {
       rejected++
     }
@@ -299,7 +300,7 @@ test('zero-length geometry is an invisible no-op and ordinary SVG geometry uses 
   const out = await page.evaluate(async () => {
     const path = lab.makePath()
     path.setAttribute('d', 'M 10 10')
-    const zero = rt.drawPath(path, { progress: 0 }),
+    const zero = jolt.drawPath(rt, path, { progress: 0 }),
       a = zero.animate(1, { duration: 500 })
     await a.finished
     const values = []
@@ -311,7 +312,7 @@ test('zero-length geometry is an invisible no-op and ordinary SVG geometry uses 
       const shape = document.createElementNS('http://www.w3.org/2000/svg', name)
       for (const [k, v] of Object.entries(attributes)) shape.setAttribute(k, v)
       path.ownerSVGElement!.append(shape)
-      const drawing = rt.drawPath(shape),
+      const drawing = jolt.drawPath(rt, shape),
         b = drawing.animate([0, 1], { duration: 1000, ease: 'linear' })
       b.pause()
       b.progress = 0.5
@@ -342,7 +343,7 @@ test('a spring reversal carries forward velocity before turning around', async (
 }) => {
   const out = await page.evaluate(async () => {
     const path = lab.makePath(),
-      drawing = rt.drawPath(path, { progress: 0 })
+      drawing = jolt.drawPath(rt, path, { progress: 0 })
     const forward = drawing.animate(1, { duration: 1000, ease: 'linear' })
     forward.pause()
     forward.progress = 0.5
