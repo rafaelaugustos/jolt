@@ -241,7 +241,7 @@ button('#rig-controls', 'Attach / detach flower', () => {
     : 'Flower detached'
 })
 const vectorScope = runtime.scope()
-let vector: ReturnType<typeof runtime.sensor> | undefined
+let vector: ReturnType<typeof sensor> | undefined
 let vectorOff: (() => void) | undefined
 const vectorOutput = document.querySelector<HTMLOutputElement>('#sensor-status')!
 const vectorCard = document.querySelector<HTMLElement>('#sensor-card')!

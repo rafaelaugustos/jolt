@@ -56,9 +56,9 @@ el('scroll').firstElementChild!.innerHTML = Array.from(
 ).join('')
 const scroll = scrollValue(runtime, el('scroll')),
   progress = scroll.to([0, 500], [0, 1])
-let scrollBinding: ReturnType<typeof runtime.bind> | undefined
+let scrollBinding: ReturnType<typeof bind> | undefined
 let cardId = 0,
-  layout: ReturnType<typeof runtime.animateLayout> | undefined
+  layout: ReturnType<typeof animateLayout> | undefined
 function card() {
   const target = document.createElement('div')
   target.className = 'card'

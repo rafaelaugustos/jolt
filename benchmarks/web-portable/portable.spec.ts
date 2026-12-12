@@ -580,7 +580,7 @@ test('a behavior run owns its pointer: the lane suspends it and interruption dis
       region = document.createElement('div')
     region.style.cssText = 'position:fixed;left:0;bottom:0;width:200px;height:80px'
     document.body.append(region)
-    let pointer!: { dispose(): void }
+    let pointer!: import('../../src/web/pointer.js').WebPointerFollow
     const behaviors = jolt.motionBehaviors(runtime, {
       hover: {
         run(context) {

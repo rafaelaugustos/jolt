@@ -57,7 +57,7 @@ if (mode === 'GridSheet' || mode === 'EdgeTransfer') {
   list.append(left, target)
   let reject = false,
     revision = 0
-  const owners: ReturnType<typeof runtime.dropZones>[] = []
+  const owners: ReturnType<typeof dropZones>[] = []
   function draw() {
     for (const o of owners.splice(0)) o.dispose()
     for (const retained of nodes.values()) runtime.release(retained)
