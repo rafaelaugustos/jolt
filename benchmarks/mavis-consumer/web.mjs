@@ -62,14 +62,23 @@ function suite(name, filters) {
     }
   }
 }
-suite('rc17', ['--grep-invert', 'Kanban keeps the moving card'])
-// RC.17 cancels parent layout before calling Jolt. Exercise the proposed #425
-// adapter in a separate build, then restore the consumer's tracked sources.
-const patch = join(source, 'mavis-425.patch')
-run('git', ['apply', '--check', patch])
-run('git', ['apply', patch])
+// RC.17 calls Web features as runtime methods. Move it to the feature entries
+// (#631) for every suite, then restore the consumer's tracked sources.
+const entries = join(source, 'mavis-631.patch')
+run('git', ['apply', '--check', entries])
+run('git', ['apply', entries])
 try {
-  suite('kanban-adoption', ['--grep', 'Kanban keeps the moving card'])
+  suite('rc17', ['--grep-invert', 'Kanban keeps the moving card'])
+  // RC.17 cancels parent layout before calling Jolt. Exercise the proposed #425
+  // adapter in a separate build.
+  const patch = join(source, 'mavis-425.patch')
+  run('git', ['apply', '--check', patch])
+  run('git', ['apply', patch])
+  try {
+    suite('kanban-adoption', ['--grep', 'Kanban keeps the moving card'])
+  } finally {
+    run('git', ['apply', '--reverse', patch])
+  }
 } finally {
-  run('git', ['apply', '--reverse', patch])
+  run('git', ['apply', '--reverse', entries])
 }

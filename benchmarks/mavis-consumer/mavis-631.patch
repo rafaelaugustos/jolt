@@ -1,0 +1,842 @@
+diff --git a/packages/web/src/animated-number.ts b/packages/web/src/animated-number.ts
+index c4f41a8c..1d8315d2 100644
+--- a/packages/web/src/animated-number.ts
++++ b/packages/web/src/animated-number.ts
+@@ -1,12 +1,13 @@
+ import { onMounted, onBeforeUnmount, onActivated, onDeactivated, ref, watch } from 'vue'
+ import { useMotionContext } from './motion-context.js'
++import { motionValue } from '@rafaelaugusto/jolt/web/values'
+ 
+ /** Jolt owns timing; this adapter writes a numeric layout/clip value at the renderer boundary. */
+ export function useAnimatedNumber(read: () => number, direct: () => boolean) {
+   const shown = ref(read())
+   const context = useMotionContext()
+   let lease: ReturnType<typeof context.acquire> | undefined
+-  let value: ReturnType<ReturnType<typeof context.acquire>['runtime']['motionValue']> | undefined
++  let value: ReturnType<typeof motionValue> | undefined
+   let off: (() => void) | undefined
+   let unfollow: (() => void) | undefined
+   const settle = () => {
+@@ -28,7 +29,7 @@ export function useAnimatedNumber(read: () => number, direct: () => boolean) {
+   const attach = () => {
+     if (lease) return
+     lease = context.acquire(document)
+-    value = lease.runtime.motionValue(read())
++    value = motionValue(lease.runtime, read())
+     off = value.subscribe((next) => {
+       shown.value = next
+     })
+diff --git a/packages/web/src/collection-motion.ts b/packages/web/src/collection-motion.ts
+index 7b7baac7..2570f31d 100644
+--- a/packages/web/src/collection-motion.ts
++++ b/packages/web/src/collection-motion.ts
+@@ -7,6 +7,8 @@ import {
+ } from '@getcortexlabs/mavis-core/experimental'
+ import { webScrollElement } from './scroll-motion.js'
+ import { relateWebGestures } from './gesture-relate.js'
++import { reorder } from '@rafaelaugusto/jolt/web/reorder'
++import { scrollHeader } from '@rafaelaugusto/jolt/web/scroll'
+ 
+ export function webCollectionMotion(
+   runtime: WebRuntime,
+@@ -29,7 +31,7 @@ export function webCollectionMotion(
+       }
+       let control
+       try {
+-        control = runtime.scrollHeader(scroll, {
++        control = scrollHeader(runtime, scroll, {
+           ...rest,
+           header: headerElement,
+           artwork: resolve(artwork),
+@@ -84,7 +86,7 @@ export function webCollectionMotion(
+     reorder(options) {
+       const { container, scroll, items, accessibility, gesture, ...rest } = options
+       const read = () => mapMotionItems(items(), resolve)
+-      const control = runtime.reorder(resolve(container), {
++      const control = reorder(runtime, resolve(container), {
+         ...rest,
+         items: read,
+         scrollContainer: webScrollElement(scroll),
+diff --git a/packages/web/src/compare-hint.ts b/packages/web/src/compare-hint.ts
+index 8336f2cb..67454a53 100644
+--- a/packages/web/src/compare-hint.ts
++++ b/packages/web/src/compare-hint.ts
+@@ -1,6 +1,7 @@
+ import { onBeforeUnmount, onDeactivated, ref } from 'vue'
+ import { compareHintFrames } from '@getcortexlabs/mavis-core/vue'
+ import { useMotionContext } from './motion-context.js'
++import { motionValue } from '@rafaelaugusto/jolt/web/values'
+ 
+ /**
+  * A one-time sway of a divider that shows it can move. Only the paint offset travels; the
+@@ -10,7 +11,7 @@ export function useCompareHint() {
+   const offset = ref(0)
+   const context = useMotionContext()
+   let lease: ReturnType<typeof context.acquire> | undefined
+-  let value: ReturnType<ReturnType<typeof context.acquire>['runtime']['motionValue']> | undefined
++  let value: ReturnType<typeof motionValue> | undefined
+   let off: (() => void) | undefined
+   let playback: { stop(): void } | undefined
+   function stop() {
+@@ -31,7 +32,7 @@ export function useCompareHint() {
+       stop()
+       return
+     }
+-    value = lease.runtime.motionValue(0)
++    value = motionValue(lease.runtime, 0)
+     off = value.subscribe((next) => {
+       offset.value = next
+     })
+diff --git a/packages/web/src/component-width.ts b/packages/web/src/component-width.ts
+index 944cc2a6..3c082bb0 100644
+--- a/packages/web/src/component-width.ts
++++ b/packages/web/src/component-width.ts
+@@ -3,6 +3,7 @@ import { componentMotion } from '@getcortexlabs/mavis-core'
+ import { useMavisTheme } from '@getcortexlabs/mavis-core/vue'
+ import { useConnectedMotion } from './connected-motion.js'
+ import { useMotionContext } from './motion-context.js'
++import { animateSize } from '@rafaelaugusto/jolt/web/layout'
+ 
+ /** The rail owns its width; labels and focus targets retain their natural geometry. */
+ export function useComponentWidth(read: () => number) {
+@@ -10,11 +11,11 @@ export function useComponentWidth(read: () => number) {
+   const { theme } = useMavisTheme()
+   useConnectedMotion(element, useMotionContext(), (runtime, target) => {
+     target.style.width = `${read()}px`
+-    let playback: ReturnType<typeof runtime.animateSize> | undefined
++    let playback: ReturnType<typeof animateSize> | undefined
+     const off = watch(
+       read,
+       (width) => {
+-        playback = runtime.animateSize(target, { width }, componentMotion(theme.value, 'layout'))
++        playback = animateSize(runtime, target, { width }, componentMotion(theme.value, 'layout'))
+       },
+       { flush: 'post' },
+     )
+diff --git a/packages/web/src/components/ChartPlot.ts b/packages/web/src/components/ChartPlot.ts
+index 04b80862..c29cb133 100644
+--- a/packages/web/src/components/ChartPlot.ts
++++ b/packages/web/src/components/ChartPlot.ts
+@@ -24,9 +24,10 @@ import {
+   type ChartGeometry,
+   type ChartPoint,
+ } from '@getcortexlabs/mavis-core'
++import { motionValue } from '@rafaelaugusto/jolt/web/values'
+ 
+ type Lease = ReturnType<ReturnType<typeof useMotionContext>['acquire']>
+-type Value = ReturnType<Lease['runtime']['motionValue']>
++type Value = ReturnType<typeof motionValue>
+ 
+ /** SVG is presentation only; the shared selects and data list own assistive interaction. */
+ export const ChartPlot = defineComponent({
+@@ -201,9 +202,9 @@ export const ChartPlot = defineComponent({
+           if (reduced) settle()
+         }),
+       )
+-      progress = lease.runtime.motionValue(0)
+-      reveal = lease.runtime.motionValue(shown)
+-      focus = lease.runtime.motionValue(1)
++      progress = motionValue(lease.runtime, 0)
++      reveal = motionValue(lease.runtime, shown)
++      focus = motionValue(lease.runtime, 1)
+       offs.push(progress.subscribe(repaint))
+       offs.push(
+         reveal.subscribe((value) => {
+diff --git a/packages/web/src/components/MButton.ts b/packages/web/src/components/MButton.ts
+index 7e97c4ca..9bdb8b84 100644
+--- a/packages/web/src/components/MButton.ts
++++ b/packages/web/src/components/MButton.ts
+@@ -29,6 +29,7 @@ import { webAttrs } from '../style.js'
+ import { usePressFeedback } from '../motion.js'
+ import { navigationAttrs } from '../navigation.js'
+ import { LoadingDecoration } from './LoadingDecoration.js'
++import { animateSize } from '@rafaelaugusto/jolt/web/layout'
+ 
+ export const MButton = defineComponent({
+   name: 'MButton',
+@@ -48,7 +49,7 @@ export const MButton = defineComponent({
+     const enabled = () => !props.disabled && !props.loading
+     let stage: { runtime: WebRuntime; host: HTMLElement; owned: Set<HTMLElement> } | undefined
+     let before: ReturnType<typeof measure> | undefined
+-    let resizing: ReturnType<WebRuntime['animateSize']> | undefined
++    let resizing: ReturnType<typeof animateSize> | undefined
+     let sized = false
+     // A button that has loaded once keeps its label in an element, so both directions animate.
+     let labelled = props.loading
+@@ -177,7 +178,8 @@ export const MButton = defineComponent({
+       style.width = `${from.width}px`
+       style.overflow = 'clip'
+       style.whiteSpace = 'nowrap'
+-      const size = runtime.animateSize(
++      const size = animateSize(
++        runtime,
+         host,
+         { width: 'auto' },
+         componentMotion(theme.value, 'layout'),
+diff --git a/packages/web/src/components/MDialog.ts b/packages/web/src/components/MDialog.ts
+index 10a1d198..3bd8c9dc 100644
+--- a/packages/web/src/components/MDialog.ts
++++ b/packages/web/src/components/MDialog.ts
+@@ -24,6 +24,7 @@ import {
+ import { checkDialogLabels, fontFamily } from '@getcortexlabs/mavis-core'
+ import { MButton } from './MButton.js'
+ import { MIcon } from './MIcon.js'
++import { interactiveModal } from '@rafaelaugusto/jolt/web/interactive-navigation'
+ 
+ export const MDialog = defineComponent({
+   name: 'MDialog',
+@@ -115,7 +116,7 @@ export const MDialog = defineComponent({
+         entered = done
+         lease = context.acquire(dialog.ownerDocument)
+         owned = dialog
+-        motion = lease.runtime.interactiveModal(dialog, {
++        motion = interactiveModal(lease.runtime, dialog, {
+           handle: dialog.querySelector<HTMLElement>('.m-dialog-title')!,
+           canBegin: () => props.open && props.dismissible && !props.loading,
+           onState(value) {
+diff --git a/packages/web/src/components/MImage.ts b/packages/web/src/components/MImage.ts
+index e40ed96e..182b4c04 100644
+--- a/packages/web/src/components/MImage.ts
++++ b/packages/web/src/components/MImage.ts
+@@ -24,6 +24,7 @@ import { relateWebGestures } from '../gesture-relate.js'
+ import { attachMotionGesture } from '@getcortexlabs/mavis-core/experimental'
+ import { LoadingDecoration } from './LoadingDecoration.js'
+ import { ArrivingContent } from './ArrivingContent.js'
++import { zoomable } from '@rafaelaugusto/jolt/web/zoom'
+ 
+ export const MImage = defineComponent({
+   name: 'MImage',
+@@ -61,7 +62,7 @@ export const MImage = defineComponent({
+     )
+     useConnectedMotion(photo, useMotionContext(), (runtime, target) => {
+       const image = target as HTMLImageElement
+-      const zoom = runtime.zoomable(image, {
++      const zoom = zoomable(runtime, image, {
+         viewport: image.parentElement!,
+         scale: [1, props.zoom],
+         doubleTap: Math.min(2.5, props.zoom),
+diff --git a/packages/web/src/components/MImageViewer.ts b/packages/web/src/components/MImageViewer.ts
+index c70859d7..0cd3d89a 100644
+--- a/packages/web/src/components/MImageViewer.ts
++++ b/packages/web/src/components/MImageViewer.ts
+@@ -21,6 +21,8 @@ import {
+ import { imageViewerProps, useCachedActivity, useMavisTheme } from '@getcortexlabs/mavis-core/vue'
+ import { useMotionContext } from '../motion-context.js'
+ import { MButton } from './MButton.js'
++import { sharedLayout } from '@rafaelaugusto/jolt/web/shared-layout'
++import { zoomable } from '@rafaelaugusto/jolt/web/zoom'
+ 
+ export const MImageViewer = defineComponent({
+   name: 'MImageViewer',
+@@ -94,7 +96,7 @@ export const MImageViewer = defineComponent({
+       )
+         return
+       const owner = ++zoomRevision
+-      zoom = lease.runtime.zoomable(photo.value, {
++      zoom = zoomable(lease.runtime, photo.value, {
+         viewport: viewport.value,
+         backdrop: backdrop.value,
+         chrome: chrome.value,
+@@ -310,7 +312,7 @@ export const MImageViewer = defineComponent({
+     function connect() {
+       if (lease) return
+       lease = context.acquire(document)
+-      shared = lease.runtime.sharedLayout(document.body, {
++      shared = sharedLayout(lease.runtime, document.body, {
+         transition: { type: 'spring', duration: 460, bounce: 0.06 },
+       })
+       sync()
+diff --git a/packages/web/src/components/MVirtualList.ts b/packages/web/src/components/MVirtualList.ts
+index 09c7b949..4f3f50bb 100644
+--- a/packages/web/src/components/MVirtualList.ts
++++ b/packages/web/src/components/MVirtualList.ts
+@@ -25,6 +25,7 @@ import {
+   type VirtualListHandle,
+ } from '@getcortexlabs/mavis-core'
+ import { MText } from './MText.js'
++import { listChanges } from '@rafaelaugusto/jolt/web/lists'
+ 
+ const VirtualList = defineComponent({
+   name: 'MVirtualList',
+@@ -66,7 +67,7 @@ const VirtualList = defineComponent({
+       syncOffset()
+     }
+     useConnectedMotion(root, useMotionContext(), (runtime, target) => {
+-      const owned = runtime.listChanges(target, {
++      const owned = listChanges(runtime, target, {
+         key: (item) => choiceKey(virtualKeys([item], props.itemKey)[0]!),
+         move: componentMotion(theme.value, 'layout'),
+         enter: true,
+diff --git a/packages/web/src/components/dashboard.ts b/packages/web/src/components/dashboard.ts
+index 81d37e5c..0353a78a 100644
+--- a/packages/web/src/components/dashboard.ts
++++ b/packages/web/src/components/dashboard.ts
+@@ -38,6 +38,8 @@ import { MButton } from './MButton.js'
+ import { MNumberFlow } from './interactive.js'
+ import { MMenu } from './navigation.js'
+ import { ChartSight } from './ChartSight.js'
++import { dropZones } from '@rafaelaugusto/jolt/web/gestures'
++import { animateLayout } from '@rafaelaugusto/jolt/web/layout'
+ 
+ const Fallback = defineComponent({
+   props: { ...dashboardShapeProps, hidden: Boolean },
+@@ -166,7 +168,7 @@ const Drag = defineComponent({
+       surface = markRaw(createMotionSurface()),
+       dragging = ref(false)
+     let runtime: WebRuntime | undefined,
+-      zones: ReturnType<WebRuntime['dropZones']> | undefined,
++      zones: ReturnType<typeof dropZones> | undefined,
+       live = false
+     const escape = (e: KeyboardEvent) => {
+       if (e.key === 'Escape') {
+@@ -236,13 +238,13 @@ const Drag = defineComponent({
+       if (!runtime || !(source instanceof HTMLElement)) return
+       for (let node = source.parentElement; node?.parentElement; node = node.parentElement) {
+         if (!new DOMMatrixReadOnly(getComputedStyle(node).transform).isIdentity)
+-          runtime.animateLayout(node.parentElement).stop()
++          animateLayout(runtime, node.parentElement).stop()
+         if (node.classList.contains('m-kanban')) break
+       }
+       const targets = registry.targets(props.cardId)
+       if (!targets.length) return
+       try {
+-        zones = runtime.dropZones(source, {
++        zones = dropZones(runtime, source, {
+           targets,
+           drag: { handle, snap: [0] },
+           onMove({ id, bounds }) {
+diff --git a/packages/web/src/experimental.ts b/packages/web/src/experimental.ts
+index 2eb44cab..471862ec 100644
+--- a/packages/web/src/experimental.ts
++++ b/packages/web/src/experimental.ts
+@@ -2,13 +2,14 @@ import { getCurrentScope, onScopeDispose } from 'vue'
+ import type { WebMotionScope, WebMotionResource } from '@rafaelaugusto/jolt/web'
+ import { regionState, type MotionRegion } from '@getcortexlabs/mavis-core/experimental'
+ import { webRegion } from './motion-region.js'
++import { haptic } from '@rafaelaugusto/jolt/web/haptics'
+ 
+ /** Call from an explicit application action; a request does not prove physical vibration. */
+ export function requestMavisWebHaptic(
+   region: MotionRegion,
+   style: import('@rafaelaugusto/jolt/web').HapticStyle,
+ ): import('@rafaelaugusto/jolt/web').WebHapticResult {
+-  return webRegion(regionState(region).adapter).runtime.haptic(style)
++  return haptic(webRegion(regionState(region).adapter).runtime, style)
+ }
+ 
+ /**
+diff --git a/packages/web/src/glyph-effects.ts b/packages/web/src/glyph-effects.ts
+index b7a8aa03..7332bcbb 100644
+--- a/packages/web/src/glyph-effects.ts
++++ b/packages/web/src/glyph-effects.ts
+@@ -1,6 +1,8 @@
+ import type { WebRuntime, WebMotionScope } from '@rafaelaugusto/jolt/web'
+ import type { MotionGlyphAdapter } from '@getcortexlabs/mavis-core/experimental'
+ import { onDetachedRevive } from './detached-effects.js'
++import { gradientText } from '@rafaelaugusto/jolt/web/effects'
++import { drawBatch } from '@rafaelaugusto/jolt/web/shapes'
+ 
+ export function webGlyphEffects(
+   owner: WebRuntime | WebMotionScope,
+@@ -9,12 +11,12 @@ export function webGlyphEffects(
+ ): MotionGlyphAdapter {
+   return {
+     gradientText(options) {
+-      let paint = owner.gradientText(text(), options)
++      let paint = gradientText(owner, text(), options)
+       let held = false,
+         ended = false
+       const rebuild = () => {
+         if (ended || !paint.disposed || !target.isConnected) return false
+-        paint = owner.gradientText(text(), options)
++        paint = gradientText(owner, text(), options)
+         return true
+       }
+       const forget = onDetachedRevive(target, () => {
+@@ -47,7 +49,7 @@ export function webGlyphEffects(
+       }
+     },
+     drawing(options) {
+-      const drawing = owner.drawBatch(target, options)
++      const drawing = drawBatch(owner, target, options)
+       return {
+         get suspended() {
+           return drawing.suspended
+diff --git a/packages/web/src/image-effects.ts b/packages/web/src/image-effects.ts
+index 3c85e39b..c7892326 100644
+--- a/packages/web/src/image-effects.ts
++++ b/packages/web/src/image-effects.ts
+@@ -4,6 +4,7 @@ import type {
+   MotionPlayback,
+ } from '@getcortexlabs/mavis-core/experimental'
+ import type { WebRuntime, WebMotionScope } from '@rafaelaugusto/jolt/web'
++import { imageEffect } from '@rafaelaugusto/jolt/web/effects'
+ 
+ type Presentation = {
+   current(): boolean
+@@ -55,7 +56,7 @@ export async function webImageEffect(
+   )
+     throw new Error('Image presentation changed while preparing the effect.')
+   const previous = image.src
+-  const raw = owner.imageEffect(image, name, {
++  const raw = imageEffect(owner, image, name, {
+     ...rest,
+     ...(destination ? { to: destination } : {}),
+   })
+diff --git a/packages/web/src/motion-region.ts b/packages/web/src/motion-region.ts
+index 24b977d9..eaf35663 100644
+--- a/packages/web/src/motion-region.ts
++++ b/packages/web/src/motion-region.ts
+@@ -12,6 +12,11 @@ import type { WebRuntime } from '@rafaelaugusto/jolt/web'
+ import { useConnectedMotion } from './connected-motion.js'
+ import { webCollectionMotion } from './collection-motion.js'
+ import { webPlatformMotion } from './platform-motion.js'
++import { diagnostics } from '@rafaelaugusto/jolt/web/diagnostics'
++import { animateLayout as webAnimateLayout } from '@rafaelaugusto/jolt/web/layout'
++import { viewportEnter } from '@rafaelaugusto/jolt/web/scroll'
++import { sharedLayout } from '@rafaelaugusto/jolt/web/shared-layout'
++import { motionStates } from '@rafaelaugusto/jolt/web/states'
+ 
+ const regions = new WeakMap<MotionRegionAdapter, { target: HTMLElement; runtime: WebRuntime }>()
+ export function webRegion(adapter: MotionRegionAdapter) {
+@@ -44,7 +49,7 @@ function regionAdapter(runtime: WebRuntime, target: HTMLElement): MotionRegionAd
+   const adapter: MotionRegionAdapter = {
+     // Jolt owns the Vue flush boundary and bounded leaving copies, including interruption.
+     animateLayout: (change, { transition, ...options }) =>
+-      runtime.animateLayout(target, change, { ...transition, ...options }),
++      webAnimateLayout(runtime, target, change, { ...transition, ...options }),
+     ...webPlatformMotion(runtime, target, resolve),
+     ...webCollectionMotion(runtime, target, resolve),
+     sequence: (items) =>
+@@ -58,7 +63,8 @@ function regionAdapter(runtime: WebRuntime, target: HTMLElement): MotionRegionAd
+         const { targets, ...transition } = input ?? {}
+         return { ...transition, ...targets }
+       }
+-      const control = runtime.motionStates(
++      const control = motionStates(
++        runtime,
+         Object.fromEntries(
+           Object.entries(targets).map(([name, surface]) => [name, surface && resolve(surface)]),
+         ),
+@@ -94,7 +100,7 @@ function regionAdapter(runtime: WebRuntime, target: HTMLElement): MotionRegionAd
+     },
+     kind: 'web',
+     viewportEnter(surfaces, options) {
+-      const control = runtime.viewportEnter(surfaces.map(resolve), {
++      const control = viewportEnter(runtime, surfaces.map(resolve), {
+         keyframes: options.frames ?? { opacity: [0, 1], y: [20, 0] },
+         transition: {
+           ...(options.transition?.type === 'gravity'
+@@ -124,7 +130,7 @@ function regionAdapter(runtime: WebRuntime, target: HTMLElement): MotionRegionAd
+       }
+     },
+     sharedLayout(options) {
+-      const control = runtime.sharedLayout(target, options)
++      const control = sharedLayout(runtime, target, options)
+       return {
+         get active() {
+           return control.active
+@@ -136,7 +142,7 @@ function regionAdapter(runtime: WebRuntime, target: HTMLElement): MotionRegionAd
+       }
+     },
+     diagnostics(options) {
+-      const control = runtime.diagnostics(options)
++      const control = diagnostics(runtime, options)
+       return {
+         snapshot: () => ({
+           ...control.snapshot(),
+diff --git a/packages/web/src/motion-surface.ts b/packages/web/src/motion-surface.ts
+index e083300a..155d819a 100644
+--- a/packages/web/src/motion-surface.ts
++++ b/packages/web/src/motion-surface.ts
+@@ -13,6 +13,17 @@ import { watchPointerAvailability } from './pointer-availability.js'
+ import { explainSurfaceConflicts } from './surface-diagnostics.js'
+ import { replaySensor } from '@rafaelaugusto/jolt/web/testing'
+ import { relateWebGestures as relateGestures } from './gesture-relate.js'
++import { drag as webDrag, pointerFollow } from '@rafaelaugusto/jolt/web/gestures'
++import { haptic } from '@rafaelaugusto/jolt/web/haptics'
++import { decay } from '@rafaelaugusto/jolt/web/physics'
++import { scrollLinked } from '@rafaelaugusto/jolt/web/scroll'
++import { sensor as webSensor } from '@rafaelaugusto/jolt/web/sensors'
++import {
++  bind,
++  motionValue as webMotionValue,
++  playbackProgress as webPlaybackProgress,
++  springValue,
++} from '@rafaelaugusto/jolt/web/values'
+ 
+ const boundPaint = new WeakMap<HTMLElement, Map<string, number>>()
+ const paintKeys = new Set([
+@@ -74,10 +85,10 @@ export function webMotionSurface(
+   const adapter: MotionSurfaceAdapter = {
+     ...webVisualEffects(owner, target, sources, plainText),
+     haptic(style) {
+-      return runtime.haptic(style)
++      return haptic(runtime, style)
+     },
+     sensor(kind, options) {
+-      const sensor = owner.sensor(kind, options)
++      const sensor = webSensor(owner, kind, options)
+       const wrap = (value: WebReadableValue) => {
+         const borrowed = { get: () => value.get(), dispose() {} }
+         sources.set(borrowed, value)
+@@ -151,7 +162,7 @@ export function webMotionSurface(
+       if (input.runtime !== runtime || input.target === target || !input.target.contains(target))
+         throw new TypeError('Use a separate enclosing motion region for pointer input.')
+       const { onAvailabilityChange, ...inputOptions } = options
+-      const pointer = owner.pointerFollow(input.target, {
++      const pointer = pointerFollow(owner, input.target, {
+         ...inputOptions,
+         disabled: options.disabled || !enabled(),
+       })
+@@ -224,7 +235,7 @@ export function webMotionSurface(
+     },
+     scrollLinked(source, frames, options) {
+       interrupt(Object.keys(frames))
+-      return owner.scrollLinked(webScrollElement(source), target, frames, options)
++      return scrollLinked(owner, webScrollElement(source), target, frames, options)
+     },
+     map(source, input, output, options) {
+       const value = sources.get(source) ?? (source as WebReadableValue)
+@@ -255,7 +266,11 @@ export function webMotionSurface(
+     readVelocity: (source) => (sources.get(source) ?? (source as WebReadableValue)).getVelocity(),
+     springValue(source, options) {
+       // Keep the runtime's private value identity; it rejects values from other contexts.
+-      const spring = owner.springValue(sources.get(source) ?? (source as WebReadableValue), options)
++      const spring = springValue(
++        owner,
++        sources.get(source) ?? (source as WebReadableValue),
++        options,
++      )
+       const wrapper = {
+         get: () => spring.get(),
+         getVelocity: () => spring.getVelocity(),
+@@ -277,10 +292,10 @@ export function webMotionSurface(
+       owner.animate(value as WebMotionValue, frames, options),
+     stopValue: (value, options) => runtime.stop(value as WebMotionValue, options),
+     playbackProgress: (handle) =>
+-      owner.playbackProgress(handle as Parameters<WebRuntime['playbackProgress']>[0]),
++      webPlaybackProgress(owner, handle as Parameters<typeof webPlaybackProgress>[1]),
+     decay(velocity, options) {
+       interrupt(Object.keys(velocity))
+-      return owner.decay(target, velocity, options)
++      return decay(owner, target, velocity, options)
+     },
+     animate(values, options) {
+       interrupt(Object.keys(values))
+@@ -294,15 +309,16 @@ export function webMotionSurface(
+       takeShadow(target, values)
+       return playback
+     },
+-    motionValue: (initial) => owner.motionValue(initial),
++    motionValue: (initial) => webMotionValue(owner, initial),
+     bind(values) {
+       interrupt(Object.keys(values))
+       // Spring wrappers retain their public handle, rather than registering a second clock.
+-      const binding = owner.bind(
++      const binding = bind(
++        owner,
+         target,
+         Object.fromEntries(
+           Object.entries(values).map(([key, value]) => [key, sources.get(value) ?? value]),
+-        ) as Parameters<WebRuntime['bind']>[1],
++        ) as Parameters<typeof bind>[2],
+       )
+       let counts = boundPaint.get(target)
+       if (!counts) boundPaint.set(target, (counts = new Map()))
+@@ -332,7 +348,7 @@ export function webMotionSurface(
+       // Only a direct child qualifies: nested controls keep their own pointer input.
+       const handle = target.querySelector<HTMLElement>(':scope > .m-card-action') ?? undefined
+       const { fromPress, ...dragOptions } = options
+-      const drag = owner.drag(target, {
++      const drag = webDrag(owner, target, {
+         ...dragOptions,
+         handle,
+         dragFromPress: fromPress,
+diff --git a/packages/web/src/platform-motion.ts b/packages/web/src/platform-motion.ts
+index b2e07f8d..5665e96c 100644
+--- a/packages/web/src/platform-motion.ts
++++ b/packages/web/src/platform-motion.ts
+@@ -3,6 +3,8 @@ import type {
+   MotionRegionAdapter,
+   MotionSurfaceAdapter,
+ } from '@getcortexlabs/mavis-core/experimental'
++import { onKeyboard as webOnKeyboard } from '@rafaelaugusto/jolt/web/keyboard'
++import { physicsWorld } from '@rafaelaugusto/jolt/web/physics'
+ 
+ export function webPlatformMotion(
+   runtime: WebRuntime,
+@@ -10,9 +12,10 @@ export function webPlatformMotion(
+   resolve: (surface: MotionSurfaceAdapter) => HTMLElement,
+ ): Pick<MotionRegionAdapter, 'onKeyboard' | 'physicsWorld'> {
+   return {
+-    onKeyboard: (callback) => runtime.onKeyboard(callback),
++    onKeyboard: (callback) => webOnKeyboard(runtime, callback),
+     async physicsWorld(bodies, options) {
+-      const world = runtime.physicsWorld(
++      const world = physicsWorld(
++        runtime,
+         target,
+         bodies.map(({ target, ...body }) => ({ ...body, view: resolve(target) })),
+         options,
+diff --git a/packages/web/src/reveal-motion.ts b/packages/web/src/reveal-motion.ts
+index 9ee56d59..614ca7d8 100644
+--- a/packages/web/src/reveal-motion.ts
++++ b/packages/web/src/reveal-motion.ts
+@@ -1,6 +1,7 @@
+ import { motionRecipe, type MavisTheme } from '@getcortexlabs/mavis-core'
+ import type { RevealHost } from '@getcortexlabs/mavis-core/vue'
+ import type { WebMotionContext } from './motion-context.js'
++import { animateSize } from '@rafaelaugusto/jolt/web/layout'
+ 
+ export function revealHost(
+   element: HTMLElement,
+@@ -22,7 +23,7 @@ export function revealHost(
+         runtime.set(element, { opacity: 0 })
+       }
+       const recipe = motionRecipe(theme(), open ? 'enter' : 'exit')
+-      const size = runtime.animateSize(element, { height: open ? 'auto' : 0 }, recipe.transition)
++      const size = animateSize(runtime, element, { height: open ? 'auto' : 0 }, recipe.transition)
+       const opacity = runtime.animate(element, { opacity: open ? 1 : 0 }, recipe.transition)
+       return {
+         finished: size.finished,
+diff --git a/packages/web/src/section-scroll.ts b/packages/web/src/section-scroll.ts
+index a8bd7873..97fdb66c 100644
+--- a/packages/web/src/section-scroll.ts
++++ b/packages/web/src/section-scroll.ts
+@@ -1,12 +1,12 @@
+-import type { WebMotionScope } from '@rafaelaugusto/jolt/web'
+ import {
+   sectionScrollRange,
+   type MotionScrollFrames,
+   type SectionScrollOptions,
+ } from '@getcortexlabs/mavis-core/experimental'
++import { scrollLinked } from '@rafaelaugusto/jolt/web/scroll'
+ 
+ export function webSectionScroll(
+-  owner: Pick<WebMotionScope, 'scrollLinked'>,
++  owner: Parameters<typeof scrollLinked>[0],
+   source: HTMLElement,
+   section: HTMLElement,
+   target: HTMLElement,
+@@ -16,7 +16,7 @@ export function webSectionScroll(
+   if (!source.contains(section))
+     throw new TypeError('The section must belong to the scrolling MScreen.')
+   const view = source.ownerDocument.defaultView!
+-  let link: ReturnType<WebMotionScope['scrollLinked']> | undefined
++  let link: ReturnType<typeof scrollLinked> | undefined
+   let previous = '',
+     disposed = false
+   const active = new Map(Object.entries(frames))
+@@ -48,7 +48,7 @@ export function webSectionScroll(
+         )
+       : Object.fromEntries(active)
+     link?.dispose()
+-    link = owner.scrollLinked(source, target, values, {
++    link = scrollLinked(owner, source, target, values, {
+       range: measured.range,
+       execution: options.execution,
+     })
+diff --git a/packages/web/src/shared-navigation.ts b/packages/web/src/shared-navigation.ts
+index eaacfabf..8667448a 100644
+--- a/packages/web/src/shared-navigation.ts
++++ b/packages/web/src/shared-navigation.ts
+@@ -8,8 +8,9 @@ import {
+   type SharedNavigationOptions,
+ } from '@getcortexlabs/mavis-core/experimental'
+ import { sharedNavigationKey, type SharedNavigationProvider } from '@getcortexlabs/mavis-core/vue'
++import { sharedNavigation } from '@rafaelaugusto/jolt/web/shared-navigation'
+ 
+-type Navigation = ReturnType<WebRuntime['sharedNavigation']>
++type Navigation = ReturnType<typeof sharedNavigation>
+ 
+ /**
+  * One flight owner per application. It borrows no page runtime, so the source page can unmount
+@@ -29,7 +30,7 @@ export function createWebSharedNavigation(
+     if (disposed || !document?.body) return undefined
+     if (!control) {
+       runtime = createWebRuntime(document)
+-      control = runtime.sharedNavigation(document.body, {
++      control = sharedNavigation(runtime, document.body, {
+         navigationTimeout: options.navigationTimeout ?? 3000,
+         ...(options.transition ? { transition: options.transition as never } : {}),
+       })
+diff --git a/packages/web/src/sheet-motion.ts b/packages/web/src/sheet-motion.ts
+index cf33cf05..faa11062 100644
+--- a/packages/web/src/sheet-motion.ts
++++ b/packages/web/src/sheet-motion.ts
+@@ -1,6 +1,7 @@
+ import { createWebRuntime, type WebBottomSheet } from '@rafaelaugusto/jolt/web'
+ import { attachMotionGesture, type MotionGesture } from '@getcortexlabs/mavis-core/experimental'
+ import { relateWebGestures } from './gesture-relate.js'
++import { bottomSheet } from '@rafaelaugusto/jolt/web/bottom-sheet'
+ 
+ /** Jolt owns snap geometry, keyboard placement, gestures and nested-scroll handoff. */
+ export function sheetMotion(
+@@ -33,7 +34,7 @@ export function sheetMotion(
+     const settings = options()
+     configuration = JSON.stringify(settings)
+     sheet?.dispose()
+-    sheet = runtime.bottomSheet(panel, {
++    sheet = bottomSheet(runtime, panel, {
+       host: dialog,
+       handle,
+       content,
+diff --git a/packages/web/src/surface-effects.ts b/packages/web/src/surface-effects.ts
+index 209ac8b4..18bbea0d 100644
+--- a/packages/web/src/surface-effects.ts
++++ b/packages/web/src/surface-effects.ts
+@@ -1,6 +1,16 @@
+ import type { WebRuntime, WebMotionScope } from '@rafaelaugusto/jolt/web'
+ import type { MotionSurfaceEffectsAdapter } from '@getcortexlabs/mavis-core/experimental'
+ import { loadedMotionImage, webImageEffect } from './image-effects.js'
++import { blur as webBlur } from '@rafaelaugusto/jolt/web/blur'
++import {
++  confetti,
++  liquid,
++  particles,
++  symbolEffect as webSymbolEffect,
++} from '@rafaelaugusto/jolt/web/effects'
++import { glass } from '@rafaelaugusto/jolt/web/glass'
++import { followKeyboard as webFollowKeyboard } from '@rafaelaugusto/jolt/web/keyboard'
++import { shape as webShape } from '@rafaelaugusto/jolt/web/shapes'
+ 
+ const glassOwner =
+   'Declare glass on an MBox without backgroundColor; the glass owns its background.'
+@@ -11,22 +21,22 @@ export function webSurfaceEffects(
+ ): MotionSurfaceEffectsAdapter {
+   return {
+     particles(options) {
+-      const effect = owner.particles(target, options)
++      const effect = particles(owner, target, options)
+       return { supported: effect.snapshot().backend !== 'none', dispose: () => effect.dispose() }
+     },
+     confetti(options) {
+-      const effect = owner.confetti(target, options)
++      const effect = confetti(owner, target, options)
+       return { supported: effect.snapshot().backend !== 'none', dispose: () => effect.dispose() }
+     },
+-    blur: (options) => owner.blur(target, options),
++    blur: (options) => webBlur(owner, target, options),
+     glass(options) {
+       if (target.style.backgroundColor || target.style.backgroundImage)
+         throw new TypeError(glassOwner)
+-      return owner.glass(target, options)
++      return glass(owner, target, options)
+     },
+-    shape: (options) => owner.shape(target, options),
++    shape: (options) => webShape(owner, target, options),
+     liquid(options) {
+-      const effect = owner.liquid(loadedMotionImage(target), options)
++      const effect = liquid(owner, loadedMotionImage(target), options)
+       return {
+         supported: effect.diagnostics.backend !== 'none',
+         pause: () => effect.pause(),
+@@ -35,7 +45,7 @@ export function webSurfaceEffects(
+       }
+     },
+     imageEffect: (name, options, live) => webImageEffect(owner, target, name, options, live),
+-    symbolEffect: (name, options) => owner.symbolEffect(target, name, options),
+-    followKeyboard: (options) => owner.followKeyboard(target, options),
++    symbolEffect: (name, options) => webSymbolEffect(owner, target, name, options),
++    followKeyboard: (options) => webFollowKeyboard(owner, target, options),
+   }
+ }
+diff --git a/packages/web/src/toast-motion.ts b/packages/web/src/toast-motion.ts
+index 53e3230e..5af96aa4 100644
+--- a/packages/web/src/toast-motion.ts
++++ b/packages/web/src/toast-motion.ts
+@@ -3,6 +3,7 @@ import { toastMotion, toastSwipe } from '@getcortexlabs/mavis-core'
+ import { useMavisTheme } from '@getcortexlabs/mavis-core/vue'
+ import type { Keyframes, WebRuntime } from '@rafaelaugusto/jolt/web'
+ import { useMotionContext } from './motion-context.js'
++import { drag } from '@rafaelaugusto/jolt/web/gestures'
+ 
+ /** Vue transition hooks for one notification: spring in, leave, and follow a sideways swipe out. */
+ export function useToastTransition(options: {
+@@ -18,7 +19,7 @@ export function useToastTransition(options: {
+       lease: ReturnType<typeof context.acquire>
+       playback?: ReturnType<WebRuntime['animate']>
+       geometry?: ReturnType<WebRuntime['observeGeometry']>
+-      drag?: ReturnType<WebRuntime['drag']>
++      drag?: ReturnType<typeof drag>
+       generation: number
+       swipe: number
+       leaving?: () => void
+@@ -48,7 +49,7 @@ export function useToastTransition(options: {
+   function follow(element: Element) {
+     const entry = entries.get(element)
+     if (!entry || entry.drag || !options.swipeable() || !element.isConnected) return
+-    entry.drag = entry.lease.runtime.drag(element as HTMLElement, {
++    entry.drag = drag(entry.lease.runtime, element as HTMLElement, {
+       axis: 'x',
+       onStart: () => {
+         element.setAttribute('data-dragging', '')
+diff --git a/packages/web/src/visual-effects.ts b/packages/web/src/visual-effects.ts
+index e1dc7e6a..ba021719 100644
+--- a/packages/web/src/visual-effects.ts
++++ b/packages/web/src/visual-effects.ts
+@@ -17,6 +17,14 @@ import {
+   type MotionCircular,
+   type MotionPlayback,
+ } from '@getcortexlabs/mavis-core/experimental'
++import {
++  conceal as webConceal,
++  gradient,
++  loader,
++  reveal as webReveal,
++  shimmer,
++} from '@rafaelaugusto/jolt/web/effects'
++import { animateText as webAnimateText, rollTo as webRollTo } from '@rafaelaugusto/jolt/web/text'
+ 
+ const circles = new WeakMap<HTMLElement, { dispose(): void }>()
+ /** No shadow, or one outer shadow without spread: the shape shared with iOS. */
+@@ -55,7 +63,7 @@ export function webVisualEffects(
+               ? backdropFilter(target)
+               : true,
+     gradient(options) {
+-      let paint = owner.gradient(target, options)
++      let paint = gradient(owner, target, options)
+       let held = false,
+         ended = false
+       const latest: WebGradientValues = {}
+@@ -66,7 +74,7 @@ export function webVisualEffects(
+       }
+       const rebuild = () => {
+         if (ended || !paint.disposed || !target.isConnected) return false
+-        paint = owner.gradient(target, {
++        paint = gradient(owner, target, {
+           ...options,
+           ...latest,
+           center: { ...options.center, ...latest.center },
+@@ -125,15 +133,15 @@ export function webVisualEffects(
+       }
+     },
+     shimmer(options) {
+-      const effect = owner.shimmer(target, options)
++      const effect = shimmer(owner, target, options)
+       return { supported: true, dispose: () => effect.dispose() }
+     },
+     loader(options) {
+-      const effect = owner.loader(target, options)
++      const effect = loader(owner, target, options)
+       return { supported: true, dispose: () => effect.dispose() }
+     },
+-    animateText: (options) => owner.animateText(text(), options),
+-    rollTo: (value, options) => owner.rollTo(text(), value, options),
++    animateText: (options) => webAnimateText(owner, text(), options),
++    rollTo: (value, options) => webRollTo(owner, text(), value, options),
+     circular() {
+       circles.get(target)?.dispose()
+       let inert: string | null, hidden: string | null
+@@ -161,8 +169,8 @@ export function webVisualEffects(
+           throw new Error('Move focus outside the circular surface before conceal().')
+         // Jolt validates options before replacing the active circle.
+         const handle = open
+-          ? owner.reveal(target, { from: options.origin, duration: options.duration })
+-          : owner.conceal(target, { to: options.origin, duration: options.duration })
++          ? webReveal(owner, target, { from: options.origin, duration: options.duration })
++          : webConceal(owner, target, { to: options.origin, duration: options.duration })
+         const token = ++generation
+         active = handle
+         writtenVisibility = target.style.visibility

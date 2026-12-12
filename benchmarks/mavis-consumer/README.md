@@ -30,17 +30,21 @@ node benchmarks/mavis-consumer/web.mjs "$gate_root/mavis"
 Chromium, Firefox and WebKit run the sheet, carousel, retained drawing, sensor
 and Kanban scenarios on the production catalog bundle. The sheet tests grab
 the moving panel and check the offset during contact and after release.
-The responsive Kanban scenario runs in a second build with the RC.17
-adapter's eager layout cancellation removed. The runner restores the
-tracked source in a finally block. Review both the fixture revision and this
-patch when adopting a newer Mavis version.
+RC.17 calls Web features as runtime methods, so the runner first applies
+`mavis-631.patch`, which imports them from the feature entries instead
+(getcortexlabs/mavis-ui#506). The responsive Kanban scenario runs in a second
+build with `mavis-425.patch` on top, which removes the RC.17 adapter's eager
+layout cancellation. The runner restores the tracked source in a finally
+block. Review the fixture revision and both patches when adopting a newer
+Mavis version; drop `mavis-631.patch` once that version uses the entries.
 
 To replay a single case from the disposable checkout, build the applicable
 catalog and run, for example,
 `npx playwright test -c jolt.config.mjs --project=chromium -g 'caught sheet resumes after heading'`.
-Failures retain the trace and video in `artifacts/mavis-consumer/`. To replay
-the responsive Kanban case, apply `mavis-425.patch` before rebuilding the
-Mavis Web package and catalog.
+Failures retain the trace and video in `artifacts/mavis-consumer/`. Apply
+`mavis-631.patch` before building any case, and `mavis-425.patch` after it to
+replay the responsive Kanban case, then rebuild the Mavis Web package and
+catalog.
 
 The English WebKit recording of the moving grip uses the same adoption catalog.
 Run its Vite preview and pass the local origin to the recorder from the Jolt root:
