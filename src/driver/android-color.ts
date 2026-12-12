@@ -1,4 +1,4 @@
-import { type View } from '@nativescript/core'
+import type { View } from '@nativescript/core'
 import { readColor, type ColorProperty } from '../color.js'
 import { androidPlayback, type AndroidPlayback } from './android-playback.js'
 import type { PlaybackCommand } from '../playback.js'

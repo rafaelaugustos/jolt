@@ -3,7 +3,7 @@ import { toView } from '../animate.js'
 import { reducedMotion, onReducedMotion } from '../config.js'
 import { getDriver } from '../driver/index.js'
 import { timing, tracks } from './timing.js'
-import { type Spring, type Tween, type SpringName } from '../transition.js'
+import type { Spring, Tween, SpringName } from '../transition.js'
 import type { Target } from '../types.js'
 import { capture, type Flight } from './native.js'
 
