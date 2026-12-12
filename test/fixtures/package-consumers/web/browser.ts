@@ -55,6 +55,11 @@ import { onKeyboard, followKeyboard } from '@rafaelaugusto/jolt/web/keyboard'
 import { bottomSheet } from '@rafaelaugusto/jolt/web/bottom-sheet'
 import { interactiveModal } from '@rafaelaugusto/jolt/web/interactive-navigation'
 import { sharedNavigation } from '@rafaelaugusto/jolt/web/shared-navigation'
+import { glass } from '@rafaelaugusto/jolt/web/glass'
+import { haptic } from '@rafaelaugusto/jolt/web/haptics'
+import { property } from '@rafaelaugusto/jolt/web/property'
+import { rig2d } from '@rafaelaugusto/jolt/web/rig'
+import { sensor } from '@rafaelaugusto/jolt/web/sensors'
 
 const surface = document.getElementById('card')!
 const motion: WebRuntime = createWebRuntime(document, { reducedMotion: 'never' })
@@ -100,6 +105,25 @@ function typeBoundary(context: WebRuntime) {
   emitter()
   confetti(effects, surface, { count: 60 }).dispose()
   blur(effects, surface, { amount: 0.3 }).animate(0.8, 'smooth').pause()
+  glass(effects, surface, { amount: 0.2 }).dispose()
+  const glow = { level: 0 }
+  property(effects, glow, {
+    name: 'consumer/glow',
+    units: ['intensity'],
+    read: () => glow.level,
+    write: (_, value: number) => {
+      glow.level = value
+    },
+    encode: (value) => [value],
+    decode: (values) => values[0]!,
+  })
+  rig2d(
+    effects,
+    { parts: { body: { rest: { rotate: 0 } } }, poses: { rest: {} } },
+    { body: surface },
+  )
+  sensor(effects, 'rotation').dispose()
+  haptic(effects, 'light')
   const vector = shape(effects, surface, { d: 'M0 0 L20 20', viewBox: [0, 0, 40, 40] })
   vector.animate({ d: 'M0 20 L20 0', strokeEnd: 0.5 }).progress = 0.5
   const raster = document.createElement('img')
@@ -225,7 +249,7 @@ linked.refresh()
 linked.dispose()
 motion.release(scrollProbe)
 scrollProbe.remove()
-let drag: ReturnType<typeof motion.drag> | undefined
+let drag: ReturnType<typeof webDrag> | undefined
 const dynamicResult = document.getElementById('dynamic-result')!
 document.getElementById('dynamic')!.addEventListener('click', () => {
   input.set(40)

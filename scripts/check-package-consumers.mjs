@@ -11,6 +11,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -21,6 +22,9 @@ import { build, createServer, preview } from 'vite'
 import { chromium } from '@playwright/test'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
+const features = readdirSync(join(root, 'src/web/entries'))
+  .map((name) => name.replace(/\.ts$/, ''))
+  .sort()
 const scratch = realpathSync(mkdtempSync(join(tmpdir(), 'jolt-package-consumers-')))
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const run = (command, args, cwd) => {
@@ -102,6 +106,7 @@ try {
     Object.keys(manifest.exports).filter((k) => k.startsWith('./web')),
     [
       './web',
+      ...features.map((feature) => './web/' + feature),
       './web/vue',
       './web/audio',
       './web/inspector',
@@ -149,6 +154,7 @@ try {
       ['@rafaelaugusto/jolt/svelte', '/dist/svelte/index.js'],
       ['@rafaelaugusto/jolt/solid', '/dist/solid/index.js'],
       ['@rafaelaugusto/jolt/angular', '/dist/angular/index.js'],
+      ...${JSON.stringify(features)}.map((feature) => ['@rafaelaugusto/jolt/web/' + feature, '/dist/web/entries/' + feature + '.js']),
     ]) assert(import.meta.resolve(specifier).endsWith(file));
     for (const suffix of ['/core', '/dist/core/index.js', '/src/web/runtime.js'])
       assert.throws(() => import.meta.resolve('@rafaelaugusto/jolt' + suffix), { code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' });
@@ -208,7 +214,19 @@ try {
     )
     assert(input.imports.every((i) => !i.external))
   }
-  for (const entry of ['web', 'web/audio', 'web/inspector', 'web/testing'])
+  for (const feature of features)
+    assert(
+      'node_modules/@rafaelaugusto/jolt/dist/web/entries/' + feature + '.js' in
+        bundled.metafile.inputs,
+      'The packed browser consumer does not import web/' + feature,
+    )
+  for (const entry of [
+    'web',
+    ...features.map((feature) => 'web/' + feature),
+    'web/audio',
+    'web/inspector',
+    'web/testing',
+  ])
     run(process.execPath, ['ssr-probe.mjs', '@rafaelaugusto/jolt/' + entry], web)
   passed(
     'packed runtime graph is Web/core only; direct SSR import does not touch platform globals or schedule work',
@@ -261,77 +279,19 @@ try {
     assert.equal(result.opacity, 1)
     assert.deepEqual(result.methods, [
       'animate',
-      'animateItems',
-      'animateLayout',
-      'animateSize',
-      'animateText',
-      'bind',
-      'blur',
-      'bottomSheet',
-      'conceal',
-      'confetti',
       'configure',
-      'decay',
       'definePreset',
-      'diagnostics',
       'dispose',
-      'drag',
-      'drawBatch',
-      'drawPath',
-      'dropZones',
-      'followKeyboard',
-      'gestures',
-      'glass',
-      'gradient',
-      'gradientText',
-      'haptic',
-      'imageEffect',
-      'interactiveModal',
-      'interactiveNavigation',
-      'liquid',
-      'listChanges',
-      'loader',
-      'motionBehaviors',
-      'motionStates',
-      'motionValue',
       'observeGeometry',
-      'onKeyboard',
       'onReducedMotion',
-      'particles',
-      'physicsWorld',
-      'playbackProgress',
-      'pointerFollow',
-      'press',
-      'property',
-      'propertyGroup',
       'reducedMotion',
       'refresh',
       'release',
-      'renderActivity',
-      'reorder',
-      'reveal',
-      'rig2d',
-      'rollTo',
       'scope',
-      'scrollHeader',
-      'scrollLinked',
-      'scrollValue',
-      'seekableTimeline',
-      'sensor',
       'sequence',
       'set',
-      'shape',
-      'sharedLayout',
-      'sharedNavigation',
-      'sharedNavigationEntry',
-      'shimmer',
-      'springValue',
       'stop',
-      'symbolEffect',
       'timeline',
-      'viewportEnter',
-      'withTimelineCues',
-      'zoomable',
     ])
     assert.deepEqual(errors, [])
     await page.click('#interactions')
