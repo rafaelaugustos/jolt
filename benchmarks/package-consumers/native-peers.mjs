@@ -3,6 +3,7 @@ import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { build } from 'esbuild'
+import { collect } from '../../scripts/production-errors.mjs'
 
 /** Real packed consumers: no peer overrides, legacy resolution or Jolt aliases. */
 export async function checkNativePeers({ root, scratch, artifact, run, passed, report }) {
@@ -100,6 +101,10 @@ export async function checkNativePeers({ root, scratch, artifact, run, passed, r
     }
     if (name === 'solid2') {
       const probe = join(consumer, 'solid-boundary.mjs')
+      const [solid1] = [...collect(root)].find(([, { message }]) =>
+        message.includes('requires Solid 1.x'),
+      )
+      const guard = `/requires Solid 1\\.x|Jolt ${solid1}:/`
       // This checks the actual installed Solid 2 client runtime and packed guard.
       // Native playback itself remains covered by native CI, not this Node probe.
       writeFileSync(
@@ -107,8 +112,8 @@ export async function checkNativePeers({ root, scratch, artifact, run, passed, r
         `import assert from 'node:assert/strict';
 import {requireSolid1Binding} from './node_modules/@rafaelaugusto/jolt/dist/frameworks/solid-version.js';
 for(const entry of ['@rafaelaugusto/jolt/solid','@rafaelaugusto/jolt/web/solid'])
-  assert.throws(()=>requireSolid1Binding(entry), /requires Solid 1.x/);
-await assert.rejects(import('@rafaelaugusto/jolt/web/solid'), /requires Solid 1.x/);
+  assert.throws(()=>requireSolid1Binding(entry), ${guard});
+await assert.rejects(import('@rafaelaugusto/jolt/web/solid'), ${guard});
 `,
       )
       run(process.execPath, [probe], consumer)
