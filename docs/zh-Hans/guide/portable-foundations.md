@@ -19,7 +19,7 @@ scope.use(() =>
 scope.dispose()
 ```
 
-Web 使用 `runtime.scope().pointerFollow(element, options)` 和 `scope.bind()`。两端提供 `x`、`y`、`presence`、`active`、`available`、`disposed`、`suspended`、`update({ disabled })`、`refresh()`、`suspend()`、`resume()`、`dispose()`。`presence` 是即时数值。原生 `spring: false` 输出可供外部属性编译绑定使用的原始 motion values。默认弹簧会平滑跟随，但现有外部属性绑定采样器不接受这些弹簧节点；请使用原始值或明确归属的 JS 订阅。
+Web 使用 `pointerFollow(scope, element, options)` 和 `bind(scope, …)`。两端提供 `x`、`y`、`presence`、`active`、`available`、`disposed`、`suspended`、`update({ disabled })`、`refresh()`、`suspend()`、`resume()`、`dispose()`。`presence` 是即时数值。原生 `spring: false` 输出可供外部属性编译绑定使用的原始 motion values。默认弹簧会平滑跟随，但现有外部属性绑定采样器不接受这些弹簧节点；请使用原始值或明确归属的 JS 订阅。
 
 | 契约     | NativeScript                                     | Web                                    |
 | -------- | ------------------------------------------------ | -------------------------------------- |
@@ -57,7 +57,7 @@ motion.play()
 
 替换任一成员会取消整个正在运行的组，保留无关通道。这包括共享成员的另一个组、对某个成员调用 `set()` 或 `bind()`，以及原生 player 报告目标丢失的成员：所有成员只取消一次，通道被释放，旧组之后可以重新开始。运行结算后迟到的原生结束回调、`stop()` 和 `progress = 1` 都不会改变其结果。重新定向读取当前呈现状态，并为弹簧投影当前速度。`finished` 只结算一次；取消时为 `false`。`set()` 写入失败会尝试恢复已写值并汇总回滚错误，不会重启动画。原生播放准备部分失败时会取消已创建的 players，但无法撤销外部 renderer 的副作用。共享逻辑时钟不代表跨 renderer 的 GPU 原子提交。
 
-原生需要可选的 `@rafaelaugusto/jolt-native` 插件，使用一个逻辑时钟协调编译的成员 players，并在 setup 后同步时间位置。Web 使用 `scope.property(target, definition)`，定义含 `name`、`units`、`read`、`write`、`encode`、`decode`，可选 `alive`、`spatial`、`validate`、`interpolate`。`scope.propertyGroup()` 接受同一 runtime/document 的 adapters，在浏览器主线程的一个 scheduler task 中写入；普通 WAAPI 路径不变。DOM 目标必须保持连接。外部资源使用 `alive()`，释放资源前先销毁 adapter。减少动态效果会让空间属性组到达目标；scope 暂停会保留手动暂停状态。
+原生需要可选的 `@rafaelaugusto/jolt-native` 插件，使用一个逻辑时钟协调编译的成员 players，并在 setup 后同步时间位置。Web 使用 `property(scope, target, definition)`，定义含 `name`、`units`、`read`、`write`、`encode`、`decode`，可选 `alive`、`spatial`、`validate`、`interpolate`。`propertyGroup()` 接受同一 runtime/document 的 adapters，在浏览器主线程的一个 scheduler task 中写入；普通 WAAPI 路径不变。DOM 目标必须保持连接。外部资源使用 `alive()`，释放资源前先销毁 adapter。减少动态效果会让空间属性组到达目标；scope 暂停会保留手动暂停状态。
 
 每个属性最多包含 64 个数值分量。采样动画每个成员最多 262,144 个数值分量，每组最多 1,048,576 个；超限请求会在打断有效播放前失败。这些是分配上限，不是支持时长的保证。
 
@@ -102,7 +102,7 @@ drawing.update([
 ])
 ```
 
-Web 使用 `scope.drawBatch(element, sameOptions)`。支持圆、矩形和经过验证的 SVG paths。唯一 ID 为 1–128 个字母、数字、点、下划线或连字符。数组顺序就是绘制顺序。`set({ items, styles })` 替换提供的集合，用于插入、删除和重排；`update(items)` 按 ID 替换完整的已有项目。共享样式使用 `shape` 的填充/描边选项；未知字段会在修改有效绘图之前被拒绝。
+Web 使用 `drawBatch(scope, element, sameOptions)`。支持圆、矩形和经过验证的 SVG paths。唯一 ID 为 1–128 个字母、数字、点、下划线或连字符。数组顺序就是绘制顺序。`set({ items, styles })` 替换提供的集合，用于插入、删除和重排；`update(items)` 按 ID 替换完整的已有项目。共享样式使用 `shape` 的填充/描边选项；未知字段会在修改有效绘图之前被拒绝。
 
 不可变 `viewBox` 按比例缩放、居中并裁剪到 host 本地 bounds，几何和描边使用 viewBox 单位。尺寸变化会更新映射。iOS 在一个 layer 中保留 paths；Android 使用一个 drawable，为圆和矩形使用 Canvas primitives。Web 使用一个装饰性 SVG，每项一个 path，复用未变节点。原生 view 数更少并不代表 DOM 数或 CPU 更低。
 
@@ -125,7 +125,7 @@ Web 使用 `scope.drawBatch(element, sameOptions)`。支持圆、矩形和经过
 0.1.0-rc.18.2 起支持（#543）：Web 绘图可以选择与 `shape` 相同的脱离策略。0.1.0-rc.18.1 尚不支持此选项。
 
 ```ts
-const drawing = scope.drawBatch(element, {
+const drawing = drawBatch(scope, element, {
   viewBox: [0, 0, 360, 180],
   styles: { bars: { fill: '#63e3c2', strokeWidth: 0 } },
   items: [

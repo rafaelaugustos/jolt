@@ -6,14 +6,15 @@ Disponível em `0.1.0-rc.12.1`, pelo [PR #428](https://github.com/rafaelaugustos
 
 `retain(resource)` e `resource(factory)` mantêm recursos até release, reset ou descarte, inclusive playbacks concluídos. `release(resource)` destrói apenas recursos pertencentes ao scope. A suspensão pausa recursos compatíveis e preserva uma pausa manual anterior; recursos estáticos retidos permanecem. `add()` mantém seu ciclo transitório e aceita novamente um recurso já retido pelo mesmo scope sem duplicá-lo. Converter um recurso transitório em retido é rejeitado; escolha o ciclo ao adotá-lo. Factories limpam recursos novos quando a adoção falha.
 
-O `useShape` do Vue usa o adaptador SVG existente. `.current` fica disponível após a montagem; o callback ref também aceita componente com um HTMLElement raiz. KeepAlive pausa e retém o desenho; desmontagem real ou troca de ref o descarta. `{ runtime }` opcional é emprestado. `useWebMotion(ref).resource(setup)` oferece esse ciclo retido; `.use(setup)` continua recriando na ativação. `unload: 'pause'` preserva o shape removido no mesmo documento; `motion.shape` normalmente descarta ao remover. Release ou descarte explícito do runtime sempre destrói o recurso.
+O `useShape` do Vue usa o adaptador SVG existente. `.current` fica disponível após a montagem; o callback ref também aceita componente com um HTMLElement raiz. KeepAlive pausa e retém o desenho; desmontagem real ou troca de ref o descarta. `{ runtime }` opcional é emprestado. `useWebMotion(ref).resource(setup)` oferece esse ciclo retido; `.use(setup)` continua recriando na ativação. `unload: 'pause'` preserva o shape removido no mesmo documento; `shape(motion, …)` normalmente descarta ao remover. Release ou descarte explícito do runtime sempre destrói o recurso.
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { shape } from '@rafaelaugusto/jolt/web/shapes'
 const motion = createWebRuntime(document)
 const scope = motion.scope()
 const drawing = scope.resource(() =>
-  motion.shape(host, {
+  shape(motion, host, {
     d: 'M10 50 L50 10 L90 50 Z',
     viewBox: [0, 0, 100, 100],
     stroke: '#7858db',
@@ -47,7 +48,8 @@ const drawing = useShape({
 Nativo e Web usam a mesma política de execução exclusiva: prioridade, `when`, `blocks`, rejeição/substituição de prioridades iguais e ação explícita de repouso. Prioridade maior interrompe, exceto quando a ação atual a bloqueia; coordenadores separados permanecem independentes. Cada execução possui um scope filho. Use `wait`, `checkpoint` e `guard` no trabalho assíncrono para impedir alterações tardias após cancelamento. Uma Promise arbitrária não pode ser cancelada à força. Background e pausa manual suspendem o playback; conclusão/cancelamento restauram o repouso, `stop()` cancela sem restaurar e o descarte impede novos pedidos. O estado de domínio pertence ao app.
 
 ```ts
-const actions = scope.motionBehaviors(
+const actions = motionBehaviors(
+  scope,
   {
     rest: { priority: -1, run: ({ scope }) => scope.animate(card, { x: 0 }).finished },
     touch: {
@@ -79,7 +81,7 @@ As duas plataformas aceitam 2–8 cores, stops ordenados em 0..1, ângulo em gra
 O navegador pinta o texto original selecionável com recorte CSS de fundo; aceita HTMLElement de texto simples sem elementos filhos. Preserva o nome acessível e restaura estilos próprios sem sobrescrever mudanças posteriores do app. Cores forçadas ou falta de suporte ao recorte usam texto legível comum e cancelam o brilho decorativo. Não combine gradiente de fundo e gradiente de texto no mesmo alvo. O nativo pinta glifos reais; recorte, custo de repintura e pixels diferem no navegador.
 
 ```ts
-const title = scope.gradientText(heading, {
+const title = gradientText(scope, heading, {
   colors: ['#7858db', '#197a88'],
   angle: 10,
   sheen: { color: '#ffffffbf', width: 0.3, direction: 'right' },
@@ -101,7 +103,8 @@ A definição compartilhada aceita 1–64 partes e `x`, `y`, `scaleX`, `scaleY`,
 Na Web, partes precisam ser caixas 2D conectadas na hierarquia DOM direta declarada, com pais posicionados como `offsetParent`; zoom CSS, perspectiva, 3D e propriedades individuais de transformação são rejeitados. Acessórios são filhos diretos sem outro dono na parte do encaixe. Transformações dos pais nativos e do DOM os carregam. `point()` retorna o encaixe nas coordenadas da caixa com borda do pai raiz; chame `refresh()` após alterar offsets de layout. Redimensionamento atualiza os encaixes. `attach` substitui partes; poses Web compartilham um playback, portanto liberar uma parte cancela esse grupo. O descarte restaura apenas canais ainda pertencentes ao rig. Preserve rótulos semânticos para imagens significativas; rigs não fornecem hit testing nem semântica acessível.
 
 ```ts
-const character = scope.rig2d(
+const character = rig2d(
+  scope,
   {
     parts: {
       body: { rest: { rotate: 0 } },
@@ -166,11 +169,11 @@ Os seis nomes canônicos são aceitos. `rotation` fornece radianos relativos e q
 As gravações originais abaixo usam **eventos injetados** e a prévia nativa em simulador. O [relatório posterior](https://github.com/rafaelaugustos/jolt/tree/main/benchmarks/acceptance-closure) acrescenta eventos confiáveis do Chrome entregues pelos sensores virtuais do Android, com aceite emulado aprovado para #385. Nenhum desses testes comprova precisão ou entrega em hardware físico.
 
 ```ts
-const sensor = scope.sensor('gyroscope', { coordinates: 'interface', interval: 50 })
+const gyro = sensor(scope, 'gyroscope', { coordinates: 'interface', interval: 50 })
 // Invoke directly from a click/tap handler:
-await sensor.requestPermission()
-scope.bind(card, { rotate: scope.map(sensor.z, [-Math.PI, Math.PI], [-45, 45]) })
-console.log(sensor.snapshot())
+await gyro.requestPermission()
+bind(scope, card, { rotate: scope.map(gyro.z, [-Math.PI, Math.PI], [-45, 45]) })
+console.log(gyro.snapshot())
 ```
 
 <Clip name="composition-sensors-web" :width="900" caption="Chromium no macOS: eventos DeviceMotion explicitamente injetados, pausa/retomada e indisponibilidade magnética. Sem medição de sensor físico." />

@@ -10,11 +10,12 @@
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { bind, motionValue, springValue } from '@rafaelaugusto/jolt/web/values'
 
 const motion = createWebRuntime(document)
-const input = motion.motionValue(0)
-const follower = motion.springValue(input, { stiffness: 170, damping: 22 })
-const binding = motion.bind(card, { x: follower })
+const input = motionValue(motion, 0)
+const follower = springValue(motion, input, { stiffness: 170, damping: 22 })
+const binding = bind(motion, card, { x: follower })
 input.set(180)
 input.set(60)
 
@@ -44,7 +45,7 @@ motion.dispose()
 ## 拖动与有限吸附 {#drag}
 
 ```ts
-const drag = motion.drag(card, {
+const dragging = drag(motion, card, {
   axis: 'x',
   bounds: { left: -120, right: 120 },
   snap: { x: [-100, 0, 100] },

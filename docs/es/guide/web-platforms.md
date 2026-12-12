@@ -4,7 +4,7 @@
 
 ## Geometría del teclado {#keyboard}
 
-`scope.onKeyboard(callback)` y `scope.followKeyboard(composer, { offset: 12 })` devuelven funciones de limpieza con `pause/play`, `dispose` y `snapshot()`. El estado incluye visibilidad, rectángulo, cobertura inferior en píxeles CSS, backend y precisión. VirtualKeyboard proporciona la geometría declarada; VisualViewport utiliza una estimación cuando hay un campo editable enfocado, sin zoom, y una reducción superior a 80 px. Los teclados físicos o flotantes y las barras del navegador limitan esa estimación. Un teclado flotante puede estar visible con cobertura inferior cero. Sin geometría, la precisión es `unavailable`.
+`onKeyboard(scope, callback)` y `followKeyboard(scope, composer, { offset: 12 })` devuelven funciones de limpieza con `pause/play`, `dispose` y `snapshot()`. El estado incluye visibilidad, rectángulo, cobertura inferior en píxeles CSS, backend y precisión. VirtualKeyboard proporciona la geometría declarada; VisualViewport utiliza una estimación cuando hay un campo editable enfocado, sin zoom, y una reducción superior a 80 px. Los teclados físicos o flotantes y las barras del navegador limitan esa estimación. Un teclado flotante puede estar visible con cobertura inferior cero. Sin geometría, la precisión es `unavailable`.
 
 La duración es siempre cero: el navegador no ofrece la curva nativa. Jolt no cambia `overlaysContent` ni descuenta dos veces un viewport ya reducido. Use un destino alineado a los ejes, sin ancestros transformados; el seguimiento añade una capa de traslación propia. `offset` es una separación no negativa.
 
@@ -13,7 +13,7 @@ La duración es siempre cero: el navegador no ofrece la curva nativa. Jolt no ca
 
 ## Bottom sheet {#sheet}
 
-`scope.bottomSheet(panel, { host, handle, snap: [160, '75%'], scrollView: content })` requiere un panel hijo directo de un host posicionado y recortado, y un handle separado dentro del panel. Los snaps aceptan píxeles positivos, porcentajes o `'content'` con un elemento medido aparte. El coordinador gestiona la transferencia entre arrastre y desplazamiento anidado, conservando la entrada de formularios. La aplicación controla la semántica modal y el bloqueo del fondo.
+`bottomSheet(scope, panel, { host, handle, snap: [160, '75%'], scrollView: content })` requiere un panel hijo directo de un host posicionado y recortado, y un handle separado dentro del panel. Los snaps aceptan píxeles positivos, porcentajes o `'content'` con un elemento medido aparte. El coordinador gestiona la transferencia entre arrastre y desplazamiento anidado, conservando la entrada de formularios. La aplicación controla la semántica modal y el bloqueo del fondo.
 
 Use `open`, `snapTo`, `expand`, `collapse`, `dismiss` y `remeasure`. `safeArea` recibe píxeles CSS; `keyboard: 'none'` desactiva el seguimiento. El backdrop es un hermano del panel. `onChange(point, cause)` informa el destino y `onDismiss(cause)` se ejecuta una vez al terminar el cierre. Desde 0.1.0-rc.20, `cause` es `'drag'`, `'backdrop'`, `'back'` (Escape), `'accessibility'` (flechas, Home y End) o `'program'`, como [en nativo](./bottom-sheet#change-cause). `dismissible: false` impide el cierre del usuario. El handle ofrece semántica slider y flechas/Home/End/Escape; sustituya el nombre y el valor hablado con `accessibility: { label, value(point) }`, donde `point` es `null` al cerrar ([texto de accesibilidad](./accessibility-text#web)), y proporcione `returnFocus` si hace falta.
 
@@ -30,7 +30,7 @@ Un contacto inmóvil puede detener el panel mientras vuelve a su punto de ajuste
 
 ## Modal interactivo {#modal}
 
-`scope.interactiveModal(dialog, { handle })` acepta un `HTMLDialogElement` montado e inicialmente cerrado. `open()` usa la capa modal, la inercia del fondo y el foco del navegador. `canBegin` puede vetar el arrastre; un arrastre corto o `cancel()` vuelve a la posición abierta. `close(returnValue)`, Escape y el botón cierran. `state/onState` distinguen apertura, arrastre y cierre.
+`interactiveModal(scope, dialog, { handle })` acepta un `HTMLDialogElement` montado e inicialmente cerrado. `open()` usa la capa modal, la inercia del fondo y el foco del navegador. `canBegin` puede vetar el arrastre; un arrastre corto o `cancel()` vuelve a la posición abierta. `close(returnValue)`, Escape y el botón cierran. `state/onState` distinguen apertura, arrastre y cierre.
 
 Se admiten `dialog.close()` externo y formularios `method="dialog"`. Pausar congela el movimiento. Descartar deja un diálogo abierto bajo responsabilidad de la aplicación, que debe cerrarlo o eliminarlo al desmontar. No implementa delegates iOS ni predictive back Android.
 
@@ -39,7 +39,7 @@ Se admiten `dialog.close()` externo y formularios `method="dialog"`. Pausar cong
 
 ## Navegación de la aplicación {#navigation}
 
-`scope.sharedNavigation(routeHost)` ofrece `attach(card, 'cover')` y `navigate({ tag: 'cover', async navigate({ animated }) { ... } })`. Mantenga el contenedor entre rutas. El callback se invoca una vez con `animated: false`; adjunte el destino antes de resolverlo. El router conserva historia, datos y control de solicitudes antiguas.
+`sharedNavigation(scope, routeHost)` ofrece `attach(card, 'cover')` y `navigate({ tag: 'cover', async navigate({ animated }) { ... } })`. Mantenga el contenedor entre rutas. El callback se invoca una vez con `animated: false`; adjunte el destino antes de resolverlo. El router conserva historia, datos y control de solicitudes antiguas.
 
 Una operación concurrente devuelve `unavailable/busy` sin ejecutar el callback. `finished` informa estado, motivo, `navigated` y error opcional; `navigated` significa callback invocado, no éxito confirmado. Cancelar elimina el efecto sin revertir la ruta. Rechazos devuelven `failed`; contenido no compatible y movimiento reducido mantienen la navegación sin vuelo.
 
@@ -50,7 +50,7 @@ Una operación concurrente devuelve `unavailable/busy` sin ejecutar el callback.
 
 ## Física circular {#physics}
 
-`scope.physicsWorld(arena, [{ id: 'ball', view: ball, radius: 24, x: 80, y: 80 }])` acepta 1–16 hijos directos distintos. Radio 12–256 px CSS, masa 0,1–100, velocidad máxima 1200 px/s y área total hasta 40% del host. Cada wrapper mide el doble del radio; host y ancestros no deben transformarse. Los cuerpos iniciales deben caber sin superposición. Gravedad: componentes ±2000; restitución: 0–1; amortiguación: 0–20.
+`physicsWorld(scope, arena, [{ id: 'ball', view: ball, radius: 24, x: 80, y: 80 }])` acepta 1–16 hijos directos distintos. Radio 12–256 px CSS, masa 0,1–100, velocidad máxima 1200 px/s y área total hasta 40% del host. Cada wrapper mide el doble del radio; host y ancestros no deben transformarse. Los cuerpos iniciales deben caber sin superposición. Gravedad: componentes ±2000; restitución: 0–1; amortiguación: 0–20.
 
 El motor TypeScript se compara con C/iOS y Java/Android en 52 casos. Integra a 240 Hz con hasta 24 pasos de recuperación por frame; `snapshot().droppedMs` informa el exceso. Web ejecuta la física en la thread principal. Admite arrastre directo o por resorte, attachment fijo o 1–8 snaps, y hasta 32 resortes entre cuerpos, cuatro por cuerpo. Los endpoints de resortes no admiten snaps; attachment y snaps son excluyentes.
 
@@ -62,7 +62,7 @@ El motor TypeScript se compara con C/iOS y Java/Android en 52 casos. Integra a 2
 
 ## Iconos propios {#symbols}
 
-`scope.symbolEffect(iconWrapper, 'bounce', { speed: 1 })` anima un wrapper HTML dedicado. Bounce, pulse y variableColor pueden repetirse; scale mantiene el tamaño ampliado hasta parar. `variableColor` usa ondas de opacidad en 1–32 capas `[data-jolt-symbol-layer]`; no carga SF Symbols.
+`symbolEffect(scope, iconWrapper, 'bounce', { speed: 1 })` anima un wrapper HTML dedicado. Bounce, pulse y variableColor pueden repetirse; scale mantiene el tamaño ampliado hasta parar. `variableColor` usa ondas de opacidad en 1–32 capas `[data-jolt-symbol-layer]`; no carga SF Symbols.
 
 `{ replace: detachedIconElement }` conserva el nuevo HTML/SVG decorativo tras cancelar o descartar. Actualice el nombre accesible y el estado de la aplicación. Los bucles y scale tienen duración infinita y no admiten seek. Los efectos finitos admiten progreso, pausa y resultado booleano. Movimiento reducido omite decoración (`false`), pero aplica reemplazo (`true`).
 

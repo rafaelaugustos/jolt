@@ -8,15 +8,16 @@ Adições disponíveis desde a **0.1.0-rc.8**, acompanhadas pelas #327–#333. E
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { bind, motionValue, playbackProgress } from '@rafaelaugusto/jolt/web/values'
 
 const motion = createWebRuntime(document)
 const scope = motion.scope()
-const x = scope.motionValue(0)
-scope.bind(card, { x })
+const x = motionValue(scope, 0)
+bind(scope, card, { x })
 const travel = scope.animate(x, [0, 240, 100], { duration: 1200 })
 scope.animate(x, 24, { layer: 'accent', duration: 200 })
-const progress = scope.playbackProgress(travel)
-scope.bind(meter, { scaleX: progress })
+const progress = playbackProgress(scope, travel)
+bind(scope, meter, { scaleX: progress })
 travel.pause()
 travel.progress = 0.5
 travel.play()
@@ -55,7 +56,7 @@ await scene.finished
 const steps = scope.sequence([
   [card, 'fadeInUp'],
   [badge, 'fadeIn', { at: '-100' }],
-  () => scope.decay(card, { x: 400 }, { snap: [0, 240] }),
+  () => decay(scope, card, { x: 400 }, { snap: [0, 240] }),
 ])
 // Para os participantes ativos e impede factories futuras:
 steps.stop()
@@ -74,7 +75,8 @@ steps.stop()
 `current` é o último estado solicitado; `settled`, o último concluído com sucesso. As definições contêm destinos absolutos e transições por alvo nomeado. Entradas inválidas são rejeitadas antes de alterar ownership. Substituições herdam movimento; canais antigos omitidos mantêm o valor atual. `attach()` ou um callback estável de `ref(nome)` muda a superfície declarada: o filho antigo para, o novo parte da apresentação atual e a conclusão aguarda sua chegada. Um estado já concluído é aplicado imediatamente à nova superfície. `null` desconecta; alvos ausentes são ignorados. Outros owners sobrevivem à limpeza.
 
 ```ts
-const states = scope.motionStates(
+const states = motionStates(
+  scope,
   { card, badge: null as HTMLElement | null },
   {
     idle: { card: { x: 0, scale: 1 }, badge: { opacity: 0 } },
@@ -104,7 +106,7 @@ Execute `npm run web:orchestration:test` para os testes em Chromium, Firefox e W
 `drawPath(geometriaSvg, { progress? })` cria um controlador de desenho com ownership (#333). Seu `animate()` aceita destino normalizado ou keyframes e retorna controles finitos de pausa, retomada, seek e stop. Anime para `0` para apagar ou reverter um desenho em andamento; a substituição parte da posição e velocidade atuais. `playback.progress` é o progresso temporal; `drawing.snapshot().progress` é a fração normalizada visível. A limpeza de um handle antigo preserva o novo desenho.
 
 ```ts
-const drawing = scope.drawPath(connectionPath, { progress: 0 })
+const drawing = drawPath(scope, connectionPath, { progress: 0 })
 const playback = drawing.animate(1, {
   duration: 1100,
   ease: [0.16, 1, 0.3, 1],

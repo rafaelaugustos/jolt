@@ -14,6 +14,7 @@ Mapeamentos de cor independem do alvo: passe cores resolvidas, em vez de variáv
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { bind, motionValue, springValue } from '@rafaelaugusto/jolt/web/values'
 const motion = createWebRuntime(document)
 motion.animate(
   card,
@@ -27,9 +28,9 @@ motion.animate(
   'snappy',
 )
 
-const input = motion.motionValue(0)
-const follower = motion.springValue(input)
-const paint = motion.bind(card, {
+const input = motionValue(motion, 0)
+const follower = springValue(motion, input)
+const paint = bind(motion, card, {
   backgroundColor: follower.to([0, 1], ['#7655e8', '#ed8b46']),
   borderRadius: follower.to([0, 1], [12, 64]),
 })
@@ -47,7 +48,8 @@ A mutação roda sincronamente após a captura; microtarefas do framework execut
 `animateLayout()` captura filhos HTMLElement diretos por identidade, aplica a mutação e mede no próximo frame. Anima a inversão de posição e tamanho em contribuições privadas, preservando movimento da aplicação/press, transforms 2D estáticos e origens. Novos filhos podem entrar com fade; removidos saem imediatamente. `size: false` desativa a inversão de tamanho e `enter: false` desativa a entrada. Substituir recaptura a pose visual atual. `stop()` remove as inversões e mantém o layout alterado. O handle oferece `finished` e `stop()`. Geometria projetiva ou singular não tem inversão 2D suportada.
 
 ```ts
-const size = motion.animateSize(
+const size = animateSize(
+  motion,
   card,
   { width: 420, height: 'auto' },
   () => {
@@ -59,7 +61,8 @@ size.pause()
 size.play()
 await size.finished
 
-const layout = motion.animateLayout(
+const layout = animateLayout(
+  motion,
   list,
   () => {
     list.append(list.firstElementChild!)
@@ -80,8 +83,9 @@ await layout.finished
 Pause, resume, stop e `progress` preservam o contrato de playback finito. Um endpoint pausado pode voltar. Substituir um canal ou chamar `set()` no valor numérico mantém as demais tracks; o handle antigo não recupera o canal e termina com `false`. Valores numéricos observados usam o scheduler; cenas elegíveis apenas com elementos mantêm WAAPI.
 
 ```ts
-const progress = motion.motionValue(0)
-const scene = motion.seekableTimeline(
+const progress = motionValue(motion, 0)
+const scene = seekableTimeline(
+  motion,
   [
     {
       target: card,

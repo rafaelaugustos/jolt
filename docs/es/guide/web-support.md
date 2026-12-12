@@ -12,15 +12,15 @@ Desde **0.1.0-rc.6**, `@rafaelaugusto/jolt/web` incluye mapeos numéricos, geome
 
 ```ts
 const motion = createWebRuntime(document)
-const input = motion.motionValue(0)
+const input = motionValue(motion, 0)
 const mapped = input.to([0, 100], [0, 200])
-const follower = motion.springValue(mapped)
-motion.bind(card, {
+const follower = springValue(motion, mapped)
+bind(motion, card, {
   x: follower,
   scale: input.to([0, 100], [1, 1.2]),
   opacity: input.to([0, 100], [0.4, 1]),
 })
-motion.press(card)
+press(motion, card)
 input.set(50) // Escala 1.1; el press predeterminado la multiplica por 0.96.
 ```
 
@@ -48,7 +48,8 @@ El baseline CSS permanece fijo. Cambiar clases, transform/opacity externos, tran
 ## Scroll vertical {#scroll}
 
 ```ts
-const linked = motion.scrollLinked(
+const linked = scrollLinked(
+  motion,
   scroller,
   card,
   {
@@ -60,7 +61,7 @@ const linked = motion.scrollLinked(
 )
 // linked.execution: 'scroll-timeline' | 'scheduler' | 'released'
 // linked.refresh(); linked.dispose()
-const scroll = motion.scrollValue(scroller) // Sin argumento: Document del runtime.
+const scroll = scrollValue(motion, scroller) // Sin argumento: Document del runtime.
 const progress = scroll.to([0, 400], [0, 1])
 // scroll.refresh(); scroll.dispose()
 ```
@@ -87,7 +88,8 @@ Ejecuta `npm run web:support:typecheck` y `npm run web:support:test`: presentaci
 Disponible desde **0.1.0-rc.11**. Sustituye el cálculo manual y la recreación del vínculo por una sección de referencia:
 
 ```ts
-const linked = motion.scrollLinked(
+const linked = scrollLinked(
+  motion,
   document,
   ribbon,
   { x: [0, -220] },

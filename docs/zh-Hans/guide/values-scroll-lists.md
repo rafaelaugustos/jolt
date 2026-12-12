@@ -41,7 +41,7 @@ const detach = bind(meter, { scaleX: offset.to([0, 500], [0, 1]) })
 
 Android 偏移使用 DIP，iOS 使用点。iOS 归一化 adjusted leading inset 并保留负向回弹。Android ListView 要求固定行高，计入分隔线；RecyclerView 仅支持固定 stride 的线性布局，不支持 reverse、stack-from-end、网格和分节。iOS 支持 UIScrollView 子类，包括 table/collection。`scrollLinked()` 将符合条件的 transform、opacity 和绘制属性 keyframes 编译为 binding；其余属性保留原先 scrub 路径。
 
-Web 复用 `runtime.scrollValue()` 与 `scrollLinked()`。共享非负范围的直接、数值、clamped `.to()` binding 可以使用 ScrollTimeline；代数、不同范围、浏览器不支持或非正 scale 端点使用共享 scheduler。浏览器的像素、回弹与线程不保证与原生相同。
+Web 复用 `scrollValue()` 与 `scrollLinked()`。共享非负范围的直接、数值、clamped `.to()` binding 可以使用 ScrollTimeline；代数、不同范围、浏览器不支持或非正 scale 端点使用共享 scheduler。浏览器的像素、回弹与线程不保证与原生相同。
 
 ## 退场与 Vue 分组 {#exits-and-vue-groups}
 
@@ -50,7 +50,7 @@ animateLayout(container, () => container.removeChild(card), {
   duration: 500,
   exit: { opacity: 0, y: 16, scale: 0.92 },
 })
-// Web: runtime.animateLayout(container, () => card.remove(), options)
+// Web: animateLayout(runtime, container, () => card.remove(), options)
 ```
 
 默认仍立即移除。`exit` 接受 `'fadeOut'`、`false` 或包含 `opacity`、`x`、`y`、正数统一 `scale` 的对象。移动和退场共享有限 transition，`finished` 等待两者。`maxSnapshotPixels` 限制一次操作的副本总像素：默认 800 万，可选 1 到 3,200 万。只捕获在本次变更/下一次 layout 中实际移除的直接子项，不对所有保留项截图。
@@ -90,7 +90,7 @@ changes.update(nextItems)
 
 `stop()` 取消动画但保留已提交数据；`pause()` 让之后的更新立即完成，直到 `play()`。原生 unload 会销毁控制器，重新加载后需创建新实例。后台/减少动态效果取消装饰性动画。兼容模板中，焦点根据幸存的可见键与子节点路径恢复；已删除/屏外项不强制抢焦点。
 
-Web 使用 `runtime.listChanges(container, { key, scroll, exit, move, adapter })`。适配器提供 `items()`、同步按键保留节点的 `render(next)`、返回 `{ key, target }` 的 `rows()`。Jolt 不负责虚拟化或 framework 渲染。虚拟器必须声明 `virtualized: true`，返回已实现行，提供 `observeRecycling(recycle)` 并在复用元素前通知，同时提供 `anchor(keys)` 返回恢复键/索引与行内偏移的函数。所有者销毁时释放控制器；移除容器也会释放。不要让多个 layout 所有者同时控制相同行。
+Web 使用 `listChanges(runtime, container, { key, scroll, exit, move, adapter })`。适配器提供 `items()`、同步按键保留节点的 `render(next)`、返回 `{ key, target }` 的 `rows()`。Jolt 不负责虚拟化或 framework 渲染。虚拟器必须声明 `virtualized: true`，返回已实现行，提供 `observeRecycling(recycle)` 并在复用元素前通知，同时提供 `anchor(keys)` 返回恢复键/索引与行内偏移的函数。所有者销毁时释放控制器；移除容器也会释放。不要让多个 layout 所有者同时控制相同行。
 
 <Clip name="list-changes-ios" caption="iOS 模拟器，200 行 Core ListView：滚动、保留锚点插入、删除、中断 reverse/filter，以及减少动态效果。" />
 <Clip name="list-changes-android" caption="Android 模拟器，200 个固定高度行：原生回收、按键更新、中断和滚动源审计。" />

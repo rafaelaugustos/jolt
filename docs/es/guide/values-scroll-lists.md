@@ -40,7 +40,7 @@ const detach = bind(meter, { scaleX: offset.to([0, 500], [0, 1]) })
 
 Offsets en DIPs Android y puntos iOS. iOS normaliza el inset inicial ajustado y conserva bounce negativo. Android ListView necesita filas fijas y considera divisores; RecyclerView exige layout lineal y stride fijo, sin orden invertido, stack-from-end, secciones o grids. iOS admite subclases UIScrollView, tablas y colecciones. `scrollLinked()` compila keyframes elegibles de transform, opacidad y pintura; las otras propiedades conservan scrub.
 
-Web reutiliza `runtime.scrollValue()` y `scrollLinked()`. Mapeos `.to()` directos, numéricos y limitados con un intervalo no negativo común pueden usar ScrollTimeline. Álgebra, intervalos distintos, falta de soporte y escalas con extremos no positivos usan el scheduler. No se promete igualdad de píxeles, overscroll ni threads.
+Web reutiliza `scrollValue()` y `scrollLinked()`. Mapeos `.to()` directos, numéricos y limitados con un intervalo no negativo común pueden usar ScrollTimeline. Álgebra, intervalos distintos, falta de soporte y escalas con extremos no positivos usan el scheduler. No se promete igualdad de píxeles, overscroll ni threads.
 
 ## Salidas y grupos Vue {#exits-and-vue-groups}
 
@@ -49,7 +49,7 @@ animateLayout(container, () => container.removeChild(card), {
   duration: 500,
   exit: { opacity: 0, y: 16, scale: 0.92 },
 })
-// Web: runtime.animateLayout(container, () => card.remove(), opciones)
+// Web: animateLayout(runtime, container, () => card.remove(), opciones)
 ```
 
 La eliminación inmediata sigue siendo el valor predeterminado. `exit` acepta `'fadeOut'`, `false` u objeto con `opacity`, `x`, `y` y `scale` uniforme positivo. La transición finita dirige movimientos y salidas; `finished` espera ambos. `maxSnapshotPixels` limita las copias de una operación: 8 millones por defecto, de 1 a 32 millones. Solo se capturan hijos realmente eliminados durante la mutación/próximo layout, nunca todos los supervivientes.
@@ -89,7 +89,7 @@ El adaptador nativo integrado atiende un Core ListView plano. `rowHeight` define
 
 `stop()` cancela movimiento manteniendo datos; `pause()` vuelve inmediatas las siguientes actualizaciones hasta `play()`. Unload descarta el controlador nativo: cree otro al cargar. Background y movimiento reducido cancelan decoración. El foco sigue una clave visible superviviente y el camino de descendientes si el template es compatible; elementos eliminados/fuera de pantalla no fuerzan foco.
 
-Web usa `runtime.listChanges(container, { key, scroll, exit, move, adapter })`. El adaptador implementa `items()`, `render(next)` síncrono reteniendo nodos por clave y `rows()` con `{ key, target }`. No virtualiza datos ni renderiza el framework. Un virtualizador declara `virtualized: true`, devuelve filas realizadas, implementa `observeRecycling(recycle)` notificando antes de reutilizar cada elemento y `anchor(keys)` que devuelve la función de restauración de clave/índice y offset. Descarte con el propietario; retirar el container también descarta. No mezcle dos propietarios de layout en las mismas filas.
+Web usa `listChanges(runtime, container, { key, scroll, exit, move, adapter })`. El adaptador implementa `items()`, `render(next)` síncrono reteniendo nodos por clave y `rows()` con `{ key, target }`. No virtualiza datos ni renderiza el framework. Un virtualizador declara `virtualized: true`, devuelve filas realizadas, implementa `observeRecycling(recycle)` notificando antes de reutilizar cada elemento y `anchor(keys)` que devuelve la función de restauración de clave/índice y offset. Descarte con el propietario; retirar el container también descarta. No mezcle dos propietarios de layout en las mismas filas.
 
 <Clip name="list-changes-ios" caption="Simulador iOS, 200 filas Core ListView: scroll, inserción conservando posición, eliminación, reverse/filter interrumpidos y movimiento reducido." />
 <Clip name="list-changes-android" caption="Emulador Android, 200 filas fijas: reciclaje nativo, cambios por clave e interrupción, con auditoría del scroll." />

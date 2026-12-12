@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import { useMotion } from './useMotion'
 import { useWords } from './copy'
 import NativeVideo from './NativeVideo.vue'
+import { scrollLinked } from '../../../../src/web/entries/scroll.js'
 
 const { t, link } = useWords()
 const section = ref<HTMLElement>()
@@ -11,13 +12,15 @@ const still = ref<HTMLElement>()
 const phone = ref<HTMLElement>()
 useMotion((runtime) => {
   const range = { element: section.value!, start: 'start end', end: 'end start' } as const
-  runtime.scrollLinked(
+  scrollLinked(
+    runtime,
     document,
     still.value!,
     { y: [65, -70], rotate: [-14, -6] },
     { range },
   )
-  runtime.scrollLinked(
+  scrollLinked(
+    runtime,
     document,
     phone.value!,
     { y: [-30, 55], rotate: [9, 3] },

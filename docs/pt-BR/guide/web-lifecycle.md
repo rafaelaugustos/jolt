@@ -8,9 +8,9 @@ Disponível desde a RC.8: [montagem Vue/Nuxt, entradas por identidade e scroll h
 
 ```ts
 const owner = runtime.scope()
-const input = owner.motionValue(0)
-const spring = owner.springValue(input)
-owner.bind(card, { x: spring, rotate: owner.map(spring, [0, 100], [0, 8]) })
+const input = motionValue(owner, 0)
+const spring = springValue(owner, input)
+bind(owner, card, { x: spring, rotate: owner.map(spring, [0, 100], [0, 8]) })
 input.set(100)
 owner.dispose()
 ```
@@ -23,9 +23,9 @@ As factories adotam seus resultados. `add(handle)` adota um recurso existente um
 
 ```ts
 owner.use((active) => {
-  active.bind(card, { x: spring })
+  bind(active, card, { x: spring })
   active.observeGeometry(card)
-  active.press(card)
+  press(active, card)
 })
 ```
 
@@ -36,12 +36,12 @@ O runtime mantém o estado de repouso da superfície até o host liberá-la. Des
 ## Acompanhar uma região de ponteiro {#pointer}
 
 ```ts
-const follow = owner.pointerFollow(region, {
+const follow = pointerFollow(owner, region, {
   range: { x: [-90, 90], y: [-45, 45] },
   spring: { stiffness: 150, damping: 18 },
 })
-owner.bind(icon, { x: follow.x, y: follow.y })
-owner.press(icon)
+bind(owner, icon, { x: follow.x, y: follow.y })
+press(owner, icon)
 owner.animate(icon, 'pulse')
 ```
 
@@ -56,7 +56,7 @@ A geometria fica em cache, invalidada por resize, scroll capturado, alterações
 ## Entrada na viewport {#viewport}
 
 ```ts
-const entrance = owner.viewportEnter(cards, {
+const entrance = viewportEnter(owner, cards, {
   root: scroller,
   threshold: 0.2,
   rootMargin: '0px',
@@ -79,14 +79,17 @@ Observações únicas concluídas desconectam; modo repetido rearma após a saí
 ```ts
 import { shallowRef } from 'vue'
 import { useWebMotion } from '@rafaelaugusto/jolt/web/vue'
+import { pointerFollow } from '@rafaelaugusto/jolt/web/gestures'
+import { press } from '@rafaelaugusto/jolt/web/press'
+import { bind } from '@rafaelaugusto/jolt/web/values'
 
 const target = shallowRef<HTMLElement | null>(null)
 const motion = useWebMotion(target)
 motion.use((scope, element) => {
-  const pointer = scope.pointerFollow(element.parentElement!)
-  scope.bind(element, { x: scope.map(pointer.x, [-1, 1], [-40, 40]) })
+  const pointer = pointerFollow(scope, element.parentElement!)
+  bind(scope, element, { x: scope.map(pointer.x, [-1, 1], [-40, 40]) })
   scope.observeGeometry(element)
-  scope.press(element)
+  press(scope, element)
 })
 ```
 

@@ -45,7 +45,7 @@ reorder(list, {
 | [`reorder`](./web-gestures), região viva                     | `{label}, {phase}, position {n} of {total}.` O rótulo é a chave e a fase é `picked up`, `moved`, `dropped` ou `cancelled` | `accessibility.label(key)` para o nome, ou `accessibility.announcement(key, position, total, phase)` para a frase inteira |
 
 ```ts
-const sheet = runtime.bottomSheet(panel, {
+const sheet = bottomSheet(runtime, panel, {
   host,
   handle,
   snap: ['40%', '90%'],
@@ -56,7 +56,7 @@ const sheet = runtime.bottomSheet(panel, {
 })
 onLocaleChange(() => sheet.remeasure())
 
-runtime.reorder(container, {
+reorder(runtime, container, {
   items: () => rows,
   onCommit: (move) => save(move),
   accessibility: {

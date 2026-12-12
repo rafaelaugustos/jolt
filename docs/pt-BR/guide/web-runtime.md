@@ -46,6 +46,30 @@ motion.release(card)
 motion.dispose()
 ```
 
+## Núcleo e entradas de recursos {#feature-entries}
+
+`createWebRuntime()` retorna o núcleo: `animate`, `set`, `stop`, `sequence`, `timeline`, `scope`, `configure`, `definePreset`, `release`, `dispose`, `refresh`, `observeGeometry`, `reducedMotion` e `onReducedMotion`. Cada outro recurso é uma função na sua própria entrada, listada na [referência da API](./api#entries), e recebe o runtime ou um escopo como primeiro argumento. O escopo continua dono do que cria. Uma página paga só pelas entradas que importa: uma chamada de `animate()` gera 30,8 KB gzip, contra 134 KB quando o runtime trazia todos os recursos.
+
+```ts
+import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { press } from '@rafaelaugusto/jolt/web/press'
+import { bind, motionValue } from '@rafaelaugusto/jolt/web/values'
+
+const motion = createWebRuntime(document)
+motion.animate(card, { opacity: [0, 1], y: [12, 0] }, 'gentle')
+press(motion, button, { scale: 0.96 })
+motion.scope((scope) => {
+  const x = motionValue(scope, 0)
+  bind(scope, card, { x })
+})
+```
+
+### Atualizando {#upgrading}
+
+Troque cada chamada de método pela função: `motion.reorder(list, options)` vira `reorder(motion, list, options)`, e `scope.drag(card)` vira `drag(scope, card)`. Os adaptadores de framework mantêm `animate`, `press` e suas diretivas. O helper `useWebMotion()` do Vue perde `press`, `animateSize` e `animateLayout`; passe `motion.scope()` para as funções: `press(motion.scope(), el, { scale: 0.96 })`.
+
+Builds de produção também removem as mensagens de validação e lançam um [código de erro](./errors) curto quando o bundler define `process.env.NODE_ENV` como `"production"`.
+
 ## Controles, composição e cleanup {#controls-and-cleanup}
 
 Cada chamada controla seus canais lógicos e um relógio de origem. Translação/rotação se somam; escala/opacidade se multiplicam. Um efeito visual composto por superfície reproduz o resultado. Substituir `x` preserva os outros canais e as contribuições privadas. O handle antigo não retoma os canais substituídos, mesmo ao fazer seek ou concluir depois. Falhas de preparação ou de orçamento de keyframes preservam o playback anterior.

@@ -11,7 +11,7 @@ This fixes the upstream failure reproduced by [Mavis #197](https://github.com/ge
 ```ts
 dialog.showModal() // The application owns focus, selection and dismissal.
 const open = runtime.scope()
-open.drag(panel, { axis: 'y', snap: { y: [0] } })
+drag(open, panel, { axis: 'y', snap: { y: [0] } })
 dialog.addEventListener('close', () => open.dispose(), { once: true })
 ```
 
@@ -28,7 +28,7 @@ Closing a dialog removes rendered surfaces from active ownership. Cancel/dispose
 `sharedLayout()` connects up to eight nonoverlapping identities inside a declared container. It captures the outgoing visual presentation, runs the application's synchronous change and waits for the destination's next layout. Vue may replace/attach the ref in the resulting microtask. The controller does not navigate or choose the content.
 
 ```ts
-const shared = owner.sharedLayout(container, { transition: 'smooth' })
+const shared = sharedLayout(owner, container, { transition: 'smooth' })
 const detach = shared.attach(card, 'cover')
 const flight = shared.transition(() => {
   card.remove()
@@ -70,10 +70,10 @@ Rapid toggles and reorder interruptions use existing continuity/ownership rules.
 ## Diagnose an integration {#diagnostics}
 
 ```ts
-const diagnostics = runtime.diagnostics({ development: true, maxEvents: 200 })
-console.log(diagnostics.snapshot())
-diagnostics.clear()
-diagnostics.dispose()
+const report = diagnostics(runtime, { development: true, maxEvents: 200 })
+console.log(report.snapshot())
+report.clear()
+report.dispose()
 ```
 
 Snapshots report logical channels/layers, current animation/value owner IDs, retained rest channels, execution paths and active resource counts. Events identify claims, completion, takeover, explicit stops, target release, reduced motion and scope/runtime lifecycle. IDs are local to that diagnostics session; history contains numbers and enums, not DOM nodes or application values. Partial takeover leaves the untouched channels with their original owner. An animation that lost a channel can resolve false even if its remaining tracks completed.

@@ -4,6 +4,10 @@ import { createChromeSculpture } from './chromeSculpture'
 import { useWords } from './copy'
 import { useMotion } from './useMotion'
 import type { WebRuntime, WebMotionValue } from '../../../../src/web/public'
+import { drag, pointerFollow } from '../../../../src/web/entries/gestures.js'
+import { press } from '../../../../src/web/entries/press.js'
+import { scrollValue } from '../../../../src/web/entries/scroll.js'
+import { motionValue } from '../../../../src/web/entries/values.js'
 
 const { t } = useWords()
 const region = ref<HTMLElement>()
@@ -36,21 +40,21 @@ const rings = Array.from({ length: 96 }, (_, i) => {
 }).sort((a, b) => a.depth - b.depth)
 const { ready, reduced } = useMotion((runtime) => {
   motion = runtime
-  const follow = runtime.pointerFollow(region.value!, {
+  const follow = pointerFollow(runtime, region.value!, {
     range: { x: [-0.38, 0.38], y: [-0.22, 0.22] },
     spring: { stiffness: 75, damping: 18 },
   })
-  runtime.press(turn.value!, { scale: 0.94 }, { transition: 'bouncy' })
+  press(runtime, turn.value!, { scale: 0.94 }, { transition: 'bouncy' })
   runtime.animate(
     turn.value!,
     { scale: [0.8, 1], opacity: [0, 1] },
     { type: 'spring', bounce: 0.2, duration: 1500 },
   )
   runtime.observeGeometry(turn.value!)
-  spinValue = runtime.motionValue(-0.8)
+  spinValue = motionValue(runtime, -0.8)
   runtime.animate(spinValue, 0, { type: 'spring', bounce: 0.12, duration: 2100 })
-  const dragAngle = runtime.motionValue(0)
-  runtime.drag(input.value!, {
+  const dragAngle = motionValue(runtime, 0)
+  drag(runtime, input.value!, {
     axis: 'x',
     value: dragAngle,
     release: 'decay',
@@ -59,7 +63,7 @@ const { ready, reduced } = useMotion((runtime) => {
       if (input.value) input.value.dataset.dragPosition = String(dragAngle.get())
     },
   })
-  const scroll = runtime.scrollValue()
+  const scroll = scrollValue(runtime)
   const sculptureRenderer = createChromeSculpture(canvas.value!, () => {
     renderer.value = 'svg'
     schedule()

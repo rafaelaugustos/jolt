@@ -9,6 +9,7 @@ const root = resolve(import.meta.dirname, '..')
 const nonVisual = new Set([
   'accessibility-text',
   'api',
+  'errors',
   'how-it-works',
   'index',
   'install',

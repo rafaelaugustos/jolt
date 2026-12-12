@@ -6,7 +6,7 @@
 
 ## 放置目标
 
-原生 `dropZones(view, options)` 与 Web `runtime.dropZones(element, options)` 在应用内协调拖动目标；两种 scope 都提供 dropZones。targets 声明 id、target、priority 和同步 accept。onDrop 可返回 stop/dispose 资源或清理函数；`drag: { snap: [0] }` 保留拒绝后的回弹。
+原生 `dropZones(view, options)` 与 Web `dropZones(runtime, element, options)` 在应用内协调拖动目标；两种 scope 都提供 dropZones。targets 声明 id、target、priority 和同步 accept。onDrop 可返回 stop/dispose 资源或清理函数；`drag: { snap: [0] }` 保留拒绝后的回弹。
 
 默认检测源中心是否进入目标矩形；`hitTest: 'overlap'` 要求正面积交集。优先级较高者优先，同级按声明顺序；首个目标拒绝时不会继续尝试其他目标。松手时重新检查几何和接受条件。`request(id)` 为按钮/键盘提供不要求相交的操作，仍检查可用性与接受条件；不会修改应用数据或把元素移到容器。
 
@@ -72,7 +72,7 @@ const drop = scope.dropZones(card, {
 
 每个 cue 只有一个声音实例。sound.play() 替换旧实例；voice.play() 只恢复尚未结束的实例，不重播已完成声音。暂停保留时间，stop 取消并归零，静音只改变音量。后台/页面不可见时暂停，手动暂停的声音在返回后仍暂停。dispose 释放播放器和监听。AVAudioPlayer、MediaPlayer、HTMLAudioElement 自己维护时钟，没有 Jolt 音频逐帧循环。
 
-Web 用 `scope.withTimelineCues(motion, [{ name: 'impact', at: 300, effect: () => sound.play() }])`；原生用 `scope.add(withTimelineCues(motion, cues))`。seek 取消活跃效果且不在跳转点触发，之后重新跨越标记可再次触发。音频**固定速率 1，没有 seek/progress**。视觉 time scale 只改变未来触发时间，不拉伸已播放声音。减少动态效果会抑制时间线 cues，但显式直接音频调用仍有效。定时器不保证采样级同步。
+Web 用 `withTimelineCues(scope, motion, [{ name: 'impact', at: 300, effect: () => sound.play() }])`；原生用 `scope.add(withTimelineCues(motion, cues))`。seek 取消活跃效果且不在跳转点触发，之后重新跨越标记可再次触发。音频**固定速率 1，没有 seek/progress**。视觉 time scale 只改变未来触发时间，不拉伸已播放声音。减少动态效果会抑制时间线 cues，但显式直接音频调用仍有效。定时器不保证采样级同步。
 
 iOS 默认 ambient，遵守系统静音与混音策略；已有非 ambient 会话必须选择 `iosSession: 'application'`。只恢复仍由模块拥有的配置；iOS 中断停止声音。Android 使用提示音属性和应用后台暂停，不请求 audio focus，也不管理全局中断。浏览器自动播放可能失败。不支持流媒体、录音、循环或混音器。**视频没有录制声音，原生完成回调单独验证；尚未验证真实 iPhone 静音开关。**
 

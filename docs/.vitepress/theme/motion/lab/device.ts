@@ -1,5 +1,10 @@
 import type { WebSensorKind, WebSensor } from '../../../../../src/web/public'
 import { type Experiment, element, tile, action, travel, onRun } from './types'
+import { sensor as webSensor } from '../../../../../src/web/entries/sensors.js'
+import { bind, playbackProgress } from '../../../../../src/web/entries/values.js'
+import { haptic } from '../../../../../src/web/entries/haptics.js'
+import { onKeyboard, followKeyboard } from '../../../../../src/web/entries/keyboard.js'
+import { diagnostics as webDiagnostics } from '../../../../../src/web/entries/diagnostics.js'
 
 const sensorTitles = {
   rotation: ['Rotation sensor', 'Sensor de rotação', 'Sensor de rotación', '旋转传感器'],
@@ -39,7 +44,7 @@ const sensors: Experiment[] = (Object.keys(sensorTitles) as WebSensorKind[]).map
     apis: ['sensor', 'bind'],
     manual: true,
     runLabel: ['Enable sensor', 'Ativar sensor', 'Activar sensor', '启用传感器'],
-    code: `const sensor = scope.sensor('${kind}', { coordinates: 'interface' })\n// Call directly from a user gesture:\nawait sensor.requestPermission()\nscope.bind(card, { rotate: scope.map(sensor.z, [-1, 1], [-35, 35]) })\n// Inspect sensor.snapshot(); available requires actual samples.`,
+    code: `const sensor = sensor(scope, '${kind}', { coordinates: 'interface' })\n// Call directly from a user gesture:\nawait sensor.requestPermission()\nscope.bind(card, { rotate: scope.map(sensor.z, [-1, 1], [-35, 35]) })\n// Inspect sensor.snapshot(); available requires actual samples.`,
     mount(ctx) {
       const card = tile(ctx, '◎')
       let sensor: WebSensor | undefined
@@ -61,8 +66,11 @@ const sensors: Experiment[] = (Object.keys(sensorTitles) as WebSensorKind[]).map
       }
       const run = () => {
         if (!sensor) {
-          sensor = ctx.scope.sensor(kind, { coordinates: 'interface', onStatus: update })
-          ctx.scope.bind(card, {
+          sensor = webSensor(ctx.scope, kind, {
+            coordinates: 'interface',
+            onStatus: update,
+          })
+          bind(ctx.scope, card, {
             rotate: ctx.scope.map(sensor.z, [-1, 1], [-35, 35]),
             x: ctx.scope.map(sensor.x, [-3, 3], [-travel(ctx), travel(ctx)]),
           })
@@ -97,11 +105,11 @@ export const deviceExperiments: Experiment[] = [
       'Solicitar vibración',
       '请求振动',
     ],
-    code: `// Inside a click handler:\nconst result = motion.haptic('medium')\n// result.status: requested | unavailable | blocked | disabled\n// requested is not proof of tactile output.`,
+    code: `// Inside a click handler:\nconst result = haptic(motion, 'medium')\n// result.status: requested | unavailable | blocked | disabled\n// requested is not proof of tactile output.`,
     mount(ctx) {
       const card = tile(ctx, '≋')
       const request = (style: 'light' | 'medium' | 'heavy') => {
-        const result = ctx.motion.haptic(style)
+        const result = haptic(ctx.motion, style)
         ctx.report(`${result.backend} · ${result.status}`)
       }
       const run = () => request('medium')
@@ -129,7 +137,7 @@ export const deviceExperiments: Experiment[] = [
     apis: ['onKeyboard', 'followKeyboard'],
     manual: true,
     runLabel: ['Focus input', 'Focar campo', 'Enfocar campo', '聚焦输入'],
-    code: `scope.onKeyboard(state => {\n  // visible, height, backend, accuracy\n  updateReadout(state)\n})\nscope.followKeyboard(composer, { offset: 12 })`,
+    code: `onKeyboard(scope, state => {\n  // visible, height, backend, accuracy\n  updateReadout(state)\n})\nscope.followKeyboard(composer, { offset: 12 })`,
     mount(ctx) {
       const panel = element(ctx.host, 'div', 'lab-keyboard')
       const output = element(panel, 'output', 'lab-keyboard-state')
@@ -141,10 +149,10 @@ export const deviceExperiments: Experiment[] = [
       )
       const input = element(composer, 'input', '')
       input.placeholder = 'Hello, Jolt.'
-      ctx.scope.onKeyboard((state) => {
+      onKeyboard(ctx.scope, (state) => {
         output.textContent = `${state.height}px · ${state.backend}\n${state.accuracy}`
       })
-      ctx.scope.followKeyboard(composer, { offset: 12 })
+      followKeyboard(ctx.scope, composer, { offset: 12 })
       return { run: () => input.focus() }
     },
   },
@@ -165,12 +173,12 @@ export const deviceExperiments: Experiment[] = [
     ],
     guide: 'web-lifecycle',
     apis: ['diagnostics', 'stop', 'playbackProgress', 'scope'],
-    code: `const owner = motion.scope()\nconst playback = owner.animate(card, { rotate: [0, 360] }, { duration: 4000 })\nconst progress = owner.playbackProgress(playback)\nowner.subscribe(progress, updateReadout)\n// owner.suspend(); owner.resume(); motion.stop(card)\n// On teardown: owner.dispose(); motion.dispose()`,
+    code: `const owner = motion.scope()\nconst playback = owner.animate(card, { rotate: [0, 360] }, { duration: 4000 })\nconst progress = playbackProgress(owner, playback)\nowner.subscribe(progress, updateReadout)\n// owner.suspend(); owner.resume(); motion.stop(card)\n// On teardown: owner.dispose(); motion.dispose()`,
     mount(ctx) {
       const card = tile(ctx, '✳︎'),
         output = element(ctx.host, 'output', 'lab-device-readout', '0%')
       const owner = ctx.scope.scope()
-      const diagnostics = ctx.motion.diagnostics({ development: true, maxEvents: 40 })
+      const diagnostics = webDiagnostics(ctx.motion, { development: true, maxEvents: 40 })
       ctx.scope.add(diagnostics)
       let playback: ReturnType<typeof ctx.scope.animate> | undefined,
         off: (() => void) | undefined
@@ -178,7 +186,7 @@ export const deviceExperiments: Experiment[] = [
         off?.()
         playback?.stop()
         playback = owner.animate(card, { rotate: [0, 360] }, { duration: 4000 })
-        const progress = ctx.scope.playbackProgress(playback)
+        const progress = playbackProgress(ctx.scope, playback)
         off = ctx.scope.subscribe(progress, (value) => {
           output.textContent = `${Math.round(value * 100)}%`
         })

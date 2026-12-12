@@ -28,7 +28,7 @@ export default defineNuxtPlugin((nuxt) => {
 
 A fábrica é segura em SSR e não emite estilos que escondam conteúdo. `runtime` permite compartilhar um contexto do host; `config` configura um contexto próprio e `viewport` define padrões. O valor da diretiva sobrescreve esses padrões; substitua o objeto ao mudar a receita. Desmontar cancela a espera, e desconectar libera apenas essa entrada. KeepAlive recria entradas incompletas/repetidas e mantém o histórico de entradas únicas concluídas. Alterar o binding reinicia esse histórico. Um ShadowRoot conhecido e seu host são observados; mover para uma árvore shadow fechada desconhecida fica fora desse contrato.
 
-`useWebMotion().use()` e as transições de entrada também aguardam a inserção real. Troca de ref, desativação, cancelamento e descarte cancelam a espera. As chamadas imperativas `animate()`, `set()` e `runtime.viewportEnter()` continuam exigindo alvos montados. Resolva dados assíncronos antes do callback síncrono do escopo.
+`useWebMotion().use()` e as transições de entrada também aguardam a inserção real. Troca de ref, desativação, cancelamento e descarte cancelam a espera. As chamadas imperativas `animate()`, `set()` e `viewportEnter()` continuam exigindo alvos montados. Resolva dados assíncronos antes do callback síncrono do escopo.
 
 Em uma transição de página que usa apenas opacidade, com filhos assíncronos que alteram sua altura, declare `transform-origin: 0 0` na superfície, como no exemplo Nuxt. A origem percentual padrão muda quando a caixa cresce. Se o transform precisar de um pivô responsivo, use o contrato `observeGeometry()` do runtime; aguardar a inserção não concede controle sobre mudanças externas de geometria.
 
@@ -43,7 +43,7 @@ O consumidor empacotado Nuxt 4.6.3/Vue 3.5.44 verifica SSR, histórico, inserç�
 `animateItems()` controla entradas de linhas dinâmicas; não virtualiza dados nem reorganiza com FLIP. As chaves são strings, números finitos ou identidades de objetos, sempre únicas. Os elementos também precisam ser únicos e estar montados no documento do runtime. O lote inteiro é validado antes de substituir ownership. No Vue, atualize depois de `nextTick()` ou em um watcher post-flush.
 
 ```ts
-const rows = runtime.animateItems([{ key: item.id, target: rowElement }], 'fadeInUp', {
+const rows = animateItems(runtime, [{ key: item.id, target: rowElement }], 'fadeInUp', {
   root: scroller,
   once: true,
   duration: 400,
@@ -68,9 +68,10 @@ O padrão `once: false` acompanha a reentrada nativa. Com `once: true`, o histó
 ## Scroll horizontal LTR e RTL {#horizontal}
 
 ```ts
-const offset = runtime.scrollValue(rail, { axis: 'x' })
+const offset = scrollValue(runtime, rail, { axis: 'x' })
 const progress = offset.to([0, 600], [0, 1])
-const link = runtime.scrollLinked(
+const link = scrollLinked(
+  runtime,
   rail,
   indicator,
   { scaleX: [0.02, 1] },

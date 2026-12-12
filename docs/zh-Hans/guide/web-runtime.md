@@ -46,6 +46,30 @@ motion.release(card)
 motion.dispose()
 ```
 
+## 核心与功能入口 {#feature-entries}
+
+`createWebRuntime()` 返回核心：`animate`、`set`、`stop`、`sequence`、`timeline`、`scope`、`configure`、`definePreset`、`release`、`dispose`、`refresh`、`observeGeometry`、`reducedMotion` 和 `onReducedMotion`。其他功能都是各自入口中的函数（见 [API 参考](./api#entries)），第一个参数是运行时或作用域。作用域仍然拥有它创建的资源。页面只为导入的入口付出体积：一次 `animate()` 调用打包后为 30.8 KB gzip，而运行时包含全部功能时为 134 KB。
+
+```ts
+import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { press } from '@rafaelaugusto/jolt/web/press'
+import { bind, motionValue } from '@rafaelaugusto/jolt/web/values'
+
+const motion = createWebRuntime(document)
+motion.animate(card, { opacity: [0, 1], y: [12, 0] }, 'gentle')
+press(motion, button, { scale: 0.96 })
+motion.scope((scope) => {
+  const x = motionValue(scope, 0)
+  bind(scope, card, { x })
+})
+```
+
+### 升级 {#upgrading}
+
+把每个方法调用改为对应函数：`motion.reorder(list, options)` 改为 `reorder(motion, list, options)`，`scope.drag(card)` 改为 `drag(scope, card)`。框架适配器保留 `animate`、`press` 及其指令。Vue 的 `useWebMotion()` 助手去掉了 `press`、`animateSize` 和 `animateLayout`；改为把 `motion.scope()` 传给这些函数：`press(motion.scope(), el, { scale: 0.96 })`。
+
+当打包工具把 `process.env.NODE_ENV` 定义为 `"production"` 时，生产构建还会去掉校验消息，只抛出简短的[错误代码](./errors)。
+
 ## 控制、组合与清理 {#controls-and-cleanup}
 
 每次调用拥有自己的逻辑通道和一个源时钟。位移/旋转贡献相加，缩放/透明度贡献相乘。每个表面由一个组合后的视觉效果播放。替换 `x` 会保留其他通道和私有贡献。旧 handle 即使之后 seek 或完成，也不能重新取得已替换的通道。准备失败或超出关键帧预算时，原有播放保持不变。

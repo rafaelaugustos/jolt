@@ -5,6 +5,7 @@ import { useWords } from './copy'
 import { useMotion } from './useMotion'
 import { auralisCaption } from './recipes'
 import NativeVideo from './NativeVideo.vue'
+import { scrollLinked } from '../../../../src/web/entries/scroll.js'
 
 const { t, link } = useWords()
 const section = ref<HTMLElement>()
@@ -13,19 +14,22 @@ const still = ref<HTMLElement>()
 const emblem = ref<HTMLElement>()
 const { ready } = useMotion((motion) => {
   const range = { element: section.value!, start: 'start end', end: 'end start' } as const
-  motion.scrollLinked(
+  scrollLinked(
+    motion,
     document,
     phone.value!,
     { y: [35, -35], rotate: [5, -2] },
     { range },
   )
-  motion.scrollLinked(
+  scrollLinked(
+    motion,
     document,
     still.value!,
     { y: [-25, 45], rotate: [-15, -8] },
     { range },
   )
-  motion.scrollLinked(
+  scrollLinked(
+    motion,
     document,
     emblem.value!,
     { y: [15, -25], rotate: [-12, 18] },

@@ -45,7 +45,7 @@ reorder(list, {
 | [`reorder`](./web-gestures) 的实时区域                     | `{label}, {phase}, position {n} of {total}.` 标签为键，阶段为 `picked up`、`moved`、`dropped` 或 `cancelled` | 用 `accessibility.label(key)` 替换名称，或用 `accessibility.announcement(key, position, total, phase)` 替换整句 |
 
 ```ts
-const sheet = runtime.bottomSheet(panel, {
+const sheet = bottomSheet(runtime, panel, {
   host,
   handle,
   snap: ['40%', '90%'],
@@ -56,7 +56,7 @@ const sheet = runtime.bottomSheet(panel, {
 })
 onLocaleChange(() => sheet.remeasure())
 
-runtime.reorder(container, {
+reorder(runtime, container, {
   items: () => rows,
   onCommit: (move) => save(move),
   accessibility: {

@@ -1,6 +1,6 @@
 # Web press feedback
 
-`motion.press()` adds finite pointer and keyboard feedback to a declared HTML surface. It uses the [Web runtime](./web-runtime), without Vue, React or a permanent frame loop. This API ships since **0.1.0-rc.5**; see [installation](./install#experimental-web-candidate). Mavis integration follows separately.
+`press()` adds finite pointer and keyboard feedback to a declared HTML surface. It uses the [Web runtime](./web-runtime), without Vue, React or a permanent frame loop. This API ships since **0.1.0-rc.5**; see [installation](./install#experimental-web-candidate). Mavis integration follows separately.
 
 <Clip name="web-press-chromium" :width="720" caption="Chromium 156 on macOS arm64, original-speed browser recording with actual pointer holds and keyboard input: application scale 1.1, press factor 0.96, application retarget to 1.2 while held, release, Space/Enter, release outside, disposal and loading cancellation. This is browser behavior, not a physical-device measurement." />
 
@@ -8,10 +8,11 @@
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { press } from '@rafaelaugusto/jolt/web/press'
 
 const motion = createWebRuntime(document) // after mounting
 motion.set(button, { scale: 1.1 })
-const feedback = motion.press(button) // scale: 0.96, snappy spring
+const feedback = press(motion, button) // scale: 0.96, snappy spring
 
 // Application motion can change while the pointer or Space/Enter is held.
 motion.animate(button, { scale: 1.2 }, 'snappy')
@@ -24,7 +25,7 @@ motion.release(button) // release the entire surface when its lifecycle ends
 motion.dispose() // dispose the context when no longer needed
 ```
 
-Optional values use the runtime's numeric channels: `motion.press(button, { scale: 0.96, opacity: 0.8 }, { transition: 'snappy', disabled: false, loading: false })`. Scale/opacity multiply; translation/rotation add. Feedback always returns to its neutral contribution, not a captured application value.
+Optional values use the runtime's numeric channels: `press(motion, button, { scale: 0.96, opacity: 0.8 }, { transition: 'snappy', disabled: false, loading: false })`. Scale/opacity multiply; translation/rotation add. Feedback always returns to its neutral contribution, not a captured application value.
 
 | State                                    | Visual scale |
 | ---------------------------------------- | ------------ |

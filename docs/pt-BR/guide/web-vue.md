@@ -34,7 +34,7 @@ const motion = useWebMotion(surface, {
 </template>
 ```
 
-Chame o composable sincronamente no `setup`. O runtime é criado sob demanda para o documento do alvo. Importação e renderização SSR não precisam de globais do navegador. `animate`, `set`, `press` e `stop` usam a ref DOM montada atual; chamadas antes da montagem ou após o descarte do escopo lançam erro. `configure` segue a política Web. Instâncias de componentes, descoberta por `$el` e refs genéricas de componentes compostos ficam fora deste contrato.
+Chame o composable sincronamente no `setup`. O runtime é criado sob demanda para o documento do alvo. Importação e renderização SSR não precisam de globais do navegador. `animate`, `set`, `stop` e `scope` usam a ref DOM montada atual; chamadas antes da montagem ou após o descarte do escopo lançam erro. `scope()` retorna o escopo dono do trabalho naquele elemento, para as funções de recurso: `press(motion.scope(), el, { scale: 0.96 })`. `configure` segue a política Web. Instâncias de componentes, descoberta por `$el` e refs genéricas de componentes compostos ficam fora deste contrato.
 
 O objeto `transition` fornece `css: false`, entrada, saída e cancelamento. Vincule-o ao `Transition` do Vue e mantenha hooks da aplicação como `@before-leave` e `@after-leave`. As receitas usam os mesmos keyframes e transições do runtime imperativo e precisam ter duração finita. O adaptador não adiciona solver nem loop por frame.
 

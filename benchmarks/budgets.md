@@ -36,6 +36,18 @@ Measured on main `d04a3741` (0.1.0-rc.22) with esbuild 0.28.2.
 
 Every Web fixture costs the same because `createWebRuntime()` returns one object whose class imports every feature module. The full list of entries is printed by `npm run size:check`.
 
+[#631](https://github.com/rafaelaugustos/jolt/issues/631) split the Web runtime into a core and one entry per feature, moved motion values out of the native `animate()` path, and keeps validation messages in development builds only. Measured on this branch with the same setup:
+
+| Usage                                       | Minified |    gzip |  Brotli |
+| ------------------------------------------- | -------: | ------: | ------: |
+| Web, one `animate()` call                   |  89.8 KB | 30.8 KB | 27.8 KB |
+| Web, `useWebMotion` from `/web/vue`         |  94.5 KB | 32.4 KB | 29.3 KB |
+| Web, `press` from `/web/press`              |  97.4 KB | 33.4 KB | 30.0 KB |
+| Web, `bottomSheet` from `/web/bottom-sheet` | 133.7 KB | 45.5 KB | 40.2 KB |
+| NativeScript, one `animate()` call          |  86.1 KB | 30.2 KB | 26.7 KB |
+
+The issue's target was 10 KB gzip for one Web `animate()` call. The spike stopped at 30.8 KB: what remains is the finite runtime itself (springs, interruption with velocity, stagger, sequences, ownership, colors, paths and the composed surface), and reaching 10 KB would need a smaller runtime, not a smaller entry graph. The budget is the measured size, so it can only shrink from here. `test/web-entries.spec.mjs` fails when the core bundles a feature module or an entry pulls in another entry.
+
 The same setup applied to other motion libraries, pinned in [`size/references`](./size/references) and measured with `npm ci --prefix benchmarks/size/references && npm run size:references`:
 
 | Library                             | Minified |    gzip |  Brotli |
@@ -52,6 +64,8 @@ Native cost of one `fadeInUp` stagger call:
 |  200 | iOS      |               400 |    800 |  15,200 |               4 |              2 |
 |   50 | Android  |               100 |    200 |   3,800 |               4 |              2 |
 |  200 | Android  |               400 |    800 |  15,200 |               4 |              2 |
+
+Since [#632](https://github.com/rafaelaugustos/jolt/issues/632) and [#644](https://github.com/rafaelaugustos/jolt/issues/644), both drivers create each shared curve once and play it by reference, so the same call sends 4 arrays with 76 values whatever the row count. The [native playback results](./results/2026-12-10-native-playback.md) bring 200 rows on the iPhone to 40 ms from idle and 22 ms during CPU work, and on the POCO to 44 and 40 ms.
 
 Sampled curves counts distinct trajectories handed to the driver; rows of one stagger share them. Both drivers still send every row its own copy of the same four arrays. The [2026-10-14 iPhone 17 Pro run](./results/2026-10-14-ios-startup.md) counted 21,200 entries for 200 rows on 0.1.0-beta.1; adaptive sampling has since reduced the curves, not the repetition.
 

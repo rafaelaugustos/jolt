@@ -20,7 +20,7 @@ animate(b, 90, 'smooth')
 // Teardown: detach(); x.dispose(); a.dispose(); b.dispose()
 ```
 
-On Web, create both inputs with one `runtime.motionValue()` context and use `runtime.bind()` / `runtime.animate()`. A binding has `dispose()`; the native binding returns a cleanup function. Existing `.to()` mappings and spring followers remain available.
+On Web, create both inputs with one `motionValue()` context and use `bind()` / `runtime.animate()`. A binding has `dispose()`; the native binding returns a cleanup function. Existing `.to()` mappings and spring followers remain available.
 
 `add`, `sub`, `mul`, `div`, `min` and `max` accept another numeric value or a finite number. `clamp(min, max)`, `abs()`, `sin()`, `cos()` and `velocity()` return derived values; trigonometric inputs are **radians**. Values have no implicit unit conversion. Velocity uses input units per second, multiplication/division use the chain rule, and the velocity node itself has zero derivative. Ties, clamped endpoints and zero denominators produce zero velocity; nonfinite arithmetic results settle to zero. Bounds must be finite and ordered. Colors are not scalar operands. Graph depth is limited to 32 and native programs to 1,024 instructions.
 
@@ -43,7 +43,7 @@ const listOffset = scrollValue(list, { execution: 'native', rowHeight: 60 })
 
 Offsets use DIPs on Android and points on iOS. iOS normalizes the adjusted leading inset and preserves negative bounce. Android lists require fixed rows, include divider spacing and support ordinary vertical ListView or a linear RecyclerView layout; reversed, stacked-from-end, grid and sectioned layouts are outside this contract. iOS accepts UIScrollView subclasses, including table and collection views. Native `scrollLinked()` compiles eligible transform/opacity/paint keyframes into native bindings; unsupported properties retain the existing scrubbing path.
 
-Web reuses `runtime.scrollValue()` and `scrollLinked()`. A direct clamped numeric `.to()` binding with a shared nonnegative range can use ScrollTimeline where supported. Algebra, mixed ranges, unsupported browser features and nonpositive scale endpoints use the shared scheduler. Browser offsets, clipping, overscroll and hardware behavior need not match native pixels.
+Web reuses `scrollValue()` and `scrollLinked()`. A direct clamped numeric `.to()` binding with a shared nonnegative range can use ScrollTimeline where supported. Algebra, mixed ranges, unsupported browser features and nonpositive scale endpoints use the shared scheduler. Browser offsets, clipping, overscroll and hardware behavior need not match native pixels.
 
 ## Exits and Vue groups {#exits-and-vue-groups}
 
@@ -55,7 +55,7 @@ animateLayout(
   },
   { duration: 500, exit: { opacity: 0, y: 16, scale: 0.92 } },
 )
-// Web: runtime.animateLayout(container, () => card.remove(), sameOptions)
+// Web: animateLayout(runtime, container, () => card.remove(), sameOptions)
 ```
 
 The default still removes immediately. Opt into `exit: 'fadeOut'`, `false`, or an object with `opacity`, `x`, `y`, and uniform positive `scale`. The same finite layout transition drives moves and exits. `maxSnapshotPixels` defaults to 8,000,000 and accepts 1–32,000,000 pixels shared by concurrent copies in that operation. Only children actually removed during the mutation/next layout pass are copied; surviving children are not snapshotted. The completion promise waits for exits and moves.
@@ -96,7 +96,7 @@ The built-in native adapter is a flat Core ListView. `rowHeight` sets a fixed he
 `stop()` cancels current motion and settles into the committed data. `pause()` makes subsequent updates immediate until `play()`; it does not roll data back. Unload disposes the native controller, so create a new owner on a later load. Background/reduced motion cancels active decorative transitions. Focus restoration follows a surviving visible key and its descendant path where the native template stays compatible; removed/off-screen keys do not force a focus jump.
 
 ```ts
-const changes = runtime.listChanges(container, {
+const changes = listChanges(runtime, container, {
   key: (item) => item.id,
   scroll: viewport,
   exit: 'fadeOut',

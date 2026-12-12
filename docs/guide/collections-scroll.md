@@ -23,7 +23,7 @@ const options = listTransferOptions({
   commit: ({ fromIndex, toIndex }) => moveCard(inbox, queue, fromIndex, toIndex),
 })
 const owner = dropZones(source, options)
-// Web: runtime.dropZones(source, options)
+// Web: dropZones(runtime, source, options)
 ```
 
 ### Single-span carousel

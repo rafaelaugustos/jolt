@@ -4,13 +4,16 @@
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { blur } from '@rafaelaugusto/jolt/web/blur'
+import { confetti, imageEffect, liquid, particles } from '@rafaelaugusto/jolt/web/effects'
+import { shape } from '@rafaelaugusto/jolt/web/shapes'
 const motion = createWebRuntime(document)
 const scope = motion.scope()
-const snow = scope.particles(scene, { source: 'top', angle: 90, rate: 30 })
-scope.confetti(button, { count: 80 })
-const soft = scope.blur(panel, { radius: 24 })
+const snow = particles(scope, scene, { source: 'top', angle: 90, rate: 30 })
+confetti(scope, button, { count: 80 })
+const soft = blur(scope, panel, { radius: 24 })
 await soft.animate(0.7, 'smooth')
-const line = scope.shape(canvasHost, {
+const line = shape(scope, canvasHost, {
   d: 'M10 10 L90 10 L90 90 L10 90 Z',
   viewBox: [0, 0, 100, 100],
   fill: '#6851c9',
@@ -18,12 +21,12 @@ const line = scope.shape(canvasHost, {
 })
 await line.animate({ d: 'M50 0 L100 50 L50 100 L0 50 Z' })
 await photo.decode()
-const flow = scope.liquid(photo, { intensity: 0.8 })
+const flow = liquid(scope, photo, { intensity: 0.8 })
 flow.pause()
 flow.resume()
 flow.stop()
 await nextPhoto.decode()
-const swap = scope.imageEffect(photo, 'dissolve', { to: nextPhoto, paused: true })
+const swap = imageEffect(scope, photo, 'dissolve', { to: nextPhoto, paused: true })
 swap.progress = 0.4
 swap.play()
 // scope.suspend(); scope.resume(); scope.dispose(); motion.dispose()

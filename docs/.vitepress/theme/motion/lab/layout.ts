@@ -1,4 +1,15 @@
 import { type Experiment, element, action, resetWords } from './types'
+import { listChanges, animateItems } from '../../../../../src/web/entries/lists.js'
+import {
+  scrollLinked,
+  scrollValue,
+  viewportEnter,
+  scrollHeader,
+} from '../../../../../src/web/entries/scroll.js'
+import { bind } from '../../../../../src/web/entries/values.js'
+import { animateLayout, animateSize } from '../../../../../src/web/entries/layout.js'
+import { sharedLayout } from '../../../../../src/web/entries/shared-layout.js'
+import { gestures } from '../../../../../src/web/entries/gestures.js'
 
 export const layoutExperiments: Experiment[] = [
   {
@@ -24,7 +35,7 @@ export const layoutExperiments: Experiment[] = [
       'Eliminar fila visible',
       '删除可见行',
     ],
-    code: `const changes = motion.listChanges(viewport, {
+    code: `const changes = listChanges(motion, viewport, {
   key: item => item.id, exit: 'fadeOut', move: 'snappy',
   adapter: { items: () => items, render: reconcileKeyedDOM, rows: realizedRows }
 })
@@ -58,7 +69,7 @@ changes.update(nextItems)`,
         })
       }
       render(items)
-      const changes = ctx.motion.listChanges(list, {
+      const changes = listChanges(ctx.motion, list, {
         key: (item) => item.id,
         exit: 'fadeOut',
         move: { duration: 650 },
@@ -113,7 +124,7 @@ changes.update(nextItems)`,
     guide: 'web-support#scroll',
     apis: ['scrollLinked', 'scrollValue'],
     runLabel: ['Scroll', 'Rolar', 'Desplazar', '滚动'],
-    code: `scope.scrollLinked(scroller, card,\n  { x: [-70, 70], rotate: [-35, 35] }, { range: [0, 500] })\nconst offset = scope.scrollValue(scroller)\nscope.subscribe(offset, value => output.textContent = Math.round(value))`,
+    code: `scrollLinked(scope, scroller, card,\n  { x: [-70, 70], rotate: [-35, 35] }, { range: [0, 500] })\nconst offset = scrollValue(scope, scroller)\nscope.subscribe(offset, value => output.textContent = Math.round(value))`,
     mount(ctx) {
       const scroller = element(ctx.host, 'div', 'lab-scroll-window')
       scroller.tabIndex = 0
@@ -129,13 +140,14 @@ changes.update(nextItems)`,
       const content = element(scroller, 'div', 'lab-scroll-content')
       const card = element(content, 'div', 'lab-scroll-orb', '↗')
       const output = element(ctx.host, 'output', 'lab-readout', '0 px')
-      ctx.scope.scrollLinked(
+      scrollLinked(
+        ctx.scope,
         scroller,
         card,
         { x: [-70, 70], rotate: [-35, 35] },
         { range: [0, 500] },
       )
-      const offset = ctx.scope.scrollValue(scroller)
+      const offset = scrollValue(ctx.scope, scroller)
       ctx.scope.subscribe(offset, (value) => {
         output.textContent = `${Math.round(value)} px`
       })
@@ -161,7 +173,7 @@ changes.update(nextItems)`,
     guide: 'web-collections#horizontal',
     apis: ['scrollValue', 'bind'],
     runLabel: ['Scroll', 'Rolar', 'Desplazar', '滚动'],
-    code: `const offset = scope.scrollValue(scroller, { axis: 'x' })\nscope.bind(progress, {\n  scaleX: scope.map(offset, [0, 600], [0, 1])\n})\n// RTL offsets grow from inline start, like LTR.`,
+    code: `const offset = scrollValue(scope, scroller, { axis: 'x' })\nscope.bind(progress, {\n  scaleX: scope.map(offset, [0, 600], [0, 1])\n})\n// RTL offsets grow from inline start, like LTR.`,
     mount(ctx) {
       const shell = element(ctx.host, 'div', 'lab-horizontal')
       const scroller = element(shell, 'div', 'lab-horizontal-window')
@@ -179,8 +191,8 @@ changes.update(nextItems)`,
         element(scroller, 'div', 'lab-horizontal-card', String(i + 1).padStart(2, '0'))
       const bar = element(shell, 'div', 'lab-progress-track')
       const fill = element(bar, 'div', 'lab-progress-fill')
-      const offset = ctx.scope.scrollValue(scroller, { axis: 'x' })
-      ctx.scope.bind(fill, {
+      const offset = scrollValue(ctx.scope, scroller, { axis: 'x' })
+      bind(ctx.scope, fill, {
         scaleX: ctx.scope.map(
           offset,
           [0, scroller.scrollWidth - scroller.clientWidth],
@@ -230,14 +242,14 @@ changes.update(nextItems)`,
     guide: 'web-lifecycle#viewport',
     apis: ['viewportEnter'],
     runLabel: ['Scroll', 'Rolar', 'Desplazar', '滚动'],
-    code: `scope.viewportEnter(cards, {\n  root: scroller, once: false, threshold: .3,\n  keyframes: { y: [35, 0], opacity: [0, 1] },\n  transition: { duration: 650, type: 'spring', bounce: .2 }\n})`,
+    code: `viewportEnter(scope, cards, {\n  root: scroller, once: false, threshold: .3,\n  keyframes: { y: [35, 0], opacity: [0, 1] },\n  transition: { duration: 650, type: 'spring', bounce: .2 }\n})`,
     mount(ctx) {
       const scroller = element(ctx.host, 'div', 'lab-scroll-window lab-entrance-window')
       scroller.tabIndex = 0
       const cards = Array.from({ length: 7 }, (_, i) =>
         element(scroller, 'div', 'lab-entrance-card', String(i + 1).padStart(2, '0')),
       )
-      ctx.scope.viewportEnter(cards, {
+      viewportEnter(ctx.scope, cards, {
         root: scroller,
         once: false,
         threshold: 0.3,
@@ -271,7 +283,7 @@ changes.update(nextItems)`,
     guide: 'web-collections#items',
     apis: ['animateItems'],
     runLabel: ['Next collection', 'Próxima coleção', 'Siguiente colección', '下一组'],
-    code: `const entrance = scope.animateItems(items, 'fadeInUp',\n  { once: true, root: scroller, duration: 600 })\n// After your renderer reuses the rows with new stable keys:\nentrance.update(nextItems)`,
+    code: `const entrance = animateItems(scope, items, 'fadeInUp',\n  { once: true, root: scroller, duration: 600 })\n// After your renderer reuses the rows with new stable keys:\nentrance.update(nextItems)`,
     mount(ctx) {
       const scroller = element(ctx.host, 'div', 'lab-scroll-window lab-entrance-window')
       const rows = Array.from({ length: 4 }, (_, i) =>
@@ -279,7 +291,7 @@ changes.update(nextItems)`,
       )
       let generation = 0
       const items = () => rows.map((target, i) => ({ key: generation * 4 + i, target }))
-      const entrance = ctx.scope.animateItems(items(), 'fadeInUp', {
+      const entrance = animateItems(ctx.scope, items(), 'fadeInUp', {
         once: true,
         root: scroller,
         duration: 600,
@@ -313,14 +325,14 @@ changes.update(nextItems)`,
     ],
     guide: 'web-visual#layout',
     apis: ['animateLayout'],
-    code: `scope.animateLayout(grid, () => {\n  grid.classList.toggle('single-column')\n}, { type: 'spring', bounce: .15, duration: 750 })`,
+    code: `animateLayout(scope, grid, () => {\n  grid.classList.toggle('single-column')\n}, { type: 'spring', bounce: .15, duration: 750 })`,
     mount(ctx) {
       const grid = element(ctx.host, 'div', 'lab-layout-grid')
       for (let i = 0; i < 4; i++)
         element(grid, 'div', 'lab-layout-card', String(i + 1).padStart(2, '0'))
       return {
         run: () =>
-          ctx.scope.animateLayout(grid, () => grid.classList.toggle('single-column'), {
+          animateLayout(ctx.scope, grid, () => grid.classList.toggle('single-column'), {
             type: 'spring',
             bounce: 0.15,
             duration: 750,
@@ -340,7 +352,7 @@ changes.update(nextItems)`,
     ],
     guide: 'web-visual#layout',
     apis: ['animateSize'],
-    code: `scope.animateSize(panel, { height: 'auto' }, 'smooth')\n// Reverse with scope.animateSize(panel, { height: 76 }, 'smooth').`,
+    code: `animateSize(scope, panel, { height: 'auto' }, 'smooth')\n// Reverse with animateSize(scope, panel, { height: 76 }, 'smooth').`,
     mount(ctx) {
       const card = element(ctx.host, 'div', 'lab-size-card')
       element(
@@ -369,7 +381,12 @@ changes.update(nextItems)`,
       return {
         run() {
           expanded = !expanded
-          return ctx.scope.animateSize(card, { height: expanded ? 'auto' : 76 }, 'smooth')
+          return animateSize(
+            ctx.scope,
+            card,
+            { height: expanded ? 'auto' : 76 },
+            'smooth',
+          )
         },
       }
     },
@@ -386,11 +403,11 @@ changes.update(nextItems)`,
     ],
     guide: 'web-interactions#shared',
     apis: ['sharedLayout'],
-    code: `const shared = scope.sharedLayout(container, { transition: 'smooth' })\nshared.attach(card, 'cover')\nshared.transition(() => card.classList.toggle('expanded'))`,
+    code: `const shared = sharedLayout(scope, container, { transition: 'smooth' })\nshared.attach(card, 'cover')\nshared.transition(() => card.classList.toggle('expanded'))`,
     mount(ctx) {
       const container = element(ctx.host, 'div', 'lab-shared-wrap')
       const card = element(container, 'div', 'lab-shared-card', '✳︎')
-      const shared = ctx.scope.sharedLayout(container, { transition: 'smooth' })
+      const shared = sharedLayout(ctx.scope, container, { transition: 'smooth' })
       shared.attach(card, 'cover')
       return {
         run() {
@@ -421,7 +438,7 @@ changes.update(nextItems)`,
     guide: 'web-gestures#header',
     apis: ['scrollHeader'],
     runLabel: ['Scroll', 'Rolar', 'Desplazar', '滚动'],
-    code: `const header = scope.scrollHeader(scroller, {\n  header: cover, title, toolbarTitle, minimum: 44,\n  items: () => rows,\n  onRefresh: context => context.commit(updateLocalRows)\n})\nheader.scrollToItem('5')`,
+    code: `const header = scrollHeader(scope, scroller, {\n  header: cover, title, toolbarTitle, minimum: 44,\n  items: () => rows,\n  onRefresh: context => context.commit(updateLocalRows)\n})\nheader.scrollToItem('5')`,
     mount(ctx) {
       const shell = element(ctx.host, 'div', 'lab-header-shell')
       const scroller = element(shell, 'div', 'lab-header-scroll')
@@ -444,7 +461,7 @@ changes.update(nextItems)`,
       )
       const toolbarTitle = element(shell, 'div', 'lab-header-compact', title.textContent!)
       let refreshed = 0
-      const header = ctx.scope.scrollHeader(scroller, {
+      const header = scrollHeader(ctx.scope, scroller, {
         header: cover,
         title,
         toolbarTitle,
@@ -490,7 +507,7 @@ changes.update(nextItems)`,
     guide: 'web-gestures#scroll',
     apis: ['gestures', 'bind'],
     runLabel: resetWords,
-    code: `const gesture = scope.gestures(panel, {\n  pan: { axis: 'y', bounds: { top: -40, bottom: 50 } },\n  scroll: { element: scroller, axis: 'y' }\n})\nscope.bind(panel, { y: gesture.y })`,
+    code: `const gesture = gestures(scope, panel, {\n  pan: { axis: 'y', bounds: { top: -40, bottom: 50 } },\n  scroll: { element: scroller, axis: 'y' }\n})\nscope.bind(panel, { y: gesture.y })`,
     mount(ctx) {
       const panel = element(ctx.host, 'div', 'lab-nested-panel')
       const scroller = element(panel, 'div', 'lab-nested-scroll')
@@ -501,11 +518,11 @@ changes.update(nextItems)`,
           'lab-header-row',
           `${String(i + 1).padStart(2, '0')} — Jolt`,
         )
-      const gesture = ctx.scope.gestures(panel, {
+      const gesture = gestures(ctx.scope, panel, {
         pan: { axis: 'y', bounds: { top: -40, bottom: 50 } },
         scroll: { element: scroller, axis: 'y' },
       })
-      ctx.scope.bind(panel, { y: gesture.y })
+      bind(ctx.scope, panel, { y: gesture.y })
       return {
         run() {
           scroller.scrollTop = 0

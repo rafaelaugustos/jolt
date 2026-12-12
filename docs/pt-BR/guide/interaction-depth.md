@@ -6,7 +6,7 @@ As gravações originais do Android permanecem como evidência de compatibilidad
 
 ## Drop zones
 
-`dropZones(view, options)` no nativo e `runtime.dropZones(element, options)` na Web coordenam alvos dentro do aplicativo. Os scopes expõem a mesma operação. Declare `targets` com `id`, `target`, `priority` e `accept` síncrono; `onDrop` pode retornar um recurso com `stop`/`dispose` ou uma função de limpeza. `drag: { snap: [0] }` mantém o retorno quando o alvo rejeita.
+`dropZones(view, options)` no nativo e `dropZones(runtime, element, options)` na Web coordenam alvos dentro do aplicativo. Os scopes expõem a mesma operação. Declare `targets` com `id`, `target`, `priority` e `accept` síncrono; `onDrop` pode retornar um recurso com `stop`/`dispose` ou uma função de limpeza. `drag: { snap: [0] }` mantém o retorno quando o alvo rejeita.
 
 O teste padrão usa o centro da origem; `hitTest: 'overlap'` exige interseção positiva entre retângulos. Maior prioridade vence, seguida da ordem de declaração. A rejeição do primeiro alvo não tenta os demais. A geometria e a aceitação são verificadas na soltura. `request(id)` oferece a ação para botão/teclado sem exigir interseção, mas respeita disponibilidade e aceitação. Não muda dados nem move elementos entre containers.
 
@@ -72,7 +72,7 @@ Importe `audioCue` de `@rafaelaugusto/jolt/audio` no nativo e de `@rafaelaugusto
 
 Uma cue possui uma voz. `sound.play()` substitui a anterior; `voice.play()` apenas retoma uma voz não concluída. Pause preserva tempo, stop cancela e rebobina, mute altera volume sem parar o relógio. Background/visibilidade suspendem; uma pausa manual continua pausada na volta. Dispose libera player e listeners. AVAudioPlayer, MediaPlayer e HTMLAudioElement mantêm o relógio sem um loop de áudio por frame do Jolt.
 
-Web: `scope.withTimelineCues(motion, [{ name: 'impact', at: 300, effect: () => sound.play() }])`. Nativo: `scope.add(withTimelineCues(motion, cues))`. Seek cancela efeitos ativos sem disparar no destino; cruzamentos futuros podem disparar novamente. Áudio roda em **velocidade fixa 1, sem seek/progress**. Time scale visual altera apenas os próximos disparos, sem esticar som em andamento. Reduce Motion suprime cues da timeline; chamadas diretas de áudio continuam explícitas. Timers não garantem sincronismo de amostras.
+Web: `withTimelineCues(scope, motion, [{ name: 'impact', at: 300, effect: () => sound.play() }])`. Nativo: `scope.add(withTimelineCues(motion, cues))`. Seek cancela efeitos ativos sem disparar no destino; cruzamentos futuros podem disparar novamente. Áudio roda em **velocidade fixa 1, sem seek/progress**. Time scale visual altera apenas os próximos disparos, sem esticar som em andamento. Reduce Motion suprime cues da timeline; chamadas diretas de áudio continuam explícitas. Timers não garantem sincronismo de amostras.
 
 iOS usa categoria ambient por padrão, respeitando a política de silêncio e mistura do sistema. Sessão não ambient existente exige `iosSession: 'application'`. A configuração anterior só é restaurada se ainda pertencer ao módulo; interrupções iOS param a voz. Android usa atributos de sonificação e suspensão do aplicativo, sem solicitar audio focus nem coordenar interrupções globais. Autoplay Web pode falhar. Streaming, gravação, loops e mixer não fazem parte do módulo. **Os vídeos não capturam áudio; a conclusão nativa é verificada separadamente. A chave de silêncio de um iPhone físico ainda não foi validada.**
 

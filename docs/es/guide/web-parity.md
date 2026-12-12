@@ -34,7 +34,7 @@ const fall = scope.animate(
 fall.pause()
 fall.progress = 0.3
 fall.play()
-const height = scope.motionValue(0)
+const height = motionValue(scope, 0)
 scope.animate(height, 280, { type: 'gravity', velocity: -600 })
 ```
 
@@ -46,8 +46,8 @@ scope.animate(height, 280, { type: 'gravity', velocity: -600 })
 `haptic()` devuelve `backend: 'vibration' | 'none'` y `status: 'requested' | 'unavailable' | 'blocked' | 'disabled'`. `requested` confirma la solicitud del navegador, no la vibración física. La [Vibration API](https://www.w3.org/TR/vibration/) ofrece duraciones de 10/20/30 ms, sin equivalencia con intensidades nativas. Requiere documento visible y activación previa del usuario; el movimiento reducido suprime las solicitudes. No se fuerza una alternativa. Press emite una vez por contacto/tecla aceptados y respeta disabled/loading. Las animaciones usan la llegada o `times` crecientes en `(0, 1]`, sin contar el retraso inicial. Pausar reprograma; buscar consume puntos omitidos; interrumpir cancela; se descartan señales con más de 100 ms de retraso.
 
 ```ts
-const result = motion.haptic('light')
-scope.press(button, { scale: 0.96 }, { haptic: 'light' })
+const result = haptic(motion, 'light')
+press(scope, button, { scale: 0.96 }, { haptic: 'light' })
 scope.animate(
   card,
   { x: 240 },
@@ -66,9 +66,9 @@ scope.animate(
 `sensor('rotation')` expone XYZ relativos en **radianes**, un cuaternión Hamilton normalizado (`xyzw`) y `recenter()`. `sensor('gravity')` expone gravedad hacia abajo en **m/s²**; un teléfono horizontal boca arriba tiene Z negativo. Se resta la aceleración incluyendo gravedad de la aceleración lineal; no se sustituye una lectura ausente por aceleración total. Las coordenadas siguen la interfaz por defecto; `device` conserva los ejes del dispositivo. La [Device Orientation and Motion API](https://www.w3.org/TR/orientation-event/) exige contexto seguro y puede requerir permiso. Llame a `requestPermission()` directamente desde una acción del usuario; construcción y reanudación nunca solicitan permiso automáticamente. `available` solo se activa tras una muestra válida. Dos segundos sin datos útiles producen `unavailable` / `no-data`; también existen `permission-required`, `denied`, `idle`, `starting`, `active`, `paused` y `disposed`. Los timestamps son del evento monotónico del navegador, no se prometen timestamps físicos. `interval: 'auto' | 5–1000` limita entregas, no la frecuencia del hardware. Bindings/suscripciones activan adquisición compartida por evento/documento; sin consumidores, al suspender, ocultar, reducir movimiento o eliminar se detiene. La rotación conserva la pose relativa tras reiniciar. Reserve `reducedMotion: 'continue'` para entrada intencionada no decorativa.
 
 ```ts
-const rotation = scope.sensor('rotation')
-const gravity = scope.sensor('gravity', { coordinates: 'interface' })
-scope.bind(card, {
+const rotation = sensor(scope, 'rotation')
+const gravity = sensor(scope, 'gravity', { coordinates: 'interface' })
+bind(scope, card, {
   rotate: scope.map(rotation.z, [-Math.PI, Math.PI], [-180, 180]),
   x: scope.map(gravity.x, [-10, 10], [-80, 80]),
 })
@@ -88,7 +88,7 @@ console.log(gravity.snapshot())
 `glass()` ofrece `set`, `animate`, `stop`, `suspend`, `resume`, `dispose` y `snapshot`. El backend es `css-backdrop-filter` o `solid`. Sin soporte, con transparencia reducida o colores forzados se usa una superficie sólida. No se promete refracción ni fusión UIKit Liquid Glass. El fondo se filtra sin bloquear controles hijos. Intensidad `[0, 1]`, radio `1–64` píxeles CSS. Eliminar restaura solo estilos todavía propios y conserva escrituras de la aplicación. No asigne dos propietarios de blur/glass al mismo canal.
 
 ```ts
-const surface = scope.glass(panel, {
+const surface = glass(scope, panel, {
   amount: 0.7,
   radius: 24,
   tint: 'rgba(30, 38, 58, 0.35)',
@@ -106,7 +106,7 @@ console.log(surface.snapshot().backend)
 `interactiveNavigation()` reutiliza gestos y una capa de traslación independiente. El gesto horizontal comienza en los primeros 32 píxeles CSS del borde; el vertical usa toda la superficie. Posición y velocidad deciden cancelar o salir. Un resorte parte de la pose/velocidad actuales; después `commit` llama al router una vez. `false`, rechazo o timeout revierten la vista. `cancel()` invierte una salida activa; `back()` sirve a botones/teclado. El router debe respetar la señal de cancelación y resolver tras confirmar la ruta. Jolt no deshace rutas ya cambiadas, no intercepta historial, no implementa retorno predictivo del sistema y no gestiona automáticamente el foco de la ruta. Eliminar libera su contribución y listeners.
 
 ```ts
-const backGesture = scope.interactiveNavigation(page, {
+const backGesture = interactiveNavigation(scope, page, {
   axis: 'x',
   edgeWidth: 32,
   canBegin: () => !editorIsBusy(),
@@ -125,7 +125,9 @@ backButton.onclick = () => backGesture.back()
 
 ```ts
 import { resolveListTarget } from '@rafaelaugusto/jolt/web'
-const entry = scope.sharedNavigationEntry(region, {
+import { sharedNavigationEntry } from '@rafaelaugusto/jolt/web/shared-navigation'
+import { zoomable } from '@rafaelaugusto/jolt/web/zoom'
+const entry = sharedNavigationEntry(scope, region, {
   tag: photoKey,
   source: () => thumbnailForKey(photoKey),
   detail: () => detailImage,
@@ -144,7 +146,7 @@ const entry = scope.sharedNavigationEntry(region, {
   },
 })
 await entry.open(({ animated, signal }) => showPhoto({ animated, signal }))
-scope.zoomable(detailImage, {
+zoomable(scope, detailImage, {
   viewport,
   onDismiss: (intent) => {
     void entry.returnFrom(intent)

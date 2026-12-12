@@ -110,7 +110,7 @@ controller.moveTo('row-7', 0)
 
 ## Reorder a windowed browser list {#web-virtual-reorder}
 
-Pass `virtual` to `scope.reorder()` when a vertical list mounts only the rows near its scroll viewport. `items()` returns the currently mounted key/element pairs. `virtual.keys()` returns all keys in data order. `offsetAt(index)` and `indexAt(offset)` translate between logical rows and CSS pixels in the scroll content, including row spacing. They may use measured heights. Clamp the returned index to the data range.
+Pass `virtual` to `reorder()` when a vertical list mounts only the rows near its scroll viewport. `items()` returns the currently mounted key/element pairs. `virtual.keys()` returns all keys in data order. `offsetAt(index)` and `indexAt(offset)` translate between logical rows and CSS pixels in the scroll content, including row spacing. They may use measured heights. Clamp the returned index to the data range.
 
 `retain(key)` keeps the picked row mounted at its original logical offset, and returns a function that releases it. Other rows can recycle during the drag. Apply `onCommit` synchronously to your data. `moveUp`, `moveDown` and `moveTo` work with offscreen keys. A data-order change, loss of the pinned node, pause, or disposal cancels an active drag. The adapter supports vertical lists.
 

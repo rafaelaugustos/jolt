@@ -8,10 +8,11 @@ Crie o runtime após a montagem. Coordenadas usam pixels CSS, rotação usa grau
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { motionValue } from '@rafaelaugusto/jolt/web/values'
 
 const motion = createWebRuntime(document)
 const scope = motion.scope()
-const x = scope.motionValue(0)
+const x = motionValue(scope, 0)
 ```
 
 ## Arraste com inércia e valores {#drag}
@@ -19,7 +20,7 @@ const x = scope.motionValue(0)
 Use `release: "decay"` para o solver nativo de arraste: fricção, snap projetado e recuperação nas bordas. `rubberband` oferece resistência fora dos limites. O padrão existente continua retornando por spring à posição inicial ou aos pontos de snap. Informe `value` com um eixo para controlar um motion value emprestado; sem ele, o elemento de entrada se move. `dragging`, `settling`, `position`, `animation`, `paused` e `disposed` expõem o ciclo de vida. Há callbacks de início, movimento, soltura, cancelamento e repouso. Cancelar congela o movimento controlado; dispose preserva o valor emprestado. A soltura finita de elementos usa WAAPI.
 
 ```ts
-const drag = scope.drag(handle, {
+const dragging = drag(scope, handle, {
   axis: 'x',
   value: x,
   release: 'decay',
@@ -29,9 +30,9 @@ const drag = scope.drag(handle, {
   snap: [-200, 0, 200],
   onRelease: ({ animation }) => animation.finished.then(onFinished),
 })
-drag.pause()
-drag.play()
-drag.cancel()
+dragging.pause()
+dragging.play()
+dragging.cancel()
 ```
 
 <Clip name="web-gestures-drag-chromium" :width="760" caption="Chromium no macOS, arraste e soltura reais por mouse: inércia limitada, inversão e motion value emprestado. Velocidade original; gravação Web." />
@@ -43,14 +44,14 @@ drag.cancel()
 Pan, pinch e rotação reconhecem juntos. Adicionar ou remover um contato refaz a referência sem saltar o centroide. Os valores podem ser observados sem renders do framework; `settleTo`, `jumpTo`, `updateBounds`, pause/play/cancel/dispose controlam a interação. Pan aceita eixo, threshold, failOffset e limites, inclusive uma função da posição atual. O toque simples espera quando existe toque duplo. O ponto focal usa coordenadas CSS da viewport. Só há frames enquanto existe input ou movimento ativo.
 
 ```ts
-const gesture = scope.gestures(inputSurface, {
+const gesture = gestures(scope, inputSurface, {
   pan: true,
   pinch: { min: 0.5, max: 4 },
   rotate: true,
   onTap: select,
   onDoubleTap: reset,
 })
-scope.bind(card, {
+bind(scope, card, {
   x: gesture.x,
   y: gesture.y,
   scale: gesture.scale,
@@ -68,12 +69,12 @@ gesture.settleTo({ x: 0, y: 0, scale: 1, rotate: 0 })
 Declare um pan de eixo único com limites e seu descendente de scroll. O movimento para cima expande o painel antes de rolar; o sentido contrário esvazia o scroll dos descendentes elegíveis antes de recolher. Cada delta é consumido uma vez, inclusive na inversão de direção. A soltura reutiliza o solver de decay. O eixo horizontal considera os offsets RTL do navegador. Roda, teclado e foco continuam usando o scroll do browser. O eixo de toque coordenado pertence ao Jolt: Pointer Events resolve touch-action antes do contato; trocar CSS durante o gesto não devolve o pan ao navegador. Campos dentro da região preservam suas interações.
 
 ```ts
-const gesture = scope.gestures(inputSurface, {
+const gesture = gestures(scope, inputSurface, {
   pan: { axis: 'y', bounds: { top: 0, bottom: 240 } },
   initial: { y: 240 },
   scroll: { element: content },
 })
-scope.bind(panel, { y: gesture.y })
+bind(scope, panel, { y: gesture.y })
 ```
 
 <Clip name="web-gestures-scroll-chromium" :width="760" caption="Chromium no macOS: um contato mantido expande o painel, rola o conteúdo e inverte sem soltar; depois, scroll pela roda do browser." />
@@ -85,7 +86,7 @@ scope.bind(panel, { y: gesture.y })
 Use a caixa da imagem centralizada no pai direto que representa a viewport, normalmente com `width:100%; height:100%; object-fit:contain`. A imagem recebe uma contribuição própria de transform. Pinch focal, pan com limites, toque duplo, zoom pela roda, teclas +/−/0/setas e Escape usam o mesmo controlador. Os atalhos de zoom da página continuam pertencendo ao browser. Consulte `ready`, `error` e `state`; carregamento, resize, pausa e descarte pertencem ao controlador. Backdrop/chrome opcionais recebem contribuições de opacidade independentes. O fechamento é uma intenção protegida: a aplicação decide a navegação; cancel/complete obsoletos retornam false.
 
 ```ts
-const photo = scope.zoomable(image, {
+const photo = zoomable(scope, image, {
   viewport,
   scale: [1, 5],
   doubleTap: 2.5,
@@ -115,7 +116,7 @@ photo.reset()
 Declare capa, artwork/títulos/seção fixa opcionais e o container real de scroll. O Jolt cuida de um espaçador removível e das contribuições de movimento. A altura mínima pode ser medida dinamicamente. `preserveAnchor` guarda uma linha visível por chave durante alterações síncronas ou assíncronas do renderer; se ela sair, usa uma posição sobrevivente. `scrollToItem`, `scrollToTop`, remeasure e controles usam a mesma fonte. Visibilidade e transferência de foco entre os títulos evitam dois títulos acessíveis ao mesmo tempo. Refresh é opcional: uma promise ativa, limiar de soltura, cancelamento e erro/retry. `commit` confere a requisição antes de executar a mudança e antes de restaurar a âncora. Uma mudança assíncrona deve conferir `cancelled` antes de escrever após um await. Cancelar resolve imediatamente o resultado do refresh.
 
 ```ts
-const header = scope.scrollHeader(scroller, {
+const header = scrollHeader(scope, scroller, {
   header: cover,
   artwork,
   title,
@@ -144,15 +145,15 @@ header.cancelRefresh()
 A aplicação fornece chaves estáveis string/number e alvos DOM realizados, depois confirma um movimento por identidade. O Jolt posiciona vizinhos de alturas diferentes em layers privados e usa FLIP na reconciliação. Transforms da aplicação e press continuam separados. Há mouse, toque longo, scroll nas bordas e pickup/move/commit/cancel por teclado. Prefira handles dedicados para manter o scroll normal no restante do conteúdo. Espaço/Enter inicia ou confirma; setas/Home/End movem; Escape cancela. move/moveTo/moveUp/moveDown programáticos usam o mesmo commit. Mudanças de dados, identidade, remoção, geometria e ciclo de vida cancelam trabalho obsoleto. O renderer e a virtualização continuam fora do controlador.
 
 ```ts
-const reorder = scope.reorder(list, {
+const ordering = reorder(scope, list, {
   items: () => rows.map((row) => ({ key: row.id, target: row.element })),
   handle: '[data-reorder-handle]',
   onCommit: ({ key, beforeKey }) => moveItemBefore(key, beforeKey),
   edge: { size: 72, speed: 640 },
 })
-reorder.moveDown('album-1')
-reorder.move('album-1', null)
-reorder.refresh()
+ordering.moveDown('album-1')
+ordering.move('album-1', null)
+ordering.refresh()
 ```
 
 <Clip name="web-gestures-reorder-chromium" :width="760" caption="Chromium no macOS: reordenação por mouse, confirmação por teclado, scroll nas bordas e movimento programático por controles reais." />

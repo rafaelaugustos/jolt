@@ -39,7 +39,34 @@ Todos os entries públicos do pacote e o que cada um exporta em runtime. Platafo
 - [`@rafaelaugusto/jolt/rig`](./native-composition) — `rig2d`.
 - [`@rafaelaugusto/jolt/blur`](./blur) — `blur`.
 - [`@rafaelaugusto/jolt/glass`](./glass) — `GlassContainer`, `GlassView`, `supportsLiquidGlass`.
-- [`@rafaelaugusto/jolt/web`](./web-runtime) — `createPreset`, `createWebRuntime`, `cubicBezier`, `drawingLimits`, `gestureRelations`, `listTransferOptions`, `listTransferScroll`, `origamiSpring`, `presets`, `resolveListTarget`, `springs`. O runtime Web também expõe seus métodos no objeto retornado por `createWebRuntime()`.
+- [`@rafaelaugusto/jolt/web`](./web-runtime) — `createPreset`, `createWebRuntime`, `cubicBezier`, `drawingLimits`, `gestureRelations`, `listTransferOptions`, `listTransferScroll`, `origamiSpring`, `presets`, `resolveListTarget`, `springs`. O runtime traz o núcleo (`animate`, `set`, `stop`, `sequence`, `timeline`, `scope`, `configure`, `observeGeometry`); cada outro recurso é uma função das entradas abaixo que recebe primeiro o runtime ou um escopo.
+- [`@rafaelaugusto/jolt/web/blur`](./web-surfaces) — `blur`.
+- [`@rafaelaugusto/jolt/web/bottom-sheet`](./web-platforms) — `bottomSheet`.
+- [`@rafaelaugusto/jolt/web/diagnostics`](./web-interactions) — `diagnostics`.
+- [`@rafaelaugusto/jolt/web/effects`](./web-effects) — `conceal`, `confetti`, `gradient`, `gradientText`, `imageEffect`, `liquid`, `loader`, `particles`, `reveal`, `shimmer`, `symbolEffect`.
+- [`@rafaelaugusto/jolt/web/gestures`](./web-gestures) — `drag`, `dropZones`, `gestures`, `pointerFollow`.
+- [`@rafaelaugusto/jolt/web/glass`](./web-parity) — `glass`.
+- [`@rafaelaugusto/jolt/web/haptics`](./web-parity) — `haptic`.
+- [`@rafaelaugusto/jolt/web/interactive-navigation`](./web-platforms) — `interactiveModal`, `interactiveNavigation`.
+- [`@rafaelaugusto/jolt/web/keyboard`](./web-platforms) — `followKeyboard`, `onKeyboard`.
+- [`@rafaelaugusto/jolt/web/layout`](./web-visual) — `animateLayout`, `animateSize`.
+- [`@rafaelaugusto/jolt/web/lists`](./web-collections) — `animateItems`, `listChanges`.
+- [`@rafaelaugusto/jolt/web/physics`](./web-orchestration) — `decay`, `physicsWorld`.
+- [`@rafaelaugusto/jolt/web/press`](./web-press) — `press`.
+- [`@rafaelaugusto/jolt/web/property`](./portable-foundations) — `property`, `propertyGroup`, `renderActivity`.
+- [`@rafaelaugusto/jolt/web/reorder`](./web-gestures) — `reorder`.
+- [`@rafaelaugusto/jolt/web/rig`](./portable-composition) — `rig2d`.
+- [`@rafaelaugusto/jolt/web/scroll`](./web-support) — `scrollHeader`, `scrollLinked`, `scrollValue`, `viewportEnter`.
+- [`@rafaelaugusto/jolt/web/sensors`](./web-parity) — `sensor`.
+- [`@rafaelaugusto/jolt/web/shapes`](./portable-foundations) — `drawBatch`, `shape`.
+- [`@rafaelaugusto/jolt/web/shared-layout`](./web-interactions) — `sharedLayout`.
+- [`@rafaelaugusto/jolt/web/shared-navigation`](./web-platforms) — `sharedNavigation`, `sharedNavigationEntry`.
+- [`@rafaelaugusto/jolt/web/states`](./portable-composition) — `motionBehaviors`, `motionStates`.
+- [`@rafaelaugusto/jolt/web/stroke`](./web-orchestration) — `drawPath`.
+- [`@rafaelaugusto/jolt/web/text`](./web-effects) — `animateText`, `rollTo`.
+- [`@rafaelaugusto/jolt/web/timeline`](./web-visual) — `seekableTimeline`, `withTimelineCues`.
+- [`@rafaelaugusto/jolt/web/values`](./web-dynamic) — `bind`, `motionValue`, `playbackProgress`, `springValue`.
+- [`@rafaelaugusto/jolt/web/zoom`](./web-parity) — `zoomable`.
 - [`@rafaelaugusto/jolt/web/vue`](./web-vue) — `JoltTransitionGroup`, `createViewportEnterDirective`, `useReducedMotion`, `useShape`, `useWebMotion`.
 - [`@rafaelaugusto/jolt/react`](./frameworks) — `useAnimate`, `usePress`.
 - [`@rafaelaugusto/jolt/svelte`](./frameworks) — `animate`, `press`.

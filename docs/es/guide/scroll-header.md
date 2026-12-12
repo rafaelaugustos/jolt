@@ -167,7 +167,7 @@ El [`scrollHeader`](./web-gestures#header) de Web no dibuja ningún indicador, a
 ```
 
 ```ts
-scope.scrollHeader(scroller, {
+scrollHeader(scope, scroller, {
   // ...
   async onRefresh(context) {
     status.textContent = 'Actualizando'

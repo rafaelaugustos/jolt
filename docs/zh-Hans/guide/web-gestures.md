@@ -8,10 +8,11 @@
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { motionValue } from '@rafaelaugusto/jolt/web/values'
 
 const motion = createWebRuntime(document)
 const scope = motion.scope()
-const x = scope.motionValue(0)
+const x = motionValue(scope, 0)
 ```
 
 ## 惯性拖动与数值 {#drag}
@@ -19,7 +20,7 @@ const x = scope.motionValue(0)
 选择 `release: "decay"` 可复用原生拖动求解器：摩擦、投影吸附与边界恢复。`rubberband` 在越界时增加阻力。现有默认行为仍通过弹簧回到初始位置或吸附点。单轴配合 `value` 可控制借用的 motion value；省略它则移动输入元素。dragging/settling/position/animation/paused/disposed 与开始、移动、释放、取消、稳定回调描述生命周期。取消会冻结自身动画；dispose 不销毁借用数值。元素的有限释放动画使用 WAAPI。
 
 ```ts
-const drag = scope.drag(handle, {
+const dragging = drag(scope, handle, {
   axis: 'x',
   value: x,
   release: 'decay',
@@ -29,9 +30,9 @@ const drag = scope.drag(handle, {
   snap: [-200, 0, 200],
   onRelease: ({ animation }) => animation.finished.then(onFinished),
 })
-drag.pause()
-drag.play()
-drag.cancel()
+dragging.pause()
+dragging.play()
+dragging.cancel()
 ```
 
 <Clip name="web-gestures-drag-chromium" :width="760" caption="macOS Chromium：真实鼠标拖动与释放、有界惯性和借用数值。原始速度。" />
@@ -43,14 +44,14 @@ drag.cancel()
 平移、双指缩放和旋转可同时识别。增减触点会重新建立测量基准，避免中心跳变。数值可观察，无需框架逐帧渲染；settleTo/jumpTo/updateBounds 与 pause/play/cancel/dispose 控制交互。平移支持轴、threshold、failOffset 和边界，也可按当前姿态计算边界。启用双击时，单击会等待确认。焦点坐标采用视口 CSS 坐标。仅在输入或动画活跃时安排帧。
 
 ```ts
-const gesture = scope.gestures(inputSurface, {
+const gesture = gestures(scope, inputSurface, {
   pan: true,
   pinch: { min: 0.5, max: 4 },
   rotate: true,
   onTap: select,
   onDoubleTap: reset,
 })
-scope.bind(card, {
+bind(scope, card, {
   x: gesture.x,
   y: gesture.y,
   scale: gesture.scale,
@@ -68,12 +69,12 @@ gesture.settleTo({ x: 0, y: 0, scale: 1, rotate: 0 })
 声明有界单轴平移及其滚动后代。向上时先展开面板再滚动；反向时先将符合条件的嵌套内容滚回起点，再折叠面板。每个增量只消费一次，释放沿用 decay。横向协调考虑 RTL 偏移。滚轮、键盘和焦点滚动仍由浏览器执行。协调的触摸轴由 Jolt 控制：Pointer Events 在触点开始前决定 touch-action，中途改 CSS 不能将当前平移交回浏览器。区域中的输入控件保留自身交互。
 
 ```ts
-const gesture = scope.gestures(inputSurface, {
+const gesture = gestures(scope, inputSurface, {
   pan: { axis: 'y', bounds: { top: 0, bottom: 240 } },
   initial: { y: 240 },
   scroll: { element: content },
 })
-scope.bind(panel, { y: gesture.y })
+bind(scope, panel, { y: gesture.y })
 ```
 
 <Clip name="web-gestures-scroll-chromium" :width="760" caption="macOS Chromium：一次持续接触展开面板、滚动内容并反向，随后使用浏览器滚轮。" />
@@ -85,7 +86,7 @@ scope.bind(panel, { y: gesture.y })
 图片盒应在直接视口父元素内居中，通常使用 `width:100%; height:100%; object-fit:contain`。图片拥有独立 transform 贡献。焦点缩放、有界平移、双击、滚轮以及 +/−/0/方向键和 Escape 共享控制器；页面缩放快捷键仍由浏览器处理。ready/error/state 描述加载、几何与状态。可选 backdrop/chrome 使用独立透明度贡献。关闭是受保护的意图：应用决定导航，过时的 cancel/complete 返回 false。
 
 ```ts
-const photo = scope.zoomable(image, {
+const photo = zoomable(scope, image, {
   viewport,
   scale: [1, 5],
   doubleTap: 2.5,
@@ -115,7 +116,7 @@ photo.reset()
 声明封面、可选图片/标题/固定分区及真实滚动容器。Jolt 管理可移除占位和动画贡献，最小高度可动态测量。preserveAnchor 在同步或异步渲染变更前记录可见行的键；行被移除时使用存续位置。scrollToItem/scrollToTop/remeasure 与控制接口使用同一滚动源。展开与紧凑标题协调可见性和焦点。可选刷新具有单一活动 promise、阈值、取消与失败重试。commit 在调用变更和恢复锚点前检查请求；异步变更在 await 后写入前也应检查 cancelled。取消会立即结束刷新结果。
 
 ```ts
-const header = scope.scrollHeader(scroller, {
+const header = scrollHeader(scope, scroller, {
   header: cover,
   artwork,
   title,
@@ -144,15 +145,15 @@ header.cancelRefresh()
 应用提供稳定字符串/数字键及已实现的 DOM 行，并提交按身份描述的移动。Jolt 通过私有层预览不同高度的相邻行，并使用 FLIP 配合渲染器提交。外部 transform 与按压反馈保持独立。支持鼠标、触摸长按、边缘滚动和键盘操作。建议使用专用手柄，让其余内容保留普通浏览器滚动。空格/Enter 开始或提交，方向键/Home/End 移动，Escape 取消。move/moveTo/moveUp/moveDown 使用同一提交协议。数据、身份、移除、几何与生命周期变化会取消过时工作。控制器不实现数据渲染或虚拟列表。
 
 ```ts
-const reorder = scope.reorder(list, {
+const ordering = reorder(scope, list, {
   items: () => rows.map((row) => ({ key: row.id, target: row.element })),
   handle: '[data-reorder-handle]',
   onCommit: ({ key, beforeKey }) => moveItemBefore(key, beforeKey),
   edge: { size: 72, speed: 640 },
 })
-reorder.moveDown('album-1')
-reorder.move('album-1', null)
-reorder.refresh()
+ordering.moveDown('album-1')
+ordering.move('album-1', null)
+ordering.refresh()
 ```
 
 <Clip name="web-gestures-reorder-chromium" :width="760" caption="macOS Chromium：鼠标排序、键盘提交、边缘滚动及真实控件触发的程序移动。" />

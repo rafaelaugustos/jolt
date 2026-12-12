@@ -110,7 +110,7 @@ controller.moveTo('row-7', 0)
 
 ## 在浏览器中对虚拟列表排序 {#web-virtual-reorder}
 
-当垂直列表只挂载可见区域附近的行时，可向 `scope.reorder()` 传入 `virtual`。`items()` 返回已挂载行的键和元素。`virtual.keys()` 按数据顺序返回全部键。`offsetAt(index)` 和 `indexAt(offset)` 在逻辑行和滚动内容中的 CSS 像素之间转换，其中包括行间距。可使用实测行高，并将索引限制在有效范围内。
+当垂直列表只挂载可见区域附近的行时，可向 `reorder()` 传入 `virtual`。`items()` 返回已挂载行的键和元素。`virtual.keys()` 按数据顺序返回全部键。`offsetAt(index)` 和 `indexAt(offset)` 在逻辑行和滚动内容中的 CSS 像素之间转换，其中包括行间距。可使用实测行高，并将索引限制在有效范围内。
 
 `retain(key)` 将被拖动行保留在原始逻辑位置，返回一个用于释放它的函数。其余行可以回收复用。请在 `onCommit` 中同步更新数据。`moveUp`、`moveDown` 和 `moveTo` 支持屏幕外的键。数据顺序变更、保留元素被移除、暂停或释放都会取消拖动。此适配器支持垂直列表。
 

@@ -8,6 +8,11 @@ import {
   action,
   resetWords,
 } from './types'
+import { press } from '../../../../../src/web/entries/press.js'
+import { decay, physicsWorld } from '../../../../../src/web/entries/physics.js'
+import { seekableTimeline } from '../../../../../src/web/entries/timeline.js'
+import { motionStates } from '../../../../../src/web/entries/states.js'
+import { motionValue, springValue, bind } from '../../../../../src/web/entries/values.js'
 
 export const motionExperiments: Experiment[] = [
   {
@@ -34,7 +39,7 @@ export const motionExperiments: Experiment[] = [
       const card = tile(ctx)
       let right = false,
         bounce = ctx.parameter
-      ctx.scope.press(card, { scale: 0.88 }, { transition: 'bouncy' })
+      press(ctx.scope, card, { scale: 0.88 }, { transition: 'bouncy' })
       const run = () => {
         right = !right
         return ctx.scope.animate(
@@ -176,7 +181,8 @@ export const motionExperiments: Experiment[] = [
           ctx.scope.set(card, { x: right ? -d : d })
           const velocity = right ? 650 : -650
           right = !right
-          return ctx.scope.decay(
+          return decay(
+            ctx.scope,
             card,
             { x: velocity },
             { friction: 0.99, snap: [-d, 0, d] },
@@ -264,10 +270,11 @@ export const motionExperiments: Experiment[] = [
       step: 0.01,
       value: 0,
     },
-    code: `const scene = scope.seekableTimeline([\n  { target: card, keyframes: { x: [-100, 100], rotate: [-25, 25] },\n    transition: { duration: 2000 } }\n], { paused: true })\nscene.progress = .5\nscene.play()`,
+    code: `const scene = seekableTimeline(scope, [\n  { target: card, keyframes: { x: [-100, 100], rotate: [-25, 25] },\n    transition: { duration: 2000 } }\n], { paused: true })\nscene.progress = .5\nscene.play()`,
     mount(ctx) {
       const card = tile(ctx)
-      const scene = ctx.scope.seekableTimeline(
+      const scene = seekableTimeline(
+        ctx.scope,
         [
           {
             target: card,
@@ -305,10 +312,11 @@ export const motionExperiments: Experiment[] = [
     ],
     guide: 'web-orchestration#states',
     apis: ['motionStates'],
-    code: `const state = scope.motionStates({ card }, {\n  idle: { card: { scale: 1, rotate: 0 } },\n  working: { card: { scale: .8, rotate: 45 } },\n  done: { card: { scale: 1.12, rotate: 0 } }\n}, { transition: 'bouncy' })\nstate.to('working')`,
+    code: `const state = motionStates(scope, { card }, {\n  idle: { card: { scale: 1, rotate: 0 } },\n  working: { card: { scale: .8, rotate: 45 } },\n  done: { card: { scale: 1.12, rotate: 0 } }\n}, { transition: 'bouncy' })\nstate.to('working')`,
     mount(ctx) {
       const card = tile(ctx)
-      const state = ctx.scope.motionStates(
+      const state = motionStates(
+        ctx.scope,
         { card },
         {
           idle: {
@@ -368,12 +376,12 @@ export const motionExperiments: Experiment[] = [
       step: 0.01,
       value: 0.5,
     },
-    code: `const value = scope.motionValue(.5)\nconst smooth = scope.springValue(value, { stiffness: 160, damping: 18 })\nscope.bind(card, {\n  x: scope.map(smooth, [0, 1], [-100, 100]),\n  rotate: scope.map(smooth, [0, 1], [-35, 35]),\n  backgroundColor: scope.map(smooth, [0, 1], ['#dcf71d', '#e8b9d8'])\n})\nvalue.set(1)`,
+    code: `const value = motionValue(scope, .5)\nconst smooth = springValue(scope, value, { stiffness: 160, damping: 18 })\nscope.bind(card, {\n  x: scope.map(smooth, [0, 1], [-100, 100]),\n  rotate: scope.map(smooth, [0, 1], [-35, 35]),\n  backgroundColor: scope.map(smooth, [0, 1], ['#dcf71d', '#e8b9d8'])\n})\nvalue.set(1)`,
     mount(ctx) {
       const card = tile(ctx)
-      const value = ctx.scope.motionValue(0.5)
-      const smooth = ctx.scope.springValue(value, { stiffness: 160, damping: 18 })
-      ctx.scope.bind(card, {
+      const value = motionValue(ctx.scope, 0.5)
+      const smooth = springValue(ctx.scope, value, { stiffness: 160, damping: 18 })
+      bind(ctx.scope, card, {
         x: ctx.scope.map(smooth, [0, 1], [-travel(ctx), travel(ctx)]),
         rotate: ctx.scope.map(smooth, [0, 1], [-35, 35]),
         backgroundColor: ctx.scope.map(smooth, [0, 1], ['#dcf71d', '#e8b9d8']),
@@ -400,13 +408,14 @@ export const motionExperiments: Experiment[] = [
     ],
     guide: 'web-platforms#physics',
     apis: ['physicsWorld'],
-    code: `const world = scope.physicsWorld(host, [\n  { id: 'a', view: ballA, radius: 22, x: 70, y: 85, drag: { type: 'spring' } },\n  { id: 'b', view: ballB, radius: 22, x: 160, y: 85, drag: 'direct' }\n], { gravity: { x: 0, y: 350 }, restitution: .75,\n  springs: [{ id: 'link', from: 'a', to: 'b', length: 90 }] })\nworld.impulse('a', { x: 180, y: -180 })`,
+    code: `const world = physicsWorld(scope, host, [\n  { id: 'a', view: ballA, radius: 22, x: 70, y: 85, drag: { type: 'spring' } },\n  { id: 'b', view: ballB, radius: 22, x: 160, y: 85, drag: 'direct' }\n], { gravity: { x: 0, y: 350 }, restitution: .75,\n  springs: [{ id: 'link', from: 'a', to: 'b', length: 90 }] })\nworld.impulse('a', { x: 180, y: -180 })`,
     mount(ctx) {
       const worldHost = element(ctx.host, 'div', 'lab-physics')
       const a = element(worldHost, 'div', 'lab-physics-ball', 'A'),
         b = element(worldHost, 'div', 'lab-physics-ball', 'B')
       const width = worldHost.clientWidth
-      const world = ctx.scope.physicsWorld(
+      const world = physicsWorld(
+        ctx.scope,
         worldHost,
         [
           {

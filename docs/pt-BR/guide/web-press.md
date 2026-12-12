@@ -1,6 +1,6 @@
 # Feedback de pressão na Web
 
-`motion.press()` adiciona feedback finito de ponteiro e teclado a uma superfície HTML declarada. Usa o [runtime Web](./web-runtime), sem Vue, React ou loop permanente por frame. A API está disponível desde a **0.1.0-rc.5**; veja a [instalação](./install#experimental-web-candidate). A integração do Mavis segue separadamente.
+`press()` adiciona feedback finito de ponteiro e teclado a uma superfície HTML declarada. Usa o [runtime Web](./web-runtime), sem Vue, React ou loop permanente por frame. A API está disponível desde a **0.1.0-rc.5**; veja a [instalação](./install#experimental-web-candidate). A integração do Mavis segue separadamente.
 
 <Clip name="web-press-chromium" :width="720" caption="Chromium 156 no macOS arm64, gravação real do navegador em velocidade original, com ponteiro mantido pressionado e teclado: escala da aplicação 1,1, fator de pressão 0,96, novo destino 1,2 durante a pressão, soltura, Space/Enter, soltura fora, descarte e cancelamento por loading. Não é medição em aparelho físico." />
 
@@ -8,10 +8,11 @@
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { press } from '@rafaelaugusto/jolt/web/press'
 
 const motion = createWebRuntime(document) // após montar
 motion.set(button, { scale: 1.1 })
-const feedback = motion.press(button) // scale: 0.96, spring snappy
+const feedback = press(motion, button) // scale: 0.96, spring snappy
 
 // A aplicação pode mudar a escala durante a pressão por ponteiro ou Space/Enter.
 motion.animate(button, { scale: 1.2 }, 'snappy')
@@ -24,7 +25,7 @@ motion.release(button) // libera toda a superfície no fim de seu ciclo de vida
 motion.dispose() // descarta o contexto quando não for mais necessário
 ```
 
-Os valores opcionais usam os canais numéricos do runtime: `motion.press(button, { scale: 0.96, opacity: 0.8 }, { transition: 'snappy', disabled: false, loading: false })`. Escala/opacidade multiplicam; translação/rotação somam. O feedback retorna à contribuição neutra, sem restaurar um valor antigo da aplicação.
+Os valores opcionais usam os canais numéricos do runtime: `press(motion, button, { scale: 0.96, opacity: 0.8 }, { transition: 'snappy', disabled: false, loading: false })`. Escala/opacidade multiplicam; translação/rotação somam. O feedback retorna à contribuição neutra, sem restaurar um valor antigo da aplicação.
 
 | Estado                                    | Escala visual |
 | ----------------------------------------- | ------------- |

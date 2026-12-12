@@ -1,5 +1,11 @@
 import { portableDots, portableStyles } from '../../../../../demo/src/portable-recipe'
 import { type Experiment, element } from './types'
+import {
+  property as webProperty,
+  propertyGroup,
+  renderActivity,
+} from '../../../../../src/web/entries/property.js'
+import { drawBatch } from '../../../../../src/web/entries/shapes.js'
 
 export const portableExperiments: Experiment[] = [
   {
@@ -19,7 +25,7 @@ export const portableExperiments: Experiment[] = [
     ],
     guide: 'portable-foundations',
     apis: ['property', 'propertyGroup', 'renderActivity'],
-    code: `const property = target => scope.property(target, {\n  name: 'chart/level', units: ['ratio'],\n  read: t => t.level, write: (t, n) => { t.level = n },\n  encode: n => [n], decode: values => values[0]\n})\nconst group = scope.propertyGroup({ a: property(a), b: property(b), c: property(c) })\nconst activity = scope.renderActivity({ change: renderContinuously, redraw: draw })\nactivity.track(group.animate({ a: .8, b: .4, c: 1 }, { duration: 1800 }))`,
+    code: `const property = target => property(scope, target, {\n  name: 'chart/level', units: ['ratio'],\n  read: t => t.level, write: (t, n) => { t.level = n },\n  encode: n => [n], decode: values => values[0]\n})\nconst group = propertyGroup(scope, { a: property(a), b: property(b), c: property(c) })\nconst activity = renderActivity(scope, { change: renderContinuously, redraw: draw })\nactivity.track(group.animate({ a: .8, b: .4, c: 1 }, { duration: 1800 }))`,
     mount(ctx) {
       const canvas = element(ctx.host, 'canvas', 'lab-art-panel')
       canvas.width = 360
@@ -46,7 +52,7 @@ export const portableExperiments: Experiment[] = [
         })
       }
       const property = (target: { level: number }) =>
-        ctx.scope.property(target, {
+        webProperty(ctx.scope, target, {
           name: 'chart/level',
           units: ['ratio'],
           read: (t) => (t as { level: number }).level,
@@ -56,7 +62,7 @@ export const portableExperiments: Experiment[] = [
           encode: (n) => [n],
           decode: (v) => v[0]!,
         })
-      const group = ctx.scope.propertyGroup({
+      const group = propertyGroup(ctx.scope, {
         a: property(values[0]!),
         b: property(values[1]!),
         c: property(values[2]!),
@@ -64,7 +70,7 @@ export const portableExperiments: Experiment[] = [
       const window = canvas.ownerDocument.defaultView!
       let frame: number | undefined,
         phase = false
-      const activity = ctx.scope.renderActivity({
+      const activity = renderActivity(ctx.scope, {
         change(active) {
           if (frame !== undefined) window.cancelAnimationFrame(frame)
           frame = undefined
@@ -116,11 +122,11 @@ export const portableExperiments: Experiment[] = [
     ],
     guide: 'portable-foundations',
     apis: ['drawBatch'],
-    code: `const drawing = scope.drawBatch(host, {\n  viewBox: [0, 0, 760, 300], styles, items\n})\ndrawing.update(changedItems)\n// Static geometry; whole-host motion is independently owned.`,
+    code: `const drawing = drawBatch(scope, host, {\n  viewBox: [0, 0, 760, 300], styles, items\n})\ndrawing.update(changedItems)\n// Static geometry; whole-host motion is independently owned.`,
     mount(ctx) {
       const art = element(ctx.host, 'div', 'lab-art-panel')
       const items = portableDots()
-      const drawing = ctx.scope.drawBatch(art, {
+      const drawing = drawBatch(ctx.scope, art, {
         viewBox: [0, 0, 760, 300],
         styles: portableStyles,
         items,

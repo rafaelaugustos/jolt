@@ -88,11 +88,11 @@ Web already supports the equivalent timeline velocity, continuous emitters, SVG 
 
 Available in **0.1.0-rc.18.2**.
 
-Web `dragFromPress: true` allows a drag to start on a descendant button, link or `role="button"` after 8 px of movement. The default remains `false`. Once admitted, the drag cancels that contact's Jolt press feedback and suppresses the following pointer click. Taps below the threshold and keyboard activation still work. Inputs, selects, textareas and contenteditable remain excluded. The `WebPress` returned by `runtime.press()` is already a `tap` endpoint for `gestureRelations()`.
+Web `dragFromPress: true` allows a drag to start on a descendant button, link or `role="button"` after 8 px of movement. The default remains `false`. Once admitted, the drag cancels that contact's Jolt press feedback and suppresses the following pointer click. Taps below the threshold and keyboard activation still work. Inputs, selects, textareas and contenteditable remain excluded. The `WebPress` returned by `press()` is already a `tap` endpoint for `gestureRelations()`.
 
 ```ts
-const feedback = runtime.press(card, { scale: 0.96 })
-const carousel = runtime.drag(track, {
+const feedback = press(runtime, card, { scale: 0.96 })
+const carousel = drag(runtime, track, {
   axis: 'x',
   dragFromPress: true,
   snap: [0, -320],

@@ -8,15 +8,16 @@
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { bind, motionValue, playbackProgress } from '@rafaelaugusto/jolt/web/values'
 
 const motion = createWebRuntime(document)
 const scope = motion.scope()
-const x = scope.motionValue(0)
-scope.bind(card, { x })
+const x = motionValue(scope, 0)
+bind(scope, card, { x })
 const travel = scope.animate(x, [0, 240, 100], { duration: 1200 })
 scope.animate(x, 24, { layer: 'accent', duration: 200 })
-const progress = scope.playbackProgress(travel)
-scope.bind(meter, { scaleX: progress })
+const progress = playbackProgress(scope, travel)
+bind(scope, meter, { scaleX: progress })
 travel.pause()
 travel.progress = 0.5
 travel.play()
@@ -55,7 +56,7 @@ await scene.finished
 const steps = scope.sequence([
   [card, 'fadeInUp'],
   [badge, 'fadeIn', { at: '-100' }],
-  () => scope.decay(card, { x: 400 }, { snap: [0, 240] }),
+  () => decay(scope, card, { x: 400 }, { snap: [0, 240] }),
 ])
 // 停止当前参与者并阻止后续 factory：
 steps.stop()
@@ -74,7 +75,8 @@ steps.stop()
 `current` 是最近请求的状态，`settled` 是最后成功完成的状态。定义包含绝对终值和按目标指定的过渡。无效输入在改变所有权之前被拒绝。替换继承运动，省略的旧通道保留当前值。`attach()` 或稳定的 `ref(name)` 回调可以替换声明的表面：旧子动画停止，新元素从当前显示状态加入，完成承诺等待新元素结束。已经完成的状态立即应用于新表面。`null` 表示分离，缺失目标被跳过。清理不影响其他所有者。
 
 ```ts
-const states = scope.motionStates(
+const states = motionStates(
+  scope,
   { card, badge: null as HTMLElement | null },
   {
     idle: { card: { x: 0, scale: 1 }, badge: { opacity: 0 } },
@@ -104,7 +106,7 @@ scope.dispose()
 `drawPath(svgGeometry, { progress? })` 创建拥有目标的绘制控制器（#333）。`animate()` 接受归一化终点或关键帧，返回有限播放的暂停、恢复、seek 和 stop 控件。向 `0` 动画可擦除或反转正在绘制的线条，并继承当前位置与速度。`playback.progress` 表示时间线进度，`drawing.snapshot().progress` 表示可见描边比例。旧 handle 的清理不会取消新的绘制。
 
 ```ts
-const drawing = scope.drawPath(connectionPath, { progress: 0 })
+const drawing = drawPath(scope, connectionPath, { progress: 0 })
 const playback = drawing.animate(1, {
   duration: 1100,
   ease: [0.16, 1, 0.3, 1],

@@ -5,6 +5,22 @@ import type {
   WebParticles,
 } from '../../../../../src/web/public'
 import { type Experiment, type LabContext, element, photo, action, onRun } from './types'
+import {
+  gradient as webGradient,
+  particles,
+  confetti,
+  liquid,
+  imageEffect,
+  reveal,
+  conceal,
+  shimmer as webShimmer,
+  loader,
+} from '../../../../../src/web/entries/effects.js'
+import { press } from '../../../../../src/web/entries/press.js'
+import { blur as webBlur } from '../../../../../src/web/entries/blur.js'
+import { glass as webGlass } from '../../../../../src/web/entries/glass.js'
+import { shape as webShape } from '../../../../../src/web/entries/shapes.js'
+import { drawPath } from '../../../../../src/web/entries/stroke.js'
 
 const intensity = {
   label: ['Intensity', 'Intensidade', 'Intensidad', '强度'] as const,
@@ -27,7 +43,7 @@ export const effectExperiments: Experiment[] = [
     ],
     guide: 'web-effects#gradients',
     apis: ['gradient'],
-    code: `const gradient = scope.gradient(panel, {\n  type: 'linear', colors: ['#dcf71d', '#1c4936'], angle: 30\n})\ngradient.animate({ colors: ['#e8b9d8', '#5550a3'], angle: 210 },\n  { duration: 1400 })\n// type also accepts 'radial' and 'conic'.`,
+    code: `const gradient = gradient(scope, panel, {\n  type: 'linear', colors: ['#dcf71d', '#1c4936'], angle: 30\n})\ngradient.animate({ colors: ['#e8b9d8', '#5550a3'], angle: 210 },\n  { duration: 1400 })\n// type also accepts 'radial' and 'conic'.`,
     mount(ctx) {
       const art = panel(ctx)
       element(art, 'span', 'lab-art-word', 'jolt.')
@@ -35,7 +51,7 @@ export const effectExperiments: Experiment[] = [
         shifted = false
       function attach(type: 'linear' | 'radial' | 'conic') {
         gradient?.dispose()
-        gradient = ctx.scope.gradient(art, {
+        gradient = webGradient(ctx.scope, art, {
           type,
           colors: ['#dcf71d', '#1c4936'],
           angle: 30,
@@ -84,7 +100,7 @@ export const effectExperiments: Experiment[] = [
     ],
     guide: 'web-surfaces#particles',
     apis: ['particles'],
-    code: `scope.particles(host, {\n  colors: ['#dcf71d', '#e8b9d8', '#b8d5fa'],\n  source: 'bottom', angle: -90, spread: 45,\n  rate: 45, size: 4, velocity: 100,\n  lifetime: 2400, duration: 3500\n})`,
+    code: `particles(scope, host, {\n  colors: ['#dcf71d', '#e8b9d8', '#b8d5fa'],\n  source: 'bottom', angle: -90, spread: 45,\n  rate: 45, size: 4, velocity: 100,\n  lifetime: 2400, duration: 3500\n})`,
     mount(ctx) {
       const art = panel(ctx)
       art.classList.add('lab-dark-art')
@@ -93,7 +109,7 @@ export const effectExperiments: Experiment[] = [
       return {
         run() {
           effect?.dispose()
-          effect = ctx.scope.particles(art, {
+          effect = particles(ctx.scope, art, {
             colors: ['#dcf71d', '#e8b9d8', '#b8d5fa'],
             source: 'bottom',
             angle: -90,
@@ -120,7 +136,7 @@ export const effectExperiments: Experiment[] = [
     ],
     guide: 'web-surfaces#particles',
     apis: ['confetti', 'press'],
-    code: `scope.confetti(host, {\n  count: 90, colors: ['#dcf71d', '#e8b9d8', '#b8d5fa']\n})`,
+    code: `confetti(scope, host, {\n  count: 90, colors: ['#dcf71d', '#e8b9d8', '#b8d5fa']\n})`,
     mount(ctx) {
       const art = panel(ctx)
       const button = element(art, 'button', 'lab-celebrate', '✳︎')
@@ -128,11 +144,11 @@ export const effectExperiments: Experiment[] = [
         'aria-label',
         ctx.t(['Celebrate', 'Comemorar', 'Celebrar', '庆祝']),
       )
-      ctx.scope.press(button, { scale: 0.9 })
+      press(ctx.scope, button, { scale: 0.9 })
       let effect: WebParticles | undefined
       const run = () => {
         effect?.dispose()
-        effect = ctx.scope.confetti(art, {
+        effect = confetti(ctx.scope, art, {
           count: 90,
           colors: ['#dcf71d', '#e8b9d8', '#b8d5fa'],
         })
@@ -154,11 +170,11 @@ export const effectExperiments: Experiment[] = [
     guide: 'web-surfaces#blur',
     apis: ['blur'],
     parameter: intensity,
-    code: `const blur = scope.blur(photo, { radius: 24, amount: 0 })\nblur.animate(.7, 'smooth')\nblur.set(.3)`,
+    code: `const blur = blur(scope, photo, { radius: 24, amount: 0 })\nblur.animate(.7, 'smooth')\nblur.set(.3)`,
     mount(ctx) {
       const art = panel(ctx),
         image = photo(ctx, art)
-      const blur = ctx.scope.blur(image, { radius: 24, amount: 0 })
+      const blur = webBlur(ctx.scope, image, { radius: 24, amount: 0 })
       let soft = false
       return {
         run() {
@@ -182,7 +198,7 @@ export const effectExperiments: Experiment[] = [
     guide: 'web-parity#glass',
     apis: ['glass'],
     parameter: intensity,
-    code: `const glass = scope.glass(panel, {\n  amount: .5, radius: 24, tint: 'rgba(20,30,25,.25)',\n  fallbackColor: '#253528'\n})\nglass.animate(1, { duration: 700 })\n// glass.snapshot().backend reports CSS filtering or solid fallback.`,
+    code: `const glass = glass(scope, panel, {\n  amount: .5, radius: 24, tint: 'rgba(20,30,25,.25)',\n  fallbackColor: '#253528'\n})\nglass.animate(1, { duration: 700 })\n// glass.snapshot().backend reports CSS filtering or solid fallback.`,
     mount(ctx) {
       const art = panel(ctx)
       photo(ctx, art)
@@ -197,7 +213,7 @@ export const effectExperiments: Experiment[] = [
         count++
         button.textContent = String(count)
       })
-      const glass = ctx.scope.glass(surface, {
+      const glass = webGlass(ctx.scope, surface, {
         amount: 0.5,
         radius: 24,
         tint: 'rgba(20,30,25,.25)',
@@ -226,12 +242,12 @@ export const effectExperiments: Experiment[] = [
     ],
     guide: 'web-surfaces#shape',
     apis: ['shape'],
-    code: `const shape = scope.shape(host, {\n  viewBox: [0, 0, 100, 100],\n  d: 'M10 10 L90 10 L90 90 L10 90 Z',\n  fill: '#dcf71d', stroke: '#e8b9d8', strokeWidth: 2\n})\nshape.animate({ d: 'M50 0 L100 50 L50 100 L0 50 Z' }, 'bouncy')`,
+    code: `const shape = shape(scope, host, {\n  viewBox: [0, 0, 100, 100],\n  d: 'M10 10 L90 10 L90 90 L10 90 Z',\n  fill: '#dcf71d', stroke: '#e8b9d8', strokeWidth: 2\n})\nshape.animate({ d: 'M50 0 L100 50 L50 100 L0 50 Z' }, 'bouncy')`,
     mount(ctx) {
       const art = element(ctx.host, 'div', 'lab-shape-host')
       const square = 'M10 10 L90 10 L90 90 L10 90 Z',
         diamond = 'M50 0 L100 50 L50 100 L0 50 Z'
-      const shape = ctx.scope.shape(art, {
+      const shape = webShape(ctx.scope, art, {
         viewBox: [0, 0, 100, 100],
         d: square,
         fill: '#dcf71d',
@@ -259,7 +275,7 @@ export const effectExperiments: Experiment[] = [
     ],
     guide: 'web-orchestration#svg',
     apis: ['drawPath'],
-    code: `const drawing = scope.drawPath(path, { progress: 0 })\ndrawing.animate(1, { duration: 1400, ease: 'easeInOut' })\n// Interrupt with drawing.animate(0, 'smooth').`,
+    code: `const drawing = drawPath(scope, path, { progress: 0 })\ndrawing.animate(1, { duration: 1400, ease: 'easeInOut' })\n// Interrupt with drawing.animate(0, 'smooth').`,
     mount(ctx) {
       const svg = ctx.host.ownerDocument.createElementNS(
         'http://www.w3.org/2000/svg',
@@ -281,7 +297,7 @@ export const effectExperiments: Experiment[] = [
       path.setAttribute('stroke-linecap', 'round')
       svg.append(path)
       ctx.host.append(svg)
-      const drawing = ctx.scope.drawPath(path, { progress: 0 })
+      const drawing = drawPath(ctx.scope, path, { progress: 0 })
       let full = false
       return {
         run() {
@@ -305,7 +321,7 @@ export const effectExperiments: Experiment[] = [
     ],
     guide: 'web-surfaces#liquid',
     apis: ['liquid'],
-    code: `await photo.decode()\nconst liquid = scope.liquid(photo, { intensity: .8 })\nliquid.pause()\nliquid.resume()`,
+    code: `await photo.decode()\nconst liquid = liquid(scope, photo, { intensity: .8 })\nliquid.pause()\nliquid.resume()`,
     mount(ctx) {
       const art = panel(ctx),
         image = photo(ctx, art)
@@ -315,7 +331,7 @@ export const effectExperiments: Experiment[] = [
           await image.decode()
           if (!ctx.alive()) return
           effect?.dispose()
-          effect = ctx.scope.liquid(image, { intensity: 0.8 })
+          effect = liquid(ctx.scope, image, { intensity: 0.8 })
         },
       }
     },
@@ -345,7 +361,7 @@ export const effectExperiments: Experiment[] = [
         await Promise.all([image.decode(), next.decode()])
         if (!ctx.alive()) return
         effect?.dispose()
-        effect = ctx.scope.imageEffect(image, type, {
+        effect = imageEffect(ctx.scope, image, type, {
           duration: 1400,
           ...(type === 'dissolve' ? { to: next } : {}),
         })
@@ -382,7 +398,7 @@ export const effectExperiments: Experiment[] = [
     ],
     guide: 'web-effects#reveal',
     apis: ['reveal', 'conceal'],
-    code: `scope.conceal(panel, { to: { x: 32, y: 32 }, duration: 850 })\n// Reverse from the current circle:\nscope.reveal(panel, { from: { x: 32, y: 32 }, duration: 850 })`,
+    code: `conceal(scope, panel, { to: { x: 32, y: 32 }, duration: 850 })\n// Reverse from the current circle:\nscope.reveal(panel, { from: { x: 32, y: 32 }, duration: 850 })`,
     mount(ctx) {
       const art = panel(ctx)
       photo(ctx, art)
@@ -391,8 +407,8 @@ export const effectExperiments: Experiment[] = [
         run() {
           shown = !shown
           return shown
-            ? ctx.scope.reveal(art, { from: { x: 32, y: 32 }, duration: 850 })
-            : ctx.scope.conceal(art, { to: { x: 32, y: 32 }, duration: 850 })
+            ? reveal(ctx.scope, art, { from: { x: 32, y: 32 }, duration: 850 })
+            : conceal(ctx.scope, art, { to: { x: 32, y: 32 }, duration: 850 })
         },
       }
     },
@@ -409,7 +425,7 @@ export const effectExperiments: Experiment[] = [
     ],
     guide: 'web-effects#loading',
     apis: ['shimmer'],
-    code: `const shimmer = scope.shimmer(placeholder, { duration: 1500 })\nshimmer.pause()\nshimmer.play()`,
+    code: `const shimmer = shimmer(scope, placeholder, { duration: 1500 })\nshimmer.pause()\nshimmer.play()`,
     mount(ctx) {
       const skeleton = element(ctx.host, 'div', 'lab-skeleton')
       for (let i = 0; i < 4; i++) element(skeleton, 'div', 'lab-skeleton-line')
@@ -422,7 +438,7 @@ export const effectExperiments: Experiment[] = [
           '加载预览',
         ]),
       )
-      const shimmer = ctx.scope.shimmer(skeleton, { duration: 1500 })
+      const shimmer = webShimmer(ctx.scope, skeleton, { duration: 1500 })
       return { run: () => shimmer.play() }
     },
   },
@@ -438,13 +454,13 @@ export const effectExperiments: Experiment[] = [
     ],
     guide: 'web-effects#loading',
     apis: ['loader'],
-    code: `for (const [host, style] of loaders) {\n  scope.loader(host, { style, size: 52, color: '#dcf71d' })\n}\n// style: 'dots' | 'bars' | 'ring'`,
+    code: `for (const [host, style] of loaders) {\n  loader(scope, host, { style, size: 52, color: '#dcf71d' })\n}\n// style: 'dots' | 'bars' | 'ring'`,
     mount(ctx) {
       const row = element(ctx.host, 'div', 'lab-loaders')
       const effects = (['dots', 'bars', 'ring'] as const).map((style) => {
         const slot = element(row, 'div', 'lab-loader-slot')
         slot.setAttribute('aria-label', style)
-        return ctx.scope.loader(slot, { style, size: 52, color: '#dcf71d' })
+        return loader(ctx.scope, slot, { style, size: 52, color: '#dcf71d' })
       })
       return { run: () => effects.forEach((effect) => effect.play()) }
     },

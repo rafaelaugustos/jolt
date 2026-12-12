@@ -1,5 +1,7 @@
 import type { WebSymbolEffect } from '../../../../../src/web/public'
 import { type Experiment, element, action } from './types'
+import { animateText, rollTo } from '../../../../../src/web/entries/text.js'
+import { symbolEffect } from '../../../../../src/web/entries/effects.js'
 
 export const typeExperiments: Experiment[] = [
   {
@@ -14,7 +16,7 @@ export const typeExperiments: Experiment[] = [
     ],
     guide: 'web-effects#text',
     apis: ['animateText'],
-    code: `scope.animateText(label, {\n  by: 'word', y: 18, duration: 500, stagger: 80\n})\n// Use 'letter' for grapheme-aware animation.`,
+    code: `animateText(scope, label, {\n  by: 'word', y: 18, duration: 500, stagger: 80\n})\n// Use 'letter' for grapheme-aware animation.`,
     mount(ctx) {
       const text = element(
         ctx.host,
@@ -24,7 +26,7 @@ export const typeExperiments: Experiment[] = [
       )
       let by: 'word' | 'letter' = 'word'
       const run = () =>
-        ctx.scope.animateText(text, { by, y: 18, duration: 500, stagger: 80 })
+        animateText(ctx.scope, text, { by, y: 18, duration: 500, stagger: 80 })
       return {
         run,
         actions: [
@@ -52,7 +54,7 @@ export const typeExperiments: Experiment[] = [
     ],
     guide: 'web-effects#text',
     apis: ['rollTo'],
-    code: `scope.rollTo(amount, 1280, {\n  duration: 700, bounce: .2, stagger: 30, tabular: true\n})`,
+    code: `rollTo(scope, amount, 1280, {\n  duration: 700, bounce: .2, stagger: 30, tabular: true\n})`,
     mount(ctx) {
       const amount = element(ctx.host, 'div', 'lab-number', '480')
       const values = [1280, 96, 2048, 480]
@@ -60,7 +62,7 @@ export const typeExperiments: Experiment[] = [
       return {
         run() {
           const value = values[index++ % values.length]!
-          return ctx.scope.rollTo(amount, value, {
+          return rollTo(ctx.scope, amount, value, {
             duration: 700,
             bounce: 0.2,
             stagger: 30,
@@ -82,7 +84,7 @@ export const typeExperiments: Experiment[] = [
     ],
     guide: 'web-platforms#symbols',
     apis: ['symbolEffect'],
-    code: `scope.symbolEffect(icon, 'bounce')\n// Also 'pulse', 'scale', 'variableColor'.\n// For replacement: { replace: detachedIconElement }.\n// Mark opacity layers with data-jolt-symbol-layer.`,
+    code: `symbolEffect(scope, icon, 'bounce')\n// Also 'pulse', 'scale', 'variableColor'.\n// For replacement: { replace: detachedIconElement }.\n// Mark opacity layers with data-jolt-symbol-layer.`,
     mount(ctx) {
       const icon = element(ctx.host, 'div', 'lab-symbol')
       icon.setAttribute('aria-hidden', 'true')
@@ -91,7 +93,7 @@ export const typeExperiments: Experiment[] = [
       let effect: WebSymbolEffect | undefined
       const play = (name: 'bounce' | 'pulse' | 'scale' | 'variableColor') => {
         effect?.dispose()
-        effect = ctx.scope.symbolEffect(icon, name)
+        effect = symbolEffect(ctx.scope, icon, name)
       }
       return {
         run: () => play('bounce'),
@@ -106,7 +108,7 @@ export const typeExperiments: Experiment[] = [
             replacement.textContent = icon.textContent === '↗' ? '✳︎' : '↗'
             replacement.dataset.joltSymbolLayer = ''
             effect?.dispose()
-            effect = ctx.scope.symbolEffect(icon, { replace: replacement })
+            effect = symbolEffect(ctx.scope, icon, { replace: replacement })
           }),
         ],
       }
