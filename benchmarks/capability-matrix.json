@@ -339,6 +339,153 @@
         ]
       },
       {
+        "entry": "./web/blur",
+        "file": "src/web/entries/blur.ts",
+        "exports": ["blur"]
+      },
+      {
+        "entry": "./web/bottom-sheet",
+        "file": "src/web/entries/bottom-sheet.ts",
+        "exports": ["bottomSheet"]
+      },
+      {
+        "entry": "./web/diagnostics",
+        "file": "src/web/entries/diagnostics.ts",
+        "exports": ["diagnostics"]
+      },
+      {
+        "entry": "./web/effects",
+        "file": "src/web/entries/effects.ts",
+        "exports": [
+          "conceal",
+          "confetti",
+          "gradient",
+          "gradientText",
+          "imageEffect",
+          "liquid",
+          "loader",
+          "particles",
+          "reveal",
+          "shimmer",
+          "symbolEffect"
+        ]
+      },
+      {
+        "entry": "./web/gestures",
+        "file": "src/web/entries/gestures.ts",
+        "exports": ["drag", "dropZones", "gestures", "pointerFollow"]
+      },
+      {
+        "entry": "./web/glass",
+        "file": "src/web/entries/glass.ts",
+        "exports": ["glass"]
+      },
+      {
+        "entry": "./web/haptics",
+        "file": "src/web/entries/haptics.ts",
+        "exports": ["haptic"]
+      },
+      {
+        "entry": "./web/interactive-navigation",
+        "file": "src/web/entries/interactive-navigation.ts",
+        "exports": ["interactiveModal", "interactiveNavigation"]
+      },
+      {
+        "entry": "./web/keyboard",
+        "file": "src/web/entries/keyboard.ts",
+        "exports": ["followKeyboard", "onKeyboard"]
+      },
+      {
+        "entry": "./web/layout",
+        "file": "src/web/entries/layout.ts",
+        "exports": ["animateLayout", "animateSize"]
+      },
+      {
+        "entry": "./web/lists",
+        "file": "src/web/entries/lists.ts",
+        "exports": ["animateItems", "listChanges"]
+      },
+      {
+        "entry": "./web/physics",
+        "file": "src/web/entries/physics.ts",
+        "exports": ["decay", "physicsWorld"]
+      },
+      {
+        "entry": "./web/press",
+        "file": "src/web/entries/press.ts",
+        "exports": ["press"]
+      },
+      {
+        "entry": "./web/property",
+        "file": "src/web/entries/property.ts",
+        "exports": ["property", "propertyGroup", "renderActivity"]
+      },
+      {
+        "entry": "./web/reorder",
+        "file": "src/web/entries/reorder.ts",
+        "exports": ["reorder"]
+      },
+      {
+        "entry": "./web/rig",
+        "file": "src/web/entries/rig.ts",
+        "exports": ["rig2d"]
+      },
+      {
+        "entry": "./web/scroll",
+        "file": "src/web/entries/scroll.ts",
+        "exports": ["scrollHeader", "scrollLinked", "scrollValue", "viewportEnter"]
+      },
+      {
+        "entry": "./web/sensors",
+        "file": "src/web/entries/sensors.ts",
+        "exports": ["sensor"]
+      },
+      {
+        "entry": "./web/shapes",
+        "file": "src/web/entries/shapes.ts",
+        "exports": ["drawBatch", "shape"]
+      },
+      {
+        "entry": "./web/shared-layout",
+        "file": "src/web/entries/shared-layout.ts",
+        "exports": ["sharedLayout"]
+      },
+      {
+        "entry": "./web/shared-navigation",
+        "file": "src/web/entries/shared-navigation.ts",
+        "exports": ["sharedNavigation", "sharedNavigationEntry"]
+      },
+      {
+        "entry": "./web/states",
+        "file": "src/web/entries/states.ts",
+        "exports": ["motionBehaviors", "motionStates"]
+      },
+      {
+        "entry": "./web/stroke",
+        "file": "src/web/entries/stroke.ts",
+        "exports": ["drawPath"]
+      },
+      {
+        "entry": "./web/text",
+        "file": "src/web/entries/text.ts",
+        "exports": ["animateText", "rollTo"]
+      },
+      {
+        "entry": "./web/timeline",
+        "file": "src/web/entries/timeline.ts",
+        "exports": ["seekableTimeline", "withTimelineCues"]
+      },
+      {
+        "entry": "./web/values",
+        "file": "src/web/entries/values.ts",
+        "exports": ["bind", "motionValue", "playbackProgress", "springValue"]
+      },
+      {
+        "entry": "./web/zoom",
+        "file": "src/web/entries/zoom.ts",
+        "exports": ["zoomable"]
+      },
+      {
         "entry": "./web/vue",
         "file": "src/web/vue/index.ts",
         "exports": [
@@ -429,77 +576,19 @@
     ],
     "webRuntime": [
       "animate",
-      "animateItems",
-      "animateLayout",
-      "animateSize",
-      "animateText",
-      "bind",
-      "blur",
-      "bottomSheet",
-      "conceal",
-      "confetti",
       "configure",
-      "decay",
       "definePreset",
-      "diagnostics",
       "dispose",
-      "drag",
-      "drawBatch",
-      "drawPath",
-      "dropZones",
-      "followKeyboard",
-      "gestures",
-      "glass",
-      "gradient",
-      "gradientText",
-      "haptic",
-      "imageEffect",
-      "interactiveModal",
-      "interactiveNavigation",
-      "liquid",
-      "listChanges",
-      "loader",
-      "motionBehaviors",
-      "motionStates",
-      "motionValue",
       "observeGeometry",
-      "onKeyboard",
       "onReducedMotion",
-      "particles",
-      "physicsWorld",
-      "playbackProgress",
-      "pointerFollow",
-      "press",
-      "property",
-      "propertyGroup",
       "reducedMotion",
       "refresh",
       "release",
-      "renderActivity",
-      "reorder",
-      "reveal",
-      "rig2d",
-      "rollTo",
       "scope",
-      "scrollHeader",
-      "scrollLinked",
-      "scrollValue",
-      "seekableTimeline",
-      "sensor",
       "sequence",
       "set",
-      "shape",
-      "sharedLayout",
-      "sharedNavigation",
-      "sharedNavigationEntry",
-      "shimmer",
-      "springValue",
       "stop",
-      "symbolEffect",
-      "timeline",
-      "viewportEnter",
-      "withTimelineCues",
-      "zoomable"
+      "timeline"
     ],
     "nativeKeyframes": [
       "backgroundColor",
@@ -575,7 +664,7 @@
       "symbol": "currentKeyboard",
       "nativeStatus": "published",
       "webStatus": "published",
-      "counterpart": "WebRuntime.onKeyboard().snapshot",
+      "counterpart": "onKeyboard (web/keyboard)().snapshot",
       "contract": "Available in 0.1.0-rc.19: the last state reported while a keyboard listener is attached. The Web counterpart is the listener handle snapshot; an iOS keyboard already open before the first listener is reported at its next change.",
       "issues": [566],
       "evidence": [
@@ -589,7 +678,7 @@
       "symbol": "haptic",
       "nativeStatus": "published",
       "webStatus": "published",
-      "counterpart": "WebRuntime.haptic",
+      "counterpart": "haptic (web/haptics)",
       "contract": "Available in 0.1.0-rc.19: callable impact request sharing the transition option gating. Returns backend and status like the Web call; native backends are impact (iOS) and feedback (Android). A requested status is not proof of vibration.",
       "issues": [560],
       "evidence": [
@@ -1098,7 +1187,7 @@
       "symbol": "viewportEnter",
       "nativeStatus": "published",
       "webStatus": "published",
-      "counterpart": "WebRuntime.viewportEnter",
+      "counterpart": "viewportEnter (web/scroll)",
       "contract": "Available in 0.1.0-rc.19: entrances for views inside a Core ScrollView from scroll and layout events, in DIPs. The Web version observes elements with IntersectionObserver and CSS margins; recycled list rows keep animateItems. Since 0.1.0-rc.20 (#576), both entries stagger the targets of one pass by arrival order; a target entering alone does not wait.",
       "issues": [561, 576],
       "evidence": [
@@ -2070,7 +2159,7 @@
       "symbol": "gradientText",
       "nativeStatus": "published",
       "webStatus": "published",
-      "counterpart": "WebRuntime.gradientText",
+      "counterpart": "gradientText (web/effects)",
       "contract": "Available in 0.1.0-rc.12.1: feasible browser equivalent with shared definitions, policies and lifecycle. Native availability is unchanged. See platform properties, units, accessibility and ownership limits in docs/guide/portable-composition.md.",
       "issues": [426],
       "evidence": [
@@ -2084,7 +2173,7 @@
       "symbol": "motionBehaviors",
       "nativeStatus": "published",
       "webStatus": "published",
-      "counterpart": "WebRuntime.motionBehaviors",
+      "counterpart": "motionBehaviors (web/states)",
       "contract": "Available in 0.1.0-rc.12.1: feasible browser equivalent with shared definitions, policies and lifecycle. Native availability is unchanged. See platform properties, units, accessibility and ownership limits in docs/guide/portable-composition.md.",
       "issues": [425],
       "evidence": [
@@ -2098,7 +2187,7 @@
       "symbol": "withTimelineCues",
       "nativeStatus": "published",
       "webStatus": "published",
-      "counterpart": "WebRuntime.withTimelineCues",
+      "counterpart": "withTimelineCues (web/timeline)",
       "contract": "Available in RC.12: shared named cues. Seeking cancels effects without firing them; reduced motion suppresses cues. Timer boundaries are not sample-accurate audio synchronization.",
       "issues": [402],
       "evidence": [
@@ -2125,7 +2214,7 @@
       "symbol": "rig2d",
       "nativeStatus": "published",
       "webStatus": "published",
-      "counterpart": "WebRuntime.rig2d",
+      "counterpart": "rig2d (web/rig)",
       "contract": "Available in 0.1.0-rc.12.1: feasible browser equivalent with shared definitions, policies and lifecycle. Native availability is unchanged. See platform properties, units, accessibility and ownership limits in docs/guide/portable-composition.md.",
       "issues": [427],
       "evidence": [
@@ -2218,7 +2307,7 @@
       "entry": ".",
       "symbol": "dropZones",
       "webStatus": "published",
-      "counterpart": "WebRuntime.dropZones",
+      "counterpart": "dropZones (web/gestures)",
       "issues": [399, 480],
       "contract": "Available in 0.1.0-rc.12. In-app AABB targets with synchronous acceptance, accessible request and owned effects; no cross-window/file import. Since 0.1.0-rc.14 (#480): drag.handle, onMove after hit testing, per-edge target padding 0-1,000 CSS px/DIP and re-anchoring on refresh/moves, with the same SwiftUI handle/padding contract.",
       "evidence": [
@@ -3700,6 +3789,592 @@
       "issues": [595],
       "contract": "Explicit AppKit sinks use validated vectors. MapKit and SceneKit properties execute in the window of the supplied NSView.",
       "evidence": ["src/desktop/appkit-properties.ts", "src/desktop/appkit.ts"]
+    },
+    {
+      "entry": "./web/blur",
+      "symbol": "blur",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "blur",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/blur.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/bottom-sheet",
+      "symbol": "bottomSheet",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "bottomSheet",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/bottom-sheet.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/diagnostics",
+      "symbol": "diagnostics",
+      "nativeStatus": "browser-only",
+      "webStatus": "published",
+      "counterpart": "diagnostics",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/diagnostics.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/effects",
+      "symbol": "conceal",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "conceal",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/effects.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/effects",
+      "symbol": "confetti",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "confetti",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/effects.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/effects",
+      "symbol": "gradient",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "gradient",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/effects.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/effects",
+      "symbol": "gradientText",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "gradientText",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/effects.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/effects",
+      "symbol": "imageEffect",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "imageEffect",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/effects.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/effects",
+      "symbol": "liquid",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "liquid",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/effects.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/effects",
+      "symbol": "loader",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "loader",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/effects.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/effects",
+      "symbol": "particles",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "particles",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/effects.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/effects",
+      "symbol": "reveal",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "reveal",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/effects.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/effects",
+      "symbol": "shimmer",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "shimmer",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/effects.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/effects",
+      "symbol": "symbolEffect",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "symbolEffect",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/effects.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/gestures",
+      "symbol": "drag",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "drag",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/gestures.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/gestures",
+      "symbol": "dropZones",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "dropZones",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/gestures.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/gestures",
+      "symbol": "gestures",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "gestures",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/gestures.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/gestures",
+      "symbol": "pointerFollow",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "pointerFollow",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/gestures.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/glass",
+      "symbol": "glass",
+      "nativeStatus": "browser-only",
+      "webStatus": "published",
+      "counterpart": "glass",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/glass.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/haptics",
+      "symbol": "haptic",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "haptic",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/haptics.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/interactive-navigation",
+      "symbol": "interactiveModal",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "interactiveModal",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": [
+        "src/web/entries/interactive-navigation.ts",
+        "test/web-entries.spec.mjs"
+      ]
+    },
+    {
+      "entry": "./web/interactive-navigation",
+      "symbol": "interactiveNavigation",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "interactiveNavigation",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": [
+        "src/web/entries/interactive-navigation.ts",
+        "test/web-entries.spec.mjs"
+      ]
+    },
+    {
+      "entry": "./web/keyboard",
+      "symbol": "followKeyboard",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "followKeyboard",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/keyboard.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/keyboard",
+      "symbol": "onKeyboard",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "onKeyboard",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/keyboard.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/layout",
+      "symbol": "animateLayout",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "animateLayout",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/layout.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/layout",
+      "symbol": "animateSize",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "animateSize",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/layout.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/lists",
+      "symbol": "animateItems",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "animateItems",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/lists.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/lists",
+      "symbol": "listChanges",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "listChanges",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/lists.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/physics",
+      "symbol": "decay",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "decay",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/physics.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/physics",
+      "symbol": "physicsWorld",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "physicsWorld",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/physics.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/press",
+      "symbol": "press",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "press",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/press.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/property",
+      "symbol": "property",
+      "nativeStatus": "browser-only",
+      "webStatus": "published",
+      "counterpart": "property",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/property.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/property",
+      "symbol": "propertyGroup",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "propertyGroup",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/property.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/property",
+      "symbol": "renderActivity",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "renderActivity",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/property.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/reorder",
+      "symbol": "reorder",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "reorder",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/reorder.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/rig",
+      "symbol": "rig2d",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "rig2d",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/rig.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/scroll",
+      "symbol": "scrollHeader",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "scrollHeader",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/scroll.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/scroll",
+      "symbol": "scrollLinked",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "scrollLinked",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/scroll.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/scroll",
+      "symbol": "scrollValue",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "scrollValue",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/scroll.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/scroll",
+      "symbol": "viewportEnter",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "viewportEnter",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/scroll.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/sensors",
+      "symbol": "sensor",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "sensor",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/sensors.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/shapes",
+      "symbol": "drawBatch",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "drawBatch",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/shapes.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/shapes",
+      "symbol": "shape",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "shape",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/shapes.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/shared-layout",
+      "symbol": "sharedLayout",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "sharedLayout",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/shared-layout.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/shared-navigation",
+      "symbol": "sharedNavigation",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "sharedNavigation",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/shared-navigation.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/shared-navigation",
+      "symbol": "sharedNavigationEntry",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "sharedNavigationEntry",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/shared-navigation.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/states",
+      "symbol": "motionBehaviors",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "motionBehaviors",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/states.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/states",
+      "symbol": "motionStates",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "motionStates",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/states.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/stroke",
+      "symbol": "drawPath",
+      "nativeStatus": "browser-only",
+      "webStatus": "published",
+      "counterpart": "drawPath",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/stroke.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/text",
+      "symbol": "animateText",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "animateText",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/text.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/text",
+      "symbol": "rollTo",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "rollTo",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/text.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/timeline",
+      "symbol": "seekableTimeline",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "seekableTimeline",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/timeline.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/timeline",
+      "symbol": "withTimelineCues",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "withTimelineCues",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/timeline.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/values",
+      "symbol": "bind",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "bind",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/values.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/values",
+      "symbol": "motionValue",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "motionValue",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/values.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/values",
+      "symbol": "playbackProgress",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "playbackProgress",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/values.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/values",
+      "symbol": "springValue",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "springValue",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/values.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/zoom",
+      "symbol": "zoomable",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "zoomable",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/zoom.ts", "test/web-entries.spec.mjs"]
     }
   ],
   "contracts": [
