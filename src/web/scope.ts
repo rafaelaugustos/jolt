@@ -1,4 +1,7 @@
+import { attach } from './context.js'
 import type { WebRuntime } from './public.js'
+import type { WebRuntime as Runtime } from './runtime.js'
+import type { WebRuntimeMethods } from './runtime-methods.js'
 import type { WebColorValue, WebMapOptions, WebReadableValue } from './value.js'
 
 /** Only explicitly adopted resources are destroyed; borrowed inputs stay alive. */
@@ -13,67 +16,8 @@ type Controlled = {
   finished?: Promise<unknown>
 }
 type Factories = Pick<
-  WebRuntime,
-  | 'animate'
-  | 'particles'
-  | 'confetti'
-  | 'interactiveNavigation'
-  | 'sharedNavigationEntry'
-  | 'glass'
-  | 'sensor'
-  | 'blur'
-  | 'shape'
-  | 'liquid'
-  | 'imageEffect'
-  | 'gradient'
-  | 'gradientText'
-  | 'rig2d'
-  | 'reveal'
-  | 'conceal'
-  | 'animateText'
-  | 'rollTo'
-  | 'shimmer'
-  | 'loader'
-  | 'animateItems'
-  | 'decay'
-  | 'drawPath'
-  | 'motionStates'
-  | 'motionBehaviors'
-  | 'sequence'
-  | 'timeline'
-  | 'withTimelineCues'
-  | 'set'
-  | 'animateSize'
-  | 'animateLayout'
-  | 'seekableTimeline'
-  | 'playbackProgress'
-  | 'motionValue'
-  | 'springValue'
-  | 'bind'
-  | 'press'
-  | 'drag'
-  | 'dropZones'
-  | 'gestures'
-  | 'zoomable'
-  | 'scrollHeader'
-  | 'reorder'
-  | 'observeGeometry'
-  | 'scrollValue'
-  | 'scrollLinked'
-  | 'pointerFollow'
-  | 'renderActivity'
-  | 'property'
-  | 'propertyGroup'
-  | 'drawBatch'
-  | 'viewportEnter'
-  | 'onKeyboard'
-  | 'followKeyboard'
-  | 'bottomSheet'
-  | 'interactiveModal'
-  | 'sharedNavigation'
-  | 'physicsWorld'
-  | 'symbolEffect'
-  | 'sharedLayout'
+  WebRuntimeMethods,
+  'animate' | 'sequence' | 'timeline' | 'set' | 'observeGeometry'
 >
 export interface WebMotionScope extends Factories {
   readonly disposed: boolean
@@ -118,7 +62,7 @@ interface Entry {
 }
 
 export function createWebScope(
-  runtime: WebRuntime,
+  runtime: Runtime,
   owners: WeakMap<WebMotionResource, object>,
   forget: () => void,
   trace?: (
@@ -292,74 +236,10 @@ export function createWebScope(
     },
     scope: (setup) => start(() => runtime.scope(setup)),
     animate: ownPlayback('animate'),
-    particles: (...args) => start(() => runtime.particles(...args)),
-    confetti: (...args) => start(() => runtime.confetti(...args)),
-    interactiveNavigation: (...args) =>
-      start(() => runtime.interactiveNavigation(...args)),
-    sharedNavigationEntry: (...args) =>
-      start(() => runtime.sharedNavigationEntry(...args)),
-    glass: (...args) => start(() => runtime.glass(...args)),
-    sensor: ((
-      kind: import('./sensors.js').WebSensorKind,
-      options?: import('./sensors.js').WebSensorOptions,
-    ) => start(() => runtime.sensor(kind, options))) as WebMotionScope['sensor'],
-    blur: (...args) => start(() => runtime.blur(...args)),
-    shape: (...args) => start(() => runtime.shape(...args)),
-    drawBatch: (...args) => start(() => runtime.drawBatch(...args), true),
-    liquid: (...args) => start(() => runtime.liquid(...args)),
-    imageEffect: (...args) => start(() => runtime.imageEffect(...args)),
-    rig2d: (...args) => start(() => runtime.rig2d(...args)),
-    gradientText: (...args) => start(() => runtime.gradientText(...args)),
-    gradient: (...args) => start(() => runtime.gradient(...args)),
-    reveal: (...args) => start(() => runtime.reveal(...args)),
-    conceal: (...args) => start(() => runtime.conceal(...args)),
-    animateText: (...args) => start(() => runtime.animateText(...args)),
-    rollTo: (...args) => start(() => runtime.rollTo(...args)),
-    shimmer: (...args) => start(() => runtime.shimmer(...args)),
-    loader: (...args) => start(() => runtime.loader(...args)),
-    animateItems: (...args) => start(() => runtime.animateItems(...args)),
-    drawPath: (...args) => start(() => runtime.drawPath(...args)),
-    motionBehaviors: (definitions, options) =>
-      start(() => runtime.motionBehaviors(definitions, options)),
-    motionStates: (targets, definitions, options) =>
-      start(() => runtime.motionStates(targets, definitions, options)),
     sequence: (...args) => start(() => runtime.sequence(...args)),
     timeline: (...args) => start(() => runtime.timeline(...args)),
-    withTimelineCues: (...args) => start(() => runtime.withTimelineCues(...args)),
-    decay: (...args) => start(() => runtime.decay(...args)),
     set: ownPlayback('set'),
-    animateSize: (...args) => start(() => runtime.animateSize(...args)),
-    animateLayout: (...args) => start(() => runtime.animateLayout(...args)),
-    seekableTimeline: (...args) => start(() => runtime.seekableTimeline(...args)),
-    // Source/mapping data survives a temporary suspension. Followers pause;
-    // bindings/observers belong in use() when they need to be recreated.
-    playbackProgress: (...args) => start(() => runtime.playbackProgress(...args), true),
-    motionValue: (...args) => start(() => runtime.motionValue(...args), true),
-    springValue: (...args) => start(() => runtime.springValue(...args)),
-    bind: (...args) => start(() => runtime.bind(...args)),
-    press: (...args) => start(() => runtime.press(...args)),
-    zoomable: (...args) => start(() => runtime.zoomable(...args)),
-    scrollHeader: (...args) => start(() => runtime.scrollHeader(...args)),
-    reorder: (container, options) => start(() => runtime.reorder(container, options)),
-    gestures: (...args) => start(() => runtime.gestures(...args)),
-    drag: (...args) => start(() => runtime.drag(...args)),
-    dropZones: (...args) => start(() => runtime.dropZones(...args)),
     observeGeometry: (...args) => start(() => runtime.observeGeometry(...args)),
-    scrollValue: (...args) => start(() => runtime.scrollValue(...args)),
-    scrollLinked: (...args) => start(() => runtime.scrollLinked(...args)),
-    pointerFollow: (...args) => start(() => runtime.pointerFollow(...args)),
-    renderActivity: (...args) => start(() => runtime.renderActivity(...args), true),
-    property: (...args) => start(() => runtime.property(...args), true),
-    propertyGroup: (...args) => start(() => runtime.propertyGroup(...args), true),
-    viewportEnter: (...args) => start(() => runtime.viewportEnter(...args)),
-    onKeyboard: (...args) => start(() => runtime.onKeyboard(...args)),
-    followKeyboard: (...args) => start(() => runtime.followKeyboard(...args)),
-    bottomSheet: (...args) => start(() => runtime.bottomSheet(...args)),
-    interactiveModal: (...args) => start(() => runtime.interactiveModal(...args)),
-    sharedNavigation: (...args) => start(() => runtime.sharedNavigation(...args)),
-    physicsWorld: (...args) => start(() => runtime.physicsWorld(...args)),
-    symbolEffect: (...args) => start(() => runtime.symbolEffect(...args)),
-    sharedLayout: (...args) => start(() => runtime.sharedLayout(...args)),
     map: ((
       source: WebReadableValue,
       input: readonly number[],
@@ -434,6 +314,11 @@ export function createWebScope(
       }
     },
   }
+  attach(
+    scope,
+    runtime,
+    (create, retain) => start(create as () => WebMotionResource, retain) as never,
+  )
   return scope
 }
 

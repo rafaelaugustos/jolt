@@ -12,6 +12,7 @@ import {
   ownAttribute,
   type InteractionHost,
   type WebInteraction,
+  type Uses,
 } from './interaction.js'
 import type { WebBinding } from './value.js'
 import type { WebGestures } from './gestures.js'
@@ -103,7 +104,7 @@ function titleVisibility(target: HTMLElement | undefined) {
 export function createScrollHeader(
   source: HTMLElement,
   options: WebScrollHeaderOptions,
-  host: InteractionHost,
+  host: InteractionHost & Uses<'bindLayer' | 'gestures' | 'motionValue' | 'scrollValue'>,
 ): WebScrollHeader {
   if (!options || typeof options !== 'object')
     throw new TypeError('Expected scroll header options.')

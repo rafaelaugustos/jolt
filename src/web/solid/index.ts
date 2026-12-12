@@ -18,40 +18,56 @@ export type {
   MotionSetup,
 } from '../frameworks/binding.js'
 
-export function createDirectives(options: BindingOptions = {}) {
+function motionDirective(options: BindingOptions) {
   requireSolid1Binding('@rafaelaugusto/jolt/web/solid')
-  return {
-    motion(node: HTMLElement, setup: Accessor<MotionSetup>) {
-      if (!getOwner()) throw new Error('Motion directives require a Solid owner.')
-      let binding: ReturnType<typeof motionBinding> | undefined
-      onCleanup(() => binding?.destroy())
-      createEffect(() => {
-        if (binding) binding.update(setup())
-        else binding = motionBinding(node, setup(), options)
-      })
-    },
-    animate(node: HTMLElement, value: Accessor<AnimateValue | undefined>) {
-      if (!getOwner()) throw new Error('Motion directives require a Solid owner.')
-      // First effect applies the declaration after render; server effects do not run.
-      let live: ReturnType<typeof animateBinding> | undefined
-      onCleanup(() => live?.destroy())
-      createEffect(() => {
-        live ??= animateBinding(node, undefined, options)
-        live.update(value())
-      })
-    },
-    press(node: HTMLElement, value: Accessor<PressValue | undefined>) {
-      if (!getOwner()) throw new Error('Motion directives require a Solid owner.')
-      let live: ReturnType<typeof pressBinding> | undefined
-      onCleanup(() => live?.destroy())
-      createEffect(() => {
-        if (!live) live = pressBinding(node, value(), options)
-        else live.update(value())
-      })
-    },
+  return (node: HTMLElement, setup: Accessor<MotionSetup>) => {
+    if (!getOwner()) throw new Error('Motion directives require a Solid owner.')
+    let binding: ReturnType<typeof motionBinding> | undefined
+    onCleanup(() => binding?.destroy())
+    createEffect(() => {
+      if (binding) binding.update(setup())
+      else binding = motionBinding(node, setup(), options)
+    })
   }
 }
-export const { animate, press, motion } = createDirectives()
+
+function animateDirective(options: BindingOptions) {
+  requireSolid1Binding('@rafaelaugusto/jolt/web/solid')
+  return (node: HTMLElement, value: Accessor<AnimateValue | undefined>) => {
+    if (!getOwner()) throw new Error('Motion directives require a Solid owner.')
+    // First effect applies the declaration after render; server effects do not run.
+    let live: ReturnType<typeof animateBinding> | undefined
+    onCleanup(() => live?.destroy())
+    createEffect(() => {
+      live ??= animateBinding(node, undefined, options)
+      live.update(value())
+    })
+  }
+}
+
+function pressDirective(options: BindingOptions) {
+  requireSolid1Binding('@rafaelaugusto/jolt/web/solid')
+  return (node: HTMLElement, value: Accessor<PressValue | undefined>) => {
+    if (!getOwner()) throw new Error('Motion directives require a Solid owner.')
+    let live: ReturnType<typeof pressBinding> | undefined
+    onCleanup(() => live?.destroy())
+    createEffect(() => {
+      if (!live) live = pressBinding(node, value(), options)
+      else live.update(value())
+    })
+  }
+}
+
+export function createDirectives(options: BindingOptions = {}) {
+  return {
+    motion: motionDirective(options),
+    animate: animateDirective(options),
+    press: pressDirective(options),
+  }
+}
+export const motion = /* @__PURE__ */ motionDirective({})
+export const animate = /* @__PURE__ */ animateDirective({})
+export const press = /* @__PURE__ */ pressDirective({})
 
 export type { PresenceOptions } from '../frameworks/binding.js'
 /** Use `show()` with Show and `use:presence` on one retained root. SSR reads only the boolean. */

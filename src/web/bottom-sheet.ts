@@ -8,7 +8,12 @@ import {
 } from '../core/sheet-geometry.js'
 import type { SpringParams } from '../core/spring.js'
 import { EffectStyles, effectOptions, effectOwnership, effectTarget } from './effect.js'
-import { ownAttribute, type WebInteraction } from './interaction.js'
+import {
+  ownAttribute,
+  type WebInteraction,
+  type Uses,
+  type HostFeatures,
+} from './interaction.js'
 import { createKeyboardSubscription } from './keyboard.js'
 import type { PlatformHost } from './platform-host.js'
 import type { WebGestures } from './gestures.js'
@@ -62,7 +67,7 @@ export interface WebBottomSheet extends WebInteraction {
 export function createBottomSheet(
   panel: HTMLElement,
   options: WebBottomSheetOptions,
-  host: PlatformHost,
+  host: PlatformHost & Uses<'bindLayer' | 'gestures' | 'motionValue'>,
 ): WebBottomSheet {
   const view = effectTarget(panel, host)
   effectOptions(options, [
@@ -138,7 +143,7 @@ export function createBottomSheet(
     wasOpen = false,
     closeCause: SheetChangeCause = 'program'
   let focus: HTMLElement | undefined, gesture: WebGestures | undefined
-  let binding: ReturnType<PlatformHost['bindLayer']> | undefined
+  let binding: ReturnType<HostFeatures['bindLayer']> | undefined
   const keyboard = createKeyboardSubscription(() => {
     if (gesture) remeasure()
   }, host)

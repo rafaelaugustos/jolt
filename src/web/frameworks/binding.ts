@@ -13,6 +13,7 @@ import {
   type WebMotionResource,
 } from '../public.js'
 import { observeConnection } from '../vue/attachment.js'
+import { press } from '../entries/press.js'
 
 export type AnimateValue =
   string | Keyframes | readonly [string | Keyframes, (AnimateOptions | SpringName)?]
@@ -249,7 +250,8 @@ export function pressBinding(
     const [values, settings] = Array.isArray(value) ? value : [value, undefined]
     // Validate/create the replacement before releasing working feedback.
     const next = binding.scope.retain(
-      binding.runtime.press(
+      press(
+        binding.runtime,
         node,
         values as Values | undefined,
         settings as WebPressOptions | undefined,

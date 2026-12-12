@@ -5,7 +5,7 @@ import {
   type WebSharedNavigationResult,
 } from './shared-navigation.js'
 import type { PlatformHost } from './platform-host.js'
-import type { WebInteraction } from './interaction.js'
+import type { WebInteraction, Uses } from './interaction.js'
 import type { WebReturnTarget } from './return-target.js'
 import type { WebPhotoDismissal } from './zoomable.js'
 import type { WebSharedLayoutOptions } from './shared-layout.js'
@@ -38,7 +38,7 @@ export interface WebNavigationEntry extends WebInteraction {
 export function createNavigationEntry(
   container: HTMLElement,
   options: WebNavigationEntryOptions,
-  host: PlatformHost,
+  host: PlatformHost & Uses<'sharedLayout'>,
 ): WebNavigationEntry {
   const view = effectTarget(container, host)
   effectOptions(options, [

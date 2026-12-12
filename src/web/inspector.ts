@@ -8,6 +8,7 @@ import {
   type PlotSample,
   type PlotEvent,
 } from '../core/inspection-plot.js'
+import { diagnostics as webDiagnostics } from './entries/diagnostics.js'
 export { inspectorPlot } from '../core/inspection-plot.js'
 export type { PlotSample, PlotEvent } from '../core/inspection-plot.js'
 export { inspectorSpring } from '../core/inspector-spring.js'
@@ -48,7 +49,7 @@ export function createMotionInspector(
   })
   const diagnostics =
     options.diagnostics ??
-    runtime.diagnostics({ development: true, maxEvents: options.capacity })
+    webDiagnostics(runtime, { development: true, maxEvents: options.capacity })
   const surfaces = new Map<string, WeakRef<HTMLElement>>()
   const animations = new Map<string, WeakRef<PlaybackAnimation>>()
   const capacity = options.capacity ?? 256

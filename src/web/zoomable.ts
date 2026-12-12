@@ -10,6 +10,7 @@ import {
   ownStyle,
   type InteractionHost,
   type WebInteraction,
+  type Uses,
 } from './interaction.js'
 import type { WebBinding } from './value.js'
 import type { FrameTask } from './scheduler.js'
@@ -52,7 +53,7 @@ export interface WebZoomable extends WebInteraction {
 export function createZoomable(
   image: HTMLImageElement,
   options: WebZoomableOptions,
-  host: InteractionHost,
+  host: InteractionHost & Uses<'bindLayer' | 'gestures' | 'motionValue'>,
 ): WebZoomable {
   const document = image.ownerDocument,
     view = document.defaultView! as Window & typeof globalThis

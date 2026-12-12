@@ -1,215 +1,63 @@
-import { createWebListChanges, type WebListChangesOptions } from './list-changes.js'
+import { attach } from './context.js'
+import type { ScrollSystem } from './features/scroll.js'
+import type { ValueSystem } from './features/values.js'
+
 import type { ListChanges } from '../core/list-changes.js'
-import { scalarOperations } from '../core/scalar.js'
-import { createGradientText, type WebGradientTextOptions } from './gradient-text.js'
-import { limitRigTrack, type RigChannel, type RigDefinition } from '../core/rig.js'
-import { createRig, type WebRig } from './rig.js'
-import {
-  createMotionBehaviors,
-  type MotionBehaviors,
-  type MotionBehaviorsOptions,
-} from '../core/motion-behaviors.js'
-import type { WebMotionBehavior } from './behaviors.js'
-import {
-  createTimelineCues,
-  type TimelineCue,
-  type TimelineCueOptions,
-} from '../core/timeline-cues.js'
+
+import { limitRigTrack } from '../core/rig.js'
+import type { WebRig } from './rig.js'
+import type { MotionBehaviors } from '../core/motion-behaviors.js'
+
 import { compilePath, type PathProperty } from '../core/path-track.js'
 import type { MotionPath } from '../core/svg-path.js'
-import {
-  createInteractiveNavigation,
-  type WebInteractiveNavigationOptions,
-} from './interactive-navigation.js'
-import { createDropZones, type WebDropZoneOptions } from './drop-zones.js'
-import {
-  PropertyTarget,
-  createPropertyGroup,
-  type WebProperty,
-  type WebPropertyDefinition,
-  type WebPropertyGroup,
-} from './property.js'
-import {
-  createNavigationEntry,
-  type WebNavigationEntryOptions,
-} from './navigation-entry.js'
-import { createGlass, type WebGlassOptions } from './glass.js'
-import {
-  createSensor,
-  SensorValueNode,
-  type WebSensorKind,
-  type WebSensorOptions,
-} from './sensors.js'
-import { animationHaptics, requestHaptic } from './haptics.js'
-import { resolveHaptic, type HapticStyle } from '../core/haptic.js'
-import {
-  createKeyboardSubscription,
-  createKeyboardFollower,
-  type WebKeyboardState,
-  type WebKeyboardOptions,
-} from './keyboard.js'
-import { createBottomSheet, type WebBottomSheetOptions } from './bottom-sheet.js'
-import {
-  createInteractiveModal,
-  type WebInteractiveModalOptions,
-} from './interactive-modal.js'
-import {
-  createSharedNavigation,
-  type WebSharedNavigationOptions,
-} from './shared-navigation.js'
-import {
-  createPhysicsWorld,
-  type WebCircleBody,
-  type WebPhysicsOptions,
-} from './physics.js'
-import {
-  createSymbolEffect,
-  type WebSymbolEffectName,
-  type WebSymbolEffectOptions,
-} from './symbol-effect.js'
-import type { PlatformHost } from './platform-host.js'
-import {
-  createParticles,
-  createConfetti,
-  type WebParticleOptions,
-  type WebConfettiOptions,
-} from './particles.js'
-import { createBlur, type WebBlurOptions } from './blur.js'
-import { createShape, type WebShapeOptions } from './shape.js'
-import { createDrawing } from './drawing.js'
-import type { WebDrawingOptions as DrawingOptions } from './drawing.js'
-import { createLiquid, type WebLiquidOptions } from './liquid.js'
-import {
-  createImageEffect,
-  type WebImageEffectName,
-  type WebImageEffectOptions,
-} from './image-effect.js'
-import { createZoomable, type WebZoomableOptions } from './zoomable.js'
-import { createGradient, type WebGradientOptions } from './gradient.js'
-import {
-  createShimmer,
-  createLoader,
-  type WebShimmerOptions,
-  type WebLoaderOptions,
-} from './loading.js'
-import type { EffectHost } from './effect.js'
-import { createReveal, type WebRevealOptions, type WebConcealOptions } from './reveal.js'
-import {
-  createTextAnimation,
-  createRoll,
-  type WebTextOptions,
-  type WebRollOptions,
-} from './text-effect.js'
-import { createScrollHeader, type WebScrollHeaderOptions } from './scroll-header.js'
-import { createReorder, type WebReorderOptions } from './reorder.js'
-import type { ReorderKey } from '../core/reorder.js'
-import { createGestures, type WebGesturesOptions } from './gestures.js'
-import type { InteractionHost, WebInteraction, OwnedBinding } from './interaction.js'
-import { StrokeSurface, type WebPathOptions } from './stroke.js'
-import {
-  createItemsAnimation,
-  type WebItem,
-  type WebItemsOptions,
-  type WebItemsAnimation,
-} from './items.js'
-import {
-  createMotionStates,
-  type WebMotionStates,
-  type WebMotionState,
-  type WebMotionDefinitions,
-  type WebMotionStatesOptions,
-} from './motion-states.js'
+
+import { animationHaptics } from './haptics.js'
+import { resolveHaptic } from '../core/haptic.js'
+
+import type { WebInteraction } from './interaction.js'
+import { StrokeSurface } from './stroke.js'
+import type { WebItemsAnimation } from './items.js'
+import type { WebMotionStates } from './motion-states.js'
 import { ContextTimers } from './timers.js'
 import { composePrepared, type TimelineAnimation } from '../core/sequence.js'
 import { sequenceSteps, type WebStep, type WebTimelineStep } from './sequence.js'
-import { decayPlans, type WebDecayOptions, type WebDecayVelocity } from './decay.js'
-import { ProgressNode } from './progress.js'
+
 import {
   registerPlayback,
   playbackSource,
   type Animation as MotionAnimation,
 } from '../core/playback.js'
 import { setArrival, setArrivalTiming } from '../core/arrival.js'
-import { valuePlan, valueTrack, type WebValueAnimationOptions } from './value-playback.js'
-import {
-  createDrag,
-  dragOptions,
-  dragPlans,
-  dragCurve,
-  assertDragSpace,
-  type WebDragOptions,
-} from './drag.js'
+import type { WebValueAnimationOptions } from './value-playback.js'
+import { createDrag } from './drag.js'
 import { createWebScope, type WebMotionScope, type WebMotionResource } from './scope.js'
-import {
-  createPointerFollow,
-  type WebPointerFollow,
-  type WebPointerOptions,
-} from './pointer.js'
-import {
-  createViewportEntrance,
-  type WebViewportEntrance,
-  type WebViewportOptions,
-} from './viewport.js'
-import { renderedAncestors } from './geometry.js'
-import {
-  DiagnosticCollector,
-  type WebDiagnosticReason,
-  type WebDiagnosticSnapshot,
-  type WebDiagnostics,
-  type WebDiagnosticsOptions,
-} from './diagnostics.js'
-import {
-  createSharedLayout,
-  type WebSharedLayout,
-  type WebSharedLayoutOptions,
-} from './shared-layout.js'
+import type { WebPointerFollow } from './pointer.js'
+import type { WebViewportEntrance } from './viewport.js'
+
+import { DiagnosticCollector, type WebDiagnosticReason } from './diagnostics.js'
+import type { WebSharedLayout } from './shared-layout.js'
 import { createTrack, type Track } from '../core/track.js'
-import { springs as springDefinitions, resolveTransition } from '../core/transition.js'
+
 import { createOwnership } from '../core/ownership.js'
 import { validateProgress } from '../core/playback.js'
 import { presets as builtins } from '../core/presets.js'
 import { compose, poseAt, formatPose, type Contribution, type Rest } from './compose.js'
-import { SpringValueNode, type WebSpringOptions } from './spring-value.js'
+
 import { FrameScheduler, type FrameTask } from './scheduler.js'
-import { numericMap, type NumericMapOptions } from '../core/numeric-map.js'
-import { ElementScrollRange, type WebElementScrollRange } from './scroll-range.js'
+
 import { surfaceConflict, type StyleConflict } from './surface-conflict.js'
 import {
-  scrollAxis,
-  type WebScrollValueOptions,
   ScrollValueNode,
-  ScrollLinkedNode,
-  nativeScrollBinding,
   type NativeScrollBinding,
-  scrollPlan,
-  type WebScrollSource,
-  type WebScrollValue,
-  type WebScrollKeyframes,
-  type WebScrollOptions,
   type WebScrollLink,
 } from './scroll.js'
-import {
-  NumericValue,
-  MotionInputNode,
-  DerivedValueNode,
-  ColorMappedNode,
-  ArithmeticValueNode,
-  type WebValueHandle,
-  type WebReadableValue,
-  type WebBindings,
-  type WebBinding,
-} from './value.js'
+import { NumericValue, MotionInputNode, type WebBinding } from './value.js'
 import { cyclesFor, endless, flatten, sampled, span, type Point } from './curve.js'
-import { delayPlans, prepare, prepareArrival, type Plan } from './plan.js'
-import { readProperty, resolveProperty, parseColor } from './style.js'
-import {
-  SizeOperation,
-  validateSize,
-  type WebSizeOptions,
-  type WebSizeValues,
-} from './size.js'
-import { LayoutOperation, validateLayout, type WebLayoutOptions } from './layout.js'
-import { sceneSteps, type WebSeekableStep, type WebSceneOptions } from './scene.js'
+import { prepare, type Plan } from './plan.js'
+import { readProperty, resolveProperty } from './style.js'
+import { SizeOperation } from './size.js'
+import { LayoutOperation } from './layout.js'
+
 import {
   coreProperty,
   expand,
@@ -220,10 +68,9 @@ import {
   isTransform,
   keyframeProperties,
   transformProperties,
-  cssName,
   type KeyframeProperty,
 } from './properties.js'
-import { createPress, validatePressState, type WebPressOptions } from './press.js'
+import { createPress } from './press.js'
 import {
   identity,
   keyOf,
@@ -242,7 +89,7 @@ import {
 
 type Realm = Window & typeof globalThis
 type Control = { time: number; paused: boolean; pending?: boolean }
-interface Entry {
+export interface Entry {
   property: Property
   layer?: string
   owner: Owner
@@ -259,27 +106,27 @@ const clockTiming = (end: number) =>
   Number.isFinite(end)
     ? { duration: end, iterations: 1 }
     : { duration: 1000, iterations: Infinity }
-interface LiveEntry {
+export interface LiveEntry {
   layer?: string
   property: Property
   source: NumericValue
   cleanup?: () => void
 }
-interface ValueEntry extends Entry {
+export interface ValueEntry extends Entry {
   source: MotionInputNode
 }
-interface ValueState {
+export interface ValueState {
   source: MotionInputNode
   entries: Map<string, ValueEntry>
   rests: Map<string, number>
   cancel(): void
 }
-interface State {
+export interface State {
   bindings: Map<string, LiveEntry>
   entries: Map<string, Entry>
   rest: Map<string, Rest>
 }
-const clone = (state: State): State => ({
+export const clone = (state: State): State => ({
   bindings: new Map(state.bindings),
   entries: new Map(state.entries),
   rest: new Map(state.rest),
@@ -288,7 +135,7 @@ const clone = (state: State): State => ({
 // belong to each runtime; this weak registry cannot retain a document or target.
 const owners = new WeakMap<HTMLElement, Surface>()
 
-class Surface {
+export class Surface {
   state: State
   effect?: globalThis.Animation
   disposed = false
@@ -304,7 +151,7 @@ class Surface {
   private className: string
   private origin: string
   private geometrySize: { width: string; height: string }
-  private baseline: string
+  baseline: string
   private geometryObserver?: ResizeObserver
   private geometryLeases = new Set<object>()
   get geometryObservers() {
@@ -468,47 +315,6 @@ class Surface {
     }
     return best
   }
-  assertDrag(allowTranslation: (node: Element) => boolean) {
-    this.assert()
-    assertDragSpace(
-      this.target,
-      new this.runtime.view.DOMMatrix(this.baseline).isIdentity,
-      allowTranslation,
-    )
-  }
-  layoutBasis() {
-    const view = this.runtime.view
-    if (!new view.DOMMatrix(view.getComputedStyle(this.target).transform).is2D)
-      throw new Error('A surface with 3D rotation does not have a 2D FLIP inverse.')
-    let matrix = new view.DOMMatrix()
-    for (const parent of renderedAncestors(this.target)) {
-      if (parent === this.target) continue
-      const css = view.getComputedStyle(parent)
-      const transform = new view.DOMMatrix(
-        css.transform === 'none' ? undefined : css.transform,
-      )
-      if (!transform.is2D || css.perspective !== 'none')
-        throw new Error('A projective ancestor does not have a 2D FLIP inverse.')
-      const zoom = parseFloat(css.zoom) || 1
-      const scale = css.scale === 'none' ? [1, 1] : css.scale.split(' ').map(Number)
-      const rotation =
-        css.rotate === 'none'
-          ? 0
-          : parseFloat(css.rotate.replace(/^z\s+/, '')) *
-            (css.rotate.endsWith('rad')
-              ? 180 / Math.PI
-              : css.rotate.endsWith('turn')
-                ? 360
-                : 1)
-      const individual = new view.DOMMatrix()
-        .rotate(rotation)
-        .scale(scale[0]!, scale[1] ?? scale[0]!)
-      matrix = individual.multiply(transform).scale(zoom).multiply(matrix)
-    }
-    return matrix
-      .scale(parseFloat(view.getComputedStyle(this.target).zoom) || 1)
-      .multiply(new view.DOMMatrix(this.baseline))
-  }
   assert(allowGeometry = false) {
     const { target, runtime } = this
     if (this.disposed || !target.isConnected || target.ownerDocument !== runtime.document)
@@ -632,7 +438,7 @@ class Surface {
         this.baseline,
       )
       const nodes = [...state.bindings.values()].map((e) =>
-        nativeScrollBinding(e.source, e.property),
+        this.runtime.scrollOps?.binding(e.source, e.property),
       )
       const first = nodes[0]
       const Timeline = (
@@ -794,7 +600,7 @@ class Surface {
   }
 }
 
-class Owner implements PlaybackAnimation {
+export class Owner implements PlaybackAnimation {
   diagnosticReason?: WebDiagnosticReason
   readonly finished: Promise<boolean>
   readonly ready: Promise<void>
@@ -1026,38 +832,38 @@ class Owner implements PlaybackAnimation {
 
 /** Internal implementation. Package exports and framework adapters are separate work. */
 export class WebRuntime {
-  private readonly sharedLayouts = new Map<HTMLElement, WebSharedLayout>()
-  private nextShared = 0
-  private diagnostic?: DiagnosticCollector
-  private readonly scopes = new Set<WebMotionScope>()
-  private readonly resourceOwners = new WeakMap<WebMotionResource, object>()
-  private readonly pointerFollowers = new Set<WebPointerFollow>()
-  private readonly renderActivities = new Set<RenderActivity>()
-  private readonly propertyResources = new Set<{ dispose(): void }>()
-  private readonly viewportEntrances = new Set<WebViewportEntrance>()
-  private readonly preferenceListeners = new Set<() => void>()
+  readonly sharedLayouts = new Map<HTMLElement, WebSharedLayout>()
+  nextShared = 0
+  diagnostic?: DiagnosticCollector
+  readonly scopes = new Set<WebMotionScope>()
+  readonly resourceOwners = new WeakMap<WebMotionResource, object>()
+  readonly pointerFollowers = new Set<WebPointerFollow>()
+  readonly renderActivities = new Set<RenderActivity>()
+  readonly propertyResources = new Set<{ dispose(): void }>()
+  readonly viewportEntrances = new Set<WebViewportEntrance>()
+  readonly preferenceListeners = new Set<() => void>()
   readonly view: Realm
   readonly maxKeyframes: number
   /** Whether the browser parses CSS `linear()` easing, for springs as two keyframes. */
   readonly linearEasing: boolean
-  private settings: Required<WebConfig>
-  private readonly presets = new Map<string, Preset>()
-  private readonly surfaces = new Map<HTMLElement, Surface>()
-  private readonly animations = new Set<Owner>()
-  private readonly ownership = createOwnership<HTMLElement, string>()
-  private readonly observers = new Map<Node, MutationObserver>()
-  private readonly presses = new Map<HTMLElement, ReturnType<typeof createPress>>()
-  private readonly interactions = new Map<HTMLElement, Map<WebInteraction, () => void>>()
-  private readonly gestureInputs = new WeakMap<HTMLElement, WebInteraction>()
-  private readonly zoomInputs = new WeakMap<HTMLElement, WebInteraction>()
-  private readonly headerInputs = new WeakMap<HTMLElement, WebInteraction>()
-  private readonly reorderInputs = new WeakMap<HTMLElement, WebInteraction>()
-  private readonly drags = new Map<HTMLElement, ReturnType<typeof createDrag>>()
-  private readonly sizes = new Map<HTMLElement, SizeOperation>()
-  private readonly heldLayoutNodes = new WeakMap<HTMLElement, number>()
-  private readonly layouts = new Map<HTMLElement, LayoutOperation>()
-  private readonly contactTransforms = new WeakMap<PointerEvent, WeakMap<Owner, string>>()
-  private readonly captureLayoutContact = (event: PointerEvent) => {
+  settings: Required<WebConfig>
+  readonly presets = new Map<string, Preset>()
+  readonly surfaces = new Map<HTMLElement, Surface>()
+  readonly animations = new Set<Owner>()
+  readonly ownership = createOwnership<HTMLElement, string>()
+  readonly observers = new Map<Node, MutationObserver>()
+  readonly presses = new Map<HTMLElement, ReturnType<typeof createPress>>()
+  readonly interactions = new Map<HTMLElement, Map<WebInteraction, () => void>>()
+  readonly gestureInputs = new WeakMap<HTMLElement, WebInteraction>()
+  readonly zoomInputs = new WeakMap<HTMLElement, WebInteraction>()
+  readonly headerInputs = new WeakMap<HTMLElement, WebInteraction>()
+  readonly reorderInputs = new WeakMap<HTMLElement, WebInteraction>()
+  readonly drags = new Map<HTMLElement, ReturnType<typeof createDrag>>()
+  readonly sizes = new Map<HTMLElement, SizeOperation>()
+  readonly heldLayoutNodes = new WeakMap<HTMLElement, number>()
+  readonly layouts = new Map<HTMLElement, LayoutOperation>()
+  readonly contactTransforms = new WeakMap<PointerEvent, WeakMap<Owner, string>>()
+  readonly captureLayoutContact = (event: PointerEvent) => {
     if (!event.isPrimary || event.button !== 0) return
     // A consumer can create its drag in target capture. Sample the hit branch before
     // those writes; the passive read never takes ownership of unclaimed contacts.
@@ -1072,56 +878,56 @@ export class WebRuntime {
     }
     if (transforms) this.contactTransforms.set(event, transforms)
   }
-  private nextLayout = 0
-  private nextPress = 0
-  private nextInteraction = 0
-  private readonly preference: MediaQueryList
-  private reported: boolean
-  private disposed = false
-  private pendingFrame?: FrameTask
+  nextLayout = 0
+  nextPress = 0
+  nextInteraction = 0
+  readonly preference: MediaQueryList
+  reported: boolean
+  disposed = false
+  pendingFrame?: FrameTask
   readonly scheduler: FrameScheduler
-  private readonly values = new Set<NumericValue>()
-  private readonly playbacks = new WeakSet<MotionAnimation>()
-  private readonly paths = new Map<SVGGeometryElement, StrokeSurface>()
-  private readonly listControllers = new Map<HTMLElement, ListChanges<unknown>>()
-  private readonly itemAnimations = new Set<WebItemsAnimation>()
-  private readonly behaviorControllers = new Set<MotionBehaviors>()
-  private readonly rigControllers = new Set<WebRig>()
-  private readonly stateControllers = new Set<WebMotionStates>()
-  private readonly groups = new Set<MotionAnimation>()
-  private readonly groupVisibility = new Set<() => void>()
-  private readonly timers: ContextTimers
-  private readonly valueTracks = new Set<ValueEntry>()
-  private readonly valueStates = new Map<MotionInputNode, ValueState>()
-  private readonly valueTask: FrameTask = {
+  readonly values = new Set<NumericValue>()
+  readonly playbacks = new WeakSet<MotionAnimation>()
+  readonly paths = new Map<SVGGeometryElement, StrokeSurface>()
+  readonly listControllers = new Map<HTMLElement, ListChanges<unknown>>()
+  readonly itemAnimations = new Set<WebItemsAnimation>()
+  readonly behaviorControllers = new Set<MotionBehaviors>()
+  readonly rigControllers = new Set<WebRig>()
+  readonly stateControllers = new Set<WebMotionStates>()
+  readonly groups = new Set<MotionAnimation>()
+  readonly groupVisibility = new Set<() => void>()
+  readonly timers: ContextTimers
+  readonly valueTracks = new Set<ValueEntry>()
+  readonly valueStates = new Map<MotionInputNode, ValueState>()
+  valueOps?: ValueSystem
+  scrollOps?: ScrollSystem
+  readonly valueTask: FrameTask = {
     update: () => {
-      this.sampleValues()
+      this.valueOps!.sampleValues(this)
       return [...this.valueTracks.values()].some(
         (e) =>
           e.source.observed && !e.owner.paused && !e.owner.pending && !e.owner.settled,
       )
     },
   }
-  private readonly scrollSources = new Set<ScrollValueNode>()
-  private readonly scrollLinks = new Map<
-    HTMLElement,
-    Set<WebScrollLink & { owns(): boolean }>
-  >()
-  private readonly nodes = new WeakMap<object, NumericValue>()
-  private readonly visibility = () => {
+  readonly scrollSources = new Set<ScrollValueNode>()
+  readonly scrollLinks = new Map<HTMLElement, Set<WebScrollLink & { owns(): boolean }>>()
+  readonly nodes = new WeakMap<object, NumericValue>()
+  readonly visibility = () => {
     this.scheduler.hidden(this.document.hidden)
     this.timers.visibilityChanged()
     for (const change of this.groupVisibility) change()
     if (this.document.hidden) this.scheduleLoops()
     else this.renewLoops(true)
   }
-  private loopTimer?: () => void
-  private readonly report = (error: unknown) => this.view.reportError(error)
+  loopTimer?: () => void
+  readonly report = (error: unknown) => this.view.reportError(error)
 
   constructor(
     readonly document: Document,
     options: RuntimeOptions = {},
   ) {
+    attach(this, this)
     const view = document?.defaultView
     if (!view)
       throw new TypeError('A live document is required to create the Web runtime.')
@@ -1166,13 +972,19 @@ export class WebRuntime {
     }
   }
 
+  valueSystem() {
+    if (!this.valueOps)
+      throw new TypeError('Expected a live mutable motion value owned by this runtime.')
+    return this.valueOps
+  }
+
   now() {
     return this.view.performance.now()
   }
-  private assert() {
+  assert() {
     if (this.disposed) throw new Error('The Web runtime is disposed.')
   }
-  private reduced() {
+  reduced() {
     return (
       this.settings.reducedMotion === 'always' ||
       (this.settings.reducedMotion === 'user' && this.preference.matches)
@@ -1199,10 +1011,7 @@ export class WebRuntime {
     }
     return this.watchPreference(changed)
   }
-  private validate(
-    options: WebConfig,
-    current: Required<WebConfig>,
-  ): Required<WebConfig> {
+  validate(options: WebConfig, current: Required<WebConfig>): Required<WebConfig> {
     if (!options || typeof options !== 'object')
       throw new TypeError('Expected runtime options.')
     const timeScale = options.timeScale ?? current.timeScale,
@@ -1217,27 +1026,6 @@ export class WebRuntime {
     this.assert()
     this.settings = this.validate(options, this.settings)
     this.preferenceChanged()
-  }
-  motionBehaviors<const D extends Record<string, WebMotionBehavior>>(
-    definitions: D,
-    options: MotionBehaviorsOptions<Extract<keyof D, string>> = {},
-  ): MotionBehaviors<Extract<keyof D, string>> {
-    this.assert()
-    const controller: MotionBehaviors<Extract<keyof D, string>> = createMotionBehaviors(
-      definitions,
-      options,
-      {
-        scope: () => this.scope(),
-        hidden: () => this.document.hidden,
-        visibility: (callback) => {
-          this.groupVisibility.add(callback)
-          return () => this.groupVisibility.delete(callback)
-        },
-        disposed: () => this.behaviorControllers.delete(controller),
-      },
-    )
-    this.behaviorControllers.add(controller)
-    return controller
   }
   scope(setup?: (scope: WebMotionScope) => void): WebMotionScope {
     this.assert()
@@ -1271,122 +1059,7 @@ export class WebRuntime {
     }
     return scope
   }
-  diagnostics(options: WebDiagnosticsOptions): WebDiagnostics {
-    this.assert()
-    if (this.diagnostic) throw new Error('This runtime already has a diagnostics owner.')
-    const collector: DiagnosticCollector = new DiagnosticCollector(
-      options,
-      () => this.diagnosticSnapshot(collector),
-      () => {
-        if (this.diagnostic === collector) this.diagnostic = undefined
-      },
-    )
-    this.diagnostic = collector
-    return collector.handle()
-  }
-  sharedLayout(
-    container: HTMLElement,
-    options: WebSharedLayoutOptions = {},
-  ): WebSharedLayout {
-    this.assert()
-    this.targets(container)
-    if (this.sharedLayouts.has(container))
-      throw new Error('The container already has a shared layout owner.')
-    const layer = `jolt:shared:${++this.nextShared}`
-    const control = createSharedLayout(container, options, {
-      scheduler: this.scheduler,
-      reduced: () => this.reduced(),
-      preference: this.watchPreference,
-      animate: (target, frames, transition) => this.animate(target, frames, transition),
-      hide: (target) => {
-        this.play(target, { opacity: 0 }, { duration: 0 }, layer)
-      },
-      reveal: (target) => {
-        const surface = this.surfaces.get(target)
-        if (!surface || surface.disposed || !target.isConnected) return
-        const state = clone(surface.state)
-        state.rest.delete(keyOf('opacity', layer))
-        state.entries.delete(keyOf('opacity', layer))
-        try {
-          this.transaction(new Map([[surface, state]]), this.now())
-        } catch {
-          this.release(target)
-        }
-      },
-      release: (target) => this.release(target),
-      forget: () => {
-        this.sharedLayouts.delete(container)
-        this.observe()
-      },
-    })
-    this.sharedLayouts.set(container, control)
-    this.observe()
-    return control
-  }
-  private diagnosticSnapshot(
-    collector: DiagnosticCollector,
-  ): Omit<WebDiagnosticSnapshot, 'events'> {
-    return {
-      disposed: this.disposed,
-      resources: {
-        surfaces: this.surfaces.size,
-        animations: this.animations.size,
-        values: this.values.size,
-        paths: this.paths.size,
-        itemAnimations: this.itemAnimations.size,
-        stateControllers: this.stateControllers.size,
-        groups: this.groups.size,
-        timers: this.timers.size,
-        scopes: this.scopes.size,
-        pointerFollowers: this.pointerFollowers.size,
-        propertyResources: this.propertyResources.size,
-        renderActivities: this.renderActivities.size,
-        viewportEntrances: this.viewportEntrances.size,
-        presses: this.presses.size,
-        drags: this.drags.size,
-        interactions: [...this.interactions.values()].reduce(
-          (sum, entries) => sum + entries.size,
-          0,
-        ),
-        sizes: this.sizes.size,
-        layouts: this.layouts.size,
-        sharedLayouts: this.sharedLayouts.size,
-        scrollSources: this.scrollSources.size,
-        observers: this.observers.size,
-        geometryObservers: [...this.surfaces.values()].reduce(
-          (sum, surface) => sum + surface.geometryObservers,
-          0,
-        ),
-        frameTasks: this.scheduler.size,
-        framePending: this.scheduler.pending,
-        preferenceListeners: this.preferenceListeners.size,
-      },
-      targets: [...this.surfaces.values()].map((surface) => ({
-        id: collector.id(surface.target),
-        execution: surface.path,
-        channels: [
-          ...[...surface.state.entries.values()].map((entry) => ({
-            property: entry.property,
-            layer: entry.layer,
-            kind: 'animation' as const,
-            owner: collector.id(entry.owner),
-            paused: entry.owner.paused,
-          })),
-          ...[...surface.state.bindings.values()].map((entry) => ({
-            property: entry.property,
-            kind: 'value' as const,
-            owner: collector.id(entry.source),
-          })),
-          ...[...surface.state.rest].map(([key, rest]) => ({
-            property: rest.property,
-            layer: (JSON.parse(key) as [string, string | null])[1] ?? undefined,
-            kind: 'rest' as const,
-          })),
-        ],
-      })),
-    }
-  }
-  private diagnosticEvent(
+  diagnosticEvent(
     reason: WebDiagnosticReason,
     owner?: object,
     target?: HTMLElement,
@@ -1404,175 +1077,13 @@ export class WebRuntime {
         layer,
       })
   }
-  private watchPreference = (listener: () => void) => {
+  watchPreference = (listener: () => void) => {
     this.preferenceListeners.add(listener)
     return () => {
       this.preferenceListeners.delete(listener)
     }
   }
-  pointerFollow(region: HTMLElement, options: WebPointerOptions = {}): WebPointerFollow {
-    this.assert()
-    this.targets(region)
-    let controller: WebPointerFollow | undefined
-    controller = createPointerFollow(region, options, {
-      runtime: this,
-      scheduler: this.scheduler,
-      reduced: () => this.reduced(),
-      preference: this.watchPreference,
-      forget: () => {
-        if (controller) this.pointerFollowers.delete(controller)
-      },
-    })
-    this.pointerFollowers.add(controller)
-    return controller
-  }
-  viewportEnter(
-    target: HTMLElement | readonly HTMLElement[],
-    options: WebViewportOptions = {},
-  ): WebViewportEntrance {
-    this.assert()
-    if (!options || typeof options !== 'object')
-      throw new TypeError('Expected viewport options.')
-    const targets = this.targets(target)
-    const frames = options.keyframes ?? 'fadeInUp'
-    const { plans, stagger } = prepareArrival(frames, options.transition, this.presets)
-    let controller: WebViewportEntrance | undefined
-    controller = createViewportEntrance(targets, options, {
-      document: this.document,
-      alive: () => !this.disposed,
-      reduced: () => this.reduced(),
-      preference: this.watchPreference,
-      stagger,
-      play: (index, delay) =>
-        this.play(targets[index]!, frames, undefined, undefined, [
-          delayPlans(plans, delay),
-        ]),
-      forget: () => {
-        if (controller) this.viewportEntrances.delete(controller)
-      },
-    })
-    this.viewportEntrances.add(controller)
-    return controller
-  }
-  animateItems(
-    items: readonly WebItem[],
-    animation: Keyframes | string = 'fadeInUp',
-    options: WebItemsOptions | SpringName = {},
-  ): WebItemsAnimation {
-    this.assert()
-    let controller: WebItemsAnimation | undefined
-    controller = createItemsAnimation(items, animation, options, {
-      document: this.document,
-      assert: () => this.assert(),
-      alive: () => !this.disposed,
-      reduced: () => this.reduced(),
-      preference: this.watchPreference,
-      prepare: (input, frames, transition) => {
-        const targets = this.targets(input)
-        const plans = prepare(frames, transition, this.presets, targets.length)
-        const compiled = this.compileElements(targets, plans, this.now())
-        if (
-          compiled.some((surface) =>
-            surface.plans.some(({ track }) => !Number.isFinite(track.end)),
-          )
-        )
-          throw new RangeError('Item entrances must have finite duration.')
-        return (index, settle) => {
-          const tracks = plans[index]!
-          const instant = settle
-            ? tracks.map((plan) => ({
-                ...plan,
-                transition: {
-                  ...plan.transition,
-                  curve: {
-                    type: 'tween' as const,
-                    duration: 0,
-                    ease: [(t: number) => t],
-                    times: undefined,
-                  },
-                  delay: 0,
-                },
-              }))
-            : tracks
-          return this.play(targets[index]!, frames, undefined, undefined, [instant])
-        }
-      },
-      forget: () => {
-        if (controller) this.itemAnimations.delete(controller)
-      },
-    })
-    this.itemAnimations.add(controller)
-    return controller
-  }
-  listChanges<T, K extends ReorderKey = ReorderKey>(
-    container: HTMLElement,
-    options: WebListChangesOptions<T, K>,
-  ): ListChanges<T> {
-    this.assert()
-    this.targets(container)
-    if (this.listControllers.has(container))
-      throw new Error('This container already has a listChanges controller.')
-    const transition = options.move ?? 'snappy'
-    validateLayout(undefined, transition)
-    const layer = `jolt:list:${++this.nextLayout}`
-    const clear = (target: HTMLElement) => {
-      const surface = this.surfaces.get(target)
-      if (!surface || surface.disposed) return
-      const state = clone(surface.state)
-      for (const property of properties) {
-        state.entries.delete(keyOf(property, layer))
-        state.rest.delete(keyOf(property, layer))
-      }
-      this.transaction(new Map([[surface, state]]), this.now())
-    }
-    const controller = createWebListChanges(container, options, {
-      scheduler: this.scheduler,
-      reduced: () => this.reduced(),
-      preference: this.watchPreference,
-      animate: (target, x, y, enter) => {
-        const lease = this.geometryLease(target),
-          basis = this.surfaces.get(target)!.layoutBasis().inverse()
-        const animation = this.play(
-          target,
-          {
-            x: [basis.a * x + basis.c * y, 0],
-            y: [basis.b * x + basis.d * y, 0],
-            ...(enter ? { opacity: [0, 1] } : {}),
-          },
-          transition,
-          layer,
-        )
-        let ended = false
-        return {
-          animation,
-          dispose: () => {
-            if (ended) return
-            ended = true
-            animation.stop()
-            clear(target)
-            lease.dispose()
-          },
-        }
-      },
-      exit: (target, pose) =>
-        this.play(
-          target,
-          {
-            x: pose.x,
-            y: pose.y,
-            scaleX: pose.scale,
-            scaleY: pose.scale,
-            opacity: pose.opacity,
-          },
-          transition,
-        ),
-      release: (target) => this.release(target),
-      forget: () => this.listControllers.delete(container),
-    })
-    this.listControllers.set(container, controller)
-    return controller
-  }
-  private copyPreset(preset: Preset): Preset {
+  copyPreset(preset: Preset): Preset {
     const copy = (v: unknown): unknown =>
       Array.isArray(v)
         ? v.map(copy)
@@ -1590,7 +1101,7 @@ export class WebRuntime {
     this.presets.set(name, copied)
   }
 
-  private targets(target: HTMLElement | readonly HTMLElement[]): HTMLElement[] {
+  targets(target: HTMLElement | readonly HTMLElement[]): HTMLElement[] {
     const result = Array.isArray(target) ? [...target] : [target as HTMLElement]
     if (new Set(result).size !== result.length)
       throw new TypeError('Duplicate animation targets are unsupported.')
@@ -1623,43 +1134,7 @@ export class WebRuntime {
     return surface.observeGeometry()
   }
 
-  animateSize(
-    target: HTMLElement,
-    values: WebSizeValues,
-    changeOrOptions?: (() => void) | WebSizeOptions | SpringName,
-    options?: WebSizeOptions | SpringName,
-  ) {
-    this.assert()
-    this.targets(target)
-    const change = typeof changeOrOptions === 'function' ? changeOrOptions : undefined
-    const config = change
-      ? options
-      : (changeOrOptions as WebSizeOptions | SpringName | undefined)
-    validateSize(values, change, config)
-    let operation: SizeOperation | undefined
-    operation = new SizeOperation(
-      target,
-      { ...values },
-      change,
-      config,
-      {
-        scheduler: this.scheduler,
-        settings: () => ({
-          timeScale: this.settings.timeScale,
-          reducedMotion: this.reduced(),
-        }),
-        geometry: (target) => this.geometryLease(target),
-        forget: () => {
-          if (this.sizes.get(target) === operation) this.sizes.delete(target)
-        },
-      },
-      this.sizes.get(target),
-    )
-    this.sizes.set(target, operation)
-    return operation
-  }
-
-  private geometryLease(target: HTMLElement) {
+  geometryLease(target: HTMLElement) {
     let surface = this.surfaces.get(target)
     if (!surface) {
       surface = new Surface(this, target)
@@ -1667,468 +1142,9 @@ export class WebRuntime {
     }
     return surface.observeGeometry()
   }
-  animateLayout(
-    container: HTMLElement,
-    changeOrOptions?: (() => void) | WebLayoutOptions | SpringName,
-    options?: WebLayoutOptions | SpringName,
-  ) {
-    this.assert()
-    this.targets(container)
-    const change = typeof changeOrOptions === 'function' ? changeOrOptions : undefined
-    const config = change
-      ? options
-      : (changeOrOptions as WebLayoutOptions | SpringName | undefined)
-    validateLayout(change, config)
-    const layer = `jolt:layout:${++this.nextLayout}`
-    let operation: LayoutOperation | undefined
-    operation = new LayoutOperation(
-      layer,
-      container,
-      change,
-      config,
-      {
-        scheduler: this.scheduler,
-        reduced: () => this.reduced(),
-        preference: this.watchPreference,
-        release: (target) => this.release(target),
-        geometry: (target) => this.geometryLease(target),
-        basis: (target) => this.surfaces.get(target)!.layoutBasis(),
-        heldForDrag: (target) => this.heldLayoutNodes.has(target),
-        dragPosition: (target) => this.drags.get(target)?.handle.position,
-        scale: (target) => {
-          const surface = this.surfaces.get(target)
-          const at = this.document.timeline.currentTime
-          const value = (property: 'scaleX' | 'scaleY') => {
-            const key = keyOf(property, layer),
-              entry = surface?.state.entries.get(key)
-            // Match the presented document tick used by getBoundingClientRect.
-            return entry
-              ? sampled(
-                  entry.points,
-                  entry.owner.time(typeof at === 'number' ? at : undefined),
-                )
-              : (surface?.state.rest.get(key)?.value ?? 1)
-          }
-          return { x: value('scaleX'), y: value('scaleY') }
-        },
-        set: (target, values) => {
-          this.play(target, values, { duration: 0 }, layer)
-        },
-        animate: (target, values, options) => this.play(target, values, options, layer),
-        clear: (target) => {
-          const surface = this.surfaces.get(target)
-          if (!surface || surface.disposed || !target.isConnected) return
-          const state = clone(surface.state)
-          for (const property of properties) {
-            state.entries.delete(keyOf(property, layer))
-            state.rest.delete(keyOf(property, layer))
-          }
-          try {
-            this.transaction(new Map([[surface, state]]), this.now())
-          } catch {
-            this.release(target)
-          }
-        },
-        forget: () => {
-          if (this.layouts.get(container) === operation) {
-            this.layouts.delete(container)
-            if (!this.layouts.size)
-              this.view.removeEventListener(
-                'pointerdown',
-                this.captureLayoutContact,
-                true,
-              )
-            this.observe()
-          }
-        },
-      },
-      this.layouts.get(container),
-    )
-    if (!this.layouts.size)
-      this.view.addEventListener('pointerdown', this.captureLayoutContact, {
-        capture: true,
-        passive: true,
-      })
-    this.layouts.set(container, operation)
-    this.observe()
-    return operation
-  }
-
-  withTimelineCues(
-    animation: import('../core/sequence.js').PlayableAnimation,
-    cues: readonly TimelineCue[],
-    options: TimelineCueOptions = {},
-  ) {
-    this.assert()
-    if (!this.playbacks.has(animation))
-      throw new TypeError('Expected a playback handle from this runtime.')
-    const controller = createTimelineCues(animation, cues, options, {
-      timeScale: this.settings.timeScale,
-      reduced: () => this.reduced(),
-      after: (ms, callback) => this.timers.after(ms, callback),
-      scope: () => this.scope(),
-    })
-    this.groups.add(controller)
-    let held = false
-    const visibility = () => {
-      if (this.document.hidden && !controller.paused) {
-        held = true
-        controller.pause()
-      } else if (!this.document.hidden && held) {
-        held = false
-        controller.play()
-      }
-    }
-    this.groupVisibility.add(visibility)
-    visibility()
-    const done = () => {
-      this.groups.delete(controller)
-      this.groupVisibility.delete(visibility)
-    }
-    void controller.finished.then(done, done)
-    return controller
-  }
 
   rememberPlayback(animation: MotionAnimation) {
     this.playbacks.add(animation)
-  }
-  playbackProgress(animation: MotionAnimation): WebReadableValue {
-    this.assert()
-    if (!this.playbacks.has(animation))
-      throw new TypeError('Expected a playback handle from this runtime.')
-    const node = new ProgressNode(animation, this.scheduler, this.report, () =>
-      this.values.delete(node),
-    )
-    return this.valueHandle(node, node.readableHandle())
-  }
-
-  motionValue(initial: number) {
-    this.assert()
-    const node = new MotionInputNode(this.scheduler, initial, this.report, () =>
-      this.values.delete(node),
-    )
-    return this.valueHandle(node, node.handle())
-  }
-
-  private valueHandle<T extends WebValueHandle>(
-    node: NumericValue,
-    handle: T,
-  ): T & WebReadableValue {
-    const operations = scalarOperations<WebReadableValue>((op, operand, maximum) => {
-      this.assert()
-      const right =
-        typeof operand === 'object' && operand !== null
-          ? this.nodes.get(operand)
-          : operand
-      if (
-        operand !== undefined &&
-        !(right instanceof NumericValue) &&
-        (typeof operand !== 'number' || !Number.isFinite(operand))
-      )
-        throw new TypeError('Scalar operands must belong to this runtime.')
-      const derived = new ArithmeticValueNode(
-        node,
-        op,
-        right as NumericValue | number | undefined,
-        maximum,
-        this.report,
-        () => this.values.delete(derived),
-      )
-      return this.valueHandle(derived, derived.readableHandle())
-    })
-    const result = Object.assign(handle, operations, {
-      to: ((
-        input: readonly number[],
-        output: readonly number[] | readonly string[],
-        options?: NumericMapOptions,
-      ) => {
-        this.assert()
-        if (output.some((v) => typeof v === 'string')) {
-          if (!output.every((v) => typeof v === 'string'))
-            throw new TypeError('A color mapping requires color strings for every stop.')
-          const colors = output.map((value) => parseColor(this.document, value))
-          const mapped = new ColorMappedNode(
-            node,
-            input,
-            colors,
-            options,
-            this.report,
-            () => this.values.delete(mapped),
-          )
-          const result = mapped.colorHandle()
-          this.values.add(mapped)
-          this.nodes.set(result, mapped)
-          return result
-        }
-        const mapped = new DerivedValueNode(
-          node,
-          numericMap(input, output as readonly number[], options),
-          this.report,
-          () => this.values.delete(mapped),
-        )
-        return this.valueHandle(mapped, mapped.readableHandle())
-      }) as WebReadableValue['to'],
-    })
-    this.values.add(node)
-    this.nodes.set(result, node)
-    return result
-  }
-
-  private scrollNode(source: WebScrollSource, axis: 'x' | 'y' = 'y') {
-    const node = new ScrollValueNode(
-      this.document,
-      source,
-      axis,
-      this.scheduler,
-      this.report,
-      () => {
-        this.values.delete(node)
-        this.scrollSources.delete(node)
-        this.observe()
-      },
-    )
-    this.scrollSources.add(node)
-    this.values.add(node)
-    this.observe()
-    return node
-  }
-  scrollValue(
-    source: WebScrollSource = this.document,
-    options?: WebScrollValueOptions,
-  ): WebScrollValue {
-    this.assert()
-    const node = this.scrollNode(source, scrollAxis(options))
-    return this.valueHandle(
-      node,
-      Object.assign(node.readableHandle(), { refresh: () => node.refresh() }),
-    )
-  }
-  scrollLinked(
-    source: WebScrollSource,
-    target: HTMLElement,
-    frames: WebScrollKeyframes,
-    options: WebScrollOptions,
-  ): WebScrollLink {
-    this.assert()
-    this.targets(target)
-    const elementRange =
-      options?.range && !Array.isArray(options.range)
-        ? new ElementScrollRange(
-            this.document,
-            source,
-            scrollAxis({ axis: options.axis }),
-            options.range as WebElementScrollRange,
-            this.scheduler,
-          )
-        : undefined
-    if (elementRange && target.contains((options.range as WebElementScrollRange).element))
-      throw new TypeError(
-        'Use a separate layout anchor for element scroll ranges; animate its child or a sibling.',
-      )
-    const plan = scrollPlan(frames, options, elementRange?.measure())
-    const scroll = this.scrollNode(source, plan.axis)
-    const nodes = new Set<ScrollLinkedNode>()
-    let binding: WebBinding | undefined
-    try {
-      const values: WebBindings = {}
-      for (const [property, entry] of plan.plans) {
-        const node = new ScrollLinkedNode(
-          scroll,
-          property,
-          plan.range,
-          entry.points,
-          plan.native,
-          entry.input,
-          entry.output,
-          () => this.reduced(),
-          this.report,
-          () => this.values.delete(node),
-        )
-        nodes.add(node)
-        values[property] = this.valueHandle(node, node.readableHandle())
-      }
-      binding = this.bind(target, values)
-    } catch (error) {
-      elementRange?.dispose()
-      for (const node of nodes) node.dispose()
-      scroll.dispose()
-      throw error
-    }
-    const surface = this.surfaces.get(target)!
-    let ended = false
-    const link: WebScrollLink & { owns(): boolean } = {
-      owns: () =>
-        !ended &&
-        !surface.disposed &&
-        [...surface.state.bindings.values()].some((b) =>
-          nodes.has(b.source as ScrollLinkedNode),
-        ),
-      get execution() {
-        return link.owns()
-          ? surface.path === 'scroll-timeline'
-            ? 'scroll-timeline'
-            : 'scheduler'
-          : 'released'
-      },
-      refresh: () => {
-        if (ended) return
-        scroll.refresh()
-        if (ended || scroll.disposed) return
-        const range = elementRange?.measure()
-        if (range) for (const node of nodes) node.setRange(range)
-        surface.refreshGeometry()
-        this.transaction(new Map([[surface, clone(surface.state)]]), this.now())
-      },
-      dispose: () => {
-        if (ended) return
-        ended = true
-        elementRange?.dispose()
-        const links = this.scrollLinks.get(target)
-        links?.delete(link)
-        if (!links?.size) this.scrollLinks.delete(target)
-        binding?.dispose()
-        for (const node of nodes) node.dispose()
-        scroll.dispose()
-      },
-    }
-    const links = this.scrollLinks.get(target) ?? new Set()
-    links.add(link)
-    this.scrollLinks.set(target, links)
-    scroll.onDispose(link.dispose)
-    try {
-      elementRange?.observe(
-        (range) => {
-          if (ended) return
-          if (!link.owns()) {
-            link.dispose()
-            return
-          }
-          if (
-            [...nodes].every(
-              (node) => node.range[0] === range[0] && node.range[1] === range[1],
-            )
-          )
-            return
-          scroll.refresh()
-          for (const node of nodes) node.setRange(range)
-          surface.refreshGeometry()
-          this.transaction(new Map([[surface, clone(surface.state)]]), this.now())
-        },
-        (error) => {
-          link.dispose()
-          this.report(error)
-        },
-      )
-    } catch (error) {
-      link.dispose()
-      throw error
-    }
-    return link
-  }
-
-  springValue(source: WebReadableValue, options: WebSpringOptions = {}) {
-    this.assert()
-    const input = this.nodes.get(source)
-    if (!input || input.disposed || input.kind !== 'number')
-      throw new TypeError(
-        'A continuous spring requires a live input motion value from this runtime.',
-      )
-    const node = new SpringValueNode(
-      this.scheduler,
-      input,
-      options,
-      () => ({ reduced: this.reduced(), timeScale: this.settings.timeScale }),
-      this.report,
-      () => this.values.delete(node),
-    )
-    return this.valueHandle(node, node.springHandle())
-  }
-
-  bind(target: HTMLElement, values: WebBindings): WebBinding {
-    const binding = this.bindInLayer(target, values)
-    return { dispose: binding.dispose }
-  }
-
-  private bindInLayer(
-    target: HTMLElement,
-    values: WebBindings,
-    layer?: string,
-  ): OwnedBinding {
-    this.assert()
-    this.targets(target)
-    if (!values || typeof values !== 'object' || !Object.keys(values).length)
-      throw new TypeError('bind() requires numeric motion values.')
-    const surface = this.surfaces.get(target) ?? new Surface(this, target)
-    const state = clone(surface.state)
-    const added = new Map<string, LiveEntry>()
-    for (const [name, value] of Object.entries(values)) {
-      if (!keyframeProperties.includes(name as KeyframeProperty))
-        throw new TypeError('Unsupported binding property.')
-      const source = this.nodes.get(value)
-      if (!source || source.disposed)
-        throw new TypeError('Bindings require a live value from this runtime.')
-      for (const property of expand(name as KeyframeProperty)) {
-        if (name !== property && values[property]) continue
-        if (name === 'borderRadius' && values[property.slice(0, -1) as KeyframeProperty])
-          continue
-        if (isColor(property) !== (source.kind === 'color'))
-          throw new TypeError(
-            'Color channels require a color mapping; numeric channels require numeric values.',
-          )
-        this.ensureRadius(state, surface, property)
-        if (layer && !isTransform(property))
-          throw new TypeError('Interaction layers require transform or opacity channels.')
-        const key = keyOf(property, layer),
-          entry = { property, source, layer }
-        state.entries.delete(key)
-        state.rest.delete(key)
-        state.bindings.set(key, entry)
-        added.set(key, entry)
-      }
-    }
-    this.transaction(new Map([[surface, state]]), this.now())
-    // Interaction consumers explicitly track changing image, row and header geometry.
-    // Keep that lease active until their private contribution has been removed.
-    const geometry = layer ? surface.observeGeometry() : undefined
-    return {
-      dispose: () => {
-        try {
-          this.unbind(surface, added)
-        } finally {
-          geometry?.dispose()
-        }
-      },
-      owns: () =>
-        !surface.disposed &&
-        [...added].every(([key, entry]) => surface.state.bindings.get(key) === entry),
-    }
-  }
-
-  private unbind(surface: Surface, selected: ReadonlyMap<string, LiveEntry>) {
-    if (surface.disposed) return
-    if (
-      !surface.target.isConnected ||
-      surface.target.ownerDocument !== this.document ||
-      !surface.target.getClientRects().length
-    ) {
-      this.release(surface.target)
-      return
-    }
-    const state = clone(surface.state)
-    for (const [key, entry] of selected)
-      if (state.bindings.get(key) === entry) {
-        state.bindings.delete(key)
-        if (entry.layer) state.rest.delete(key)
-        else this.rest(state, key, entry.property, entry.source.get())
-      }
-    if (state.bindings.size !== surface.state.bindings.size) {
-      try {
-        this.transaction(new Map([[surface, state]]), this.now())
-      } catch (error) {
-        this.release(surface.target)
-        throw error
-      }
-    }
   }
 
   animate(
@@ -2141,7 +1157,8 @@ export class WebRuntime {
       Array.isArray(animation) ||
       this.nodes.has(target)
     )
-      return this.animateValue(
+      return this.valueSystem().animateValue(
+        this,
         target,
         animation as number | readonly (number | null)[],
         options,
@@ -2156,99 +1173,13 @@ export class WebRuntime {
     )
   }
 
-  drawPath(target: SVGGeometryElement, options: WebPathOptions = {}) {
-    this.assert()
-    let drawing: StrokeSurface | undefined
-    drawing = new StrokeSurface(
-      target,
-      options,
-      {
-        document: this.document,
-        now: () => this.now(),
-        settings: () => ({
-          timeScale: this.settings.timeScale,
-          reducedMotion: this.reduced(),
-        }),
-        maxKeyframes: this.maxKeyframes,
-        after: (ms, callback) => this.timers.after(ms, callback),
-        remember: (animation) => this.rememberPlayback(animation),
-        preference: (callback) => {
-          this.preferenceListeners.add(callback)
-          return () => this.preferenceListeners.delete(callback)
-        },
-        assert: () => this.assert(),
-        forget: () => {
-          if (this.paths.get(target) === drawing) {
-            this.paths.delete(target)
-            this.observe()
-          }
-        },
-      },
-      this.paths.get(target),
-    )
-    this.paths.set(target, drawing)
-    this.observe()
-    return drawing
-  }
-
-  motionStates<
-    T extends Record<string, HTMLElement | null>,
-    const S extends Record<string, WebMotionState<keyof T>>,
-  >(
-    targets: T,
-    definitions: WebMotionDefinitions<T, S>,
-    options: WebMotionStatesOptions<Extract<keyof T, string>> = {},
-  ): WebMotionStates<Extract<keyof S, string>, Extract<keyof T, string>> {
-    this.assert()
-    let controller: WebMotionStates | undefined
-    const result = createMotionStates(targets, definitions, options, {
-      assert: () => this.assert(),
-      validateTarget: (target) => {
-        this.targets(target)
-      },
-      prepare: (target, frames, transition) => {
-        const plans = prepare(frames, transition, this.presets, 1)
-        if (target) this.compileElements([target], plans, this.now())
-        else
-          for (const plan of plans[0]!)
-            for (const value of plan.frames) {
-              if (value === null || typeof value === 'number') continue
-              const property =
-                plan.source.endsWith('RadiusX') || plan.source.endsWith('RadiusY')
-                  ? plan.source.slice(0, -1)
-                  : plan.source
-              if (
-                !this.view.CSS.supports(
-                  property === 'shadowColor' ? 'color' : cssName(property),
-                  value,
-                )
-              )
-                throw new TypeError(`Invalid ${property}: ${value}`)
-            }
-        return () => {
-          if (!target) throw new Error('Attach a target before playing.')
-          return this.play(target, {}, undefined, undefined, plans)
-        }
-      },
-      set: (target, frames) => {
-        this.set(target, frames)
-      },
-      forget: () => {
-        if (controller) this.stateControllers.delete(controller)
-      },
-    })
-    controller = result
-    this.stateControllers.add(result)
-    return result
-  }
-
   sequence(steps: readonly WebStep[]): MotionAnimation {
     return this.group(steps, false)
   }
   timeline(steps: readonly WebTimelineStep[]): TimelineAnimation {
     return this.group(steps, true) as TimelineAnimation
   }
-  private group(
+  group(
     steps: readonly WebStep[] | readonly WebTimelineStep[],
     controlled: boolean,
   ): MotionAnimation {
@@ -2265,21 +1196,12 @@ export class WebRuntime {
           throw new TypeError(
             'Numeric tuple steps belong to timeline(); sequence can use a value factory.',
           )
-        const value = this.mutable(input as object),
-          plan = valuePlan(options as WebValueAnimationOptions | SpringName)
-        valueTrack(
+        return this.valueSystem().valueStep(
+          this,
+          input as object,
           animation as number | readonly (number | null)[],
-          plan,
-          value.get(),
-          0,
-          { timeScale: this.settings.timeScale, reducedMotion: this.reduced() },
+          options as WebValueAnimationOptions | SpringName,
         )
-        return () =>
-          this.animateValue(
-            input as object,
-            animation as number | readonly (number | null)[],
-            plan,
-          )
       }
       const targets = this.targets(input as HTMLElement | readonly HTMLElement[]),
         plans = prepare(
@@ -2365,327 +1287,7 @@ export class WebRuntime {
     return animation
   }
 
-  decay(
-    target: HTMLElement | readonly HTMLElement[],
-    velocity: WebDecayVelocity,
-    options?: WebDecayOptions,
-  ) {
-    this.assert()
-    const targets = this.targets(target),
-      plans = decayPlans(velocity, options)
-    return this.play(
-      targets,
-      {},
-      undefined,
-      undefined,
-      targets.map(() => plans),
-    )
-  }
-
-  seekableTimeline(
-    steps: readonly WebSeekableStep[],
-    options: WebSceneOptions = {},
-  ): PlaybackAnimation & { readonly ready: Promise<void> } {
-    this.assert()
-    const leaves = sceneSteps(steps, options)
-    const prepared: {
-      surface?: Surface
-      source?: NumericValue
-      plan: Plan
-      track: Track
-      points: Point[]
-    }[] = []
-    const surfaces = new Map<HTMLElement, Surface>()
-    const claimed = new Map<object, Set<string>>()
-    for (const leaf of leaves) {
-      const source = 'value' in leaf ? this.nodes.get(leaf.value) : undefined
-      let surface: Surface | undefined
-      if ('value' in leaf) {
-        if (!source || source.disposed || !(source instanceof MotionInputNode))
-          throw new TypeError(
-            'Scene values must be mutable numeric inputs owned by this runtime.',
-          )
-      } else {
-        this.targets(leaf.target)
-        surface =
-          surfaces.get(leaf.target) ??
-          this.surfaces.get(leaf.target) ??
-          new Surface(this, leaf.target)
-        surface.assert()
-        surfaces.set(leaf.target, surface)
-      }
-      const transition =
-        typeof leaf.transition === 'string'
-          ? { ...springDefinitions[leaf.transition], layer: leaf.layer }
-          : { ...(leaf.transition ?? { duration: 300 }), layer: leaf.layer }
-      if (
-        typeof leaf.transition === 'string' &&
-        !Object.hasOwn(springDefinitions, leaf.transition)
-      )
-        throw new TypeError('Unknown scene spring.')
-      const frames: Keyframes =
-        'value' in leaf ? { opacity: leaf.keyframes } : leaf.keyframes
-      const plans = prepare(frames, transition, this.presets, 1)[0]!
-      const target = surface?.target ?? source!
-      let keys = claimed.get(target)
-      if (!keys) claimed.set(target, (keys = new Set()))
-      const paths = new Map<MotionPath, ReturnType<typeof compilePath>>()
-      for (const plan of plans) {
-        const key = keyOf(plan.property, plan.layer)
-        if (keys.has(key))
-          throw new TypeError(
-            'Each scene channel has one descriptor; combine its movements into keyframes.',
-          )
-        keys.add(key)
-        plan.transition = { ...plan.transition, delay: plan.transition.delay + leaf.at }
-        const values = plan.frames.map((v) => {
-          if (v === null) throw new TypeError('Scene keyframes must be explicit.')
-          if (surface)
-            return resolveProperty(surface.target, plan.property, plan.source, v)
-          if (typeof v !== 'number' || !Number.isFinite(v))
-            throw new TypeError('Scene value tracks require finite numbers.')
-          return v
-        })
-        if (plan.path && !paths.has(plan.path))
-          paths.set(
-            plan.path,
-            compilePath(plan.path, plan.transition, {
-              timeScale: this.settings.timeScale,
-              reducedMotion: this.reduced(),
-            }),
-          )
-        const track = plan.path
-          ? paths.get(plan.path)!(plan.property as PathProperty, 0, plan.transition.delay)
-          : createTrack(coreProperty(plan.property), values, plan.transition, 0, {
-              timeScale: this.settings.timeScale,
-              reducedMotion: this.reduced(),
-            })
-        prepared.push({
-          surface,
-          source,
-          plan,
-          track,
-          points: flatten(track, this.maxKeyframes),
-        })
-      }
-    }
-    const at = this.now(),
-      owner = new Owner(this, Math.max(0, ...prepared.map((p) => p.track.end)), at)
-    const proposals = new Map<Surface, State>(),
-      valueEntries: ValueEntry[] = []
-    for (const item of prepared) {
-      const { surface, source, plan, track, points } = item
-      const entry: Entry = {
-        property: plan.property,
-        layer: plan.layer,
-        track,
-        points,
-        owner,
-      }
-      if (surface) {
-        const state = proposals.get(surface) ?? clone(surface.state)
-        this.ensureRadius(state, surface, plan.property)
-        const key = keyOf(plan.property, plan.layer)
-        state.rest.delete(key)
-        state.bindings.delete(key)
-        state.entries.set(key, entry)
-        proposals.set(surface, state)
-      } else {
-        const value: ValueEntry = {
-          ...entry,
-          source: source! as MotionInputNode,
-        }
-        valueEntries.push(value)
-        owner.entries.add(value)
-      }
-    }
-    this.transaction(
-      proposals,
-      at,
-      new Map([
-        [
-          owner,
-          {
-            time: 0,
-            paused: options.paused ?? false,
-            pending: this.document.timeline.currentTime === null,
-          },
-        ],
-      ]),
-    )
-    for (const entry of valueEntries) {
-      this.claimValue(entry)
-    }
-    this.sampleValues()
-    this.scheduleValues()
-    owner.refresh(at)
-    return owner
-  }
-
-  private readValue(state: ValueState, at = this.now()) {
-    let value = 0,
-      velocity = 0,
-      moving = false
-    for (const [key, rest] of state.rests) if (!state.entries.has(key)) value += rest
-    for (const entry of state.entries.values()) {
-      const time = entry.owner.time(at)
-      value += entry.track.valueAt(time)
-      const running = !entry.owner.paused && !entry.owner.pending && !entry.owner.settled
-      if (running) velocity += entry.track.velocityAt(time)
-      moving ||= running
-    }
-    return { value, velocity, moving }
-  }
-  private valueState(source: MotionInputNode) {
-    let state = this.valueStates.get(source)
-    if (!state) {
-      state = {
-        source,
-        entries: new Map(),
-        rests: new Map([['', source.get()]]),
-        cancel: () => this.resetValue(source),
-      }
-      this.valueStates.set(source, state)
-      source.claimWriter(state.cancel)
-      source.playback(
-        () => this.readValue(state!),
-        () => this.scheduleValues(),
-      )
-    }
-    return state
-  }
-  private claimValue(entry: ValueEntry) {
-    const state = this.valueState(entry.source),
-      key = entry.layer ?? ''
-    const old = state.entries.get(key)
-    if (old) this.removeValue(old, false)
-    state.rests.delete(key)
-    state.entries.set(key, entry)
-    entry.owner.entries.add(entry)
-    this.valueTracks.add(entry)
-  }
-  private scheduleValues() {
-    if (
-      [...this.valueTracks].some(
-        (e) =>
-          e.source.observed && !e.owner.paused && !e.owner.pending && !e.owner.settled,
-      )
-    )
-      this.scheduler.add(this.valueTask)
-    else this.scheduler.remove(this.valueTask)
-  }
-  private sampleValues() {
-    const at = this.now()
-    for (const state of this.valueStates.values()) {
-      const sample = this.readValue(state, at)
-      state.source.writeSample(sample.value, sample.velocity)
-    }
-  }
-  private removeValue(entry: ValueEntry, completed: boolean) {
-    if (!this.valueTracks.has(entry)) return
-    const state = this.valueStates.get(entry.source)!,
-      key = entry.layer ?? ''
-    const value = completed ? entry.track.to : entry.track.valueAt(entry.owner.time())
-    this.valueTracks.delete(entry)
-    state.entries.delete(key)
-    if (completed || !key) state.rests.set(key, value)
-    else state.rests.delete(key)
-    entry.owner.entries.delete(entry)
-    entry.owner.complete &&= completed
-    const sample = this.readValue(state)
-    entry.source.writeSample(sample.value, sample.velocity)
-    entry.owner.refresh(this.now())
-    this.scheduleValues()
-  }
-  private resetValue(source: MotionInputNode, layer?: string) {
-    const state = this.valueStates.get(source)
-    if (!state) return
-    const sample = this.readValue(state)
-    if (layer !== undefined) {
-      if (!layer) throw new TypeError('A layer needs a nonempty name.')
-      const entry = state.entries.get(layer)
-      if (entry) this.removeValue(entry, false)
-      state.rests.delete(layer)
-      const next = this.readValue(state)
-      source.writeSample(next.value, next.velocity)
-    } else {
-      for (const entry of [...state.entries.values()]) this.removeValue(entry, false)
-      this.valueStates.delete(source)
-      source.releaseWriter(state.cancel)
-      source.playback()
-      source.writeSample(sample.value, 0)
-    }
-    this.scheduleValues()
-  }
-
-  private mutable(target: object): MotionInputNode {
-    const node = this.nodes.get(target)
-    if (!(node instanceof MotionInputNode) || node.disposed)
-      throw new TypeError('Expected a live mutable motion value owned by this runtime.')
-    return node
-  }
-  private animateValue(
-    target: object,
-    frames: number | readonly (number | null)[],
-    options?: WebValueAnimationOptions | SpringName,
-  ) {
-    this.assert()
-    const source = this.mutable(target),
-      plan = valuePlan(options)
-    const at = this.now(),
-      state = this.valueStates.get(source),
-      key = plan.layer ?? '',
-      old = state?.entries.get(key)
-    const from = old
-      ? old.track.valueAt(old.owner.time(at))
-      : (state?.rests.get(key) ?? (key ? 0 : source.get()))
-    const velocity =
-      old && !old.owner.paused && !old.owner.pending
-        ? old.track.velocityAt(old.owner.time(at))
-        : 0
-    const track = valueTrack(frames, plan, from, velocity, {
-      timeScale: this.settings.timeScale,
-      reducedMotion: this.reduced(),
-    })
-    return this.playValueTrack(source, track, plan.layer)
-  }
-
-  private playValueTrack(source: MotionInputNode, track: Track, layer?: string) {
-    const at = this.now()
-    const points: Point[] = [] // Numeric readers use the analytical curve, not WAAPI keyframe expansion.
-    const owner = new Owner(this, track.end, at)
-    const entry: ValueEntry = {
-      source,
-      property: 'opacity',
-      layer,
-      track,
-      points,
-      owner,
-    }
-    // Keep the owner alive while preparing its clock, before replacing the old writer.
-    owner.entries.add(entry)
-    this.transaction(
-      new Map(),
-      at,
-      new Map([
-        [
-          owner,
-          {
-            time: 0,
-            paused: false,
-            pending: this.document.timeline.currentTime === null,
-          },
-        ],
-      ]),
-    )
-    this.claimValue(entry)
-    this.sampleValues()
-    this.scheduleValues()
-    owner.refresh(at)
-    return owner
-  }
-
-  private compileElements(targets: readonly HTMLElement[], plans: Plan[][], at: number) {
+  compileElements(targets: readonly HTMLElement[], plans: Plan[][], at: number) {
     const compiled: {
       surface: Surface
       plans: { plan: Plan; track: Track; points: Point[] }[]
@@ -2750,7 +1352,7 @@ export class WebRuntime {
     return compiled
   }
 
-  private play(
+  play(
     target: HTMLElement | readonly HTMLElement[],
     animation: Keyframes | string,
     options?: AnimateOptions | SpringName,
@@ -2813,7 +1415,15 @@ export class WebRuntime {
         owner,
         compiled.flatMap((c) => c.plans.map((p) => p.track)),
         feedback,
-        this.effectHost(),
+        {
+          document: this.document,
+          reduced: () => this.reduced(),
+          after: (ms, action) => this.timers.after(ms, action),
+          visibility: (callback) => {
+            this.groupVisibility.add(callback)
+            return () => this.groupVisibility.delete(callback)
+          },
+        },
         () =>
           owner.complete &&
           targets.every(
@@ -2838,7 +1448,7 @@ export class WebRuntime {
     values: Values | number,
   ) {
     if (typeof values === 'number' || this.nodes.has(target)) {
-      const source = this.mutable(target)
+      const source = this.valueSystem().mutable(this, target)
       if (typeof values !== 'number')
         throw new TypeError('Expected a finite numeric value.')
       source.set(values)
@@ -2853,695 +1463,18 @@ export class WebRuntime {
     return this.animate(target, values, { duration: 0 })
   }
 
-  press(
-    target: HTMLElement,
-    values: Values = { scale: 0.96 },
-    options: WebPressOptions = {},
-  ) {
-    this.assert()
-    this.targets(target)
-    if (this.presses.has(target))
-      throw new Error('The surface already has press feedback.')
-    validatePressState(options)
-    resolveHaptic(options.haptic)
-    if (options.haptic && typeof options.haptic !== 'string')
-      throw new TypeError('Press haptic must be light, medium, heavy or false.')
-    if (
-      !values ||
-      !Object.keys(values).length ||
-      Object.values(values).some((v) => typeof v !== 'number')
-    )
-      throw new TypeError('Press requires numeric contributions.')
-    const copied = { ...values }
-    const transition =
-      typeof options.transition === 'object'
-        ? { ...options.transition }
-        : (options.transition ?? 'snappy')
-    prepare(copied, transition, this.presets, 1)
-    const layer = `jolt:press:${++this.nextPress}`
-    const neutral = Object.fromEntries(
-      Object.keys(copied).map((p) => [
-        p,
-        p === 'opacity' || p.startsWith('scale') ? 1 : 0,
-      ]),
-    )
-    this.play(target, neutral, { duration: 0 }, layer)
-    const binding = createPress(
-      target,
-      copied,
-      options,
-      (next) => this.play(target, next, transition, layer),
-      () => {
-        if (!target.isConnected || target.ownerDocument !== this.document) {
-          this.release(target)
-          return
-        }
-        const surface = this.surfaces.get(target)
-        if (surface) {
-          const state = clone(surface.state)
-          for (const property of properties) {
-            state.entries.delete(keyOf(property, layer))
-            state.rest.delete(keyOf(property, layer))
-          }
-          this.transaction(new Map([[surface, state]]), this.now())
-        }
-        this.presses.delete(target)
-      },
-      () => {
-        const h = resolveHaptic(options.haptic)
-        if (h) this.haptic(h.style)
-      },
-    )
-    this.presses.set(target, binding)
-    return binding.handle
-  }
-
-  private interactionHost(): InteractionHost {
-    return {
-      motionValue: this.motionValue.bind(this),
-      animate: this.animate.bind(this),
-      bindLayer: this.bindInLayer.bind(this),
-      geometry: this.geometryLease.bind(this),
-      layer: (name) => `jolt:interaction:${name}:${++this.nextInteraction}`,
-      gestures: this.gestures.bind(this),
-      bind: this.bind.bind(this),
-      set: this.set.bind(this),
-      stop: this.stop.bind(this),
-      refresh: this.refresh.bind(this),
-      scrollValue: this.scrollValue.bind(this),
-      animateLayout: this.animateLayout.bind(this),
-      scope: this.scope.bind(this),
-      scheduler: this.scheduler,
-      error: this.report,
-      after: (ms, action) => this.timers.after(ms, action),
-      reduced: () => this.reduced(),
-      onReduced: (callback) => {
-        this.preferenceListeners.add(callback)
-        return () => this.preferenceListeners.delete(callback)
-      },
-      register: (target, resource, refresh) => {
-        const entries =
-          this.interactions.get(target) ?? new Map<WebInteraction, () => void>()
-        entries.set(resource, refresh)
-        this.interactions.set(target, entries)
-        this.observe()
-        return () => {
-          entries.delete(resource)
-          if (!entries.size) this.interactions.delete(target)
-          this.observe()
-        }
-      },
-    }
-  }
-
-  private effectHost(): EffectHost {
-    return {
-      ...this.interactionHost(),
-      identity: this,
-      document: this.document,
-      settings: () => ({
-        timeScale: this.settings.timeScale,
-        reducedMotion: this.reduced(),
-      }),
-      maxKeyframes: this.maxKeyframes,
-      remember: (animation) => this.rememberPlayback(animation),
-      value: (source, color) => {
-        const node = this.nodes.get(source)
-        if (!node || node.disposed || node.kind !== (color ? 'color' : 'number'))
-          throw new TypeError(
-            'Gradient bindings need live values of the correct kind from this runtime.',
-          )
-        return node
-      },
-      visibility: (callback) => {
-        this.groupVisibility.add(callback)
-        return () => this.groupVisibility.delete(callback)
-      },
-    }
-  }
-
-  renderActivity(adapter: RenderActivityAdapter): RenderActivity {
-    if (this.disposed) throw new Error('Web runtime is disposed.')
-    const activity = createRenderActivity(adapter, {
-      hidden: () => this.document.hidden,
-      visibility: (callback) => {
-        this.groupVisibility.add(callback)
-        return () => {
-          this.groupVisibility.delete(callback)
-        }
-      },
-      error: (error) => this.interactionHost().error(error),
-      disposed: () => {
-        this.renderActivities.delete(activity)
-      },
-    })
-    this.renderActivities.add(activity)
-    return activity
-  }
-
-  property<T>(target: object, definition: WebPropertyDefinition<T>): WebProperty<T> {
-    this.assert()
-    const property = new PropertyTarget(target, definition, this.effectHost(), () => {
-      this.propertyResources.delete(property)
-    })
-    this.propertyResources.add(property)
-    return property
-  }
-
-  propertyGroup<const P extends Record<string, WebProperty<any>>>(
-    properties: P,
-  ): WebPropertyGroup<P> {
-    this.assert()
-    const group = createPropertyGroup(properties, this.effectHost(), () => {
-      this.propertyResources.delete(group)
-    })
-    this.propertyResources.add(group)
-    return group
-  }
-
-  private platformHost(): PlatformHost {
-    return {
-      ...this.interactionHost(),
-      ...this.effectHost(),
-      sharedLayout: this.sharedLayout.bind(this),
-    }
-  }
-  glass(target: HTMLElement, options: WebGlassOptions = {}) {
-    this.assert()
-    return createGlass(target, options, this.effectHost())
-  }
-  sensor(
-    kind: 'rotation',
-    options?: WebSensorOptions,
-  ): import('./sensors.js').WebRotationSensor
-  sensor<K extends import('../core/sensor-kinds.js').VectorSensorKind>(
-    kind: K,
-    options?: WebSensorOptions,
-  ): import('./sensors.js').WebVectorSensor<K>
-  sensor(
-    kind: WebSensorKind,
-    options?: WebSensorOptions,
-  ): import('./sensors.js').WebRotationSensor | import('./sensors.js').WebVectorSensor
-  sensor(kind: WebSensorKind, options: WebSensorOptions = {}) {
-    this.assert()
-    return createSensor(kind, options, this.platformHost(), (initial) => {
-      const node = new SensorValueNode(this.scheduler, initial, this.report, () =>
-        this.values.delete(node),
-      )
-      return { node, value: this.valueHandle(node, node.readableHandle()) }
-    })
-  }
-  interactiveNavigation(target: HTMLElement, options: WebInteractiveNavigationOptions) {
-    this.assert()
-    return createInteractiveNavigation(target, options, this.platformHost())
-  }
-  sharedNavigationEntry(container: HTMLElement, options: WebNavigationEntryOptions) {
-    this.assert()
-    return createNavigationEntry(container, options, this.platformHost())
-  }
-  haptic(style: HapticStyle) {
-    this.assert()
-    return requestHaptic(style, this.effectHost())
-  }
-  onKeyboard(callback: (state: WebKeyboardState) => void) {
-    this.assert()
-    return createKeyboardSubscription(callback, this.platformHost())
-  }
-  followKeyboard(target: HTMLElement, options: WebKeyboardOptions = {}) {
-    this.assert()
-    return createKeyboardFollower(target, options, this.platformHost())
-  }
-  bottomSheet(target: HTMLElement, options: WebBottomSheetOptions) {
-    this.assert()
-    return createBottomSheet(target, options, this.platformHost())
-  }
-  interactiveModal(target: HTMLDialogElement, options: WebInteractiveModalOptions = {}) {
-    this.assert()
-    return createInteractiveModal(target, options, this.platformHost())
-  }
-  sharedNavigation(container: HTMLElement, options: WebSharedNavigationOptions = {}) {
-    this.assert()
-    return createSharedNavigation(container, options, this.platformHost())
-  }
-  physicsWorld(
-    container: HTMLElement,
-    bodies: readonly WebCircleBody[],
-    options: WebPhysicsOptions = {},
-  ) {
-    this.assert()
-    return createPhysicsWorld(container, bodies, options, this.platformHost())
-  }
-  symbolEffect(
-    target: HTMLElement,
-    effect: WebSymbolEffectName,
-    options: WebSymbolEffectOptions = {},
-  ) {
-    this.assert()
-    return createSymbolEffect(target, effect, options, this.platformHost())
-  }
-  particles(target: HTMLElement, options: WebParticleOptions = {}) {
-    this.assert()
-    return createParticles(target, options, this.effectHost())
-  }
-  confetti(target: HTMLElement, options: WebConfettiOptions = {}) {
-    this.assert()
-    return createConfetti(target, options, this.effectHost())
-  }
-  blur(target: HTMLElement, options: WebBlurOptions = {}) {
-    this.assert()
-    return createBlur(target, options, this.effectHost())
-  }
-  shape(target: HTMLElement, options: WebShapeOptions) {
-    this.assert()
-    return createShape(target, options, this.effectHost())
-  }
-  drawBatch(target: HTMLElement, options: DrawingOptions) {
-    this.assert()
-    return createDrawing(target, options, this.effectHost())
-  }
-  liquid(target: HTMLImageElement, options: WebLiquidOptions = {}) {
-    this.assert()
-    return createLiquid(target, options, this.effectHost())
-  }
-  imageEffect(
-    target: HTMLImageElement,
-    effect: WebImageEffectName,
-    options: WebImageEffectOptions = {},
-  ) {
-    this.assert()
-    return createImageEffect(target, effect, options, this.effectHost())
-  }
-
-  gradientText(target: HTMLElement, options: WebGradientTextOptions) {
-    this.assert()
-    return createGradientText(target, options, this.effectHost())
-  }
-  rig2d(
-    definition: RigDefinition,
-    targets: Record<string, HTMLElement | null> = {},
-  ): WebRig {
-    this.assert()
-    const read = (target: HTMLElement, property: RigChannel, model = false): number => {
-      const surface = this.surfaces.get(target),
-        key = keyOf(property),
-        entry = surface?.state.entries.get(key)
-      return entry
-        ? model
-          ? entry.track.to
-          : sampled(entry.points, entry.owner.time(this.now()))
-        : (surface?.state.bindings.get(key)?.source.get() ??
-            surface?.state.rest.get(key)?.value ??
-            readProperty(target, property))
-    }
-    let rig: WebRig | undefined
-    rig = createRig(definition, targets, {
-      document: this.document,
-      scope: () => this.scope(),
-      validate: (target) => {
-        this.targets(target)
-        ;(this.surfaces.get(target) ?? new Surface(this, target)).assert()
-      },
-      read,
-      revision: (target, property) => this.ownership.get(target, keyOf(property)),
-      set: (target, values) => {
-        this.set(target, values)
-      },
-      refresh: (target) => {
-        if (this.surfaces.has(target)) this.refresh(target)
-      },
-      animate: (batch, transition) => {
-        const elements = batch.map((item) => item.target)
-        const plans = batch.map((item) =>
-          prepare(item.values, transition, this.presets, 1)[0]!.map((plan) => ({
-            ...plan,
-            range: plan.property === 'rotate' ? item.rotation : undefined,
-          })),
-        )
-        return this.play(elements, {}, undefined, undefined, plans)
-      },
-      forget: () => {
-        if (rig) this.rigControllers.delete(rig)
-      },
-    })
-    this.rigControllers.add(rig)
-    return rig
-  }
-  gradient(target: HTMLElement, options: WebGradientOptions) {
-    this.assert()
-    return createGradient(target, options, this.effectHost())
-  }
-  reveal(target: HTMLElement, options: WebRevealOptions = {}) {
-    this.assert()
-    return createReveal(target, true, options, this.effectHost())
-  }
-  conceal(target: HTMLElement, options: WebConcealOptions = {}) {
-    this.assert()
-    return createReveal(target, false, options, this.effectHost())
-  }
-  animateText(target: HTMLElement, options: WebTextOptions = {}) {
-    this.assert()
-    return createTextAnimation(target, options, this.effectHost())
-  }
-  rollTo(target: HTMLElement, value: number | string, options: WebRollOptions = {}) {
-    this.assert()
-    return createRoll(target, value, options, this.effectHost())
-  }
-  shimmer(target: HTMLElement, options: WebShimmerOptions = {}) {
-    this.assert()
-    return createShimmer(target, options, this.effectHost())
-  }
-  loader(target: HTMLElement, options: WebLoaderOptions = {}) {
-    this.assert()
-    return createLoader(target, options, this.effectHost())
-  }
-
-  zoomable(image: HTMLImageElement, options: WebZoomableOptions = {}) {
-    this.assert()
-    this.targets(image)
-    if (this.zoomInputs.has(image) && !this.zoomInputs.get(image)!.disposed)
-      throw new Error('The image already has zoom input.')
-    const handle = createZoomable(image, options, this.interactionHost())
-    this.zoomInputs.set(image, handle)
-    return handle
-  }
-
-  scrollHeader(source: HTMLElement, options: WebScrollHeaderOptions) {
-    this.assert()
-    this.targets(source)
-    if (this.headerInputs.has(source) && !this.headerInputs.get(source)!.disposed)
-      throw new Error('The scroll source already has a header controller.')
-    const handle = createScrollHeader(source, options, this.interactionHost())
-    this.headerInputs.set(source, handle)
-    return handle
-  }
-
-  reorder<K extends ReorderKey>(container: HTMLElement, options: WebReorderOptions<K>) {
-    this.assert()
-    this.targets(container)
-    if (this.reorderInputs.has(container) && !this.reorderInputs.get(container)!.disposed)
-      throw new Error('The list already has reorder input.')
-    const handle = createReorder(container, options, this.interactionHost())
-    this.reorderInputs.set(container, handle)
-    return handle
-  }
-
-  gestures(target: HTMLElement, options: WebGesturesOptions = {}) {
-    this.assert()
-    this.targets(target)
-    if (
-      this.drags.has(target) ||
-      (!this.gestureInputs.get(target)?.disposed && this.gestureInputs.has(target))
-    )
-      throw new Error('The surface already has gesture input.')
-    const handle = createGestures(target, options, this.interactionHost())
-    this.gestureInputs.set(target, handle)
-    return handle
-  }
-
-  private layoutFor(node: Element) {
+  layoutFor(node: Element) {
     return node instanceof this.view.HTMLElement && node.parentElement
       ? this.layouts.get(node.parentElement)
       : undefined
   }
 
-  // Keep the grabbed translation at its presented pose while siblings finish their FLIP.
-  // Pending or replacement passes reanchor the same branch around framework writes.
-  private holdDragLayout(
-    target: HTMLElement,
-    contactTime: number,
-    contact?: PointerEvent,
-  ) {
-    const transforms = contact && this.contactTransforms.get(contact)
-    const nodes = new Map<HTMLElement, HTMLElement | null>()
-    const release = () => {
-      for (const [node, parent] of nodes) {
-        const count = this.heldLayoutNodes.get(node)!
-        if (count > 1) this.heldLayoutNodes.set(node, count - 1)
-        else {
-          this.heldLayoutNodes.delete(node)
-          const current = this.layoutFor(node)
-          current?.releaseDrag(node)
-          // An accepted drop can reparent the source synchronously in onDrop.
-          if (parent && parent !== node.parentElement)
-            this.layouts.get(parent)?.releaseDrag(node)
-        }
-      }
-    }
-    try {
-      for (const node of renderedAncestors(target)) {
-        if (!(node instanceof this.view.HTMLElement)) continue
-        const count = this.heldLayoutNodes.get(node) ?? 0
-        this.heldLayoutNodes.set(node, count + 1)
-        nodes.set(node, node.parentElement)
-        const operation = this.layoutFor(node)
-        if (!count) operation?.claimPending(node, contactTime)
-        const animation = operation?.translation(node)
-        if (!count && animation instanceof Owner && !animation.settled) {
-          const presented = this.document.timeline.currentTime
-          const estimate = animation.time(
-            typeof presented === 'number' ? presented : undefined,
-          )
-          this.control(animation, {
-            time: this.surfaces
-              .get(node)!
-              .paintedLayoutTime(
-                animation,
-                operation!.layer,
-                estimate,
-                transforms?.get(animation),
-              ),
-            paused: true,
-            pending: animation.pending,
-          })
-        }
-      }
-      return release
-    } catch (error) {
-      release()
-      throw error
-    }
-  }
-
-  drag(target: HTMLElement, options: WebDragOptions = {}) {
-    this.assert()
-    this.targets(target)
-    if (
-      this.drags.has(target) ||
-      (this.gestureInputs.has(target) && !this.gestureInputs.get(target)!.disposed)
-    )
-      throw new Error('The surface already has drag input.')
-    const config = dragOptions(options)
-    if (config.value) return this.dragValue(target, config)
-    // Validate spring compilation before claiming a surface or changing input styles.
-    prepare({ x: 1 }, { type: 'spring', ...config.spring }, this.presets, 1)
-    const surface = this.surfaces.get(target) ?? new Surface(this, target)
-    const allowLayout = (node: Element) => {
-      if (!(node instanceof this.view.HTMLElement)) return false
-      const operation = this.layoutFor(node)
-      return (
-        !!operation?.hasTranslation(node) &&
-        !!this.surfaces.get(node)?.hasOnlyLayoutTransform(operation.layer)
-      )
-    }
-    surface.assertDrag(allowLayout)
-    if (!this.surfaces.has(target))
-      this.transaction(new Map([[surface, clone(surface.state)]]), this.now())
-    const axes = config.axis === 'both' ? (['x', 'y'] as const) : ([config.axis] as const)
-    let releaseLayout: (() => void) | undefined
-    let binding: WebBinding | undefined
-    const inputs = new Map<'x' | 'y', ReturnType<WebRuntime['motionValue']>>()
-    const read = () => {
-      const at = this.now()
-      const channel = (property: 'x' | 'y') => {
-        const key = keyOf(property),
-          entry = surface.state.entries.get(key)
-        return (
-          surface.state.bindings.get(key)?.source.get() ??
-          (entry
-            ? sampled(entry.points, entry.owner.time(at))
-            : (surface.state.rest.get(key)?.value ?? 0))
-        )
-      }
-      return { x: channel('x'), y: channel('y') }
-    }
-    const cleanup = () => {
-      const current = binding
-      binding = undefined
-      const values = [...inputs.values()]
-      inputs.clear()
-      try {
-        current?.dispose()
-      } finally {
-        for (const value of values) value.dispose()
-        releaseLayout?.()
-        releaseLayout = undefined
-      }
-    }
-    const drag = createDrag(target, config, {
-      scheduler: this.scheduler,
-      error: this.report,
-      read,
-      validate: () => surface.assertDrag(allowLayout),
-      begin: (contactTime, contact) => {
-        const current = read()
-        try {
-          releaseLayout = this.holdDragLayout(target, contactTime, contact)
-          for (const axis of axes) inputs.set(axis, this.motionValue(current[axis]))
-          binding = this.bind(target, Object.fromEntries(inputs))
-        } catch (error) {
-          cleanup()
-          throw error
-        }
-      },
-      owns: () =>
-        [...inputs].every(
-          ([axis, value]) =>
-            surface.state.bindings.get(keyOf(axis))?.source === this.nodes.get(value),
-        ),
-      write: (point) => {
-        for (const [axis, value] of inputs) value.set(point[axis])
-      },
-      cancel: cleanup,
-      release: (point, velocity) => {
-        try {
-          if (config.release === 'decay')
-            return this.play(target, {}, undefined, undefined, [
-              dragPlans(config, velocity),
-            ])
-          return this.animate(
-            target,
-            Object.fromEntries(axes.map((axis) => [axis, point[axis]])),
-            {
-              type: 'spring',
-              ...config.spring,
-              ...Object.fromEntries(
-                axes.map((axis) => [
-                  axis,
-                  { type: 'spring', ...config.spring, velocity: velocity[axis] },
-                ]),
-              ),
-            },
-          )
-        } finally {
-          cleanup()
-        }
-      },
-      dispose: () => {
-        cleanup()
-        this.drags.delete(target)
-        if (!target.isConnected || target.ownerDocument !== this.document)
-          this.release(target)
-      },
-    })
-    this.drags.set(target, drag)
-    return drag.handle
-  }
-
-  dropZones(source: HTMLElement, options: WebDropZoneOptions) {
-    this.assert()
-    this.targets(source)
-    for (const entry of options?.targets ?? []) this.targets(entry.target)
-    return createDropZones(
-      source,
-      options,
-      this.interactionHost(),
-      this.drag.bind(this),
-      () => {
-        // Drop hit testing includes the final pointer-up sample, before the next RAF.
-        const surface = this.surfaces.get(source)
-        if (surface?.state.bindings.size) surface.render(this.now())
-      },
-    )
-  }
-
-  private dragValue(target: HTMLElement, config: ReturnType<typeof dragOptions>) {
-    const source = this.mutable(config.value!)
-    const axis = config.axis as 'x' | 'y'
-    assertDragSpace(target, true)
-    let owns = false
-    const cancelled = () => {
-      owns = false
-      drag.handle.cancel()
-    }
-    const cleanup = () => {
-      owns = false
-      source.releaseWriter(cancelled)
-    }
-    const read = () => ({
-      x: axis === 'x' ? source.get() : 0,
-      y: axis === 'y' ? source.get() : 0,
-    })
-    const drag = createDrag(target, config, {
-      scheduler: this.scheduler,
-      error: this.report,
-      read,
-      validate: () => {
-        assertDragSpace(target, true)
-        this.mutable(config.value!)
-      },
-      begin: () => {
-        source.claimWriter(cancelled)
-        owns = true
-      },
-      owns: () => owns && !source.disposed,
-      write: (point, speed) => source.writeSample(point[axis], speed[axis]),
-      cancel: cleanup,
-      release: (point, velocity) => {
-        cleanup()
-        if (config.release !== 'decay')
-          return this.playValueTrack(
-            source,
-            createTrack(
-              axis,
-              [source.get(), point[axis]],
-              resolveTransition(
-                { type: 'spring', ...config.spring, velocity: velocity[axis] },
-                axis,
-                2,
-              ),
-              velocity[axis],
-              { timeScale: this.settings.timeScale, reducedMotion: this.reduced() },
-            ),
-          )
-        const track = createTrack(
-          axis,
-          [source.get(), source.get()],
-          {
-            curve: dragCurve(config, axis, velocity[axis]),
-            delay: 0,
-            repeat: 0,
-            reverse: false,
-          },
-          velocity[axis],
-          { timeScale: this.settings.timeScale, reducedMotion: this.reduced() },
-        )
-        return this.playValueTrack(source, track)
-      },
-      dispose: () => {
-        cleanup()
-        unlisten()
-        this.drags.delete(target)
-        this.observe()
-      },
-    })
-    const unlisten = source.onDispose(() => drag.handle.dispose())
-    this.drags.set(target, drag)
-    this.observe()
-    return drag.handle
-  }
-
-  private rest(
-    state: State,
-    key: string,
-    property: Property,
-    value: number,
-    layer?: string,
-  ) {
+  rest(state: State, key: string, property: Property, value: number, layer?: string) {
     if (layer !== undefined && value === identity(property)) state.rest.delete(key)
     else state.rest.set(key, { property, value })
   }
 
-  private ensureRadius(state: State, surface: Surface, property: Property) {
+  ensureRadius(state: State, surface: Surface, property: Property) {
     if (isShadow(property)) {
       for (const sibling of shadowProperties) {
         const key = keyOf(sibling)
@@ -3564,7 +1497,7 @@ export class WebRuntime {
       })
   }
 
-  private transaction(
+  transaction(
     proposals: Map<Surface, State>,
     at: number,
     controls = new Map<Owner, Control>(),
@@ -3658,7 +1591,8 @@ export class WebRuntime {
             this.ownership.claim(surface.target, key)
           if (surface.state.bindings.get(key) !== entry)
             this.diagnosticEvent('claimed', entry.source, surface.target, entry.property)
-          const ending = () => this.unbind(surface, new Map([[key, entry]]))
+          const ending = () =>
+            this.valueOps!.unbind(this, surface, new Map([[key, entry]]))
           entry.cleanup =
             prepared.get(surface)!.path === 'scroll-timeline'
               ? entry.source.onDispose(ending)
@@ -3683,7 +1617,7 @@ export class WebRuntime {
   }
 
   /** Give every endless track of a surface the cycles ahead of its clock that fit the budget. */
-  private windowLoops(state: State, at: number, controls: Map<Owner, Control>) {
+  windowLoops(state: State, at: number, controls: Map<Owner, Control>) {
     const running: [Entry, number][] = []
     let finite = 0
     for (const entry of state.entries.values()) {
@@ -3718,7 +1652,7 @@ export class WebRuntime {
       entry.renew = (time + entry.points.at(-1)!.time) / 2
     }
   }
-  private scheduleLoops() {
+  scheduleLoops() {
     this.loopTimer?.()
     this.loopTimer = undefined
     if (this.disposed) return
@@ -3746,7 +1680,7 @@ export class WebRuntime {
         this.renewLoops()
       })
   }
-  private renewLoops(all = false) {
+  renewLoops(all = false) {
     if (this.disposed) return
     const at = this.now(),
       proposals = new Map<Surface, State>()
@@ -3775,8 +1709,8 @@ export class WebRuntime {
       if ([...surface.state.entries.values()].some((e) => e.owner === owner))
         proposals.set(surface, clone(surface.state))
     this.transaction(proposals, this.now(), new Map([[owner, control]]))
-    this.sampleValues()
-    this.scheduleValues()
+    this.valueOps?.sampleValues(this)
+    this.valueOps?.scheduleValues(this)
   }
 
   stopOwner(
@@ -3799,14 +1733,14 @@ export class WebRuntime {
       )
         this.release(target)
     for (const entry of [...this.valueTracks.values()])
-      if (matches(entry)) this.removeValue(entry, false)
+      if (matches(entry)) this.valueOps!.removeValue(this, entry, false)
     this.remove(matches, false)
   }
   completeOwner(owner: Owner) {
     if (owner.settled || owner.paused || owner.pending) return
     try {
       for (const entry of [...this.valueTracks.values()])
-        if (entry.owner === owner) this.removeValue(entry, true)
+        if (entry.owner === owner) this.valueOps!.removeValue(this, entry, true)
       this.remove((entry) => entry.owner === owner, true)
     } catch {
       for (const [target, surface] of this.surfaces)
@@ -3825,10 +1759,11 @@ export class WebRuntime {
       this.nodes.has(target) ||
       (!Array.isArray(target) && !(target instanceof this.view.HTMLElement))
     ) {
-      const source = this.mutable(target)
+      const values = this.valueSystem()
+      const source = values.mutable(this, target)
       if (Array.isArray(selected))
         throw new TypeError('Numeric values have named layers, not property keys.')
-      this.resetValue(source, (selected as { layer?: string } | undefined)?.layer)
+      values.resetValue(this, source, (selected as { layer?: string } | undefined)?.layer)
       return
     }
     if (selected !== undefined && !Array.isArray(selected))
@@ -3839,7 +1774,8 @@ export class WebRuntime {
       throw new TypeError('Unsupported property to stop.')
     for (const surface of this.surfaces.values())
       if (targets.has(surface.target) && options?.layer === undefined)
-        this.unbind(
+        this.valueOps?.unbind(
+          this,
           surface,
           new Map(
             [...surface.state.bindings].filter(
@@ -3856,7 +1792,7 @@ export class WebRuntime {
     )
   }
 
-  private remove(
+  remove(
     matches: (entry: Entry) => boolean,
     completed: boolean,
     includes = (_surface: Surface) => true,
@@ -3884,7 +1820,7 @@ export class WebRuntime {
     this.transaction(proposals, at, new Map(), completed ? 'finish' : 'cancel')
   }
 
-  private preferenceChanged = () => {
+  preferenceChanged = () => {
     if (this.disposed) return
     const reduced = this.reduced()
     const changed = reduced !== this.reported
@@ -3896,7 +1832,7 @@ export class WebRuntime {
     if (!changed) return
     if (reduced) this.diagnosticEvent('reduced-motion')
     for (const value of this.values)
-      if (value instanceof SpringValueNode) value.preferenceChanged()
+      (value as { preferenceChanged?(): void }).preferenceChanged?.()
     for (const size of this.sizes.values()) size.reduced()
     if (reduced) {
       try {
@@ -3911,15 +1847,13 @@ export class WebRuntime {
     const scroll = new Map<Surface, State>()
     for (const surface of this.surfaces.values())
       if (
-        [...surface.state.bindings.values()].some(
-          (e) => e.source instanceof ScrollLinkedNode,
-        )
+        [...surface.state.bindings.values()].some((e) => this.scrollOps?.linked(e.source))
       )
         scroll.set(surface, clone(surface.state))
     if (scroll.size) this.transaction(scroll, this.now())
   }
 
-  private schedulePending() {
+  schedulePending() {
     if (this.pendingFrame !== undefined || ![...this.animations].some((a) => a.pending))
       return
     const task: FrameTask = {
@@ -3954,7 +1888,7 @@ export class WebRuntime {
     this.scheduler.add(task)
   }
 
-  private observe() {
+  observe() {
     const roots = new Set<Node>()
     if (
       this.paths.size ||
@@ -4202,8 +2136,4 @@ export class WebRuntime {
 
 export const createWebRuntime = (document: Document, options?: RuntimeOptions) =>
   new WebRuntime(document, options)
-import {
-  createRenderActivity,
-  type RenderActivity,
-  type RenderActivityAdapter,
-} from '../core/render-activity.js'
+import type { RenderActivity } from '../core/render-activity.js'

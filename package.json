@@ -116,6 +116,114 @@
       "types": "./dist/web/public.d.ts",
       "default": "./dist/web/public.js"
     },
+    "./web/blur": {
+      "types": "./dist/web/entries/blur.d.ts",
+      "default": "./dist/web/entries/blur.js"
+    },
+    "./web/bottom-sheet": {
+      "types": "./dist/web/entries/bottom-sheet.d.ts",
+      "default": "./dist/web/entries/bottom-sheet.js"
+    },
+    "./web/diagnostics": {
+      "types": "./dist/web/entries/diagnostics.d.ts",
+      "default": "./dist/web/entries/diagnostics.js"
+    },
+    "./web/effects": {
+      "types": "./dist/web/entries/effects.d.ts",
+      "default": "./dist/web/entries/effects.js"
+    },
+    "./web/gestures": {
+      "types": "./dist/web/entries/gestures.d.ts",
+      "default": "./dist/web/entries/gestures.js"
+    },
+    "./web/glass": {
+      "types": "./dist/web/entries/glass.d.ts",
+      "default": "./dist/web/entries/glass.js"
+    },
+    "./web/haptics": {
+      "types": "./dist/web/entries/haptics.d.ts",
+      "default": "./dist/web/entries/haptics.js"
+    },
+    "./web/interactive-navigation": {
+      "types": "./dist/web/entries/interactive-navigation.d.ts",
+      "default": "./dist/web/entries/interactive-navigation.js"
+    },
+    "./web/keyboard": {
+      "types": "./dist/web/entries/keyboard.d.ts",
+      "default": "./dist/web/entries/keyboard.js"
+    },
+    "./web/layout": {
+      "types": "./dist/web/entries/layout.d.ts",
+      "default": "./dist/web/entries/layout.js"
+    },
+    "./web/lists": {
+      "types": "./dist/web/entries/lists.d.ts",
+      "default": "./dist/web/entries/lists.js"
+    },
+    "./web/physics": {
+      "types": "./dist/web/entries/physics.d.ts",
+      "default": "./dist/web/entries/physics.js"
+    },
+    "./web/press": {
+      "types": "./dist/web/entries/press.d.ts",
+      "default": "./dist/web/entries/press.js"
+    },
+    "./web/property": {
+      "types": "./dist/web/entries/property.d.ts",
+      "default": "./dist/web/entries/property.js"
+    },
+    "./web/reorder": {
+      "types": "./dist/web/entries/reorder.d.ts",
+      "default": "./dist/web/entries/reorder.js"
+    },
+    "./web/rig": {
+      "types": "./dist/web/entries/rig.d.ts",
+      "default": "./dist/web/entries/rig.js"
+    },
+    "./web/scroll": {
+      "types": "./dist/web/entries/scroll.d.ts",
+      "default": "./dist/web/entries/scroll.js"
+    },
+    "./web/sensors": {
+      "types": "./dist/web/entries/sensors.d.ts",
+      "default": "./dist/web/entries/sensors.js"
+    },
+    "./web/shapes": {
+      "types": "./dist/web/entries/shapes.d.ts",
+      "default": "./dist/web/entries/shapes.js"
+    },
+    "./web/shared-layout": {
+      "types": "./dist/web/entries/shared-layout.d.ts",
+      "default": "./dist/web/entries/shared-layout.js"
+    },
+    "./web/shared-navigation": {
+      "types": "./dist/web/entries/shared-navigation.d.ts",
+      "default": "./dist/web/entries/shared-navigation.js"
+    },
+    "./web/states": {
+      "types": "./dist/web/entries/states.d.ts",
+      "default": "./dist/web/entries/states.js"
+    },
+    "./web/stroke": {
+      "types": "./dist/web/entries/stroke.d.ts",
+      "default": "./dist/web/entries/stroke.js"
+    },
+    "./web/text": {
+      "types": "./dist/web/entries/text.d.ts",
+      "default": "./dist/web/entries/text.js"
+    },
+    "./web/timeline": {
+      "types": "./dist/web/entries/timeline.d.ts",
+      "default": "./dist/web/entries/timeline.js"
+    },
+    "./web/values": {
+      "types": "./dist/web/entries/values.d.ts",
+      "default": "./dist/web/entries/values.js"
+    },
+    "./web/zoom": {
+      "types": "./dist/web/entries/zoom.d.ts",
+      "default": "./dist/web/entries/zoom.js"
+    },
     "./web/vue": {
       "types": "./dist/web/vue/index.d.ts",
       "default": "./dist/web/vue/index.js"

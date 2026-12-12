@@ -1,6 +1,6 @@
 import { effectOptions, effectOwnership, effectTarget } from './effect.js'
 import type { PlatformHost } from './platform-host.js'
-import type { WebInteraction } from './interaction.js'
+import type { WebInteraction, Uses, HostFeatures } from './interaction.js'
 import type { WebGestures } from './gestures.js'
 import type { SpringParams } from '../core/spring.js'
 
@@ -37,7 +37,7 @@ export interface WebInteractiveNavigation extends WebInteraction {
 export function createInteractiveNavigation(
   target: HTMLElement,
   options: WebInteractiveNavigationOptions,
-  host: PlatformHost,
+  host: PlatformHost & Uses<'bindLayer' | 'gestures'>,
 ): WebInteractiveNavigation {
   const view = effectTarget(target, host)
   effectOptions(options, [
@@ -75,7 +75,7 @@ export function createInteractiveNavigation(
     held = false,
     generation = 0
   let gesture: WebGestures | undefined,
-    binding: ReturnType<PlatformHost['bindLayer']> | undefined,
+    binding: ReturnType<HostFeatures['bindLayer']> | undefined,
     controller: AbortController | undefined,
     timer: (() => void) | undefined
   const off: (() => void)[] = []
