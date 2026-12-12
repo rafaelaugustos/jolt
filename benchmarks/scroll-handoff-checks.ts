@@ -98,7 +98,8 @@ export async function runScrollHandoffChecks(
       try {
         nativeScrollHandoffTraceGraph(parseTrace(fixture).motions, surface, scroll)
       } catch (error) {
-        ownershipRejected = String(error).includes('unowned')
+        // Production builds replace the message with its code.
+        ownershipRejected = /unowned|Jolt JTIFCHD:/.test(String(error))
       }
       if (!ownershipRejected)
         throw new Error('Replay replaced an existing gesture owner.')
