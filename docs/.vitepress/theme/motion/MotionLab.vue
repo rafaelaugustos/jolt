@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { labels, useWords } from './copy'
 import { experiments } from './lab'
+import { data as entryOwners } from './entries.data'
 import { familyNames, type Family } from './lab/types'
 import LabStage from './lab/LabStage.vue'
 import './lab/playground.css'
@@ -24,9 +25,22 @@ const matches = computed(() =>
         .includes(query.value.trim().toLocaleLowerCase()),
   ),
 )
+const featureImports = (source: string) => {
+  const byEntry = new Map<string, string[]>()
+  for (const [name, entry] of Object.entries(entryOwners))
+    if (new RegExp(`(?<![\\w.])${name}\\(`).test(source))
+      byEntry.set(entry, [...(byEntry.get(entry) ?? []), name])
+  return [...byEntry]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(
+      ([entry, names]) =>
+        `import { ${names.sort().join(', ')} } from '@rafaelaugusto/jolt/web/${entry}'\n`,
+    )
+    .join('')
+}
 const code = computed(
   () =>
-    `import { createWebRuntime${selected.value === 'gallery' ? ', resolveListTarget' : ''} } from '@rafaelaugusto/jolt/web'\n\n// ${t(['Inside your mounted component, with its DOM refs:', 'Dentro do componente montado, com suas refs DOM:', 'Dentro del componente montado, con sus refs DOM:', '在已挂载组件内，使用其 DOM 引用：'])}\nconst motion = createWebRuntime(document)\nconst scope = motion.scope()\n\n${active.value.code}\n\n// ${t(['On component teardown: scope.dispose(); motion.dispose()', 'Ao desmontar o componente: scope.dispose(); motion.dispose()', 'Al desmontar el componente: scope.dispose(); motion.dispose()', '组件卸载时：scope.dispose(); motion.dispose()'])}`,
+    `import { createWebRuntime${selected.value === 'gallery' ? ', resolveListTarget' : ''} } from '@rafaelaugusto/jolt/web'\n${featureImports(active.value.code)}\n// ${t(['Inside your mounted component, with its DOM refs:', 'Dentro do componente montado, com suas refs DOM:', 'Dentro del componente montado, con sus refs DOM:', '在已挂载组件内，使用其 DOM 引用：'])}\nconst motion = createWebRuntime(document)\nconst scope = motion.scope()\n\n${active.value.code}\n\n// ${t(['On component teardown: scope.dispose(); motion.dispose()', 'Ao desmontar o componente: scope.dispose(); motion.dispose()', 'Al desmontar el componente: scope.dispose(); motion.dispose()', '组件卸载时：scope.dispose(); motion.dispose()'])}`,
 )
 function select(id: string) {
   selected.value = id

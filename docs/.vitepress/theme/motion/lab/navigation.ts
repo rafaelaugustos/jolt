@@ -290,7 +290,7 @@ export const navigationExperiments: Experiment[] = [
     apis: ['sharedNavigationEntry', 'zoomable'],
     manual: true,
     runLabel: ['Open / return', 'Abrir / voltar', 'Abrir / volver', '打开 / 返回'],
-    code: `const entry = sharedNavigationEntry(scope, region, {\n  tag: key, source: () => thumbnail, detail: () => photo,\n  back: commitLocalCollection,\n  returnTarget: { key, resolve: context =>\n    resolveListTarget(context, { container: list, indexOf,\n      scrollToIndex, viewForKey, keyOf }), fallbackFocus: () => heading }\n})\nawait entry.open(commitLocalDetail)\nscope.zoomable(photo, { viewport,\n  onDismiss: intent => void entry.returnFrom(intent) })`,
+    code: `const entry = sharedNavigationEntry(scope, region, {\n  tag: key, source: () => thumbnail, detail: () => photo,\n  back: commitLocalCollection,\n  returnTarget: { key, resolve: context =>\n    resolveListTarget(context, { container: list, indexOf,\n      scrollToIndex, viewForKey, keyOf }), fallbackFocus: () => heading }\n})\nawait entry.open(commitLocalDetail)\nzoomable(scope, photo, { viewport,\n  onDismiss: intent => void entry.returnFrom(intent) })`,
     mount(ctx) {
       const region = element(ctx.host, 'div', 'lab-gallery')
       const heading = element(

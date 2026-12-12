@@ -173,7 +173,7 @@ changes.update(nextItems)`,
     guide: 'web-collections#horizontal',
     apis: ['scrollValue', 'bind'],
     runLabel: ['Scroll', 'Rolar', 'Desplazar', '滚动'],
-    code: `const offset = scrollValue(scope, scroller, { axis: 'x' })\nscope.bind(progress, {\n  scaleX: scope.map(offset, [0, 600], [0, 1])\n})\n// RTL offsets grow from inline start, like LTR.`,
+    code: `const offset = scrollValue(scope, scroller, { axis: 'x' })\nbind(scope, progress, {\n  scaleX: scope.map(offset, [0, 600], [0, 1])\n})\n// RTL offsets grow from inline start, like LTR.`,
     mount(ctx) {
       const shell = element(ctx.host, 'div', 'lab-horizontal')
       const scroller = element(shell, 'div', 'lab-horizontal-window')
@@ -507,7 +507,7 @@ changes.update(nextItems)`,
     guide: 'web-gestures#scroll',
     apis: ['gestures', 'bind'],
     runLabel: resetWords,
-    code: `const gesture = gestures(scope, panel, {\n  pan: { axis: 'y', bounds: { top: -40, bottom: 50 } },\n  scroll: { element: scroller, axis: 'y' }\n})\nscope.bind(panel, { y: gesture.y })`,
+    code: `const gesture = gestures(scope, panel, {\n  pan: { axis: 'y', bounds: { top: -40, bottom: 50 } },\n  scroll: { element: scroller, axis: 'y' }\n})\nbind(scope, panel, { y: gesture.y })`,
     mount(ctx) {
       const panel = element(ctx.host, 'div', 'lab-nested-panel')
       const scroller = element(panel, 'div', 'lab-nested-scroll')

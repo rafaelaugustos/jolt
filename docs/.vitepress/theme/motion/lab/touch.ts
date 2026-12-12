@@ -66,8 +66,8 @@ export const touchExperiments: Experiment[] = [
     runLabel: resetWords,
     code:
       id === 'drag'
-        ? `scope.drag(card, {\n  bounds: { left: -100, right: 100, top: -65, bottom: 65 },\n  snap: { x: [0], y: [0] }, rubberband: true,\n  spring: { bounce: .4, duration: 650 }\n})`
-        : `scope.drag(card, {\n  axis: 'x', release: 'decay', friction: .994,\n  bounds: { left: -100, right: 100 },\n  snap: { x: [-100, 0, 100] }, rubberband: true\n})`,
+        ? `drag(scope, card, {\n  bounds: { left: -100, right: 100, top: -65, bottom: 65 },\n  snap: { x: [0], y: [0] }, rubberband: true,\n  spring: { bounce: .4, duration: 650 }\n})`
+        : `drag(scope, card, {\n  axis: 'x', release: 'decay', friction: .994,\n  bounds: { left: -100, right: 100 },\n  snap: { x: [-100, 0, 100] }, rubberband: true\n})`,
     mount(ctx) {
       const card = tile(ctx)
       card.classList.add('draggable')
@@ -116,7 +116,7 @@ export const touchExperiments: Experiment[] = [
     guide: 'web-gestures#contacts',
     apis: ['gestures', 'bind'],
     runLabel: resetWords,
-    code: `const gesture = gestures(scope, surface, {\n  pan: { bounds: { left: -100, right: 100, top: -80, bottom: 80 } },\n  pinch: { min: .6, max: 2 }, rotate: true\n})\nscope.bind(card, { x: gesture.x, y: gesture.y,\n  scale: gesture.scale, rotate: gesture.rotate })`,
+    code: `const gesture = gestures(scope, surface, {\n  pan: { bounds: { left: -100, right: 100, top: -80, bottom: 80 } },\n  pinch: { min: .6, max: 2 }, rotate: true\n})\nbind(scope, card, { x: gesture.x, y: gesture.y,\n  scale: gesture.scale, rotate: gesture.rotate })`,
     mount(ctx) {
       const card = element(ctx.host, 'div', 'lab-tile lab-object', '✳︎')
       const gesture = gestures(ctx.scope, ctx.host, {
@@ -156,7 +156,7 @@ export const touchExperiments: Experiment[] = [
     guide: 'web-lifecycle#pointer',
     apis: ['pointerFollow', 'bind', 'observeGeometry', 'refresh'],
     runLabel: resetWords,
-    code: `const pointer = pointerFollow(scope, region, {\n  range: { x: [-90, 90], y: [-60, 60] },\n  spring: { stiffness: 160, damping: 18 }\n})\nscope.bind(card, { x: pointer.x, y: pointer.y })\nscope.observeGeometry(card)`,
+    code: `const pointer = pointerFollow(scope, region, {\n  range: { x: [-90, 90], y: [-60, 60] },\n  spring: { stiffness: 160, damping: 18 }\n})\nbind(scope, card, { x: pointer.x, y: pointer.y })\nscope.observeGeometry(card)`,
     mount(ctx) {
       const card = element(ctx.host, 'div', 'lab-tile lab-object', '↗')
       const pointer = pointerFollow(ctx.scope, ctx.host, {

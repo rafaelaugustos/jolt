@@ -43,7 +43,7 @@ export const effectExperiments: Experiment[] = [
     ],
     guide: 'web-effects#gradients',
     apis: ['gradient'],
-    code: `const gradient = gradient(scope, panel, {\n  type: 'linear', colors: ['#dcf71d', '#1c4936'], angle: 30\n})\ngradient.animate({ colors: ['#e8b9d8', '#5550a3'], angle: 210 },\n  { duration: 1400 })\n// type also accepts 'radial' and 'conic'.`,
+    code: `const fill = gradient(scope, panel, {\n  type: 'linear', colors: ['#dcf71d', '#1c4936'], angle: 30\n})\nfill.animate({ colors: ['#e8b9d8', '#5550a3'], angle: 210 },\n  { duration: 1400 })\n// type also accepts 'radial' and 'conic'.`,
     mount(ctx) {
       const art = panel(ctx)
       element(art, 'span', 'lab-art-word', 'jolt.')
@@ -170,7 +170,7 @@ export const effectExperiments: Experiment[] = [
     guide: 'web-surfaces#blur',
     apis: ['blur'],
     parameter: intensity,
-    code: `const blur = blur(scope, photo, { radius: 24, amount: 0 })\nblur.animate(.7, 'smooth')\nblur.set(.3)`,
+    code: `const softness = blur(scope, photo, { radius: 24, amount: 0 })\nsoftness.animate(.7, 'smooth')\nsoftness.set(.3)`,
     mount(ctx) {
       const art = panel(ctx),
         image = photo(ctx, art)
@@ -198,7 +198,7 @@ export const effectExperiments: Experiment[] = [
     guide: 'web-parity#glass',
     apis: ['glass'],
     parameter: intensity,
-    code: `const glass = glass(scope, panel, {\n  amount: .5, radius: 24, tint: 'rgba(20,30,25,.25)',\n  fallbackColor: '#253528'\n})\nglass.animate(1, { duration: 700 })\n// glass.snapshot().backend reports CSS filtering or solid fallback.`,
+    code: `const pane = glass(scope, panel, {\n  amount: .5, radius: 24, tint: 'rgba(20,30,25,.25)',\n  fallbackColor: '#253528'\n})\npane.animate(1, { duration: 700 })\n// pane.snapshot().backend reports CSS filtering or solid fallback.`,
     mount(ctx) {
       const art = panel(ctx)
       photo(ctx, art)
@@ -242,7 +242,7 @@ export const effectExperiments: Experiment[] = [
     ],
     guide: 'web-surfaces#shape',
     apis: ['shape'],
-    code: `const shape = shape(scope, host, {\n  viewBox: [0, 0, 100, 100],\n  d: 'M10 10 L90 10 L90 90 L10 90 Z',\n  fill: '#dcf71d', stroke: '#e8b9d8', strokeWidth: 2\n})\nshape.animate({ d: 'M50 0 L100 50 L50 100 L0 50 Z' }, 'bouncy')`,
+    code: `const outline = shape(scope, host, {\n  viewBox: [0, 0, 100, 100],\n  d: 'M10 10 L90 10 L90 90 L10 90 Z',\n  fill: '#dcf71d', stroke: '#e8b9d8', strokeWidth: 2\n})\noutline.animate({ d: 'M50 0 L100 50 L50 100 L0 50 Z' }, 'bouncy')`,
     mount(ctx) {
       const art = element(ctx.host, 'div', 'lab-shape-host')
       const square = 'M10 10 L90 10 L90 90 L10 90 Z',
@@ -348,7 +348,7 @@ export const effectExperiments: Experiment[] = [
     ],
     guide: 'web-surfaces#image',
     apis: ['imageEffect'],
-    code: `await Promise.all([photo.decode(), nextPhoto.decode()])\nscope.imageEffect(photo, 'ripple', { duration: 1400 })\n// Also: 'distortion', or 'dissolve' with { to: nextPhoto }.`,
+    code: `await Promise.all([photo.decode(), nextPhoto.decode()])\nimageEffect(scope, photo, 'ripple', { duration: 1400 })\n// Also: 'distortion', or 'dissolve' with { to: nextPhoto }.`,
     mount(ctx) {
       const art = panel(ctx),
         image = photo(ctx, art),
@@ -398,7 +398,7 @@ export const effectExperiments: Experiment[] = [
     ],
     guide: 'web-effects#reveal',
     apis: ['reveal', 'conceal'],
-    code: `conceal(scope, panel, { to: { x: 32, y: 32 }, duration: 850 })\n// Reverse from the current circle:\nscope.reveal(panel, { from: { x: 32, y: 32 }, duration: 850 })`,
+    code: `conceal(scope, panel, { to: { x: 32, y: 32 }, duration: 850 })\n// Reverse from the current circle:\nreveal(scope, panel, { from: { x: 32, y: 32 }, duration: 850 })`,
     mount(ctx) {
       const art = panel(ctx)
       photo(ctx, art)
@@ -425,7 +425,7 @@ export const effectExperiments: Experiment[] = [
     ],
     guide: 'web-effects#loading',
     apis: ['shimmer'],
-    code: `const shimmer = shimmer(scope, placeholder, { duration: 1500 })\nshimmer.pause()\nshimmer.play()`,
+    code: `const sheen = shimmer(scope, placeholder, { duration: 1500 })\nsheen.pause()\nsheen.play()`,
     mount(ctx) {
       const skeleton = element(ctx.host, 'div', 'lab-skeleton')
       for (let i = 0; i < 4; i++) element(skeleton, 'div', 'lab-skeleton-line')

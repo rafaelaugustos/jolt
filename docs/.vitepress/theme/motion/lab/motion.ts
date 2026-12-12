@@ -171,7 +171,7 @@ export const motionExperiments: Experiment[] = [
     ],
     guide: 'web-orchestration#decay',
     apis: ['decay', 'set'],
-    code: `scope.set(card, { x: -100 })\nscope.decay(card, { x: 650 },\n  { friction: .99, snap: [-100, 0, 100] })`,
+    code: `scope.set(card, { x: -100 })\ndecay(scope, card, { x: 650 },\n  { friction: .99, snap: [-100, 0, 100] })`,
     mount(ctx) {
       const card = tile(ctx)
       let right = true
@@ -376,7 +376,7 @@ export const motionExperiments: Experiment[] = [
       step: 0.01,
       value: 0.5,
     },
-    code: `const value = motionValue(scope, .5)\nconst smooth = springValue(scope, value, { stiffness: 160, damping: 18 })\nscope.bind(card, {\n  x: scope.map(smooth, [0, 1], [-100, 100]),\n  rotate: scope.map(smooth, [0, 1], [-35, 35]),\n  backgroundColor: scope.map(smooth, [0, 1], ['#dcf71d', '#e8b9d8'])\n})\nvalue.set(1)`,
+    code: `const value = motionValue(scope, .5)\nconst smooth = springValue(scope, value, { stiffness: 160, damping: 18 })\nbind(scope, card, {\n  x: scope.map(smooth, [0, 1], [-100, 100]),\n  rotate: scope.map(smooth, [0, 1], [-35, 35]),\n  backgroundColor: scope.map(smooth, [0, 1], ['#dcf71d', '#e8b9d8'])\n})\nvalue.set(1)`,
     mount(ctx) {
       const card = tile(ctx)
       const value = motionValue(ctx.scope, 0.5)

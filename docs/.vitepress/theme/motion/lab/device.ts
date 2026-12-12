@@ -44,7 +44,7 @@ const sensors: Experiment[] = (Object.keys(sensorTitles) as WebSensorKind[]).map
     apis: ['sensor', 'bind'],
     manual: true,
     runLabel: ['Enable sensor', 'Ativar sensor', 'Activar sensor', '启用传感器'],
-    code: `const sensor = sensor(scope, '${kind}', { coordinates: 'interface' })\n// Call directly from a user gesture:\nawait sensor.requestPermission()\nscope.bind(card, { rotate: scope.map(sensor.z, [-1, 1], [-35, 35]) })\n// Inspect sensor.snapshot(); available requires actual samples.`,
+    code: `const tilt = sensor(scope, '${kind}', { coordinates: 'interface' })\n// Call directly from a user gesture:\nawait tilt.requestPermission()\nbind(scope, card, { rotate: scope.map(tilt.z, [-1, 1], [-35, 35]) })\n// Inspect tilt.snapshot(); available requires actual samples.`,
     mount(ctx) {
       const card = tile(ctx, '◎')
       let sensor: WebSensor | undefined
@@ -137,7 +137,7 @@ export const deviceExperiments: Experiment[] = [
     apis: ['onKeyboard', 'followKeyboard'],
     manual: true,
     runLabel: ['Focus input', 'Focar campo', 'Enfocar campo', '聚焦输入'],
-    code: `onKeyboard(scope, state => {\n  // visible, height, backend, accuracy\n  updateReadout(state)\n})\nscope.followKeyboard(composer, { offset: 12 })`,
+    code: `onKeyboard(scope, state => {\n  // visible, height, backend, accuracy\n  updateReadout(state)\n})\nfollowKeyboard(scope, composer, { offset: 12 })`,
     mount(ctx) {
       const panel = element(ctx.host, 'div', 'lab-keyboard')
       const output = element(panel, 'output', 'lab-keyboard-state')

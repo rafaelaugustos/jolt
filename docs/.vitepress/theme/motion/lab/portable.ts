@@ -25,7 +25,7 @@ export const portableExperiments: Experiment[] = [
     ],
     guide: 'portable-foundations',
     apis: ['property', 'propertyGroup', 'renderActivity'],
-    code: `const property = target => property(scope, target, {\n  name: 'chart/level', units: ['ratio'],\n  read: t => t.level, write: (t, n) => { t.level = n },\n  encode: n => [n], decode: values => values[0]\n})\nconst group = propertyGroup(scope, { a: property(a), b: property(b), c: property(c) })\nconst activity = renderActivity(scope, { change: renderContinuously, redraw: draw })\nactivity.track(group.animate({ a: .8, b: .4, c: 1 }, { duration: 1800 }))`,
+    code: `const level = target => property(scope, target, {\n  name: 'chart/level', units: ['ratio'],\n  read: t => t.level, write: (t, n) => { t.level = n },\n  encode: n => [n], decode: values => values[0]\n})\nconst group = propertyGroup(scope, { a: level(a), b: level(b), c: level(c) })\nconst activity = renderActivity(scope, { change: renderContinuously, redraw: draw })\nactivity.track(group.animate({ a: .8, b: .4, c: 1 }, { duration: 1800 }))`,
     mount(ctx) {
       const canvas = element(ctx.host, 'canvas', 'lab-art-panel')
       canvas.width = 360
