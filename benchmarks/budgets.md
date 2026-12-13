@@ -48,6 +48,19 @@ Every Web fixture costs the same because `createWebRuntime()` returns one object
 
 The issue's target was 10 KB gzip for one Web `animate()` call. The spike stopped at 30.8 KB: what remains is the finite runtime itself (springs, interruption with velocity, stagger, sequences, ownership, colors, paths and the composed surface), and reaching 10 KB would need a smaller runtime, not a smaller entry graph. The budget is the measured size, so it can only shrink from here. `test/web-entries.spec.mjs` fails when the core bundles a feature module or an entry pulls in another entry.
 
+The Web core then replaced the engine behind `createWebRuntime()`. It interprets each call's portable motion description ([#630](https://github.com/rafaelaugustos/jolt/issues/630)) with WAAPI, and the first feature entry a page uses brings in the full engine. Same setup:
+
+| Usage                                       | Minified |    gzip |  Brotli |
+| ------------------------------------------- | -------: | ------: | ------: |
+| Web, one `animate()` call                   |  25.1 KB |  9.8 KB |  9.0 KB |
+| Web, `sequence()` with two presets          |  30.3 KB | 11.8 KB | 10.8 KB |
+| Web, `useAnimate` from `/web/react`         |  28.1 KB | 11.0 KB | 10.1 KB |
+| Web, `useWebMotion` from `/web/vue`         |  29.8 KB | 11.5 KB | 10.5 KB |
+| Web, `press` from `/web/press`              | 115.3 KB | 40.2 KB | 35.5 KB |
+| Web, `bottomSheet` from `/web/bottom-sheet` | 151.7 KB | 52.1 KB | 45.7 KB |
+
+A page that only animates, sequences or uses a framework binding's `animate` ships the core alone. A page that uses a feature entry ships the core and the engine, about 6.7 KB gzip more than before. Entry budgets now include the engine, which an entry brings in on its own. `test/web-entries.spec.mjs` fails when the core bundles the engine.
+
 The same setup applied to other motion libraries, pinned in [`size/references`](./size/references) and measured with `npm ci --prefix benchmarks/size/references && npm run size:references`:
 
 | Library                             | Minified |    gzip |  Brotli |

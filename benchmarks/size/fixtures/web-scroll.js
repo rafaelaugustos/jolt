@@ -1,7 +1,7 @@
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
 import { scrollLinked } from '@rafaelaugusto/jolt/web/scroll'
 
-const motion = createWebRuntime()
+const motion = createWebRuntime(document)
 scrollLinked(
   motion,
   document,

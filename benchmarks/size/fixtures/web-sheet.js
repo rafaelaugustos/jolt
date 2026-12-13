@@ -1,7 +1,7 @@
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
 import { bottomSheet } from '@rafaelaugusto/jolt/web/bottom-sheet'
 
-const motion = createWebRuntime()
+const motion = createWebRuntime(document)
 bottomSheet(motion, document.querySelector('.sheet'), {
   host: document.body,
   handle: document.querySelector('.handle'),
