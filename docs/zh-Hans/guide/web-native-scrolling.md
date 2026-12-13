@@ -1,6 +1,6 @@
 # Web 原生滚动
 
-**源码候选，尚未发布。** Issue [#635](https://github.com/rafaelaugustos/jolt/issues/635)，属于[性能路线图](https://github.com/rafaelaugustos/jolt/issues/628)。底部面板、轮播和滑动删除的行可以交给浏览器自身的滚动来移动。浏览器在合成器（Chromium）或滚动线程（Safari 与 WebKit）上滚动它们，并使用平台的惯性、边界、滚轮、触控板和键盘滚动。与位置绑定的值，例如 backdrop 的淡入淡出或幻灯片的缩放，以滚动驱动动画运行。JavaScript 只在滚动停稳时读取状态，因此主线程繁忙不会让运动停下。
+自 **0.1.0-rc.24** 起可用。 Issue [#635](https://github.com/rafaelaugustos/jolt/issues/635)，属于[性能路线图](https://github.com/rafaelaugustos/jolt/issues/628)。底部面板、轮播和滑动删除的行可以交给浏览器自身的滚动来移动。浏览器在合成器（Chromium）或滚动线程（Safari 与 WebKit）上滚动它们，并使用平台的惯性、边界、滚轮、触控板和键盘滚动。与位置绑定的值，例如 backdrop 的淡入淡出或幻灯片的缩放，以滚动驱动动画运行。JavaScript 只在滚动停稳时读取状态，因此主线程繁忙不会让运动停下。
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'

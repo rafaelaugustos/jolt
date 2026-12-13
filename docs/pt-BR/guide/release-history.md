@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## 0.1.0-rc.24 — Movimento compilado e scroll nativo {#rc-24}
+
+Movimento estático pode ser compilado durante o build do app. Os plugins de Vite e webpack transformam diretivas `v-motion` em CSS e chamadas estáticas de `animate()` num executor de 2,5 KB, então uma landing page toca suas entradas antes de o JavaScript chegar; no NativeScript, presets estáticos saem como tabelas de curva e nada é amostrado na inicialização. O código dos recursos Web agora é dividido por capacidade, então uma página empacota só o que chama: o chunk do Jolt numa página de guia caiu de 83,6 para 50,7 KB gzip.
+
+Sheets, carrosséis e linhas com swipe para dispensar na Web podem se mover no scroll do próprio navegador e continuam se movendo com a thread principal bloqueada no Chromium e no Safari. Grafos de interação descrevem drags, toques, sheets e swipes como dados e os executam no iOS, no Android e na Web sem JavaScript a cada quadro. Drags podem seguir a previsão de toque da plataforma, e animações no NativeScript podem pedir a taxa de quadros de que o movimento precisa; os dois são opcionais.
+
+Tudo o que é novo é opcional: sheets mantêm os gestos de ponteiro, a menos que passem `execution: 'auto'`. As medições com a thread ocupada e de atraso vêm do Chromium, do WebKit, de um emulador Android e de um simulador iOS; previsão de toque e taxa de quadros ainda não foram medidas num Android físico.
+
+[Movimento compilado](./compile) · [Scroll nativo](./web-native-scrolling) · [Grafos de interação](./interaction-graphs) · [Previsão de toque](./drag#prediction) · [Taxa de quadros](./configure#frame-rate)
+
 ## 0.1.0-rc.23 — Runtimes menores {#rc-23}
 
 Uma chamada de `animate()` na Web ocupa 9,8 KB gzip em vez de 134 KB, e uma chamada nativa ocupa 18,5 KB no iOS e 17,2 KB no Android em vez de 38,9 KB. `createWebRuntime()` agora toca o movimento num núcleo pequeno, pelo motor de animação do navegador, e cada um dos outros recursos vira uma função na sua própria entrada. A primeira entrada que a página usa traz o motor completo, e os elementos que já estão em movimento continuam de onde estão. No NativeScript, cada build mantém só o driver da sua plataforma.

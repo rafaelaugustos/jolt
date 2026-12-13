@@ -2,7 +2,7 @@
 
 An interaction graph describes a gesture as data: inputs feed values, values drive view properties, and only the events you declare reach your code. `interaction()` compiles one interaction of a motion document into a packed program and hands it to one executor per platform. iOS runs it in Objective-C on the display link, Android in Java on the Choreographer, and the Web in the runtime frame loop. Touch input, springs, release velocity, snaps, bounds, mappings and bindings stay in that executor; JavaScript is not called for each frame.
 
-This is a source candidate tracked by #636 and is not yet in a published release. The existing `press()`, `drag()`, `gestures()` and `bottomSheet()` APIs are unchanged; see [migrating from session APIs](#migration).
+Available since **0.1.0-rc.24**, tracked by #636. The existing `press()`, `drag()`, `gestures()` and `bottomSheet()` APIs are unchanged; see [migrating from session APIs](#migration).
 
 ## Describe the interaction {#document}
 

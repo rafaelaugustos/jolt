@@ -1,6 +1,6 @@
 # Native scrolling on the Web
 
-**Source candidate, not yet published.** Issue [#635](https://github.com/rafaelaugustos/jolt/issues/635), part of the [performance roadmap](https://github.com/rafaelaugustos/jolt/issues/628). Sheets, carousels and swipe-to-dismiss rows can move by the browser's own scrolling. The browser scrolls them on its compositor (Chromium) or scrolling thread (Safari and WebKit), with the platform's inertia, edge limits, wheel, trackpad and keyboard scrolling. Values tied to the position, such as a backdrop fade or a slide's scale, run as scroll-driven animations. JavaScript reads state only when a scroll settles, so a busy main thread does not stop the motion.
+Available since **0.1.0-rc.24**. Issue [#635](https://github.com/rafaelaugustos/jolt/issues/635), part of the [performance roadmap](https://github.com/rafaelaugustos/jolt/issues/628). Sheets, carousels and swipe-to-dismiss rows can move by the browser's own scrolling. The browser scrolls them on its compositor (Chromium) or scrolling thread (Safari and WebKit), with the platform's inertia, edge limits, wheel, trackpad and keyboard scrolling. Values tied to the position, such as a backdrop fade or a slide's scale, run as scroll-driven animations. JavaScript reads state only when a scroll settles, so a busy main thread does not stop the motion.
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'

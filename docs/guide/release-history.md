@@ -1,5 +1,15 @@
 # Release history
 
+## 0.1.0-rc.24 — Compiled motion and native scrolling {#rc-24}
+
+Static motion can be compiled while the app builds. The Vite and webpack plugins turn `v-motion` directives into CSS and static `animate()` calls into a 2.5 KB executor, so a landing page plays its entrances before its JavaScript arrives; on NativeScript, static presets ship as curve tables and nothing is sampled at startup. Web feature code is now split per capability, so a page bundles only what it calls: the Jolt chunk on a guide page went from 83.6 to 50.7 KB gzip.
+
+Web sheets, carousels and swipe-to-dismiss rows can move on the browser's own scrolling, and keep moving through a blocked main thread in Chromium and Safari. Interaction graphs describe drags, presses, sheets and swipes as data and run them on iOS, Android and the Web without JavaScript per frame. Drags can follow the platform's touch prediction, and NativeScript animations can ask for the frame rate their motion needs; both are opt-in.
+
+Everything new is opt-in: sheets keep pointer gestures unless they pass `execution: 'auto'`. The busy-thread and lag measurements come from Chromium, WebKit, an Android emulator and an iOS simulator; touch prediction and frame rates haven't been measured on a physical Android phone yet.
+
+[Compiled motion](./compile) · [Native scrolling](./web-native-scrolling) · [Interaction graphs](./interaction-graphs) · [Touch prediction](./drag#prediction) · [Frame rate](./configure#frame-rate)
+
 ## 0.1.0-rc.23 — Smaller runtimes {#rc-23}
 
 One Web `animate()` call bundles to 9.8 KB gzip instead of 134 KB, and one native call to 18.5 KB on iOS and 17.2 KB on Android instead of 38.9 KB. `createWebRuntime()` now plays motion on a small core through the browser's animation engine, and every other capability is a function in its own entry. The first entry a page uses brings in the full engine, and elements already moving carry on from where they are. On NativeScript, each build keeps only its platform's driver.

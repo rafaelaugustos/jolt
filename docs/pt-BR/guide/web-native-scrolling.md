@@ -1,6 +1,6 @@
 # Rolagem nativa na Web
 
-**Candidato de código, ainda não publicado.** Issue [#635](https://github.com/rafaelaugustos/jolt/issues/635), parte do [roteiro de desempenho](https://github.com/rafaelaugustos/jolt/issues/628). Sheets, carrosséis e linhas com deslizar para descartar podem se mover pela própria rolagem do navegador. O navegador os rola no compositor (Chromium) ou na thread de rolagem (Safari e WebKit), com a inércia, os limites de borda, a roda do mouse, o trackpad e a rolagem por teclado da plataforma. Valores ligados à posição, como o esmaecimento do backdrop ou a escala de um slide, rodam como animações guiadas por rolagem. O JavaScript só lê o estado quando a rolagem assenta, então uma thread principal ocupada não interrompe o movimento.
+Disponível desde a **0.1.0-rc.24**. Issue [#635](https://github.com/rafaelaugustos/jolt/issues/635), parte do [roteiro de desempenho](https://github.com/rafaelaugustos/jolt/issues/628). Sheets, carrosséis e linhas com deslizar para descartar podem se mover pela própria rolagem do navegador. O navegador os rola no compositor (Chromium) ou na thread de rolagem (Safari e WebKit), com a inércia, os limites de borda, a roda do mouse, o trackpad e a rolagem por teclado da plataforma. Valores ligados à posição, como o esmaecimento do backdrop ou a escala de um slide, rodam como animações guiadas por rolagem. O JavaScript só lê o estado quando a rolagem assenta, então uma thread principal ocupada não interrompe o movimento.
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'

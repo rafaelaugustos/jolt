@@ -2,7 +2,7 @@
 
 Motion whose values are all literals can be resolved while your app builds. The Jolt build plugins turn it into what the platform plays directly: CSS and `element.animate()` on the Web, curve tables on NativeScript. Dynamic motion keeps using the runtime, so you can adopt the plugins without changing your code.
 
-Available in the source of the next release. It is not in a published package yet.
+Available since **0.1.0-rc.24**.
 
 <Clip name="compile-web" caption="A Vue landing page built with the Vite plugin, recorded in Chromium with its JavaScript held back for 2.5 s. Entrances, stagger, hover and press play from CSS while the badge still says the JavaScript is loading; the plans enter on a view timeline while scrolling." />
 <Clip name="compile-native-ios" caption="The startup stagger fixture (fadeInUp, 50 and 200 rows) built with the webpack plugin, in the iPhone 17 Pro simulator on iOS 27.0. Every track plays a curve table registered at startup; none was sampled in the app." />

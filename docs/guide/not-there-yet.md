@@ -1,6 +1,8 @@
 # Release status and limits {#not-there-yet}
 
-[RC.23 — Smaller runtimes](./release-history#rc-23). One Web `animate()` call bundles to 9.8 KB gzip and one native call to 18.5 KB on iOS. Web features become functions in their own entries, and layers, paths, haptics and decorations on NativeScript need `fullEngine()`. A 200-row stagger starts in 40 ms on an iPhone 17 Pro.
+[RC.24 — Compiled motion and native scrolling](./release-history#rc-24). Build plugins compile static Web motion to CSS and native presets to curve tables. Web sheets, carousels and swipe rows can move on the browser's scrolling through a blocked main thread, and interaction graphs run drags and sheets without JavaScript per frame.
+
+One Web `animate()` call bundles to 9.8 KB gzip and one native call to 18.5 KB on iOS. Web features become functions in their own entries, and layers, paths, haptics and decorations on NativeScript need `fullEngine()`. A 200-row stagger starts in 40 ms on an iPhone 17 Pro. [RC.23](./release-history#rc-23)
 
 A single drag can move the first of 1,000 rows to the last position in a SwiftUI lazy list or a windowed browser list. Web gradients can rotate indefinitely; departing Web rows preserve static controls, inline SVG and generated text. AppKit and Windows XAML hold endless playback while the animated view is detached. [RC.22](./release-history#rc-22)
 
@@ -34,7 +36,7 @@ RC.12 adds [pointer presence, coordinated properties, renderer activity and boun
 
 Physical pointer-accessory acceptance and the iPhone silent switch remain open. #415 now uses approved emulator measurements of inspector overhead; the old phone remains historical compatibility evidence. Latency/PSS (#405, #406) remains technical debt. These results do not establish performance superiority or playback through blocked application JavaScript.
 
-**Current release: 0.1.0-rc.23.** Includes [native framework adapters](./frameworks), [additional sensor sources](./device-sensors#vector-sources), [mobile keyboard fixes](./mobile-web), [element-relative Web scroll ranges](./web-support#element-range), [native shader inputs and local iOS video textures](./image-effects), and [Android playback improvements](./android-performance). [Install matching packages](./install) and rebuild native applications.
+**Current release: 0.1.0-rc.24.** Includes [native framework adapters](./frameworks), [additional sensor sources](./device-sensors#vector-sources), [mobile keyboard fixes](./mobile-web), [element-relative Web scroll ranges](./web-support#element-range), [native shader inputs and local iOS video textures](./image-effects), and [Android playback improvements](./android-performance). [Install matching packages](./install) and rebuild native applications.
 
 **New in RC.10:** [Web gradients, loading and text](./web-effects), [particles, blur, shapes and image effects](./web-surfaces), [keyboard, sheets, navigation, physics and icons](./web-platforms), [gravity, haptics, sensors, glass and keyed gallery return](./web-parity), plus native [Core ScrollView headers](./scroll-header#retained-scrollview) and [mounted-row reorder](./reorder#retained-rows). Rebuild native apps. Mavis adoption remains separate.
 
@@ -46,7 +48,7 @@ Physical pointer-accessory acceptance and the iPhone silent switch remain open. 
 
 **Since RC.7:** [colors, borders, continuous paint, real size, FLIP and seekable scenes](./web-visual) extend this runtime. Full parity is tracked in [#236](https://github.com/rafaelaugustos/jolt/issues/236).
 
-**This guide covers 0.1.0-rc.23.** Native features retain their documented platform limits while stable-release validation continues. Since 0.1.0-rc.19 the Web entries are no longer experimental and follow the same release-candidate status as the native entries; publication does not complete Mavis integration or establish native/Web parity for every API.
+**This guide covers 0.1.0-rc.24.** Native features retain their documented platform limits while stable-release validation continues. Since 0.1.0-rc.19 the Web entries are no longer experimental and follow the same release-candidate status as the native entries; publication does not complete Mavis integration or establish native/Web parity for every API.
 
 RC.6 includes [continuous Web motion](./web-dynamic), with values, followers and drag/snap, plus [numeric mappings, geometry refresh and vertical scroll](./web-support).
 
