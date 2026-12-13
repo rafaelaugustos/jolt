@@ -18,13 +18,13 @@ import {
   rigChannels as channels,
   resolveRigDefinition,
   rigDestination,
-  limitRigTrack,
   type RigChannel as Channel,
   type RigDefinition,
   type RigPart,
   type RigSocket,
   type RigTransform,
 } from '../core/rig.js'
+import { limitRigTrack } from '../core/rig-limit.js'
 export type { RigDefinition, RigPart, RigSocket, RigTransform } from '../core/rig.js'
 export interface Rig {
   readonly disposed: boolean

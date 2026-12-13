@@ -4,7 +4,7 @@ import type { ValueSystem } from './features/values.js'
 
 import type { ListChanges } from '../core/list-changes.js'
 
-import { limitRigTrack } from '../core/rig.js'
+import { limitRigTrack } from '../core/rig-limit.js'
 import type { WebRig } from './rig.js'
 import type { MotionBehaviors } from '../core/motion-behaviors.js'
 
@@ -20,7 +20,8 @@ import type { WebItemsAnimation } from './items.js'
 import type { WebMotionStates } from './motion-states.js'
 import { ContextTimers } from './timers.js'
 import { composePrepared, type TimelineAnimation } from '../core/sequence.js'
-import { sequenceSteps, type WebStep, type WebTimelineStep } from './sequence.js'
+import type { WebStep, WebTimelineStep } from './sequence.js'
+import { sequenceSteps } from './sequence-steps.js'
 
 import {
   registerPlayback,

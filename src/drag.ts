@@ -16,13 +16,8 @@ import {
 import { toView } from './animate.js'
 import { DEFAULT_FRICTION } from './decay.js'
 import { DragInput } from './drag-input.js'
-import {
-  clampDrag,
-  resistDrag,
-  resumeDrag,
-  solveDragRelease,
-  type DragCurve,
-} from './drag-physics.js'
+import { clampDrag, solveDragRelease, type DragCurve } from './drag-physics.js'
+import { resistDrag, resumeDrag } from './core/drag-resistance.js'
 import {
   baseValue,
   currentValue,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { delayPlans, prepareArrival } from '../../src/web/plan.js'
+import { delayPlans, prepareArrival } from '../../src/web/arrival.js'
 import type { WebAnimation } from '../../src/web/public.js'
 import { createViewportEntrance } from '../../src/web/viewport.js'
 import { arrival } from '../../test/fixtures/viewport-arrival.js'

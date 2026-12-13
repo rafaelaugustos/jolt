@@ -14,8 +14,7 @@ import {
   type Uses,
   type HostFeatures,
 } from './interaction.js'
-import { assertDragSpace } from './drag.js'
-import { identityTransform } from './geometry.js'
+import { assertDragSpace, identityTransform } from './geometry.js'
 import { bounded } from './surface-effect.js'
 import type { PlatformHost } from './platform-host.js'
 import type { FrameTask } from './scheduler.js'

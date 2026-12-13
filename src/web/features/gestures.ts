@@ -6,10 +6,10 @@ import {
   dragOptions,
   createDrag,
   dragPlans,
-  assertDragSpace,
   dragCurve,
 } from '../drag.js'
 import { type WebDropZoneOptions, createDropZones } from '../drop-zones.js'
+import { assertDragSpace } from '../geometry.js'
 import { type WebGesturesOptions, createGestures } from '../gestures.js'
 import { prepare } from '../plan.js'
 import {

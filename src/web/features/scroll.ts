@@ -1,5 +1,5 @@
 import { gestures } from './gestures.js'
-import { prepareArrival, delayPlans } from '../plan.js'
+import { prepareArrival, delayPlans } from '../arrival.js'
 import { type WebRuntime, clone } from '../runtime.js'
 import { type WebScrollHeaderOptions, createScrollHeader } from '../scroll-header.js'
 import { ElementScrollRange, type WebElementScrollRange } from '../scroll-range.js'

@@ -4,16 +4,12 @@ import { cancelPressContact } from './press.js'
 import type { FrameScheduler, FrameTask } from './scheduler.js'
 import { finite, type WebMotionValue } from './value.js'
 import { DEFAULT_FRICTION } from '../core/decay.js'
-import {
-  resistDrag,
-  resumeDrag,
-  dragDestination,
-  type DragCurve,
-} from '../core/drag-physics.js'
+import { dragDestination, type DragCurve } from '../core/drag-physics.js'
+import { resistDrag, resumeDrag } from '../core/drag-resistance.js'
 import type { Plan } from './plan.js'
 import type { PlaybackAnimation } from './types.js'
 import type { SpringParams } from '../core/spring.js'
-import { renderedAncestors, identityTransform, translationTransform } from './geometry.js'
+import { renderedAncestors } from './geometry.js'
 
 export interface WebDragOptions {
   axis?: 'x' | 'y' | 'both'
@@ -188,35 +184,6 @@ export function dragPlans(
       reverse: false,
     },
   }))
-}
-
-/** Validate only ancestors participating in this rendered coordinate space. */
-export function assertDragSpace(
-  target: HTMLElement,
-  baselineIdentity: boolean,
-  translatedAncestors: boolean | ((node: Element) => boolean) = false,
-) {
-  if (!baselineIdentity)
-    throw new TypeError('Drag requires an identity static CSS transform baseline.')
-  const view = target.ownerDocument.defaultView!
-  for (const node of renderedAncestors(target)) {
-    const css = view.getComputedStyle(node)
-    if (
-      (css.zoom && css.zoom !== '1' && css.zoom !== 'normal') ||
-      css.perspective !== 'none' ||
-      (node !== target &&
-        !identityTransform(node, css) &&
-        !(
-          translationTransform(node, css) &&
-          (typeof translatedAncestors === 'function'
-            ? translatedAncestors(node)
-            : translatedAncestors)
-        ))
-    )
-      throw new TypeError(
-        'Drag does not support transformed or zoomed ancestors inside its rendered coordinate root. Use an untransformed drag surface inside a modal dialog/popover, or remove the affecting transform.',
-      )
-  }
 }
 
 interface DragAdapter {
