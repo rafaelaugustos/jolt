@@ -1,4 +1,5 @@
-import { call, use, type WebMotion } from '../context.js'
+import type { WebMotion } from '../context.js'
+import { call, use } from '../engine.js'
 import { sharedLayout as sharedLayoutInLayout } from '../features/layout.js'
 import type { WebSharedLayoutOptions, WebSharedLayout } from '../shared-layout.js'
 

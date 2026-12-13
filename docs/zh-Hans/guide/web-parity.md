@@ -19,6 +19,8 @@ const scope = motion.scope()
 
 ## 有限重力运动 {#gravity}
 
+重力运行在[完整引擎](./web-runtime#full-engine)上：请先调用 `fullEngine(motion)`，除非其他功能入口已经引入了它。
+
 `animate()` 为 `x`、`y` 和数值 motion value 支持 `type: 'gravity'`。它复用原生有限弹道编译器：朝向终点的正加速度、`[0, 1)` 范围内的恢复系数、带符号的显式或继承速度、单个终点、延迟/重复和独立图层。暂停、恢复、跳转、停止、减少动态效果与事务验证遵循现有播放规则。暂停的动画传递零速度。这与多物体 `physicsWorld()` API 是独立功能。
 
 ```ts

@@ -33,6 +33,17 @@ describe('Web feature entries', () => {
     )
   })
 
+  it('keeps the full engine out of the core', async () => {
+    const modules = await bundled(
+      "import { createWebRuntime, sequence } from './src/web/public.ts'\nconst motion = createWebRuntime(document)\nmotion.scope().animate(document.body, { x: 1 }, 'smooth')\nsequence(motion, [])",
+    )
+    expect(modules).not.toContain('src/web/runtime.ts')
+    expect(modules).not.toContain('src/web/engine.ts')
+    expect(
+      modules.filter((name) => name.startsWith('src/web/interpreter/')),
+    ).toHaveLength(3)
+  })
+
   it.each(entries)('%s pulls in no other entry', async (entry) => {
     const modules = await bundled(`export * from './src/web/entries/${entry}.ts'`)
     expect(modules.filter((name) => name.startsWith('src/web/entries/'))).toEqual([

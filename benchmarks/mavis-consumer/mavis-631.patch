@@ -383,11 +383,41 @@ index 3c85e39b..c7892326 100644
      ...rest,
      ...(destination ? { to: destination } : {}),
    })
+diff --git a/packages/web/src/motion-context.ts b/packages/web/src/motion-context.ts
+index 59de7672..010baaa9 100644
+--- a/packages/web/src/motion-context.ts
++++ b/packages/web/src/motion-context.ts
+@@ -1,5 +1,6 @@
+ import { inject, type InjectionKey } from 'vue'
+ import { createWebRuntime, type WebRuntime } from '@rafaelaugusto/jolt/web'
++import { fullEngine } from '@rafaelaugusto/jolt/web/engine'
+ 
+ export interface WebMotionContext {
+   acquire(document: Document): { runtime: WebRuntime; release(): void }
+@@ -13,7 +14,11 @@ export function createMotionContext(): WebMotionContext {
+     acquire(document) {
+       if (current && current.document !== document)
+         throw new Error('A motion region cannot span documents.')
+-      const context = (current ??= { document, runtime: createWebRuntime(document), users: 0 })
++      const context = (current ??= {
++        document,
++        runtime: fullEngine(createWebRuntime(document)),
++        users: 0,
++      })
+       context.users++
+       let released = false
+       return {
 diff --git a/packages/web/src/motion-region.ts b/packages/web/src/motion-region.ts
-index 24b977d9..eaf35663 100644
+index 24b977d9..7f76bec0 100644
 --- a/packages/web/src/motion-region.ts
 +++ b/packages/web/src/motion-region.ts
-@@ -12,6 +12,11 @@ import type { WebRuntime } from '@rafaelaugusto/jolt/web'
+@@ -8,10 +8,16 @@ import { createMotionContext, motionContextKey, useMotionContext } from './motio
+ import { isComponentMotionRegion } from '@getcortexlabs/mavis-core/vue'
+ import { webSurfaceTarget } from './motion-surface.js'
+ import { webScrollElement } from './scroll-motion.js'
+-import type { WebRuntime } from '@rafaelaugusto/jolt/web'
++import { sequence, type WebRuntime } from '@rafaelaugusto/jolt/web'
++import { timeline } from '@rafaelaugusto/jolt/web/timeline'
  import { useConnectedMotion } from './connected-motion.js'
  import { webCollectionMotion } from './collection-motion.js'
  import { webPlatformMotion } from './platform-motion.js'
@@ -399,7 +429,7 @@ index 24b977d9..eaf35663 100644
  
  const regions = new WeakMap<MotionRegionAdapter, { target: HTMLElement; runtime: WebRuntime }>()
  export function webRegion(adapter: MotionRegionAdapter) {
-@@ -44,7 +49,7 @@ function regionAdapter(runtime: WebRuntime, target: HTMLElement): MotionRegionAd
+@@ -44,13 +50,13 @@ function regionAdapter(runtime: WebRuntime, target: HTMLElement): MotionRegionAd
    const adapter: MotionRegionAdapter = {
      // Jolt owns the Vue flush boundary and bounded leaving copies, including interruption.
      animateLayout: (change, { transition, ...options }) =>
@@ -408,7 +438,15 @@ index 24b977d9..eaf35663 100644
      ...webPlatformMotion(runtime, target, resolve),
      ...webCollectionMotion(runtime, target, resolve),
      sequence: (items) =>
-@@ -58,7 +63,8 @@ function regionAdapter(runtime: WebRuntime, target: HTMLElement): MotionRegionAd
+-      runtime.sequence(steps(items) as unknown as Parameters<WebRuntime['sequence']>[0]),
++      sequence(runtime, steps(items) as unknown as Parameters<typeof sequence>[1]),
+     timeline: (items) =>
+-      runtime.timeline(steps(items) as unknown as Parameters<WebRuntime['timeline']>[0]),
++      timeline(runtime, steps(items) as unknown as Parameters<typeof timeline>[1]),
+     states(targets, definitions, options) {
+       const timing = (
+         input: import('@getcortexlabs/mavis-core/experimental').MotionStateTransition | undefined,
+@@ -58,7 +64,8 @@ function regionAdapter(runtime: WebRuntime, target: HTMLElement): MotionRegionAd
          const { targets, ...transition } = input ?? {}
          return { ...transition, ...targets }
        }
@@ -418,7 +456,7 @@ index 24b977d9..eaf35663 100644
          Object.fromEntries(
            Object.entries(targets).map(([name, surface]) => [name, surface && resolve(surface)]),
          ),
-@@ -94,7 +100,7 @@ function regionAdapter(runtime: WebRuntime, target: HTMLElement): MotionRegionAd
+@@ -94,7 +101,7 @@ function regionAdapter(runtime: WebRuntime, target: HTMLElement): MotionRegionAd
      },
      kind: 'web',
      viewportEnter(surfaces, options) {
@@ -427,7 +465,7 @@ index 24b977d9..eaf35663 100644
          keyframes: options.frames ?? { opacity: [0, 1], y: [20, 0] },
          transition: {
            ...(options.transition?.type === 'gravity'
-@@ -124,7 +130,7 @@ function regionAdapter(runtime: WebRuntime, target: HTMLElement): MotionRegionAd
+@@ -124,7 +131,7 @@ function regionAdapter(runtime: WebRuntime, target: HTMLElement): MotionRegionAd
        }
      },
      sharedLayout(options) {
@@ -436,7 +474,7 @@ index 24b977d9..eaf35663 100644
        return {
          get active() {
            return control.active
-@@ -136,7 +142,7 @@ function regionAdapter(runtime: WebRuntime, target: HTMLElement): MotionRegionAd
+@@ -136,7 +143,7 @@ function regionAdapter(runtime: WebRuntime, target: HTMLElement): MotionRegionAd
        }
      },
      diagnostics(options) {

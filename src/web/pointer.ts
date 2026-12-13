@@ -4,7 +4,7 @@ import type { WebReadableValue } from './value.js'
 import type { WebSpringOptions } from './spring-value.js'
 import { pointerPoint, resolvePointerOptions } from '../core/pointer.js'
 import { renderedAncestors } from './geometry.js'
-import { use } from './context.js'
+import { use } from './engine.js'
 import { motionValue, springValue } from './features/values.js'
 
 export interface WebPointerOptions {

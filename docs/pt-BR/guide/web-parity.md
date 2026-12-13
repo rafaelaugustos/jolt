@@ -19,6 +19,8 @@ const scope = motion.scope()
 
 ## Gravidade finita {#gravity}
 
+A gravidade roda no [motor completo](./web-runtime#full-engine): chame `fullEngine(motion)` antes, a menos que outra entrada de recurso já o tenha trazido.
+
 `animate()` aceita `type: 'gravity'` em `x`, `y` e valores numéricos de movimento. Usa o mesmo compilador balístico finito do nativo: aceleração positiva em direção ao destino, restituição em `[0, 1)`, velocidade explícita ou herdada com sinal, um destino, atrasos/repetições e camadas independentes. Pausa, retomada, busca, interrupção, movimento reduzido e validação transacional seguem as regras existentes. Uma animação pausada transmite velocidade zero. Este recurso é separado de `physicsWorld()`.
 
 ```ts

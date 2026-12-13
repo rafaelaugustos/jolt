@@ -11,8 +11,11 @@ function context() {
   const scopes = new Set<WebMotionScope>()
   const runtime = {
     scope(setup?: (scope: WebMotionScope) => void) {
-      const scope = createWebScope(runtime as WebRuntime, owners, () =>
-        scopes.delete(scope),
+      const scope = createWebScope(
+        runtime as WebRuntime,
+        { engine: runtime as WebRuntime },
+        owners,
+        () => scopes.delete(scope),
       )
       scopes.add(scope)
       try {

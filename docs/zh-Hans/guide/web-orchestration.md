@@ -44,7 +44,10 @@ motion.stop(x, { layer: 'accent' })
 两种 API 都接受绝对位置、表示上一个步骤启动的 `<`、以及相对视觉到达时间的有符号偏移。后续目标在准备时应用第一个绝对关键帧；null 和相对值在启动时解析。负偏移需要 animate/decay 的到达预测。Factory 在 JavaScript 线程执行并返回动画；准备失败会拒绝完成承诺并取消其拥有的工作。
 
 ```ts
-const scene = scope.timeline([
+import { sequence } from '@rafaelaugusto/jolt/web'
+import { timeline } from '@rafaelaugusto/jolt/web/timeline'
+
+const scene = timeline(scope, [
   [card, { x: 240 }, { duration: 1400 }],
   [x, [0, 1], { duration: 1400, at: '<' }],
   { at: 800, run: () => scope.animate(badge, 'fadeIn') },
@@ -53,7 +56,7 @@ scene.pause()
 scene.play()
 await scene.finished
 
-const steps = scope.sequence([
+const steps = sequence(scope, [
   [card, 'fadeInUp'],
   [badge, 'fadeIn', { at: '-100' }],
   () => decay(scope, card, { x: 400 }, { snap: [0, 240] }),
@@ -62,7 +65,7 @@ const steps = scope.sequence([
 steps.stop()
 ```
 
-`sequence()` 提供顺序、重叠播放与 stop。`timeline()` 还接受数值元组和可控制 factory，同时暂停当前参与者及未来启动。它只恢复自己暂停的子动画。文档隐藏时间不计入未来调度，手动暂停在重新显示后仍然有效。取消会阻止待启动的 factory。作用域暂停时取消 sequence、暂停 timeline。命令式组没有 seek；声明式拖动进度应使用 `seekableTimeline()`。在参与者明确之前，时长可能未知或无限。
+来自 `/web` 的 `sequence()` 在核心上运行；来自 `/web/timeline` 的 `timeline()` 会引入完整引擎。`sequence()` 提供顺序、重叠播放与 stop。`timeline()` 还接受数值元组和可控制 factory，同时暂停当前参与者及未来启动。它只恢复自己暂停的子动画。文档隐藏时间不计入未来调度，手动暂停在重新显示后仍然有效。取消会阻止待启动的 factory。作用域暂停时取消 sequence、暂停 timeline。命令式组没有 seek；声明式拖动进度应使用 `seekableTimeline()`。在参与者明确之前，时长可能未知或无限。
 
 <Clip name="web-orchestration-groups-chromium" caption="macOS Chromium：暂停会保留未来检查点，恢复后按剩余时间启动。第二次运行展示重叠步骤，取消移除后续工作。" />
 

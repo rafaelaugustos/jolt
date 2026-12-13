@@ -102,6 +102,8 @@ Web watch(element,id) 读取计算后的 transform/opacity；track(playback,id) 
 
 ## 路径与切线方向
 
+在 Web 上，路径运行在[完整引擎](./web-runtime#full-engine)上：请先调用 `fullEngine(motion)`，除非其他功能入口已经引入了它。
+
 `scope.animate(card, { path: 'M0 0 C40 -150 160 90 190 -80', orient: true }, { duration: 2600, ease: 'linear' })` 在原生和 Web 共享几何与进度轨道。单位为 DIP/CSS 像素及角度。暂停、seek、重复、反向、重复间隔、减少动态效果和替换使用常规控制；Web sequence 与可拖动时间线也支持路径。
 
 初始相对 m 基于当前姿态，绝对 M 选择声明的起点。不要把 path 与显式 x/y 或切线方向与 rotate 混用。替换为普通弹簧可继承采样位置/速度；显式不连续路径不保证切线或速度连续。
@@ -123,6 +125,8 @@ Web 支持角度单位的 rotateX/Y。顺序为初始 2D 变换、平移、rotat
 <Clip :autoplay="false" name="interaction-depth-web" caption="Chromium：真实浏览器输入；检查器使用软件 WebGL。 轴旋转、seek 与替换；Web 在父级显式设置 perspective。" />
 
 ## 阴影与深度
+
+在 Web 上，阴影通道运行在[完整引擎](./web-runtime#full-engine)上：请先调用 `fullEngine(motion)`，除非其他功能入口已经引入了它。
 
 Web 支持 shadowOpacity、shadowRadius、带符号的 X/Y 偏移，以及仅 Web 的 shadowColor。只拥有一个无 spread 外部 box-shadow；inset、多阴影和非零 spread 会在替换动画前报错。从 none 或兼容阴影开始；颜色 alpha 与阴影 opacity 相乘。
 

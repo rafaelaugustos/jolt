@@ -1,6 +1,7 @@
 import { action, element, tile, type Experiment } from './types'
 import { dropZones } from '../../../../../src/web/entries/gestures.js'
 import { withTimelineCues } from '../../../../../src/web/entries/timeline.js'
+import { fullEngine } from '../../../../../src/web/entries/engine.js'
 
 export const interactionExperiments: Experiment[] = [
   {
@@ -104,7 +105,7 @@ export const interactionExperiments: Experiment[] = [
     id: 'motion-path',
     family: 'motion',
     guide: 'interaction-depth',
-    apis: ['animate'],
+    apis: ['animate', 'fullEngine'],
     title: ['Follow a path', 'Seguir um caminho', 'Seguir una ruta', '沿路径移动'],
     hint: [
       'Local coordinates and tangent orientation.',
@@ -112,8 +113,9 @@ export const interactionExperiments: Experiment[] = [
       'Coordenadas locales y orientación tangente.',
       '局部坐标与切线方向。',
     ],
-    code: `scope.animate(card, { path: 'M0 0 C40 -90 120 90 160 0', orient: true }, { duration: 2400 })`,
+    code: `fullEngine(scope)\nscope.animate(card, { path: 'M0 0 C40 -90 120 90 160 0', orient: true }, { duration: 2400 })`,
     mount(ctx) {
+      fullEngine(ctx.scope)
       const card = tile(ctx)
       card.style.marginLeft = '-130px'
       return {
@@ -164,7 +166,7 @@ export const interactionExperiments: Experiment[] = [
     id: 'shadow-channels',
     family: 'effects',
     guide: 'interaction-depth',
-    apis: ['animate'],
+    apis: ['animate', 'fullEngine'],
     title: ['Move the shadow', 'Mover a sombra', 'Mover la sombra', '阴影动画'],
     hint: [
       'One outer shadow; signed offsets and coordinated color.',
@@ -172,8 +174,9 @@ export const interactionExperiments: Experiment[] = [
       'Una sombra exterior; desplazamientos con signo y color coordinado.',
       '单个外阴影；有符号偏移与协调颜色。',
     ],
-    code: `card.style.boxShadow = '0 4px 8px rgba(0,0,0,.2)'\nscope.animate(card, { shadowOpacity: .7, shadowRadius: 18, shadowOffsetX: -12, shadowOffsetY: 22 }, { duration: 1600 })`,
+    code: `fullEngine(scope)\ncard.style.boxShadow = '0 4px 8px rgba(0,0,0,.2)'\nscope.animate(card, { shadowOpacity: .7, shadowRadius: 18, shadowOffsetX: -12, shadowOffsetY: 22 }, { duration: 1600 })`,
     mount(ctx) {
+      fullEngine(ctx.scope)
       const card = tile(ctx)
       card.style.boxShadow = '0 4px 8px rgba(0,0,0,.2)'
       let phase = false

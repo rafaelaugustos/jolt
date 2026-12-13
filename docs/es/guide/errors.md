@@ -579,6 +579,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jdfkq5y">JDFKQ5Y</span> | enabled must be boolean. |
 | <span id="jdghzkq">JDGHZKQ</span> | … lost its target. |
 | <span id="jdgsmqz">JDGSMQZ</span> | Replay time must increase within its duration. |
+| <span id="jdivigo">JDIVIGO</span> | Progress must be between 0 and 1. |
 | <span id="jdj8srq">JDJ8SRQ</span> | Shape animation exceeds the sampled geometry budget. Simplify the path or curve. |
 | <span id="jdk2ioj">JDK2IOJ</span> | This view already owns a shape. Dispose it first. |
 | <span id="jdke6br">JDKE6BR</span> | Invalid SVG path at character …. |
@@ -828,6 +829,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jkfiu3l">JKFIU3L</span> | Cannot follow a disposed spring value. |
 | <span id="jkhi1gv">JKHI1GV</span> | Plot samples need finite timestamps/values, null gaps and known events. |
 | <span id="jkhip1a">JKHIP1A</span> | Desktop arrival feedback takes a haptic style. |
+| <span id="jkjdes7">JKJDES7</span> | … runs on the full Web engine. Call fullEngine(runtime) from @rafaelaugusto/jolt/web/engine first. |
 | <span id="jkjv3e8">JKJV3E8</span> | Track an application-owned playback before editing it. |
 | <span id="jkk0zjc">JKK0ZJC</span> | Sample x, y or opacity. |
 | <span id="jklw1me">JKLW1ME</span> | Parameter "…" has no value. |
@@ -926,6 +928,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jnby3us">JNBY3US</span> | rubberband must be boolean. |
 | <span id="jnc6m58">JNC6M58</span> | Invalid reorder axis, activation delay or edge scrolling. |
 | <span id="jnd0hkj">JND0HKJ</span> | Resource already adopted with a different lifetime. |
+| <span id="jnd1pw8">JND1PW8</span> | A preset needs a nonempty name. |
 | <span id="jndxby6">JNDXBY6</span> | Can't set "…". |
 | <span id="jndz3uv">JNDZ3UV</span> | Modal spring physics must be finite. |
 | <span id="jnh81xa">JNH81XA</span> | A numeric map needs 2–1024 finite input/output pairs. |
@@ -944,6 +947,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jnsnojg">JNSNOJG</span> | … must be positive and finite. |
 | <span id="jnstvws">JNSTVWS</span> | Drag snap must be an array or x/y arrays. |
 | <span id="jnswtn2">JNSWTN2</span> | Target events require a spring motion. |
+| <span id="jntcsnb">JNTCSNB</span> | Invalid transition. |
 | <span id="jnu540l">JNU540L</span> | onStatus must be a function. |
 | <span id="jnuf2xt">JNUF2XT</span> | A shared identity must be a nonempty string. |
 | <span id="jnvm3vr">JNVM3VR</span> | Property runtime is disposed. |
@@ -1341,6 +1345,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jy3uy5d">JY3UY5D</span> | Intrinsic size motion uses an interruptible trajectory, not a repeating or seekable timeline. |
 | <span id="jy46fen">JY46FEN</span> | Expanded and compact titles must be distinct. |
 | <span id="jy4xm9u">JY4XM9U</span> | Unknown shared layout content mode. |
+| <span id="jy515sw">JY515SW</span> | Expected a preset definition. |
 | <span id="jy5641j">JY5641J</span> | Invalid shape cap, join or fill rule. |
 | <span id="jy5ao8h">JY5AO8H</span> | Use a flat linear list or regular vertical grid with uniform spans and forward layout. |
 | <span id="jy5sdzo">JY5SDZO</span> | Rig parts must use distinct elements. |

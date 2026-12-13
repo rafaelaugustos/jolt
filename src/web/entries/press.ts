@@ -1,4 +1,5 @@
-import { call, use, type WebMotion } from '../context.js'
+import type { WebMotion } from '../context.js'
+import { call, use } from '../engine.js'
 import { press as pressInPress } from '../features/press.js'
 import type { WebPressOptions, WebPress } from '../press.js'
 import type { Values } from '../types.js'

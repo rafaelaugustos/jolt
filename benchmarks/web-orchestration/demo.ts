@@ -1,5 +1,6 @@
 import {
   createWebRuntime,
+  sequence,
   type WebAnimation,
   type TimelineAnimation,
 } from '../../src/web/public.js'
@@ -7,6 +8,7 @@ import { playbackProgress, bind, motionValue } from '../../src/web/entries/value
 import { drawPath } from '../../src/web/entries/stroke.js'
 import { decay } from '../../src/web/entries/physics.js'
 import { motionStates } from '../../src/web/entries/states.js'
+import { timeline } from '../../src/web/entries/timeline.js'
 
 export function demo(mode: string) {
   const motion = createWebRuntime(document, { reducedMotion: 'never' }),
@@ -268,7 +270,7 @@ export function demo(mode: string) {
     button('timeline', 'Start timeline', () => {
       reset()
       say('Timeline running · checkpoint scheduled at 1.5 seconds')
-      group = scope.timeline([
+      group = timeline(scope, [
         [first, { x: [0, 400] }, { duration: 3200, ease: 'linear' }],
         {
           at: 1500,
@@ -286,7 +288,7 @@ export function demo(mode: string) {
     button('sequence', 'Play overlapping sequence', () => {
       reset()
       say('Sequence: lead, overlapping future, then finale')
-      const sequence = scope.sequence([
+      const steps = sequence(scope, [
         [first, { x: [0, 400] }, { duration: 1800 }],
         [second, { x: [0, 280], opacity: [0.2, 1] }, { duration: 1200, at: '-600' }],
         () => {
@@ -294,7 +296,7 @@ export function demo(mode: string) {
           return scope.animate(third, { x: 160, opacity: 1 }, 'bouncy')
         },
       ])
-      void sequence.finished.then((done) =>
+      void steps.finished.then((done) =>
         say(done ? 'Sequence completed' : 'Sequence cancelled'),
       )
     })

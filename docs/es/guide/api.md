@@ -39,11 +39,12 @@ Todas las entradas públicas del paquete y lo que cada una exporta en runtime. L
 - [`@rafaelaugusto/jolt/rig`](./native-composition) — `rig2d`.
 - [`@rafaelaugusto/jolt/blur`](./blur) — `blur`.
 - [`@rafaelaugusto/jolt/glass`](./glass) — `GlassContainer`, `GlassView`, `supportsLiquidGlass`.
-- [`@rafaelaugusto/jolt/web`](./web-runtime) — `createPreset`, `createWebRuntime`, `cubicBezier`, `drawingLimits`, `gestureRelations`, `listTransferOptions`, `listTransferScroll`, `origamiSpring`, `presets`, `resolveListTarget`, `springs`. El runtime lleva el núcleo (`animate`, `set`, `stop`, `sequence`, `timeline`, `scope`, `configure`, `observeGeometry`); cada otra capacidad es una función de las entradas siguientes que recibe primero el runtime o un scope.
+- [`@rafaelaugusto/jolt/web`](./web-runtime) — `createPreset`, `createWebRuntime`, `cubicBezier`, `drawingLimits`, `gestureRelations`, `listTransferOptions`, `listTransferScroll`, `origamiSpring`, `presets`, `resolveListTarget`, `sequence`, `springs`. El runtime lleva el núcleo (`animate`, `set`, `stop`, `scope`, `configure`, `observeGeometry`); cada otra capacidad es una función de las entradas siguientes que recibe primero el runtime o un scope. Las capas, trayectorias de movimiento, gravedad, sombras y `repeatDelay` necesitan el [motor completo](./web-runtime#full-engine).
 - [`@rafaelaugusto/jolt/web/blur`](./web-surfaces) — `blur`.
 - [`@rafaelaugusto/jolt/web/bottom-sheet`](./web-platforms) — `bottomSheet`.
 - [`@rafaelaugusto/jolt/web/diagnostics`](./web-interactions) — `diagnostics`.
 - [`@rafaelaugusto/jolt/web/effects`](./web-effects) — `conceal`, `confetti`, `gradient`, `gradientText`, `imageEffect`, `liquid`, `loader`, `particles`, `reveal`, `shimmer`, `symbolEffect`.
+- [`@rafaelaugusto/jolt/web/engine`](./web-runtime#full-engine) — `fullEngine`.
 - [`@rafaelaugusto/jolt/web/gestures`](./web-gestures) — `drag`, `dropZones`, `gestures`, `pointerFollow`.
 - [`@rafaelaugusto/jolt/web/glass`](./web-parity) — `glass`.
 - [`@rafaelaugusto/jolt/web/haptics`](./web-parity) — `haptic`.
@@ -64,7 +65,7 @@ Todas las entradas públicas del paquete y lo que cada una exporta en runtime. L
 - [`@rafaelaugusto/jolt/web/states`](./portable-composition) — `motionBehaviors`, `motionStates`.
 - [`@rafaelaugusto/jolt/web/stroke`](./web-orchestration) — `drawPath`.
 - [`@rafaelaugusto/jolt/web/text`](./web-effects) — `animateText`, `rollTo`.
-- [`@rafaelaugusto/jolt/web/timeline`](./web-visual) — `seekableTimeline`, `withTimelineCues`.
+- [`@rafaelaugusto/jolt/web/timeline`](./web-visual) — `seekableTimeline`, `timeline`, `withTimelineCues`.
 - [`@rafaelaugusto/jolt/web/values`](./web-dynamic) — `bind`, `motionValue`, `playbackProgress`, `springValue`.
 - [`@rafaelaugusto/jolt/web/zoom`](./web-parity) — `zoomable`.
 - [`@rafaelaugusto/jolt/web/vue`](./web-vue) — `JoltTransitionGroup`, `createViewportEnterDirective`, `useReducedMotion`, `useShape`, `useWebMotion`.

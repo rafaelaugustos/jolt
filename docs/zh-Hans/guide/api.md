@@ -39,11 +39,12 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 - [`@rafaelaugusto/jolt/rig`](./native-composition) — `rig2d`。
 - [`@rafaelaugusto/jolt/blur`](./blur) — `blur`。
 - [`@rafaelaugusto/jolt/glass`](./glass) — `GlassContainer`、`GlassView`、`supportsLiquidGlass`。
-- [`@rafaelaugusto/jolt/web`](./web-runtime) — `createPreset`、`createWebRuntime`、`cubicBezier`、`drawingLimits`、`gestureRelations`、`listTransferOptions`、`listTransferScroll`、`origamiSpring`、`presets`、`resolveListTarget`、`springs`。运行时只包含核心（`animate`、`set`、`stop`、`sequence`、`timeline`、`scope`、`configure`、`observeGeometry`）；其他功能都是下列入口中的函数，第一个参数是运行时或作用域。
+- [`@rafaelaugusto/jolt/web`](./web-runtime) — `createPreset`、`createWebRuntime`、`cubicBezier`、`drawingLimits`、`gestureRelations`、`listTransferOptions`、`listTransferScroll`、`origamiSpring`、`presets`、`resolveListTarget`、`sequence`、`springs`。运行时只包含核心（`animate`、`set`、`stop`、`scope`、`configure`、`observeGeometry`）；其他功能都是下列入口中的函数，第一个参数是运行时或作用域。图层、运动路径、重力、阴影和 `repeatDelay` 需要[完整引擎](./web-runtime#full-engine)。
 - [`@rafaelaugusto/jolt/web/blur`](./web-surfaces) — `blur`。
 - [`@rafaelaugusto/jolt/web/bottom-sheet`](./web-platforms) — `bottomSheet`。
 - [`@rafaelaugusto/jolt/web/diagnostics`](./web-interactions) — `diagnostics`。
 - [`@rafaelaugusto/jolt/web/effects`](./web-effects) — `conceal`、`confetti`、`gradient`、`gradientText`、`imageEffect`、`liquid`、`loader`、`particles`、`reveal`、`shimmer`、`symbolEffect`。
+- [`@rafaelaugusto/jolt/web/engine`](./web-runtime#full-engine) — `fullEngine`。
 - [`@rafaelaugusto/jolt/web/gestures`](./web-gestures) — `drag`、`dropZones`、`gestures`、`pointerFollow`。
 - [`@rafaelaugusto/jolt/web/glass`](./web-parity) — `glass`。
 - [`@rafaelaugusto/jolt/web/haptics`](./web-parity) — `haptic`。
@@ -64,7 +65,7 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 - [`@rafaelaugusto/jolt/web/states`](./portable-composition) — `motionBehaviors`、`motionStates`。
 - [`@rafaelaugusto/jolt/web/stroke`](./web-orchestration) — `drawPath`。
 - [`@rafaelaugusto/jolt/web/text`](./web-effects) — `animateText`、`rollTo`。
-- [`@rafaelaugusto/jolt/web/timeline`](./web-visual) — `seekableTimeline`、`withTimelineCues`。
+- [`@rafaelaugusto/jolt/web/timeline`](./web-visual) — `seekableTimeline`、`timeline`、`withTimelineCues`。
 - [`@rafaelaugusto/jolt/web/values`](./web-dynamic) — `bind`、`motionValue`、`playbackProgress`、`springValue`。
 - [`@rafaelaugusto/jolt/web/zoom`](./web-parity) — `zoomable`。
 - [`@rafaelaugusto/jolt/web/vue`](./web-vue) — `JoltTransitionGroup`、`createViewportEnterDirective`、`useReducedMotion`、`useShape`、`useWebMotion`。

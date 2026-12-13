@@ -335,6 +335,7 @@
           "origamiSpring",
           "presets",
           "resolveListTarget",
+          "sequence",
           "springs"
         ]
       },
@@ -369,6 +370,11 @@
           "shimmer",
           "symbolEffect"
         ]
+      },
+      {
+        "entry": "./web/engine",
+        "file": "src/web/entries/engine.ts",
+        "exports": ["fullEngine"]
       },
       {
         "entry": "./web/gestures",
@@ -473,7 +479,7 @@
       {
         "entry": "./web/timeline",
         "file": "src/web/entries/timeline.ts",
-        "exports": ["seekableTimeline", "withTimelineCues"]
+        "exports": ["seekableTimeline", "timeline", "withTimelineCues"]
       },
       {
         "entry": "./web/values",
@@ -585,10 +591,8 @@
       "refresh",
       "release",
       "scope",
-      "sequence",
       "set",
-      "stop",
-      "timeline"
+      "stop"
     ],
     "nativeKeyframes": [
       "backgroundColor",
@@ -3016,6 +3020,16 @@
       ]
     },
     {
+      "entry": "./web",
+      "symbol": "sequence",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "sequence",
+      "contract": "Web core function: takes the runtime or a motion scope as its first argument and runs on the core without the full engine. Moved from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/sequence.ts", "benchmarks/web-core/core.spec.ts"]
+    },
+    {
       "entry": "./appkit",
       "symbol": "animateLayout",
       "webStatus": "platform-specific",
@@ -3931,6 +3945,16 @@
       "evidence": ["src/web/entries/effects.ts", "test/web-entries.spec.mjs"]
     },
     {
+      "entry": "./web/engine",
+      "symbol": "fullEngine",
+      "nativeStatus": "browser-only",
+      "webStatus": "published",
+      "counterpart": "fullEngine",
+      "contract": "Browser-specific: attaches the full Web engine to a runtime that runs on the core, for layers, motion paths, gravity, shadows and repeatDelay. Native has one engine. Added in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/engine.ts", "benchmarks/web-core/core.spec.ts"]
+    },
+    {
       "entry": "./web/gestures",
       "symbol": "drag",
       "nativeStatus": "published",
@@ -4323,6 +4347,16 @@
       "webStatus": "published",
       "counterpart": "withTimelineCues",
       "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
+      "issues": [631],
+      "evidence": ["src/web/entries/timeline.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/timeline",
+      "symbol": "timeline",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "timeline",
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and brings in the full engine. Moved from the runtime object in #631.",
       "issues": [631],
       "evidence": ["src/web/entries/timeline.ts", "test/web-entries.spec.mjs"]
     },

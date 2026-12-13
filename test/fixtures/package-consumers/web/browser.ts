@@ -3,10 +3,12 @@ import { createMotionInspector, springCode } from '@rafaelaugusto/jolt/web/inspe
 import { recordInteraction, replayInteraction } from '@rafaelaugusto/jolt/web/testing'
 import {
   createWebRuntime,
+  sequence,
   type WebAnimation,
   type WebRuntime,
   type WebElementScrollRange,
 } from '@rafaelaugusto/jolt/web'
+import { fullEngine } from '@rafaelaugusto/jolt/web/engine'
 import { press } from '@rafaelaugusto/jolt/web/press'
 import {
   scrollLinked,
@@ -34,7 +36,11 @@ import {
   drag as webDrag,
   gestures,
 } from '@rafaelaugusto/jolt/web/gestures'
-import { withTimelineCues, seekableTimeline } from '@rafaelaugusto/jolt/web/timeline'
+import {
+  withTimelineCues,
+  seekableTimeline,
+  timeline,
+} from '@rafaelaugusto/jolt/web/timeline'
 import { drawPath } from '@rafaelaugusto/jolt/web/stroke'
 import {
   motionValue,
@@ -136,6 +142,7 @@ function typeBoundary(context: WebRuntime) {
   effects.dispose()
   // @ts-expect-error Diagnostics are internal, not part of the package API.
   context.inspect(surface)
+  fullEngine(context)
   context.animate(surface, { rotateX: 20, rotateY: -30, shadowRadius: 12 })
   context.animate(surface, { path: 'M0 0 L20 20', orient: true })
   const drop = dropZones(effects, surface, { targets: [{ id: 'zone', target: child }] })
@@ -172,7 +179,7 @@ function typeBoundary(context: WebRuntime) {
   // @ts-expect-error State endpoints cannot be keyframe arrays.
   motionStates(context, { card: surface }, { open: { card: { x: [0, 100] } } })
   // @ts-expect-error Timeline factories must return playable animation handles.
-  context.timeline([() => context.sequence([])])
+  timeline(context, [() => sequence(context, [])])
   // @ts-expect-error Scroll requires explicit numeric keyframes.
   scrollLinked(context, document, surface, { x: 20 }, { range: [0, 100] })
 }
@@ -330,18 +337,18 @@ document.getElementById('orchestration')!.addEventListener('click', async () => 
     ease: 'linear',
   })
   const progress = playbackProgress(scope, valueAnimation)
-  const sequence = scope.sequence([
+  const steps = sequence(scope, [
     () => valueAnimation,
     () => decay(scope, probe, { y: 100 }, { snap: [30] }),
   ])
-  const sequenceDone = await sequence.finished
+  const sequenceDone = await steps.finished
   const states = motionStates(
     scope,
     { card: probe },
     { open: { card: { scale: 1.2 } }, closed: { card: { scale: 1 } } },
     { transition: { duration: 40 } },
   )
-  const group = scope.timeline([
+  const group = timeline(scope, [
     { at: 0, run: () => scope.animate(probe, { opacity: 1 }, { duration: 40 }) },
     [value, 80, { duration: 0 }],
   ])

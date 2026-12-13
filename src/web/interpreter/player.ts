@@ -1,0 +1,507 @@
+import type { CurveDescription, MotionDescription } from '../../core/description.js'
+import { staggerDelay } from '../../core/stagger.js'
+import { curveOf, length, merged, segment, type Frame, type Segment } from './curve.js'
+
+export const transforms = [
+  'x',
+  'y',
+  'rotate',
+  'rotateY',
+  'rotateX',
+  'scaleX',
+  'scaleY',
+] as const
+export const isTransform = (property: string) =>
+  (transforms as readonly string[]).includes(property)
+const groupOf = (property: string) => (isTransform(property) ? 'transform' : property)
+const STEP = 1000 / 60
+
+const unit = (property: string) =>
+  /^(opacity|scale)/.test(property) ? '' : /^rotate/.test(property) ? 'deg' : 'px'
+export const cssValue = (property: string, value: Frame) =>
+  typeof value === 'number' ? value + unit(property) : value
+export const cssName = (property: string) =>
+  property.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase())
+
+function mix(property: string, a: Frame, b: Frame, f: number): Frame {
+  if (typeof a === 'number' && typeof b === 'number') return a + (b - a) * f
+  if (a === b || !f) return a
+  if (f === 1) return b
+  return /olor/.test(property)
+    ? `color-mix(in oklab, ${b} ${Math.min(100, Math.max(0, f * 100))}%, ${a})`
+    : `calc(${cssValue(property, a)} * ${1 - f} + ${cssValue(property, b)} * ${f})`
+}
+
+/**
+ * Colors in a non-legacy form, so the browser interpolates them in premultiplied
+ * OKLab like the engine and native platforms, rather than in gamma-encoded sRGB.
+ */
+const paint = (property: string, value: string) =>
+  /olor/.test(property) ? `color-mix(in oklab, ${value}, ${value})` : value
+
+function valueOf(property: string, segment: Segment, time: number): Frame {
+  if (segment.at) return segment.at(time)
+  const { frames } = segment
+  const position = segment.progress(time) * (frames.length - 1)
+  const index = Math.min(frames.length - 2, Math.max(0, Math.floor(position)))
+  return mix(property, frames[index]!, frames[index + 1]!, position - index)
+}
+
+export interface Run {
+  origin: number
+  /** Run time while paused. */
+  held?: number
+  length: number
+  /** Run time when every spring looks done. */
+  arrival: number
+  arrived: boolean
+  arrive?: () => void
+  lives: Set<Live>
+  interrupted: boolean
+  settled: boolean
+  timer?: ReturnType<typeof setTimeout>
+  done(completed: boolean): void
+}
+
+export interface Live {
+  run: Run
+  surface: Surface
+  property: string
+  segment: Segment
+  curve: CurveDescription
+}
+
+export interface Channel {
+  lives: Live[]
+  rest: Frame
+}
+
+export interface Surface {
+  element: HTMLElement
+  channels: Map<string, Channel>
+  animations: Map<string, Animation>
+  baseline: string
+  /** Inline values from before the first write, by CSS name. */
+  original: Map<string, string>
+}
+
+export interface PlayOptions {
+  curves?: Readonly<Record<string, CurveDescription>>
+  delay?: number
+  slowdown?: number
+  /** Transforms jump to their final values. */
+  reduced?: boolean
+}
+
+const runTime = (run: Run, time: number) => run.held ?? time - run.origin
+
+export type Player = ReturnType<typeof createPlayer>
+
+export function createPlayer(document: Document) {
+  const view = document.defaultView!
+  const surfaces = new Map<HTMLElement, Surface>()
+  const now = () => view.performance.now()
+
+  function surfaceOf(element: HTMLElement) {
+    let surface = surfaces.get(element)
+    if (!surface) {
+      const transform = view.getComputedStyle(element).transform
+      surface = {
+        element,
+        channels: new Map(),
+        animations: new Map(),
+        baseline: transform === 'none' ? '' : transform,
+        original: new Map(),
+      }
+      surfaces.set(element, surface)
+    }
+    return surface
+  }
+
+  function channelOf(surface: Surface, property: string) {
+    let channel = surface.channels.get(property)
+    if (!channel) {
+      const computed = view
+        .getComputedStyle(surface.element)
+        .getPropertyValue(cssName(property))
+      const rest = isTransform(property)
+        ? +property.startsWith('scale')
+        : /olor/.test(property)
+          ? computed
+          : parseFloat(computed) || 0
+      surface.channels.set(property, (channel = { lives: [], rest }))
+    }
+    return channel
+  }
+
+  function valueAt(surface: Surface, property: string, time: number) {
+    const channel = surface.channels.get(property)
+    let live: Live | undefined
+    for (const candidate of channel?.lives ?? [])
+      if (runTime(candidate.run, time) >= candidate.segment.start) live = candidate
+    // Before its delay ends, a motion holds its first frame, as its effect fills backwards.
+    live ??= channel?.lives[0]
+    if (!live) return { value: channel?.rest ?? +property.startsWith('scale'), speed: 0 }
+    const local = Math.max(0, runTime(live.run, time) - live.segment.start)
+    return {
+      value: valueOf(property, live.segment, local),
+      speed: local < length(live.segment) ? (live.segment.speed?.(local) ?? 0) : 0,
+    }
+  }
+
+  function arrive(run: Run) {
+    if (run.arrived) return
+    run.arrived = true
+    run.arrive?.()
+  }
+
+  function settle(run: Run) {
+    if (run.lives.size || run.settled) return
+    run.held ??= runTime(run, now())
+    run.settled = true
+    clearTimeout(run.timer)
+    arrive(run)
+    run.done(!run.interrupted)
+  }
+
+  function remove(live: Live, interrupted: boolean) {
+    const channel = live.surface.channels.get(live.property)!
+    channel.lives = channel.lives.filter((candidate) => candidate !== live)
+    live.run.lives.delete(live)
+    if (interrupted) live.run.interrupted = true
+    settle(live.run)
+  }
+
+  /** Retire lives that ended or that a later life replaced. */
+  function prune(surface: Surface, time: number) {
+    for (const [property, channel] of surface.channels) {
+      const started = channel.lives.map(
+        (live) => runTime(live.run, time) >= live.segment.start,
+      )
+      for (const [index, live] of [...channel.lives].entries()) {
+        if (started.slice(index + 1).some(Boolean)) remove(live, true)
+        else if (
+          live.run.held === undefined &&
+          runTime(live.run, time) - live.segment.start >= length(live.segment)
+        ) {
+          channel.rest = valueAt(surface, property, time).value
+          remove(live, false)
+        }
+      }
+    }
+  }
+
+  function pose(surface: Surface, value: (property: string) => Frame, depth: boolean) {
+    const [x, y, rotate, rotateY, rotateX, scaleX, scaleY] = transforms.map((property) =>
+      cssValue(property, value(property)),
+    )
+    return `${surface.baseline} translate(${x}, ${y}) rotate(${rotate})${
+      depth ? ` rotateY(${rotateY}) rotateX(${rotateX})` : ''
+    } scale(${scaleX}, ${scaleY})`.trim()
+  }
+
+  function css(surface: Surface, group: string, time: number, depth: boolean) {
+    return group === 'transform'
+      ? pose(surface, (property) => valueAt(surface, property, time).value, depth)
+      : String(cssValue(group, valueAt(surface, group, time).value))
+  }
+
+  function write(surface: Surface, group: string, value: string) {
+    const name = cssName(group),
+      style = surface.element.style
+    if (!surface.original.has(name))
+      surface.original.set(name, style.getPropertyValue(name))
+    style.setProperty(name, value)
+  }
+
+  function render(surface: Surface, group: string) {
+    const time = now()
+    prune(surface, time)
+    surface.animations.get(group)?.cancel()
+    surface.animations.delete(group)
+    const properties =
+      group === 'transform'
+        ? transforms.filter((property) => surface.channels.has(property))
+        : [group]
+    const lives = properties.flatMap((property) => surface.channels.get(property)!.lives)
+    const depth =
+      group === 'transform' &&
+      ['rotateX', 'rotateY'].some(
+        (property) =>
+          surface.channels.get(property)?.lives.length ||
+          surface.channels.get(property)?.rest,
+      )
+    const name = group
+    const first = lives[0]
+    const moving = lives.filter((live) => live.run.held === undefined)
+    if (!first || !moving.length) {
+      write(surface, group, css(surface, group, time, depth))
+      return
+    }
+    const timing = (live: Live) => {
+      const { start, duration, repeat, alternate, offsets, easings } = live.segment
+      return [start, duration, repeat, alternate, offsets, easings].join()
+    }
+    let keyframes: Keyframe[]
+    let options: KeyframeEffectOptions
+    let startTime = first.run.origin
+    if (
+      lives.every((live) => live.run === first.run && timing(live) === timing(first)) &&
+      properties.every((property) => surface.channels.get(property)!.lives.length <= 1) &&
+      first.run.held === undefined
+    ) {
+      const { segment } = first
+      const frame = (property: string, index: number) =>
+        lives.find((live) => live.property === property)?.segment.frames[index] ??
+        valueAt(surface, property, time).value
+      keyframes = segment.offsets.map((offset, index) => ({
+        [name]:
+          group === 'transform'
+            ? pose(surface, (property) => frame(property, index), depth)
+            : paint(group, String(cssValue(group, segment.frames[index]!))),
+        offset,
+        easing: segment.easings[index] ?? 'linear',
+      }))
+      options = {
+        delay: segment.start,
+        duration: segment.duration,
+        iterations: segment.repeat + 1,
+        direction: segment.alternate ? 'alternate' : 'normal',
+      }
+    } else {
+      const ends = moving.map(
+        (live) => live.run.origin + live.segment.start + length(live.segment),
+      )
+      const finite = ends.filter(Number.isFinite)
+      const end = finite.length < ends.length ? time + 2000 : Math.max(time, ...finite)
+      const span = end - time
+      const count = Math.max(1, Math.min(600, Math.ceil(span / STEP)))
+      keyframes = Array.from({ length: count + 1 }, (_, index) => ({
+        [name]: paint(group, css(surface, group, time + (index / count) * span, depth)),
+        offset: index / count,
+      }))
+      options = { duration: span }
+      startTime = time
+    }
+    const animation = surface.element.animate(keyframes, { ...options, fill: 'both' })
+    animation.startTime = startTime
+    surface.animations.set(group, animation)
+    animation.finished.then(
+      () => {
+        if (surface.animations.get(group) !== animation || gone(surface)) return
+        const at = now()
+        prune(surface, at)
+        if (properties.some((property) => surface.channels.get(property)!.lives.length))
+          render(surface, group)
+        else {
+          write(surface, group, css(surface, group, at, depth))
+          surface.animations.delete(group)
+          animation.cancel()
+        }
+      },
+      () => {},
+    )
+  }
+
+  function refresh(lives: Iterable<Live>) {
+    const groups = new Map<Surface, Set<string>>()
+    for (const live of lives) {
+      const set = groups.get(live.surface) ?? new Set()
+      groups.set(live.surface, set.add(groupOf(live.property)))
+    }
+    for (const [surface, set] of groups) for (const group of set) render(surface, group)
+  }
+
+  const groups = (surface: Surface) =>
+    new Set(
+      [...surface.channels]
+        .filter(([, channel]) => channel.lives.length)
+        .map(([property]) => groupOf(property)),
+    )
+
+  function arm(run: Run) {
+    clearTimeout(run.timer)
+    if (run.settled || run.held !== undefined) return
+    const time = runTime(run, now())
+    if (time >= run.arrival) arrive(run)
+    const next = run.arrived ? run.length : run.arrival
+    if (Number.isFinite(next))
+      run.timer = setTimeout(
+        () => {
+          for (const surface of new Set([...run.lives].map((live) => live.surface))) {
+            if (gone(surface)) continue
+            const busy = groups(surface)
+            prune(surface, now())
+            const still = groups(surface)
+            // Settle on the timer, not on the next frame, so a resolved handle reads the end.
+            for (const group of busy) if (!still.has(group)) render(surface, group)
+          }
+          arm(run)
+        },
+        Math.max(0, next - time) + 1,
+      )
+  }
+
+  /** Stop lives where they are; their values become the rest. */
+  function halt(lives: readonly Live[]) {
+    const time = now()
+    for (const live of lives) {
+      const channel = live.surface.channels.get(live.property)
+      if (!channel?.lives.includes(live)) continue
+      channel.rest = valueAt(live.surface, live.property, time).value
+      remove(live, true)
+    }
+    refresh(lives)
+  }
+
+  function play(
+    elements: readonly HTMLElement[],
+    motion: MotionDescription,
+    options: PlayOptions,
+    done: (completed: boolean) => void,
+  ): Run {
+    const { curves = {}, slowdown = 1 } = options
+    const base = curveOf(motion.transition, curves)
+    const time = now()
+    const run: Run = {
+      origin: time,
+      length: 0,
+      arrival: 0,
+      arrived: false,
+      lives: new Set(),
+      interrupted: false,
+      settled: false,
+      done,
+    }
+    const created: Live[] = []
+    for (const surface of [...surfaces.values()]) gone(surface)
+    elements.forEach((element, index) => {
+      const surface = surfaceOf(element)
+      const stagger = motion.stagger as number | { each: number } | undefined
+      const offset =
+        (options.delay ?? 0) +
+        staggerDelay(stagger as never, index, elements.length) * slowdown
+      for (const [property, value] of Object.entries(motion.keyframes)) {
+        const override = motion.properties?.[property]
+        const curve = merged(base, override ? curveOf(override, curves) : undefined)
+        const start = offset + ((curve.delay as number | undefined) ?? 0) * slowdown
+        const channel = channelOf(surface, property)
+        const current = valueAt(surface, property, time + start)
+        if (!start) for (const live of [...channel.lives]) remove(live, true)
+        const frames: Frame[] = []
+        for (const [i, frame] of (Array.isArray(value) ? value : [null, value]).entries())
+          frames.push(
+            frame === null
+              ? i
+                ? frames[i - 1]!
+                : current.value
+              : motion.relative &&
+                  typeof frame === 'number' &&
+                  typeof current.value === 'number'
+                ? current.value + frame
+                : (frame as Frame),
+          )
+        const live: Live = {
+          run,
+          surface,
+          property,
+          curve,
+          segment: segment(
+            property,
+            options.reduced && isTransform(property) ? { duration: 0 } : curve,
+            frames,
+            start,
+            current.speed,
+            slowdown,
+          ),
+        }
+        channel.lives.push(live)
+        run.lives.add(live)
+        created.push(live)
+        run.length = Math.max(run.length, start + length(live.segment))
+        run.arrival = Math.max(run.arrival, start + live.segment.arrival)
+      }
+    })
+    refresh(created)
+    arm(run)
+    settle(run)
+    return run
+  }
+
+  function pause(run: Run) {
+    if (run.settled || run.held !== undefined) return
+    run.held = now() - run.origin
+    arm(run)
+    refresh(run.lives)
+  }
+
+  function resume(run: Run) {
+    if (run.settled || run.held === undefined) return
+    run.origin = now() - run.held
+    run.held = undefined
+    arm(run)
+    refresh(run.lives)
+  }
+
+  function seek(run: Run, time: number) {
+    if (run.settled) return
+    if (run.held !== undefined) run.held = time
+    else run.origin = now() - time
+    arm(run)
+    refresh(run.lives)
+  }
+
+  function stop(run: Run, properties?: readonly string[]) {
+    halt(
+      [...run.lives].filter((live) => !properties || properties.includes(live.property)),
+    )
+  }
+
+  function stopElement(element: HTMLElement, properties?: readonly string[]) {
+    const surface = surfaces.get(element)
+    if (!surface) return
+    halt(
+      [...surface.channels]
+        .filter(([property]) => !properties || properties.includes(property))
+        .flatMap(([, channel]) => channel.lives),
+    )
+  }
+
+  /** Release a surface whose element left the document. */
+  const gone = (surface: Surface) =>
+    !surface.element.isConnected && (release(surface.element), true)
+
+  /**
+   * Cancel every effect and put the element's own inline styles back. A silent
+   * release leaves the runs unsettled, for the full engine to continue them.
+   */
+  function release(element: HTMLElement, silent = false) {
+    const surface = surfaces.get(element)
+    if (!surface) return
+    surfaces.delete(element)
+    for (const channel of surface.channels.values())
+      for (const live of channel.lives)
+        if (!silent) remove(live, true)
+        else if (live.run.lives.delete(live) && !live.run.lives.size) {
+          live.run.settled = true
+          clearTimeout(live.run.timer)
+        }
+    for (const animation of surface.animations.values()) animation.cancel()
+    for (const [name, value] of surface.original) element.style.setProperty(name, value)
+  }
+
+  return {
+    now,
+    surfaces,
+    play,
+    pause,
+    resume,
+    seek,
+    stop,
+    stopElement,
+    release,
+    valueAt,
+    runTime,
+    settle,
+  }
+}

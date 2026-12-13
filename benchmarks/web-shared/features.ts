@@ -25,6 +25,8 @@ import * as rig from '../../src/web/entries/rig.js'
 import * as zoom from '../../src/web/entries/zoom.js'
 import * as property from '../../src/web/entries/property.js'
 import * as diagnostics from '../../src/web/entries/diagnostics.js'
+import * as engine from '../../src/web/entries/engine.js'
+import { sequence } from '../../src/web/sequence.js'
 
 /** Every Web feature entry, for fixture pages driven from Playwright. */
 export const features = {
@@ -55,6 +57,8 @@ export const features = {
   ...zoom,
   ...property,
   ...diagnostics,
+  ...engine,
+  sequence,
 }
 
 declare global {

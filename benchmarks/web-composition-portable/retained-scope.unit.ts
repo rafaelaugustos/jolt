@@ -3,7 +3,7 @@ import { createWebScope, type WebMotionResource } from '../../src/web/scope.js'
 import type { WebRuntime } from '../../src/web/runtime.js'
 
 function owner(owners = new WeakMap<WebMotionResource, object>()) {
-  return createWebScope({} as WebRuntime, owners, vi.fn())
+  return createWebScope({} as WebRuntime, {}, owners, vi.fn())
 }
 
 describe('Web retained ownership', () => {

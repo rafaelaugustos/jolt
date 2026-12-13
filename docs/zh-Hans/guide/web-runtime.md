@@ -24,15 +24,18 @@ RC.6 包含[Web 连续动画](./web-dynamic)：数值、跟随弹簧及拖动/�
 
 ## 支持的动画 {#supported-motion}
 
-`x`、`y` 使用 CSS 像素，`rotate` 使用度，`scaleX`/`scaleY` 使用倍率，`opacity` 限制在 0–1。`scale` 展开为两个轴；显式轴设置优先。固定目标弹簧、tween、数值关键帧、兼容的内置/自定义 preset、逐属性过渡、delay 和 stagger 均使用现有编译器。原生数值配方可共享，而无需导入原生运行时。
+`x`、`y` 使用 CSS 像素，`rotate` 使用度，`scaleX`/`scaleY` 使用倍率，`opacity` 限制在 0–1。`scale` 展开为两个轴；显式轴设置优先。核心还能为 `color`、`backgroundColor`、边框颜色与宽度以及圆角半径制作动画。固定目标弹簧、tween、带 `times` 和分段 `ease` 的关键帧、内置/自定义 preset、逐属性过渡、delay、stagger 和重复都在核心上播放，依据的是每次调用的可移植运动描述。原生数值配方可共享，而无需导入原生运行时。
 
 每个运行时属于一个 document。配置、preset、所有权 token、效果和清理资源均属于该上下文。两个上下文不能同时控制同一元素。Web 入口可以在没有 DOM 时导入；创建运行时需要支持 WAAPI 的活动 document。没有全局 driver 注册。
 
 ```ts
 // 已发布的 Web 入口。
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { fullEngine } from '@rafaelaugusto/jolt/web/engine'
 
 const motion = createWebRuntime(document)
+// 图层运行在完整引擎上。
+fullEngine(motion)
 motion.set(card, { scale: 1.1 })
 const move = motion.animate(card, { x: 240, opacity: 1 }, 'snappy')
 motion.animate(card, { scale: 0.96 }, { layer: 'press', duration: 120 })
@@ -48,7 +51,7 @@ motion.dispose()
 
 ## 核心与功能入口 {#feature-entries}
 
-`createWebRuntime()` 返回核心：`animate`、`set`、`stop`、`sequence`、`timeline`、`scope`、`configure`、`definePreset`、`release`、`dispose`、`refresh`、`observeGeometry`、`reducedMotion` 和 `onReducedMotion`。其他功能都是各自入口中的函数（见 [API 参考](./api#entries)），第一个参数是运行时或作用域。作用域仍然拥有它创建的资源。页面只为导入的入口付出体积：一次 `animate()` 调用打包后为 30.8 KB gzip，而运行时包含全部功能时为 134 KB。
+`createWebRuntime()` 返回核心：`animate`、`set`、`stop`、`scope`、`configure`、`definePreset`、`release`、`dispose`、`refresh`、`observeGeometry`、`reducedMotion` 和 `onReducedMotion`。同一入口还导出 `sequence(motion, steps)`。核心把每次调用转换为可移植的运动描述，并用 WAAPI 和 `linear()` 缓动播放，没有帧循环。一次 `animate()` 调用打包后为 9.8 KB gzip，完整引擎为 30.8 KB，而运行时包含全部功能时为 134 KB。其他功能都是各自入口中的函数（见 [API 参考](./api#entries)），第一个参数是运行时或作用域。作用域仍然拥有它创建的资源。
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
@@ -56,7 +59,7 @@ import { press } from '@rafaelaugusto/jolt/web/press'
 import { bind, motionValue } from '@rafaelaugusto/jolt/web/values'
 
 const motion = createWebRuntime(document)
-motion.animate(card, { opacity: [0, 1], y: [12, 0] }, 'gentle')
+motion.animate(card, { opacity: [0, 1], y: [12, 0] }, 'smooth')
 press(motion, button, { scale: 0.96 })
 motion.scope((scope) => {
   const x = motionValue(scope, 0)
@@ -64,9 +67,26 @@ motion.scope((scope) => {
 })
 ```
 
+### 完整引擎 {#full-engine}
+
+运行时或其作用域首次使用某个功能入口时，会引入完整引擎，运行时随后在引擎上继续运行。正在运动的元素从当前值继续：弹簧保留速度，tween 在剩余时间内缓出，循环开始新的周期，待执行的延迟保留剩余部分。句柄、preset、作用域和几何观察都会迁移，因此为核心编写的代码无需修改。
+
+引擎还能播放核心不包含的内容：[图层](./layers)、运动路径与路径变形、重力、阴影、椭圆圆角半径、`repeatDelay`、触觉反馈以及 `animate()` 中的运动值。在核心上使用这些选项会抛出提及 `fullEngine()` 的错误。没有其他入口引入引擎时，可以自行引入：
+
+```ts
+import { fullEngine } from '@rafaelaugusto/jolt/web/engine'
+
+fullEngine(motion)
+motion.animate(card, { scale: 0.96 }, { layer: 'press', duration: 120 })
+```
+
+使用功能入口的页面会同时包含两者：核心在引擎之上增加约 7 KB gzip。
+
 ### 升级 {#upgrading}
 
 把每个方法调用改为对应函数：`motion.reorder(list, options)` 改为 `reorder(motion, list, options)`，`scope.drag(card)` 改为 `drag(scope, card)`。框架适配器保留 `animate`、`press` 及其指令。Vue 的 `useWebMotion()` 助手去掉了 `press`、`animateSize` 和 `animateLayout`；改为把 `motion.scope()` 传给这些函数：`press(motion.scope(), el, { scale: 0.96 })`。
+
+`motion.sequence(steps)` 改为来自 `@rafaelaugusto/jolt/web` 的 `sequence(motion, steps)`，`motion.timeline(steps)` 改为来自 `@rafaelaugusto/jolt/web/timeline` 的 `timeline(motion, steps)`；作用域同样作为第一个参数传入。使用图层、运动路径、重力、阴影或 `repeatDelay` 的调用需要先调用 `fullEngine(motion)`，除非其他功能入口已经引入了引擎。
 
 当打包工具把 `process.env.NODE_ENV` 定义为 `"production"` 时，生产构建还会去掉校验消息，只抛出简短的[错误代码](./errors)。
 
@@ -76,17 +96,17 @@ motion.scope((scope) => {
 
 `progress` 覆盖整个有限时间线，包括延迟和重复。暂停时 seek 到 `1` 仍保持暂停，也能向后 seek；恢复播放后才完成。`stop()` 保留当前采样值并使 `finished` 返回 `false`。自然完成保留终值并返回 `true`；局部替换使旧调用在其剩余通道结束后返回 `false`。终止的 handle 不会重新启动。完成时会移除效果和源时钟；终值保留到 `release()` 恢复原始内联样式。释放时保留外部修改过的内联样式。
 
-移出的 target 会自动释放，包括 shadow root 内部的元素。框架 adapter 仍应在生命周期结束时释放表面。`dispose()` 还会移除 observer、偏好监听器和待执行帧。document 时间线未解析时保留姿态，直到激活；`ready` 在激活或释放时完成。正常的有限播放没有库自身的逐帧循环，也不逐帧通过 JavaScript 写入样式。
+移出的 target 会自动释放，包括 shadow root 内部的元素：引擎会立即处理，核心在下一次定时器或调用时处理。框架 adapter 仍应在生命周期结束时释放表面。`dispose()` 还会移除 observer、偏好监听器和待执行帧。在引擎上，document 时间线未解析时保留姿态直到激活，`ready` 在激活或释放时完成；在核心上，`ready` 已经完成。正常的有限播放没有库自身的逐帧循环，也不逐帧通过 JavaScript 写入样式。
 
 ## 时间与减少动态效果 {#timing-and-reduced-motion}
 
 中断会将已解析的源起始时间投影到命令发生时的 document performance 时钟，并使用同一时间戳锚定组合和新播放。位置、速度来自源模型；暂停或待激活运动传递零速度。这避免了在长任务期间使用过时的渲染 tick。浏览器呈现和数值曲线精度分别验证，包括在 WebKit 中繁忙 JavaScript 任务之后以 2,000 px/s 中断的测试。
 
-`reducedMotion: 'user'` 实时跟随浏览器偏好。启用时，活动 transform 通道到达终值，透明度继续播放。关闭后允许未来运动，不重播已结束通道。`'always'`、`'never'` 按上下文覆盖偏好。`timeScale` 只影响未来 track。循环/反向重复支持 0–1,000 次重复，`animate()` 还接受 `repeat: Infinity`（见[无限重复](#endless-repeats)）。每条 track/组合表面的默认准备预算为 6,001 个关键帧，可配置为 2–60,001；超过预算将拒绝整个事务。
+`reducedMotion: 'user'` 实时跟随浏览器偏好。启用时，活动 transform 通道到达终值，透明度继续播放。关闭后允许未来运动，不重播已结束通道。`'always'`、`'never'` 按上下文覆盖偏好。`timeScale` 只影响未来 track。循环/反向重复支持 0–1,000 次重复，`animate()` 还接受 `repeat: Infinity`（见[无限重复](#endless-repeats)）。每条 track/组合表面的默认准备预算为 6,001 个关键帧，可配置为 2–60,001；超过预算将拒绝整个事务。该预算适用于引擎；核心每个 effect 最多采样 600 个关键帧。
 
 ## 无限重复 {#endless-repeats}
 
-`runtime.animate()` 和 scope 的 `animate()` 接受 `repeat: Infinity`，并可搭配 `repeatType` 与 `repeatDelay`。自定义 preset 和数值 `motionValue()` 同样支持。
+`runtime.animate()` 和 scope 的 `animate()` 接受 `repeat: Infinity`，并可搭配 `repeatType`；`repeatDelay` 需要[完整引擎](#full-engine)。自定义 preset 和数值 `motionValue()` 同样支持。
 
 ```ts
 const pulse = motion.animate(
@@ -103,7 +123,7 @@ pulse.stop() // 结束循环；finished 以 false 结束
 
 循环会一直播放，直到调用 `stop()`、其他动画接管其通道、调用 `release()` 或运行时被销毁。这些操作都不会留下循环的 effect、定时器或内联样式：`stop()` 与其他播放一样保持当前采样值，`release()` 恢复原始内联样式。与原生一致，`duration` 为 `Infinity`，读取或设置 `progress` 会抛出 `RangeError`，循环运行期间 `finished` 保持未决。
 
-循环由浏览器播放。运行时在时钟之前准备若干完整周期（最多 30 秒或约 256 个关键帧，且不少于两个周期），并在用完之前通过一个定时器续期；仍然没有帧循环，也没有逐帧样式写入。这些周期计入准备关键帧预算；容纳不下两个周期的循环会被拒绝。文档隐藏时 effect 停在当时的姿态，且不调度定时器。文档恢复可见后，循环从其时钟在此期间到达的相位继续。被挂起的 scope 会把循环保持在当前相位，直到调用 `resume()`。
+循环由浏览器播放。在核心上，各通道时序相同的循环会成为一个无限迭代的 effect；其他循环按两秒窗口采样，每个窗口结束时续期。引擎在时钟之前准备若干完整周期（最多 30 秒或约 256 个关键帧，且不少于两个周期），并在用完之前通过一个定时器续期。两种方式都没有帧循环，也没有逐帧样式写入。在引擎上，这些周期计入准备关键帧预算，容纳不下两个周期的循环会被拒绝；文档隐藏时 effect 停在当时的姿态，且不调度定时器。文档恢复可见后，循环从其时钟在此期间到达的相位继续。被挂起的 scope 会把循环保持在当前相位，直到调用 `resume()`。
 
 启用减少动态效果时，transform 停在第一个关键帧，`finished` 以 `true` 结束。透明度继续循环，与原生一致。在循环播放期间开启该偏好，会以同样方式让其 transform 通道静止。
 

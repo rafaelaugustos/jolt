@@ -44,7 +44,10 @@ motion.stop(x, { layer: 'accent' })
 Ambas APIs aceptan posiciones absolutas, `<` para la activación anterior y offsets con signo desde la llegada visual. Los objetivos futuros reciben su primer fotograma absoluto al preparar; null y valores relativos se resuelven al activar. Los offsets negativos necesitan una previsión animate/decay. Las factories ejecutan en JavaScript y devuelven una animación; los errores rechazan la conclusión y cancelan los recursos propios.
 
 ```ts
-const scene = scope.timeline([
+import { sequence } from '@rafaelaugusto/jolt/web'
+import { timeline } from '@rafaelaugusto/jolt/web/timeline'
+
+const scene = timeline(scope, [
   [card, { x: 240 }, { duration: 1400 }],
   [x, [0, 1], { duration: 1400, at: '<' }],
   { at: 800, run: () => scope.animate(badge, 'fadeIn') },
@@ -53,7 +56,7 @@ scene.pause()
 scene.play()
 await scene.finished
 
-const steps = scope.sequence([
+const steps = sequence(scope, [
   [card, 'fadeInUp'],
   [badge, 'fadeIn', { at: '-100' }],
   () => decay(scope, card, { x: 400 }, { snap: [0, 240] }),
@@ -62,7 +65,7 @@ const steps = scope.sequence([
 steps.stop()
 ```
 
-`sequence()` ofrece orden, superposición y stop. `timeline()` añade tuplas numéricas y factories controlables, pausando participantes y activaciones futuras juntos. Reanuda solo los hijos que pausó. El tiempo oculto no cuenta para la planificación futura; una pausa manual se conserva al volver. Cancelar impide factories pendientes. Los ámbitos cancelan secuencias y pausan timelines al suspender. No hay seek imperativo: use `seekableTimeline()` para escenas declarativas. La duración puede permanecer desconocida o infinita hasta conocer los participantes.
+`sequence()`, de `/web`, se ejecuta en el núcleo; `timeline()`, de `/web/timeline`, trae el motor completo. `sequence()` ofrece orden, superposición y stop. `timeline()` añade tuplas numéricas y factories controlables, pausando participantes y activaciones futuras juntos. Reanuda solo los hijos que pausó. El tiempo oculto no cuenta para la planificación futura; una pausa manual se conserva al volver. Cancelar impide factories pendientes. Los ámbitos cancelan secuencias y pausan timelines al suspender. No hay seek imperativo: use `seekableTimeline()` para escenas declarativas. La duración puede permanecer desconocida o infinita hasta conocer los participantes.
 
 <Clip name="web-orchestration-groups-chromium" caption="Chromium en macOS: la pausa retiene el checkpoint futuro; reanudar respeta el tiempo restante. La segunda ejecución superpone pasos; cancelar elimina trabajo futuro." />
 

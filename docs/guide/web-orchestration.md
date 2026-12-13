@@ -44,7 +44,10 @@ motion.stop(x, { layer: 'accent' })
 Both APIs accept absolute positions, `<` for the previous activation, and signed offsets from visual arrival. Later tuple targets take their first absolute keyframe at preparation; null and relative starts resolve at activation. Negative offsets need an animate/decay arrival forecast. Callback factories execute on the JavaScript thread and must return an animation; failed setup rejects completion and cancels owned work.
 
 ```ts
-const scene = scope.timeline([
+import { sequence } from '@rafaelaugusto/jolt/web'
+import { timeline } from '@rafaelaugusto/jolt/web/timeline'
+
+const scene = timeline(scope, [
   [card, { x: 240 }, { duration: 1400 }],
   [x, [0, 1], { duration: 1400, at: '<' }],
   { at: 800, run: () => scope.animate(badge, 'fadeIn') },
@@ -53,7 +56,7 @@ scene.pause()
 scene.play()
 await scene.finished
 
-const steps = scope.sequence([
+const steps = sequence(scope, [
   [card, 'fadeInUp'],
   [badge, 'fadeIn', { at: '-100' }],
   () => decay(scope, card, { x: 400 }, { snap: [0, 240] }),
@@ -62,7 +65,7 @@ const steps = scope.sequence([
 steps.stop()
 ```
 
-`sequence()` provides ordered/overlapping playback and stop. `timeline()` also accepts numeric tuples and playable factories, and jointly pauses active participants and future launches. It resumes only children it paused. Hidden-document time is excluded from future scheduling; a manually paused timeline stays paused after visibility returns. Cancellation prevents pending factories. Scopes cancel sequences on suspension and pause timelines. There is no imperative group seek: use the existing `seekableTimeline()` for declarative scrubbing. The group can report unknown or infinite duration until its participants are known.
+`sequence()` from `/web` runs on the core; `timeline()` from `/web/timeline` brings in the full engine. `sequence()` provides ordered/overlapping playback and stop. `timeline()` also accepts numeric tuples and playable factories, and jointly pauses active participants and future launches. It resumes only children it paused. Hidden-document time is excluded from future scheduling; a manually paused timeline stays paused after visibility returns. Cancellation prevents pending factories. Scopes cancel sequences on suspension and pause timelines. There is no imperative group seek: use the existing `seekableTimeline()` for declarative scrubbing. The group can report unknown or infinite duration until its participants are known.
 
 <Clip name="web-orchestration-groups-chromium" caption="Chromium on macOS: pause holds the future checkpoint; resume activates it at the remaining time. The second run overlaps sequence steps; cancellation removes future work." />
 

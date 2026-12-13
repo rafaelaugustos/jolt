@@ -102,6 +102,8 @@ Retén el inspector nativo con `scope.resource(() => inspector)`. Web scope.add 
 
 ## Paths y orientación tangente
 
+En la Web, los paths se ejecutan en el [motor completo](./web-runtime#full-engine): llama a `fullEngine(motion)` antes, salvo que otra entrada de capacidad ya lo haya traído.
+
 `scope.animate(card, { path: 'M0 0 C40 -150 160 90 190 -80', orient: true }, { duration: 2600, ease: 'linear' })` comparte geometría y progreso entre nativo/Web. Unidades: DIPs/píxeles CSS y grados. Pause, seek, repeat, reverse, esperas, Reduce Motion y reemplazo conservan el contrato habitual; secuencias y escenas Web también aceptan paths.
 
 Un m inicial relativo suma la pose actual; M absoluto selecciona el origen declarado. No combines path con x/y explícitos ni orientación con rotate. Un resorte normal puede heredar posición/velocidad; un path discontinuo declarado no garantiza continuidad de tangente o velocidad.
@@ -123,6 +125,8 @@ Web acepta rotateX/Y en grados. Orden: baseline 2D, traslación, rotateZ, rotate
 <Clip :autoplay="false" name="interaction-depth-web" caption="Chromium: interacción real; el inspector utiliza WebGL por software. Rotación, seek y reemplazo; Web usa perspectiva explícita del padre." />
 
 ## Sombras y profundidad
+
+En la Web, los canales de sombra se ejecutan en el [motor completo](./web-runtime#full-engine): llama a `fullEngine(motion)` antes, salvo que otra entrada de capacidad ya lo haya traído.
 
 Web soporta shadowOpacity, shadowRadius, offsets X/Y con signo y shadowColor exclusivo de Web. Una sola box-shadow externa sin spread; inset, listas y spread no cero fallan antes de reemplazar. Empieza con none o sombra compatible. Alpha del color multiplica opacidad.
 

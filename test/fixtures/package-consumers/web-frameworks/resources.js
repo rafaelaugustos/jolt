@@ -1,12 +1,15 @@
 import { geometrySetup } from './geometry.js'
 import { characterSetup } from './characters.js'
 import { advancedSetup } from './advanced.js'
-import { createPreset } from '@rafaelaugusto/jolt/web'
+import { createPreset, sequence } from '@rafaelaugusto/jolt/web'
 import { createMotionInspector } from '@rafaelaugusto/jolt/web/inspector'
 import { drag as webDrag, pointerFollow } from '@rafaelaugusto/jolt/web/gestures'
 import { scrollLinked, scrollValue } from '@rafaelaugusto/jolt/web/scroll'
 import { sharedLayout } from '@rafaelaugusto/jolt/web/shared-layout'
-import { withTimelineCues } from '@rafaelaugusto/jolt/web/timeline'
+import {
+  timeline as playTimeline,
+  withTimelineCues,
+} from '@rafaelaugusto/jolt/web/timeline'
 import { bind, motionValue, springValue } from '@rafaelaugusto/jolt/web/values'
 
 /** The actual framework owns this host; its scoped setup owns this adapter-generated scene. */
@@ -71,7 +74,8 @@ export function resourceSetup(scope, host, runtime) {
   }
   on('[data-stagger]', () => {
     reset()
-    const scene = runtime.timeline(
+    const scene = playTimeline(
+      runtime,
       bars.map((bar, index) => [
         bar,
         { opacity: 1, scale: 1 },
@@ -105,7 +109,8 @@ export function resourceSetup(scope, host, runtime) {
   })
   on('[data-sequence]', () => {
     reset()
-    timeline = scope.sequence(
+    timeline = sequence(
+      scope,
       bars.map((bar) => [bar, { opacity: 1, scale: 1 }, { duration: 350 }]),
     )
   })

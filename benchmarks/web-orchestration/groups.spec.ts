@@ -235,8 +235,8 @@ test('scope cancellation stops nested scheduling but leaves unrelated playback a
     const unrelated = rt.animate(other, { x: 100 }, { duration: 1000 })
     unrelated.pause()
     let callbacks = 0
-    const group = scope.timeline([
-      () => scope.timeline([[target, { y: 50 }, { duration: 500 }]]),
+    const group = jolt.timeline(scope, [
+      () => jolt.timeline(scope, [[target, { y: 50 }, { duration: 500 }]]),
       {
         at: 100,
         run: () => {
