@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.1.0-rc.24 (2026-12-13)
+
+- Compile static motion while the app builds. `@rafaelaugusto/jolt/vite` and `@rafaelaugusto/jolt/webpack` turn `v-motion` directives into CSS and static `animate()` calls into a 2.5 KB executor from `@rafaelaugusto/jolt/web/compiled`; dynamic calls keep the runtime. On NativeScript the webpack plugin embeds curve tables that `@rafaelaugusto/jolt/compiled` registers at startup, so static presets are not sampled in the app (#633, #634).
+- Web feature entries no longer pull each other into shared chunks: a code-split page with `scrollLinked` went from 53.3 to 48.1 KB gzip, and the Jolt chunk on a guide page from 83.6 to 50.7 KB (#652).
+- Move sheets, carousels and swipe-to-dismiss rows on the browser's scrolling: `bottomSheet(..., { execution: 'auto' })`, and `carousel()` and `swipeToDismiss()` from `@rafaelaugusto/jolt/web/scroll-snap`. In Chromium and WebKit they kept moving through a 2 s main-thread block. Sheets keep pointer gestures by default; on native scrolling `spring` is unused and gesture relations throw (#635).
+- Describe drags, presses, sheets and swipes as interaction graphs in a motion document and run them with `interaction()` from `@rafaelaugusto/jolt/interaction` and `@rafaelaugusto/jolt/web/interaction`. iOS, Android and the Web step them without calling JavaScript per frame (#636).
+- Draw a dragged view where the platform predicts the finger with `drag(view, { predict: true })` on iOS, Android 6.0+ (with `androidx.input`) and Chromium. Let NativeScript animations request the frame rate their motion needs on iOS 15+ and Android 15+ with `configure({ frameRate: 'motion' })`. Both are opt-in (#637, #638).
+- Record which Android paths keep animating while JavaScript blocks; view properties stay on the main thread (#639).
+- Hydrate the home playground near the viewport, describe the Web feature functions in every guide and give the docs build a 2 GiB heap (#649–#651, #653).
+
 ## 0.1.0-rc.23 (2026-12-13)
 
 - **Breaking:** `createWebRuntime()` returns a core that plays motion through the browser's animation engine. One Web `animate()` call bundles to 9.8 KB gzip, from 133.7 KB. Every other capability is a function in its own entry that takes the runtime or a scope first: `motion.reorder(list)` becomes `reorder(motion, list)` from `@rafaelaugusto/jolt/web/reorder`, and `sequence()` and `timeline()` become functions too. The first feature entry a page uses brings in the full engine and elements already moving carry on from where they are. Layers, motion paths, gravity, shadows and `repeatDelay` need `fullEngine(motion)` from `@rafaelaugusto/jolt/web/engine` when no entry has brought it in. The Vue `useWebMotion()` helper drops `press`, `animateSize` and `animateLayout` (#645, #646).

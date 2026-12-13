@@ -2,7 +2,7 @@
 
 所有值都是字面量的动画可以在应用构建时解析。Jolt 构建插件会把它转换成平台直接播放的形式：Web 上是 CSS 和 `element.animate()`，NativeScript 上是曲线表。动态动画继续使用运行时，因此无需修改代码即可启用插件。
 
-已包含在下一版本的源码中，尚未发布到 npm 包。
+自 **0.1.0-rc.24** 起可用。
 
 <Clip name="compile-web" caption="使用 Vite 插件构建的 Vue 落地页，在 Chromium 中录制，JavaScript 被延迟 2.5 秒。标签仍显示 JavaScript 正在加载时，入场、stagger、悬停和按压已由 CSS 播放；滚动时价格方案通过 view timeline 入场。" />
 <Clip name="compile-native-ios" caption="使用 webpack 插件构建的启动 stagger 测试（fadeInUp，50 行和 200 行），运行在 iOS 27.0 的 iPhone 17 Pro 模拟器上。每条 track 都播放启动时注册的曲线表，应用内没有进行任何采样。" />

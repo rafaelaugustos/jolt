@@ -1,5 +1,15 @@
 # 版本历史
 
+## 0.1.0-rc.24 — 编译动画与原生滚动 {#rc-24}
+
+静态动画现在可以在应用构建时编译。Vite 和 webpack 插件把 `v-motion` 指令编译成 CSS，把静态 `animate()` 调用编译成 2.5 KB 的执行器，因此落地页在 JavaScript 到达之前就能播放入场动画；在 NativeScript 上，静态预设以曲线表的形式发布，启动时不再采样。Web 功能代码现在按能力拆分，页面只打包它实际调用的部分：指南页面中的 Jolt 代码块从 83.6 KB 降到 50.7 KB（gzip）。
+
+Web 底部面板、轮播和滑动删除的行可以交给浏览器自身的滚动来移动，在 Chromium 和 Safari 中主线程被阻塞时仍会继续移动。交互图把拖动、按压、底部面板和滑动描述为数据，并在 iOS、Android 和 Web 上运行，每帧都不调用 JavaScript。拖动可以跟随平台的触摸预测，NativeScript 动画可以请求其运动所需的帧率；两者都需要显式开启。
+
+所有新功能都需要显式开启：除非传入 `execution: 'auto'`，底部面板仍使用指针手势。主线程繁忙和延迟的测量来自 Chromium、WebKit、Android 模拟器和 iOS 模拟器；触摸预测和帧率尚未在 Android 真机上测量。
+
+[编译动画](./compile) · [原生滚动](./web-native-scrolling) · [交互图](./interaction-graphs) · [触摸预测](./drag#prediction) · [帧率](./configure#frame-rate)
+
 ## 0.1.0-rc.23 — 更小的运行时 {#rc-23}
 
 一次 Web `animate()` 调用打包后为 9.8 KB gzip，此前为 134 KB；一次原生调用在 iOS 上为 18.5 KB，在 Android 上为 17.2 KB，此前为 38.9 KB。`createWebRuntime()` 现在借助浏览器的动画引擎在一个小型核心上播放动画，其他每项能力都成为各自入口中的函数。页面用到的第一个入口会引入完整引擎，正在运动的元素从当前位置继续。在 NativeScript 上，每个构建只保留本平台的驱动。

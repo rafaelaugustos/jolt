@@ -2,7 +2,7 @@
 
 Un grafo de interacción describe un gesto como datos: las entradas alimentan valores, los valores mueven propiedades de las vistas y solo los eventos que declaras llegan a tu código. `interaction()` compila una interacción de un documento de movimiento en un programa compacto y lo entrega a un ejecutor por plataforma. iOS lo ejecuta en Objective-C sobre el display link, Android en Java sobre el Choreographer y la Web en el bucle de fotogramas del runtime. El tacto, los resortes, la velocidad al soltar, los puntos de anclaje, los límites, los mapeos y los bindings permanecen en ese ejecutor; JavaScript no se llama en cada fotograma.
 
-Es un candidato de código seguido en #636 y todavía no forma parte de una versión publicada. Las API `press()`, `drag()`, `gestures()` y `bottomSheet()` existentes no cambian; consulta [migración desde las API de sesión](#migration).
+Disponible desde **0.1.0-rc.24**, seguido en #636. Las API `press()`, `drag()`, `gestures()` y `bottomSheet()` existentes no cambian; consulta [migración desde las API de sesión](#migration).
 
 ## Describe la interacción {#document}
 

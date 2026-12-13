@@ -12,14 +12,25 @@ type Marker = {
 // Beta describes API maturity and does not expire with a release badge.
 const markers: Record<string, Marker> = {
   nitro: { status: 'beta', availability: 'published' },
-  compile: { status: 'new', edition: '0.1.0-rc.23', availability: 'source' },
-  'interaction-graphs': { status: 'new', edition: '0.1.0-rc.23', availability: 'source' },
+  compile: { status: 'new', edition: '0.1.0-rc.24', availability: 'published' },
+  'interaction-graphs': {
+    status: 'new',
+    edition: '0.1.0-rc.24',
+    availability: 'published',
+  },
+  configure: { status: 'updated', edition: '0.1.0-rc.24', availability: 'published' },
+  drag: { status: 'updated', edition: '0.1.0-rc.24', availability: 'published' },
+  'web-gestures': {
+    status: 'updated',
+    edition: '0.1.0-rc.24',
+    availability: 'published',
+  },
   'web-runtime': {
     status: 'updated',
     edition: '0.1.0-rc.23',
     availability: 'published',
   },
-  install: { status: 'updated', edition: '0.1.0-rc.23', availability: 'published' },
+  install: { status: 'updated', edition: '0.1.0-rc.24', availability: 'published' },
   'bottom-sheet': {
     status: 'updated',
     edition: '0.1.0-rc.20',
@@ -33,13 +44,13 @@ const markers: Record<string, Marker> = {
   },
   'web-native-scrolling': {
     status: 'new',
-    edition: '0.1.0-rc.23',
-    availability: 'source',
+    edition: '0.1.0-rc.24',
+    availability: 'published',
   },
   'web-platforms': {
     status: 'updated',
-    edition: '0.1.0-rc.23',
-    availability: 'source',
+    edition: '0.1.0-rc.24',
+    availability: 'published',
   },
   'native-properties': {
     status: 'updated',
