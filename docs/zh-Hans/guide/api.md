@@ -22,6 +22,7 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 - [`@rafaelaugusto/jolt/vue`](./vue) — `JoltTransition`、`JoltTransitionGroup`、`install`、`transitionHooks`、`useBinding`、`useKeyboard`、`useMotionScope`、`useMotionValue`、`useReducedMotion`、`useScrollValue`、`useShape`、`vAnimate`、`vGradient`、`vPress`。
 - [`@rafaelaugusto/jolt/engine`](./install#full-engine) — `fullEngine`。
 - [`@rafaelaugusto/jolt/gestures`](./gestures) — `GestureSurface`、`gestureRelations`、`gestures`、`scrollHandoff`。
+- [`@rafaelaugusto/jolt/interaction`](./gestures) — `interaction`。
 - [`@rafaelaugusto/jolt/appkit`](./native-properties#desktop-motion) — `appKitMotion`。
 - [`@rafaelaugusto/jolt/windows`](./native-properties#desktop-motion) — `windowsMotion`。
 - [`@rafaelaugusto/jolt/native`](./native-properties) — `checkNativeProperty`、`mapKitCamera`、`mapKitCoordinate`、`mapLibreCamera`、`mapLibreCoordinate`、`propertyGroup`、`registerNativeProperty`、`sceneKitEnvironmentIntensity`、`sceneKitFieldOfView`、`sceneKitLightColor`、`sceneKitLightIntensity`、`sceneKitMaterialDiffuse`、`sceneKitMaterialEmission`、`sceneKitMaterialTransparency`、`sceneKitPose`、`sceneKitUniform`。

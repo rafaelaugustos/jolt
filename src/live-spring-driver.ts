@@ -96,7 +96,8 @@ function available() {
 }
 /** Native views with live bindings. A view without one has nothing to sync. */
 const boundViews = new WeakMap<object, number>()
-function retainBound(native: object) {
+/** Registers a native view whose live bindings must be reapplied when its layout changes. */
+export function retainBound(native: object) {
   boundViews.set(native, (boundViews.get(native) ?? 0) + 1)
   extensions.live = syncLiveSprings
   let released = false

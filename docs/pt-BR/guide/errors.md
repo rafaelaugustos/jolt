@@ -370,6 +370,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="j8hwab0">J8HWAB0</span> | Element scroll ranges need an untransformed, non-sticky layout anchor and ancestors. Animate a child instead. |
 | <span id="j8idvrb">J8IDVRB</span> | Drag bounds must be ordered. |
 | <span id="j8k7ajp">J8K7AJP</span> | Rebuild the native application for realized-row reorder. |
+| <span id="j8mpnxq">J8MPNXQ</span> | The interaction needs a view for its "…" slot. |
 | <span id="j8mwepw">J8MWEPW</span> | The reveal belongs to another motion context. |
 | <span id="j8nyoct">J8NYOCT</span> | Shared transition was disposed. |
 | <span id="j8o7x4j">J8O7X4J</span> | disabled must be boolean. |
@@ -862,6 +863,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jl41mkd">JL41MKD</span> | Bodies exceed 40% of the host area or do not fit. |
 | <span id="jl4o0ul">JL4O0UL</span> | Targets must be mounted HTML elements in this runtime document. |
 | <span id="jl4tvek">JL4TVEK</span> | Time scale must be a positive finite number, got …. |
+| <span id="jl50u4p">JL50U4P</span> | The "…" handler must be a function. |
 | <span id="jl63fzo">JL63FZO</span> | Motion setup is already registered. |
 | <span id="jl64pm4">JL64PM4</span> | The interaction program is truncated. |
 | <span id="jl6cf58">JL6CF58</span> | Drawing is disposed. |
@@ -895,6 +897,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jm312tc">JM312TC</span> | Expected physics options. |
 | <span id="jm41ohl">JM41OHL</span> | Invalid motion state "…". |
 | <span id="jm4msn4">JM4MSN4</span> | Drawing source exceeds its retained payload budget. |
+| <span id="jm56yke">JM56YKE</span> | Rebuild the native app to run interaction graphs. |
 | <span id="jm5kkr2">JM5KKR2</span> | Batch indices must be nonnegative and unique within each source and destination. |
 | <span id="jm72q45">JM72Q45</span> | Scroll axis must be "x" or "y". |
 | <span id="jm7svnq">JM7SVNQ</span> | Image origin must contain finite local coordinates. |
@@ -918,6 +921,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jmu1340">JMU1340</span> | Expected a valid execution path and a nonnegative fixed rowHeight. |
 | <span id="jmv1ywd">JMV1YWD</span> | Invalid timeline cue policy or cue budget. |
 | <span id="jmx2l0o">JMX2L0O</span> | Seekable scene views must already be loaded. |
+| <span id="jmxilzt">JMXILZT</span> | Interaction options must be an object. |
 | <span id="jmyjmph">JMYJMPH</span> | animateItems needs an array of keyed rows. |
 | <span id="jn0pxw1">JN0PXW1</span> | manual must be boolean. |
 | <span id="jn1kymy">JN1KYMY</span> | Loader … must be a positive finite number. |
@@ -929,6 +933,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jn5so47">JN5SO47</span> | Socket part is detached. |
 | <span id="jn60yfd">JN60YFD</span> | Unknown gradient type. |
 | <span id="jn628h2">JN628H2</span> | Decay snap needs an array or x/y stops. |
+| <span id="jn6ac02">JN6AC02</span> | interaction() needs the views for its slots. |
 | <span id="jn6ofwn">JN6OFWN</span> | to() has … inputs but … outputs; give one output per input. |
 | <span id="jn74vm8">JN74VM8</span> | Layout exit is fadeOut, false, or opacity/x/y/scale. |
 | <span id="jn97wrl">JN97WRL</span> | Decay velocity must be finite. |
@@ -976,9 +981,11 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jo6moto">JO6MOTO</span> | Web runtime is disposed. |
 | <span id="jo758ej">JO758EJ</span> | Drawing item ids must be unique and reference a declared style. |
 | <span id="jo92dun">JO92DUN</span> | The interaction program has an unknown node. |
+| <span id="jobrmka">JOBRMKA</span> | The interaction has no value "…". |
 | <span id="jocyxxd">JOCYXXD</span> | Item identities must be unique. |
 | <span id="joeif6d">JOEIF6D</span> | Web diagnostics require development: true. |
 | <span id="jogcc5y">JOGCC5Y</span> | A path owns x and y; it can't play on a layer. |
+| <span id="jogsu62">JOGSU62</span> | The interaction declares no "…" event. |
 | <span id="joh9aip">JOH9AIP</span> | Native list adapters must own their target, keyed rows, anchor and recycling lifecycle. |
 | <span id="jokhmdt">JOKHMDT</span> | … requires two finite values starting at …. |
 | <span id="joksy3h">JOKSY3H</span> | preserveAnchor requires keys() and an update callback. |
@@ -1274,6 +1281,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jvx6gpy">JVX6GPY</span> | Attachment line color must be #RRGGBB. |
 | <span id="jvxyu1f">JVXYU1F</span> | Scroll axis must be x or y. |
 | <span id="jvyn9j9">JVYN9J9</span> | zoomable() expects a NativeScript Image. |
+| <span id="jvz43ms">JVZ43MS</span> | The pan slot "…" must be a GestureSurface on Android. |
 | <span id="jvz7chj">JVZ7CHJ</span> | A native binding needs a numeric Jolt value. |
 | <span id="jvzsrdk">JVZSRDK</span> | useShape needs an HTMLElement or a component with one root HTMLElement. |
 | <span id="jw04ha1">JW04HA1</span> | Scroll alignment needs two edges: start, center or end. |

@@ -303,6 +303,30 @@ declare namespace org.rafaelaugusto.jolt {
       })
     }
   }
+  class InteractionGraph {
+    static supported(): boolean
+    constructor(
+      packed: string,
+      inputs: native.Array<android.view.View>,
+      previous: native.Array<android.view.View.OnTouchListener | null>,
+      bindings: string,
+      views: native.Array<android.view.View>,
+      reduced: boolean,
+      listener: InteractionGraph.Listener,
+    )
+    getFrames(): number
+    getEvents(): number
+    value(node: number): number
+    setReduced(value: boolean): void
+    setEnabled(value: boolean): void
+    cancel(): void
+    dispose(): void
+  }
+  namespace InteractionGraph {
+    class Listener {
+      constructor(implementation: { onEvent(event: number, value: number): void })
+    }
+  }
   class LiveSpring {
     bindImage(effect: ImageEffect, parameter: string): LiveSpring.Binding
     constructor(
@@ -456,7 +480,7 @@ declare namespace org.rafaelaugusto.jolt {
       image: android.widget.ImageView,
       source: android.graphics.Bitmap | null,
       destination: android.graphics.Bitmap | null,
-      geometry: androidNative.Array<number>,
+      geometry: native.Array<number>,
       mode: number,
       x: number,
       y: number,
@@ -605,12 +629,12 @@ declare namespace org.rafaelaugusto.jolt {
   class NumberRoll {
     constructor(
       view: android.widget.TextView,
-      starts: androidNative.Array<number>,
-      ends: androidNative.Array<number>,
-      previous: androidNative.Array<string>,
+      starts: native.Array<number>,
+      ends: native.Array<number>,
+      previous: native.Array<string>,
       direction: number,
-      times: androidNative.Array<number>,
-      values: androidNative.Array<number>,
+      times: native.Array<number>,
+      values: native.Array<number>,
       duration: number,
       delay: number,
       stagger: number,

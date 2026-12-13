@@ -109,6 +109,11 @@
         "exports": ["GestureSurface", "gestureRelations", "gestures", "scrollHandoff"]
       },
       {
+        "entry": "./interaction",
+        "file": "src/interaction/index.ts",
+        "exports": ["interaction"]
+      },
+      {
         "entry": "./appkit",
         "file": "src/desktop/appkit.ts",
         "exports": [
@@ -2944,6 +2949,22 @@
       "contract": "RC.16 includes Core ListView, linear CollectionView and horizontal Core ScrollView. RC.18 adds forward uniform vertical CollectionView grids. Web accepts a scrollable CSS grid as its sheet scrollView.",
       "issues": [496, 528],
       "evidence": ["src/scroll-handoff.ts", "benchmarks/collection-layouts/README.md"]
+    },
+    {
+      "entry": "./interaction",
+      "symbol": "interaction",
+      "nativeStatus": "pending",
+      "webStatus": "pending",
+      "counterpart": null,
+      "contract": "Declarative interaction graphs from a v1 motion document (#636): pan and press inputs, drags with bounds, rubberband, snap, friction and dismiss release, follow springs, scalar programs and transform/opacity bindings run in one executor; only declared crossing and dismiss events call back. iOS and Android step the graph natively on the live spring clock. Pinch, rotate and scroll inputs and non-transform bindings are refused; Android pan targets must be a GestureSurface.",
+      "issues": [636],
+      "evidence": [
+        "src/interaction/index.ts",
+        "src/core/interaction-graph.ts",
+        "src/core/interaction-core.ts",
+        "test/interaction-native.spec.ts",
+        "benchmarks/interaction-graph-tests/test_interaction_core.py"
+      ]
     },
     {
       "entry": "./appkit",

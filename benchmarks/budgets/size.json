@@ -4,6 +4,7 @@
     "./vue": 69500,
     "./engine": 25700,
     "./gestures": 30400,
+    "./interaction": 18700,
     "./appkit": 43600,
     "./windows": 14500,
     "./native": 32100,

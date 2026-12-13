@@ -155,6 +155,24 @@ declare class JoltGestureSession extends NSObject {
   updateLeftRightTopBottom(left: number, right: number, top: number, bottom: number): void
   dispose(): void
 }
+declare class JoltInteractionGraph extends NSObject {
+  static supported(): boolean
+  static attachInputsBindingsViewsReducedOnEvent(
+    packed: string,
+    inputs: NSArray<UIView>,
+    bindings: string,
+    views: NSArray<UIView>,
+    reduced: boolean,
+    onEvent: (event: number, value: number) => void,
+  ): JoltInteractionGraph
+  readonly frames: number
+  readonly events: number
+  value(node: number): number
+  setReduced(reduced: boolean): void
+  setEnabled(enabled: boolean): void
+  cancel(): void
+  dispose(): void
+}
 declare class JoltGestureLink extends NSObject {
   static connectOtherRelation(
     first: UIGestureRecognizer,
