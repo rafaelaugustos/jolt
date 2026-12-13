@@ -1,11 +1,8 @@
-import {
-  isDecorationProperty,
-  validateDecorationTarget,
-  validateDecorationFrames,
-} from './decoration.js'
+import { isDecorationProperty } from './core/decoration.js'
+import { decorations, extensions, needsEngine } from './extensions.js'
 import { playbackGroup } from './playback-group.js'
 import type { PlaybackAnimation } from './playback.js'
-import { preparePath, type PreparedPath } from './path.js'
+import type { PreparedPath } from './path.js'
 import { View } from '@nativescript/core'
 import {
   isColorProperty,
@@ -27,8 +24,8 @@ import {
 import { getPreset, type PresetName } from './presets.js'
 import type { MotionValue, ValueAnimationOptions } from './motion-value.js'
 import { valueHooks } from './value-hooks.js'
-import { resolveHaptic, type Haptic } from './haptics.js'
-import { layerable } from './mixer.js'
+import { resolveHaptic, type Haptic } from './core/haptic.js'
+import { layerable } from './mixes.js'
 import { isProperty, precision, type Property } from './properties.js'
 import {
   hasCurve,
@@ -116,7 +113,8 @@ export function prepareAnimation(
     const view = toView(target)
     for (const property of Object.keys(keyframes))
       if (isColorProperty(property)) validateColorTarget(view, property)
-      else if (isDecorationProperty(property)) validateDecorationTarget(view, property)
+      else if (isDecorationProperty(property))
+        decorations(property).validateTarget(view, property)
     const plans = plan(keyframes, base, overrides, 0, relative, path, layer)
     return () => {
       if (layer === undefined)
@@ -132,7 +130,8 @@ export function prepareAnimation(
   for (const view of views)
     for (const property of Object.keys(keyframes))
       if (isColorProperty(property)) validateColorTarget(view, property)
-      else if (isDecorationProperty(property)) validateDecorationTarget(view, property)
+      else if (isDecorationProperty(property))
+        decorations(property).validateTarget(view, property)
   const seed = Math.random()
   const plans = views.map((_, index) =>
     plan(
@@ -347,9 +346,20 @@ function prepare(
   options?: AnimateOptions | SpringName,
 ) {
   const prepared = resolveAnimation(animation, options)
+  const { keyframes } = prepared
+  if (prepared.layer !== undefined && !extensions.mix) needsEngine('A layer')
+  if (resolveHaptic(prepared.haptic) && !extensions.haptics)
+    needsEngine('Haptic feedback')
   return {
     ...prepared,
-    path: preparePath(prepared.keyframes, prepared.base, prepared.overrides),
+    path:
+      keyframes?.path === undefined && keyframes?.orient === undefined
+        ? undefined
+        : (extensions.path ?? needsEngine('A motion path'))(
+            keyframes,
+            prepared.base,
+            prepared.overrides,
+          ),
   }
 }
 
@@ -540,7 +550,8 @@ function toKeyframes(
   ) {
     throw new Error(`Invalid keyframes for "${property}": ${JSON.stringify(value)}.`)
   }
-  if (isDecorationProperty(property)) validateDecorationFrames(property, frames)
+  if (isDecorationProperty(property))
+    decorations(property).validateFrames(property, frames)
   return frames
 }
 

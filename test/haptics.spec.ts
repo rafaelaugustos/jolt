@@ -10,6 +10,9 @@ import {
   type Haptic,
 } from '../src/index.js'
 import { createView, driver, flush } from './helpers.js'
+import { fullEngine } from '../src/full-engine.js'
+
+fullEngine()
 
 const platform = vi.hoisted(() => ({ isIOS: true }))
 vi.mock('@nativescript/core', async (importOriginal) => ({

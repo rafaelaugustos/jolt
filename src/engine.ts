@@ -18,13 +18,14 @@ import {
 } from './playback.js'
 import { Application, type View } from '@nativescript/core'
 import { getDriver } from './driver/index.js'
-import { playHaptics, type HapticOptions } from './haptics.js'
+import type { HapticOptions } from './haptics.js'
+import { extensions } from './extensions.js'
 import { readValue, writeValue, type Property } from './properties.js'
 import { createTrack, type Track } from './track.js'
 import type { ResolvedTransition } from './transition.js'
 import { isColorProperty } from './color.js'
 import type { PreparedPath, PathProperty } from './path.js'
-import { BASE, identity, MixHandle, mixFor, mixOf, mixesOf } from './mixer.js'
+import { BASE, identity, MixHandle, mixAt, mixOf, mixesOf } from './mixes.js'
 
 export type { Animation } from './core/playback.js'
 
@@ -69,7 +70,7 @@ export class ViewAnimation implements PlaybackAnimation {
   private cancelWait: (() => void) | undefined
   private arrive!: () => void
   private cancelArrival: (() => void) | undefined
-  private haptics: ReturnType<typeof playHaptics>
+  private haptics: ReturnType<NonNullable<typeof extensions.haptics>>
   private clock: PlaybackClock | undefined
   private _paused = false
   private controlled = false
@@ -444,8 +445,13 @@ export class ViewAnimation implements PlaybackAnimation {
     // that frame's updated pose, not the preceding frame's position.
     // Scale-zero native playback may already have completed synchronously.
     if (!this.settled) {
-      this.haptics = playHaptics(this.view, tracks, this.haptic, driver, now, () =>
-        this.time(),
+      this.haptics = extensions.haptics?.(
+        this.view,
+        tracks,
+        this.haptic,
+        driver,
+        now,
+        () => this.time(),
       )
       if (this._paused) this.haptics?.pause()
     }
@@ -597,7 +603,7 @@ export function baseValue(view: View, property: Property): number {
 function mixing(view: View, property: Property) {
   const existing = mixOf(view, property)
   if (existing) return existing
-  const mix = mixFor(view, property)
+  const mix = mixAt(view, property)
   const base = running.get(view)?.get(property)
   if (base) base.owner.rehome(base)
   return mix

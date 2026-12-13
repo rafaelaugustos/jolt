@@ -1,4 +1,5 @@
 import type { ScalarInstruction } from './core/scalar-program.js'
+import { extensions } from './extensions.js'
 import { isAndroid, type View } from '@nativescript/core'
 import type { NumericProperty } from './properties.js'
 import { isLivePaint, livePaintConfig, type LiveEdge } from './live-paint.js'
@@ -66,6 +67,7 @@ export interface LiveSpringDriver {
 let override: LiveSpringDriver | undefined
 export function setLiveSpringDriver(driver: LiveSpringDriver | undefined) {
   override = driver
+  extensions.live = syncLiveSprings
 }
 export function liveSpringDriver(): LiveSpringDriver {
   if (override) return override
@@ -96,6 +98,7 @@ function available() {
 const boundViews = new WeakMap<object, number>()
 function retainBound(native: object) {
   boundViews.set(native, (boundViews.get(native) ?? 0) + 1)
+  extensions.live = syncLiveSprings
   let released = false
   return () => {
     if (released) return

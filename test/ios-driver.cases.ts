@@ -6,6 +6,9 @@ import { setDriver } from '../src/driver/index.js'
 import { createIOSDriver } from '../src/driver/ios.js'
 import { createView, flush, state } from './helpers.js'
 import { createJoltKeyframePlayback } from './shims/jolt-keyframe-playback.js'
+import { fullEngine } from '../src/full-engine.js'
+
+fullEngine()
 
 let nativePlayback = false
 /** Runs every case against JoltKeyframePlayback, as an app binary built with it does. */

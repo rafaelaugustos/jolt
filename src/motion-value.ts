@@ -39,7 +39,8 @@ import {
 } from './color.js'
 import { onReducedMotion, reducedMotion, timeScale } from './config.js'
 import { springPhysics, type SpringParams } from './spring.js'
-import { layerable, mixFor } from './mixer.js'
+import { mixFor } from './mixer.js'
+import { layerable } from './mixes.js'
 import {
   type LiveBinding,
   type LiveInput,
@@ -52,11 +53,8 @@ import {
   syncLiveSprings,
   validateLivePaintRuntime,
 } from './live-spring-driver.js'
-import {
-  clampDecoration,
-  isDecorationProperty,
-  validateDecorationTarget,
-} from './decoration.js'
+import { clampDecoration, isDecorationProperty } from './core/decoration.js'
+import { decorations } from './extensions.js'
 import { getDriver } from './driver/index.js'
 import { setBase, stopBase, ViewAnimation, type Animation, type Plan } from './engine.js'
 import { linear } from './easing.js'
@@ -1477,7 +1475,8 @@ export function bind(target: Target | readonly Target[], bindings: Bindings): ()
         validateLivePaint(view, property)
         validateLivePaintRuntime(view, property)
       } else if (isColorProperty(property)) validateColorTarget(view, property)
-      else if (isDecorationProperty(property)) validateDecorationTarget(view, property)
+      else if (isDecorationProperty(property))
+        decorations(property).validateTarget(view, property)
     }
 
   const made: (() => void)[] = []

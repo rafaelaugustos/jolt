@@ -4,6 +4,9 @@ import type { Keyframes, AnimateOptions } from '../src/index.js'
 import type { ScrollView as CoreScrollView } from '@nativescript/core'
 import { ScrollView } from './shims/core.js'
 import { createView, driver, flush } from './helpers.js'
+import { fullEngine } from '../src/full-engine.js'
+
+fullEngine()
 const curve = 'M0 0 C80 -120 200 -120 280 0'
 const linear = { duration: 1200, ease: 'linear' as const }
 

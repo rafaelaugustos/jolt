@@ -21,6 +21,9 @@ import {
 import { createView, driver } from './helpers.js'
 import { asRoot } from '../src/motion-value.js'
 import { colorMixer } from '../src/core/color.js'
+import { fullEngine } from '../src/full-engine.js'
+
+fullEngine()
 
 class Node implements LiveNode {
   value: number

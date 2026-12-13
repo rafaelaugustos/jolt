@@ -3,6 +3,9 @@ import { Color } from '@nativescript/core'
 import { animate, sequence, stop } from '../src/index.js'
 import { readValue } from '../src/properties.js'
 import { createView, driver, flush } from './helpers.js'
+import { fullEngine } from '../src/full-engine.js'
+
+fullEngine()
 
 const card = () => {
   const view = createView()

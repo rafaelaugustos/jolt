@@ -7,6 +7,9 @@ import { createView, flush, state } from './helpers.js'
 import { createTrack } from '../src/track.js'
 import { resolveTransition } from '../src/transition.js'
 import { createKeyframePlayback } from './shims/keyframe-playback.js'
+import { fullEngine } from '../src/full-engine.js'
+
+fullEngine()
 
 let nativePlayback = false
 /** Runs every case against KeyframePlayback, as an app binary built with it does. */

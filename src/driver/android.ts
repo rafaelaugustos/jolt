@@ -4,13 +4,8 @@ import {
   type AndroidPlayback,
 } from './android-playback.js'
 import { nativePlayback, nativeMarker, playbackClass } from './android-native-playback.js'
-import { isDecorationProperty } from '../decoration.js'
-import { syncLiveSprings } from '../live-spring-driver.js'
-import {
-  syncAndroidDecoration,
-  playAndroidDecoration,
-  presentedAndroidDecoration,
-} from './android-decoration.js'
+import { isDecorationProperty } from '../core/decoration.js'
+import { decorations, extensions } from '../extensions.js'
 import { Application, Utils, type View } from '@nativescript/core'
 import type { NumericProperty } from '../properties.js'
 import type { Driver } from './index.js'
@@ -120,7 +115,7 @@ export function createAndroidDriver(): Driver {
 
     play(view, track, _startedAt, onEnd) {
       if (isDecorationProperty(track.property))
-        return playAndroidDecoration(view, track, onEnd)
+        return decorations(track.property).android!.play(view, track, _startedAt, onEnd)
       if (isColorProperty(track.property)) return playAndroidColor(view, track, onEnd)
       const nativeView = view.nativeViewProtected as NativeView
       const scale = unit(track.property)
@@ -226,9 +221,9 @@ export function createAndroidDriver(): Driver {
     },
 
     sync(view) {
-      syncAndroidDecoration(view)
+      extensions.decorations?.android?.sync(view)
       syncAndroidColor(view)
-      syncLiveSprings(view)
+      extensions.live?.(view)
     },
 
     commit(view, property, value) {
@@ -245,7 +240,7 @@ export function createAndroidDriver(): Driver {
 
     presented(view, property) {
       if (isDecorationProperty(property))
-        return presentedAndroidDecoration(view, property)
+        return extensions.decorations?.android?.presented(view, property)
       if (isColorProperty(property)) return presentedAndroidColor(view, property)
       const nativeView = view.nativeViewProtected as NativeView | undefined
       return nativeView ? accessors[property].get(nativeView) / unit(property) : undefined

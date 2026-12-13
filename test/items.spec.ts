@@ -4,6 +4,9 @@ import { animate, animateItems } from '../src/index.js'
 import { endingValues } from '../src/animate.js'
 import { ListView, View } from './shims/core.js'
 import { createView, driver, flush } from './helpers.js'
+import { fullEngine } from '../src/full-engine.js'
+
+fullEngine()
 
 function createList(items: unknown[] = ['Inbox', 'Starred', 'Snoozed']) {
   const list = new ListView()

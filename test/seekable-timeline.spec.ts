@@ -10,6 +10,9 @@ import {
 } from '../src/index.js'
 import type { SeekableStep } from '../src/index.js'
 import { createView, driver, flush, state } from './helpers.js'
+import { fullEngine } from '../src/full-engine.js'
+
+fullEngine()
 
 const linear = { duration: 1000, ease: 'linear' as const }
 describe('finite declarative scenes', () => {
