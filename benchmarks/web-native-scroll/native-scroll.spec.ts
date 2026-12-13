@@ -26,6 +26,16 @@ const frames = (page: Page, count: number) =>
       }),
     count,
   )
+const scrollEnds = (page: Page) =>
+  page.evaluate(() => Number(document.getElementById('stage')!.dataset.ends ?? 0))
+const countScrollEnds = (page: Page) =>
+  page.evaluate(() => {
+    const stage = document.getElementById('stage')!
+    stage.dataset.ends = '0'
+    stage.addEventListener('scrollend', () => {
+      stage.dataset.ends = String(Number(stage.dataset.ends) + 1)
+    })
+  })
 
 test('an auto sheet runs on native scrolling where scroll timelines exist', async ({
   page,
@@ -274,6 +284,35 @@ for (const dismissible of [true, false])
       expect(await changes(page), type).toEqual([['change', 160, 'program']])
     }
   })
+
+test('a short wheel settles on the stop nearest to where it went', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(!scrollTimelines(browserName), 'Firefox keeps the gesture sheet')
+  test.skip(
+    browserName === 'webkit' && process.platform === 'linux',
+    'WebKitGTK and WPE do not scroll a pointer-events: none host from a wheel over its panel',
+  )
+  await boot(page, 'sheet')
+  for (const stop of [160, '75%'] as const) {
+    await page.evaluate((stop) => window.fixture.sheet.snapTo(stop), stop)
+    const opened = stop === 160 ? 160 : 315
+    await expect.poll(() => height(page)).toBe(opened)
+    await countScrollEnds(page)
+    const handle = (await page.locator('#handle').boundingBox())!
+    await page.mouse.move(handle.x + 60, handle.y + 10)
+    await page.mouse.wheel(0, -12)
+    await expect.poll(() => scrollEnds(page)).toBeGreaterThan(0)
+    await expect.poll(() => height(page)).toBe(opened)
+    await frames(page, 30)
+    expect(await height(page)).toBe(opened)
+  }
+  expect(await changes(page)).toEqual([
+    ['change', 160, 'program'],
+    ['change', '75%', 'program'],
+  ])
+})
 
 test('a sheet enters with motion when focus moves into it as it opens', async ({
   page,

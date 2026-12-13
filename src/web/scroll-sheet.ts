@@ -130,7 +130,8 @@ export function createScrollSheet(
     focus: HTMLElement | undefined,
     markers: SnapMarkers | undefined,
     bindings: ScrollBindings | undefined,
-    offsets: { point: SheetSnap | null; offset: number }[] = []
+    offsets: { point: SheetSnap | null; offset: number }[] = [],
+    wheel: { origin: number; travel: number; time: number; last: number } | undefined
   const keyboard = createKeyboardSubscription(() => {
     if (markers) remeasure()
   }, host)
@@ -266,13 +267,60 @@ export function createScrollSheet(
       throw new RangeError('Unknown sheet snap point.')
     const entering = next !== null && point === null
     select(next, cause)
+    endWheel()
     const offset = offsetOf(next)
     display(next === null ? 0 : geometry.height - (geometry.closedY - offset))
     if (held) return resume?.()
     const instant = immediate || host.reduced()
     if (!program.to(offset, instant ? 'instant' : 'smooth', resume, entering)) settled()
   }
+  /**
+   * The stop nearest to where a recent wheel took the sheet, as a drag released without
+   * velocity. Some engines snap a wheel to the next stop in its direction instead.
+   */
+  const wheelStop = () => {
+    if (!wheel || view.performance.now() - wheel.time > 2000) return
+    const intended = Math.min(axis.max, Math.max(0, wheel.origin + wheel.travel))
+    let best: (typeof offsets)[number] | undefined
+    for (const entry of offsets)
+      if (
+        (entry.point !== null || dismissible) &&
+        (!best || Math.abs(entry.offset - intended) < Math.abs(best.offset - intended))
+      )
+        best = entry
+    return best && { intended, stop: best }
+  }
+  function endWheel() {
+    if (!wheel) return
+    wheel = undefined
+    scroller.removeEventListener('scroll', follow)
+  }
+  /** Settles a wheel on its own stop when the browser chose another one. */
+  const redirect = () => {
+    const target = wheelStop()
+    endWheel()
+    if (!target || Math.abs(target.stop.offset - axis.read()) <= 1.5) return false
+    move(target.stop.point, 'drag')
+    return true
+  }
+  /** Takes over as soon as the browser carries a finished wheel away from its stop. */
+  function follow() {
+    if (!wheel || held || program.active || mouse?.active) return
+    const now = axis.read(),
+      last = wheel.last
+    wheel.last = now
+    if (view.performance.now() - wheel.time < 50) return
+    const target = wheelStop()
+    if (!target) return
+    const away = Math.abs(now - target.stop.offset)
+    if (
+      away > Math.abs(target.intended - target.stop.offset) + 2 &&
+      away > Math.abs(last - target.stop.offset)
+    )
+      redirect()
+  }
   const land = () => {
+    if (redirect()) return
     const index = program.rest(
       offsets.map((entry) => entry.offset),
       host.reduced() ? 'instant' : 'smooth',
@@ -314,6 +362,7 @@ export function createScrollSheet(
   function dispose() {
     if (ended) return
     ended = true
+    endWheel()
     program.dispose()
     keyboard.dispose()
     mouse?.dispose()
@@ -369,6 +418,7 @@ export function createScrollSheet(
     remeasure,
     pause() {
       if (ended || held) return
+      endWheel()
       program.halt()
       held = true
       keyboard.pause()
@@ -438,7 +488,8 @@ export function createScrollSheet(
             index >= 0 &&
             !mouse?.active &&
             !program.active &&
-            Math.abs(offsets[index]!.offset - axis.read()) <= 1.5
+            Math.abs(offsets[index]!.offset - axis.read()) <= 1.5 &&
+            !redirect()
           )
             arrive(offsets[index]!.point)
         },
@@ -474,6 +525,42 @@ export function createScrollSheet(
     }
     options.backdrop?.addEventListener('click', click)
     off.push(() => options.backdrop?.removeEventListener('click', click))
+    const scrollsInside = (event: WheelEvent) => {
+      for (const node of event.composedPath()) {
+        if (node === panel || node === scroller) return false
+        if (
+          node instanceof view.Element &&
+          node.scrollHeight > node.clientHeight &&
+          (event.deltaY < 0
+            ? node.scrollTop > 0
+            : node.scrollTop + node.clientHeight < node.scrollHeight - 1) &&
+          /^(auto|scroll)$/.test(view.getComputedStyle(node).overflowY)
+        )
+          return true
+      }
+      return false
+    }
+    const wheeled = (event: WheelEvent) => {
+      if (held || point === null || mouse?.active || !event.deltaY) return
+      if (scrollsInside(event)) return
+      if (!wheel || event.timeStamp - wheel.time > 300) {
+        const origin = program.active ? axis.read() : offsetOf(point)
+        if (!wheel) scroller.addEventListener('scroll', follow, { passive: true })
+        wheel = { origin, travel: 0, time: 0, last: axis.read() }
+      }
+      wheel.travel +=
+        event.deltaY *
+        (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? axis.size : 1)
+      wheel.time = event.timeStamp
+    }
+    scroller.addEventListener('wheel', wheeled, { passive: true })
+    scroller.addEventListener('pointerdown', endWheel, { passive: true })
+    scroller.addEventListener('keydown', endWheel, { passive: true })
+    off.push(() => {
+      scroller.removeEventListener('wheel', wheeled)
+      scroller.removeEventListener('pointerdown', endWheel)
+      scroller.removeEventListener('keydown', endWheel)
+    })
     const dragStart = (event: Event) => event.preventDefault()
     panel.addEventListener('dragstart', dragStart)
     off.push(() => panel.removeEventListener('dragstart', dragStart))
