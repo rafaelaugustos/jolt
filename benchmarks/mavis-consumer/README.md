@@ -39,6 +39,13 @@ layout cancellation. The runner restores the tracked source in a finally
 block. Review the fixture revision and both patches when adopting a newer
 Mavis version; drop `mavis-631.patch` once that version uses the entries.
 
+The iOS and Android jobs build the catalog with `mavis-647.patch`, which
+calls `fullEngine()` from `@rafaelaugusto/jolt/engine` when the Mavis
+services or native components are created: RC.17 plays press layers, the
+`haptic` option and shadows, which the native core leaves to the full
+engine (getcortexlabs/mavis-ui#507). Drop it once Mavis installs the engine
+itself.
+
 To replay a single case from the disposable checkout, build the applicable
 catalog and run, for example,
 `npx playwright test -c jolt.config.mjs --project=chromium -g 'caught sheet resumes after heading'`.
