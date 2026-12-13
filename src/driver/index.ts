@@ -14,7 +14,10 @@ export function after(ms: number, callback: () => void) {
 let driver: Driver | undefined
 
 export function getDriver(): Driver {
-  return (driver ??= isAndroid ? createAndroidDriver() : createIOSDriver())
+  // NativeScript bundlers define __ANDROID__, which leaves the other platform's driver out.
+  return (driver ??= (typeof __ANDROID__ === 'boolean' ? __ANDROID__ : isAndroid)
+    ? createAndroidDriver()
+    : createIOSDriver())
 }
 
 export function setDriver(next: Driver | undefined) {
