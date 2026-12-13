@@ -38,6 +38,7 @@ type Settings = {
   dialog?: boolean
   fitted?: boolean
   bounded?: boolean
+  modal?: 'content' | 'full'
 }
 let runtime: WebRuntime = createWebRuntime(document, { reducedMotion: 'never' })
 let pair: WebBottomSheet[] = []
@@ -45,10 +46,14 @@ let sheet: WebBottomSheet | undefined,
   slides: WebCarousel | undefined,
   rows: WebSwipeToDismiss[] = []
 let changes: unknown[] = []
-let dialog: HTMLDialogElement | undefined
+let dialog: HTMLDialogElement | undefined, modal: HTMLDialogElement | undefined
+const errors: string[] = []
+addEventListener('error', (event) => errors.push(event.message))
 
 function boot(mode: Mode, settings: Settings = {}) {
   runtime.dispose()
+  modal?.remove()
+  modal = undefined
   if (dialog) {
     dialog.before(stage)
     dialog.remove()
@@ -81,9 +86,33 @@ function boot(mode: Mode, settings: Settings = {}) {
     mode === 'busy'
       ? 'Left: pointer gestures and a main-thread spring. Right: native scrolling.'
       : ''
-  if (mode === 'sheet') {
-    const lines = (count: number) =>
-      Array.from({ length: count }, (_, i) => `<div>Row ${i + 1}</div>`).join('')
+  const lines = (count: number) =>
+    Array.from({ length: count }, (_, i) => `<div>Row ${i + 1}</div>`).join('')
+  if (mode === 'sheet' && settings.modal) {
+    stage.innerHTML = ''
+    modal = document.createElement('dialog')
+    modal.id = 'modal'
+    modal.className = settings.modal
+    modal.innerHTML =
+      '<section id="sheet"><div id="content"><div id="handle">Drag</div><div id="entries">' +
+      lines(50) +
+      '</div></div></section>'
+    document.body.append(modal)
+    modal.showModal()
+    const full = settings.modal === 'full'
+    sheet = bottomSheet(runtime, el('sheet'), {
+      host: modal,
+      handle: el('handle'),
+      content: el('content'),
+      scrollView: el('entries'),
+      snap: [full ? '100%' : 'content'],
+      safeArea: { top: full ? 0 : 24 },
+      onChange: (point, cause) => changes.push(['change', point, cause]),
+      onDismiss: (cause) => changes.push(['dismiss', cause]),
+      execution: 'auto',
+      ...settings.sheet,
+    })
+  } else if (mode === 'sheet') {
     stage.innerHTML = settings.fitted
       ? '<div id="backdrop"></div><section id="sheet" class="fitted"><div id="body"><div id="handle">Drag</div><input id="field" placeholder="Fits its content"></div></section>'
       : settings.bounded
@@ -275,6 +304,9 @@ const fixture = {
   },
   get changes() {
     return changes
+  },
+  get errors() {
+    return errors
   },
   get pair() {
     return pair

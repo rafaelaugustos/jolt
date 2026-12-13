@@ -676,6 +676,102 @@ for (const moment of [
     expect((await changes(page)).filter(([kind]) => kind === 'dismiss')).toEqual([])
   })
 
+const modalState = (page: Page) =>
+  page.evaluate(() => {
+    const content = document.getElementById('content')!.getBoundingClientRect()
+    const row = document
+      .getElementById('entries')!
+      .lastElementChild!.getBoundingClientRect()
+    return {
+      height: Math.round(window.fixture.sheet.visibleHeight),
+      content: Math.round(content.height),
+      bottom: Math.round(content.bottom),
+      lastRow: row.top >= 0 && row.bottom <= innerHeight,
+      errors: window.fixture.errors,
+    }
+  })
+
+test('a content sheet follows shrinking content without a resize observer loop', async ({
+  page,
+}) => {
+  const errors = reported(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await boot(page, 'sheet', { modal: 'content' })
+  await page.evaluate(() => window.fixture.sheet.open())
+  await expect.poll(() => height(page)).toBe(820)
+  for (const rows of [12, 5, 3]) {
+    await page.evaluate((rows) => {
+      const entries = document.getElementById('entries')!
+      entries.replaceChildren(...[...entries.children].slice(0, rows))
+    }, rows)
+    await expect
+      .poll(async () => {
+        const state = await modalState(page)
+        return state.height === state.content && state.bottom === 844
+      })
+      .toBe(true)
+  }
+  await frames(page, 10)
+  expect((await modalState(page)).errors).toEqual([])
+  expect(errors).toEqual([])
+})
+
+test('a quick mouse release right after a resize keeps a full-screen sheet open', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 480 })
+  await boot(page, 'sheet', { modal: 'full' })
+  await page.evaluate(() => window.fixture.sheet.open())
+  await expect.poll(() => height(page)).toBe(480)
+  await page.locator('#entries').hover()
+  await page.mouse.wheel(0, 800)
+  await expect
+    .poll(() => page.evaluate(() => document.getElementById('entries')!.scrollTop))
+    .toBeGreaterThan(0)
+  const handle = (await page.locator('#handle').boundingBox())!
+  const x = handle.x + handle.width / 2,
+    y = handle.y + handle.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x, y + 70, { steps: 6 })
+  await page.setViewportSize({ width: 520, height: 680 })
+  await page.mouse.up()
+  await expect.poll(async () => (await modalState(page)).bottom).toBe(680)
+  await frames(page, 30)
+  expect(await modalState(page)).toMatchObject({ height: 680, bottom: 680 })
+  expect(await page.evaluate(() => window.fixture.sheet.snapPoint)).toBe('100%')
+  expect((await changes(page)).filter(([kind]) => kind === 'dismiss')).toEqual([])
+})
+
+test('a body revealed as its sheet opens keeps its scroll through a remeasure', async ({
+  page,
+}) => {
+  const errors = reported(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await load(page)
+  await page.evaluate(() => {
+    window.fixture.boot('sheet', { modal: 'content' })
+    window.fixture.sheet.open()
+    queueMicrotask(() =>
+      document
+        .getElementById('entries')!
+        .lastElementChild!.scrollIntoView({ block: 'nearest' }),
+    )
+  })
+  await expect.poll(() => changes(page)).toEqual([['change', 'content', 'program']])
+  await frames(page, 60)
+  await expect.poll(() => modalState(page)).toMatchObject({ height: 820, lastRow: true })
+  const scrolled = await page.evaluate(() => {
+    const entries = document.getElementById('entries')!
+    window.fixture.sheet.remeasure()
+    return [entries.scrollTop, entries.scrollHeight - entries.clientHeight]
+  })
+  expect(scrolled[0]).toBeGreaterThan(0)
+  expect(Math.abs(scrolled[0]! - scrolled[1]!)).toBeLessThanOrEqual(1)
+  expect(await modalState(page)).toMatchObject({ height: 820, lastRow: true })
+  expect(errors).toEqual([])
+})
+
 test('scroll sheet pauses in place and dispose restores the host', async ({
   page,
   browserName,
