@@ -281,6 +281,7 @@ export function createScrollSheet(
   /** The browser settled somewhere: adopt the stop it snapped to, if any. */
   const arrive = (next: SheetSnap | null | undefined) => {
     if (ended || held || next === undefined) return
+    if (next === null && point !== null && !dismissible) return move(point, 'program')
     if (next !== point) select(next, 'drag')
     settled()
   }

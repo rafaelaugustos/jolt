@@ -241,6 +241,40 @@ for (const reducedMotion of ['always', 'never'] as const)
     expect(await changes(page)).toEqual([['change', 160, 'program']])
   })
 
+for (const dismissible of [true, false])
+  test(`input right after an open lets it finish${dismissible ? '' : ' on a sheet that cannot close'}`, async ({
+    page,
+  }) => {
+    await boot(page, 'sheet', { sheet: { dismissible } })
+    const scrolling = await page.evaluate(
+      () => window.fixture.sheet.execution === 'scroll',
+    )
+    for (const type of ['keydown', 'wheel', ...(scrolling ? ['pointerdown'] : [])]) {
+      await boot(page, 'sheet', { sheet: { dismissible } })
+      await page.evaluate((type) => {
+        window.fixture.sheet.open()
+        const handle = document.getElementById('handle')!
+        if (type === 'keydown')
+          handle.dispatchEvent(new KeyboardEvent(type, { key: 'Shift', bubbles: true }))
+        else if (type === 'wheel')
+          handle.dispatchEvent(new WheelEvent(type, { bubbles: true }))
+        else
+          for (const kind of ['pointerdown', 'pointerup'])
+            handle.dispatchEvent(
+              new PointerEvent(kind, {
+                bubbles: true,
+                pointerType: 'mouse',
+                isPrimary: true,
+              }),
+            )
+      }, type)
+      await expect.poll(() => height(page), { message: type }).toBe(160)
+      await frames(page, 30)
+      expect(await height(page), type).toBe(160)
+      expect(await changes(page), type).toEqual([['change', 160, 'program']])
+    }
+  })
+
 test('scroll sheet pauses in place and dispose restores the host', async ({
   page,
   browserName,

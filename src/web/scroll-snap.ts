@@ -300,7 +300,8 @@ export class ScrollBindings {
  * A smooth scroll in flight is always retargeted, since a scroll to where it already is
  * may not cancel it. One that ends or stalls short of its target without input on the
  * scroller resumes, and lands after two tries. Input hands the position back to the
- * user. `resume` runs once the scroll is over, to restore snapping that would otherwise
+ * user; while a scroll still waits for its frame, only input that moves the scroller
+ * does. `resume` runs once the scroll is over, to restore snapping that would otherwise
  * override it.
  */
 export class ProgramScroll {
@@ -313,6 +314,8 @@ export class ProgramScroll {
   private pending: (() => void) | undefined
   private deferred: ((run: boolean) => void) | undefined
   private listening = false
+  private origin = Number.NaN
+  private touched: string | undefined
   constructor(
     private axis: ScrollAxis,
     private landed: () => void,
@@ -346,6 +349,7 @@ export class ProgramScroll {
       this.resume = resume
       this.target = offset
       this.pending = () => this.start(offset, 0)
+      this.origin = this.axis.read()
       this.listen(true)
       return true
     }
@@ -364,6 +368,7 @@ export class ProgramScroll {
   private start(offset: number, tries: number) {
     const view = this.view
     if (this.timer) view.clearTimeout(this.timer)
+    this.touched = undefined
     this.target = offset
     this.tries = tries
     this.listen(true)
@@ -406,12 +411,21 @@ export class ProgramScroll {
    */
   private input = (event: Event) => {
     if (event.defaultPrevented) return
+    if (this.pending) this.touched = event.type
+    else this.yield(event.type)
+  }
+  private yield(type: string) {
     const resume = this.resume
     this.resume = undefined
     this.finish()
     if (!resume) return
-    if (event.type === 'pointerdown') resume()
+    if (type === 'pointerdown') resume()
     else this.defer(resume)
+  }
+  /** Input that scrolls before a waiting scroll starts takes the position. */
+  private moved = () => {
+    if (!this.pending || Math.abs(this.axis.read() - this.origin) < 0.5) return
+    if (this.touched) this.yield(this.touched)
   }
   private defer(resume: () => void) {
     const scroller = this.axis.scroller,
@@ -444,6 +458,8 @@ export class ProgramScroll {
     for (const type of ['pointerdown', 'wheel', 'keydown'])
       if (on) scroller.addEventListener(type, this.input, { passive: true })
       else scroller.removeEventListener(type, this.input)
+    if (on) scroller.addEventListener('scroll', this.moved, { passive: true })
+    else scroller.removeEventListener('scroll', this.moved)
   }
   /**
    * The browser reported the end of a scroll. Returns false while this scroll is still
@@ -473,6 +489,7 @@ export class ProgramScroll {
     this.timer = 0
     this.target = undefined
     this.pending = undefined
+    this.touched = undefined
     this.listen(false)
     const resume = this.resume
     this.resume = undefined
