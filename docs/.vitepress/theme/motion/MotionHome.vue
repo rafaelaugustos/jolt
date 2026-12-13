@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, defineAsyncComponent, hydrateOnVisible, ref } from 'vue'
 import { useData } from 'vitepress'
 import { labels, useWords } from './copy'
 import { recipes } from './recipes'
 import { useMotion } from './useMotion'
 import HeroSculpture from './HeroSculpture.vue'
-import MotionLab from './MotionLab.vue'
 import MotionEvidence from './MotionEvidence.vue'
 import RecipeGrid from './RecipeGrid.vue'
 import NativeVideo from './NativeVideo.vue'
@@ -18,6 +17,11 @@ import { pointerFollow } from '../../../../src/web/entries/gestures.js'
 import { press } from '../../../../src/web/entries/press.js'
 import { viewportEnter } from '../../../../src/web/entries/scroll.js'
 import { bind } from '../../../../src/web/entries/values.js'
+
+const MotionLab = defineAsyncComponent({
+  loader: () => import('./MotionLab.vue'),
+  hydrate: hydrateOnVisible({ rootMargin: '600px' }),
+})
 
 const { t, link } = useWords()
 const { frontmatter } = useData()
