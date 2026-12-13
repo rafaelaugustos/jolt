@@ -11,7 +11,7 @@ const compiler = await loadCompiler(results)
 const compiled = cases.map((entry) => {
   const plan = compiler.planWebMotion(entry.animation, entry.options)
   const rule = compiler.entranceCss(plan)
-  return { ...entry, className: rule.className, css: rule.css }
+  return { ...entry, plan, className: rule.className, css: rule.css }
 })
 const css = compiled.map((entry) => entry.css).join('\n')
 

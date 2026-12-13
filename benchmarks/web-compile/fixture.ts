@@ -1,4 +1,5 @@
 import { createWebRuntime } from '../../src/web/public.js'
+import { compiledRuntime, play } from '../../src/web/compiled.js'
 
 const stage = document.querySelector<HTMLElement>('#stage')!
 
@@ -32,5 +33,5 @@ declare global {
     compile: typeof compile
   }
 }
-const compile = { createWebRuntime, targets, read, stage }
+const compile = { createWebRuntime, compiledRuntime, play, targets, read, stage }
 window.compile = compile

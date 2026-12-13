@@ -12,6 +12,7 @@ interface Case {
   animation: unknown
   options?: unknown
   className: string
+  plan: unknown
 }
 interface Chunk {
   fileName: string
@@ -54,11 +55,12 @@ interface Row {
 function compare(
   page: Page,
   cases: Case[],
-  options: { exact?: boolean; reduced?: boolean },
+  options: { exact?: boolean; reduced?: boolean; calls?: boolean },
 ) {
   return page.evaluate(
-    ({ cases, exact, reduced }) => {
-      const { createWebRuntime, targets, read, stage } = window.compile
+    ({ cases, exact, reduced, calls }) => {
+      const { createWebRuntime, compiledRuntime, play, targets, read, stage } =
+        window.compile
       const channels = (color: string) =>
         (color.match(/-?[\d.]+(e-?\d+)?/g) ?? []).slice(0, 3).map(Number)
       const empty = () => ({ translate: 0, matrix: 0, opacity: 0, color: 0, radius: 0 })
@@ -96,7 +98,13 @@ function compare(
         const motion = createWebRuntime(document, {
           reducedMotion: reduced ? 'always' : 'never',
         })
-        const compiled = targets(entry.count, entry.className)
+        const compiled = targets(entry.count, calls ? '' : entry.className)
+        if (calls)
+          play(
+            compiledRuntime(document, { reducedMotion: reduced ? 'always' : 'never' }),
+            compiled,
+            entry.plan as never,
+          )
         const runtime = targets(entry.count)
         const held = exact ? targets(entry.count) : []
         const handle = motion.animate(
@@ -154,7 +162,7 @@ function compare(
       }
       return rows as Row[]
     },
-    { cases, exact: !!options.exact, reduced: !!options.reduced },
+    { cases, exact: !!options.exact, reduced: !!options.reduced, calls: !!options.calls },
   )
 }
 
@@ -191,6 +199,104 @@ test('reduced motion matches the core', async ({ page }) => {
     expect(row.live.matrix, row.name).toBeLessThan(0.01)
     expect(row.live.opacity, row.name).toBeLessThan(0.01)
   }
+})
+
+test('compiled calls play the effects the core creates', async ({ page }) => {
+  const cases = await open(page)
+  for (const reduced of [false, true]) {
+    const rows = await compare(page, cases, { calls: true, reduced })
+    for (const row of rows) {
+      expect(row.effects, row.name).toBeGreaterThan(0)
+      expect(row.live.translate, `${row.name} at ${row.where}`).toBeLessThan(0.01)
+      expect(row.live.matrix, row.name).toBeLessThan(0.01)
+      expect(row.live.opacity, row.name).toBeLessThan(0.01)
+      expect(row.live.color, row.name).toBeLessThan(0.5)
+      expect(row.live.radius, row.name).toBeLessThan(0.01)
+    }
+  }
+})
+
+test('compiled calls finish, interrupt and stop like the core', async ({ page }) => {
+  const cases = await open(page)
+  const out = await page.evaluate(async (cases) => {
+    const { createWebRuntime, compiledRuntime, play, targets, read, stage } =
+      window.compile
+    const plan = (name: string) => cases.find((entry) => entry.name === name)!
+    const runtime = compiledRuntime(document, { reducedMotion: 'never' })
+    const core = createWebRuntime(document, { reducedMotion: 'never' })
+    const both = (name: string, a: HTMLElement, b: HTMLElement) => {
+      const entry = plan(name)
+      return [
+        play(runtime, a, entry.plan as never),
+        core.animate(b, entry.animation as never, entry.options as never),
+      ]
+    }
+    const snapshot = (element: HTMLElement) => ({
+      ...read(element),
+      inline: [element.style.transform, element.style.opacity],
+      running: element.getAnimations().length,
+    })
+    stage.replaceChildren()
+    const [a, b] = targets(2)
+    const done = await Promise.all(both('fadeInUp preset', a!, b!).map((h) => h.finished))
+    const completed = { done, a: snapshot(a!), b: snapshot(b!) }
+
+    stage.replaceChildren()
+    const [c, d] = targets(2)
+    const first = both('per-property transition', c!, d!)
+    const second = both('keyframes, times and eases', c!, d!)
+    const firstDone = await Promise.all(first.map((h) => h.finished))
+    const steps = []
+    for (const time of [0, 100, 250, 400, 599]) {
+      for (const element of [c!, d!])
+        for (const animation of element.getAnimations()) {
+          animation.pause()
+          animation.currentTime = time
+        }
+      steps.push([
+        read(c!).matrix[12],
+        read(d!).matrix[12],
+        read(c!).opacity,
+        read(d!).opacity,
+      ])
+    }
+    for (const element of [c!, d!])
+      for (const animation of element.getAnimations()) animation.play()
+    const secondDone = await Promise.all(second.map((h) => h.finished))
+    const interrupted = {
+      firstDone,
+      secondDone,
+      steps,
+      c: snapshot(c!),
+      d: snapshot(d!),
+    }
+
+    stage.replaceChildren()
+    const [e, f] = targets(2)
+    const stopped = both('named spring', e!, f!)
+    for (const handle of stopped) handle.stop()
+    const stopDone = await Promise.all(stopped.map((h) => h.finished))
+    core.dispose()
+    return {
+      completed,
+      interrupted,
+      stop: { stopDone, e: snapshot(e!).running, f: snapshot(f!).running },
+    }
+  }, cases)
+  expect(out.completed.done).toEqual([true, true])
+  expect(out.completed.a.running).toBe(0)
+  expect(out.completed.b.running).toBe(0)
+  expect(out.completed.a.opacity).toBe(out.completed.b.opacity)
+  expect(out.completed.a.matrix).toEqual(out.completed.b.matrix)
+  expect(out.interrupted.firstDone).toEqual([false, false])
+  expect(out.interrupted.secondDone).toEqual([true, true])
+  for (const [x1, x2, o1, o2] of out.interrupted.steps) {
+    expect(Math.abs(x1! - x2!)).toBeLessThan(0.01)
+    expect(Math.abs(o1! - o2!)).toBeLessThan(0.001)
+  }
+  expect(out.interrupted.c.matrix).toEqual(out.interrupted.d.matrix)
+  expect(out.interrupted.c.opacity).toBe(out.interrupted.d.opacity)
+  expect(out.stop).toEqual({ stopDone: [false, false], e: 0, f: 0 })
 })
 
 async function builds(page: Page) {

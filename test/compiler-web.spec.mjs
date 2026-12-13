@@ -8,6 +8,7 @@ import {
 } from '../src/compiler/web.js'
 import { compileVueMotion } from '../src/compiler/vue.js'
 import { jolt } from '../src/compiler/vite.js'
+import { compileCallSites } from '../src/compiler/calls.js'
 
 describe('literal arguments', () => {
   it('reads plain data and rejects anything computed', () => {
@@ -152,5 +153,58 @@ const items = [1, 2]
         '/app/src/App.vue?vue&type=style',
       ),
     ).toBeNull()
+  })
+})
+
+describe('call sites', () => {
+  it('compiles a runtime used only by static calls and drops the core import', () => {
+    const result = compileCallSites(
+      `import { createWebRuntime, presets } from '@rafaelaugusto/jolt/web'
+const motion = createWebRuntime(document, { reducedMotion: 'user' })
+export const enter = (rows) => motion.animate(rows, 'fadeInUp', { stagger: 30 })
+export const pop = (card) => motion.animate(card, { scale: [0.9, 1], opacity: [0, 1] }, 'snappy')
+`,
+      'enter.js',
+    )
+    expect(result.compiled).toBe(2)
+    expect(result.warnings).toEqual([])
+    expect(result.code).toContain(
+      `import { play as __joltPlay, compiledRuntime as __joltRuntime } from "@rafaelaugusto/jolt/web/compiled"`,
+    )
+    expect(result.code).toContain(`import { presets } from '@rafaelaugusto/jolt/web'`)
+    expect(result.code).toContain(
+      `const motion = __joltRuntime(document, { reducedMotion: 'user' })`,
+    )
+    expect(result.code).toContain('(rows) => __joltPlay(motion, rows, __joltMotion0)')
+    expect(result.code).not.toContain('createWebRuntime')
+  })
+
+  it('keeps the core for runtimes with any dynamic use', () => {
+    const mixed = `import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+const motion = createWebRuntime(document)
+motion.animate(card, 'fadeIn')
+motion.animate(card, { x: offset }, 'snappy')
+`
+    expect(compileCallSites(mixed, 'mixed.js')).toBeUndefined()
+    const shared = `import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+const motion = createWebRuntime(document)
+motion.animate(card, 'fadeIn')
+export { motion }
+`
+    expect(compileCallSites(shared, 'shared.js')).toBeUndefined()
+  })
+
+  it('explains static calls that start where the element is', () => {
+    const result = compileCallSites(
+      `import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+const motion = createWebRuntime(document)
+motion.animate(card, { x: 100 })
+`,
+      'move.js',
+    )
+    expect(result.compiled).toBe(0)
+    expect(result.warnings).toEqual([
+      'move.js:3 motion.animate() keeps the core: "x" starts from the element\'s current value.',
+    ])
   })
 })
