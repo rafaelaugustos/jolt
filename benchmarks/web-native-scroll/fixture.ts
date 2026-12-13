@@ -33,6 +33,7 @@ type Settings = {
   rtl?: boolean
   extra?: boolean
   defaultExecution?: boolean
+  stageHeight?: string
   hidden?: boolean
   fitted?: boolean
 }
@@ -52,6 +53,7 @@ function boot(mode: Mode, settings: Settings = {}) {
   rows = []
   pair = []
   stage.className = ''
+  stage.style.height = settings.stageHeight ?? ''
   stage.style.display = settings.hidden ? 'none' : ''
   changes = []
   stage.dir = settings.rtl ? 'rtl' : 'ltr'

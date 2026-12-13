@@ -300,11 +300,14 @@ export function createScrollSheet(
     }
     const next = measure()
     const changed = JSON.stringify(next) !== JSON.stringify(geometry)
+    const before = offsetOf(point)
     geometry = next
     spoken.reset()
     if (changed) {
       layout()
-      if (!held) axis.write(offsetOf(point))
+      const offset = offsetOf(point)
+      if (mouse?.active) mouse.shift(offset - before)
+      else if (!held && !program.retarget(offset)) axis.write(offset)
     }
     display()
   }

@@ -334,6 +334,51 @@ test('a sheet made in a hidden host enters with motion as the host appears', asy
   expect(await changes(page)).toEqual([['change', 'content', 'program']])
 })
 
+for (const moment of ['during a mouse drag', 'as a drag settles'] as const)
+  test(`a resize ${moment} keeps the sheet on its open stop`, async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(!scrollTimelines(browserName), 'Firefox keeps the gesture sheet')
+    await page.setViewportSize({ width: 920, height: 740 })
+    await boot(page, 'sheet', {
+      stageHeight: 'calc(100vh - 220px)',
+      sheet: { snap: ['75%'] },
+    })
+    await page.evaluate(() => window.fixture.sheet.open())
+    await expect.poll(() => height(page)).toBe(390)
+    const handle = (await page.locator('#handle').boundingBox())!
+    const x = handle.x + handle.width / 2,
+      y = handle.y + 10
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    for (let step = 1; step <= 10; step++) {
+      await page.mouse.move(x, y + step * 10)
+      await page.waitForTimeout(12)
+    }
+    const measured = () =>
+      page.evaluate(() =>
+        document.getElementById('handle')!.getAttribute('aria-valuemax'),
+      )
+    const before = await measured()
+    if (moment === 'during a mouse drag') {
+      await page.setViewportSize({ width: 920, height: 1400 })
+      await expect.poll(measured).not.toBe(before)
+      await page.mouse.move(x, y + 104)
+      await page.waitForTimeout(150)
+      await page.mouse.up()
+    } else {
+      await page.waitForTimeout(150)
+      await page.mouse.up()
+      await page.setViewportSize({ width: 920, height: 1400 })
+    }
+    await expect.poll(() => height(page)).toBe(885)
+    await frames(page, 30)
+    expect(await height(page)).toBe(885)
+    expect(await page.evaluate(() => window.fixture.sheet.snapPoint)).toBe('75%')
+    expect((await changes(page)).filter(([kind]) => kind === 'dismiss')).toEqual([])
+  })
+
 test('scroll sheet pauses in place and dispose restores the host', async ({
   page,
   browserName,

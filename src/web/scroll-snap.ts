@@ -384,6 +384,16 @@ export class ProgramScroll {
     this.start(offset, 0)
     return true
   }
+  /** Moves a scroll in progress to a new target, keeping what it restores. */
+  retarget(offset: number) {
+    if (this.target === undefined) return false
+    this.target = offset
+    if (this.pending || this.frame) {
+      if (!this.hold) this.origin = this.axis.read()
+      this.pending = () => this.start(offset, 0)
+    } else this.start(offset, 0)
+    return true
+  }
   private start(offset: number, tries: number) {
     const view = this.view
     if (this.timer) view.clearTimeout(this.timer)
@@ -651,6 +661,13 @@ export function mouseScrolling(
   return {
     get active() {
       return !!drag?.moving
+    },
+    /** Moves a drag in progress with the content, after a layout change. */
+    shift(delta: number) {
+      if (!drag?.moving) return
+      drag.start += delta
+      for (const sample of drag.samples) sample.offset += delta
+      axis.write(Math.min(axis.max, Math.max(0, axis.read() + delta)))
     },
     dispose() {
       if (drag && surface.hasPointerCapture(drag.id))
