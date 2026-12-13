@@ -6,6 +6,9 @@ declare global {
   }
 }
 
+const simplifiedStops = 0.1
+const simplifiedPixels = 0.1
+
 interface Case {
   name: string
   count: number
@@ -171,9 +174,11 @@ test('compiled CSS plays the effects the core creates', async ({ page }, info) =
   info.annotations.push({ type: 'parity', description: JSON.stringify(rows) })
   for (const row of rows) {
     expect(row.effects, row.name).toBeGreaterThan(0)
-    expect(row.live.translate, `${row.name} at ${row.where}`).toBeLessThan(0.01)
-    expect(row.live.matrix, row.name).toBeLessThan(0.01)
-    expect(row.live.opacity, row.name).toBeLessThan(0.01)
+    expect(row.live.translate, `${row.name} at ${row.where}`).toBeLessThan(
+      simplifiedPixels,
+    )
+    expect(row.live.matrix, row.name).toBeLessThan(simplifiedStops)
+    expect(row.live.opacity, row.name).toBeLessThan(simplifiedStops)
     expect(row.live.color, row.name).toBeLessThan(0.5)
     expect(row.live.radius, row.name).toBeLessThan(0.01)
   }
@@ -195,9 +200,11 @@ test('reduced motion matches the core', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const rows = await compare(page, await open(page), { reduced: true })
   for (const row of rows) {
-    expect(row.live.translate, `${row.name} at ${row.where}`).toBeLessThan(0.01)
-    expect(row.live.matrix, row.name).toBeLessThan(0.01)
-    expect(row.live.opacity, row.name).toBeLessThan(0.01)
+    expect(row.live.translate, `${row.name} at ${row.where}`).toBeLessThan(
+      simplifiedPixels,
+    )
+    expect(row.live.matrix, row.name).toBeLessThan(simplifiedStops)
+    expect(row.live.opacity, row.name).toBeLessThan(simplifiedStops)
   }
 })
 
@@ -207,9 +214,11 @@ test('compiled calls play the effects the core creates', async ({ page }) => {
     const rows = await compare(page, cases, { calls: true, reduced })
     for (const row of rows) {
       expect(row.effects, row.name).toBeGreaterThan(0)
-      expect(row.live.translate, `${row.name} at ${row.where}`).toBeLessThan(0.01)
-      expect(row.live.matrix, row.name).toBeLessThan(0.01)
-      expect(row.live.opacity, row.name).toBeLessThan(0.01)
+      expect(row.live.translate, `${row.name} at ${row.where}`).toBeLessThan(
+        simplifiedPixels,
+      )
+      expect(row.live.matrix, row.name).toBeLessThan(simplifiedStops)
+      expect(row.live.opacity, row.name).toBeLessThan(simplifiedStops)
       expect(row.live.color, row.name).toBeLessThan(0.5)
       expect(row.live.radius, row.name).toBeLessThan(0.01)
     }

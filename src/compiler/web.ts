@@ -4,6 +4,7 @@ import { compile } from '../web/interpreter/compile.js'
 import { createPlayer, isTransform } from '../web/interpreter/player.js'
 import type { AnimateOptions, Keyframes, Preset, SpringName } from '../web/types.js'
 import type { Literal } from './scan.js'
+import { simplifyLinear } from './linear.js'
 
 /** One effect the Web core would create for an element at rest. */
 export interface CapturedEffect {
@@ -121,7 +122,7 @@ export function captureEffects(
       keyframes: keyframes.map((frame) => ({
         value: String(frame[group]),
         offset: frame.offset as number,
-        easing: (frame.easing as string | undefined) ?? 'linear',
+        easing: simplifyLinear((frame.easing as string | undefined) ?? 'linear'),
       })),
       delay: Math.max(0, (options.delay ?? 0) - lead),
       duration: options.duration as number,
