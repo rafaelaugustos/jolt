@@ -666,12 +666,16 @@ export function mouseScrolling(
     get active() {
       return !!drag?.moving
     },
-    /** Moves a drag in progress with the content, after a layout change. */
+    /**
+     * Moves a drag in progress with the content, after a layout change. Its release
+     * velocity starts again from there.
+     */
     shift(delta: number) {
       if (!drag?.moving) return
       drag.start += delta
-      for (const sample of drag.samples) sample.offset += delta
-      const offset = drag.samples.at(-1)?.offset ?? axis.read() + delta
+      const last = drag.samples.at(-1)
+      const offset = last ? last.offset + delta : axis.read() + delta
+      drag.samples = last ? [{ time: last.time, offset }] : []
       axis.write(Math.min(axis.max, Math.max(0, offset)))
     },
     dispose() {

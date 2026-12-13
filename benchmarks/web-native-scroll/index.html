@@ -102,6 +102,49 @@
         min-height: 0;
         overflow: auto;
       }
+      #modal {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        max-width: 560px;
+        height: 100dvh;
+        max-height: none;
+        margin: 0 auto;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        overflow: clip;
+      }
+      #modal[open] {
+        display: flex;
+        flex-direction: column;
+      }
+      #modal.full {
+        max-width: none;
+      }
+      #modal #sheet {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        min-height: 0;
+        padding: 0;
+      }
+      #modal #content {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        max-height: 100%;
+        padding: 24px;
+        gap: 16px;
+      }
+      #modal.full #content {
+        height: 100%;
+      }
+      #modal #entries {
+        min-height: 0;
+        overflow: auto;
+      }
       #list {
         height: 210px;
         overflow: auto;
