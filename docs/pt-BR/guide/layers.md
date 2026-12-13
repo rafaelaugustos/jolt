@@ -9,6 +9,8 @@ animate(card, 'shake', { layer: 'feedback' }) // por cima dela
 
 <Clip name="layers-ios" caption="Uma camada de respiração continua enquanto o card se move e treme, e depois o card é arrastado, no simulador iOS. Velocidade real." />
 
+No iOS e no Android, camadas rodam no [motor completo](./install#full-engine): chame `fullEngine()` de `@rafaelaugusto/jolt/engine` uma vez na inicialização. A Web tem o seu próprio [motor completo](./web-runtime#full-engine).
+
 ## Como as camadas se combinam
 
 Uma camada é nomeada pela opção `layer`. Os keyframes dela são o que ela acrescenta: translações e rotações **se somam** à base e às outras camadas, escala e opacidade **se multiplicam**. Um tremor é `x: [0, -10, 10, 0]` em volta de onde o card estiver, e um pulso é `scale: [1, 1.08, 1]` da escala que ele tiver. Os presets relativos, como `shake`, `pulse` e `heartbeat`, funcionam como camadas sem mudança.

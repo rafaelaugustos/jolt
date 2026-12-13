@@ -20,6 +20,7 @@ Todos os entries públicos do pacote e o que cada um exporta em runtime. Platafo
 
 - `@rafaelaugusto/jolt` — as funções desta página, salvo quando outro entry é indicado.
 - [`@rafaelaugusto/jolt/vue`](./vue) — `JoltTransition`, `JoltTransitionGroup`, `install`, `transitionHooks`, `useBinding`, `useKeyboard`, `useMotionScope`, `useMotionValue`, `useReducedMotion`, `useScrollValue`, `useShape`, `vAnimate`, `vGradient`, `vPress`.
+- [`@rafaelaugusto/jolt/engine`](./install#full-engine) — `fullEngine`.
 - [`@rafaelaugusto/jolt/gestures`](./gestures) — `GestureSurface`, `gestureRelations`, `gestures`, `scrollHandoff`.
 - [`@rafaelaugusto/jolt/appkit`](./native-properties#desktop-motion) — `appKitMotion`.
 - [`@rafaelaugusto/jolt/windows`](./native-properties#desktop-motion) — `windowsMotion`.

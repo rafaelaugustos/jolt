@@ -14,6 +14,8 @@ card.borderColor = '#b6ee64'
 animate(card, { borderRadius: 40, borderWidth: 6 }, { duration: 800 })
 ```
 
+Las esquinas, los bordes, las sombras, `elevation` y `translationZ` se ejecutan en el [motor completo](./install#full-engine): llama a `fullEngine()` de `@rafaelaugusto/jolt/engine` una vez al arrancar.
+
 Todas las dimensiones son numéricas DIPs. Los arreglos, `null`, transiciones por propiedad, resortes, retrasos, repeticiones, escalonamiento, secuencias y detenciones selectivas funcionan como de costumbre. Las propiedades de decoración tienen por defecto una interpolación de 300 ms. Los resortes pueden sobrepasarse; los radios, anchos y elevación renderizados se fijan en cero y la opacidad de las sombras en 0-1. Se rechazan los criterios de valoración explícitos fuera de esos rangos.
 
 ```ts

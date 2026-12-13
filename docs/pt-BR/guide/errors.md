@@ -349,6 +349,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="j81t891">J81T891</span> | Drag axis must be x, y or both. |
 | <span id="j81v3u0">J81V3U0</span> | Shared identities cannot overlap. |
 | <span id="j83fa7w">J83FA7W</span> | Decay snap needs a nonempty array of finite positions. |
+| <span id="j84648i">J84648I</span> | … runs on the full engine. Call fullEngine() from @rafaelaugusto/jolt/engine first. |
 | <span id="j84j3ca">J84J3CA</span> | Drag friction must be between 0 and 1 exclusively. |
 | <span id="j84lc7z">J84LC7Z</span> | Press needs a mounted tap recognizer. |
 | <span id="j84nwp0">J84NWP0</span> | AppKit motion values require a display link on macOS 14 or later. |

@@ -12,6 +12,8 @@ Adicione um impacto quando a animação chegar ao destino:
 animate(card, { y: 0 }, { type: 'spring', haptic: 'light' })
 ```
 
+A opção `haptic` roda no [motor completo](./install#full-engine): chame `fullEngine()` de `@rafaelaugusto/jolt/engine` uma vez na inicialização. `haptic()` sob demanda não precisa dele.
+
 Escolha `light`, `medium` ou `heavy`. O feedback precisa ser ativado na chamada e funciona no **iOS e no Android**. É preciso um aparelho físico compatível para senti-lo. Um simulador/emulador permite verificar os pedidos e seus tempos, mas não comprova a sensação. As configurações e o hardware decidem se o pedido será sentido; os estilos não são intensidades calibradas entre aparelhos.
 
 ## Sob demanda {#on-request}

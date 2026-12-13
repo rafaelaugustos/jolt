@@ -14,6 +14,8 @@ card.borderColor = '#b6ee64'
 animate(card, { borderRadius: 40, borderWidth: 6 }, { duration: 800 })
 ```
 
+Cantos, bordas, sombras, `elevation` e `translationZ` rodam no [motor completo](./install#full-engine): chame `fullEngine()` de `@rafaelaugusto/jolt/engine` uma vez na inicialização.
+
 As dimensões são números em DIPs. Arrays, `null`, transições por propriedade, springs, atrasos, repetições, stagger, sequências e parada seletiva funcionam normalmente. O padrão é um tween de 300 ms. Springs podem ultrapassar o destino; raios, espessuras e elevação são limitados a zero, e a opacidade da sombra a 0–1. Valores explícitos fora desses limites são rejeitados.
 
 ```ts

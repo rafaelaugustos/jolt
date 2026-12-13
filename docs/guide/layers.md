@@ -9,6 +9,8 @@ animate(card, 'shake', { layer: 'feedback' }) // on top of it
 
 <Clip name="layers-ios" caption="A breathing layer keeps going while the card moves and shakes, then the card is dragged, on the iOS simulator. Real-time playback." />
 
+On iOS and Android, layers run on the [full engine](./install#full-engine): call `fullEngine()` from `@rafaelaugusto/jolt/engine` once at startup. The Web has its own [full engine](./web-runtime#full-engine).
+
 ## How layers combine
 
 A layer is named by the `layer` option. Its keyframes are what it adds: translations and rotations **add** to the base and to other layers, scale and opacity **multiply**. A shake is `x: [0, -10, 10, 0]` around wherever the card is, and a pulse is `scale: [1, 1.08, 1]` of whatever scale it has. The relative presets, like `shake`, `pulse` and `heartbeat`, work as layers unchanged.

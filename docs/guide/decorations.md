@@ -14,6 +14,8 @@ card.borderColor = '#b6ee64'
 animate(card, { borderRadius: 40, borderWidth: 6 }, { duration: 800 })
 ```
 
+Corners, borders, shadows, `elevation` and `translationZ` run on the [full engine](./install#full-engine): call `fullEngine()` from `@rafaelaugusto/jolt/engine` once at startup.
+
 All dimensions are numeric DIPs. Arrays, `null`, per-property transitions, springs, delays, repeats, stagger, sequences and selective stopping work as usual. Decoration properties default to a 300 ms tween. Springs may overshoot; rendered radii, widths and elevation are clamped to zero, and shadow opacity to 0–1. Explicit endpoints outside those ranges are rejected.
 
 ```ts

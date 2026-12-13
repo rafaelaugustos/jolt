@@ -14,6 +14,8 @@ animate(
 )
 ```
 
+Las trayectorias se ejecutan en el [motor completo](./install#full-engine): llama a `fullEngine()` de `@rafaelaugusto/jolt/engine` una vez al arrancar.
+
 <Clip name="paths" caption="Una curva y una órbita con orientación tangente." />
 
 `path` proporciona coordenadas de traducción en **DIPs**, relativas a la posición de diseño no transformada de la vista. La X positiva apunta hacia la derecha; Y positiva apunta hacia abajo. El ejemplo se arquea hacia arriba y termina 280 DIPs a la derecha. No cambia el tamaño ni redistribuye la vista, ni anima la posición nativa propiedad del diseño.

@@ -20,6 +20,7 @@ Every public entry of the package and what it exports at runtime. Platforms and 
 
 - `@rafaelaugusto/jolt` — the functions on this page, unless another entry is named.
 - [`@rafaelaugusto/jolt/vue`](./vue) — `JoltTransition`, `JoltTransitionGroup`, `install`, `transitionHooks`, `useBinding`, `useKeyboard`, `useMotionScope`, `useMotionValue`, `useReducedMotion`, `useScrollValue`, `useShape`, `vAnimate`, `vGradient`, `vPress`.
+- [`@rafaelaugusto/jolt/engine`](./install#full-engine) — `fullEngine`.
 - [`@rafaelaugusto/jolt/gestures`](./gestures) — `GestureSurface`, `gestureRelations`, `gestures`, `scrollHandoff`.
 - [`@rafaelaugusto/jolt/appkit`](./native-properties#desktop-motion) — `appKitMotion`.
 - [`@rafaelaugusto/jolt/windows`](./native-properties#desktop-motion) — `windowsMotion`.

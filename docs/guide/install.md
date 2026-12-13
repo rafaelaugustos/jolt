@@ -40,6 +40,7 @@ Every entry that `package.json` exports is listed here.
 | ------------------------------------------------ | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@rafaelaugusto/jolt`                            | NativeScript              | The core API; requires `@nativescript/core >=8.9.0`.                                                                                                                                                                                                                                                                              |
 | `@rafaelaugusto/jolt/vue`                        | NativeScript-Vue          | [Directives, composables and transition components](./vue); also requires `nativescript-vue >=3.0.0`.                                                                                                                                                                                                                             |
+| `@rafaelaugusto/jolt/engine`                     | NativeScript              | [`fullEngine`](./install#full-engine): layers, motion paths, the `haptic` option and decorations in `animate()`.                                                                                                                                                                                                                  |
 | `@rafaelaugusto/jolt/gestures`                   | NativeScript              | [Pan, pinch and rotation](./gestures), `gestureRelations` and `scrollHandoff`.                                                                                                                                                                                                                                                    |
 | `@rafaelaugusto/jolt/appkit`                     | macOS AppKit              | [`appKitMotion`](./native-properties#desktop-motion); experimental, loaded through `@nativescript/macos-node-api`.                                                                                                                                                                                                                |
 | `@rafaelaugusto/jolt/windows`                    | Windows XAML              | [`windowsMotion`](./native-properties#desktop-motion); experimental, loaded through `@nativescript/windows-napi`.                                                                                                                                                                                                                 |
@@ -111,6 +112,25 @@ The desktop entries have no peer dependency. `appKitMotion(view, options?)` uses
 The Web API exposes a document-owned runtime with finite playback, continuous motion, scroll and types, without driver registration, internal diagnostics or portable component references. `/core` and deep implementation paths are not exported; every importable entry is in the [table above](#entries). DOM typings are required for the browser API; its reachable declarations do not require native globals. Coordinates use CSS pixels, rotation uses degrees, and scale uses factors. See [finite Web playback](./web-runtime) for capabilities, cleanup and CSS ownership limits.
 
 The [packed consumer checks](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/package-consumers.md) cover Vite development/production, SSR, NodeNext/Bundler types and the existing native entries. The optional Vue Web entry has its own packed consumer, covering declarations, direct/Vite SSR, real enter/leave and press in development and production.
+
+## Core and full engine {#full-engine}
+
+`animate()`, `set()`, `stop()`, presets, springs, sequences and timelines from `@rafaelaugusto/jolt` run on the core: translation, scale, rotation, opacity and colors. [Layers](./layers), [motion paths](./paths), the [`haptic` option](./haptics) and [corners, borders and shadows](./decorations) run on the full engine. Call `fullEngine()` once, before the first animation that uses them:
+
+```ts
+import { fullEngine } from '@rafaelaugusto/jolt/engine'
+
+fullEngine()
+animate(card, { borderRadius: 24 }, { haptic: 'light' })
+```
+
+Without it, those options throw an error that names `fullEngine()`, before anything already playing is interrupted. `haptic()` on request, `press()` and the other entries work without it; a layer, a decoration or the `haptic` option passed to `press()`, and a motion value bound to a decoration, still need it.
+
+One `animate()` call bundles to 18.5 KB gzip on iOS and 17.2 KB on Android, down from 30.2 KB, and the full engine adds about 9 KB. NativeScript bundlers define `__ANDROID__`, which leaves the other platform's driver out of the build. A bundler that doesn't define it keeps both drivers: 21.6 KB.
+
+### Upgrading {#upgrading}
+
+Apps that use layers, `path`, the `haptic` option or decoration properties add the two lines above to their startup, for example `app.ts`. Nothing else changes.
 
 ## ProMotion on iOS
 

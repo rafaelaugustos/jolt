@@ -12,6 +12,8 @@ Add an impact when an animation arrives:
 animate(card, { y: 0 }, { type: 'spring', haptic: 'light' })
 ```
 
+The `haptic` option runs on the [full engine](./install#full-engine): call `fullEngine()` from `@rafaelaugusto/jolt/engine` once at startup. `haptic()` on request doesn't need it.
+
 Choose `light`, `medium` or `heavy`. Feedback is opt-in on **iOS and Android**. You need a supported physical device to feel it. A simulator/emulator can verify requests and timing, but cannot establish the sensation. Device settings and hardware decide whether a request is felt; the styles are not calibrated intensity levels across devices.
 
 ## On request {#on-request}

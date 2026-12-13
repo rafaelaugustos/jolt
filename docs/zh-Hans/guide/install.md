@@ -40,6 +40,7 @@ motion.dispose() // 应用结束或组件卸载时释放
 | ------------------------------------------------ | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@rafaelaugusto/jolt`                            | NativeScript              | 核心 API；需要 `@nativescript/core >=8.9.0`。                                                                                                                                                                                                                                                                                     |
 | `@rafaelaugusto/jolt/vue`                        | NativeScript-Vue          | [指令、组合式函数和过渡组件](./vue)；另需 `nativescript-vue >=3.0.0`。                                                                                                                                                                                                                                                            |
+| `@rafaelaugusto/jolt/engine`                     | NativeScript              | [`fullEngine`](./install#full-engine)：`animate()` 中的分层、路径、`haptic` 选项和装饰属性。                                                                                                                                                                                                                                      |
 | `@rafaelaugusto/jolt/gestures`                   | NativeScript              | [平移、捏合和旋转](./gestures)，以及 `gestureRelations` 和 `scrollHandoff`。                                                                                                                                                                                                                                                      |
 | `@rafaelaugusto/jolt/appkit`                     | macOS AppKit              | [`appKitMotion`](./native-properties#desktop-motion)；实验性，通过 `@nativescript/macos-node-api` 加载。                                                                                                                                                                                                                          |
 | `@rafaelaugusto/jolt/windows`                    | Windows XAML              | [`windowsMotion`](./native-properties#desktop-motion)；实验性，通过 `@nativescript/windows-napi` 加载。                                                                                                                                                                                                                           |
@@ -111,6 +112,25 @@ NativeScript 和 NativeScript-Vue 在包级别为可选 peer，以避免 Web 消
 Web API 提供 document 所有的 runtime，包含有限播放、连续运动、滚动及类型，不公开 driver 注册、内部诊断或可移植组件引用。`/core` 和内部实现路径未导出；所有可导入的入口见[上方表格](#entries)。浏览器 API 需要 DOM 类型，但其可达声明不需要原生 globals。坐标使用 CSS 像素，旋转使用度，缩放使用倍率。能力、清理和 CSS 所有权限制见[Web 有限播放](./web-runtime)。
 
 [安装包消费者检查](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/package-consumers.md)覆盖 Vite 开发/生产、SSR、NodeNext/Bundler 类型和现有原生入口。可选 Vue Web 入口已有独立 tarball 消费者，验证类型、直接/Vite SSR，以及开发和生产构建中的真实进出场与按压。
+
+## 核心与完整引擎 {#full-engine}
+
+`@rafaelaugusto/jolt` 的 `animate()`、`set()`、`stop()`、preset、弹簧、序列和时间线运行在核心上：平移、缩放、旋转、不透明度和颜色。[分层](./layers)、[路径](./paths)、[`haptic` 选项](./haptics)以及[圆角、边框与阴影](./decorations)运行在完整引擎上。在第一个用到它们的动画之前调用一次 `fullEngine()`：
+
+```ts
+import { fullEngine } from '@rafaelaugusto/jolt/engine'
+
+fullEngine()
+animate(card, { borderRadius: 24 }, { haptic: 'light' })
+```
+
+没有它时，这些选项会抛出提到 `fullEngine()` 的错误，并且不会中断正在播放的动画。按需调用的 `haptic()`、`press()` 和其他入口无需它；传给 `press()` 的分层、装饰属性或 `haptic` 选项，以及绑定到装饰属性的 motion value，仍然需要它。
+
+一次 `animate()` 调用打包后在 iOS 上为 18.5 KB gzip，在 Android 上为 17.2 KB，此前为 30.2 KB；完整引擎另增约 9 KB。NativeScript 的打包器会定义 `__ANDROID__`，从而把另一个平台的驱动排除在构建之外。未定义它的打包器会保留两个驱动：21.6 KB。
+
+### 升级 {#upgrading}
+
+使用分层、`path`、`haptic` 选项或装饰属性的应用，把上面两行加到启动代码中，例如 `app.ts`。其他无需改动。
 
 ## iOS 上的 ProMotion {#promotion-on-ios}
 
