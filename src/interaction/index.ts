@@ -80,14 +80,15 @@ function attachNative(
     const previous = Array.create(android.view.View.OnTouchListener, inputs.length)
     compiled.inputs.forEach((input, i) => {
       inputViews[i] = inputs[i]
-      previous[i] =
+      const listener =
         input.kind === 'press'
-          ? ((
+          ? (
               views[compiled.slots[input.slot]!] as View & {
                 touchListener?: android.view.View.OnTouchListener
               }
-            ).touchListener ?? null)
-          : null
+            ).touchListener
+          : undefined
+      if (listener) previous[i] = listener
     })
     const bindingViews = Array.create(android.view.View, bound.length)
     bound.forEach((view, i) => (bindingViews[i] = view))
@@ -215,7 +216,8 @@ export function interaction(
     graph = attachNative(compiled, packed, views, reducedMotion(), deliver)
     for (const binding of compiled.bindings) {
       const view = slotViews[binding.slot]!
-      releases.push(retainBound(view.nativeViewProtected), retainInteractiveLayout(view))
+      releases.push(retainBound(view.nativeViewProtected))
+      if (!isAndroid) releases.push(retainInteractiveLayout(view))
     }
     if (held || suspended) graph.setEnabled(false)
   }
