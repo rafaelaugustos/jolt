@@ -275,6 +275,14 @@
       "bytes": 2147511,
       "sha256": "b767041728b905eeacb8ea7c019a3dc29bed71fb359bcc3ecc803d39f712fbbe"
     },
+    "compile-native-ios.mp4": {
+      "bytes": 124024,
+      "sha256": "a0f25d7351b82678f02b7f34d1bc759b3bcecec43e63db810349a1462ea9a460"
+    },
+    "compile-web.mp4": {
+      "bytes": 324372,
+      "sha256": "cd4b89540e7d90a106615ebc1154c32130b7eb77e0b8c22e1e2a744b66a237b7"
+    },
     "composition-behaviors-ios.mp4": {
       "bytes": 74095,
       "sha256": "01b08e232174bf376fd620ae96c367a1f282f1896ecd73380e62136a674b5ce9"

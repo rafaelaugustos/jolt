@@ -76,6 +76,11 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 - [`@rafaelaugusto/jolt/angular`](./frameworks) — `JoltAnimateDirective`、`JoltIfDirective`、`JoltPressDirective`。
 - [`@rafaelaugusto/jolt/audio`](./interaction-depth) — `audioCue`。
 - [`@rafaelaugusto/jolt/web/audio`](./interaction-depth) — `audioCue`。
+- [`@rafaelaugusto/jolt/vite`](./compile) — Vite 插件 `jolt`。
+- [`@rafaelaugusto/jolt/webpack`](./compile) — `JoltWebpackPlugin`。
+- [`@rafaelaugusto/jolt/compiler`](./compile) — `planWebMotion`、`entranceCss`、`inViewCss`、`interactionCss`、`compileVueMotion`、`compileCallSites`、`nativeCurveTables`、`curveTableModule`、`jolt`、`JoltWebpackPlugin`。
+- [`@rafaelaugusto/jolt/compiled`](./compile) — `registerCurveTables`、`curveTableUse`、`forgetCurveTables`。
+- [`@rafaelaugusto/jolt/web/compiled`](./compile) — `play`、`compiledRuntime`、`inViewFallback`。
 - [`@rafaelaugusto/jolt/web/inspector`](./portable-tools) — `createMotionInspector`、`inspectorPlot`、`inspectorSpring`、`springCode`。
 - [`@rafaelaugusto/jolt/web/testing`](./portable-tools) — `parseTrace`、`recordInteraction`、`replayInteraction`、`replayPlot`、`replaySensor`、`traceRandom`。
 - [`@rafaelaugusto/jolt/web/react`](./web-frameworks) — `useAnimate`、`useMotion`、`usePresence`、`usePress`。

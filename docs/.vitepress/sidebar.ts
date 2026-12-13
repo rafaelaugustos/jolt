@@ -274,6 +274,7 @@ export function sidebar(
         ['Web runtime', 'Runtime Web', 'Runtime Web', 'Web 运行时'],
         [
           page('webRuntime', 'web-runtime'),
+          page('compile', 'compile'),
           page('webDynamic', 'web-dynamic'),
           page('webSupport', 'web-support'),
           page('webPress', 'web-press'),
