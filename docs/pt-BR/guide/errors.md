@@ -75,6 +75,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="j1kzduz">J1KZDUZ</span> | Unsupported continuous spring option: …. |
 | <span id="j1mc6dt">J1MC6DT</span> | Mask shapes require liquid-mask. |
 | <span id="j1n1vay">J1N1VAY</span> | Gradient stops must be ordered without going back. |
+| <span id="j1n9tj2">J1N9TJ2</span> | Interaction channel "…" is not executed. |
 | <span id="j1o41p8">J1O41P8</span> | Invalid CSS color: … |
 | <span id="j1oe44z">J1OE44Z</span> | Collection motion needs native layout boundaries. |
 | <span id="j1q4dbg">J1Q4DBG</span> | Layout … must be finite. |
@@ -413,6 +414,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="j9h9k8h">J9H9K8H</span> | Gesture events require a drag motion. |
 | <span id="j9jg3lb">J9JG3LB</span> | Expected a finite numeric value. |
 | <span id="j9jrvux">J9JRVUX</span> | bottomSheet() needs at least one snap point. |
+| <span id="j9kd6h9">J9KD6H9</span> | The interaction program references a later node. |
 | <span id="j9l4jk9">J9L4JK9</span> | Gesture … must be a function. |
 | <span id="j9laha1">J9LAHA1</span> | Could not create the native glyph mask. |
 | <span id="j9ldyw1">J9LDYW1</span> | Pointer controller is disposed. |
@@ -488,6 +490,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jb0nmxu">JB0NMXU</span> | List adapter rows need distinct targets and keys. |
 | <span id="jb1ckv8">JB1CKV8</span> | Mapped output overflowed. |
 | <span id="jb1r96i">JB1R96I</span> | … has been disposed. |
+| <span id="jb1vle3">JB1VLE3</span> | Value "…" dismisses to …, which is not past its outermost stop. |
 | <span id="jb2zxrr">JB2ZXRR</span> | predictiveBack requires at least one transform or opacity pair. |
 | <span id="jb56akg">JB56AKG</span> | Gradients own their own channels. |
 | <span id="jb68c7w">JB68C7W</span> | Checkpoint references an unknown view ID. |
@@ -692,6 +695,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jgimwgi">JGIMWGI</span> | Expected at least one desktop property. |
 | <span id="jgjttej">JGJTTEJ</span> | Can't animate "…". |
 | <span id="jgl5ii4">JGL5II4</span> | Animated gradients need matching stop counts. |
+| <span id="jgl9sc8">JGL9SC8</span> | Interaction input "…" is a …; executors run pan and press inputs. |
 | <span id="jglbl1h">JGLBL1H</span> | Gesture pan axis must be x, y or both. |
 | <span id="jgmpgh9">JGMPGH9</span> | Provide a ScrollView or a scrollHandoff adapter. |
 | <span id="jgo00qy">JGO00QY</span> | A spring is required. |
@@ -748,6 +752,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="ji8aoca">JI8AOCA</span> | Watch a target before sampling. |
 | <span id="jia34mc">JIA34MC</span> | Gesture bounds must be finite and ordered. |
 | <span id="jialy0v">JIALY0V</span> | Shape has been disposed. |
+| <span id="jib2v5c">JIB2V5C</span> | An interaction resolved to a value that is not finite. |
 | <span id="jicgmiv">JICGMIV</span> | Color channels require a color mapping; numeric channels require numeric values. |
 | <span id="jid5b7x">JID5B7X</span> | A navigation entry requires source/detail callbacks, a route owner and a keyed return target. |
 | <span id="jida3vi">JIDA3VI</span> | to() inputs must all be finite numbers. |
@@ -789,6 +794,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jjgev4s">JJGEV4S</span> | The JavaScript fallback requires a NativeScript ScrollView. |
 | <span id="jji7glf">JJI7GLF</span> | Gesture positions must contain finite x, y, scale or rotate values. |
 | <span id="jjks1s1">JJKS1S1</span> | Unsupported animateSize option "…"; repeat and seek are not supported. |
+| <span id="jjlpyym">JJLPYYM</span> | Interaction values follow springs, not tweens or gravity. |
 | <span id="jjmenu1">JJMENU1</span> | Audio cues require a same-origin asset URL or local blob URL. |
 | <span id="jjmhhlu">JJMHHLU</span> | Expected spring options. |
 | <span id="jjna7qx">JJNA7QX</span> | Invalid curve table "…". |
@@ -857,6 +863,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jl4o0ul">JL4O0UL</span> | Targets must be mounted HTML elements in this runtime document. |
 | <span id="jl4tvek">JL4TVEK</span> | Time scale must be a positive finite number, got …. |
 | <span id="jl63fzo">JL63FZO</span> | Motion setup is already registered. |
+| <span id="jl64pm4">JL64PM4</span> | The interaction program is truncated. |
 | <span id="jl6cf58">JL6CF58</span> | Drawing is disposed. |
 | <span id="jl9pl9u">JL9PL9U</span> | Relationships need distinct, mounted Jolt recognizers. |
 | <span id="jlaw7pj">JLAW7PJ</span> | Expected a symbol effect name or { replace: "sys://name" }. |
@@ -968,6 +975,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jo5s5fn">JO5S5FN</span> | Expected a playback handle from this runtime. |
 | <span id="jo6moto">JO6MOTO</span> | Web runtime is disposed. |
 | <span id="jo758ej">JO758EJ</span> | Drawing item ids must be unique and reference a declared style. |
+| <span id="jo92dun">JO92DUN</span> | The interaction program has an unknown node. |
 | <span id="jocyxxd">JOCYXXD</span> | Item identities must be unique. |
 | <span id="joeif6d">JOEIF6D</span> | Web diagnostics require development: true. |
 | <span id="jogcc5y">JOGCC5Y</span> | A path owns x and y; it can't play on a layer. |
@@ -1031,6 +1039,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jptevec">JPTEVEC</span> | Resume the rig before starting a pose. |
 | <span id="jpu0mon">JPU0MON</span> | Declare whether the shader motion is spatial or appearance. |
 | <span id="jputmwo">JPUTMWO</span> | paused must be a boolean. |
+| <span id="jpxye4k">JPXYE4K</span> | The interaction program has extra data. |
 | <span id="jq02fcc">JQ02FCC</span> | Reveal origin requires finite x/y coordinates. |
 | <span id="jq1v3bs">JQ1V3BS</span> | Invalid motion value keyframes: …. |
 | <span id="jq362b6">JQ362B6</span> | Spring stiffness/mass must be positive and damping nonnegative. |
@@ -1135,6 +1144,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jsue3ai">JSUE3AI</span> | Distortion has no finite playback direction. |
 | <span id="jswj6l0">JSWJ6L0</span> | Layers apply to x, y, scale, rotation and opacity; "…" has a single owner. |
 | <span id="jsx08o2">JSX08O2</span> | Invalid gesture thresholds, axis or scale bounds. |
+| <span id="jsx9p4e">JSX9P4E</span> | The interaction program is not finite. |
 | <span id="jsxrfm5">JSXRFM5</span> | ScrollView header rows require unique keys/targets and at most 1000 realized rows. |
 | <span id="jszvpa9">JSZVPA9</span> | Inspector capacity is 8–2000. |
 | <span id="jszwhql">JSZWHQL</span> | Gesture … must be boolean or an options object. |
@@ -1179,6 +1189,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="ju4p27z">JU4P27Z</span> | Image seed must be an integer between 0 and 65535. |
 | <span id="ju4tusw">JU4TUSW</span> | Invalid spring target or physics. |
 | <span id="ju4unjk">JU4UNJK</span> | Declare supported native platforms. |
+| <span id="ju4ux7y">JU4UX7Y</span> | Two values drag the … axis of "…". |
 | <span id="ju52nww">JU52NWW</span> | Motion inspection requires development: true. |
 | <span id="ju557za">JU557ZA</span> | animateSize … must be finite. |
 | <span id="ju5gsrg">JU5GSRG</span> | This desktop target already has a motion owner. |
@@ -1198,6 +1209,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="juheycf">JUHEYCF</span> | Reorder callbacks must be functions. |
 | <span id="juhz9xu">JUHZ9XU</span> | … must be a function. |
 | <span id="jui244n">JUI244N</span> | Rebuild the native app to install animated blur. |
+| <span id="juia1jq">JUIA1JQ</span> | A scalar map needs two stops. |
 | <span id="juib0yp">JUIB0YP</span> | Motion scope was disposed. |
 | <span id="juijhtq">JUIJHTQ</span> | Load the GestureSurface before moving its gesture values. |
 | <span id="jujoch1">JUJOCH1</span> | Unknown gesture channel. |
@@ -1212,12 +1224,14 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jur6kxl">JUR6KXL</span> | Native property names must be namespaced: plugin/property. |
 | <span id="jus4aso">JUS4ASO</span> | Scroll header callbacks must be functions. |
 | <span id="jutbww7">JUTBWW7</span> | Gradient stops must be ordered. |
+| <span id="juttm28">JUTTM28</span> | A mapping needs at least two input and output stops. |
 | <span id="juus2lc">JUUS2LC</span> | Rebuild the native app to use sensor(). |
 | <span id="juxdmzo">JUXDMZO</span> | Rebuild the native app to use ScrollHeaderSurface. |
 | <span id="juxe2wb">JUXE2WB</span> | Scroll frames must be explicit numeric arrays. |
 | <span id="juy8d8x">JUY8D8X</span> | Motion inspector is disposed. |
 | <span id="jv1kkbk">JV1KKBK</span> | Unknown rig transition. |
 | <span id="jv4qnf7">JV4QNF7</span> | The color property requires a text control with textColor. |
+| <span id="jv5bpyj">JV5BPYJ</span> | timeScale must be a positive number. |
 | <span id="jv5l0i7">JV5L0I7</span> | This container already has a shared layout owner. |
 | <span id="jv68asz">JV68ASZ</span> | Property adapters do not support layers. |
 | <span id="jv7rhnj">JV7RHNJ</span> | set() takes an object of values. |
@@ -1242,6 +1256,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jvhtue2">JVHTUE2</span> | commitTimeout must be between 1 and 10000 ms. |
 | <span id="jvjalrl">JVJALRL</span> | List rows must be descendants of the container. |
 | <span id="jvlqajv">JVLQAJV</span> | Unknown snap index. |
+| <span id="jvlrm45">JVLRM45</span> | Value "…" has unordered bounds. |
 | <span id="jvlus92">JVLUS92</span> | Expected an app-owned native recognizer. |
 | <span id="jvlxvsn">JVLXVSN</span> | Provide setSpacerHeight() for list row zero. |
 | <span id="jvnlsgd">JVNLSGD</span> | Unknown image effect. |
@@ -1274,6 +1289,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jwe0kxm">JWE0KXM</span> | Text effects require a plain-text leaf with at most one Text node; inline markup and editable fields are not supported. |
 | <span id="jwi5pi8">JWI5PI8</span> | Sensor times must increase within 0–60000 milliseconds. |
 | <span id="jwiblbq">JWIBLBQ</span> | Drawing update needs existing items. |
+| <span id="jwitibo">JWITIBO</span> | The document has no interaction "…". |
 | <span id="jwjn89q">JWJN89Q</span> | Viewport threshold must be between 0 and 1. |
 | <span id="jwjz5wl">JWJZ5WL</span> | Web Animations API is required. |
 | <span id="jwksbkh">JWKSBKH</span> | A motion value starts from a finite number, got …. |
@@ -1394,6 +1410,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jzjvn3l">JZJVN3L</span> | Property group was disposed. |
 | <span id="jzkg8c0">JZKG8C0</span> | A layout mutation must be synchronous. |
 | <span id="jzmt88t">JZMT88T</span> | Unknown or disposed AppKit motion state. |
+| <span id="jznvfj2">JZNVFJ2</span> | The interaction program has an unknown format. |
 | <span id="jzqaizq">JZQAIZQ</span> | Sheet was disposed. |
 | <span id="jzrgbza">JZRGBZA</span> | A zoom viewport is required before the image has a parent. |
 | <span id="jzrixed">JZRIXED</span> | Native scroll values need rebuilt Jolt classes. |
