@@ -17,6 +17,33 @@ import {
 import { bind } from '../../../../../src/web/entries/values.js'
 import { zoomable } from '../../../../../src/web/entries/zoom.js'
 import { reorder as webReorder } from '../../../../../src/web/entries/reorder.js'
+import { interaction } from '../../../../../src/web/entries/interaction.js'
+import type { MotionDocument } from '../../../../../src/core/description.js'
+
+const snapGraph: MotionDocument = {
+  version: 1,
+  parameters: { travel: null },
+  interactions: {
+    card: {
+      inputs: { pan: { kind: 'pan', target: 'card', axis: 'x' } },
+      values: {
+        x: {
+          kind: 'drag',
+          input: 'pan',
+          axis: 'x',
+          bounds: [{ param: 'travel', scale: -1 }, { param: 'travel' }],
+          rubberband: 0.55,
+          release: {
+            snap: [{ param: 'travel', scale: -1 }, 0, { param: 'travel' }],
+            friction: 0.998,
+            spring: 'snappy',
+          },
+        },
+      },
+      bindings: [{ target: 'card', property: 'x', value: 'x' }],
+    },
+  },
+}
 
 export const touchExperiments: Experiment[] = [
   {
@@ -98,6 +125,43 @@ export const touchExperiments: Experiment[] = [
       }
     },
   })),
+  {
+    id: 'interaction-graph',
+    family: 'touch',
+    title: ['Interaction graph', 'Grafo de interação', 'Grafo de interacción', '交互图'],
+    hint: [
+      'Drag or throw it. One document runs the drag, release and snap.',
+      'Arraste ou lance. Um documento executa o arraste, a soltura e o encaixe.',
+      'Arrástralo o lánzalo. Un documento ejecuta el arrastre, la soltura y el anclaje.',
+      '拖动或甩出。一个文档负责拖动、松手和吸附。',
+    ],
+    guide: 'interaction-graphs#web',
+    apis: ['interaction', 'set'],
+    runLabel: resetWords,
+    code: `const snapGraph = {\n  version: 1,\n  parameters: { travel: null },\n  interactions: { card: {\n    inputs: { pan: { kind: 'pan', target: 'card', axis: 'x' } },\n    values: { x: {\n      kind: 'drag', input: 'pan', axis: 'x', rubberband: .55,\n      bounds: [{ param: 'travel', scale: -1 }, { param: 'travel' }],\n      release: {\n        snap: [{ param: 'travel', scale: -1 }, 0, { param: 'travel' }],\n        friction: .998, spring: 'snappy'\n      }\n    } },\n    bindings: [{ target: 'card', property: 'x', value: 'x' }]\n  } }\n}\n\ninteraction(scope, snapGraph, 'card', { card }, {\n  parameters: { travel: 100 }\n})`,
+    mount(ctx) {
+      const card = tile(ctx)
+      card.classList.add('draggable')
+      const start = () =>
+        interaction(
+          ctx.scope,
+          snapGraph,
+          'card',
+          { card },
+          {
+            parameters: { travel: travel(ctx) },
+          },
+        )
+      let graph = start()
+      return {
+        run() {
+          graph.dispose()
+          ctx.scope.set(card, { x: 0 })
+          graph = start()
+        },
+      }
+    },
+  },
   {
     id: 'gestures',
     family: 'touch',
