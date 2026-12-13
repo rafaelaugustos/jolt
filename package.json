@@ -314,7 +314,7 @@
     "format:check": "prettier --check .",
     "docs:dev": "vitepress dev docs",
     "docs:check-references": "node scripts/check-docs-references.mjs",
-    "docs:build": "npm run docs:check-references && node --max-old-space-size=1280 node_modules/vitepress/bin/vitepress.js build docs",
+    "docs:build": "npm run docs:check-references && node --max-old-space-size=2048 node_modules/vitepress/bin/vitepress.js build docs",
     "errors:docs": "node scripts/production-errors.mjs docs",
     "errors:check": "node scripts/production-errors.mjs check",
     "docs:preview": "vitepress preview docs",
