@@ -31,7 +31,7 @@ NativeScript's `view.animate()` covers the basics and stops there: one curve for
 
 Jolt computes the motion once, in JavaScript, when the animation starts, and hands it to the platform as keyframes: Core Animation on iOS, `ObjectAnimator` on Android. Those default view tracks play without per-frame JavaScript. Real-size layout, opt-in subscribers, gesture input and timeline step activation retain their documented [execution limits](https://jolt.rafaelaugusto.dev/guide/how-it-works). Springs follow real physics, and an animation that interrupts another one starts from where the view is, at the speed it was going.
 
-The [0.1.0-rc.25 release candidate](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.25) fixes two Web sheet problems in rc.24. [0.1.0-rc.24](https://jolt.rafaelaugusto.dev/guide/release-history#rc-24) compiles static motion while the app builds: CSS and a 2.5 KB executor on the Web, curve tables on NativeScript. Web sheets, carousels and swipe rows can move on the browser's own scrolling through a blocked main thread, and interaction graphs run drags and sheets without JavaScript per frame. See the [release history](https://jolt.rafaelaugusto.dev/guide/release-history#rc-25), or install the matching [Swift package](https://github.com/rafaelaugustos/jolt-swift/tree/v0.1.0-rc.25).
+The [0.1.0-rc.26 release candidate](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.26) fixes Web sheet problems found since rc.24. [0.1.0-rc.24](https://jolt.rafaelaugusto.dev/guide/release-history#rc-24) compiles static motion while the app builds: CSS and a 2.5 KB executor on the Web, curve tables on NativeScript. Web sheets, carousels and swipe rows can move on the browser's own scrolling through a blocked main thread, and interaction graphs run drags and sheets without JavaScript per frame. See the [release history](https://jolt.rafaelaugusto.dev/guide/release-history#rc-26), or install the matching [Swift package](https://github.com/rafaelaugustos/jolt-swift/tree/v0.1.0-rc.26).
 
 The [NitroUI beta](./docs/guide/nitro.md) brings springs, keyframes and five presets to iOS and Android in the official React renderer and NitroUI Vue. Both apps install the same package.
 
@@ -103,7 +103,7 @@ For the browser, import **`@rafaelaugusto/jolt/web`**. It installs without Nativ
 npm install @rafaelaugusto/jolt@next
 ```
 
-This guide targets **0.1.0-rc.25**. Release candidates use the `next` tag. Requires `@nativescript/core` 8.9 or later. It doesn't depend on a framework: it takes a view, or an element that holds one. Rebuild the native app after installing or upgrading Jolt. See [release status and limits](https://jolt.rafaelaugusto.dev/guide/not-there-yet) for the remaining stable-release acceptance work.
+This guide targets **0.1.0-rc.26**. Release candidates use the `next` tag. Requires `@nativescript/core` 8.9 or later. It doesn't depend on a framework: it takes a view, or an element that holds one. Rebuild the native app after installing or upgrading Jolt. See [release status and limits](https://jolt.rafaelaugusto.dev/guide/not-there-yet) for the remaining stable-release acceptance work.
 
 On iOS 15+, Jolt requests up to 120 Hz on ProMotion displays. Set `CADisableMinimumFrameDurationOnPhone` to `true` in the app's `App_Resources/iOS/Info.plist` and rebuild to enable higher rates on iPhone. See the [iOS setup](https://jolt.rafaelaugusto.dev/guide/install#promotion-on-ios); the system still chooses the actual refresh rate.
 
