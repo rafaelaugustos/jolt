@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "paths": {
+      "motion": ["./../size/references/node_modules/motion"],
+      "gsap": ["./../size/references/node_modules/gsap"],
+      "gsap/*": ["./../size/references/node_modules/gsap/*"]
+    },
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["page.ts"]
+}

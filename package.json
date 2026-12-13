@@ -411,6 +411,7 @@
     "web:native-scroll": "node benchmarks/web-native-scroll/server.mjs",
     "web:native-scroll:typecheck": "tsc -p benchmarks/web-native-scroll/tsconfig.json",
     "web:native-scroll:test": "playwright test -c benchmarks/web-native-scroll/playwright.config.mjs",
+    "bench:native-scrolling": "node benchmarks/native-scrolling/measure.mjs",
     "web:parity": "node benchmarks/web-parity/server.mjs",
     "web:parity:typecheck": "tsc -p benchmarks/web-parity/tsconfig.json",
     "web:parity:test": "playwright test -c benchmarks/web-parity/playwright.config.mjs",
