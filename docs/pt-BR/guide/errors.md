@@ -194,6 +194,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="j49za7f">J49ZA7F</span> | The surface already has press feedback. |
 | <span id="j4ah9va">J4AH9VA</span> | Live paint requires circular corners without a clipPath. |
 | <span id="j4bba40">J4BBA40</span> | Seekable view tracks support transforms and opacity. |
+| <span id="j4bbdst">J4BBDST</span> | Rebuild the Android app to use touch prediction. |
 | <span id="j4bdhkl">J4BDHKL</span> | Resource finished must be a promise. |
 | <span id="j4cdxzt">J4CDXZT</span> | This text target already owns gradient text. |
 | <span id="j4ciosp">J4CIOSP</span> | bounce must be between -1 and 1. |
@@ -600,6 +601,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jdq16x3">JDQ16X3</span> | Expected scroll axis x or y. |
 | <span id="jdq7wxv">JDQ7WXV</span> | accessibility.label must be a string. |
 | <span id="jdr543x">JDR543X</span> | Core ListView is vertical. |
+| <span id="jdr7kg7">JDR7KG7</span> | Rebuild the iOS app to use touch prediction. |
 | <span id="jdrhvu8">JDRHVU8</span> | Use a target identifier and finite translation. |
 | <span id="jdrnnps">JDRNNPS</span> | The application rejected navigation. |
 | <span id="jdua0r0">JDUA0R0</span> | This gradient was removed. |
@@ -734,6 +736,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jhkme92">JHKME92</span> | Scrubbing requires a finite animation and progress from 0 to 1. |
 | <span id="jhl2xc7">JHL2XC7</span> | Web motion setup must be synchronous. |
 | <span id="jhmxu4u">JHMXU4U</span> | Only dissolve accepts to. |
+| <span id="jhnohdi">JHNOHDI</span> | Drag predict must be boolean. |
 | <span id="jhoa99c">JHOA99C</span> | Layout … must be positive. |
 | <span id="jhoxo0q">JHOXO0Q</span> | Rebuild the native app to use scroll handoff adapters. |
 | <span id="jhqgok3">JHQGOK3</span> | Presence requires a Solid owner. |
@@ -1298,6 +1301,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jwcpis2">JWCPIS2</span> | Initial bodies must not overlap. |
 | <span id="jwd0h35">JWD0H35</span> | Live paint bindings require a solid background without an image or gradient. |
 | <span id="jwe0kxm">JWE0KXM</span> | Text effects require a plain-text leaf with at most one Text node; inline markup and editable fields are not supported. |
+| <span id="jwfdt8w">JWFDT8W</span> | Touch prediction on Android needs the androidx.input:input-motionprediction dependency in the app's app.gradle. |
 | <span id="jwi5pi8">JWI5PI8</span> | Sensor times must increase within 0–60000 milliseconds. |
 | <span id="jwiblbq">JWIBLBQ</span> | Drawing update needs existing items. |
 | <span id="jwitibo">JWITIBO</span> | The document has no interaction "…". |

@@ -563,3 +563,10 @@ declare class JoltKeyframePlayback extends NSObject {
     completion: number,
   ): void
 }
+
+declare class JoltTouchPrediction extends UIGestureRecognizer {
+  static attachToView(view: UIView): JoltTouchPrediction
+  readonly offsetX: number
+  readonly offsetY: number
+  detach(): void
+}

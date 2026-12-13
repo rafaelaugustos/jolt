@@ -16,7 +16,12 @@ import {
 import { toView } from './animate.js'
 import { DEFAULT_FRICTION } from './decay.js'
 import { DragInput } from './drag-input.js'
-import { clampDrag, solveDragRelease, type DragCurve } from './drag-physics.js'
+import {
+  clampDrag,
+  PREDICTION_TIMEOUT,
+  solveDragRelease,
+  type DragCurve,
+} from './drag-physics.js'
 import { resistDrag, resumeDrag } from './core/drag-resistance.js'
 import {
   baseValue,
@@ -30,6 +35,11 @@ import {
 import { asRoot, isMotionValue, type MotionValue } from './motion-value.js'
 import type { PlaybackAnimation } from './playback.js'
 import { createTrack } from './track.js'
+import {
+  checkTouchPrediction,
+  touchPrediction,
+  type TouchPrediction,
+} from './touch-prediction.js'
 import type { Target } from './types.js'
 
 export interface DragPoint {
@@ -59,6 +69,12 @@ export interface DragOptions {
   friction?: number
   /** A descendant view that alone receives the pan; the dragged view still moves. */
   handle?: Target
+  /**
+   * Shows the view where the platform predicts the finger is heading, ahead of the last
+   * real touch. Events, release velocity and snapping keep using real touches.
+   * Defaults to false. Android needs androidx.input:input-motionprediction.
+   */
+  predict?: boolean
   onStart?: (event: DragEvent) => void
   onMove?: (event: DragEvent) => void
   onRelease?: (event: DragRelease) => void
@@ -98,6 +114,7 @@ interface Settings {
   curves: Record<Axis, DragCurve>
   value: Root | undefined
   handle: View | undefined
+  predict: boolean
   callbacks: Pick<DragOptions, 'onStart' | 'onMove' | 'onCancel' | 'onSettle'> & {
     onRelease?: (event: DragRelease<Animation>) => void
   }
@@ -120,6 +137,9 @@ function settings(options: DragOptions | DragValueOptions): Settings {
     throw new RangeError('Drag friction must be between 0 and 1 exclusively.')
   if (options.rubberband !== undefined && typeof options.rubberband !== 'boolean')
     throw new TypeError('Drag rubberband must be boolean.')
+  if (options.predict !== undefined && typeof options.predict !== 'boolean')
+    throw new TypeError('Drag predict must be boolean.')
+  if (options.predict) checkTouchPrediction()
   const bounds = options.bounds ?? {}
   if (
     typeof bounds !== 'object' ||
@@ -192,7 +212,14 @@ function settings(options: DragOptions | DragValueOptions): Settings {
     if (callback !== undefined && typeof callback !== 'function')
       throw new TypeError('Drag callbacks must be functions.')
   const handle = options.handle === undefined ? undefined : toView(options.handle)
-  return { axes, curves, value: value && asRoot(value), handle, callbacks }
+  return {
+    axes,
+    curves,
+    value: value && asRoot(value),
+    handle,
+    predict: options.predict ?? false,
+    callbacks,
+  }
 }
 function inside(view: View, handle: View) {
   for (let node = handle.parent as View | undefined; node; node = node.parent as View)
@@ -261,6 +288,8 @@ class DragController implements AnchoredDrag {
   private lengths = { x: 200, y: 200 }
   private relationPeers?: ReturnType<typeof nativeGestureEndpoints>
   private inputGate?: org.rafaelaugusto.jolt.GestureInput
+  private prediction?: TouchPrediction
+  private predictionTimer?: ReturnType<typeof setTimeout>
   private panRecognizer?: UIGestureRecognizer
   private surface: View
   constructor(
@@ -340,6 +369,7 @@ class DragController implements AnchoredDrag {
     )
       return
     this.blocked = false
+    if (this.config.predict) this.prediction = touchPrediction(this.surface)
     this.attached = true
     this.surface.on('touch', this.touch)
     this.surface.on(GestureEvents.gestureAttached, this.gestureAttached)
@@ -374,6 +404,10 @@ class DragController implements AnchoredDrag {
     this.inputGate?.dispose()
     this.inputGate = undefined
     this.panRecognizer = undefined
+    this.prediction?.dispose()
+    this.prediction = undefined
+    if (this.predictionTimer !== undefined) clearTimeout(this.predictionTimer)
+    this.predictionTimer = undefined
     this.attached = false
     this.surface.off('touch', this.touch)
     this.surface.off('pan', this.pan)
@@ -396,6 +430,7 @@ class DragController implements AnchoredDrag {
   }
   private touch = (data: EventData) => {
     const event = data as TouchGestureEventData
+    this.prediction?.touch(event)
     if (event.action === 'down') {
       this.cancel()
       this.blocked = false
@@ -460,7 +495,10 @@ class DragController implements AnchoredDrag {
         velocityX: input.velocityX,
         velocityY: input.velocityY,
       }
-      this.place()
+      const ahead =
+        event.state === 2 && this.prediction ? this.prediction.offset(event) : undefined
+      this.place(ahead)
+      this.expirePrediction(ahead)
       if (event.state !== 3)
         this.emit(() => this.config.callbacks.onMove?.({ ...this.last }))
     }
@@ -471,7 +509,19 @@ class DragController implements AnchoredDrag {
         if (this.active && generation === this.generation) this.finish()
       })
   }
-  private place() {
+  /** A finger that stops sends no more moves, so a prediction falls back to the real touch. */
+  private expirePrediction(ahead?: DragPoint) {
+    if (this.predictionTimer !== undefined) clearTimeout(this.predictionTimer)
+    this.predictionTimer = undefined
+    if (!ahead?.x && !ahead?.y) return
+    const generation = this.generation
+    this.predictionTimer = setTimeout(() => {
+      this.predictionTimer = undefined
+      if (this.active && generation === this.generation) this.place()
+    }, PREDICTION_TIMEOUT)
+  }
+  /** Writes the real position, or the predicted one when `ahead` is given; events keep the real one. */
+  private place(ahead?: DragPoint) {
     const input = this.delta
     const position = { x: this.last.x, y: this.last.y }
     let vx = 0,
@@ -486,15 +536,19 @@ class DragController implements AnchoredDrag {
           : curve.rubberband
             ? 0.55 / (1 + Math.abs(distance) / this.lengths[axis]) ** 2
             : 0
-      position[axis] = curve.rubberband
-        ? resistDrag(raw, curve.bounds, this.lengths[axis])
-        : clampDrag(raw, curve.bounds)
+      const bound = (value: number) =>
+        curve.rubberband
+          ? resistDrag(value, curve.bounds, this.lengths[axis])
+          : clampDrag(value, curve.bounds)
+      position[axis] = bound(raw)
+      const shown =
+        ahead && Number.isFinite(ahead[axis]) ? bound(raw + ahead[axis]) : position[axis]
       if (axis === 'x') vx = input.velocityX * resistance
       else vy = input.velocityY * resistance
-      if (this.config.value) this.config.value.setBase(position[axis])
+      if (this.config.value) this.config.value.setBase(shown)
       else {
         stopBase(this.view, [axis])
-        setBase(this.view, axis, position[axis])
+        setBase(this.view, axis, shown)
       }
     }
     this.last = { ...position, velocityX: vx, velocityY: vy }

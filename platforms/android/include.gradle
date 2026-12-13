@@ -2,6 +2,8 @@
 dependencies {
     compileOnly 'androidx.core:core:1.13.0'
     compileOnly 'androidx.activity:activity:1.8.1'
+    // Touch prediction is opt-in: apps that use it add this dependency themselves.
+    compileOnly 'androidx.input:input-motionprediction:1.0.1'
     if (project.hasProperty('tempBuild')) {
         def widgets = new File(project.ext.USER_PROJECT_ROOT, 'node_modules/@nativescript/core/platforms/android/widgets-release.aar')
         compileOnly files(zipTree(widgets).matching { include 'classes.jar' })

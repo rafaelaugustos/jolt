@@ -10,6 +10,12 @@ export interface DragCurve {
   rubberband: boolean
 }
 
+/**
+ * Milliseconds without a move after which a predicted drag shows the real contact again:
+ * a finger or pointer that stops sends no more moves to correct the prediction.
+ */
+export const PREDICTION_TIMEOUT = 40
+
 export const clampDrag = (value: number, [min, max]: readonly [number, number]) =>
   Math.max(min, Math.min(max, value))
 

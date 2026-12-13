@@ -941,3 +941,10 @@ declare namespace org.rafaelaugusto.jolt {
     getSide(): number
   }
 }
+declare namespace org.rafaelaugusto.jolt {
+  class TouchPrediction {
+    constructor(view: android.view.View)
+    record(event: android.view.MotionEvent): void
+    offset(event: android.view.MotionEvent): native.Array<number>
+  }
+}

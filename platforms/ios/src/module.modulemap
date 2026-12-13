@@ -22,5 +22,6 @@ module JoltMotion {
     header "JoltSharedLayoutFlight.h"
     header "JoltMotionProbe.h"
     header "JoltKeyframePlayback.h"
+    header "JoltTouchPrediction.h"
     export *
 }
