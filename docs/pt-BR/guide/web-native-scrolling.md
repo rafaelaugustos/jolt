@@ -31,7 +31,7 @@ const row = swipeToDismiss(motion, message, {
 
 <Clip name="web-native-scrolling-busy-chromium" :width="920" caption="Chromium 156 no macOS, em velocidade original. Os dois sheets recebem a mesma chamada, a thread principal fica bloqueada por 2 s e o relógio do script para. O sheet com gestos de ponteiro espera o fim do bloqueio; o sheet com rolagem nativa atravessa o bloqueio em movimento. Lançamentos por toque sintetizado repetem a comparação em cada sheet, com um novo bloqueio começando 60 ms depois de cada toque." />
 
-<Clip name="web-native-scrolling-webkit" :width="920" caption="WebKit 27.2, o motor usado pelo Safari, no macOS em velocidade original. Roda do mouse, teclado e mouse enviados pelo Playwright movem o sheet, o carrossel e as linhas. No final, a thread principal fica bloqueada por 2 s duas vezes: o sheet com rolagem nativa continua se movendo na thread de rolagem do WebKit, enquanto o sheet com gestos de ponteiro espera." />
+<Clip name="web-native-scrolling-webkit" :width="920" caption="WebKit 27.2, o motor usado pelo Safari, no macOS em velocidade original. Roda do mouse, teclado e mouse enviados pelo Playwright movem o sheet, o carrossel e as linhas; um giro curto da roda em direção à parada fechada abaixa o sheet, que volta para a parada. No final, a thread principal fica bloqueada por 2 s duas vezes: o sheet com rolagem nativa continua se movendo na thread de rolagem do WebKit, enquanto o sheet com gestos de ponteiro espera." />
 
 ## Como funciona {#how}
 

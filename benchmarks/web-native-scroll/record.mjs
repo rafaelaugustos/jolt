@@ -174,6 +174,8 @@ const scenes = {
       await page.locator('#handle').focus()
       await page.keyboard.press('ArrowDown')
       await page.waitForTimeout(1100)
+      await wheel('#handle', 0, -60)
+      await page.waitForTimeout(1400)
       await drag('#handle', 0, 150)
       await page.waitForTimeout(1300)
       await boot('carousel')

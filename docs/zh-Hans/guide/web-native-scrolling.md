@@ -31,7 +31,7 @@ const row = swipeToDismiss(motion, message, {
 
 <Clip name="web-native-scrolling-busy-chromium" :width="920" caption="macOS 上的 Chromium 156，原速播放。两个面板收到同一调用后，主线程被阻塞 2 秒，脚本时钟随之停止。指针手势面板要等阻塞结束才移动，原生滚动面板在阻塞期间继续移动。随后的合成触摸甩动在两个面板上重复这一对比，每次触摸开始 60 毫秒后开始新的阻塞。" />
 
-<Clip name="web-native-scrolling-webkit" :width="920" caption="macOS 上的 WebKit 27.2（Safari 使用的引擎），原速播放。Playwright 发送的滚轮、键盘和鼠标输入移动面板、轮播和列表行。最后主线程两次被阻塞 2 秒：原生滚动面板在 WebKit 的滚动线程上继续移动，指针手势面板则等待阻塞结束。" />
+<Clip name="web-native-scrolling-webkit" :width="920" caption="macOS 上的 WebKit 27.2（Safari 使用的引擎），原速播放。Playwright 发送的滚轮、键盘和鼠标输入移动面板、轮播和列表行；向关闭停靠点短促滚动滚轮时，面板下沉后回到原停靠点。最后主线程两次被阻塞 2 秒：原生滚动面板在 WebKit 的滚动线程上继续移动，指针手势面板则等待阻塞结束。" />
 
 ## 工作原理 {#how}
 

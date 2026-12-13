@@ -31,7 +31,7 @@ const row = swipeToDismiss(motion, message, {
 
 <Clip name="web-native-scrolling-busy-chromium" :width="920" caption="Chromium 156 on macOS, original speed. Both sheets get the same call, then the main thread is blocked for 2 s and the script clock stops. The pointer-gesture sheet waits for the block to end; the native-scrolling sheet moves through it. Synthesized touch flings repeat the comparison on each sheet, with a new block starting 60 ms after each touch begins." />
 
-<Clip name="web-native-scrolling-webkit" :width="920" caption="WebKit 27.2, the engine Safari uses, on macOS at original speed. Playwright wheel, keyboard and mouse input move the sheet, carousel and rows. The last part blocks the main thread for 2 s twice: the native-scrolling sheet keeps moving on WebKit's scrolling thread while the pointer-gesture sheet waits." />
+<Clip name="web-native-scrolling-webkit" :width="920" caption="WebKit 27.2, the engine Safari uses, on macOS at original speed. Playwright wheel, keyboard and mouse input move the sheet, carousel and rows; a short wheel toward the closed stop dips the sheet and returns it to its stop. The last part blocks the main thread for 2 s twice: the native-scrolling sheet keeps moving on WebKit's scrolling thread while the pointer-gesture sheet waits." />
 
 ## How it works {#how}
 
