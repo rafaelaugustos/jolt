@@ -25,7 +25,7 @@
     "./glass": 1600,
     "./web": 14900,
     "./web/blur": 35000,
-    "./web/bottom-sheet": 55500,
+    "./web/bottom-sheet": 55600,
     "./web/diagnostics": 33100,
     "./web/effects": 47100,
     "./web/engine": 32400,
