@@ -624,7 +624,11 @@ for (const snap of ['content', '75%'] as const)
       expect(body.bottom, JSON.stringify(body)).toBeLessThanOrEqual(body.visible)
     })
 
-for (const moment of ['during a mouse drag', 'as a drag settles'] as const)
+for (const moment of [
+  'during a mouse drag',
+  'just before a mouse drag releases',
+  'as a drag settles',
+] as const)
   test(`a resize ${moment} keeps the sheet on its open stop`, async ({
     page,
     browserName,
@@ -656,6 +660,9 @@ for (const moment of ['during a mouse drag', 'as a drag settles'] as const)
       await expect.poll(measured).not.toBe(before)
       await page.mouse.move(x, y + 104)
       await page.waitForTimeout(150)
+      await page.mouse.up()
+    } else if (moment === 'just before a mouse drag releases') {
+      await page.setViewportSize({ width: 920, height: 1400 })
       await page.mouse.up()
     } else {
       await page.waitForTimeout(150)
