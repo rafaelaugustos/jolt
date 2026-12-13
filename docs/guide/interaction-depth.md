@@ -6,7 +6,7 @@ The original Android recordings remain compatibility evidence. The [acceptance f
 
 ## Drop zones
 
-Native `dropZones(view, options)` and Web `dropZones(runtime, element, options)` build on Jolt drag. Both scopes expose `dropZones`. This is an in-app target coordinator, not OS drag-and-drop or file import.
+Native `dropZones(view, options)` and Web `dropZones(runtime, element, options)` from `@rafaelaugusto/jolt/web/gestures` build on Jolt drag. A native scope exposes `scope.dropZones(view, options)`; on the Web, pass the scope as the first argument. This is an in-app target coordinator, not OS drag-and-drop or file import.
 
 ```ts
 const drop = scope.dropZones(card, {

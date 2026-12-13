@@ -78,7 +78,7 @@ try progress.animate(to: 1,
 
 ## 现有 Web 后端与验证
 
-打包的 React/Angular/Svelte/Solid 复用 `scope.bottomSheet`、`scope.reorder` 和 `scope.animate(marker, {path: "M… Q… C…", orient: true}, transition)`。Web 手柄为可聚焦 slider，按钮和输入保持正常交互。模态语义、背景 inert 和焦点由应用负责。容器相对视口移动后调用 `remeasure()`。浏览器键盘取决于 VirtualKeyboard/VisualViewport；桌面录制不证明移动软键盘行为。
+打包的 React/Angular/Svelte/Solid 复用 `bottomSheet(scope, …)`、`reorder(scope, …)` 和 `scope.animate(marker, {path: "M… Q… C…", orient: true}, transition)`。Web 手柄为可聚焦 slider，按钮和输入保持正常交互。模态语义、背景 inert 和焦点由应用负责。容器相对视口移动后调用 `remeasure()`。浏览器键盘取决于 VirtualKeyboard/VisualViewport；桌面录制不证明移动软键盘行为。
 
 Web reorder 在 FLIP 完成后的空闲期保留尺寸/原点观察，因此改变文本后可再次拖动；拖动时改变高度仍会取消且不提交。删除行或销毁控制器释放观察，外部 transform 所有权检查保持不变。中心比较与 Swift fixtures 共用规则。
 

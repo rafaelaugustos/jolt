@@ -26,7 +26,7 @@ scene.play()
 
 JoltGestureModel 拥有 x/y、统一缩放和旋转；joltGestures 连接真实输入，缩放/旋转保持焦点，并处理接触切换。平移单位是 Apple 点，旋转为度，缩放为无单位正数。使用有限 x/y 边界以及 (0,100] 内的缩放范围。边界可能限制焦点保持。父坐标空间必须未变换；当前不支持变换祖先或透视。 iOS 的窗口识别器按输入矩形过滤，不会推断 SwiftUI 叠层遮挡。显示重叠内容时，请禁用被覆盖的手势区域。
 
-在 macOS 上，识别到的拖动、缩放和旋转优先于被包装控件的手势；普通点击仍可用。直接输入从当前采样位置中断回弹；cancel 保留变换，settle 动画到已验证目标。禁用、移除、后台会取消接触并挂起运动；恢复不会清除手动暂停。提供无障碍缩放、旋转、重置动作，也可使用示例中的可见按钮。macOS 上的区域重叠时，SwiftUI 根据手势起点进行命中测试，选出接收手势的视图。UIKit 的区域过滤仅用于 iOS。Web 复用 scope.gestures、指针接触、settleTo 和明确的无障碍控件。
+在 macOS 上，识别到的拖动、缩放和旋转优先于被包装控件的手势；普通点击仍可用。直接输入从当前采样位置中断回弹；cancel 保留变换，settle 动画到已验证目标。禁用、移除、后台会取消接触并挂起运动；恢复不会清除手动暂停。提供无障碍缩放、旋转、重置动作，也可使用示例中的可见按钮。macOS 上的区域重叠时，SwiftUI 根据手势起点进行命中测试，选出接收手势的视图。UIKit 的区域过滤仅用于 iOS。Web 复用 `gestures(scope, …)`、指针接触、settleTo 和明确的无障碍控件。
 
 ```swift
 let gesture = try scope.retain(JoltGestureModel(
@@ -48,7 +48,7 @@ JoltReorderModel 拥有最多 1,000 个唯一稳定字符串 ID，长度 1–128
 
 固定高度仍为默认值。使用 `measuresRows: true` 启用[测量行高](./swiftui-geometry)，列表仍实现所有行。
 
-每行提供位置说明和上移/下移无障碍动作，这些文本以及 `joltGestures` 和放置修饰符的操作名称都[可以替换](./accessibility-text#swiftui)；macOS 聚焦行也支持方向键。减少动态效果仅取消预览动画，不阻止重排。暂停、禁用、后台、替换数据和销毁均取消且不提交。Web 复用 scope.reorder、已实例化 DOM 行、键盘拾取/提交/取消及边缘滚动；Web 可变行尺寸不代表 SwiftUI 虚拟化。
+每行提供位置说明和上移/下移无障碍动作，这些文本以及 `joltGestures` 和放置修饰符的操作名称都[可以替换](./accessibility-text#swiftui)；macOS 聚焦行也支持方向键。减少动态效果仅取消预览动画，不阻止重排。暂停、禁用、后台、替换数据和销毁均取消且不提交。Web 复用 `reorder(scope, …)`、已实例化 DOM 行、键盘拾取/提交/取消及边缘滚动；Web 可变行尺寸不代表 SwiftUI 虚拟化。
 
 ```swift
 let order = try scope.retain(JoltReorderModel(["one", "two", "three"]) { move in
@@ -62,7 +62,7 @@ order.move("one", to: 2)
 
 JoltDropZones 注册 1–64 个目标，ID 唯一且长 1–64，优先级有限，接受判断同步执行。高优先级优先，相同则按声明顺序。中心命中包含边界；overlap 必须有正面积。使用实际视图在同一全局空间的矩形，仅为应用内放置，不是系统拖放或文件导入。拒绝后弹回原点；减少动态效果时立即返回。request(id) 提供无需重叠的按钮/无障碍替代，但目标必须仍挂载。
 
-下一次交互、目标移除、暂停/后台或销毁会清理已接受效果。回调可以取消或替换操作，旧清理不能覆盖新操作。坐标和尺寸最多 ±1,000,000 点，尺寸必须为正。控制器拥有源平移时不要再独立修改它。Web 复用 scope.dropZones 与共享优先级、接受判断、效果所有权；放置区域不提供 reorder 的边缘滚动。
+下一次交互、目标移除、暂停/后台或销毁会清理已接受效果。回调可以取消或替换操作，旧清理不能覆盖新操作。坐标和尺寸最多 ±1,000,000 点，尺寸必须为正。控制器拥有源平移时不要再独立修改它。Web 复用 `dropZones(scope, …)` 与共享优先级、接受判断、效果所有权；放置区域不提供 reorder 的边缘滚动。
 
 ```swift
 let zones = try scope.retain(JoltDropZones([

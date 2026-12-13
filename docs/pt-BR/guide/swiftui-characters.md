@@ -26,7 +26,7 @@ scene.play()
 
 JoltGestureModel possui x/y, escala uniforme e rotação. joltGestures conecta a entrada real e preserva o ponto focal ao mudar escala/rotação, permitindo a transição entre contatos. Translação usa pontos Apple, rotação usa graus e escala é adimensional e positiva. Defina limites finitos de x/y e intervalo de escala em (0,100]. Limites podem impedir a preservação exata do ponto focal. Use um pai sem transformações; ancestrais transformados e perspectiva estão fora deste contrato inicial. No iOS, recognizers da janela filtram pelo retângulo da região de entrada e não detectam oclusão por overlays SwiftUI. Desabilite a região de gestos coberta enquanto apresentar conteúdo sobreposto.
 
-No macOS, arraste/pinça/rotação reconhecidos têm prioridade sobre o gesto do controle envolvido; cliques normais continuam disponíveis. A entrada direta interrompe a acomodação na posição amostrada. Cancel mantém a transformação atual; settle anima um destino validado. Desabilitar, remover ou passar para background cancela contatos e suspende movimento. Pausa manual permanece após resume. O modificador oferece ações acessíveis de zoom, rotação e reset; os botões da demo são outra alternativa. Quando duas regiões se sobrepõem no Mac, o SwiftUI seleciona a view elegível onde o gesto começa. O filtro de região do UIKit se aplica ao iOS. A Web reutiliza scope.gestures, settleTo e contatos de ponteiro, com controles acessíveis explícitos.
+No macOS, arraste/pinça/rotação reconhecidos têm prioridade sobre o gesto do controle envolvido; cliques normais continuam disponíveis. A entrada direta interrompe a acomodação na posição amostrada. Cancel mantém a transformação atual; settle anima um destino validado. Desabilitar, remover ou passar para background cancela contatos e suspende movimento. Pausa manual permanece após resume. O modificador oferece ações acessíveis de zoom, rotação e reset; os botões da demo são outra alternativa. Quando duas regiões se sobrepõem no Mac, o SwiftUI seleciona a view elegível onde o gesto começa. O filtro de região do UIKit se aplica ao iOS. A Web reutiliza `gestures(scope, …)`, settleTo e contatos de ponteiro, com controles acessíveis explícitos.
 
 ```swift
 let gesture = try scope.retain(JoltGestureModel(
@@ -48,7 +48,7 @@ JoltReorderModel possui até 1.000 IDs string únicos e estáveis, com 1–128 c
 
 Altura fixa continua sendo o padrão. Use `measuresRows: true` para [alturas medidas](./swiftui-geometry); a lista continua realizada.
 
-Cada linha expõe posição e ações acessíveis de subir/descer, com texto [substituível](./accessibility-text#swiftui), assim como os nomes das ações de `joltGestures` e dos modificadores de drop; macOS também aceita setas quando há foco. Movimento reduzido remove a animação da prévia sem impedir a reordenação. Pausa, desabilitação, background, substituição de dados e descarte cancelam sem commit. A Web reutiliza scope.reorder, linhas DOM realizadas, teclado e rolagem de borda; o suporte Web a tamanhos variáveis não implica virtualização SwiftUI.
+Cada linha expõe posição e ações acessíveis de subir/descer, com texto [substituível](./accessibility-text#swiftui), assim como os nomes das ações de `joltGestures` e dos modificadores de drop; macOS também aceita setas quando há foco. Movimento reduzido remove a animação da prévia sem impedir a reordenação. Pausa, desabilitação, background, substituição de dados e descarte cancelam sem commit. A Web reutiliza `reorder(scope, …)`, linhas DOM realizadas, teclado e rolagem de borda; o suporte Web a tamanhos variáveis não implica virtualização SwiftUI.
 
 ```swift
 let order = try scope.retain(JoltReorderModel(["one", "two", "three"]) { move in
@@ -62,7 +62,7 @@ order.move("one", to: 2)
 
 JoltDropZones registra 1–64 destinos com IDs únicos de 1–64 caracteres, prioridade finita e aceitação síncrona. Maior prioridade vence; empates seguem a declaração. O teste pelo centro inclui bordas; overlap exige área positiva. A geometria vem das views reais no espaço global compartilhado: é drop dentro do app, sem importação de arquivos ou drag do sistema. Rejeição retorna à origem por mola, imediatamente com movimento reduzido. request(id) permite ação acessível/botão sem exigir sobreposição; o destino precisa continuar montado.
 
-A próxima interação, remoção do destino, pausa/background ou descarte destrói o efeito aceito. Callbacks podem cancelar ou substituir a operação sem que a limpeza antiga sobrescreva a nova. Coordenadas e dimensões têm limite de ±1.000.000 pontos, com dimensões positivas. Não aplique outra translação à origem enquanto o controlador a possui. A Web reutiliza scope.dropZones e a política compartilhada de prioridade, aceitação e efeitos. Drop não fornece a rolagem de borda de reorder.
+A próxima interação, remoção do destino, pausa/background ou descarte destrói o efeito aceito. Callbacks podem cancelar ou substituir a operação sem que a limpeza antiga sobrescreva a nova. Coordenadas e dimensões têm limite de ±1.000.000 pontos, com dimensões positivas. Não aplique outra translação à origem enquanto o controlador a possui. A Web reutiliza `dropZones(scope, …)` e a política compartilhada de prioridade, aceitação e efeitos. Drop não fornece a rolagem de borda de reorder.
 
 ```swift
 let zones = try scope.retain(JoltDropZones([

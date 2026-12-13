@@ -109,7 +109,7 @@ await scene.finished
 
 ## Lifecycle, coste e integración {#integration}
 
-Reduced motion en vivo finaliza tracks espaciales/decorativas y tamaño intrínseco, incluso pausado; color/opacidad conservan sus tiempos. Libera destinos y descarta el contexto con su dueño. `useWebMotion()` también ofrece `animateSize()` y `animateLayout()` sobre la ref declarada y limpia con el scope Vue.
+Reduced motion en vivo finaliza tracks espaciales/decorativas y tamaño intrínseco, incluso pausado; color/opacidad conservan sus tiempos. Libera destinos y descarta el contexto con su dueño. Con `useWebMotion()`, pasa `motion.scope()` y el elemento de la ref a `animateSize()` o `animateLayout()` de `@rafaelaugusto/jolt/web/layout`; la limpieza ocurre con el scope Vue.
 
 Se mantiene la [política Web de superficies](./web-runtime#surface-policy-and-limits): usa superficies dedicadas sin animaciones/transiciones CSS competidoras. La pintura finita usa keyframes WAAPI preparados, pero colores pueden repintar y bordes provocar layout. El tamaño real mide layout cada frame activo; ningún camino garantiza aceleración del compositor. Evita renders del framework por frame.
 
