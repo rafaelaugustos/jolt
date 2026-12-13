@@ -164,6 +164,7 @@ jobs:
       - run: npm run web:portable:typecheck
       - run: npm run web:parity:typecheck
       - run: npm run web:platforms:typecheck
+      - run: npm run web:native-scroll:typecheck
       - run: npm run web:surfaces:typecheck
       - run: npm run web:effects:typecheck
       - run: npm run web:motion-contracts:typecheck
@@ -194,6 +195,7 @@ jobs:
       - run: npm run web:composition-portable:test
       - run: npm run web:parity:test
       - run: npm run web:platforms:test
+      - run: npm run web:native-scroll:test
       - run: npm run web:surfaces:test
       - run: npm run web:effects:test
       - run: npm run web:motion-contracts:test
@@ -229,6 +231,7 @@ jobs:
             benchmarks/web-effects/results/
             benchmarks/web-surfaces/results/
             benchmarks/web-platforms/results/
+            benchmarks/web-native-scroll/results/
             benchmarks/web-parity/results/
             benchmarks/web-portable/results/
             benchmarks/web-composition-portable/results/
