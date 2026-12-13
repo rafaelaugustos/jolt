@@ -10,10 +10,12 @@ import type {
 } from '../../src/web/public.js'
 import { virtualList } from './virtual-list.js'
 import { zoomable } from '../../src/web/features/zoom.js'
-import { scrollHeader } from '../../src/web/features/scroll.js'
-import { reorder as runReorder } from '../../src/web/features/lists.js'
-import { motionValue, bind } from '../../src/web/features/values.js'
-import { drag, gestures } from '../../src/web/features/gestures.js'
+import { scrollHeader } from '../../src/web/features/scroll-header.js'
+import { reorder as runReorder } from '../../src/web/features/reorder.js'
+import { motionValue } from '../../src/web/features/motion-value.js'
+import { bind } from '../../src/web/features/values.js'
+import { drag } from '../../src/web/features/drag.js'
+import { gestures } from '../../src/web/features/gestures.js'
 import { exposeFeatures } from '../web-shared/features.js'
 
 exposeFeatures()

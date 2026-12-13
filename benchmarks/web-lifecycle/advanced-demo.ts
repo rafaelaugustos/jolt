@@ -1,7 +1,7 @@
 import type { LifecycleLab } from './fixture.js'
 import { interactionRecipes } from './recipes.js'
 import { drag } from '../../src/web/entries/gestures.js'
-import { sharedLayout } from '../../src/web/features/layout.js'
+import { sharedLayout } from '../../src/web/features/shared-layout.js'
 import { diagnostics as runDiagnostics } from '../../src/web/features/diagnostics.js'
 
 export function advancedDemo(

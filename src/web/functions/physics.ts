@@ -1,0 +1,13 @@
+import type { WebMotion } from '../context.js'
+import { call, use } from '../engine.js'
+import { physicsWorld as physicsWorldInPhysics } from '../features/physics.js'
+
+export function physicsWorld(
+  motion: WebMotion,
+  container: HTMLElement,
+  bodies: readonly import('../physics.js').WebCircleBody[],
+  options?: import('../physics.js').WebPhysicsOptions,
+): import('../physics.js').WebPhysicsWorld
+export function physicsWorld(motion: WebMotion, ...args: unknown[]) {
+  return use(motion, (runtime) => call(physicsWorldInPhysics, runtime, args))
+}

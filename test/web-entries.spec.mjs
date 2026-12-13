@@ -58,9 +58,22 @@ describe('Web feature entries', () => {
 
   it.each(entries)('%s pulls in no other entry', async (entry) => {
     const modules = await bundled(`export * from './src/web/entries/${entry}.ts'`)
-    expect(modules.filter((name) => name.startsWith('src/web/entries/'))).toEqual([
-      `src/web/entries/${entry}.ts`,
-    ])
+    expect(
+      modules.filter(
+        (name) =>
+          name.startsWith('src/web/entries/') && name !== `src/web/entries/${entry}.ts`,
+      ),
+    ).toEqual([])
+  })
+
+  it('keeps drag out of a scroll-linked import', async () => {
+    const modules = await bundled(
+      "import { scrollLinked } from './src/web/entries/scroll.ts'\nscrollLinked(document, document.body, { opacity: [0, 1] })",
+    )
+    expect(modules).toContain('src/web/features/scroll-linked.ts')
+    expect(
+      modules.filter((name) => /^src\/web\/(features\/|functions\/)?drag/.test(name)),
+    ).toEqual([])
   })
 
   it('exports every entry from the package', () => {

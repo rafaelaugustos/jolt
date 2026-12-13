@@ -1,10 +1,8 @@
 import { type NumericMapOptions, numericMap } from '../../core/numeric-map.js'
-import type { Animation as MotionAnimation } from '../../core/playback.js'
 import { scalarOperations } from '../../core/scalar.js'
 import type { Track } from '../../core/track.js'
 import type { Point } from '../curve.js'
 import type { OwnedBinding } from '../interaction.js'
-import { ProgressNode } from '../progress.js'
 import {
   keyframeProperties,
   type KeyframeProperty,
@@ -21,7 +19,6 @@ import {
   type ValueEntry,
   Owner,
 } from '../runtime.js'
-import { type WebSpringOptions, SpringValueNode } from '../spring-value.js'
 import { parseColor } from '../style.js'
 import { keyOf, type SpringName } from '../types.js'
 import {
@@ -40,27 +37,6 @@ import {
   type WebBindings,
   type WebBinding,
 } from '../value.js'
-
-export function playbackProgress(
-  runtime: WebRuntime,
-  animation: MotionAnimation,
-): WebReadableValue {
-  runtime.assert()
-  if (!runtime.playbacks.has(animation))
-    throw new TypeError('Expected a playback handle from this runtime.')
-  const node = new ProgressNode(animation, runtime.scheduler, runtime.report, () =>
-    runtime.values.delete(node),
-  )
-  return valueHandle(runtime, node, node.readableHandle())
-}
-
-export function motionValue(runtime: WebRuntime, initial: number) {
-  runtime.assert()
-  const node = new MotionInputNode(runtime.scheduler, initial, runtime.report, () =>
-    runtime.values.delete(node),
-  )
-  return valueHandle(runtime, node, node.handle())
-}
 
 export function valueHandle<T extends WebValueHandle>(
   runtime: WebRuntime,
@@ -126,28 +102,6 @@ export function valueHandle<T extends WebValueHandle>(
   runtime.values.add(node)
   runtime.nodes.set(result, node)
   return result
-}
-
-export function springValue(
-  runtime: WebRuntime,
-  source: WebReadableValue,
-  options: WebSpringOptions = {},
-) {
-  runtime.assert()
-  const input = runtime.nodes.get(source)
-  if (!input || input.disposed || input.kind !== 'number')
-    throw new TypeError(
-      'A continuous spring requires a live input motion value from this runtime.',
-    )
-  const node = new SpringValueNode(
-    runtime.scheduler,
-    input,
-    options,
-    () => ({ reduced: runtime.reduced(), timeScale: runtime.settings.timeScale }),
-    runtime.report,
-    () => runtime.values.delete(node),
-  )
-  return valueHandle(runtime, node, node.springHandle())
 }
 
 export function bind(

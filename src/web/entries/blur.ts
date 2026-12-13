@@ -1,6 +1,6 @@
 import type { WebMotion } from '../context.js'
 import { call, use } from '../engine.js'
-import { blur as blurInEffects } from '../features/effects.js'
+import { blur as blurInBlur } from '../features/blur.js'
 import type { WebBlurOptions, WebBlur } from '../blur.js'
 
 export function blur(
@@ -9,5 +9,5 @@ export function blur(
   options?: WebBlurOptions,
 ): WebBlur
 export function blur(motion: WebMotion, ...args: unknown[]) {
-  return use(motion, (runtime) => call(blurInEffects, runtime, args))
+  return use(motion, (runtime) => call(blurInBlur, runtime, args))
 }

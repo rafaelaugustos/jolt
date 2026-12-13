@@ -1,10 +1,11 @@
 import { createWebRuntime } from '../../src/web/runtime.js'
 import { createApp, h, ref } from 'vue'
 import { JoltTransitionGroup } from '../../src/web/vue/index.js'
-import { bind, motionValue } from '../../src/web/features/values.js'
-import { scrollValue } from '../../src/web/features/scroll.js'
+import { motionValue } from '../../src/web/features/motion-value.js'
+import { bind } from '../../src/web/features/values.js'
+import { scrollValue } from '../../src/web/features/scroll-value.js'
 import { animateLayout } from '../../src/web/features/layout.js'
-import { listChanges } from '../../src/web/features/lists.js'
+import { listChanges } from '../../src/web/features/list-changes.js'
 import { exposeFeatures } from '../web-shared/features.js'
 
 exposeFeatures()
