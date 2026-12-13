@@ -51,7 +51,7 @@ motion.dispose()
 
 ## Core and feature entries {#feature-entries}
 
-`createWebRuntime()` returns the core: `animate`, `set`, `stop`, `scope`, `configure`, `definePreset`, `release`, `dispose`, `refresh`, `observeGeometry`, `reducedMotion` and `onReducedMotion`. The same entry exports `sequence(motion, steps)`. The core turns each call into a portable motion description and plays it with WAAPI and `linear()` easings, with no frame loop. One `animate()` call bundles to 9.8 KB gzip, down from 30.8 KB on the full engine and 134 KB when the runtime carried every capability. Every other capability is a function in its own entry, listed in the [API reference](./api#entries), and takes the runtime or a scope as its first argument. A scope owns what it creates, as before.
+`createWebRuntime()` returns the core: `animate`, `set`, `stop`, `scope`, `configure`, `definePreset`, `release`, `dispose`, `refresh`, `observeGeometry`, `reducedMotion` and `onReducedMotion`. The same entry exports `sequence(motion, steps)`. The core turns each call into a portable motion description and plays it with WAAPI and `linear()` easings, with no frame loop. One `animate()` call bundles to 9.8 KB gzip, down from 30.8 KB on the full engine and 134 KB when the runtime carried every capability. Every other capability is a function in its own entry, listed in the [API reference](./api#entries), and takes the runtime or a scope as its first argument. Each function also sits in its own module, so a code-split page that calls only `scrollLinked` doesn't load `drag` or the other gesture functions, even when another page uses them. A scope owns what it creates, as before.
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'

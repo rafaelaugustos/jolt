@@ -51,7 +51,7 @@ motion.dispose()
 
 ## 核心与功能入口 {#feature-entries}
 
-`createWebRuntime()` 返回核心：`animate`、`set`、`stop`、`scope`、`configure`、`definePreset`、`release`、`dispose`、`refresh`、`observeGeometry`、`reducedMotion` 和 `onReducedMotion`。同一入口还导出 `sequence(motion, steps)`。核心把每次调用转换为可移植的运动描述，并用 WAAPI 和 `linear()` 缓动播放，没有帧循环。一次 `animate()` 调用打包后为 9.8 KB gzip，完整引擎为 30.8 KB，而运行时包含全部功能时为 134 KB。其他功能都是各自入口中的函数（见 [API 参考](./api#entries)），第一个参数是运行时或作用域。作用域仍然拥有它创建的资源。
+`createWebRuntime()` 返回核心：`animate`、`set`、`stop`、`scope`、`configure`、`definePreset`、`release`、`dispose`、`refresh`、`observeGeometry`、`reducedMotion` 和 `onReducedMotion`。同一入口还导出 `sequence(motion, steps)`。核心把每次调用转换为可移植的运动描述，并用 WAAPI 和 `linear()` 缓动播放，没有帧循环。一次 `animate()` 调用打包后为 9.8 KB gzip，完整引擎为 30.8 KB，而运行时包含全部功能时为 134 KB。其他功能都是各自入口中的函数（见 [API 参考](./api#entries)），第一个参数是运行时或作用域。每个函数也位于独立的模块中，因此在代码分割的应用里，只调用 `scrollLinked` 的页面不会加载 `drag` 或其他手势函数，即使另一个页面用到了它们。作用域仍然拥有它创建的资源。
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
