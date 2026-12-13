@@ -270,6 +270,8 @@ jobs:
       - run: npm ci && npm ci --prefix benchmarks/angular-tools
       - name: Typecheck the shard's fixtures
         run: ${{ matrix.typecheck }}
+      - name: Warm up the browsers
+        run: node scripts/warm-browsers.mjs
       - name: Run the shard's browser suites
         run: ${{ matrix.test }}
       - name: Run the headed suites
