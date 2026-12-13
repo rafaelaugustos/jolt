@@ -51,7 +51,7 @@ The API, snap geometry, change causes, keyboard actions, focus return, safe area
 - A `scrollView` inside the panel scrolls first. Once it reaches its edge, the next gesture moves the sheet, because browsers keep one scroller per gesture. Pointer gestures hand the rest of the same contact to the sheet.
 - Wheels and trackpads over the panel move the sheet. A wheel settles on the stop nearest to where it took the sheet, like a release without velocity, so a short turn toward the closed stop returns to the open stop. WebKit snaps a wheel to the next stop in its direction; Jolt redirects that snap as it begins, and the sheet can dip a few pixels first.
 - Input right after a call cancels it only if it moves the sheet. An opening sheet stays closed until its smooth scroll starts, even when the browser scrolls to reveal an element that just received focus, such as the first focusable element after `showModal()`, so it always enters with motion. A sheet with `dismissible: false` that comes to rest closed while it opens goes back to the stop it was opening to.
-- A resize or a content change remeasures the sheet. It keeps its stop, a call in flight goes to the stop's new position, and a mouse drag continues from there.
+- A resize or a content change remeasures the sheet. It keeps its stop, a call in flight goes to the stop's new position, and a mouse drag continues from there; its release velocity counts only the movement after the change.
 - `gestureRelations()` needs recognizers: relating a sheet on native scrolling throws and names `execution: 'gestures'`.
 - Under reduced motion, calls and keys jump to the stop and the backdrop still follows. User scrolling keeps the browser's own snapping.
 
