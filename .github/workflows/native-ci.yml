@@ -104,6 +104,14 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-native-app-${{ hashFiles('benchmarks/native-app/package-lock.json', 'benchmarks/native-app/App_Resources/Android/**/*.gradle') }}
+          restore-keys: gradle-native-app-
       - run: npm ci && npm ci --prefix benchmarks/angular-tools && npm run build && npm run benchmark:typecheck
       - run: npm ci && npm run prepare:resources
         working-directory: benchmarks/native-app

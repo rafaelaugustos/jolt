@@ -93,6 +93,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Cache Gradle dependencies
+        if: matrix.platform == 'android'
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-mavis-catalog-${{ hashFiles('.local/mavis/examples/catalog/package-lock.json') }}
+          restore-keys: gradle-mavis-catalog-
       - uses: ruby/setup-ruby@v1
         if: matrix.platform == 'ios'
         with:
