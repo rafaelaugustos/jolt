@@ -98,6 +98,7 @@ Todas las ejecuciones con desplazamiento nativo llegaron a su parada antes de qu
 ## Límites {#limits}
 
 - El navegador elige las curvas de ajuste y de desplazamiento suave; varían entre motores y difieren de los resortes nativos. Jolt no promete píxeles idénticos.
+- WebKit en Linux (WebKitGTK y WPE, el motor que usa el WebKit de Playwright en Linux) no desplaza el host del sheet con la rueda sobre el panel, porque el host tiene `pointer-events: none`. El tacto, el teclado y las llamadas siguen moviéndolo, y Safari en macOS e iOS lo desplaza. Usa `'gestures'` si te importa un navegador WebKit en Linux.
 - Firefox 157 no tiene `ScrollTimeline`. Con `'auto'`, los sheets mantienen los gestos de puntero, y los efectos del carrusel y del deslizar siguen desde el script mientras Firefox desplaza en su propio hilo.
 - Solo Chromium tiene `scrollsnapchange`; los demás navegadores informan en `scrollend`.
 - Los navegadores vuelven a ajustar la posición tras cambios de diseño. Jolt inicia el desplazamiento suave de una llamada un fotograma después de cambiar su propia geometría, reanuda uno que se detiene antes de tiempo y devuelve la posición al usuario ante una entrada de puntero, rueda o tecla.

@@ -98,6 +98,7 @@ JavaScript 在滚动停稳时运行：浏览器支持时使用 `scrollsnapchange
 ## 限制 {#limits}
 
 - 吸附和平滑滚动曲线由浏览器决定，不同引擎之间不同，也不同于原生弹簧。Jolt 不承诺像素一致。
+- Linux 上的 WebKit（WebKitGTK 和 WPE，也是 Playwright 在 Linux 上使用的 WebKit）不会在面板上滚动滚轮时滚动面板的 host，因为 host 设置了 `pointer-events: none`。触摸、键盘和调用仍能移动面板，macOS 和 iOS 上的 Safari 也能正常滚动。如果 Linux 上的 WebKit 浏览器对你很重要，请使用 `'gestures'`。
 - Firefox 157 没有 `ScrollTimeline`。在 `'auto'` 下，面板保留指针手势；轮播和滑动删除的效果由脚本跟随，而 Firefox 仍在自己的线程上滚动。
 - 只有 Chromium 提供 `scrollsnapchange`，其他浏览器在 `scrollend` 时报告。
 - 布局变化后浏览器会重新吸附。Jolt 在自身几何变化一帧之后才开始调用的平滑滚动，会恢复中途停下的滚动，并在指针、滚轮或按键输入时把位置交还给用户。

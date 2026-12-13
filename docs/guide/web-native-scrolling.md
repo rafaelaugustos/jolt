@@ -98,6 +98,7 @@ Every native-scrolling run had reached its stop before the block ended; the rest
 ## Limits {#limits}
 
 - The browser chooses the snap and smooth-scroll curves; they differ between engines and from native springs. Jolt does not promise identical pixels.
+- WebKit on Linux (WebKitGTK and WPE, the engine Playwright's Linux WebKit uses) doesn't scroll the sheet host from a wheel over the panel, because the host has `pointer-events: none`. Touch, keyboard and calls still move it, and Safari on macOS and iOS scrolls it. Use `'gestures'` if a Linux WebKit browser matters to you.
 - Firefox 157 has no `ScrollTimeline`. Sheets keep pointer gestures under `'auto'`, and carousel and swipe effects follow from script while Firefox still scrolls on its own thread.
 - Only Chromium has `scrollsnapchange`; other browsers report on `scrollend`.
 - Browsers re-snap after layout changes. Jolt starts a call's smooth scroll a frame after its own geometry changes, resumes one that stops short, and hands the position back on pointer, wheel or key input.

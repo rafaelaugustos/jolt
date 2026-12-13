@@ -98,6 +98,7 @@ Todas as execuções com rolagem nativa chegaram à parada antes do fim do bloqu
 ## Limites {#limits}
 
 - O navegador escolhe as curvas de ajuste e de rolagem suave; elas variam entre motores e diferem das molas nativas. O Jolt não promete pixels idênticos.
+- O WebKit no Linux (WebKitGTK e WPE, o motor que o WebKit do Playwright usa no Linux) não rola o host do sheet com a roda do mouse sobre o painel, porque o host tem `pointer-events: none`. Toque, teclado e chamadas continuam movendo o sheet, e o Safari no macOS e no iOS rola normalmente. Use `'gestures'` se um navegador WebKit no Linux for importante para você.
 - O Firefox 157 não tem `ScrollTimeline`. Com `'auto'`, os sheets mantêm os gestos de ponteiro, e os efeitos do carrossel e do deslizar acompanham pelo script, enquanto o Firefox continua rolando na própria thread.
 - Só o Chromium tem `scrollsnapchange`; os outros navegadores informam em `scrollend`.
 - Os navegadores reajustam a posição após mudanças de layout. O Jolt inicia a rolagem suave de uma chamada um quadro depois de mudar a própria geometria, retoma uma rolagem que para antes do destino e devolve a posição ao usuário em entrada de ponteiro, roda ou tecla.
