@@ -1,9 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
 
 type Boot = Parameters<Window['fixture']['boot']>
-const boot = async (page: Page, mode: Boot[0], settings: Boot[1] = {}) => {
-  await page.goto('/')
+const load = async (page: Page, mode?: Boot[0]) => {
+  await page.goto(mode ? `/?mode=${mode}` : '/')
   await page.evaluate(() => window.ready)
+}
+const boot = async (page: Page, mode: Boot[0], settings: Boot[1] = {}) => {
+  await load(page)
   await page.evaluate(
     ([mode, settings]) => window.fixture.boot(mode, settings as Boot[1]),
     [mode, settings as Record<string, unknown>] as const,
@@ -13,6 +16,16 @@ const height = (page: Page) =>
   page.evaluate(() => Math.round(window.fixture.sheet.visibleHeight))
 const changes = (page: Page) => page.evaluate(() => window.fixture.changes as unknown[][])
 const scrollTimelines = (name: string) => name !== 'firefox'
+const frames = (page: Page, count: number) =>
+  page.evaluate(
+    (count) =>
+      new Promise<void>((done) => {
+        const next = (left: number) =>
+          left ? requestAnimationFrame(() => next(left - 1)) : done()
+        next(count)
+      }),
+    count,
+  )
 
 test('an auto sheet runs on native scrolling where scroll timelines exist', async ({
   page,
@@ -212,6 +225,21 @@ test('a sheet that cannot close opens on the stop it was given', async ({ page }
   await page.evaluate(() => window.fixture.sheet.collapse())
   await expect.poll(() => height(page)).toBe(120)
 })
+
+for (const reducedMotion of ['always', 'never'] as const)
+  test(`a sheet opened as it is created stays open${reducedMotion === 'always' ? ' under reduced motion' : ''}`, async ({
+    page,
+  }) => {
+    await load(page, 'swipe')
+    await page.evaluate((reducedMotion) => {
+      window.fixture.boot('sheet', { reducedMotion })
+      window.fixture.sheet.open()
+    }, reducedMotion)
+    await expect.poll(() => height(page)).toBe(160)
+    await frames(page, 30)
+    expect(await height(page)).toBe(160)
+    expect(await changes(page)).toEqual([['change', 160, 'program']])
+  })
 
 test('scroll sheet pauses in place and dispose restores the host', async ({
   page,

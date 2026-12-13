@@ -429,8 +429,13 @@ export function createScrollSheet(
       observeSnaps(scroller, {
         change: (target) => {
           const index = markers!.indexOf(target)
-          if (index >= 0 && !mouse?.active && !program.active)
-            arrive(offsets[index]?.point)
+          if (
+            index >= 0 &&
+            !mouse?.active &&
+            !program.active &&
+            Math.abs(offsets[index]!.offset - axis.read()) <= 1.5
+          )
+            arrive(offsets[index]!.point)
         },
         end: () => {
           if (!mouse?.active && !held && program.ended()) land()
