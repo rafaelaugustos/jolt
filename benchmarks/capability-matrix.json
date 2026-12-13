@@ -543,6 +543,47 @@
         "exports": ["audioCue"]
       },
       {
+        "entry": "./compiled",
+        "file": "src/core/curve-tables.ts",
+        "exports": ["curveTableUse", "forgetCurveTables", "registerCurveTables"]
+      },
+      {
+        "entry": "./vite",
+        "file": "src/compiler/vite.ts",
+        "exports": ["jolt"]
+      },
+      {
+        "entry": "./webpack",
+        "file": "src/compiler/webpack.ts",
+        "exports": ["JoltWebpackPlugin"]
+      },
+      {
+        "entry": "./compiler",
+        "file": "src/compiler/index.ts",
+        "exports": [
+          "JoltWebpackPlugin",
+          "compileCallSites",
+          "compileVueMotion",
+          "curveTableModule",
+          "curveTablesFor",
+          "defaultViewRange",
+          "entranceCss",
+          "inViewCss",
+          "interactionCss",
+          "jolt",
+          "nativeCurveTables",
+          "parseLiteral",
+          "planWebMotion",
+          "sourceFiles",
+          "staticCallsIn"
+        ]
+      },
+      {
+        "entry": "./web/compiled",
+        "file": "src/web/compiled.ts",
+        "exports": ["compiledRuntime", "inViewFallback", "play"]
+      },
+      {
         "entry": "./web/audio",
         "file": "src/web/audio.ts",
         "exports": ["audioCue"]
@@ -4464,6 +4505,315 @@
       "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
       "issues": [631],
       "evidence": ["src/web/entries/zoom.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./compiled",
+      "symbol": "registerCurveTables",
+      "nativeStatus": "pending",
+      "webStatus": "platform-specific",
+      "counterpart": "none: the Web compiles static motion to CSS and element.animate()",
+      "contract": "Registers curve tables sampled at build time by the webpack plugin; tracks of a registered preset reuse them instead of sampling at startup. Native only: the Web has no startup sampling to skip.",
+      "issues": [633],
+      "evidence": ["src/core/curve-tables.ts", "test/compiler-native.spec.ts"]
+    },
+    {
+      "entry": "./compiled",
+      "symbol": "curveTableUse",
+      "nativeStatus": "pending",
+      "webStatus": "platform-specific",
+      "counterpart": "none",
+      "contract": "Reports table lookups for the startup fixture (curveTableHits). Native only.",
+      "issues": [633],
+      "evidence": ["src/core/curve-tables.ts", "test/compiler-native.spec.ts"]
+    },
+    {
+      "entry": "./compiled",
+      "symbol": "forgetCurveTables",
+      "nativeStatus": "pending",
+      "webStatus": "platform-specific",
+      "counterpart": "none",
+      "contract": "Clears registered tables, for tests and reloads. Native only.",
+      "issues": [633],
+      "evidence": ["src/core/curve-tables.ts", "test/compiler-native.spec.ts"]
+    },
+    {
+      "entry": "./vite",
+      "symbol": "jolt",
+      "nativeStatus": "platform-specific",
+      "webStatus": "pending",
+      "counterpart": "JoltWebpackPlugin",
+      "contract": "Build-time API (Node): runs in Vite or webpack, not in the app. Compiles v-motion templates to CSS and static animate() calls to the compiled executor; dynamic calls keep the core.",
+      "issues": [633, 634],
+      "evidence": [
+        "src/compiler/vite.ts",
+        "test/compiler-web.spec.mjs",
+        "benchmarks/web-compile/compile.spec.ts"
+      ]
+    },
+    {
+      "entry": "./webpack",
+      "symbol": "JoltWebpackPlugin",
+      "nativeStatus": "pending",
+      "webStatus": "pending",
+      "counterpart": "jolt (vite)",
+      "contract": "Build-time API (Node): runs in Vite or webpack, not in the app. Web mode compiles like the Vite plugin; NativeScript mode embeds curve tables and registers them at startup.",
+      "issues": [633, 634],
+      "evidence": ["src/compiler/webpack.ts", "test/compiler-webpack.spec.mjs"]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "JoltWebpackPlugin",
+      "nativeStatus": "pending",
+      "webStatus": "pending",
+      "counterpart": "same function",
+      "contract": "Build-time API (Node): runs in Vite or webpack, not in the app. Lower-level compiler used by the Vite and webpack plugins.",
+      "issues": [633, 634],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-web.spec.mjs",
+        "test/compiler-webpack.spec.mjs",
+        "test/compiler-native.spec.ts"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "compileCallSites",
+      "nativeStatus": "pending",
+      "webStatus": "pending",
+      "counterpart": "same function",
+      "contract": "Build-time API (Node): runs in Vite or webpack, not in the app. Lower-level compiler used by the Vite and webpack plugins.",
+      "issues": [633, 634],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-web.spec.mjs",
+        "test/compiler-webpack.spec.mjs",
+        "test/compiler-native.spec.ts"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "compileVueMotion",
+      "nativeStatus": "platform-specific",
+      "webStatus": "pending",
+      "counterpart": "same function",
+      "contract": "Build-time API (Node): runs in Vite or webpack, not in the app. Lower-level compiler used by the Vite and webpack plugins.",
+      "issues": [633, 634],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-web.spec.mjs",
+        "test/compiler-webpack.spec.mjs",
+        "test/compiler-native.spec.ts"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "curveTableModule",
+      "nativeStatus": "pending",
+      "webStatus": "platform-specific",
+      "counterpart": "same function",
+      "contract": "Build-time API (Node): runs in Vite or webpack, not in the app. Lower-level compiler used by the Vite and webpack plugins.",
+      "issues": [633, 634],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-web.spec.mjs",
+        "test/compiler-webpack.spec.mjs",
+        "test/compiler-native.spec.ts"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "curveTablesFor",
+      "nativeStatus": "pending",
+      "webStatus": "platform-specific",
+      "counterpart": "same function",
+      "contract": "Build-time API (Node): runs in Vite or webpack, not in the app. Lower-level compiler used by the Vite and webpack plugins.",
+      "issues": [633, 634],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-web.spec.mjs",
+        "test/compiler-webpack.spec.mjs",
+        "test/compiler-native.spec.ts"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "defaultViewRange",
+      "nativeStatus": "platform-specific",
+      "webStatus": "pending",
+      "counterpart": "same function",
+      "contract": "Build-time API (Node): runs in Vite or webpack, not in the app. Lower-level compiler used by the Vite and webpack plugins.",
+      "issues": [633, 634],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-web.spec.mjs",
+        "test/compiler-webpack.spec.mjs",
+        "test/compiler-native.spec.ts"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "entranceCss",
+      "nativeStatus": "platform-specific",
+      "webStatus": "pending",
+      "counterpart": "same function",
+      "contract": "Build-time API (Node): runs in Vite or webpack, not in the app. Lower-level compiler used by the Vite and webpack plugins.",
+      "issues": [633, 634],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-web.spec.mjs",
+        "test/compiler-webpack.spec.mjs",
+        "test/compiler-native.spec.ts"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "inViewCss",
+      "nativeStatus": "platform-specific",
+      "webStatus": "pending",
+      "counterpart": "same function",
+      "contract": "Build-time API (Node): runs in Vite or webpack, not in the app. Lower-level compiler used by the Vite and webpack plugins.",
+      "issues": [633, 634],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-web.spec.mjs",
+        "test/compiler-webpack.spec.mjs",
+        "test/compiler-native.spec.ts"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "interactionCss",
+      "nativeStatus": "platform-specific",
+      "webStatus": "pending",
+      "counterpart": "same function",
+      "contract": "Build-time API (Node): runs in Vite or webpack, not in the app. Lower-level compiler used by the Vite and webpack plugins.",
+      "issues": [633, 634],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-web.spec.mjs",
+        "test/compiler-webpack.spec.mjs",
+        "test/compiler-native.spec.ts"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "jolt",
+      "nativeStatus": "platform-specific",
+      "webStatus": "pending",
+      "counterpart": "same function",
+      "contract": "Build-time API (Node): runs in Vite or webpack, not in the app. Lower-level compiler used by the Vite and webpack plugins.",
+      "issues": [633, 634],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-web.spec.mjs",
+        "test/compiler-webpack.spec.mjs",
+        "test/compiler-native.spec.ts"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "nativeCurveTables",
+      "nativeStatus": "pending",
+      "webStatus": "platform-specific",
+      "counterpart": "same function",
+      "contract": "Build-time API (Node): runs in Vite or webpack, not in the app. Lower-level compiler used by the Vite and webpack plugins.",
+      "issues": [633, 634],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-web.spec.mjs",
+        "test/compiler-webpack.spec.mjs",
+        "test/compiler-native.spec.ts"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "parseLiteral",
+      "nativeStatus": "pending",
+      "webStatus": "pending",
+      "counterpart": "same function",
+      "contract": "Build-time API (Node): runs in Vite or webpack, not in the app. Lower-level compiler used by the Vite and webpack plugins.",
+      "issues": [633, 634],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-web.spec.mjs",
+        "test/compiler-webpack.spec.mjs",
+        "test/compiler-native.spec.ts"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "planWebMotion",
+      "nativeStatus": "platform-specific",
+      "webStatus": "pending",
+      "counterpart": "same function",
+      "contract": "Build-time API (Node): runs in Vite or webpack, not in the app. Lower-level compiler used by the Vite and webpack plugins.",
+      "issues": [633, 634],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-web.spec.mjs",
+        "test/compiler-webpack.spec.mjs",
+        "test/compiler-native.spec.ts"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "sourceFiles",
+      "nativeStatus": "pending",
+      "webStatus": "pending",
+      "counterpart": "same function",
+      "contract": "Build-time API (Node): runs in Vite or webpack, not in the app. Lower-level compiler used by the Vite and webpack plugins.",
+      "issues": [633, 634],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-web.spec.mjs",
+        "test/compiler-webpack.spec.mjs",
+        "test/compiler-native.spec.ts"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "staticCallsIn",
+      "nativeStatus": "pending",
+      "webStatus": "pending",
+      "counterpart": "same function",
+      "contract": "Build-time API (Node): runs in Vite or webpack, not in the app. Lower-level compiler used by the Vite and webpack plugins.",
+      "issues": [633, 634],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-web.spec.mjs",
+        "test/compiler-webpack.spec.mjs",
+        "test/compiler-native.spec.ts"
+      ]
+    },
+    {
+      "entry": "./web/compiled",
+      "symbol": "play",
+      "nativeStatus": "platform-specific",
+      "webStatus": "pending",
+      "counterpart": "animate() with registered curve tables",
+      "contract": "Plays a compiled static animate() call with element.animate(): finished resolves true on completion and false when interrupted by another compiled call. A compiled call that interrupts a moving spring does not carry its velocity, and compiled and core calls on one element do not coordinate.",
+      "issues": [633, 634],
+      "evidence": ["src/web/compiled.ts", "benchmarks/web-compile/compile.spec.ts"]
+    },
+    {
+      "entry": "./web/compiled",
+      "symbol": "compiledRuntime",
+      "nativeStatus": "platform-specific",
+      "webStatus": "pending",
+      "counterpart": "animate() with registered curve tables",
+      "contract": "The object compiled call sites use in place of a Web runtime binding whose every use is a static animate() call.",
+      "issues": [633, 634],
+      "evidence": ["src/web/compiled.ts", "benchmarks/web-compile/compile.spec.ts"]
+    },
+    {
+      "entry": "./web/compiled",
+      "symbol": "inViewFallback",
+      "nativeStatus": "platform-specific",
+      "webStatus": "pending",
+      "counterpart": "animate() with registered curve tables",
+      "contract": "Plays in-view entrances where animation-timeline: view() is missing; loaded with a dynamic import only there.",
+      "issues": [633, 634],
+      "evidence": ["src/web/compiled.ts", "benchmarks/web-compile/compile.spec.ts"]
     }
   ],
   "contracts": [
