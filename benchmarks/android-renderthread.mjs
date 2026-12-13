@@ -1,5 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs'
+import { loadavg } from 'node:os'
 import { join, resolve } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { measureVideo, summarizeTrial } from './android-renderthread-report.mjs'
@@ -197,7 +198,14 @@ for (const [index, mode] of ['idle', 'main', 'main', 'idle', 'main', 'idle'].ent
     delayMs: ready.workDelayMs,
     workMs: ready.workMs,
   })
-  results.push({ id, mode, app: done.trial, video: measurement.video, summary })
+  results.push({
+    id,
+    mode,
+    hostLoad: loadavg(),
+    app: done.trial,
+    video: measurement.video,
+    summary,
+  })
   console.log(
     id,
     mode,
