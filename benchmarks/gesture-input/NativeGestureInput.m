@@ -229,3 +229,26 @@ NSString *JoltPointerTrace(CGRect region) {
     [record addPointerEventPath:path];
     NSError *error=nil;return [record synthesizeWithError:&error]?nil:error.localizedDescription?:@"XCTest mouse synthesis failed";
 }
+
+// One contact through the given points at a fixed interval, holding still before
+// moving and before lifting. Every point is delivered as a real OS touch sample.
+NSString *JoltPointerPath(NSArray<NSValue *> *points, double interval, double hold) {
+    Class pathClass = NSClassFromString(@"XCPointerEventPath"), recordClass = NSClassFromString(@"XCSynthesizedEventRecord");
+    if (!pathClass || !recordClass) return @"XCTest pointer-path interfaces are unavailable";
+    if (points.count < 2) return @"A pointer path needs two points";
+    CGPoint first = points.firstObject.CGPointValue;
+    id path = [[pathClass alloc] initForTouchAtPoint:first offset:0];
+    double offset = hold;
+    [path moveToPoint:first atOffset:offset];
+    for (NSUInteger i = 1; i < points.count; i++) {
+        offset += interval;
+        [path moveToPoint:points[i].CGPointValue atOffset:offset];
+    }
+    offset += hold;
+    [path moveToPoint:points.lastObject.CGPointValue atOffset:offset];
+    [path liftUpAtOffset:offset + .02];
+    id record = [[recordClass alloc] initWithName:@"Jolt sampled pointer path" interfaceOrientation:UIInterfaceOrientationPortrait];
+    [record addPointerEventPath:path];
+    NSError *error = nil;
+    return [record synthesizeWithError:&error] ? nil : error.localizedDescription ?: @"XCTest event synthesis failed";
+}

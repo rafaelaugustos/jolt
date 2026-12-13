@@ -21,3 +21,5 @@ NSString * _Nullable JoltScrollContact(CGPoint start, CGPoint delta, CGPoint rev
 NSString * _Nullable JoltFlick(CGPoint start, CGPoint delta);
 
 NSString * _Nullable JoltReorderContact(CGPoint start, CGPoint end, CGPoint reverse, double dwell, double reverseDwell);
+// One contact through `points`, one sample per `interval` seconds, holding before and after.
+NSString * _Nullable JoltPointerPath(NSArray<NSValue *> * _Nonnull points, double interval, double hold);
