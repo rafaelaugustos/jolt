@@ -178,9 +178,11 @@ jobs:
       - run: npm run web:integration:typecheck
       - run: npm run web:press:typecheck
       - run: npm run web:runtime:typecheck
+      - run: npm run web:core:typecheck
       - run: npm run web:proof:typecheck
       - run: npm run web:proof:test
       - run: npm run web:runtime:test
+      - run: npm run web:core:test
       - run: npm run web:press:test
       - run: npm run web:integration:test
       - run: npm run web:dynamic:test
@@ -209,6 +211,7 @@ jobs:
           path: |
             benchmarks/web-composition/results/
             benchmarks/web-runtime/results/
+            benchmarks/web-core/results/
             benchmarks/web-press/results/
             benchmarks/web-integration/results/
             benchmarks/web-dynamic/results/
