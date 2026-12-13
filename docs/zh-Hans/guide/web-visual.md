@@ -109,7 +109,7 @@ await scene.finished
 
 ## 生命周期、成本与集成 {#integration}
 
-实时减少动态效果设置会结束空间/装饰 track 和内在尺寸操作，包括暂停中的尺寸；颜色/透明度保留时间安排。随拥有者释放目标和上下文。`useWebMotion()` 也在声明的 ref 上提供 `animateSize()`、`animateLayout()`，随 Vue scope 清理。
+实时减少动态效果设置会结束空间/装饰 track 和内在尺寸操作，包括暂停中的尺寸；颜色/透明度保留时间安排。随拥有者释放目标和上下文。使用 `useWebMotion()` 时，将 `motion.scope()` 和 ref 的元素传给 `@rafaelaugusto/jolt/web/layout` 的 `animateSize()` 或 `animateLayout()`，随 Vue scope 清理。
 
 [Web 表面规则](./web-runtime#surface-policy-and-limits)仍适用：使用独立表面，避免竞争的 CSS 动画/过渡。有限绘制使用预先准备的 WAAPI 关键帧，但颜色可能重绘，边框可能触发布局。真实尺寸每个活动帧测量布局；这些路径不保证合成器加速。避免逐帧框架渲染。
 

@@ -6,7 +6,7 @@ As gravações originais do Android permanecem como evidência de compatibilidad
 
 ## Drop zones
 
-`dropZones(view, options)` no nativo e `dropZones(runtime, element, options)` na Web coordenam alvos dentro do aplicativo. Os scopes expõem a mesma operação. Declare `targets` com `id`, `target`, `priority` e `accept` síncrono; `onDrop` pode retornar um recurso com `stop`/`dispose` ou uma função de limpeza. `drag: { snap: [0] }` mantém o retorno quando o alvo rejeita.
+`dropZones(view, options)` no nativo e `dropZones(runtime, element, options)` na Web, de `@rafaelaugusto/jolt/web/gestures`, coordenam alvos dentro do aplicativo. Um scope nativo expõe `scope.dropZones(view, options)`; na Web, passe o scope como primeiro argumento. Declare `targets` com `id`, `target`, `priority` e `accept` síncrono; `onDrop` pode retornar um recurso com `stop`/`dispose` ou uma função de limpeza. `drag: { snap: [0] }` mantém o retorno quando o alvo rejeita.
 
 O teste padrão usa o centro da origem; `hitTest: 'overlap'` exige interseção positiva entre retângulos. Maior prioridade vence, seguida da ordem de declaração. A rejeição do primeiro alvo não tenta os demais. A geometria e a aceitação são verificadas na soltura. `request(id)` oferece a ação para botão/teclado sem exigir interseção, mas respeita disponibilidade e aceitação. Não muda dados nem move elementos entre containers.
 

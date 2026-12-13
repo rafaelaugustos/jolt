@@ -78,7 +78,7 @@ try progress.animate(to: 1,
 
 ## Existing Web backends and acceptance
 
-The packed React/Angular/Svelte/Solid consumers use `scope.bottomSheet`, `scope.reorder` and `scope.animate(marker, { path: "M… Q… C…", orient: true }, transition)`. They add no second animation engine. The sheet handle is a focusable slider element; keep buttons/inputs inside the body available to normal interaction. Modal semantics, background inertness and focus placement are caller-owned. Call `remeasure()` when moving an in-page host relative to the viewport. Browser keyboard geometry depends on VirtualKeyboard/VisualViewport; desktop recordings do not establish mobile keyboard acceptance.
+The packed React/Angular/Svelte/Solid consumers use `bottomSheet(scope, …)`, `reorder(scope, …)` and `scope.animate(marker, { path: "M… Q… C…", orient: true }, transition)`. They add no second animation engine. The sheet handle is a focusable slider element; keep buttons/inputs inside the body available to normal interaction. Modal semantics, background inertness and focus placement are caller-owned. Call `remeasure()` when moving an in-page host relative to the viewport. Browser keyboard geometry depends on VirtualKeyboard/VisualViewport; desktop recordings do not establish mobile keyboard acceptance.
 
 Web reorder now retains size/origin observation between drags after a completed FLIP. Changing text then dragging again remains valid; a size change during a drag still cancels without a commit. Removed rows/controller disposal release those geometry leases. Existing transform ownership checks remain in force. Web variable-size rows use the same center-comparison helper as the Swift numerical fixtures.
 

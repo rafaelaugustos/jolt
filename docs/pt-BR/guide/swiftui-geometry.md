@@ -78,7 +78,7 @@ try progress.animate(to: 1,
 
 ## Web existente e evidências
 
-Consumidores empacotados de React/Angular/Svelte/Solid usam `scope.bottomSheet`, `scope.reorder` e `scope.animate(marker, {path: "M… Q… C…", orient: true}, transition)`. A alça Web é um elemento slider focável; botões e inputs internos mantêm sua interação. Semântica modal, fundo inerte e posicionamento de foco pertencem ao app. Use `remeasure()` após mover um contêiner em relação ao viewport. O teclado depende de VirtualKeyboard/VisualViewport; gravação desktop não valida teclado de celular.
+Consumidores empacotados de React/Angular/Svelte/Solid usam `bottomSheet(scope, …)`, `reorder(scope, …)` e `scope.animate(marker, {path: "M… Q… C…", orient: true}, transition)`. A alça Web é um elemento slider focável; botões e inputs internos mantêm sua interação. Semântica modal, fundo inerte e posicionamento de foco pertencem ao app. Use `remeasure()` após mover um contêiner em relação ao viewport. O teclado depende de VirtualKeyboard/VisualViewport; gravação desktop não valida teclado de celular.
 
 A reordenação Web mantém observação de tamanho/origem entre arrastos após FLIP. Mudar texto e arrastar novamente funciona; mudar tamanho durante o arrasto cancela sem commit. Remover linhas ou destruir o controlador libera as observações. A proteção contra alterações externas de transform permanece. A comparação de centros alimenta as fixtures Swift.
 

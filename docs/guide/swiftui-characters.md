@@ -34,7 +34,7 @@ let gesture = try scope.retain(JoltGestureModel(
 try gesture.settle(to: .init(), reducedMotion: false)
 ```
 
-On macOS, recognized drag/pinch/rotation takes priority over a wrapped control’s gesture; ordinary clicks remain available. Direct input interrupts sampled settlement. Cancel keeps the current transform; settle animates a validated target. Disabling, removal and inactive scenes cancel contacts and suspend motion. Manual pause survives resume. The modifier supplies accessibility zoom, rotate and reset actions; applications may expose visible buttons, as in the demo. On macOS, SwiftUI hit testing selects the eligible view at the start of the gesture when regions overlap. The UIKit region filter applies only on iOS. Web reuses `scope.gestures` with pointer contacts, `settleTo`, bounds and explicit accessible controls; browser input delivery differs.
+On macOS, recognized drag/pinch/rotation takes priority over a wrapped control’s gesture; ordinary clicks remain available. Direct input interrupts sampled settlement. Cancel keeps the current transform; settle animates a validated target. Disabling, removal and inactive scenes cancel contacts and suspend motion. Manual pause survives resume. The modifier supplies accessibility zoom, rotate and reset actions; applications may expose visible buttons, as in the demo. On macOS, SwiftUI hit testing selects the eligible view at the start of the gesture when regions overlap. The UIKit region filter applies only on iOS. Web reuses `gestures(scope, …)` with pointer contacts, `settleTo`, bounds and explicit accessible controls; browser input delivery differs.
 
 <Clip name="swiftui-key-gesture-ios" caption="iOS simulator, native SwiftUI: finite keyframes, pause/resume, actual touch drag/pinch/rotation, reset and reduced motion. Not a physical-device recording." />
 <Clip name="swiftui-key-gesture-macos" caption="macOS native SwiftUI: keyframes, mouse drag and visible zoom/rotation controls. Physical trackpad gestures are not validated by this recording." />
@@ -55,7 +55,7 @@ let order = try scope.retain(JoltReorderModel(["one", "two", "three"]) { move in
 order.move("one", to: 2)
 ```
 
-Each row exposes move-up/down accessibility actions and its position. That text, the action names of `joltGestures` and those of the drop modifiers are [replaceable](./accessibility-text#swiftui). macOS also supports focused arrow commands. Reduced motion disables animated previews while preserving ordering. Pause, disable, background, data replacement and disposal cancel pending input without a commit. Web reuses the existing `scope.reorder` with realized keyed DOM rows, keyboard pickup/commit/cancel and edge scrolling; its variable-size capabilities do not imply SwiftUI virtualization.
+Each row exposes move-up/down accessibility actions and its position. That text, the action names of `joltGestures` and those of the drop modifiers are [replaceable](./accessibility-text#swiftui). macOS also supports focused arrow commands. Reduced motion disables animated previews while preserving ordering. Pause, disable, background, data replacement and disposal cancel pending input without a commit. Web reuses the existing `reorder(scope, …)` with realized keyed DOM rows, keyboard pickup/commit/cancel and edge scrolling; its variable-size capabilities do not imply SwiftUI virtualization.
 
 `JoltDropZones` registers 1–64 unique target IDs (1–64 characters), finite priority and synchronous acceptance. Higher priority wins, ties preserve declaration order. Center hit testing includes edges; overlap requires positive area. Geometry uses actual view rectangles in a shared global coordinate space; this is in-app drop, not OS drag/file import. Rejected release springs to the origin, or returns immediately under reduced motion. `request(id)` offers a button/accessibility alternative without geometric overlap. Targets must still be mounted.
 
@@ -73,7 +73,7 @@ try zones.request("basket")
 zones.cancel()
 ```
 
-The next interaction, target removal, pause/background or disposal clears the accepted effect. A callback may cancel or replace the operation; stale cleanup cannot overwrite the replacement. Drop coordinates are limited to ±1,000,000 points with positive dimensions. Do not apply independent source translation while the controller owns it. Web reuses `scope.dropZones`, with shared priority/acceptance/owned-effect policy and browser geometry. Drop zones do not supply reorder edge scrolling.
+The next interaction, target removal, pause/background or disposal clears the accepted effect. A callback may cancel or replace the operation; stale cleanup cannot overwrite the replacement. Drop coordinates are limited to ±1,000,000 points with positive dimensions. Do not apply independent source translation while the controller owns it. Web reuses `dropZones(scope, …)`, with shared priority/acceptance/owned-effect policy and browser geometry. Drop zones do not supply reorder edge scrolling.
 
 <Clip name="swiftui-transfer-ios" caption="iOS simulator, native SwiftUI: rejected and accepted touch drops, return/effect cleanup, keyed reorder and edge scrolling in 12 realized rows." />
 <Clip name="swiftui-transfer-macos" caption="macOS native SwiftUI: mouse drops, accessible button alternatives, keyed handle reorder and edge scrolling. No virtualized-list claim." />

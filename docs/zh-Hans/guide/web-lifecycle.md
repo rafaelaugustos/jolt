@@ -15,7 +15,7 @@ input.set(100)
 owner.dispose()
 ```
 
-工厂方法拥有其返回的资源。`add(handle)` 接管现有资源一次；`borrow(handle)` 将生命周期留给原所有者。向 `springValue`、`map` 或 `bind` 传入来源不会转移该来源的所有权。`map()` 拥有产生的数值/颜色映射，`subscribe()` 仅拥有订阅。同一 runtime 中，一个资源不能属于两个作用域。释放作用域只停止其 handles、bindings 和子作用域，保留借用的来源、runtime、独立 press 以及更新的通道所有者；不会调用 `runtime.release(target)`。
+作用域方法以及以作用域调用的功能函数拥有其返回的资源。`add(handle)` 接管现有资源一次；`borrow(handle)` 将生命周期留给原所有者。向 `springValue`、`map` 或 `bind` 传入来源不会转移该来源的所有权。`map()` 拥有产生的数值/颜色映射，`subscribe()` 仅拥有订阅。同一 runtime 中，一个资源不能属于两个作用域。释放作用域只停止其 handles、bindings 和子作用域，保留借用的来源、runtime、独立 press 以及更新的通道所有者；不会调用 `runtime.release(target)`。
 
 `scope(setup)` 和 `use(setup)` 在同步配置失败时回滚通过所提供作用域创建的资源。请提前等待应用数据。已完成动画会退出资源计数。`reset()` 清理后可复用；`dispose()` 永久且幂等。释放后注册会抛错；被 `add()` 拒绝的外部资源仍由调用方负责。即使某项清理抛错，也会尝试其余资源。
 

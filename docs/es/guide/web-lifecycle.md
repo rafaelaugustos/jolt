@@ -15,7 +15,7 @@ input.set(100)
 owner.dispose()
 ```
 
-Las factories adoptan sus resultados. `add(handle)` adopta un recurso existente una vez; `borrow(handle)` deja su ciclo de vida al propietario original. Pasar una fuente a `springValue`, `map` o `bind` no transfiere su propiedad. `map()` posee el mapeo numérico/de color resultante y `subscribe()` solo la suscripción. Un recurso no puede pertenecer a dos ámbitos del mismo runtime. El descarte termina sus handles, bindings y ámbitos hijos, preservando fuentes prestadas, el runtime, press independiente y nuevos propietarios de canales. No llama a `runtime.release(target)`.
+Los métodos del scope, y las funciones de recurso llamadas con un scope, adoptan sus resultados. `add(handle)` adopta un recurso existente una vez; `borrow(handle)` deja su ciclo de vida al propietario original. Pasar una fuente a `springValue`, `map` o `bind` no transfiere su propiedad. `map()` posee el mapeo numérico/de color resultante y `subscribe()` solo la suscripción. Un recurso no puede pertenecer a dos ámbitos del mismo runtime. El descarte termina sus handles, bindings y ámbitos hijos, preservando fuentes prestadas, el runtime, press independiente y nuevos propietarios de canales. No llama a `runtime.release(target)`.
 
 `scope(setup)` y `use(setup)` revierten recursos creados mediante el ámbito recibido si falla la configuración síncrona. Espere los datos antes de configurar. Las animaciones terminadas salen del recuento. `reset()` limpia y permite reutilizar; `dispose()` es permanente e idempotente. Registrar tras el descarte lanza error; el llamador sigue siendo responsable de un recurso externo rechazado por `add()`. El cleanup intenta todos los recursos aunque alguno falle.
 

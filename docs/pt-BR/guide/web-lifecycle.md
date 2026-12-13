@@ -15,7 +15,7 @@ input.set(100)
 owner.dispose()
 ```
 
-As factories adotam seus resultados. `add(handle)` adota um recurso existente uma vez; `borrow(handle)` mantém seu ciclo de vida com o dono original. Receber uma fonte em `springValue`, `map` ou `bind` não transfere sua propriedade. `map()` possui o mapeamento numérico/de cor resultante; `subscribe()` possui apenas a assinatura. Um recurso não pode pertencer a dois escopos no mesmo runtime. Descartar um escopo encerra seus handles, bindings e escopos filhos, preservando fontes emprestadas, runtime, press independente e canais assumidos por animações mais novas. Não chama `runtime.release(target)`.
+Métodos do scope, e funções de recurso chamadas com um scope, adotam seus resultados. `add(handle)` adota um recurso existente uma vez; `borrow(handle)` mantém seu ciclo de vida com o dono original. Receber uma fonte em `springValue`, `map` ou `bind` não transfere sua propriedade. `map()` possui o mapeamento numérico/de cor resultante; `subscribe()` possui apenas a assinatura. Um recurso não pode pertencer a dois escopos no mesmo runtime. Descartar um escopo encerra seus handles, bindings e escopos filhos, preservando fontes emprestadas, runtime, press independente e canais assumidos por animações mais novas. Não chama `runtime.release(target)`.
 
 `scope(setup)` e `use(setup)` desfazem recursos criados pelo escopo fornecido se a configuração síncrona falhar. Aguarde dados antes de configurar. Animações concluídas saem da contagem. `reset()` limpa e permite reutilizar; `dispose()` é permanente e idempotente. Adotar após o descarte lança erro; o chamador continua responsável por um recurso externo recusado por `add()`. O cleanup tenta todos os recursos mesmo se um deles lançar erro.
 

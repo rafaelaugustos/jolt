@@ -109,7 +109,7 @@ await scene.finished
 
 ## Lifecycle, cost and integration {#integration}
 
-Live reduced motion settles spatial/decorative tracks and intrinsic size, including paused size operations; color/opacity retain their timing. Release targets and dispose the context with their owner. `useWebMotion()` also exposes `animateSize()` and `animateLayout()` on its declared ref and releases work with the Vue scope.
+Live reduced motion settles spatial/decorative tracks and intrinsic size, including paused size operations; color/opacity retain their timing. Release targets and dispose the context with their owner. With `useWebMotion()`, pass `motion.scope()` and the ref's element to `animateSize()` or `animateLayout()` from `@rafaelaugusto/jolt/web/layout`; the work is released with the Vue scope.
 
 The [Web surface policy](./web-runtime#surface-policy-and-limits) still applies. Use a dedicated surface without competing CSS transitions/animations. Finite paint uses prepared WAAPI keyframes, but colors can repaint and border widths can trigger layout. Real size performs synchronous layout measurements per active frame; neither path implies compositor acceleration. Keep framework renders out of per-frame motion.
 

@@ -78,7 +78,7 @@ try progress.animate(to: 1,
 
 ## Web existente y validación
 
-React/Angular/Svelte/Solid empaquetados reutilizan `scope.bottomSheet`, `scope.reorder` y `scope.animate(marker, {path: "M… Q… C…", orient: true}, transition)`. El asa Web es un slider enfocable; botones/inputs conservan su interacción. Modalidad, fondo inerte y foco corresponden a la aplicación. Usa `remeasure()` al mover el host respecto al viewport. El teclado depende de VirtualKeyboard/VisualViewport; grabación desktop no valida teclado móvil.
+React/Angular/Svelte/Solid empaquetados reutilizan `bottomSheet(scope, …)`, `reorder(scope, …)` y `scope.animate(marker, {path: "M… Q… C…", orient: true}, transition)`. El asa Web es un slider enfocable; botones/inputs conservan su interacción. Modalidad, fondo inerte y foco corresponden a la aplicación. Usa `remeasure()` al mover el host respecto al viewport. El teclado depende de VirtualKeyboard/VisualViewport; grabación desktop no valida teclado móvil.
 
 Web reorder conserva observación de tamaño/origen entre arrastres tras FLIP: texto nuevo permite otro arrastre y cambiar altura durante contacto cancela sin commit. Retirada/disposal libera observaciones; continúa la protección de transform. La comparación de centros comparte fixtures Swift.
 

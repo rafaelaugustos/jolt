@@ -6,7 +6,7 @@
 
 ## 放置目标
 
-原生 `dropZones(view, options)` 与 Web `dropZones(runtime, element, options)` 在应用内协调拖动目标；两种 scope 都提供 dropZones。targets 声明 id、target、priority 和同步 accept。onDrop 可返回 stop/dispose 资源或清理函数；`drag: { snap: [0] }` 保留拒绝后的回弹。
+原生 `dropZones(view, options)` 与 Web `@rafaelaugusto/jolt/web/gestures` 的 `dropZones(runtime, element, options)` 在应用内协调拖动目标。原生 scope 提供 `scope.dropZones(view, options)`；Web 将 scope 作为第一个参数传入。targets 声明 id、target、priority 和同步 accept。onDrop 可返回 stop/dispose 资源或清理函数；`drag: { snap: [0] }` 保留拒绝后的回弹。
 
 默认检测源中心是否进入目标矩形；`hitTest: 'overlap'` 要求正面积交集。优先级较高者优先，同级按声明顺序；首个目标拒绝时不会继续尝试其他目标。松手时重新检查几何和接受条件。`request(id)` 为按钮/键盘提供不要求相交的操作，仍检查可用性与接受条件；不会修改应用数据或把元素移到容器。
 
