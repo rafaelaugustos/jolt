@@ -1,7 +1,16 @@
 #import <UIKit/UIKit.h>
 NS_ASSUME_NONNULL_BEGIN
 @class JoltLiveSpringBinding, JoltImageEffect;
+/** Native executors that step on the live spring clock before its nodes apply. */
+@protocol JoltFrameObserver <NSObject>
+- (BOOL)frame:(double)now seconds:(double)seconds;
+@end
 @interface JoltLiveSpring : NSObject
++ (void)observe:(id<JoltFrameObserver>)observer;
++ (void)unobserve:(id<JoltFrameObserver>)observer;
++ (void)wake;
+/** Shows a value computed elsewhere, such as an interaction executor; never starts the clock. */
+- (void)drive:(double)value velocity:(double)velocity present:(BOOL)present;
 + (instancetype)create:(double)initial stiffness:(double)stiffness damping:(double)damping mass:(double)mass
              restDelta:(double)restDelta restSpeed:(double)restSpeed reduced:(BOOL)reduced;
 @property(nonatomic, readonly) double position;

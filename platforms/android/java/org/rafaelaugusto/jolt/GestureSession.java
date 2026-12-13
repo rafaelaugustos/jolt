@@ -11,6 +11,18 @@ import org.json.JSONException;
 /** Native arbitration, pointer rebasing and NestedScrollView consumption. */
 public final class GestureSession {
     public interface Listener { void onState(int state, double velocityX, double velocityY); }
+    /** Receives the pan natively instead of moving the four live values; used by interaction graphs. */
+    public interface Driver {
+        void contact(boolean down);
+        void begin();
+        void move(double dx, double dy, double velocityX, double velocityY);
+        void end(double velocityX, double velocityY, boolean cancelled);
+    }
+    private Driver driver;
+    void setDriver(Driver value) { driver = value; }
+    private static void hold(LiveSpring node, double value, double velocity) { if (node != null) node.holdInput(value, velocity); }
+    private static void release(LiveSpring node) { if (node != null) node.releaseInput(node.getPosition(), 0); }
+    private static double position(LiveSpring node) { return node == null ? 0 : node.getPosition(); }
     private final GestureSurface surface;
     private final View scroll;
     private final LiveSpring x, y, scale, rotation;
@@ -92,9 +104,10 @@ public final class GestureSession {
     private void activate() {
         if (active || !enabled || disposed) return;
         active = true;
-        x.holdInput(x.getPosition(), 0); y.holdInput(y.getPosition(), 0);
-        scale.holdInput(scale.getPosition(), 0); rotation.holdInput(rotation.getPosition(), 0);
+        hold(x, position(x), 0); hold(y, position(y), 0);
+        hold(scale, position(scale), 0); hold(rotation, position(rotation), 0);
         if (surface.getParent() != null) surface.getParent().requestDisallowInterceptTouchEvent(true);
+        if (driver != null) driver.begin();
         emit(1);
     }
     void before(MotionEvent event) {
@@ -112,6 +125,7 @@ public final class GestureSession {
                 fromScroll = bounds.contains((int)event.getX(), (int)event.getY());
             }
             rebase(event, -1); downX = lastX; downY = lastY;
+            if (driver != null) driver.contact(true);
             if (contactEvents) emit(6);
         }
         if (!contact) return;
@@ -157,7 +171,9 @@ public final class GestureSession {
             int consumed=scroll.getScrollX()-before;childConsumed(consumed,0);remaining-=consumed;
             consume(remaining,true);
         }
-        if (active && !fromScroll && !disposed) {
+        if (active && !fromScroll && !disposed && driver != null)
+            driver.move((axis & 1) != 0 ? cx - lastX : 0, (axis & 2) != 0 ? cy - lastY : 0, velocityX, velocityY);
+        else if (active && !fromScroll && !disposed) {
             if ((axis & 1) != 0) x.holdInput(clamp(x.getPosition() + cx - lastX, minX, maxX), velocityX);
             if ((axis & 2) != 0) y.holdInput(clamp(y.getPosition() + cy - lastY, minY, maxY), velocityY);
             if (event.getPointerCount() >= 2) {
@@ -213,12 +229,16 @@ public final class GestureSession {
         }
         if (cancelled) tapPeer.fail();
         if (velocity != null) { velocity.recycle(); velocity = null; }
-        if (!active) { if (hadContact && contactEvents) emit(7); return; }
+        if (!active) {
+            if (hadContact && driver != null) driver.contact(false);
+            if (hadContact && contactEvents) emit(7);
+            return;
+        }
         active = false;
         if(fromScroll && !panelOwnsVelocity)velocityX=velocityY=0;
-        x.releaseInput(x.getPosition(), 0); y.releaseInput(y.getPosition(), 0);
-        scale.releaseInput(scale.getPosition(), 0); rotation.releaseInput(rotation.getPosition(), 0);
+        release(x); release(y); release(scale); release(rotation);
         if (surface.getParent() != null) surface.getParent().requestDisallowInterceptTouchEvent(false);
+        if (driver != null) driver.end(velocityX, velocityY, cancelled);
         ending = !cancelled;
         try { emit(cancelled ? 3 : 2); } finally { ending = false; }
         if (hadContact && contactEvents) emit(7);
@@ -255,8 +275,7 @@ public final class GestureSession {
         if (active) finish(true);
         else {
             finish(true);
-            x.releaseInput(x.getPosition(), 0); y.releaseInput(y.getPosition(), 0);
-            scale.releaseInput(scale.getPosition(), 0); rotation.releaseInput(rotation.getPosition(), 0);
+            release(x); release(y); release(scale); release(rotation);
         }
     }
     public void setEnabled(boolean value) { enabled = value; if (!value) cancel(); }
