@@ -715,6 +715,8 @@ declare namespace org.rafaelaugusto.jolt {
     prepareExit(): void
     holdPage(page: android.view.View, maxPixels: number): boolean
     fade(duration: number, listener: SharedLayoutFlight.Listener): void
+    hideTarget(view: android.view.View): boolean
+    releaseTargets(): void
     static captureNavigationImage(
       view: android.view.View,
       radius: number,

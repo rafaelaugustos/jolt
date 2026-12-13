@@ -1,5 +1,12 @@
 import { ReturnScope } from './return-signal.js'
-import { Application, Image, type Frame, type Page } from '@nativescript/core'
+import {
+  Application,
+  Image,
+  type Frame,
+  type NavigationData,
+  type Page,
+  type View,
+} from '@nativescript/core'
 import { find, radius, supportedImage } from './targets.js'
 import { reducedMotion, onReducedMotion } from '../config.js'
 import { getDriver } from '../driver/index.js'
@@ -152,6 +159,26 @@ export function sharedNavigation(
       let timer: ReturnType<typeof setTimeout> | undefined
       let destination: Page | undefined
       let unavailable: string | undefined
+      let stagedPage: Page | undefined
+      let stagedTarget: View | undefined
+      let stagedLoaded: (() => void) | undefined
+      let detachStaging: (() => void) | undefined
+      const disarmStaging = () => {
+        const page = stagedPage
+        stagedPage = undefined
+        detachStaging?.()
+        detachStaging = undefined
+        if (page) {
+          if (stagedLoaded) page.off('loaded', stagedLoaded)
+          page.off('unloaded', stagedUnloaded)
+        }
+        stagedLoaded = undefined
+        stagedTarget = undefined
+      }
+      const releaseStaged = () => {
+        disarmStaging()
+        flight?.releaseTargets?.()
+      }
       const sourcePage = frame.currentPage
       const finish = (
         status: SharedNavigationStatus,
@@ -170,6 +197,7 @@ export function sharedNavigation(
         ) {
           fallbackRunning = true
           targetScope.abort()
+          releaseStaged()
           detach?.()
           detach = undefined
           if (timer !== undefined) clearTimeout(timer)
@@ -180,6 +208,7 @@ export function sharedNavigation(
         ended = true
         targetScope.abort()
         if (timer !== undefined) clearTimeout(timer)
+        disarmStaging()
         detach?.()
         detachIdentity?.()
         frame.off('navigatingTo', navigating)
@@ -215,9 +244,56 @@ export function sharedNavigation(
         timer = setTimeout(() => finish(status, reason), milliseconds)
       }
       const targetUnloaded = () => finish('cancelled', 'target-unloaded')
-      const navigating = () => {
+      const stagedUnloaded = () => {
+        if (!ended) finish('cancelled', 'target-unloaded')
+      }
+      const navigating = (event: NavigationData) => {
         if (navigationStarted) finish('cancelled', 'navigation-interrupted')
         navigationStarted = true
+        const page = event.entry?.resolvedPage
+        const driver = getDriver()
+        if (
+          ended ||
+          !flight?.hideTarget ||
+          !driver.afterLayout ||
+          !page ||
+          page === sourcePage
+        )
+          return
+        stagedPage = page
+        const arm = () => {
+          if (stagedPage !== page || ended) return
+          try {
+            detachStaging = driver.afterLayout!(page, () => {
+              detachStaging = undefined
+              if (stagedPage !== page || ended) return
+              try {
+                const targets = find(page, request.tag, true)
+                const target = targets.length === 1 ? targets[0] : undefined
+                if (stagedTarget && stagedTarget !== target) flight?.releaseTargets?.()
+                stagedTarget = target
+                if (target) flight?.hideTarget?.(target)
+              } catch (error) {
+                finish('failed', 'preparation-failed', error)
+                return
+              }
+              arm()
+            })
+          } catch (error) {
+            finish('failed', 'preparation-failed', error)
+          }
+        }
+        const loaded = () => {
+          page.off('loaded', loaded)
+          stagedLoaded = undefined
+          arm()
+        }
+        page.on('unloaded', stagedUnloaded)
+        if (page.isLoaded) arm()
+        else {
+          stagedLoaded = loaded
+          page.on('loaded', loaded)
+        }
       }
       const sources = find(sourcePage, request.tag, true)
       const source = sources[0]
@@ -317,6 +393,9 @@ export function sharedNavigation(
                 detachIdentity = () => {
                   for (const event of identityEvents) target.off(event, identityChanged)
                 }
+                // A recycled row must be visible again before the final target takes ownership.
+                if (stagedTarget && stagedTarget !== target) flight.releaseTargets?.()
+                disarmStaging()
                 const geometry = flight.prepare(
                   target,
                   image,

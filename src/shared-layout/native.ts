@@ -2,6 +2,8 @@ import { isIOS, type View } from '@nativescript/core'
 
 export interface Flight {
   prepareExit?(): void
+  hideTarget?(view: View): boolean
+  releaseTargets?(): void
   pixels(): number
   state(): string
   prepare(view: View, image: boolean, radius: number, budget: number): string | null
@@ -52,6 +54,8 @@ export function capture(
   if (!flight) return
   return {
     prepareExit: () => flight.prepareExit(),
+    hideTarget: (target) => flight.hideTarget(target.nativeViewProtected),
+    releaseTargets: () => flight.releaseTargets(),
     holdPage: (page, budget) => flight.holdPage(page.nativeViewProtected, budget),
     fade: (duration, done) =>
       flight.fade(
@@ -120,6 +124,8 @@ export function captureNavigationImage(
     : Native.captureNavigationImage(view.nativeViewProtected, radius, budget)
   if (!flight) return
   return {
+    hideTarget: (target) => flight.hideTarget(target.nativeViewProtected),
+    releaseTargets: () => flight.releaseTargets(),
     holdPage: (page, budget) => flight.holdPage(page.nativeViewProtected, budget),
     fade: (duration, done) =>
       flight.fade(
