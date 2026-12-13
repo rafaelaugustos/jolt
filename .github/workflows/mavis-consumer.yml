@@ -93,6 +93,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Resolve Maven Central through Google's mirror
+        if: matrix.platform == 'android'
+        run: mkdir -p ~/.gradle/init.d && cp .github/gradle/maven-central-mirror.gradle ~/.gradle/init.d/
+      - name: Cache Gradle dependencies
+        if: matrix.platform == 'android'
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-mavis-catalog-${{ hashFiles('.local/mavis/examples/catalog/package-lock.json') }}
+          restore-keys: gradle-mavis-catalog-
       - uses: ruby/setup-ruby@v1
         if: matrix.platform == 'ios'
         with:
