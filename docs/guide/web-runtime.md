@@ -24,15 +24,18 @@ Pointer and keyboard input are now covered by [Web press feedback](./web-press);
 
 ## Supported motion {#supported-motion}
 
-`x` and `y` use CSS pixels, `rotate` uses degrees, `scaleX`/`scaleY` use factors and `opacity` is clamped to 0–1. `scale` expands to both axes; an explicit axis overrides the shorthand. Fixed-target springs, tweens, numeric keyframes, compatible built-in/custom presets, per-property transitions, delay and stagger use the existing compiler. The native numeric recipes are shared without importing the native runtime.
+`x` and `y` use CSS pixels, `rotate` uses degrees, `scaleX`/`scaleY` use factors and `opacity` is clamped to 0–1. `scale` expands to both axes; an explicit axis overrides the shorthand. The core also animates `color`, `backgroundColor`, border colors and widths, and corner radii. Fixed-target springs, tweens, keyframes with `times` and per-segment `ease`, built-in/custom presets, per-property transitions, delay, stagger and repeats play on the core, from the portable motion description of each call. The native numeric recipes are shared without importing the native runtime.
 
 A runtime belongs to one document. Configuration, presets, ownership tokens, effects and cleanup belong to that context. Two contexts cannot simultaneously claim the same element. Importing the Web entry is safe without a DOM; creating a runtime requires a live document with WAAPI. There is no global driver installation.
 
 ```ts
 // Published Web entry.
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { fullEngine } from '@rafaelaugusto/jolt/web/engine'
 
 const motion = createWebRuntime(document)
+// Layers run on the full engine.
+fullEngine(motion)
 motion.set(card, { scale: 1.1 })
 const move = motion.animate(card, { x: 240, opacity: 1 }, 'snappy')
 motion.animate(card, { scale: 0.96 }, { layer: 'press', duration: 120 })
@@ -48,7 +51,7 @@ motion.dispose()
 
 ## Core and feature entries {#feature-entries}
 
-`createWebRuntime()` returns the core: `animate`, `set`, `stop`, `sequence`, `timeline`, `scope`, `configure`, `definePreset`, `release`, `dispose`, `refresh`, `observeGeometry`, `reducedMotion` and `onReducedMotion`. Every other capability is a function in its own entry, listed in the [API reference](./api#entries), and takes the runtime or a scope as its first argument. A scope owns what it creates, as before. A page pays only for the entries it imports: one `animate()` call bundles to 30.8 KB gzip, down from 134 KB when the runtime carried every capability.
+`createWebRuntime()` returns the core: `animate`, `set`, `stop`, `scope`, `configure`, `definePreset`, `release`, `dispose`, `refresh`, `observeGeometry`, `reducedMotion` and `onReducedMotion`. The same entry exports `sequence(motion, steps)`. The core turns each call into a portable motion description and plays it with WAAPI and `linear()` easings, with no frame loop. One `animate()` call bundles to 9.8 KB gzip, down from 30.8 KB on the full engine and 134 KB when the runtime carried every capability. Every other capability is a function in its own entry, listed in the [API reference](./api#entries), and takes the runtime or a scope as its first argument. A scope owns what it creates, as before.
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
@@ -56,7 +59,7 @@ import { press } from '@rafaelaugusto/jolt/web/press'
 import { bind, motionValue } from '@rafaelaugusto/jolt/web/values'
 
 const motion = createWebRuntime(document)
-motion.animate(card, { opacity: [0, 1], y: [12, 0] }, 'gentle')
+motion.animate(card, { opacity: [0, 1], y: [12, 0] }, 'smooth')
 press(motion, button, { scale: 0.96 })
 motion.scope((scope) => {
   const x = motionValue(scope, 0)
@@ -64,9 +67,26 @@ motion.scope((scope) => {
 })
 ```
 
+### The full engine {#full-engine}
+
+The first feature entry that a runtime or one of its scopes uses brings in the full engine, and the runtime continues on it. Elements already moving carry on from their current values: springs keep their velocity, tweens ease out over their remaining time, loops start a new cycle and pending delays keep what is left. Handles, presets, scopes and geometry observers carry over, so code written against the core keeps working.
+
+The engine also plays what the core leaves out: [layers](./layers), motion paths and path morphing, gravity, shadows, elliptical corner radii, `repeatDelay`, haptics and motion values in `animate()`. On the core these options throw an error that names `fullEngine()`. Bring the engine in yourself when no other entry does:
+
+```ts
+import { fullEngine } from '@rafaelaugusto/jolt/web/engine'
+
+fullEngine(motion)
+motion.animate(card, { scale: 0.96 }, { layer: 'press', duration: 120 })
+```
+
+A page that uses a feature entry ships both: the core adds about 7 KB gzip to the engine.
+
 ### Upgrading {#upgrading}
 
 Move each method call to its function: `motion.reorder(list, options)` becomes `reorder(motion, list, options)`, and `scope.drag(card)` becomes `drag(scope, card)`. Framework adapters keep `animate`, `press` and their directives. The Vue `useWebMotion()` helper drops `press`, `animateSize` and `animateLayout`; pass `motion.scope()` to the functions instead: `press(motion.scope(), el, { scale: 0.96 })`.
+
+`motion.sequence(steps)` becomes `sequence(motion, steps)` from `@rafaelaugusto/jolt/web`, and `motion.timeline(steps)` becomes `timeline(motion, steps)` from `@rafaelaugusto/jolt/web/timeline`; pass a scope the same way. Calls that use layers, motion paths, gravity, shadows or `repeatDelay` need `fullEngine(motion)` first, unless another feature entry already brought the engine in.
 
 Production builds also drop the validation messages and throw a short [error code](./errors) when the bundler defines `process.env.NODE_ENV` as `"production"`.
 
@@ -76,17 +96,17 @@ Each call owns its logical channels and one source clock. Translation/rotation c
 
 `progress` covers the entire finite timeline, including delays and repeats. A paused seek to `1` stays paused and can seek backward; playback completes when resumed. `stop()` holds the current sampled values and resolves `finished` to `false`. Natural completion retains final values and resolves to `true`; partial replacement makes the old call resolve to `false` when its remaining channels finish. Terminal handles stay terminal. Effects and source clocks are removed at completion; retained final values remain until `release()` restores the original inline styles. External inline changes are preserved during release.
 
-Detached targets are released automatically, including targets in shadow roots. Framework adapters must still release surfaces when their lifecycle ends. `dispose()` also removes observers, preference listeners and pending frames. An unresolved document timeline holds the pose until activation; `ready` resolves on activation or disposal. Normal finite playback has no library frame loop or JavaScript style writes per frame.
+Detached targets are released automatically, including targets in shadow roots: the engine notices at once, the core at its next timer or call. Framework adapters must still release surfaces when their lifecycle ends. `dispose()` also removes observers, preference listeners and pending frames. On the engine, an unresolved document timeline holds the pose until activation and `ready` resolves on activation or disposal; on the core, `ready` is already resolved. Normal finite playback has no library frame loop or JavaScript style writes per frame.
 
 ## Timing and reduced motion {#timing-and-reduced-motion}
 
 Interruption projects the resolved source start time onto the document's performance clock at the command, then uses that same timestamp for composition and new playback. Position and velocity come from the source model. Paused or pending motion transfers zero velocity. This avoids using a stale rendering tick during a long input task. Browser presentation and numerical curve accuracy are tested separately, including a 2,000 px/s interruption after a busy JavaScript task in WebKit.
 
-`reducedMotion: 'user'` follows the live browser preference. Enabling reduction finishes active transform channels at their final values; opacity continues. Disabling it allows future motion without replaying finished channels. `'always'` and `'never'` override the preference per context. `timeScale` affects future tracks. Loop/reverse repeats support 0–1,000 repetitions, and `animate()` also takes `repeat: Infinity` ([endless repeats](#endless-repeats)). The default prepared-keyframe budget is 6,001 per track/composed surface, configurable from 2 to 60,001; exceeding it rejects the transaction.
+`reducedMotion: 'user'` follows the live browser preference. Enabling reduction finishes active transform channels at their final values; opacity continues. Disabling it allows future motion without replaying finished channels. `'always'` and `'never'` override the preference per context. `timeScale` affects future tracks. Loop/reverse repeats support 0–1,000 repetitions, and `animate()` also takes `repeat: Infinity` ([endless repeats](#endless-repeats)). The default prepared-keyframe budget is 6,001 per track/composed surface, configurable from 2 to 60,001; exceeding it rejects the transaction. This budget applies on the engine; the core samples at most 600 keyframes per effect.
 
 ## Endless repeats {#endless-repeats}
 
-`runtime.animate()` and a scope's `animate()` accept `repeat: Infinity`, with `repeatType` and `repeatDelay`. Custom presets and a numeric `motionValue()` take it too.
+`runtime.animate()` and a scope's `animate()` accept `repeat: Infinity`, with `repeatType`, and with `repeatDelay` on the [full engine](#full-engine). Custom presets and a numeric `motionValue()` take it too.
 
 ```ts
 const pulse = motion.animate(
@@ -103,7 +123,7 @@ pulse.stop() // ends the loop; finished resolves to false
 
 The loop runs until `stop()`, a takeover of its channels by another animation, `release()` or disposal. None of them leaves an effect, a timer or an inline style of the loop behind: `stop()` holds the sampled values like any other playback and `release()` restores the original inline styles. As on native, `duration` is `Infinity`, reading or setting `progress` throws a `RangeError`, and `finished` stays pending while the loop runs.
 
-The browser plays the loop. The runtime prepares whole cycles ahead of the clock, up to 30 seconds or about 256 keyframes and never fewer than two cycles, and renews them with one timer before they run out, so there is still no frame loop and no style write per frame. Those cycles count against the prepared-keyframe budget; a loop without room for two cycles is rejected. While the document is hidden the effect is held at the pose of that moment and no timer is scheduled. When the document is visible again the loop continues at the phase its clock reached in the meantime. A suspended scope holds its loops at their phase until `resume()`.
+The browser plays the loop. On the core, a loop whose channels share one timing becomes one effect with endless iterations; other loops are sampled in two-second windows, renewed as each one ends. The engine prepares whole cycles ahead of the clock, up to 30 seconds or about 256 keyframes and never fewer than two cycles, and renews them with one timer before they run out. Either way there is no frame loop and no style write per frame. On the engine those cycles count against the prepared-keyframe budget, a loop without room for two cycles is rejected, and while the document is hidden the effect is held at the pose of that moment with no timer scheduled. When the document is visible again the loop continues at the phase its clock reached in the meantime. A suspended scope holds its loops at their phase until `resume()`.
 
 Under reduced motion, transforms rest at their first keyframe and `finished` resolves to `true`. Opacity keeps looping, as on native. Turning the preference on during a loop settles its transform channels the same way.
 

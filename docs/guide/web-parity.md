@@ -19,6 +19,8 @@ const scope = motion.scope()
 
 ## Finite gravity {#gravity}
 
+Gravity runs on the [full engine](./web-runtime#full-engine): call `fullEngine(motion)` first, unless another feature entry already brought it in.
+
 `animate()` now accepts `type: 'gravity'` for `x`, `y` and numeric motion values. It uses the same finite ballistic compiler as native: positive acceleration toward the endpoint, restitution in `[0, 1)`, signed explicit or inherited velocity, one endpoint, delays/repeats and independent layers. Pause, resume, seek, stop, reduced motion and transactional validation follow existing playback rules. A paused animation contributes zero handoff velocity. This is separate from the multi-body `physicsWorld()` API.
 
 ```ts

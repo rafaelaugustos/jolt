@@ -150,6 +150,8 @@ Native inspection should be retained with `scope.resource(() => inspector)`. Web
 
 ## Paths and tangent orientation
 
+On the Web, paths run on the [full engine](./web-runtime#full-engine): call `fullEngine(motion)` first, unless another feature entry already brought it in.
+
 ```ts
 scope.animate(
   card,
@@ -190,6 +192,8 @@ scope.animate(
 <Clip :autoplay="false" name="interaction-depth-web" caption="Chromium: rotateX/Y/Z with explicit parent CSS perspective, paused seeking and replacement." />
 
 ## Shadow and depth channels
+
+On the Web, shadow channels run on the [full engine](./web-runtime#full-engine): call `fullEngine(motion)` first, unless another feature entry already brought it in.
 
 Web supports `shadowOpacity`, `shadowRadius`, signed `shadowOffsetX/Y` and Web-only `shadowColor`. It owns one outer, zero-spread `box-shadow`; inset, multiple shadows and nonzero spread fail before replacing existing motion. Start from `none` or a supported computed shadow. Colors use the existing color interpolation; color alpha multiplies shadow opacity.
 

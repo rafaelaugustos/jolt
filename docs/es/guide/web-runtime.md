@@ -24,15 +24,18 @@ La entrada por puntero y teclado está en [Pulsación en Web](./web-press); la g
 
 ## Movimiento compatible {#supported-motion}
 
-`x` e `y` usan píxeles CSS, `rotate` usa grados, `scaleX`/`scaleY` usan factores y `opacity` se limita a 0–1. `scale` se expande a ambos ejes; un eje explícito prevalece. Springs con destino definido, tweens, keyframes numéricos, presets internos/personalizados compatibles, transiciones por propiedad, delay y stagger usan el compilador existente. Las recetas numéricas nativas se comparten sin importar el runtime nativo.
+`x` e `y` usan píxeles CSS, `rotate` usa grados, `scaleX`/`scaleY` usan factores y `opacity` se limita a 0–1. `scale` se expande a ambos ejes; un eje explícito prevalece. El núcleo también anima `color`, `backgroundColor`, colores y anchos de borde y radios de esquina. Springs con destino definido, tweens, keyframes con `times` y `ease` por tramo, presets internos/personalizados, transiciones por propiedad, delay, stagger y repeticiones se ejecutan en el núcleo, a partir de la descripción portátil del movimiento de cada llamada. Las recetas numéricas nativas se comparten sin importar el runtime nativo.
 
 Cada runtime pertenece a un documento. Configuración, presets, tokens de propiedad, efectos y limpieza pertenecen al contexto. Dos contextos no pueden controlar simultáneamente el mismo elemento. La entrada Web puede importarse sin DOM; crear el runtime exige un documento activo con WAAPI. No hay instalación global de driver.
 
 ```ts
 // Entrada Web publicada.
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { fullEngine } from '@rafaelaugusto/jolt/web/engine'
 
 const motion = createWebRuntime(document)
+// Las capas se ejecutan en el motor completo.
+fullEngine(motion)
 motion.set(card, { scale: 1.1 })
 const move = motion.animate(card, { x: 240, opacity: 1 }, 'snappy')
 motion.animate(card, { scale: 0.96 }, { layer: 'press', duration: 120 })
@@ -48,7 +51,7 @@ motion.dispose()
 
 ## Núcleo y entradas de capacidades {#feature-entries}
 
-`createWebRuntime()` devuelve el núcleo: `animate`, `set`, `stop`, `sequence`, `timeline`, `scope`, `configure`, `definePreset`, `release`, `dispose`, `refresh`, `observeGeometry`, `reducedMotion` y `onReducedMotion`. Cada otra capacidad es una función en su propia entrada, listada en la [referencia de la API](./api#entries), y recibe el runtime o un scope como primer argumento. El scope sigue siendo dueño de lo que crea. Una página paga solo por las entradas que importa: una llamada a `animate()` ocupa 30,8 KB gzip, frente a 134 KB cuando el runtime incluía todas las capacidades.
+`createWebRuntime()` devuelve el núcleo: `animate`, `set`, `stop`, `scope`, `configure`, `definePreset`, `release`, `dispose`, `refresh`, `observeGeometry`, `reducedMotion` y `onReducedMotion`. La misma entrada exporta `sequence(motion, steps)`. El núcleo convierte cada llamada en una descripción portátil del movimiento y la reproduce con WAAPI y easings `linear()`, sin bucle de frames. Una llamada a `animate()` ocupa 9,8 KB gzip, frente a 30,8 KB con el motor completo y 134 KB cuando el runtime incluía todas las capacidades. Cada otra capacidad es una función en su propia entrada, listada en la [referencia de la API](./api#entries), y recibe el runtime o un scope como primer argumento. El scope sigue siendo dueño de lo que crea.
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
@@ -56,7 +59,7 @@ import { press } from '@rafaelaugusto/jolt/web/press'
 import { bind, motionValue } from '@rafaelaugusto/jolt/web/values'
 
 const motion = createWebRuntime(document)
-motion.animate(card, { opacity: [0, 1], y: [12, 0] }, 'gentle')
+motion.animate(card, { opacity: [0, 1], y: [12, 0] }, 'smooth')
 press(motion, button, { scale: 0.96 })
 motion.scope((scope) => {
   const x = motionValue(scope, 0)
@@ -64,9 +67,26 @@ motion.scope((scope) => {
 })
 ```
 
+### Motor completo {#full-engine}
+
+La primera entrada de capacidad que usa un runtime o uno de sus scopes trae el motor completo, y el runtime continúa en él. Los elementos que ya se mueven siguen desde su valor actual: los springs conservan su velocidad, los tweens desaceleran durante el tiempo que les queda, los bucles empiezan un ciclo nuevo y los delays pendientes conservan lo que falta. Handles, presets, scopes y observadores de geometría se transfieren, así que el código escrito para el núcleo sigue funcionando.
+
+El motor también reproduce lo que el núcleo deja fuera: [capas](./layers), trayectorias de movimiento y morphing de paths, gravedad, sombras, radios de esquina elípticos, `repeatDelay`, hápticos y motion values en `animate()`. En el núcleo, estas opciones lanzan un error que nombra `fullEngine()`. Trae el motor tú mismo cuando ninguna otra entrada lo haga:
+
+```ts
+import { fullEngine } from '@rafaelaugusto/jolt/web/engine'
+
+fullEngine(motion)
+motion.animate(card, { scale: 0.96 }, { layer: 'press', duration: 120 })
+```
+
+Una página que usa una entrada de capacidad incluye ambos: el núcleo suma unos 7 KB gzip al motor.
+
 ### Actualización {#upgrading}
 
 Cambia cada llamada de método por su función: `motion.reorder(list, options)` pasa a ser `reorder(motion, list, options)`, y `scope.drag(card)` pasa a ser `drag(scope, card)`. Los adaptadores de frameworks conservan `animate`, `press` y sus directivas. El helper `useWebMotion()` de Vue pierde `press`, `animateSize` y `animateLayout`; pasa `motion.scope()` a las funciones: `press(motion.scope(), el, { scale: 0.96 })`.
+
+`motion.sequence(steps)` pasa a ser `sequence(motion, steps)` de `@rafaelaugusto/jolt/web`, y `motion.timeline(steps)` pasa a ser `timeline(motion, steps)` de `@rafaelaugusto/jolt/web/timeline`; pasa un scope de la misma forma. Las llamadas con capas, trayectorias de movimiento, gravedad, sombras o `repeatDelay` necesitan `fullEngine(motion)` antes, salvo que otra entrada de capacidad ya haya traído el motor.
 
 Las compilaciones de producción también eliminan los mensajes de validación y lanzan un [código de error](./errors) corto cuando el bundler define `process.env.NODE_ENV` como `"production"`.
 
@@ -76,17 +96,17 @@ Cada llamada controla sus canales lógicos y un reloj de origen. Traslación/rot
 
 `progress` abarca toda la timeline finita, incluidos delays y repeticiones. Buscar `1` en pausa permite retroceder; la reproducción termina al reanudarse. `stop()` mantiene los valores muestreados actuales y resuelve `finished` como `false`. La finalización natural conserva los valores finales y resuelve como `true`; una sustitución parcial hace que la llamada anterior resuelva como `false` al terminar sus canales restantes. Los handles terminados permanecen terminados. Efectos y relojes se eliminan al finalizar; los valores finales permanecen hasta que `release()` restaura los estilos inline originales. Se conservan los cambios inline externos al liberar.
 
-Los targets retirados se liberan automáticamente, incluso en shadow roots. Los adapters de framework deben liberar las superficies al terminar su lifecycle. `dispose()` también elimina observers, listeners de preferencias y frames pendientes. Una timeline sin resolver mantiene la pose hasta activarse; `ready` resuelve al activarse o descartarse. La reproducción finita normal no usa un bucle de frames de la biblioteca ni escrituras JavaScript de estilos por frame.
+Los targets retirados se liberan automáticamente, incluso en shadow roots: el motor lo nota al instante, el núcleo en su siguiente timer o llamada. Los adapters de framework deben liberar las superficies al terminar su lifecycle. `dispose()` también elimina observers, listeners de preferencias y frames pendientes. En el motor, una timeline sin resolver mantiene la pose hasta activarse y `ready` resuelve al activarse o descartarse; en el núcleo, `ready` ya está resuelto. La reproducción finita normal no usa un bucle de frames de la biblioteca ni escrituras JavaScript de estilos por frame.
 
 ## Tiempo y movimiento reducido {#timing-and-reduced-motion}
 
 La interrupción proyecta el inicio resuelto del reloj de origen sobre el reloj de performance del documento en el instante del comando. Ese timestamp ancla la composición y la nueva reproducción. Posición y velocidad proceden del modelo de origen; los movimientos pausados o pendientes transfieren velocidad cero. Esto evita usar un tick antiguo durante tareas largas. Presentación del navegador y precisión numérica se verifican por separado, incluida una interrupción a 2.000 px/s después de una tarea JavaScript ocupada en WebKit.
 
-`reducedMotion: 'user'` sigue la preferencia activa del navegador. Activarla finaliza los canales de transform en sus valores finales; la opacidad continúa. Desactivarla permite movimientos futuros sin repetir canales terminados. `'always'` y `'never'` reemplazan la preferencia por contexto. `timeScale` afecta a tracks futuras. Las repeticiones normales/inversas aceptan 0–1.000 repeticiones, y `animate()` también acepta `repeat: Infinity` ([repeticiones sin fin](#endless-repeats)). El presupuesto predeterminado es de 6.001 keyframes preparados por track/superficie compuesta, configurable entre 2 y 60.001; superarlo rechaza la transacción.
+`reducedMotion: 'user'` sigue la preferencia activa del navegador. Activarla finaliza los canales de transform en sus valores finales; la opacidad continúa. Desactivarla permite movimientos futuros sin repetir canales terminados. `'always'` y `'never'` reemplazan la preferencia por contexto. `timeScale` afecta a tracks futuras. Las repeticiones normales/inversas aceptan 0–1.000 repeticiones, y `animate()` también acepta `repeat: Infinity` ([repeticiones sin fin](#endless-repeats)). El presupuesto predeterminado es de 6.001 keyframes preparados por track/superficie compuesta, configurable entre 2 y 60.001; superarlo rechaza la transacción. Este presupuesto rige en el motor; el núcleo muestrea como máximo 600 keyframes por efecto.
 
 ## Repeticiones sin fin {#endless-repeats}
 
-`runtime.animate()` y el `animate()` de un scope aceptan `repeat: Infinity`, con `repeatType` y `repeatDelay`. Los presets personalizados y un `motionValue()` numérico también lo aceptan.
+`runtime.animate()` y el `animate()` de un scope aceptan `repeat: Infinity`, con `repeatType`, y con `repeatDelay` en el [motor completo](#full-engine). Los presets personalizados y un `motionValue()` numérico también lo aceptan.
 
 ```ts
 const pulse = motion.animate(
@@ -103,7 +123,7 @@ pulse.stop() // termina el bucle; finished se resuelve con false
 
 El bucle se reproduce hasta `stop()`, hasta que otra animación toma sus canales, hasta `release()` o hasta la eliminación. Ninguno deja un efecto, un timer o un estilo inline del bucle: `stop()` mantiene los valores muestreados como en cualquier reproducción y `release()` restaura los estilos inline originales. Como en nativo, `duration` es `Infinity`, leer o asignar `progress` lanza `RangeError` y `finished` sigue pendiente mientras el bucle se reproduce.
 
-El navegador reproduce el bucle. El runtime prepara ciclos completos por delante del reloj, hasta 30 segundos o unos 256 keyframes y nunca menos de dos ciclos, y los renueva con un único timer antes de que se agoten; sigue sin haber bucle de frames ni escrituras de estilo por frame. Esos ciclos cuentan en el presupuesto de keyframes preparados; un bucle sin espacio para dos ciclos se rechaza. Con el documento oculto, el efecto queda detenido en la pose de ese instante y no se programa ningún timer. Cuando el documento vuelve a ser visible, el bucle continúa en la fase que alcanzó su reloj en ese intervalo. Un scope suspendido mantiene sus bucles en su fase hasta `resume()`.
+El navegador reproduce el bucle. En el núcleo, un bucle cuyos canales comparten el mismo timing se convierte en un solo efecto con iteraciones infinitas; los demás se muestrean en ventanas de dos segundos que se renuevan al terminar cada una. El motor prepara ciclos completos por delante del reloj, hasta 30 segundos o unos 256 keyframes y nunca menos de dos ciclos, y los renueva con un único timer antes de que se agoten. En ambos casos no hay bucle de frames ni escrituras de estilo por frame. En el motor, esos ciclos cuentan en el presupuesto de keyframes preparados, un bucle sin espacio para dos ciclos se rechaza y, con el documento oculto, el efecto queda detenido en la pose de ese instante, sin ningún timer programado. Cuando el documento vuelve a ser visible, el bucle continúa en la fase que alcanzó su reloj en ese intervalo. Un scope suspendido mantiene sus bucles en su fase hasta `resume()`.
 
 Con movimiento reducido, los transforms quedan en reposo en su primer keyframe y `finished` se resuelve con `true`. La opacidad sigue en bucle, como en nativo. Activar la preferencia durante un bucle asienta sus canales de transform del mismo modo.
 

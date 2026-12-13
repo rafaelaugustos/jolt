@@ -10,6 +10,15 @@ const runtime = publicFile.program.body
   .map((node) => node.declaration ?? node)
   .find((node) => node.type === 'TSInterfaceDeclaration' && node.id.name === 'WebRuntime')
 const picked = runtime.extends[0].typeParameters.params[1]
+// Core functions such as sequence() take the runtime first, like feature entries.
+const core = publicFile.program.body
+  .filter(
+    (node) =>
+      node.type === 'ExportNamedDeclaration' &&
+      node.exportKind !== 'type' &&
+      node.source?.value === './sequence.js',
+  )
+  .flatMap((node) => node.specifiers.map((specifier) => specifier.exported.name))
 const entries = new URL('src/web/entries/', root)
 const features = []
 for (const name of await readdir(entries))
@@ -19,7 +28,11 @@ for (const name of await readdir(entries))
       ['TSDeclareFunction', 'FunctionDeclaration'].includes(node.declaration?.type)
     )
       features.push(node.declaration.id.name)
-const methods = new Set([...picked.types.map((type) => type.literal.value), ...features])
+const methods = new Set([
+  ...picked.types.map((type) => type.literal.value),
+  ...core,
+  ...features,
+])
 const covered = new Set(),
   invoked = new Set(),
   aliases = new Map()

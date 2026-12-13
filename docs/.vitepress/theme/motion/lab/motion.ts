@@ -10,7 +10,9 @@ import {
 } from './types'
 import { press } from '../../../../../src/web/entries/press.js'
 import { decay, physicsWorld } from '../../../../../src/web/entries/physics.js'
-import { seekableTimeline } from '../../../../../src/web/entries/timeline.js'
+import { seekableTimeline, timeline } from '../../../../../src/web/entries/timeline.js'
+import { sequence } from '../../../../../src/web/sequence.js'
+import { fullEngine } from '../../../../../src/web/entries/engine.js'
 import { motionStates } from '../../../../../src/web/entries/states.js'
 import { motionValue, springValue, bind } from '../../../../../src/web/entries/values.js'
 
@@ -142,8 +144,9 @@ export const motionExperiments: Experiment[] = [
     ],
     guide: 'web-parity#gravity',
     apis: ['animate', 'set'],
-    code: `scope.set(ball, { y: -95 })\nscope.animate(ball, { y: 75 },\n  { type: 'gravity', acceleration: 1800, restitution: .58 })`,
+    code: `fullEngine(scope)\nscope.set(ball, { y: -95 })\nscope.animate(ball, { y: 75 },\n  { type: 'gravity', acceleration: 1800, restitution: .58 })`,
     mount(ctx) {
+      fullEngine(ctx.scope)
       const ball = tile(ctx, '●')
       ball.classList.add('lab-ball')
       element(ctx.host, 'div', 'lab-floor')
@@ -203,12 +206,13 @@ export const motionExperiments: Experiment[] = [
     ],
     guide: 'web-orchestration#groups',
     apis: ['timeline', 'set'],
-    code: `scope.timeline([\n  [cards[0], { y: [60, 0] }, { duration: 900 }],\n  [cards[1], { y: [60, 0] }, { at: 250, duration: 900 }],\n  [cards[2], { y: [60, 0] }, { at: 500, duration: 900 }]\n])`,
+    code: `timeline(scope, [\n  [cards[0], { y: [60, 0] }, { duration: 900 }],\n  [cards[1], { y: [60, 0] }, { at: 250, duration: 900 }],\n  [cards[2], { y: [60, 0] }, { at: 500, duration: 900 }]\n])`,
     mount(ctx) {
       const cards = blocks(ctx, 3)
       return {
         run: () =>
-          ctx.scope.timeline(
+          timeline(
+            ctx.scope,
             cards.map(
               (card, i) =>
                 [
@@ -233,12 +237,13 @@ export const motionExperiments: Experiment[] = [
     ],
     guide: 'web-orchestration#groups',
     apis: ['sequence'],
-    code: `scope.sequence(cards.map(card =>\n  [card, { y: [0, -45, 0], rotate: [0, 12, 0] },\n    { duration: 650 }]))`,
+    code: `sequence(scope, cards.map(card =>\n  [card, { y: [0, -45, 0], rotate: [0, 12, 0] },\n    { duration: 650 }]))`,
     mount(ctx) {
       const cards = blocks(ctx, 3)
       return {
         run: () =>
-          ctx.scope.sequence(
+          sequence(
+            ctx.scope,
             cards.map(
               (card) =>
                 [
