@@ -1,6 +1,8 @@
 # Status da versão e limites {#ainda-nao}
 
-[RC.22 — Telas SwiftUI e listas virtualizadas](./release-history#rc-22). Um único arrasto leva a primeira de 1.000 linhas até a última posição em uma lista lazy do SwiftUI ou em uma lista virtualizada na Web. Gradientes Web podem girar continuamente; linhas em saída preservam controles estáticos, SVG embutido e texto gerado. AppKit e Windows XAML pausam a repetição quando a view sai da janela.
+[RC.23 — Runtimes menores](./release-history#rc-23). Uma chamada de `animate()` na Web ocupa 9,8 KB gzip e uma chamada nativa, 18,5 KB no iOS. Os recursos Web viram funções em entradas próprias, e camadas, caminhos, hápticos e decorações no NativeScript precisam de `fullEngine()`. Um stagger de 200 linhas começa em 40 ms num iPhone 17 Pro.
+
+Um único arrasto leva a primeira de 1.000 linhas até a última posição em uma lista lazy do SwiftUI ou em uma lista virtualizada na Web. Gradientes Web podem girar continuamente; linhas em saída preservam controles estáticos, SVG embutido e texto gerado. AppKit e Windows XAML pausam a repetição quando a view sai da janela. [RC.22](./release-history#rc-22)
 
 No AppKit e no Windows, os controles podem entrar em sequência, acompanhar mudanças de layout e responder à rolagem ou ao ponteiro. As duas plataformas aceitam repetições contínuas. [RC.21](./release-history#rc-21)
 
@@ -32,7 +34,7 @@ A RC.12 adiciona [presença do ponteiro, propriedades coordenadas, atividade do 
 
 O aceite com ponteiros físicos e o modo silencioso do iPhone continuam pendentes. A #415 agora usa medições emuladas aprovadas de overhead do inspector; o celular antigo permanece como evidência histórica de compatibilidade. Latência/PSS (#405, #406) continuam como débito técnico. Os resultados não comprovam superioridade de desempenho nem reprodução durante bloqueios do JavaScript.
 
-**Versão atual: 0.1.0-rc.22.** Inclui [adapters para frameworks nativos](./frameworks), [fontes adicionais de sensores](./device-sensors#vector-sources), [correções de teclado mobile](./mobile-web), [scroll Web relativo ao elemento](./web-support#element-range), [entradas de shaders e vídeo local no iOS](./image-effects) e [melhorias de playback Android](./android-performance). [Instale os pacotes na mesma versão](./install) e recompile os apps nativos.
+**Versão atual: 0.1.0-rc.23.** Inclui [adapters para frameworks nativos](./frameworks), [fontes adicionais de sensores](./device-sensors#vector-sources), [correções de teclado mobile](./mobile-web), [scroll Web relativo ao elemento](./web-support#element-range), [entradas de shaders e vídeo local no iOS](./image-effects) e [melhorias de playback Android](./android-performance). [Instale os pacotes na mesma versão](./install) e recompile os apps nativos.
 
 **Novidades da RC.10:** [gradientes, loading e texto Web](./web-effects), [partículas, blur, formas e efeitos de imagem](./web-surfaces), [teclado, sheets, navegação, física e ícones](./web-platforms), [gravidade, haptics, sensores, glass e retorno à miniatura por chave](./web-parity), além de [headers no Core ScrollView nativo](./scroll-header#retained-scrollview) e [reordenação de linhas montadas](./reorder#retained-rows). Recompile apps nativos. A adoção no Mavis permanece separada.
 
@@ -44,7 +46,7 @@ O aceite com ponteiros físicos e o modo silencioso do iPhone continuam pendente
 
 **Desde a RC.7:** [cores, bordas, pintura contínua, tamanho real, FLIP e cenas com seek](./web-visual) ampliam este runtime. A paridade completa segue na [#236](https://github.com/rafaelaugustos/jolt/issues/236).
 
-**Este guia cobre a 0.1.0-rc.22.** Os recursos nativos mantêm seus limites documentados enquanto a validação para a estável continua. Desde a 0.1.0-rc.19, as entradas Web não são mais experimentais e têm o mesmo status de release candidate que as entradas nativas; publicá-las não conclui a integração Mavis nem estabelece paridade de todas as APIs entre native e Web.
+**Este guia cobre a 0.1.0-rc.23.** Os recursos nativos mantêm seus limites documentados enquanto a validação para a estável continua. Desde a 0.1.0-rc.19, as entradas Web não são mais experimentais e têm o mesmo status de release candidate que as entradas nativas; publicá-las não conclui a integração Mavis nem estabelece paridade de todas as APIs entre native e Web.
 
 A RC.6 inclui [movimento contínuo na Web](./web-dynamic), com valores, followers e drag/snap, além de [mapeamentos numéricos, atualização de geometria e scroll vertical](./web-support).
 
