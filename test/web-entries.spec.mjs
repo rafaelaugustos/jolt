@@ -9,7 +9,7 @@ const entries = readdirSync(new URL('../src/web/entries/', import.meta.url))
   .map((file) => file.slice(0, -3))
   .sort()
 
-async function bundled(contents) {
+async function bundled(contents, imported = false) {
   const result = await build({
     stdin: { contents, resolveDir: root, loader: 'ts' },
     bundle: true,
@@ -19,6 +19,7 @@ async function bundled(contents) {
     metafile: true,
     logLevel: 'silent',
   })
+  if (imported) return Object.keys(result.metafile.inputs)
   const inputs = Object.values(result.metafile.outputs)[0].inputs
   return Object.keys(inputs).filter((name) => inputs[name].bytesInOutput > 0)
 }
@@ -42,6 +43,17 @@ describe('Web feature entries', () => {
     expect(
       modules.filter((name) => name.startsWith('src/web/interpreter/')),
     ).toHaveLength(3)
+  })
+
+  it('imports only the types of features into the full engine', async () => {
+    const modules = await bundled("export * from './src/web/entries/engine.ts'", true)
+    expect(
+      modules.filter((name) =>
+        /src\/web\/(features\/|functions\/|(drag|press|value|scroll|layout|size|stroke|diagnostics)\.ts$)/.test(
+          name,
+        ),
+      ),
+    ).toEqual([])
   })
 
   it.each(entries)('%s pulls in no other entry', async (entry) => {

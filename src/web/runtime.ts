@@ -15,7 +15,7 @@ import { animationHaptics } from './haptics.js'
 import { resolveHaptic } from '../core/haptic.js'
 
 import type { WebInteraction } from './interaction.js'
-import { StrokeSurface } from './stroke.js'
+import type { StrokeSurface } from './stroke.js'
 import type { WebItemsAnimation } from './items.js'
 import type { WebMotionStates } from './motion-states.js'
 import { ContextTimers } from './timers.js'
@@ -29,12 +29,12 @@ import {
 } from '../core/playback.js'
 import { setArrival, setArrivalTiming } from '../core/arrival.js'
 import type { WebValueAnimationOptions } from './value-playback.js'
-import { createDrag } from './drag.js'
+import type { createDrag } from './drag.js'
 import { createWebScope, type WebMotionScope, type WebMotionResource } from './scope.js'
 import type { WebPointerFollow } from './pointer.js'
 import type { WebViewportEntrance } from './viewport.js'
 
-import { DiagnosticCollector, type WebDiagnosticReason } from './diagnostics.js'
+import type { DiagnosticCollector, WebDiagnosticReason } from './diagnostics.js'
 import type { WebSharedLayout } from './shared-layout.js'
 import { createTrack, type Track } from '../core/track.js'
 
@@ -46,17 +46,13 @@ import { compose, poseAt, formatPose, type Contribution, type Rest } from './com
 import { FrameScheduler, type FrameTask } from './scheduler.js'
 
 import { surfaceConflict, type StyleConflict } from './surface-conflict.js'
-import {
-  ScrollValueNode,
-  type NativeScrollBinding,
-  type WebScrollLink,
-} from './scroll.js'
-import { NumericValue, MotionInputNode, type WebBinding } from './value.js'
+import type { ScrollValueNode, NativeScrollBinding, WebScrollLink } from './scroll.js'
+import type { NumericValue, MotionInputNode, WebBinding } from './value.js'
 import { cyclesFor, endless, flatten, sampled, span, type Point } from './curve.js'
 import { prepare, type Plan } from './plan.js'
 import { readProperty, resolveProperty } from './style.js'
-import { SizeOperation } from './size.js'
-import { LayoutOperation } from './layout.js'
+import type { SizeOperation } from './size.js'
+import type { LayoutOperation } from './layout.js'
 
 import {
   coreProperty,
@@ -70,7 +66,7 @@ import {
   transformProperties,
   type KeyframeProperty,
 } from './properties.js'
-import { createPress } from './press.js'
+import type { createPress } from './press.js'
 import {
   identity,
   keyOf,
