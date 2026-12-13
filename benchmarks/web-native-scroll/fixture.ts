@@ -37,6 +37,7 @@ type Settings = {
   hidden?: boolean
   dialog?: boolean
   fitted?: boolean
+  bounded?: boolean
 }
 let runtime: WebRuntime = createWebRuntime(document, { reducedMotion: 'never' })
 let pair: WebBottomSheet[] = []
@@ -81,18 +82,26 @@ function boot(mode: Mode, settings: Settings = {}) {
       ? 'Left: pointer gestures and a main-thread spring. Right: native scrolling.'
       : ''
   if (mode === 'sheet') {
+    const lines = (count: number) =>
+      Array.from({ length: count }, (_, i) => `<div>Row ${i + 1}</div>`).join('')
     stage.innerHTML = settings.fitted
       ? '<div id="backdrop"></div><section id="sheet" class="fitted"><div id="body"><div id="handle">Drag</div><input id="field" placeholder="Fits its content"></div></section>'
-      : '<div id="backdrop"></div><section id="sheet"><div id="handle">Drag · ↑ expand · ↓ collapse</div><input id="field" placeholder="Input stays interactive"><div id="list">' +
-        Array.from({ length: 30 }, (_, i) => `<div>Row ${i + 1}</div>`).join('') +
-        '</div></section>' +
-        (settings.extra ? '<span id="extra">Extra</span>' : '')
+      : settings.bounded
+        ? '<div id="backdrop"></div><section id="sheet" class="bounded"><div id="content"><div id="handle">Drag</div><div id="entries">' +
+          lines(40) +
+          '</div></div></section>'
+        : '<div id="backdrop"></div><section id="sheet"><div id="handle">Drag · ↑ expand · ↓ collapse</div><input id="field" placeholder="Input stays interactive"><div id="list">' +
+          lines(30) +
+          '</div></section>' +
+          (settings.extra ? '<span id="extra">Extra</span>' : '')
     sheet = bottomSheet(runtime, el('sheet'), {
       host: stage,
       handle: el('handle'),
       ...(settings.fitted
         ? { snap: ['content'], content: el('body') }
-        : { snap: [160, '75%'], scrollView: el('list') }),
+        : settings.bounded
+          ? { snap: ['content'], content: el('content'), scrollView: el('entries') }
+          : { snap: [160, '75%'], scrollView: el('list') }),
       backdrop: el('backdrop'),
       returnFocus: el('action'),
       onChange: (point, cause) => {

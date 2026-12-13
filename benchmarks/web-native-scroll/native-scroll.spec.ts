@@ -591,6 +591,39 @@ for (const [change, title] of [
     expect(errors).toEqual([])
   })
 
+for (const snap of ['content', '75%'] as const)
+  for (const hidden of [false, true])
+    test(`a ${snap} sheet bounds a scrolling body to its height${hidden ? ' after a hidden host appears' : ''}`, async ({
+      page,
+      browserName,
+    }) => {
+      test.skip(!scrollTimelines(browserName), 'Firefox keeps the gesture sheet')
+      await boot(page, 'sheet', { bounded: true, hidden, sheet: { snap: [snap] } })
+      expect(await page.evaluate(() => window.fixture.sheet.execution)).toBe('scroll')
+      await page.evaluate(() => {
+        document.getElementById('stage')!.style.display = ''
+        window.fixture.sheet.open()
+      })
+      await expect.poll(() => height(page)).toBe(snap === 'content' ? 420 : 315)
+      const body = await page.evaluate(() => {
+        const entries = document.getElementById('entries')!
+        entries.scrollTop = 50
+        const scrolled = entries.scrollTop
+        entries.scrollTop = entries.scrollHeight
+        return {
+          scrolled,
+          end: entries.scrollTop,
+          bottom: Math.round(entries.lastElementChild!.getBoundingClientRect().bottom),
+          visible: Math.round(
+            document.getElementById('stage')!.getBoundingClientRect().bottom,
+          ),
+        }
+      })
+      expect(body.scrolled, JSON.stringify(body)).toBe(50)
+      expect(body.end, JSON.stringify(body)).toBeGreaterThan(50)
+      expect(body.bottom, JSON.stringify(body)).toBeLessThanOrEqual(body.visible)
+    })
+
 for (const moment of ['during a mouse drag', 'as a drag settles'] as const)
   test(`a resize ${moment} keeps the sheet on its open stop`, async ({
     page,
