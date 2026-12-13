@@ -190,6 +190,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="j44mki9">J44MKI9</span> | Expected scroll value options. |
 | <span id="j460nwd">J460NWD</span> | Expected a NativeScript view, got …. |
 | <span id="j46a2j3">J46A2J3</span> | Invalid drag axis. |
+| <span id="j48fbd6">J48FBD6</span> | predict must be boolean. |
 | <span id="j48z2uo">J48Z2UO</span> | Snap needs nonempty x/y arrays. |
 | <span id="j49za7f">J49ZA7F</span> | The surface already has press feedback. |
 | <span id="j4ah9va">J4AH9VA</span> | Live paint requires circular corners without a clipPath. |

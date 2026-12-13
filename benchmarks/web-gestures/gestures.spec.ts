@@ -156,6 +156,62 @@ test('borrowed motion values survive drag disposal and external replacement wins
   expect(await page.evaluate(() => window.demo.value!.get())).toBe(42)
   await expect.poll(async () => (await snapshot(page)).inspect.drags).toBe(0)
 })
+for (const supported of [true, false]) {
+  test(`drag prediction ${supported ? 'leads the pointer' : 'falls back to real events'} returns to a stopped pointer and releases from the real position`, async ({
+    page,
+  }) => {
+    await page.evaluate((supported) => {
+      Object.defineProperty(PointerEvent.prototype, 'getPredictedEvents', {
+        configurable: true,
+        value: supported
+          ? function (this: PointerEvent) {
+              return [
+                new PointerEvent('pointermove', {
+                  clientX: this.clientX + 30,
+                  clientY: this.clientY,
+                }),
+              ]
+            }
+          : undefined,
+      })
+      const moves: number[] = [],
+        leads: number[] = []
+      Object.assign(window, { moves, leads })
+      window.demo.setup('drag', {
+        predict: true,
+        onMove: (event: { x: number }) => moves.push(event.x),
+      })
+      const sample = () => {
+        if (moves.length) leads.push(window.demo.snapshot().position!.x - moves.at(-1)!)
+        requestAnimationFrame(sample)
+      }
+      requestAnimationFrame(sample)
+    }, supported)
+    const box = (await page.locator('#card').boundingBox())!
+    const x = box.x + box.width / 2,
+      y = box.y + box.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    for (let i = 1; i <= 8; i++) {
+      await page.mouse.move(x + i * 10, y)
+      await page.evaluate(() => window.demo.frame())
+    }
+    const { reported, lead } = await page.evaluate(() => {
+      const { moves, leads } = window as unknown as Record<'moves' | 'leads', number[]>
+      return { reported: moves.at(-1), lead: Math.max(...leads) }
+    })
+    expect(reported).toBeCloseTo(80, 0)
+    expect(lead).toBeCloseTo(supported ? 30 : 0, 0)
+    await expect
+      .poll(async () => (await snapshot(page)).position!.x, { timeout: 1000 })
+      .toBeCloseTo(80, 0)
+    await page.waitForTimeout(160)
+    await page.mouse.up()
+    await expect
+      .poll(async () => (await snapshot(page)).position!.x, { timeout: 3000 })
+      .toBeCloseTo(80, 0)
+  })
+}
 test('legacy snap return remains compatible', async ({ page }) => {
   await page.evaluate(() =>
     window.demo.setup('drag', { release: 'spring', rubberband: false }),

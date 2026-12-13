@@ -170,7 +170,19 @@ function setup(mode = 'drag', config: Record<string, unknown> = {}) {
       },
       ...config,
     })
-  } else if (mode === 'drag' || mode === 'value') {
+  } else if (mode === 'drag' || mode === 'value' || mode === 'predict') {
+    if (mode === 'predict') {
+      const ring = document.createElement('div')
+      ring.id = 'pointer'
+      surface.append(ring)
+      card.className = 'predicting'
+      card.textContent = config.predict === false ? 'REAL' : 'PREDICTED'
+      surface.addEventListener('pointermove', (event) => {
+        const box = surface.getBoundingClientRect()
+        ring.style.opacity = '1'
+        ring.style.translate = `${event.clientX - box.x}px ${event.clientY - box.y}px`
+      })
+    }
     if (mode === 'value') {
       value = motionValue(runtime, 0)
       bind(runtime, card, { x: value })
@@ -186,6 +198,13 @@ function setup(mode = 'drag', config: Record<string, unknown> = {}) {
       onCancel: record('cancel'),
       onRelease: record('release'),
       onSettle: record('settled'),
+      ...(mode === 'predict'
+        ? {
+            axis: 'both' as const,
+            bounds: { left: -260, right: 320, top: -120, bottom: 150 },
+            predict: true,
+          }
+        : {}),
       ...config,
     })
   } else {
