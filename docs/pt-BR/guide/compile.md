@@ -53,7 +53,7 @@ export default defineConfig({ plugins: [jolt(), vue()] })
 | `v-motion:press`         | Valores, ou nada para `{ scale: 0.96 }`        | Transições em `:active`. A transição padrão é `'snappy'`, como no feedback de press na Web. |
 | `v-motion:inview`        | Um preset, keyframes ou `[animation, options]` | O movimento acompanha o elemento entrando no viewport com `animation-timeline: view()`.     |
 
-Cada diretiva vira uma classe com nome em hash, e o CSS é adicionado ao componente como um bloco `<style>`. Movimentos idênticos compartilham uma regra. Springs viram easings `linear()`, `prefers-reduced-motion: reduce` recebe a mesma variante reduzida que o runtime toca, e os valores finais continuam aplicados como o runtime os deixa. Uma diretiva cujo valor não é literal, ou cujo movimento começa do valor atual do elemento, fica como está e o build mostra um aviso com a linha.
+Cada diretiva vira uma classe com nome em hash, e o CSS é adicionado ao componente como um bloco `<style>`. Movimentos idênticos compartilham uma regra. Springs viram easings `linear()` com só os pontos necessários para ficar a menos de 0,05% da curva do runtime, `prefers-reduced-motion: reduce` recebe a mesma variante reduzida que o runtime toca, e os valores finais continuam aplicados como o runtime os deixa. Uma diretiva cujo valor não é literal, ou cujo movimento começa do valor atual do elemento, fica como está e o build mostra um aviso com a linha.
 
 O compilador não reimplementa os keyframes. Ele roda o próprio player do runtime Web contra um documento que grava, e escreve os efeitos que o player cria. No Chromium, Firefox e WebKit, o CSS compilado e o runtime renderizam o mesmo transform, opacidade, cor e raio em todos os instantes amostrados.
 

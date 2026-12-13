@@ -53,7 +53,7 @@ export default defineConfig({ plugins: [jolt(), vue()] })
 | `v-motion:press`           | 值；不传则为 `{ scale: 0.96 }`        | `:active` 上的过渡。默认过渡为 `'snappy'`，与 Web 按压反馈一致。 |
 | `v-motion:inview`          | 预设、关键帧或 `[animation, options]` | 动画通过 `animation-timeline: view()` 跟随元素进入视口。         |
 
-每个指令都会变成一个哈希命名的类，CSS 以 `<style>` 块的形式加入组件。相同的动画共用一条规则。弹簧会变成 `linear()` 缓动，`prefers-reduced-motion: reduce` 使用与运行时相同的减弱版本，最终值也像运行时那样保留。值不是字面量、或从元素当前值开始的指令会保持原样，构建时会输出带行号的警告。
+每个指令都会变成一个哈希命名的类，CSS 以 `<style>` 块的形式加入组件。相同的动画共用一条规则。弹簧会变成 `linear()` 缓动，只保留与运行时曲线相差不超过 0.05% 所需的节点，`prefers-reduced-motion: reduce` 使用与运行时相同的减弱版本，最终值也像运行时那样保留。值不是字面量、或从元素当前值开始的指令会保持原样，构建时会输出带行号的警告。
 
 编译器不会重新实现关键帧。它让 Web 运行时自己的播放器针对一个记录用的文档运行，并写出播放器创建的效果。在 Chromium、Firefox 和 WebKit 中，编译后的 CSS 与运行时在每个采样时刻渲染出相同的变换、不透明度、颜色和圆角。
 

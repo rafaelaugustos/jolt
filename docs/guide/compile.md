@@ -53,7 +53,7 @@ export default defineConfig({ plugins: [jolt(), vue()] })
 | `v-motion:press`          | Values, or nothing for `{ scale: 0.96 }`       | Transitions on `:active`. The default transition is `'snappy'`, as with Web press feedback. |
 | `v-motion:inview`         | A preset, keyframes, or `[animation, options]` | The motion follows the element into the viewport with `animation-timeline: view()`.         |
 
-Each directive becomes a class with a hashed name, and the CSS is added to the component as a `<style>` block. Identical motion shares one rule. Springs become `linear()` easings, `prefers-reduced-motion: reduce` gets the same reduced variant the runtime plays, and final values stay applied as the runtime leaves them. A directive whose value is not a literal, or whose motion starts from the element's current value, stays as written and the build prints a warning with its line.
+Each directive becomes a class with a hashed name, and the CSS is added to the component as a `<style>` block. Identical motion shares one rule. Springs become `linear()` easings that keep only the stops needed to stay within 0.05% of the runtime's curve, `prefers-reduced-motion: reduce` gets the same reduced variant the runtime plays, and final values stay applied as the runtime leaves them. A directive whose value is not a literal, or whose motion starts from the element's current value, stays as written and the build prints a warning with its line.
 
 The keyframes are not reimplemented by the compiler. It runs the Web runtime's own player against a recording document and writes the effects it creates. In Chromium, Firefox and WebKit, compiled CSS and the runtime render the same transform, opacity, color and radius at every sampled time.
 
