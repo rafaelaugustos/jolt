@@ -1,13 +1,13 @@
 {
   "entries": {
-    ".": 104400,
+    ".": 104500,
     "./vue": 69500,
     "./engine": 25700,
     "./gestures": 30400,
     "./appkit": 43600,
     "./windows": 14500,
     "./native": 32000,
-    "./bottom-sheet": 40900,
+    "./bottom-sheet": 40800,
     "./reorder": 14800,
     "./shared-layout": 18700,
     "./testing": 4300,
