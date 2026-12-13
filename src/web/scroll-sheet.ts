@@ -135,6 +135,19 @@ export function createScrollSheet(
   const keyboard = createKeyboardSubscription(() => {
     if (markers) remeasure()
   }, host)
+  let size = ''
+  const natural = () => options.content?.scrollHeight ?? panel.scrollHeight
+  /**
+   * A content stop measures the content at its own size, not at the height the panel
+   * last took from it. The minimum height keeps the scroll range while it does.
+   */
+  const contentHeight = () => {
+    if (!size || !snaps.includes('content')) return natural()
+    panel.style.setProperty('height', 'auto')
+    const height = natural()
+    panel.style.setProperty('height', size)
+    return height
+  }
   const measure = () => {
     const rect = scroller.getBoundingClientRect()
     return sheetGeometry(
@@ -145,7 +158,7 @@ export function createScrollSheet(
       options.keyboard === 'none' ? 0 : keyboard.snapshot().height,
       safeTop,
       safeBottom,
-      options.content?.scrollHeight ?? panel.scrollHeight,
+      contentHeight(),
     )
   }
   let geometry = measure()
@@ -207,7 +220,11 @@ export function createScrollSheet(
     const travel = geometry.closedY - geometry.height
     const largest = ordered().at(-1)!.height
     styles.set('top', `${geometry.top + geometry.closedY}px`)
-    styles.set('min-height', `${largest + travel}px`)
+    // A host without a box leaves the panel unsized, so content measures in full once it appears.
+    const fixed = scroller.getClientRects().length ? `${largest + travel}px` : ''
+    styles.set('min-height', fixed)
+    styles.set('height', fixed)
+    size = panel.style.getPropertyValue('height')
     if (backdropStyles) {
       backdropStyles.set('height', `${scroller.clientHeight}px`)
       backdropStyles.set('margin-bottom', `${-scroller.clientHeight}px`)
