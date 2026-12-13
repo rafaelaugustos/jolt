@@ -138,28 +138,39 @@ export function createScrollSheet(
   let size = ''
   const natural = () => options.content?.scrollHeight ?? panel.scrollHeight
   /**
-   * A content stop measures the content at its own size, not at the height the panel
-   * last took from it. The minimum height keeps the scroll range while it does.
+   * The content at its own size, not at the height the panel last took from it. The
+   * minimum height keeps the scroll range while it does, and the body its position.
    */
-  const contentHeight = () => {
-    if (!size || !snaps.includes('content')) return natural()
+  const unbounded = () => {
+    const body = options.scrollView,
+      offset = body?.scrollTop ?? 0
     panel.style.setProperty('height', 'auto')
     const height = natural()
     panel.style.setProperty('height', size)
+    if (body && body.scrollTop !== offset)
+      body.scrollTo({ top: offset, behavior: 'instant' })
     return height
   }
+  /** A content stop held at the full height already has its size. */
   const measure = () => {
-    const rect = scroller.getBoundingClientRect()
-    return sheetGeometry(
-      snaps,
-      scroller.clientHeight,
-      rect.bottom,
-      view.innerHeight,
-      options.keyboard === 'none' ? 0 : keyboard.snapshot().height,
-      safeTop,
-      safeBottom,
-      contentHeight(),
-    )
+    const rect = scroller.getBoundingClientRect(),
+      covered = options.keyboard === 'none' ? 0 : keyboard.snapshot().height
+    const at = (content: number) =>
+      sheetGeometry(
+        snaps,
+        scroller.clientHeight,
+        rect.bottom,
+        view.innerHeight,
+        covered,
+        safeTop,
+        safeBottom,
+        content,
+      )
+    const held = natural(),
+      next = at(held)
+    return !size || !snaps.includes('content') || held >= next.height - 1
+      ? next
+      : at(unbounded())
   }
   let geometry = measure()
   const offsetOf = (next: SheetSnap | null) =>
