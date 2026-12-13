@@ -78,6 +78,7 @@ export function sidebar(
           page('press', 'press'),
           page('drag', 'drag'),
           page('gestures', 'gestures'),
+          page('interactionGraphs', 'interaction-graphs'),
           page('interactionSurface', 'interaction-surface'),
           page('portableFoundations', 'portable-foundations'),
           page('interactionDepth', 'interaction-depth'),

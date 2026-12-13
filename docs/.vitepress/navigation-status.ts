@@ -13,6 +13,7 @@ type Marker = {
 const markers: Record<string, Marker> = {
   nitro: { status: 'beta', availability: 'published' },
   compile: { status: 'new', edition: '0.1.0-rc.23', availability: 'source' },
+  'interaction-graphs': { status: 'new', edition: '0.1.0-rc.23', availability: 'source' },
   'web-runtime': {
     status: 'updated',
     edition: '0.1.0-rc.23',
