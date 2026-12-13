@@ -2403,6 +2403,18 @@
       "bytes": 35133,
       "sha256": "2a11f7ea1c351d50b3d515c2832bedf7795fc7e647c7fe52ee6f6cda020d24c8"
     },
+    "web-native-scrolling-busy-chromium.mp4": {
+      "bytes": 102309,
+      "sha256": "dbde34973f6f99a9b0103309bec7a0f344d7863a8540ec189ccebacbad7a72f0"
+    },
+    "web-native-scrolling-chromium.mp4": {
+      "bytes": 273903,
+      "sha256": "d0d71eb4bef2df4ae54faee2bdd932d8ace57f539d89346f8a3bc209a0ae8746"
+    },
+    "web-native-scrolling-webkit.mp4": {
+      "bytes": 231039,
+      "sha256": "837bb9395801c0b0e1fa7f7cfcc1143c10f4daef96cbf5bb306bc58745505281"
+    },
     "web-native-shimmer-ios.mp4": {
       "bytes": 38825,
       "sha256": "a899b6e725f3549a98ddc70ea2360cef45a47a352dad499c9a063ee46ada72a8"

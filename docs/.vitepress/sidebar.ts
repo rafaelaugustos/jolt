@@ -291,6 +291,7 @@ export function sidebar(
           page('webEffects', 'web-effects'),
           page('webSurfaces', 'web-surfaces'),
           page('webPlatforms', 'web-platforms'),
+          page('webNativeScrolling', 'web-native-scrolling'),
           page('webParity', 'web-parity'),
           page('webOrchestration', 'web-orchestration'),
           page('webCollections', 'web-collections'),

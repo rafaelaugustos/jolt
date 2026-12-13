@@ -61,6 +61,7 @@ Todos os entries públicos do pacote e o que cada um exporta em runtime. Platafo
 - [`@rafaelaugusto/jolt/web/reorder`](./web-gestures) — `reorder`.
 - [`@rafaelaugusto/jolt/web/rig`](./portable-composition) — `rig2d`.
 - [`@rafaelaugusto/jolt/web/scroll`](./web-support) — `scrollHeader`, `scrollLinked`, `scrollValue`, `viewportEnter`.
+- [`@rafaelaugusto/jolt/web/scroll-snap`](./web-native-scrolling) — `carousel`, `swipeToDismiss`.
 - [`@rafaelaugusto/jolt/web/sensors`](./web-parity) — `sensor`.
 - [`@rafaelaugusto/jolt/web/shapes`](./portable-foundations) — `drawBatch`, `shape`.
 - [`@rafaelaugusto/jolt/web/shared-layout`](./web-interactions) — `sharedLayout`.

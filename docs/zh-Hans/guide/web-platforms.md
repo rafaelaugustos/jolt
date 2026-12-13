@@ -17,6 +17,8 @@
 
 控制器提供 `open`、`snapTo`、`expand`、`collapse`、`dismiss`、`remeasure`、`snapPoint` 和 `visibleHeight`。`safeArea` 使用显式 CSS 像素；`keyboard: 'none'` 禁用键盘跟随。backdrop 必须是 panel 的兄弟元素。`onChange(point, cause)` 报告目标，`onDismiss(cause)` 在关闭稳定后执行一次。自 0.1.0-rc.20 起，`cause` 为 `'drag'`、`'backdrop'`、`'back'`（Escape）、`'accessibility'`（方向键、Home 和 End）或 `'program'`，与[原生](./bottom-sheet#change-cause)一致。`dismissible: false` 禁止用户关闭。handle 提供 slider 语义和方向键/Home/End/Escape 操作；使用 `accessibility: { label, value(point) }` 替换名称和朗读值，关闭时 `point` 为 `null`（见[无障碍文本](./accessibility-text#web)），必要时设置 `returnFocus`。
 
+`execution` 决定面板的移动方式。默认的 `'auto'` 在 host 只包含 panel 和 backdrop 时，于 Chromium 和 Safari 中使用浏览器的[原生滚动](./web-native-scrolling#sheet)。Firefox 以及包含其他子元素的 host 保留指针手势；`'gestures'` 在所有浏览器中保留指针手势，`'scroll'` 则要求原生滚动。`sheet.execution` 报告实际选择。手势关系和 `spring` 需要指针手势。下文的按住与松开行为及其视频使用 `execution: 'gestures'`。该选项是源码候选，尚未发布。
+
 面板返回吸附位置时，按住可以让它停在当前位置，松开后继续归位。在此期间双击子图像可以放大照片。移动超过拖动阈值时，面板从当前显示位置开始跟随指针。
 
 <Clip name="sheet-settlement-web" :width="720" caption="macOS 上的 Chromium：指针按住正在移动的面板，松开后面板回到 300 px 的吸附位置。第二次归位时，双击照片可以同时放大图像。" />

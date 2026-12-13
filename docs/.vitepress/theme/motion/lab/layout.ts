@@ -1,4 +1,5 @@
 import { type Experiment, element, action, resetWords } from './types'
+import type { Words } from '../copy'
 import { listChanges, animateItems } from '../../../../../src/web/entries/lists.js'
 import {
   scrollLinked,
@@ -10,6 +11,7 @@ import { bind } from '../../../../../src/web/entries/values.js'
 import { animateLayout, animateSize } from '../../../../../src/web/entries/layout.js'
 import { sharedLayout } from '../../../../../src/web/entries/shared-layout.js'
 import { gestures } from '../../../../../src/web/entries/gestures.js'
+import { carousel, swipeToDismiss } from '../../../../../src/web/entries/scroll-snap.js'
 
 export const layoutExperiments: Experiment[] = [
   {
@@ -221,6 +223,75 @@ changes.update(nextItems)`,
             },
           ),
         ],
+      }
+    },
+  },
+  {
+    id: 'carousel',
+    family: 'layout',
+    title: ['Snap carousel', 'Carrossel com encaixe', 'Carrusel con encaje', '吸附轮播'],
+    hint: [
+      'Swipe, wheel or use the arrow keys. The browser scrolls; Jolt picks the slide.',
+      'Deslize, use a roda ou as setas. O navegador rola; o Jolt escolhe o slide.',
+      'Desliza, usa la rueda o las flechas. El navegador desplaza; Jolt elige la diapositiva.',
+      '滑动、滚轮或方向键。浏览器负责滚动，Jolt 选定幻灯片。',
+    ],
+    guide: 'web-native-scrolling#carousel',
+    apis: ['carousel'],
+    runLabel: ['Next', 'Próximo', 'Siguiente', '下一个'],
+    code: `const slides = carousel(scope, track, {\n  label: 'Albums',\n  effect: { scale: [0.86, 1], opacity: [0.6, 1] }\n})\nslides.next() // previous(), goTo(index)`,
+    mount(ctx) {
+      const track = element(ctx.host, 'div', 'lab-carousel')
+      for (let i = 0; i < 6; i++)
+        element(track, 'div', 'lab-carousel-slide', String(i + 1).padStart(2, '0'))
+      const slides = carousel(ctx.scope, track, {
+        label: ctx.t(['Albums', 'Álbuns', 'Álbumes', '专辑']),
+        effect: { scale: [0.86, 1], opacity: [0.6, 1] },
+      })
+      return {
+        run: () => (slides.index === slides.count - 1 ? slides.goTo(0) : slides.next()),
+        actions: [
+          action('previous', ['Previous', 'Anterior', 'Anterior', '上一个'], () =>
+            slides.previous(),
+          ),
+        ],
+      }
+    },
+  },
+  {
+    id: 'swipe-dismiss',
+    family: 'layout',
+    title: [
+      'Swipe to dismiss',
+      'Deslizar para dispensar',
+      'Deslizar para descartar',
+      '滑动移除',
+    ],
+    hint: [
+      'Drag a row sideways or flick it. It leaves on native scrolling.',
+      'Arraste uma linha para o lado ou dê um toque rápido. Ela sai com rolagem nativa.',
+      'Arrastra una fila de lado o lánzala. Sale con desplazamiento nativo.',
+      '横向拖动或轻扫一行，它借助原生滚动离开。',
+    ],
+    guide: 'web-native-scrolling#swipe',
+    apis: ['swipeToDismiss'],
+    runLabel: ['Dismiss', 'Dispensar', 'Descartar', '移除'],
+    code: `const row = swipeToDismiss(scope, message, {\n  direction: 'both',\n  onDismiss: () => message.parentElement.remove()\n})\nrow.dismiss('left') // reset()`,
+    mount(ctx) {
+      const list = element(ctx.host, 'div', 'lab-swipe-list')
+      const labels: Words[] = [
+        ['Archive the report', 'Arquivar o relatório', 'Archivar el informe', '归档报告'],
+        ['Reply to Ana', 'Responder à Ana', 'Responder a Ana', '回复 Ana'],
+        ['Book the flight', 'Reservar o voo', 'Reservar el vuelo', '预订航班'],
+      ]
+      const rows = labels.map((words) => {
+        const cell = element(list, 'div', 'lab-swipe-cell')
+        const row = element(cell, 'div', 'lab-swipe-row', ctx.t(words))
+        return swipeToDismiss(ctx.scope, row)
+      })
+      return {
+        run: () => rows.find((row) => !row.dismissed)?.dismiss('left'),
+        actions: [action('reset', resetWords, () => rows.forEach((row) => row.reset()))],
       }
     },
   },

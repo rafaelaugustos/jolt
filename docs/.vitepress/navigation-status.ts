@@ -31,10 +31,15 @@ const markers: Record<string, Marker> = {
     edition: '0.1.0-rc.20',
     availability: 'published',
   },
+  'web-native-scrolling': {
+    status: 'new',
+    edition: '0.1.0-rc.23',
+    availability: 'source',
+  },
   'web-platforms': {
     status: 'updated',
-    edition: '0.1.0-rc.20',
-    availability: 'published',
+    edition: '0.1.0-rc.23',
+    availability: 'source',
   },
   'native-properties': {
     status: 'updated',
