@@ -9,6 +9,9 @@ import {
   type LiveSpringPhysics,
 } from '../src/live-spring-driver.js'
 import { createView, driver } from './helpers.js'
+import { fullEngine } from '../src/full-engine.js'
+
+fullEngine()
 
 class Node implements LiveNode {
   disposed = false

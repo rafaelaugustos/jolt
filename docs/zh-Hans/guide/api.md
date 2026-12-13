@@ -20,6 +20,7 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 
 - `@rafaelaugusto/jolt` — 本页列出的函数，除非另行注明入口。
 - [`@rafaelaugusto/jolt/vue`](./vue) — `JoltTransition`、`JoltTransitionGroup`、`install`、`transitionHooks`、`useBinding`、`useKeyboard`、`useMotionScope`、`useMotionValue`、`useReducedMotion`、`useScrollValue`、`useShape`、`vAnimate`、`vGradient`、`vPress`。
+- [`@rafaelaugusto/jolt/engine`](./install#full-engine) — `fullEngine`。
 - [`@rafaelaugusto/jolt/gestures`](./gestures) — `GestureSurface`、`gestureRelations`、`gestures`、`scrollHandoff`。
 - [`@rafaelaugusto/jolt/appkit`](./native-properties#desktop-motion) — `appKitMotion`。
 - [`@rafaelaugusto/jolt/windows`](./native-properties#desktop-motion) — `windowsMotion`。

@@ -8,7 +8,7 @@ import {
 import { pressInput } from './press-input.js'
 import { isColorProperty } from './color.js'
 import { animate, startingValues, stop, toView } from './animate.js'
-import { identity } from './mixer.js'
+import { identity } from './mixes.js'
 import type { PlaybackAnimation } from './playback.js'
 import { readValue } from './properties.js'
 import type { SpringName, Transition } from './transition.js'

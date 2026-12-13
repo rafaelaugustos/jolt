@@ -9,9 +9,15 @@ import {
   type LiveInput,
   type LiveNode,
 } from './live-spring-driver.js'
-
-/** The channel of regular animations; layers are named next to it. */
-export const BASE = ''
+import {
+  BASE,
+  forgetMix,
+  identity,
+  layerable,
+  mixAt,
+  MixHandle,
+  multiplies,
+} from './mixes.js'
 
 const SAMPLES_PER_SECOND = 60
 const MAX_SAMPLES = 6000
@@ -23,17 +29,6 @@ const MAX_LOOP = 30000
  */
 const WINDOW = 4000
 
-export const multiplies = (property: Property) =>
-  property === 'opacity' || property === 'scaleX' || property === 'scaleY'
-export const identity = (property: Property) => (multiplies(property) ? 1 : 0)
-export const layerable = (property: Property) =>
-  multiplies(property) ||
-  property === 'x' ||
-  property === 'y' ||
-  property === 'rotate' ||
-  property === 'rotateX' ||
-  property === 'rotateY'
-
 interface Channel {
   track: Track
   anchor: number
@@ -43,37 +38,11 @@ interface Channel {
   timer?: () => void
 }
 
-/** What the engine holds instead of a driver handle while a property is mixed. */
-export class MixHandle {
-  constructor(
-    readonly mix: Mix,
-    readonly key: string,
-  ) {}
-  elapsed() {
-    return this.mix.elapsed(this.key)
-  }
-  control(position: number, paused: boolean) {
-    this.mix.control(this.key, position, paused)
-  }
-}
-
-const mixes = new WeakMap<View, Map<Property, Mix>>()
-
-export function mixOf(view: View, property: Property): Mix | undefined {
-  return mixes.get(view)?.get(property)
-}
-
-export function mixesOf(view: View): Mix[] {
-  return [...(mixes.get(view)?.values() ?? [])]
-}
-
 export function mixFor(view: View, property: Property): Mix {
-  let properties = mixes.get(view)
-  if (!properties) mixes.set(view, (properties = new Map()))
-  let mix = properties.get(property)
-  if (!mix) properties.set(property, (mix = new Mix(view, property)))
-  return mix
+  return mixAt(view, property, createMix)
 }
+
+export const createMix = (view: View, property: Property) => new Mix(view, property)
 
 /** One property of one view: a base and named layers, played natively as one composite track. */
 export class Mix {
@@ -338,8 +307,7 @@ export class Mix {
     if (this.live || this.channels.size) return
     for (const [key, value] of this.rests)
       if (key !== BASE && value !== identity(this.property)) return
-    const properties = mixes.get(this.view)
-    if (properties?.get(this.property) === this) properties.delete(this.property)
+    forgetMix(this)
   }
 }
 

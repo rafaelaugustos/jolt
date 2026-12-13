@@ -10,6 +10,9 @@ import {
   sequence,
 } from '../src/index.js'
 import { createView, driver, flush } from './helpers.js'
+import { fullEngine } from '../src/full-engine.js'
+
+fullEngine()
 
 describe('configure', () => {
   it('rejects invalid settings without changing the current ones', () => {

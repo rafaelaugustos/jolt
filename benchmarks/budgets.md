@@ -61,6 +61,19 @@ The Web core then replaced the engine behind `createWebRuntime()`. It interprets
 
 A page that only animates, sequences or uses a framework binding's `animate` ships the core alone. A page that uses a feature entry ships the core and the engine, about 6.7 KB gzip more than before. Entry budgets now include the engine, which an entry brings in on its own. `test/web-entries.spec.mjs` fails when the core bundles the engine.
 
+The NativeScript entry went through the same split. `animate()` from `@rafaelaugusto/jolt` keeps translations, scale, rotation, opacity and colors; layers, motion paths, the `haptic` option and decorations need `fullEngine()` from `@rafaelaugusto/jolt/engine`. Both drivers check `__ANDROID__`, which NativeScript bundlers define, so a build carries only its own platform. The `-ios` and `-android` fixtures are measured with that definition; the others keep both drivers, as a bundler without it would. Same setup:
+
+| Usage                                                        | Minified |    gzip |  Brotli |
+| ------------------------------------------------------------ | -------: | ------: | ------: |
+| NativeScript, one `animate()` call, iOS build                |  51.2 KB | 18.5 KB | 16.8 KB |
+| NativeScript, one `animate()` call, Android build            |  47.4 KB | 17.2 KB | 15.6 KB |
+| NativeScript, one `animate()` call, both drivers             |  60.3 KB | 21.6 KB | 19.4 KB |
+| NativeScript, `animate()` after `fullEngine()`, both drivers |  87.0 KB | 30.7 KB | 27.0 KB |
+| NativeScript, `press`                                        |  63.8 KB | 22.8 KB | 20.5 KB |
+| NativeScript, `bottomSheet` from `/bottom-sheet`             | 118.5 KB | 39.9 KB | 35.5 KB |
+
+One `animate()` call drops from 30.2 KB to 18.5 KB on iOS and 17.2 KB on Android. An app that calls `fullEngine()` pays about 9 KB for it, roughly what it carried before minus the other platform's driver.
+
 The same setup applied to other motion libraries, pinned in [`size/references`](./size/references) and measured with `npm ci --prefix benchmarks/size/references && npm run size:references`:
 
 | Library                             | Minified |    gzip |  Brotli |

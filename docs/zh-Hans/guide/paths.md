@@ -14,6 +14,8 @@ animate(
 )
 ```
 
+路径运行在[完整引擎](./install#full-engine)上：在启动时从 `@rafaelaugusto/jolt/engine` 调用一次 `fullEngine()`。
+
 <Clip name="paths" caption="一条曲线和一条切线方向的轨道。" />
 
 `path` 提供 **DIPs** 中相对于视图未变换布局位置的平移坐标。正X点向右；正Y点向下。该示例向上呈拱形，并向右结束 280 DIPs。它不会调整视图大小或重排视图，也不会为布局拥有的原生位置设置动画。

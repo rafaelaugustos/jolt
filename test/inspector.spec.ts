@@ -10,6 +10,9 @@ import {
   type MotionInspector,
 } from '../src/inspector/index.js'
 import { createView, driver } from './helpers.js'
+import { fullEngine } from '../src/full-engine.js'
+
+fullEngine()
 
 const native = vi.hoisted(() => ({
   rows: [] as (number | null)[][],

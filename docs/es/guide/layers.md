@@ -9,6 +9,8 @@ animate(card, 'shake', { layer: 'feedback' }) // on top of it
 
 <Clip name="layers-ios" caption="Una capa de respiración continúa mientras la tarjeta se mueve y se sacude, luego la tarjeta es arrastrada, en el simulador iOS. Reproducción en tiempo real." />
 
+En iOS y Android, las capas se ejecutan en el [motor completo](./install#full-engine): llama a `fullEngine()` de `@rafaelaugusto/jolt/engine` una vez al arrancar. La Web tiene su propio [motor completo](./web-runtime#full-engine).
+
 ## Cómo se combinan las capas {#how-layers-combine}
 
 Una capa recibe el nombre de la opción `layer`. Sus fotogramas clave son los que añade: traslaciones y rotaciones **agregar** a la base y a otras capas, escala y opacidad **multiplicar**. Una sacudida es `x: [0, -10, 10, 0]` alrededor de donde esté la tarjeta, y un pulso es `scale: [1, 1.08, 1]` de cualquier escala que tenga. Los ajustes preestablecidos relativos, como `shake`, `pulse` y `heartbeat`, funcionan como capas sin cambios.

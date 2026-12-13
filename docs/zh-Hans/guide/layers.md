@@ -9,6 +9,8 @@ animate(card, 'shake', { layer: 'feedback' }) // on top of it
 
 <Clip name="layers-ios" caption="在 iOS 模拟器上，当卡片移动和晃动时，呼吸层会持续存在，然后卡片被拖动。实时播放。" />
 
+在 iOS 和 Android 上，分层运行在[完整引擎](./install#full-engine)上：在启动时从 `@rafaelaugusto/jolt/engine` 调用一次 `fullEngine()`。Web 有自己的[完整引擎](./web-runtime#full-engine)。
+
 ## 图层如何组合 {#how-layers-combine}
 
 层由 `layer` 选项命名。它的关键帧就是它添加的内容：到基础层和其他层的平移和旋转 **添加**、缩放和不透明度 **乘以**。无论卡片位于何处，震动都是 `x: [0, -10, 10, 0]`，而无论其规模如何，脉冲都是 `scale: [1, 1.08, 1]`。相关预设（例如 `shake`、`pulse` 和 `heartbeat`）作为图层工作不变。

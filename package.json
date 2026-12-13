@@ -36,6 +36,10 @@
       "default": "./dist/vue/index.js"
     },
     "./package.json": "./package.json",
+    "./engine": {
+      "types": "./dist/full-engine.d.ts",
+      "default": "./dist/full-engine.js"
+    },
     "./gestures": {
       "types": "./dist/gestures/index.d.ts",
       "default": "./dist/gestures/index.js"

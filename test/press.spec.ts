@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { animate, press, set } from '../src/index.js'
 import { currentValue } from '../src/engine.js'
 import { createView, driver } from './helpers.js'
+import { fullEngine } from '../src/full-engine.js'
+
+fullEngine()
 
 describe('press', () => {
   it('removes a settled press contribution without stopping other layers or the base', () => {

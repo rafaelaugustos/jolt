@@ -1,6 +1,7 @@
 import { timeScale } from './config.js'
 import { getDriver } from './driver/index.js'
-import { isDecorationProperty, validateDecorationTarget } from './decoration.js'
+import { isDecorationProperty } from './core/decoration.js'
+import { decorations } from './extensions.js'
 import type { View } from '@nativescript/core'
 import { animate, startingValues, toViews } from './animate.js'
 import { stopView, type Animation } from './engine.js'
@@ -121,7 +122,8 @@ function applyStartingValues(steps: readonly Step[]) {
 
     for (const view of toViews(target)) {
       for (const property of starts.keys())
-        if (isDecorationProperty(property)) validateDecorationTarget(view, property)
+        if (isDecorationProperty(property))
+          decorations(property).validateTarget(view, property)
       let properties = claimed.get(view)
       if (!properties) claimed.set(view, (properties = new Set()))
 

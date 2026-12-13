@@ -1,11 +1,6 @@
 import { iosPlayback } from './ios-playback.js'
-import { syncLiveSprings } from '../live-spring-driver.js'
-import { isDecorationProperty } from '../decoration.js'
-import {
-  playIOSDecoration,
-  presentedIOSDecoration,
-  syncIOSDecoration,
-} from './ios-decoration.js'
+import { isDecorationProperty } from '../core/decoration.js'
+import { decorations, extensions } from '../extensions.js'
 import { Application, type View } from '@nativescript/core'
 import { stopView } from '../engine.js'
 import type { NumericProperty } from '../properties.js'
@@ -110,7 +105,12 @@ export function createIOSDriver(): Driver {
 
     play(view, track, startedAt, onEnd): Handle {
       if (isDecorationProperty(track.property))
-        return playIOSDecoration(view, track, startedAt, onEnd)
+        return decorations(track.property).ios!.play(
+          view,
+          track,
+          startedAt,
+          onEnd,
+        ) as Handle
       if (isColorProperty(track.property))
         return playIOSColor(view, track, startedAt, onEnd)
       const layers = layersOf(view)
@@ -272,7 +272,7 @@ export function createIOSDriver(): Driver {
     elapsed: (handle) => (handle as Handle).elapsed(),
 
     sync(view, excluding) {
-      syncIOSDecoration(view, excluding)
+      extensions.decorations?.ios?.sync(view, excluding)
       if (
         view.nativeViewProtected &&
         interactiveViews.has(view.nativeViewProtected) &&
@@ -282,11 +282,12 @@ export function createIOSDriver(): Driver {
           view.nativeViewProtected,
           excluding ? (keyPaths[excluding as NumericProperty] ?? null) : null,
         )
-      syncLiveSprings(view)
+      extensions.live?.(view)
     },
 
     presented(view, property) {
-      if (isDecorationProperty(property)) return presentedIOSDecoration(view, property)
+      if (isDecorationProperty(property))
+        return extensions.decorations?.ios?.presented(view, property)
       if (isColorProperty(property)) return presentedIOSColor(view, property)
       if (!view.nativeViewProtected || typeof JoltInteractiveAnimation === 'undefined')
         return undefined

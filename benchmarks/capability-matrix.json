@@ -99,6 +99,11 @@
         ]
       },
       {
+        "entry": "./engine",
+        "file": "src/full-engine.ts",
+        "exports": ["fullEngine"]
+      },
+      {
         "entry": "./gestures",
         "file": "src/gestures/index.ts",
         "exports": ["GestureSurface", "gestureRelations", "gestures", "scrollHandoff"]
@@ -1345,6 +1350,16 @@
       "contract": "Web useWebMotion owns browser resources/transitions; these individual native directives/hooks are not interchangeable DOM APIs.",
       "issues": [236],
       "evidence": ["src/vue/index.ts", "src/web/vue/index.ts"]
+    },
+    {
+      "entry": "./engine",
+      "symbol": "fullEngine",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "fullEngine (web/engine)",
+      "contract": "Adds layers, motion paths, the haptic option and decorations (border radius and width, shadows, elevation, translationZ) to the native animate(), set() and sequences; without it they throw an error that names fullEngine(). Called once, with no runtime. Added in #631.",
+      "issues": [631],
+      "evidence": ["src/full-engine.ts", "test/native-core.spec.ts"]
     },
     {
       "entry": "./gestures",
@@ -3947,10 +3962,10 @@
     {
       "entry": "./web/engine",
       "symbol": "fullEngine",
-      "nativeStatus": "browser-only",
+      "nativeStatus": "published",
       "webStatus": "published",
-      "counterpart": "fullEngine",
-      "contract": "Browser-specific: attaches the full Web engine to a runtime that runs on the core, for layers, motion paths, gravity, shadows and repeatDelay. Native has one engine. Added in #631.",
+      "counterpart": "fullEngine (./engine)",
+      "contract": "Attaches the full Web engine to a runtime that runs on the core, for layers, motion paths, gravity, shadows and repeatDelay. The native counterpart takes no runtime: it adds layers, motion paths, the haptic option and decorations to animate(). Added in #631.",
       "issues": [631],
       "evidence": ["src/web/entries/engine.ts", "benchmarks/web-core/core.spec.ts"]
     },

@@ -1,7 +1,8 @@
 import { defaults, type NumericProperty, type Property } from './core/properties.js'
 export { precision, type NumericProperty, type Property } from './core/properties.js'
 import { Color, type View } from '@nativescript/core'
-import { isDecorationProperty, readDecoration, writeDecoration } from './decoration.js'
+import { isDecorationProperty } from './core/decoration.js'
+import { decorations } from './extensions.js'
 import { isColorProperty, readColor } from './color.js'
 
 const viewKeys = {
@@ -21,7 +22,7 @@ export function isProperty(key: string): key is Property {
 
 export function readValue(view: View, property: Property): number {
   if (isColorProperty(property)) return readColor(view, property)
-  if (isDecorationProperty(property)) return readDecoration(view, property)
+  if (isDecorationProperty(property)) return decorations(property).read(view, property)
   const value = view[viewKeys[property]]
   return typeof value === 'number' && !Number.isNaN(value) ? value : defaults[property]
 }
@@ -31,6 +32,7 @@ export function writeValue(view: View, property: Property, value: number) {
     view[property] = new Color(value)
     return
   }
-  if (isDecorationProperty(property)) return writeDecoration(view, property, value)
+  if (isDecorationProperty(property))
+    return decorations(property).write(view, property, value)
   view[viewKeys[property]] = value
 }

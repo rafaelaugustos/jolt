@@ -10,6 +10,9 @@ import {
 } from '../src/index.js'
 import { currentValue, setBase } from '../src/engine.js'
 import { createView, driver } from './helpers.js'
+import { fullEngine } from '../src/full-engine.js'
+
+fullEngine()
 
 const linear = (duration: number) => ({ duration, ease: 'linear' }) as const
 

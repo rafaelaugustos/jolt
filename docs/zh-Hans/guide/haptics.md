@@ -12,6 +12,8 @@
 animate(card, { y: 0 }, { type: 'spring', haptic: 'light' })
 ```
 
+`haptic` 选项运行在[完整引擎](./install#full-engine)上：在启动时从 `@rafaelaugusto/jolt/engine` 调用一次 `fullEngine()`。按需调用的 `haptic()` 无需它。
+
 选择 `light`、`medium` 或 `heavy`。在 **iOS 和 Android** 上可选择加入反馈。您需要有受支持的真机才能感受到它。模拟器/仿真器可以验证请求和计时，但无法建立感觉。设备设置和硬件决定是否感受到请求；这些样式不是跨设备校准的强度级别。
 
 ## 按需调用 {#on-request}

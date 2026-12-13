@@ -48,7 +48,7 @@ const self = {
   },
 }
 
-async function measure(contents, resolveDir, plugins = [self]) {
+async function measure(contents, resolveDir, plugins = [self], platform = {}) {
   const result = await build({
     stdin: { contents, resolveDir, loader: 'js' },
     bundle: true,
@@ -59,7 +59,7 @@ async function measure(contents, resolveDir, plugins = [self]) {
     platform: 'browser',
     external,
     plugins,
-    define: { 'process.env.NODE_ENV': '"production"' },
+    define: { 'process.env.NODE_ENV': '"production"', ...platform },
     logLevel: 'silent',
   })
   const code = result.outputFiles[0].contents
@@ -98,8 +98,17 @@ async function collect() {
     results.fixtures[fixture.name] = await measure(
       readFileSync(fixture.path, 'utf8'),
       fixtures,
+      [self],
+      platformOf(fixture.name),
     )
   return results
+}
+
+// NativeScript bundlers define __ANDROID__; a fixture named for a platform is measured as its build.
+function platformOf(name) {
+  if (name.endsWith('-ios')) return { __ANDROID__: 'false' }
+  if (name.endsWith('-android')) return { __ANDROID__: 'true' }
+  return {}
 }
 
 const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`

@@ -3,6 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { motionScope } from '../src/index.js'
 import { playbackSource } from '../src/playback.js'
 import { createView, driver, flush } from './helpers.js'
+import { fullEngine } from '../src/full-engine.js'
+
+fullEngine()
 
 const scopes: ReturnType<typeof motionScope>[] = []
 const own = () => {

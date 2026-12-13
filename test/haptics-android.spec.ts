@@ -3,6 +3,9 @@ import { Application } from '@nativescript/core'
 import { animate, configure, haptic, motionScope, stop, timeline } from '../src/index.js'
 import { createClock } from '../src/playback.js'
 import { createView, driver, flush } from './helpers.js'
+import { fullEngine } from '../src/full-engine.js'
+
+fullEngine()
 
 vi.mock('@nativescript/core', async (importOriginal) => ({
   ...(await importOriginal<object>()),

@@ -14,6 +14,8 @@ card.borderColor = '#b6ee64'
 animate(card, { borderRadius: 40, borderWidth: 6 }, { duration: 800 })
 ```
 
+圆角、边框、阴影、`elevation` 和 `translationZ` 运行在[完整引擎](./install#full-engine)上：在启动时从 `@rafaelaugusto/jolt/engine` 调用一次 `fullEngine()`。
+
 所有尺寸均为数字 DIPs。数组、`null`、每个属性的转换、弹簧、延迟、重复、交错、序列和选择性停止照常工作。装饰属性默认为 300 毫秒补间。弹簧可能会超调；渲染的半径、宽度和高度被限制为零，阴影不透明度为 0-1。这些范围之外的显式端点将被拒绝。
 
 ```ts

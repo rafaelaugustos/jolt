@@ -3,6 +3,7 @@ import { animate, motionValue, type PlaybackAnimation } from '@rafaelaugusto/jol
 import { mapKitCoordinate } from '@rafaelaugusto/jolt/native'
 import { rig2d } from '@rafaelaugusto/jolt/rig'
 import { audioCue } from '@rafaelaugusto/jolt/audio'
+import { fullEngine } from '@rafaelaugusto/jolt/engine'
 import {
   gradientText,
   motionBehaviors,
@@ -42,6 +43,8 @@ void [ReactConsumer, JoltAnimateDirective, JoltPressDirective, JoltIfDirective]
 // @ts-expect-error Unknown presets do not pass through the new actions.
 svelteAnimate(new Label(), 'not-a-preset')
 
+fullEngine()
+animate(new Label(), { x: 10, borderRadius: 8 }, { haptic: 'light' })
 const animation: PlaybackAnimation = animate(new Label(), { x: 100 }, 'snappy')
 animation.pause()
 animation.progress = 0.5

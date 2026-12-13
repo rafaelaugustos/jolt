@@ -385,14 +385,17 @@ test('hands moving elements to the engine when a feature needs it', async ({ pag
     )
     await new Promise((resolve) => setTimeout(resolve, 200))
     const before = read(target!).x
+    const shown = document.timeline.currentTime as number
     press(runtime, target!, { scale: 0.95 })
     const after = read(target!).x
+    const elapsed = performance.now() - shown
     await frame()
     const moving = read(target!).x
     const completed = await handle
     return {
       before,
       after,
+      elapsed,
       moving,
       completed,
       end: read(target!),
@@ -400,7 +403,9 @@ test('hands moving elements to the engine when a feature needs it', async ({ pag
       inline: target!.style.transform,
     }
   })
-  expect(Math.abs(out.after - out.before)).toBeLessThan(4)
+  // The core continues from the current time; computed styles show the last frame's.
+  expect(out.after).toBeGreaterThan(out.before - 1)
+  expect(out.after).toBeLessThan(out.before + out.elapsed / 6 + 1)
   expect(out.moving).toBeGreaterThanOrEqual(out.after)
   expect(out.completed).toBe(true)
   expect(out.end.x).toBeCloseTo(100, 0)
