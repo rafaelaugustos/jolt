@@ -355,11 +355,6 @@
         "exports": ["diagnostics"]
       },
       {
-        "entry": "./web/engine",
-        "file": "src/web/entries/engine.ts",
-        "exports": ["fullEngine"]
-      },
-      {
         "entry": "./web/effects",
         "file": "src/web/entries/effects.ts",
         "exports": [
@@ -375,6 +370,11 @@
           "shimmer",
           "symbolEffect"
         ]
+      },
+      {
+        "entry": "./web/engine",
+        "file": "src/web/entries/engine.ts",
+        "exports": ["fullEngine"]
       },
       {
         "entry": "./web/gestures",
