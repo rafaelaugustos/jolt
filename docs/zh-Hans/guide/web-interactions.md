@@ -17,7 +17,7 @@ dialog.addEventListener('close', () => open.dispose(), { once: true })
 
 普通非模态后代若受祖先缩放、旋转或 zoom 影响，仍需坐标适配；不能将屏幕位移直接当作本地距离。Jolt 在修改 touch-action 或绑定输入前拒绝不支持的拖动空间。模态内部变换根节点仍影响几何。拖动表面的静态 transform 基线需为恒等。使用真正的 top layer modal/popover 或未变换的输入表面；z-index 不能替代此边界。
 
-关闭 dialog 会释放已无渲染框的表面。关闭后立即取消/释放是安全的，重新打开时重建输入绑定。Jolt 不替代选择、焦点恢复、Escape、内容滚动或应用导航；失败也保留宿主行为。FLIP 和指针区域几何采用相同边界。
+关闭 dialog 会释放已无渲染框的表面。关闭后立即取消/释放是安全的，重新打开时重建输入绑定。[底部面板](./web-platforms#sheet)例外：dialog 关闭期间会保留其 panel。Jolt 不替代选择、焦点恢复、Escape、内容滚动或应用导航；失败也保留宿主行为。FLIP 和指针区域几何采用相同边界。
 
 <Clip name="web-lifecycle-overlay-chromium" :width="900" caption="macOS arm64 上的 Chromium：真实点击在平移/旋转 card 内打开类似 Select 的模态框、拖动面板、选择 Porto、重开并用 Escape 关闭。演示 Jolt 边界，并非 Mavis 组件录制。" />
 <Clip name="bottom-sheet-ios" caption="现有英文 NativeScript 演示，iOS 26 模拟器：真实拖动/滚动衔接、内容增长、键盘和关闭。原生参考，不是浏览器几何修复。" />

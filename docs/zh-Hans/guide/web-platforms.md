@@ -19,6 +19,8 @@
 
 `execution` 决定面板的移动方式。默认的 `'gestures'` 由脚本跟随指针。`'auto'` 在 host 只包含 panel 和 backdrop 时，于 Chromium 和 Safari 中使用浏览器的[原生滚动](./web-native-scrolling#sheet)，在 Firefox 以及包含其他子元素的 host 中保留指针手势；`'scroll'` 则要求原生滚动。`sheet.execution` 报告实际选择。手势关系和 `spring` 需要指针手势。下文的按住与松开行为及其视频使用指针手势。该选项自 **0.1.0-rc.24** 起可用。
 
+两种执行方式都会保留 host 处于隐藏状态的面板，例如在关闭的 `<dialog>` 或 `display: none` 容器中创建的面板。面板在 host 出现时完成测量；在隐藏期间或 host 出现时打开的面板会带着动画进入。使用指针手势时，host 隐藏期间的调用会立即生效，因此 `onDismiss` 不会等待 host 出现；打开的面板在 host 隐藏后再次出现时保持原来的停靠点。请隐藏 host 或其祖先元素，而不是 panel 本身。移除 panel 或 host 仍会销毁面板，隐藏 host 中的其他动画表面仍会被[释放](./web-interactions#overlays)。已发布的 0.1.0-rc.24 软件包仍会在文档下一次变化时销毁隐藏 host 中使用指针手势的面板（[#655](https://github.com/rafaelaugustos/jolt/issues/655)）；使用该版本时，请在 host 出现后再创建面板。
+
 面板返回吸附位置时，按住可以让它停在当前位置，松开后继续归位。在此期间双击子图像可以放大照片。移动超过拖动阈值时，面板从当前显示位置开始跟随指针。
 
 <Clip name="sheet-settlement-web" :width="720" caption="macOS 上的 Chromium：指针按住正在移动的面板，松开后面板回到 300 px 的吸附位置。第二次归位时，双击照片可以同时放大图像。" />
