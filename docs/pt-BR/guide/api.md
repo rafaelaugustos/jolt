@@ -48,6 +48,7 @@ Todos os entries públicos do pacote e o que cada um exporta em runtime. Platafo
 - [`@rafaelaugusto/jolt/web/effects`](./web-effects) — `conceal`, `confetti`, `gradient`, `gradientText`, `imageEffect`, `liquid`, `loader`, `particles`, `reveal`, `shimmer`, `symbolEffect`.
 - [`@rafaelaugusto/jolt/web/engine`](./web-runtime#full-engine) — `fullEngine`.
 - [`@rafaelaugusto/jolt/web/gestures`](./web-gestures) — `drag`, `dropZones`, `gestures`, `pointerFollow`.
+- [`@rafaelaugusto/jolt/web/interaction`](./web-gestures) — `interaction`.
 - [`@rafaelaugusto/jolt/web/glass`](./web-parity) — `glass`.
 - [`@rafaelaugusto/jolt/web/haptics`](./web-parity) — `haptic`.
 - [`@rafaelaugusto/jolt/web/interactive-navigation`](./web-platforms) — `interactiveModal`, `interactiveNavigation`.

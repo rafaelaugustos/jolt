@@ -31,6 +31,7 @@
     "./web/engine": 32300,
     "./web/gestures": 52000,
     "./web/glass": 35600,
+    "./web/interaction": 48900,
     "./web/haptics": 32700,
     "./web/interactive-navigation": 45500,
     "./web/keyboard": 38800,

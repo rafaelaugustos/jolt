@@ -397,6 +397,11 @@
         "exports": ["glass"]
       },
       {
+        "entry": "./web/interaction",
+        "file": "src/web/entries/interaction.ts",
+        "exports": ["interaction"]
+      },
+      {
         "entry": "./web/haptics",
         "file": "src/web/entries/haptics.ts",
         "exports": ["haptic"]
@@ -2955,8 +2960,8 @@
       "symbol": "interaction",
       "nativeStatus": "pending",
       "webStatus": "pending",
-      "counterpart": null,
-      "contract": "Declarative interaction graphs from a v1 motion document (#636): pan and press inputs, drags with bounds, rubberband, snap, friction and dismiss release, follow springs, scalar programs and transform/opacity bindings run in one executor; only declared crossing and dismiss events call back. iOS and Android step the graph natively on the live spring clock. Pinch, rotate and scroll inputs and non-transform bindings are refused; Android pan targets must be a GestureSurface.",
+      "counterpart": "interaction (web/interaction)",
+      "contract": "Declarative interaction graphs from a v1 motion document (#636): pan and press inputs, drags with bounds, rubberband, snap, friction and dismiss release, follow springs, scalar programs and transform/opacity bindings run in one executor; only declared crossing and dismiss events call back. iOS and Android step the graph natively on the live spring clock; Web runs the same executor in the runtime frame loop with Pointer Events. Pinch, rotate and scroll inputs and non-transform bindings are refused; Android pan targets must be a GestureSurface.",
       "issues": [636],
       "evidence": [
         "src/interaction/index.ts",
@@ -4029,6 +4034,20 @@
       "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
       "issues": [631],
       "evidence": ["src/web/entries/gestures.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/interaction",
+      "symbol": "interaction",
+      "nativeStatus": "pending",
+      "webStatus": "pending",
+      "counterpart": "interaction (interaction)",
+      "contract": "Declarative interaction graphs from a v1 motion document (#636): pan and press inputs, drags with bounds, rubberband, snap, friction and dismiss release, follow springs, scalar programs and transform/opacity bindings run in one executor; only declared crossing and dismiss events call back. iOS and Android step the graph natively on the live spring clock; Web runs the same executor in the runtime frame loop with Pointer Events. Pinch, rotate and scroll inputs and non-transform bindings are refused; Android pan targets must be a GestureSurface.",
+      "issues": [636],
+      "evidence": [
+        "src/web/entries/interaction.ts",
+        "src/web/interaction-graph.ts",
+        "benchmarks/web-interaction-graphs/graphs.spec.ts"
+      ]
     },
     {
       "entry": "./web/glass",

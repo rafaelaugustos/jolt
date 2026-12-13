@@ -228,6 +228,7 @@
 | <span id="j54ntk2">J54NTK2</span> | Drawing items support circle, rect and path. |
 | <span id="j54px09">J54PX09</span> | Drop padding must be finite and 0–… on each top/right/bottom/left edge. |
 | <span id="j55o737">J55O737</span> | Unknown blur spring. |
+| <span id="j55rg7b">J55RG7B</span> | interaction() needs the elements for its slots. |
 | <span id="j56c30u">J56C30U</span> | An element scroll range cannot cross another scroll container. |
 | <span id="j57xuxj">J57XUXJ</span> | Scalar operations require a live numeric source. |
 | <span id="j588zd6">J588ZD6</span> | Nonfinite gradient binding: …. |
@@ -323,6 +324,7 @@
 | <span id="j7ca8xy">J7CA8XY</span> | Composed motion overflowed. |
 | <span id="j7e0a9b">J7E0A9B</span> | Reorder exposes a longPress recognizer. |
 | <span id="j7eadqw">J7EADQW</span> | Dissolve requires a loaded destination ImageSource. |
+| <span id="j7er5j9">J7ER5J9</span> | The interaction needs an element for its "…" slot. |
 | <span id="j7fo7iz">J7FO7IZ</span> | A seekable track needs either a view target or a motion value. |
 | <span id="j7g9vdx">J7G9VDX</span> | Physics view already has an owner. |
 | <span id="j7hj3ah">J7HJ3AH</span> | Layout exits must finish within 30 seconds. |

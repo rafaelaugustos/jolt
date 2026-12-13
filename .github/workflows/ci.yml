@@ -168,6 +168,7 @@ jobs:
       - run: npm run web:effects:typecheck
       - run: npm run web:motion-contracts:typecheck
       - run: npm run web:gestures:typecheck
+      - run: npm run web:interaction-graphs:typecheck
       - run: npm run web:attachment:typecheck
       - run: npm run web:orchestration:typecheck
       - run: npm run web:typecheck
@@ -197,6 +198,7 @@ jobs:
       - run: npm run web:effects:test
       - run: npm run web:motion-contracts:test
       - run: npm run web:gestures:test
+      - run: npm run web:interaction-graphs:test
       - run: npm run web:attachment:test
       - run: npm run web:orchestration:test
       # Firefox on Linux needs a display for the actual WebGL adapter fixture.
@@ -223,6 +225,7 @@ jobs:
             benchmarks/web-attachment/results/
             benchmarks/web-motion-contracts/results/
             benchmarks/web-gestures/results/
+            benchmarks/web-interaction-graphs/results/
             benchmarks/web-effects/results/
             benchmarks/web-surfaces/results/
             benchmarks/web-platforms/results/
