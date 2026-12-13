@@ -132,6 +132,10 @@
       "types": "./dist/web/entries/effects.d.ts",
       "default": "./dist/web/entries/effects.js"
     },
+    "./web/engine": {
+      "types": "./dist/web/entries/engine.d.ts",
+      "default": "./dist/web/entries/engine.js"
+    },
     "./web/gestures": {
       "types": "./dist/web/entries/gestures.d.ts",
       "default": "./dist/web/entries/gestures.js"

@@ -1,3 +1,4 @@
+import type { CoreState } from './core.js'
 import type { WebRuntime } from './public.js'
 import type { WebRuntime as Runtime } from './runtime.js'
 import type { WebMotionScope } from './scope.js'
@@ -5,29 +6,22 @@ import type { WebMotionScope } from './scope.js'
 /** A runtime or one of its scopes. Work created through a scope is adopted by it. */
 export type WebMotion = WebRuntime | WebMotionScope
 
-type Adopt = <T>(create: () => T, retain: boolean) => T
+export type Adopt = <T>(create: () => T, retain: boolean) => T
 
-const contexts = new WeakMap<object, { runtime: Runtime; adopt?: Adopt }>()
-
-export function attach(context: object, runtime: Runtime, adopt?: Adopt) {
-  contexts.set(context, { runtime, adopt })
+/** The core a handle runs on, and the full engine once a feature needed it. */
+export interface Host {
+  core?: CoreState
+  engine?: Runtime
 }
 
-export function use<T>(
-  motion: WebMotion,
-  create: (runtime: Runtime) => T,
-  retain = false,
-): T {
+const contexts = new WeakMap<object, { host: Host; adopt?: Adopt }>()
+
+export function attach(context: object, host: Host, adopt?: Adopt) {
+  contexts.set(context, { host, adopt })
+}
+
+export function contextOf(motion: WebMotion) {
   const context = contexts.get(motion)
   if (!context) throw new TypeError('Expected a Web runtime or motion scope.')
-  return context.adopt
-    ? context.adopt(() => create(context.runtime), retain)
-    : create(context.runtime)
+  return context
 }
-
-export const call = (
-  implementation: (runtime: Runtime, ...args: never[]) => unknown,
-  runtime: Runtime,
-  args: unknown[],
-) =>
-  (implementation as (runtime: Runtime, ...args: unknown[]) => unknown)(runtime, ...args)

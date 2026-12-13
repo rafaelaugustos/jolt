@@ -277,7 +277,7 @@ export type {
   WebScrollOptions,
   WebScrollLink,
 } from './scroll.js'
-import { createWebRuntime as createInternalRuntime } from './runtime.js'
+import { createCoreRuntime } from './core.js'
 import type { WebSizeAnimation, WebSizeOptions, WebSizeValues } from './size.js'
 export type { WebSizeAnimation, WebSizeOptions, WebSizeValues } from './size.js'
 export type { WebColorValue } from './value.js'
@@ -325,7 +325,6 @@ export interface WebAnimation extends PlaybackAnimation {
 }
 
 import type { WebRuntimeMethods } from './runtime-methods.js'
-import { attach } from './context.js'
 export type { WebMotion } from './context.js'
 
 /** Experimental DOM context; platform/framework adapters are not public APIs. */
@@ -337,8 +336,6 @@ export interface WebRuntime extends Pick<
   | 'animate'
   | 'set'
   | 'stop'
-  | 'sequence'
-  | 'timeline'
   | 'configure'
   | 'definePreset'
   | 'release'
@@ -347,34 +344,19 @@ export interface WebRuntime extends Pick<
   | 'observeGeometry'
 > {}
 
-/** Call after mounting in a browser; importing this module is safe during SSR. */
+/**
+ * Call after mounting in a browser; importing this module is safe during SSR.
+ * The runtime starts on the core and attaches the full engine the first time a
+ * feature entry needs it.
+ */
 export function createWebRuntime(
   document: Document,
   options?: RuntimeOptions,
 ): WebRuntime {
-  const runtime = createInternalRuntime(document, options)
-  // Keep diagnostics, ownership internals and driver implementation off the
-  // package API, including at runtime rather than only in the declarations.
-  const motion: WebRuntime = {
-    reducedMotion: runtime.reducedMotion.bind(runtime),
-    onReducedMotion: runtime.onReducedMotion.bind(runtime),
-    scope: runtime.scope.bind(runtime),
-    animate: runtime.animate.bind(runtime),
-    set: runtime.set.bind(runtime),
-    stop: runtime.stop.bind(runtime),
-    sequence: runtime.sequence.bind(runtime),
-    timeline: runtime.timeline.bind(runtime),
-    configure: runtime.configure.bind(runtime),
-    definePreset: runtime.definePreset.bind(runtime),
-    release: runtime.release.bind(runtime),
-    dispose: runtime.dispose.bind(runtime),
-    refresh: runtime.refresh.bind(runtime),
-    observeGeometry: runtime.observeGeometry.bind(runtime),
-  }
-  attach(motion, runtime)
-  return motion
+  return createCoreRuntime(document, options)
 }
 
+export { sequence } from './sequence.js'
 export type { LayoutExit } from '../core/layout-exit.js'
 export { gestureRelations } from '../core/gesture-relations.js'
 export type {

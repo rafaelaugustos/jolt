@@ -1,4 +1,5 @@
-import { call, use, type WebMotion } from '../context.js'
+import type { WebMotion } from '../context.js'
+import { call, use } from '../engine.js'
 import { drawPath as drawPathInStroke } from '../features/stroke.js'
 
 export function drawPath(

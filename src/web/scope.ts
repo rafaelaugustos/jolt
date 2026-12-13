@@ -1,6 +1,5 @@
-import { attach } from './context.js'
+import { attach, type Host } from './context.js'
 import type { WebRuntime } from './public.js'
-import type { WebRuntime as Runtime } from './runtime.js'
 import type { WebRuntimeMethods } from './runtime-methods.js'
 import type { WebColorValue, WebMapOptions, WebReadableValue } from './value.js'
 
@@ -15,10 +14,7 @@ type Controlled = {
   suspended?: boolean
   finished?: Promise<unknown>
 }
-type Factories = Pick<
-  WebRuntimeMethods,
-  'animate' | 'sequence' | 'timeline' | 'set' | 'observeGeometry'
->
+type Factories = Pick<WebRuntimeMethods, 'animate' | 'set' | 'observeGeometry'>
 export interface WebMotionScope extends Factories {
   readonly disposed: boolean
   readonly suspended: boolean
@@ -61,8 +57,12 @@ interface Entry {
   retain?: boolean
 }
 
+/** What a scope creates its work through: the core handle or the full engine. */
+type ScopeRuntime = Factories & Pick<WebRuntimeMethods, 'scope'>
+
 export function createWebScope(
-  runtime: Runtime,
+  runtime: ScopeRuntime,
+  host: Host,
   owners: WeakMap<WebMotionResource, object>,
   forget: () => void,
   trace?: (
@@ -236,8 +236,6 @@ export function createWebScope(
     },
     scope: (setup) => start(() => runtime.scope(setup)),
     animate: ownPlayback('animate'),
-    sequence: (...args) => start(() => runtime.sequence(...args)),
-    timeline: (...args) => start(() => runtime.timeline(...args)),
     set: ownPlayback('set'),
     observeGeometry: (...args) => start(() => runtime.observeGeometry(...args)),
     map: ((
@@ -316,7 +314,7 @@ export function createWebScope(
   }
   attach(
     scope,
-    runtime,
+    host,
     (create, retain) => start(create as () => WebMotionResource, retain) as never,
   )
   return scope

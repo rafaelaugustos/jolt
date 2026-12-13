@@ -1,4 +1,5 @@
-import { call, use, type WebMotion } from '../context.js'
+import type { WebMotion } from '../context.js'
+import { call, use } from '../engine.js'
 import { rig2d as rig2dInRig } from '../features/rig.js'
 
 export function rig2d(

@@ -927,7 +927,7 @@ export class WebRuntime {
     readonly document: Document,
     options: RuntimeOptions = {},
   ) {
-    attach(this, this)
+    attach(this, { engine: this })
     const view = document?.defaultView
     if (!view)
       throw new TypeError('A live document is required to create the Web runtime.')
@@ -1033,6 +1033,7 @@ export class WebRuntime {
       throw new TypeError('Expected scope setup.')
     const scope = createWebScope(
       this,
+      { engine: this },
       this.resourceOwners,
       () => this.scopes.delete(scope),
       (reason, resource) => {

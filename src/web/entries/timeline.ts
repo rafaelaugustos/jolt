@@ -1,4 +1,5 @@
-import { call, use, type WebMotion } from '../context.js'
+import type { WebMotion } from '../context.js'
+import { call, use } from '../engine.js'
 import {
   seekableTimeline as seekableTimelineInTimeline,
   withTimelineCues as withTimelineCuesInTimeline,
@@ -10,6 +11,15 @@ import type {
 } from '../../core/timeline-cues.js'
 import type { WebAnimation } from '../public.js'
 import type { WebSeekableStep, WebSceneOptions } from '../scene.js'
+import type { WebTimelineStep } from '../sequence.js'
+
+/** A sequence you can pause, resume and seek, with motion-value tuples and playable factories. */
+export function timeline(
+  motion: WebMotion,
+  steps: readonly WebTimelineStep[],
+): import('../../core/sequence.js').TimelineAnimation {
+  return use(motion, (runtime) => runtime.timeline(steps))
+}
 
 export function seekableTimeline(
   motion: WebMotion,

@@ -1,4 +1,5 @@
-import { call, use, type WebMotion } from '../context.js'
+import type { WebMotion } from '../context.js'
+import { call, use } from '../engine.js'
 import {
   animateLayout as animateLayoutInLayout,
   animateSize as animateSizeInLayout,
@@ -6,7 +7,6 @@ import {
 import type { WebLayoutOptions } from '../layout.js'
 import type { WebSizeValues, WebSizeOptions, WebSizeAnimation } from '../size.js'
 import type { SpringName } from '../types.js'
-
 export function animateLayout(
   motion: WebMotion,
   container: HTMLElement,
