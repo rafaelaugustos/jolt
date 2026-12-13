@@ -1,0 +1,39 @@
+diff --git a/packages/nativescript/src/components/index.ts b/packages/nativescript/src/components/index.ts
+index 3070398..63da8d5 100644
+--- a/packages/nativescript/src/components/index.ts
++++ b/packages/nativescript/src/components/index.ts
+@@ -12,6 +12,7 @@ import type {
+   NativeComponentOptions,
+ } from './contracts.js'
+ import type { MavisTheme } from '@getcortexlabs/mavis-core'
++import { fullEngine } from '@rafaelaugusto/jolt/engine'
+ 
+ export * from './contracts.js'
+ export { componentEvents, plainComponentText, type ComponentCallbacks } from './bindings.js'
+@@ -122,6 +123,7 @@ export function createNativeComponent<N extends NativeComponentName>(
+ }
+ 
+ export function createMavis(options: { theme?: MavisTheme } = {}) {
++  fullEngine()
+   const scope = createMavisTheme(options.theme)
+   return {
+     theme: scope,
+diff --git a/packages/nativescript/src/vue/services.ts b/packages/nativescript/src/vue/services.ts
+index ab260ea..6cc5536 100644
+--- a/packages/nativescript/src/vue/services.ts
++++ b/packages/nativescript/src/vue/services.ts
+@@ -1,5 +1,6 @@
+ import type { App } from 'nativescript-vue'
+ import { isIOS } from '@nativescript/core'
++import { fullEngine } from '@rafaelaugusto/jolt/engine'
+ import type { MavisNavigation } from '@getcortexlabs/mavis-core'
+ import {
+   createThemeContext,
+@@ -26,6 +27,7 @@ export type MavisServiceOptions = Omit<ThemeContextOptions, 'source'> & {
+ 
+ /** Application-owned services without global component registration. */
+ export function createMavisServices(options: MavisServiceOptions = {}) {
++  fullEngine()
+   return {
+     install(app: App) {
+       app.provide(platformKey, createPlatformContext(isIOS ? 'ios' : 'android'))

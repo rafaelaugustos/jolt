@@ -1,5 +1,15 @@
 # Historial de versiones
 
+## 0.1.0-rc.23 — Runtimes más pequeños {#rc-23}
+
+Una llamada a `animate()` en la Web ocupa 9,8 KB gzip en lugar de 134 KB, y una llamada nativa ocupa 18,5 KB en iOS y 17,2 KB en Android en lugar de 38,9 KB. `createWebRuntime()` ahora reproduce el movimiento en un núcleo pequeño, a través del motor de animación del navegador, y cada una de las demás capacidades pasa a ser una función en su propia entrada. La primera entrada que usa la página trae el motor completo, y los elementos que ya se mueven continúan desde donde están. En NativeScript, cada build conserva solo el driver de su plataforma.
+
+Un stagger de 200 filas empieza en 40 ms en un iPhone 17 Pro y en 44 ms en un POCO M3 Pro, frente a 77 y 113 ms en la RC.22. Las filas que comparten una trayectoria comparten una curva muestreada y un objeto de curva nativo. El tamaño del paquete y el trabajo que se entrega al código nativo se comprueban en CI.
+
+Esta versión rompe el código que llama a métodos de capacidades en el runtime Web, `runtime.sequence()` o `runtime.timeline()`, o que usa capas, trayectorias, la opción `haptic` o decoraciones en NativeScript sin `fullEngine()`. Los tiempos en los teléfonos se midieron en dispositivos físicos. El resto se ejecutó en CI, en simuladores, emuladores y en Chromium, Firefox y WebKit.
+
+[Núcleo Web y motor completo](./web-runtime#full-engine) · [Actualizar el runtime Web](./web-runtime#upgrading) · [Núcleo nativo y motor completo](./install#full-engine)
+
 ## 0.1.0-rc.22 — Pantallas SwiftUI y listas virtualizadas {#rc-22}
 
 SwiftUI incorpora reproducción infinita, escala de tiempo por animación, respuesta háptica, inclinación del dispositivo y un compositor que sigue al teclado en iOS. La cabecera puede actualizar la lista y una transición compartida devuelve el detalle a su fila de origen. El zoom de fotos, las áreas de toque redondeadas, los efectos Metal, los vuelos de cámara de MapKit y las propiedades de SceneKit funcionan en iOS y macOS.

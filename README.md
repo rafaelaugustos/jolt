@@ -31,7 +31,7 @@ NativeScript's `view.animate()` covers the basics and stops there: one curve for
 
 Jolt computes the motion once, in JavaScript, when the animation starts, and hands it to the platform as keyframes: Core Animation on iOS, `ObjectAnimator` on Android. Those default view tracks play without per-frame JavaScript. Real-size layout, opt-in subscribers, gesture input and timeline step activation retain their documented [execution limits](https://jolt.rafaelaugusto.dev/guide/how-it-works). Springs follow real physics, and an animation that interrupts another one starts from where the view is, at the speed it was going.
 
-The [0.1.0-rc.22 release candidate](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.22) brings interactive navigation, photo zoom, keyboard following and lazy-list reordering to SwiftUI. A windowed browser list can keep a drag alive across recycled rows. AppKit and Windows hold endless playback when a view leaves its window. See the [release history and demonstrations](https://jolt.rafaelaugusto.dev/guide/release-history#rc-22) or install the matching [Swift package](https://github.com/rafaelaugustos/jolt-swift/tree/v0.1.0-rc.22).
+The [0.1.0-rc.23 release candidate](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.23) makes the runtimes small. One Web `animate()` call bundles to 9.8 KB gzip and one NativeScript call to 18.5 KB on iOS, and a 200-row stagger starts in 40 ms on an iPhone 17 Pro. Web features and the native full engine come from their own entries. See the [release history](https://jolt.rafaelaugusto.dev/guide/release-history#rc-23) for what changes when upgrading, or install the matching [Swift package](https://github.com/rafaelaugustos/jolt-swift/tree/v0.1.0-rc.23).
 
 The [NitroUI beta](./docs/guide/nitro.md) brings springs, keyframes and five presets to iOS and Android in the official React renderer and NitroUI Vue. Both apps install the same package.
 
@@ -103,7 +103,7 @@ For the browser, import **`@rafaelaugusto/jolt/web`**. It installs without Nativ
 npm install @rafaelaugusto/jolt@next
 ```
 
-This guide targets **0.1.0-rc.22**. Release candidates use the `next` tag. Requires `@nativescript/core` 8.9 or later. It doesn't depend on a framework: it takes a view, or an element that holds one. Rebuild the native app after installing or upgrading Jolt. See [release status and limits](https://jolt.rafaelaugusto.dev/guide/not-there-yet) for the remaining stable-release acceptance work.
+This guide targets **0.1.0-rc.23**. Release candidates use the `next` tag. Requires `@nativescript/core` 8.9 or later. It doesn't depend on a framework: it takes a view, or an element that holds one. Rebuild the native app after installing or upgrading Jolt. See [release status and limits](https://jolt.rafaelaugusto.dev/guide/not-there-yet) for the remaining stable-release acceptance work.
 
 On iOS 15+, Jolt requests up to 120 Hz on ProMotion displays. Set `CADisableMinimumFrameDurationOnPhone` to `true` in the app's `App_Resources/iOS/Info.plist` and rebuild to enable higher rates on iPhone. See the [iOS setup](https://jolt.rafaelaugusto.dev/guide/install#promotion-on-ios); the system still chooses the actual refresh rate.
 

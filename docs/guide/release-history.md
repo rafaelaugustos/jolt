@@ -1,5 +1,15 @@
 # Release history
 
+## 0.1.0-rc.23 — Smaller runtimes {#rc-23}
+
+One Web `animate()` call bundles to 9.8 KB gzip instead of 134 KB, and one native call to 18.5 KB on iOS and 17.2 KB on Android instead of 38.9 KB. `createWebRuntime()` now plays motion on a small core through the browser's animation engine, and every other capability is a function in its own entry. The first entry a page uses brings in the full engine, and elements already moving carry on from where they are. On NativeScript, each build keeps only its platform's driver.
+
+A 200-row stagger starts in 40 ms on an iPhone 17 Pro and 44 ms on a POCO M3 Pro, down from 77 and 113 ms in RC.22. Rows that share a trajectory share one sampled curve and one native curve object. Package size and the work handed to native code are checked in CI.
+
+This release breaks code that calls feature methods on the Web runtime, `runtime.sequence()` or `runtime.timeline()`, or that uses layers, motion paths, the `haptic` option or decorations on NativeScript without `fullEngine()`. The phone timings were measured on physical devices. Everything else ran in CI on simulators, emulators and Chromium, Firefox and WebKit.
+
+[Web core and full engine](./web-runtime#full-engine) · [Upgrading the Web runtime](./web-runtime#upgrading) · [Native core and full engine](./install#full-engine)
+
 ## 0.1.0-rc.22 — SwiftUI screens and windowed lists {#rc-22}
 
 SwiftUI gains endless playback, per-track time scaling, haptics, device tilt and a keyboard-following composer on iOS. Scroll headers can refresh, and a shared list row can open a detail and return to its source. Photo zoom, rounded hit regions, Metal image effects, MapKit camera flights and SceneKit properties run on iOS and macOS.

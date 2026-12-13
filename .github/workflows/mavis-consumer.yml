@@ -116,6 +116,9 @@ jobs:
           node ../../benchmarks/mavis-consumer/web.mjs .
       - if: matrix.platform != 'web'
         working-directory: .local/mavis
+        run: git apply ../../benchmarks/mavis-consumer/mavis-647.patch
+      - if: matrix.platform != 'web'
+        working-directory: .local/mavis
         run: npm run build --workspace @getcortexlabs/mavis
       - if: matrix.platform == 'ios'
         working-directory: .local/mavis/examples/catalog

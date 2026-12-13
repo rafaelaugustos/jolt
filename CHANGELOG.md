@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.1.0-rc.23 (2026-12-13)
+
+- **Breaking:** `createWebRuntime()` returns a core that plays motion through the browser's animation engine. One Web `animate()` call bundles to 9.8 KB gzip, from 133.7 KB. Every other capability is a function in its own entry that takes the runtime or a scope first: `motion.reorder(list)` becomes `reorder(motion, list)` from `@rafaelaugusto/jolt/web/reorder`, and `sequence()` and `timeline()` become functions too. The first feature entry a page uses brings in the full engine and elements already moving carry on from where they are. Layers, motion paths, gravity, shadows and `repeatDelay` need `fullEngine(motion)` from `@rafaelaugusto/jolt/web/engine` when no entry has brought it in. The Vue `useWebMotion()` helper drops `press`, `animateSize` and `animateLayout` (#645, #646).
+- **Breaking:** the NativeScript `animate()` runs on a core too, and a NativeScript build keeps only its platform's driver: one call bundles to 18.5 KB gzip on iOS and 17.2 KB on Android, from 38.9 KB. Layers, motion paths, the `haptic` option and decorations need `fullEngine()` from `@rafaelaugusto/jolt/engine`. Motion values load only when an app imports them (#645, #647).
+- A 200-row stagger starts in 40 ms on an iPhone 17 Pro and 44 ms on a POCO M3 Pro 5G, from 77 and 113 ms. Rows that share a trajectory sample it once, one `animate()` call reaches native code in a single call, and each shared curve is created there once: 4 arrays with 76 values instead of 800 arrays with 15,200 entries (#643, #645).
+- Web springs that follow one curve play as two keyframes with a CSS `linear()` easing where browsers support it (#645).
+- Production builds throw short `Jolt J…` codes that link to the [error page](https://jolt.rafaelaugusto.dev/guide/errors). Development builds keep the full messages (#645).
+- CI fails when a package entry or usage outgrows its gzip budget, or when a stagger sends more to native code than its recorded count. Internally, each call is described as versioned JSON data, which the Web core plays (#640, #641).
+- The NitroUI renderers for React and Vue shipped separately as `@rafaelaugusto/jolt-nitro` 0.1.0-beta.1 (#624, #626, #627).
+
 ## 0.1.0-rc.22 (2026-12-03)
 
 - SwiftUI gains endless playback, per-track time scaling, arrival and callable haptics, iOS device motion and software keyboard tracking (#597–600).

@@ -1,5 +1,15 @@
 # 版本历史
 
+## 0.1.0-rc.23 — 更小的运行时 {#rc-23}
+
+一次 Web `animate()` 调用打包后为 9.8 KB gzip，此前为 134 KB；一次原生调用在 iOS 上为 18.5 KB，在 Android 上为 17.2 KB，此前为 38.9 KB。`createWebRuntime()` 现在借助浏览器的动画引擎在一个小型核心上播放动画，其他每项能力都成为各自入口中的函数。页面用到的第一个入口会引入完整引擎，正在运动的元素从当前位置继续。在 NativeScript 上，每个构建只保留本平台的驱动。
+
+在 iPhone 17 Pro 上，200 行的 stagger 在 40 ms 后开始，在 POCO M3 Pro 上为 44 ms，而 RC.22 中分别为 77 和 113 ms。共享同一轨迹的行共享一条采样曲线和一个原生曲线对象。包体积以及交给原生代码的工作量都会在 CI 中检查。
+
+此版本会破坏以下代码：在 Web 运行时上调用功能方法、`runtime.sequence()` 或 `runtime.timeline()`，或者在 NativeScript 上未调用 `fullEngine()` 就使用分层、路径、`haptic` 选项或装饰属性。手机上的时间在实体设备上测得。其余验证在 CI 中通过模拟器、仿真器以及 Chromium、Firefox 和 WebKit 完成。
+
+[Web 核心与完整引擎](./web-runtime#full-engine) · [升级 Web 运行时](./web-runtime#upgrading) · [原生核心与完整引擎](./install#full-engine)
+
 ## 0.1.0-rc.22 — SwiftUI 页面与虚拟列表 {#rc-22}
 
 SwiftUI 新增无限播放、逐轨时间缩放和触感反馈。在 iOS 上，视图可以跟随设备倾斜或软件键盘移动。滚动页头可以触发刷新，共享导航可以从详情返回原来的列表行。iOS 和 macOS 均支持照片缩放、圆角命中区域、Metal 图像效果、MapKit 相机飞行和 SceneKit 属性。

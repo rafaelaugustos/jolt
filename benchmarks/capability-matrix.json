@@ -1,10 +1,10 @@
 {
   "baseline": {
-    "version": "0.1.0-rc.22",
-    "commit": "0b864db55e329af0f777e009f414eb540e0982f3",
-    "audited": "2026-12-03",
+    "version": "0.1.0-rc.23",
+    "commit": "a85353a4201ab19cbb4121737c80213ed2cf37c2",
+    "audited": "2026-12-13",
     "scope": "Runtime exports, WebRuntime and native/Web keyframe properties. Type-only exports and nested options still need behavioral conformance; inventory coverage does not prove full parity.",
-    "acceptanceScope": "Maintainer selected simulators/emulators only for this delivery on 2026-11-03. The RC.21 AppKit acceptance also used a physical Force Touch trackpad for magnification, rotation and the tactile pulse. RC.22 also covered physical iPhone tilt and Mac trackpad gestures, iOS Simulator VoiceOver, real AppKit and XAML windows, and virtual reorder across Chromium, Firefox and WebKit."
+    "acceptanceScope": "Maintainer selected simulators/emulators only for this delivery on 2026-11-03. The RC.21 AppKit acceptance also used a physical Force Touch trackpad for magnification, rotation and the tactile pulse. RC.22 also covered physical iPhone tilt and Mac trackpad gestures, iOS Simulator VoiceOver, real AppKit and XAML windows, and virtual reorder across Chromium, Firefox and WebKit. RC.23 measured bundle sizes with npm run size:check and stagger startup on a physical iPhone 17 Pro and POCO M3 Pro 5G; its Web and native suites ran in CI."
   },
   "inventory": {
     "modules": [
@@ -4831,6 +4831,19 @@
         "benchmarks/nitro/PlaybackUITests.swift",
         "benchmarks/web-runtime/runtime.spec.ts",
         "docs/guide/nitro.md"
+      ]
+    },
+    {
+      "id": "small-runtimes",
+      "issues": [629, 630, 631, 632, 642, 644],
+      "status": "accepted",
+      "limit": "The Web core plays finite and endless motion with WAAPI and linear() easings; layers, motion paths and morphing, gravity, shadows, elliptical corner radii, repeatDelay, haptics and motion values run on the full engine, which the first feature entry brings in. The native core leaves layers, motion paths, the haptic option and decorations to fullEngine(). Sizes are esbuild measurements; per-platform native sizes assume the bundler defines __ANDROID__, as NativeScript webpack does.",
+      "evidence": [
+        "src/web/core.ts",
+        "src/full-engine.ts",
+        "benchmarks/web-core/core.spec.ts",
+        "test/native-core.spec.ts",
+        "benchmarks/budgets.md"
       ]
     }
   ]

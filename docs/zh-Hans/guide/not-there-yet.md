@@ -1,6 +1,8 @@
 # 发布状态与限制 {#not-there-yet}
 
-[RC.22 — SwiftUI 页面与虚拟列表](./release-history#rc-22). 在 SwiftUI 懒加载列表或浏览器虚拟列表中，一次连续拖动即可把 1,000 行中的第一行移到最后。网页渐变支持无限旋转，退出的行会保留静态控件、内联 SVG 和生成文本。AppKit 和 Windows XAML 会在目标视图脱离窗口时暂停循环播放。
+[RC.23 — 更小的运行时](./release-history#rc-23)。一次 Web `animate()` 调用打包后为 9.8 KB gzip，一次原生调用在 iOS 上为 18.5 KB。Web 功能成为各自入口中的函数，NativeScript 上的分层、路径、触觉反馈和装饰属性需要 `fullEngine()`。在 iPhone 17 Pro 上，200 行的 stagger 在 40 ms 后开始。
+
+在 SwiftUI 懒加载列表或浏览器虚拟列表中，一次连续拖动即可把 1,000 行中的第一行移到最后。网页渐变支持无限旋转，退出的行会保留静态控件、内联 SVG 和生成文本。AppKit 和 Windows XAML 会在目标视图脱离窗口时暂停循环播放。 [RC.22](./release-history#rc-22)
 
 AppKit 和 Windows 现在可以让控件依次入场，为布局变化添加过渡，并用滚动位置或指针驱动动画。两个桌面入口都支持无限循环。 [RC.21](./release-history#rc-21)
 
@@ -32,7 +34,7 @@ RC.12 新增[指针存在状态、协调属性组、渲染活动与有界绘图]
 
 实体指针配件及 iPhone 静音开关仍待验收。#415 已采用获批的模拟器检查器开销测量；旧手机仍仅提供历史兼容性证据。延迟/PSS（#405、#406）仍是技术债务。这些结果不证明性能优势，也不证明应用 JavaScript 阻塞时仍可播放。
 
-**当前版本：0.1.0-rc.22。**包含[原生框架适配器](./frameworks)、[新增传感器来源](./device-sensors#vector-sources)、[移动键盘修复](./mobile-web)、[元素相对 Web 滚动区间](./web-support#element-range)、[原生着色器输入与 iOS 本地视频纹理](./image-effects)，以及 [Android 播放改进](./android-performance)。[安装版本一致的软件包](./install)并重新构建原生应用。
+**当前版本：0.1.0-rc.23。**包含[原生框架适配器](./frameworks)、[新增传感器来源](./device-sensors#vector-sources)、[移动键盘修复](./mobile-web)、[元素相对 Web 滚动区间](./web-support#element-range)、[原生着色器输入与 iOS 本地视频纹理](./image-effects)，以及 [Android 播放改进](./android-performance)。[安装版本一致的软件包](./install)并重新构建原生应用。
 
 **RC.10 新增：**[Web 渐变、加载与文字](./web-effects)、[粒子、模糊、形状与图像效果](./web-surfaces)、[键盘、面板、导航、物理与图标](./web-platforms)、[重力、触感、传感器、玻璃与按稳定标识返回缩略图](./web-parity)，以及原生 [Core ScrollView 页头](./scroll-header#retained-scrollview)和[已挂载行排序](./reorder#retained-rows)。请重新构建原生应用。Mavis 的采用工作单独进行。
 
@@ -44,7 +46,7 @@ RC.12 新增[指针存在状态、协调属性组、渲染活动与有界绘图]
 
 **自 RC.7 起：**[颜色、边框、连续绘制、真实尺寸、FLIP 与可定位场景](./web-visual)扩展此运行时。完整对等由 [#236](https://github.com/rafaelaugustos/jolt/issues/236) 跟踪。
 
-**本指南适用于 0.1.0-rc.22。** 原生功能保留各自文档中说明的平台限制，正式版验收仍在进行。自 0.1.0-rc.19 起，Web 入口不再是实验性功能，与原生入口一样处于候选发布阶段；发布并不表示 Mavis 集成完成，也不保证所有原生/Web API 完全一致。
+**本指南适用于 0.1.0-rc.23。** 原生功能保留各自文档中说明的平台限制，正式版验收仍在进行。自 0.1.0-rc.19 起，Web 入口不再是实验性功能，与原生入口一样处于候选发布阶段；发布并不表示 Mavis 集成完成，也不保证所有原生/Web API 完全一致。
 
 RC.6 包含[Web 连续动画](./web-dynamic)：数值、跟随弹簧及拖动/吸附，以及[数值映射、几何刷新和垂直滚动](./web-support)。
 
