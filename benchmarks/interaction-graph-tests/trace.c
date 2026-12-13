@@ -22,15 +22,15 @@ int main(void) {
         int input, flag;
         double dx, dy, vx, vy, seconds;
         switch (command[0]) {
-            case 'c': scanf("%d %d", &input, &flag); JoltGraphContact(graph, input, flag); break;
-            case 'b': scanf("%d", &input); JoltGraphBegin(graph, input); break;
-            case 'm': scanf("%d %lf %lf %lf %lf", &input, &dx, &dy, &vx, &vy); JoltGraphMove(graph, input, dx, dy, vx, vy); break;
-            case 'e': scanf("%d %lf %lf %d", &input, &vx, &vy, &flag); JoltGraphEnd(graph, input, vx, vy, flag); break;
-            case 'p': scanf("%d %d", &input, &flag); JoltGraphPress(graph, input, flag); break;
+            case 'c': if (scanf("%d %d", &input, &flag) != 2) return 1; JoltGraphContact(graph, input, flag); break;
+            case 'b': if (scanf("%d", &input) != 1) return 1; JoltGraphBegin(graph, input); break;
+            case 'm': if (scanf("%d %lf %lf %lf %lf", &input, &dx, &dy, &vx, &vy) != 5) return 1; JoltGraphMove(graph, input, dx, dy, vx, vy); break;
+            case 'e': if (scanf("%d %lf %lf %d", &input, &vx, &vy, &flag) != 4) return 1; JoltGraphEnd(graph, input, vx, vy, flag); break;
+            case 'p': if (scanf("%d %d", &input, &flag) != 2) return 1; JoltGraphPress(graph, input, flag); break;
             case 'x': JoltGraphCancel(graph); break;
-            case 'r': scanf("%d", &flag); graph->reduced = flag; break;
+            case 'r': if (scanf("%d", &flag) != 1) return 1; graph->reduced = flag; break;
             case 's': {
-                scanf("%lf", &seconds);
+                if (scanf("%lf", &seconds) != 1) return 1;
                 int moving = JoltGraphStep(graph, seconds);
                 events(graph);
                 printf("S %d %ld", moving, graph->frames);
