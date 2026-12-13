@@ -25,7 +25,7 @@
     "./glass": 1600,
     "./web": 14900,
     "./web/blur": 35000,
-    "./web/bottom-sheet": 55600,
+    "./web/bottom-sheet": 55700,
     "./web/diagnostics": 33100,
     "./web/effects": 47100,
     "./web/engine": 32400,
@@ -86,7 +86,7 @@
     "web-react": 11300,
     "web-scroll": 46700,
     "web-sequence": 12100,
-    "web-sheet": 61900,
+    "web-sheet": 62000,
     "web-values": 44100,
     "web-vue": 11800
   },

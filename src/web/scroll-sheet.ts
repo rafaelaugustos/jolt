@@ -518,6 +518,7 @@ export function createScrollSheet(
     mouse = mouseScrolling(panel, axis, {
       accepts: (event) => !held && point !== null && !inputChild(event, panel),
       begin: () => hostStyles.set('scroll-snap-type', 'none'),
+      measure: remeasure,
       release: (offset, velocity) => {
         const next =
           releaseStop(geometry, geometry.closedY - offset, -velocity, dismissible)

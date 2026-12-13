@@ -570,6 +570,8 @@ export function mouseScrolling(
     accepts(event: PointerEvent): boolean
     begin(): void
     release(offset: number, velocity: number): void
+    /** Applies a layout change the observers have not reported yet, before a release. */
+    measure?(): void
     threshold?: number
   },
 ) {
@@ -619,6 +621,8 @@ export function mouseScrolling(
   }
   const up = (event: PointerEvent) => {
     if (!drag || event.pointerId !== drag.id) return
+    if (drag.moving) options.measure?.()
+    if (!drag) return
     const finished = drag
     drag = undefined
     if (surface.hasPointerCapture(event.pointerId))
@@ -667,7 +671,8 @@ export function mouseScrolling(
       if (!drag?.moving) return
       drag.start += delta
       for (const sample of drag.samples) sample.offset += delta
-      axis.write(Math.min(axis.max, Math.max(0, axis.read() + delta)))
+      const offset = drag.samples.at(-1)?.offset ?? axis.read() + delta
+      axis.write(Math.min(axis.max, Math.max(0, offset)))
     },
     dispose() {
       if (drag && surface.hasPointerCapture(drag.id))
