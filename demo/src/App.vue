@@ -6,6 +6,8 @@ import Playground from './components/Playground.vue'
 import ImageLab from './components/ImageLab.vue'
 import DragLab from './components/DragLab.vue'
 import DragValues from './components/DragValues.vue'
+import PredictionLab from './components/PredictionLab.vue'
+import FrameRateLab from './components/FrameRateLab.vue'
 import PlaybackLab from './components/PlaybackLab.vue'
 import BackgroundPlayback from './components/BackgroundPlayback.vue'
 import LayoutLab from './components/LayoutLab.vue'
@@ -38,6 +40,8 @@ const playground = ref(false)
 const imageLab = ref(false)
 const dragLab = ref(false)
 const dragValues = ref(false)
+const predictionLab = ref(false)
+const frameRateLab = ref(false)
 const layoutLab = ref(false)
 const playbackLab = ref(false)
 const hapticsLab = ref(false)
@@ -74,6 +78,8 @@ onLaunch(() => {
   imageLab.value = launchArgument('image-lab') !== undefined
   dragLab.value = launchArgument('drag-lab') !== undefined
   dragValues.value = launchArgument('drag-values') !== undefined
+  predictionLab.value = launchArgument('prediction-lab') !== undefined
+  frameRateLab.value = launchArgument('frame-rate-lab') !== undefined
   playbackLab.value = launchArgument('playback-lab') !== undefined
   hapticsLab.value = launchArgument('haptics-lab') !== undefined
   gradientValues.value = launchArgument('gradient-values') !== undefined
@@ -118,6 +124,8 @@ function backToPlayground() {
   imageLab.value = false
   dragLab.value = false
   dragValues.value = false
+  predictionLab.value = false
+  frameRateLab.value = false
   layoutLab.value = false
   playbackLab.value = false
   sceneLighting.value = false
@@ -188,12 +196,16 @@ defineExpose({ assistant })
       <LayoutLab v-else-if="launched && layoutLab" @back="backToPlayground" />
       <DragLab v-else-if="launched && dragLab" @back="backToPlayground" />
       <DragValues v-else-if="launched && dragValues" @back="backToPlayground" />
+      <PredictionLab v-else-if="launched && predictionLab" @back="backToPlayground" />
+      <FrameRateLab v-else-if="launched && frameRateLab" @back="backToPlayground" />
       <ImageLab v-else-if="launched && imageLab" @back="backToPlayground" />
       <Playground
         v-else-if="launched && playground"
         @imageLab="imageLab = true"
         @dragLab="dragLab = true"
         @dragValues="dragValues = true"
+        @predictionLab="predictionLab = true"
+        @frameRateLab="frameRateLab = true"
         @layoutLab="layoutLab = true"
         @sizeLab="sizeLab = true"
         @liveSprings="liveSprings = true"

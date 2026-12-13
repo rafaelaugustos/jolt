@@ -34,6 +34,8 @@ onLaunch(() => {
     'image-lab',
     'drag-lab',
     'drag-values',
+    'prediction-lab',
+    'frame-rate-lab',
     'layout-lab',
     'playback-lab',
     'haptics-lab',

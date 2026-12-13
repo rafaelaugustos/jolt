@@ -4,6 +4,8 @@
 <dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
 	<key>NSMotionUsageDescription</key>
 	<string>Jolt uses device motion to tilt the preview and move its light as you move your phone.</string>
 	<key>CFBundleDevelopmentRegion</key>
