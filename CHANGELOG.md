@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.1.0-rc.25 (2026-12-13)
+
+- Give a native-scrolling sheet's panel the height of its largest stop again. In 0.1.0-rc.24 the panel only had a minimum height, so content limited to it with `max-height: 100%` grew to its natural height and a scrolling body inside it never scrolled. A `'content'` stop measures its content in full, and grows with content bounded by the panel after `remeasure()` (#666).
+- Keep a gesture-driven Web sheet created in a hidden host, such as a closed `<dialog>` or a `display: none` container. The runtime no longer disposes it at the next document change, and it enters with motion when the host appears (#655, #659).
+- Cache Gradle dependencies and resolve Maven Central through Google's mirror in the Android CI jobs, and scroll the macOS SwiftUI panel test back by the distance it moved (#660, #665).
+
 ## 0.1.0-rc.24 (2026-12-13)
 
 - Compile static motion while the app builds. `@rafaelaugusto/jolt/vite` and `@rafaelaugusto/jolt/webpack` turn `v-motion` directives into CSS and static `animate()` calls into a 2.5 KB executor from `@rafaelaugusto/jolt/web/compiled`; dynamic calls keep the runtime. On NativeScript the webpack plugin embeds curve tables that `@rafaelaugusto/jolt/compiled` registers at startup, so static presets are not sampled in the app (#633, #634).
