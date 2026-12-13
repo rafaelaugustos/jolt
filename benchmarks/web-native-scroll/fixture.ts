@@ -32,6 +32,7 @@ type Settings = {
   reducedMotion?: 'user' | 'always' | 'never'
   rtl?: boolean
   extra?: boolean
+  defaultExecution?: boolean
 }
 let runtime: WebRuntime = createWebRuntime(document, { reducedMotion: 'never' })
 let pair: WebBottomSheet[] = []
@@ -79,6 +80,7 @@ function boot(mode: Mode, settings: Settings = {}) {
         status.textContent = `${sheet?.execution} · ${point ?? 'closed'} · ${cause}`
       },
       onDismiss: (cause) => changes.push(['dismiss', cause]),
+      ...(settings.defaultExecution ? {} : { execution: 'auto' as const }),
       ...settings.sheet,
     })
     status.textContent = `${sheet.execution} · closed`

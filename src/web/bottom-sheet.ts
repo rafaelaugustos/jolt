@@ -48,8 +48,8 @@ export interface WebBottomSheetOptions {
     value?: (point: SheetSnap | null) => string | undefined
   }
   /**
-   * `scroll` runs the sheet on the browser's own scrolling, snap points and scroll
-   * timelines; `gestures` follows pointers from script. `auto`, the default, picks
+   * `gestures`, the default, follows pointers from script; `scroll` runs the sheet on
+   * the browser's own scrolling, snap points and scroll timelines. `auto` picks
    * `scroll` where scroll-driven animations exist and the host holds only the panel
    * and backdrop.
    */
@@ -81,7 +81,7 @@ export function createBottomSheet(
   const setup = sheetSetup(panel, options, host)
   if (
     options.execution === 'scroll' ||
-    (options.execution !== 'gestures' && scrollSheetAvailable(panel, options, setup.view))
+    (options.execution === 'auto' && scrollSheetAvailable(panel, options, setup.view))
   )
     return createScrollSheet(panel, options, host, setup)
   const { view, snaps, opacity, safeTop, safeBottom, labels } = setup

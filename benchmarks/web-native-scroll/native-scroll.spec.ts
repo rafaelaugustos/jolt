@@ -14,7 +14,7 @@ const height = (page: Page) =>
 const changes = (page: Page) => page.evaluate(() => window.fixture.changes as unknown[][])
 const scrollTimelines = (name: string) => name !== 'firefox'
 
-test('sheet runs on native scrolling where scroll timelines exist', async ({
+test('an auto sheet runs on native scrolling where scroll timelines exist', async ({
   page,
   browserName,
 }) => {
@@ -23,6 +23,8 @@ test('sheet runs on native scrolling where scroll timelines exist', async ({
     scrollTimelines(browserName) ? 'scroll' : 'gestures',
   )
   await boot(page, 'sheet', { sheet: { execution: 'gestures' } })
+  expect(await page.evaluate(() => window.fixture.sheet.execution)).toBe('gestures')
+  await boot(page, 'sheet', { defaultExecution: true })
   expect(await page.evaluate(() => window.fixture.sheet.execution)).toBe('gestures')
   await boot(page, 'sheet', { extra: true })
   expect(await page.evaluate(() => window.fixture.sheet.execution)).toBe('gestures')
