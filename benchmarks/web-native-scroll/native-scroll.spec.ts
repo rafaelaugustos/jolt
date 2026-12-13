@@ -344,34 +344,252 @@ test('a sheet enters with motion when focus moves into it as it opens', async ({
   expect(await changes(page)).toEqual([['change', 160, 'program']])
 })
 
+type Sample = [height: number, shown: number, visible: boolean, frame: boolean]
+const appear = (page: Page, host: 'stage' | 'dialog', open = true) =>
+  page.evaluate(
+    ([host, open]) =>
+      new Promise<Sample[]>((done) => {
+        const stage = document.getElementById('stage')!,
+          panel = document.getElementById('sheet')!
+        const samples: Sample[] = []
+        const sample = (frame: boolean) =>
+          samples.push([
+            Math.round(window.fixture.sheet.visibleHeight),
+            Math.round(
+              stage.getBoundingClientRect().bottom - panel.getBoundingClientRect().top,
+            ),
+            getComputedStyle(panel).visibility === 'visible',
+            frame,
+          ])
+        const observer = new ResizeObserver(() => sample(false))
+        observer.observe(stage)
+        if (host === 'dialog')
+          (document.getElementById('dialog') as HTMLDialogElement).showModal()
+        else stage.style.display = ''
+        if (open) window.fixture.sheet.open()
+        let left = 40
+        const next = () => {
+          sample(true)
+          if (--left) requestAnimationFrame(next)
+          else {
+            observer.disconnect()
+            done(samples)
+          }
+        }
+        requestAnimationFrame(next)
+      }),
+    [host, open] as const,
+  )
+const painted = (samples: Sample[]) =>
+  samples.filter(([, , , frame], i) => !frame || samples[i + 1]?.[3] !== false)
+const expectEntrance = async (page: Page, samples: Sample[]) => {
+  const heights = samples.filter(([, , , frame]) => frame).map(([height]) => height)
+  if ((await page.evaluate(() => window.fixture.sheet.execution)) === 'scroll') {
+    expect(heights[0], String(heights)).toBeLessThan(40)
+    expect(
+      heights.filter((value) => value > 40 && value < 200).length,
+      String(heights),
+    ).toBeGreaterThan(0)
+  } else {
+    // The spring advances with elapsed time, so a late frame lands further along.
+    const shown = painted(samples).filter(([, , visible]) => visible)
+    expect(
+      shown.filter(
+        ([height, at], i) => at > height + 2 || (i > 0 && at < shown[i - 1]![1] - 2),
+      ),
+      JSON.stringify(samples),
+    ).toEqual([])
+    expect(
+      shown.some(([, at]) => at > 2 && at < 238),
+      JSON.stringify(samples),
+    ).toBe(true)
+  }
+  await expect.poll(() => height(page)).toBe(240)
+  expect(await changes(page)).toEqual([['change', 'content', 'program']])
+}
+const reported = (page: Page) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(String(error)))
+  return errors
+}
+const mutate = (page: Page) =>
+  page.evaluate(async () => {
+    const frame = () => new Promise(requestAnimationFrame)
+    const note = document.createElement('p')
+    document.body.append(note)
+    await frame()
+    note.hidden = true
+    note.setAttribute('aria-busy', 'true')
+    await frame()
+    note.remove()
+    await frame()
+    await frame()
+  })
+
 test('a sheet made in a hidden host enters with motion as the host appears', async ({
   page,
   browserName,
 }) => {
   test.skip(!scrollTimelines(browserName), 'Firefox keeps the gesture sheet')
   await boot(page, 'sheet', { hidden: true, fitted: true })
-  const heights = await page.evaluate(
-    () =>
-      new Promise<number[]>((done) => {
-        document.getElementById('stage')!.style.display = ''
-        window.fixture.sheet.open()
-        const seen: number[] = []
-        const sample = () => {
-          seen.push(Math.round(window.fixture.sheet.visibleHeight))
-          if (seen.length < 40) requestAnimationFrame(sample)
-          else done(seen)
-        }
-        requestAnimationFrame(sample)
-      }),
-  )
-  expect(heights[0], String(heights)).toBeLessThan(40)
-  expect(
-    heights.filter((value) => value > 40 && value < 200).length,
-    String(heights),
-  ).toBeGreaterThan(0)
-  await expect.poll(() => height(page)).toBe(240)
-  expect(await changes(page)).toEqual([['change', 'content', 'program']])
+  await expectEntrance(page, await appear(page, 'stage'))
 })
+
+test('a gesture sheet made in a hidden host stays through document changes and enters as the host appears', async ({
+  page,
+}) => {
+  const errors = reported(page)
+  await boot(page, 'sheet', {
+    hidden: true,
+    fitted: true,
+    sheet: { execution: 'gestures' },
+  })
+  expect(
+    await page.evaluate(() => {
+      const field = document.getElementById('field')!
+      window.fixture.runtime.set(field, { x: 4 })
+      return field.style.transform
+    }),
+  ).toContain('translate(4px')
+  await mutate(page)
+  expect(
+    await page.evaluate(() => [
+      window.fixture.sheet.execution,
+      window.fixture.sheet.disposed,
+      document.getElementById('handle')!.getAttribute('role'),
+      document.getElementById('field')!.style.transform,
+    ]),
+  ).toEqual(['gestures', false, 'slider', ''])
+  await expectEntrance(page, await appear(page, 'stage'))
+  expect(errors).toEqual([])
+})
+
+for (const execution of ['gestures', 'auto'] as const)
+  test(`a closed dialog keeps its ${execution} sheet through document changes and enters it as it opens`, async ({
+    page,
+  }) => {
+    const errors = reported(page)
+    await boot(page, 'sheet', { dialog: true, fitted: true, sheet: { execution } })
+    await mutate(page)
+    expect(await page.evaluate(() => window.fixture.sheet.disposed)).toBe(false)
+    await expectEntrance(page, await appear(page, 'dialog'))
+    expect(errors).toEqual([])
+  })
+
+test('a gesture sheet opened in a hidden host enters as the host appears', async ({
+  page,
+}) => {
+  const errors = reported(page)
+  await boot(page, 'sheet', {
+    hidden: true,
+    fitted: true,
+    sheet: { execution: 'gestures' },
+  })
+  expect(
+    await page.evaluate(() => {
+      window.fixture.sheet.open()
+      return [window.fixture.sheet.snapPoint, window.fixture.sheet.visibleHeight]
+    }),
+  ).toEqual(['content', 0])
+  await mutate(page)
+  await expectEntrance(page, await appear(page, 'stage', false))
+  expect(errors).toEqual([])
+})
+
+test('a gesture sheet keeps its stop while its dialog closes and reopens', async ({
+  page,
+}) => {
+  const errors = reported(page)
+  await boot(page, 'sheet', {
+    dialog: true,
+    fitted: true,
+    sheet: { execution: 'gestures' },
+  })
+  const interrupted = await page.evaluate(async () => {
+    const dialog = document.getElementById('dialog') as HTMLDialogElement
+    dialog.showModal()
+    window.fixture.sheet.open()
+    for (let frame = 0; frame < 60 && !window.fixture.sheet.visibleHeight; frame++)
+      await new Promise(requestAnimationFrame)
+    dialog.close()
+    return window.fixture.sheet.visibleHeight
+  })
+  expect(interrupted).toBeGreaterThan(0)
+  expect(interrupted).toBeLessThan(240)
+  await mutate(page)
+  expect(
+    await page.evaluate(() => [
+      window.fixture.sheet.disposed,
+      window.fixture.sheet.snapPoint,
+      Math.round(window.fixture.sheet.visibleHeight),
+    ]),
+  ).toEqual([false, 'content', 240])
+  const samples = await appear(page, 'dialog', false)
+  expect(
+    samples.filter(
+      ([height, shown, visible]) =>
+        height !== 240 || !visible || Math.abs(shown - 240) > 2,
+    ),
+    JSON.stringify(samples),
+  ).toEqual([])
+  expect(
+    await page.evaluate(() => {
+      ;(document.getElementById('dialog') as HTMLDialogElement).close()
+      window.fixture.sheet.dismiss()
+      return [
+        window.fixture.sheet.visibleHeight,
+        getComputedStyle(document.getElementById('sheet')!).visibility,
+      ]
+    }),
+  ).toEqual([0, 'hidden'])
+  expect(await changes(page)).toEqual([
+    ['change', 'content', 'program'],
+    ['change', null, 'program'],
+    ['dismiss', 'program'],
+  ])
+  expect(errors).toEqual([])
+})
+
+for (const [change, title] of [
+  ['panel', 'its panel leaves the document'],
+  ['host', 'its host leaves the document'],
+  ['parent', 'its panel moves to another parent'],
+  ['own', 'its panel itself is hidden'],
+  ['style', "another writer takes its panel's position"],
+  ['runtime', 'its runtime is disposed'],
+] as const)
+  test(`a gesture sheet in a hidden host still ends when ${title}`, async ({ page }) => {
+    const errors = reported(page)
+    await boot(page, 'sheet', {
+      hidden: true,
+      fitted: true,
+      sheet: { execution: 'gestures' },
+    })
+    expect(
+      await page.evaluate(async (change) => {
+        const fixture = window.fixture,
+          panel = fixture.el('sheet'),
+          handle = fixture.el('handle')
+        if (change === 'panel') panel.remove()
+        else if (change === 'host') fixture.el('stage').remove()
+        else if (change === 'parent') {
+          const other = document.createElement('div')
+          other.hidden = true
+          document.body.append(other)
+          other.append(panel)
+        } else if (change === 'own') panel.style.display = 'none'
+        else if (change === 'style') panel.style.position = 'relative'
+        else fixture.runtime.dispose()
+        for (let frame = 0; frame < 3; frame++) await new Promise(requestAnimationFrame)
+        return [
+          fixture.sheet.disposed,
+          handle.getAttribute('role'),
+          panel.style.visibility,
+        ]
+      }, change),
+    ).toEqual([true, null, ''])
+    expect(errors).toEqual([])
+  })
 
 for (const moment of ['during a mouse drag', 'as a drag settles'] as const)
   test(`a resize ${moment} keeps the sheet on its open stop`, async ({

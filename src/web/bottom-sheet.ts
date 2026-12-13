@@ -94,7 +94,9 @@ export function createBottomSheet(
     contactOwnsSnap = false,
     point: SheetSnap | null = null,
     wasOpen = false,
-    closeCause: SheetChangeCause = 'program'
+    closeCause: SheetChangeCause = 'program',
+    fresh = false,
+    entering = false
   let focus: HTMLElement | undefined, gesture: WebGestures | undefined
   let binding: ReturnType<HostFeatures['bindLayer']> | undefined
   const keyboard = createKeyboardSubscription(() => {
@@ -114,6 +116,18 @@ export function createBottomSheet(
     )
   }
   let geometry = measure()
+  const shown = () => options.host.getClientRects().length > 0
+  const intact = () =>
+    !ended &&
+    panel.isConnected &&
+    options.host.isConnected &&
+    panel.parentElement === options.host &&
+    styles.owns() &&
+    !!binding?.owns()
+  const rest = () =>
+    entering || point === null
+      ? geometry.closedY
+      : geometry.stops.find((s) => s.point === point)!.y
   const bounds = () => ({
     left: 0,
     right: 0,
@@ -166,55 +180,64 @@ export function createBottomSheet(
       }
     }
   }
+  /**
+   * Without a box, as in a closed dialog, the host has nothing to measure or show: calls
+   * take effect at once, and an opening sheet enters once the host appears.
+   */
   const move = (next: SheetSnap | null, cause: SheetChangeCause, immediate = false) => {
     if (ended) return
-    const stop = next === null ? undefined : geometry.stops.find((s) => s.point === next)
-    if (next !== null && !stop) throw new RangeError('Unknown sheet snap point.')
-    if (next !== null && point === null) {
+    const visible = shown()
+    if (visible && !fresh) remeasure()
+    if (ended) return
+    if (next !== null && !geometry.stops.some((s) => s.point === next))
+      throw new RangeError('Unknown sheet snap point.')
+    const opening = next !== null && point === null
+    if (opening) {
       focus =
         options.returnFocus ??
         (host.document.activeElement instanceof view.HTMLElement
           ? host.document.activeElement
           : undefined)
       wasOpen = true
-      styles.set('visibility', 'visible')
+      if (visible) styles.set('visibility', 'visible')
     }
     const changed = point !== next
     if (next === null && point !== null) closeCause = cause
     point = next
-    if (immediate) {
-      gesture?.jumpTo({ y: stop?.y ?? geometry.closedY })
-      settled()
-    } else {
+    entering = next !== null && (opening ? !visible : entering)
+    const now = immediate || !visible
+    if (now) gesture?.jumpTo({ y: rest() })
+    else {
       // settleTo cancels the current recognizer synchronously. A programmatic
       // target or an admitted drag release already owns this settlement.
       contactOwnsSnap = false
-      gesture?.settleTo({ y: stop?.y ?? geometry.closedY })
+      gesture?.settleTo({ y: rest() })
     }
     display()
     if (changed) callback(() => options.onChange?.(next, cause))
+    if (now) settled()
+  }
+  /** The binding paints the closed panel on the next frame; show it on that frame. */
+  const reveal = {
+    write() {
+      if (!ended && point !== null) styles.set('visibility', 'visible')
+    },
   }
   function finishContact() {
     if (!contactOwnsSnap || ended || held || !gesture || gesture.contacts) return
     contactOwnsSnap = false
     // A tap or losing recognizer can stop the spring without ever starting
     // a drag. Resolve the current snap against the latest measurements.
-    const stop = geometry.stops.find((s) => s.point === point)
-    if (gesture.y.get() !== (stop?.y ?? geometry.closedY) || (point === null && wasOpen))
-      move(point, 'drag')
+    if (gesture.y.get() !== rest() || (point === null && wasOpen)) move(point, 'drag')
   }
   function remeasure() {
     if (ended) return
-    if (
-      !panel.isConnected ||
-      !options.host.isConnected ||
-      panel.parentElement !== options.host ||
-      !styles.owns() ||
-      (binding && !binding.owns())
-    ) {
+    if (!intact()) {
       dispose()
       return
     }
+    fresh = shown()
+    if (!fresh) return
     const next = measure()
     const changed = JSON.stringify(next) !== JSON.stringify(geometry)
     geometry = next
@@ -223,13 +246,20 @@ export function createBottomSheet(
     styles.set('height', `${geometry.height + geometry.extension}px`)
     if (changed) gesture?.updateBounds(bounds())
     attr('aria-valuemax', String(Math.round(geometry.height)))
-    if (changed) move(point, 'program', true)
+    if (entering) {
+      entering = false
+      styles.set('visibility', 'hidden')
+      gesture?.jumpTo({ y: geometry.closedY })
+      move(point, 'program')
+      host.scheduler.add(reveal)
+    } else if (changed) move(point, 'program', true)
     else display()
   }
   function dispose() {
     if (ended) return
     ended = true
     keyboard.dispose()
+    host.scheduler.remove(reveal)
     // Restore geometry while the binding still owns its geometry lease.
     styles.restore()
     binding?.dispose()
@@ -299,6 +329,7 @@ export function createBottomSheet(
       if (!ended) move(point, 'program')
     },
     dispose,
+    retainUnrendered: intact,
   }
   try {
     off.push(effectOwnership(panel, 'sheet', host, dispose))
@@ -356,7 +387,10 @@ export function createBottomSheet(
     off.push(
       () => observer.disconnect(),
       host.register(panel, control, () => {
-        if (!styles.owns() || !binding?.owns() || !panel.isConnected) dispose()
+        if (!intact()) dispose()
+        // Hiding the host cancels the recognizer's spring; finish it where it was going.
+        else if (!shown() && gesture && gesture.y.get() !== rest())
+          move(point, 'program', true)
       }),
     )
     remeasure()
