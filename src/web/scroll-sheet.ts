@@ -587,11 +587,26 @@ export function createScrollSheet(
         if (bindings) layout()
       }),
     )
-    const observer = new view.ResizeObserver(remeasure)
+    /**
+     * The panel's new height can resize the content again, inside the observation that
+     * reported it, so a content change remeasures on the next frame.
+     */
+    let frame = 0
+    const observer = new view.ResizeObserver((entries) => {
+      if (entries.some((entry) => entry.target === scroller)) remeasure()
+      else
+        frame ||= view.requestAnimationFrame(() => {
+          frame = 0
+          remeasure()
+        })
+    })
     observer.observe(scroller)
     if (options.content) observer.observe(options.content)
     off.push(
-      () => observer.disconnect(),
+      () => {
+        observer.disconnect()
+        view.cancelAnimationFrame(frame)
+      },
       host.register(panel, control, () => {
         if (!styles.owns() || !hostStyles.owns() || !panel.isConnected) dispose()
       }),
