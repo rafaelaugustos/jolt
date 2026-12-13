@@ -1,11 +1,18 @@
 import { clampDecoration, isDecorationProperty } from './decoration.js'
-import { isBuiltinEasing, linear, type EasingFunction } from './easing.js'
+import {
+  bezierOf,
+  easingName,
+  isBuiltinEasing,
+  linear,
+  type EasingFunction,
+} from './easing.js'
 import { sampleCurve, type SampledCurve } from './sampling.js'
+import { curveTable, curveTableUse, type CurveTable } from './curve-tables.js'
 import { solveDecay } from './decay.js'
 import { solveGravity } from './gravity.js'
 import { solveDragRelease } from './drag-physics.js'
 import { precision, type Property } from './properties.js'
-import { solveSpring, springPhysics } from './spring.js'
+import { solveSpring, springPhysics, springTrajectory } from './spring.js'
 import type { Curve, RepeatDelayRange, ResolvedTransition } from './transition.js'
 import { colorMixer, isColorProperty, type ColorProperty } from './color.js'
 
@@ -101,6 +108,88 @@ function motionKey(
   return shape === undefined ? undefined : `${property}|${slowdown}|${keyframes}|${shape}`
 }
 
+const stableEasing = (ease: EasingFunction) =>
+  ease === linear ? 'linear' : (easingName(ease) ?? bezierOf(ease)?.join(' '))
+
+/** The same inputs as `motionKey`, named so that a build and the app agree on them. */
+export function curveTableKey(
+  property: Property,
+  keyframes: readonly number[],
+  curve: Curve,
+  velocity: number,
+  slowdown: number,
+) {
+  let shape: string | undefined
+  if (curve.type === 'spring') {
+    const { stiffness, damping, mass } = curve.physics
+    shape = `s${stiffness};${damping};${mass};${curve.velocity ?? velocity}`
+  } else if (curve.type === 'tween' && (!curve.track || curve.track === linear)) {
+    const eases = curve.ease.map((ease) => stableEasing(ease))
+    if (!eases.includes(undefined))
+      shape = `t${curve.duration};${eases.join(',')};${curve.times ?? ''}`
+  }
+  return shape === undefined ? undefined : `${property}|${slowdown}|${keyframes}|${shape}`
+}
+
+function tabled(
+  property: Property,
+  keyframes: readonly number[],
+  curve: Curve,
+  velocity: number,
+  slowdown: number,
+): Motion | undefined {
+  const key = curveTableKey(property, keyframes, curve, velocity, slowdown)
+  const table = key === undefined ? undefined : curveTable(key)
+  if (!table) return undefined
+  const [, duration, arrival, times, values] = table
+  const base = duration / slowdown
+  let motion: Motion
+  if (curve.type === 'spring') {
+    const to = keyframes[1]!
+    const trajectory = springTrajectory(
+      curve.physics,
+      keyframes[0]!,
+      to,
+      curve.velocity ?? velocity * slowdown,
+    )
+    motion = {
+      duration: base,
+      times: times as number[],
+      values: values as number[],
+      position: (time) => (time >= base ? to : trajectory.position(time)),
+      velocity: (time) => (time >= base ? 0 : trajectory.velocity(time)),
+    }
+  } else if (curve.type === 'tween') {
+    motion = tween(property, keyframes, curve, slowdown, table)
+  } else return undefined
+  curveTableUse.hits++
+  return { ...slow(motion, slowdown), arrival }
+}
+
+/** What a build step registers so that `createTrack` skips sampling these inputs. */
+export function sampleCurveTable(
+  property: Property,
+  keyframes: readonly number[],
+  transition: ResolvedTransition,
+  velocity: number,
+  settings: Readonly<CompilationSettings>,
+): CurveTable | undefined {
+  const { curve } = transition
+  const slowdown = 1 / settings.timeScale
+  if (isColorProperty(property)) return undefined
+  if (property !== 'opacity' && settings.reducedMotion) return undefined
+  const key = curveTableKey(property, keyframes, curve, velocity, slowdown)
+  if (key === undefined || keyframes.length < 2) return undefined
+  if (curve.type === 'spring' && keyframes.length !== 2) return undefined
+  const motion = slow(
+    curve.type === 'spring'
+      ? spring(property, keyframes, curve, velocity * slowdown, slowdown)
+      : tween(property, keyframes, curve as Extract<Curve, { type: 'tween' }>, slowdown),
+    slowdown,
+  )
+  return [key, motion.duration, sharedArrival(motion), motion.times, motion.values]
+}
+
 function sharedMotion(key: string) {
   const motion = motions.get(key)
   if (motion) {
@@ -148,18 +237,20 @@ export function createTrack(
   const key = motionKey(property, keyframes, curve, velocity, slowdown)
   let played = key === undefined ? undefined : sharedMotion(key)
   if (!played) {
-    played = slow(
-      curve.type === 'spring'
-        ? spring(property, keyframes, curve, velocity * slowdown, slowdown)
-        : curve.type === 'drag'
-          ? dragMotion(property, keyframes[0]!, curve, slowdown)
-          : curve.type === 'decay'
-            ? decay(property, keyframes[0]!, curve, slowdown)
-            : curve.type === 'gravity'
-              ? gravity(property, keyframes, curve, velocity * slowdown, slowdown)
-              : tween(property, keyframes, curve, slowdown),
-      slowdown,
-    )
+    played =
+      tabled(property, keyframes, curve, velocity, slowdown) ??
+      slow(
+        curve.type === 'spring'
+          ? spring(property, keyframes, curve, velocity * slowdown, slowdown)
+          : curve.type === 'drag'
+            ? dragMotion(property, keyframes[0]!, curve, slowdown)
+            : curve.type === 'decay'
+              ? decay(property, keyframes[0]!, curve, slowdown)
+              : curve.type === 'gravity'
+                ? gravity(property, keyframes, curve, velocity * slowdown, slowdown)
+                : tween(property, keyframes, curve, slowdown),
+        slowdown,
+      )
     if (key !== undefined) shareMotion(key, played)
   }
   const { motion, repeat, reverse } = pauseBetweenRepeats(
@@ -600,6 +691,7 @@ function tween(
   keyframes: readonly number[],
   curve: Extract<Curve, { type: 'tween' }>,
   density: number,
+  table?: CurveTable,
 ): Motion {
   if (curve.track && curve.track !== linear)
     return easedTrack(property, keyframes, curve, density)
@@ -617,6 +709,15 @@ function tween(
     return from + (keyframes[i + 1]! - from) * ease[i]!(local)
   }
 
+  const velocity = (time: number) => (position(time + 0.5) - position(time - 0.5)) * 1000
+  if (table)
+    return {
+      duration,
+      position,
+      velocity,
+      times: table[3] as number[],
+      values: table[4] as number[],
+    }
   const times = [0]
   const values = [keyframes[0]!]
   let sampling: SampledCurve['sampling'] | undefined
@@ -661,14 +762,7 @@ function tween(
     }
   }
 
-  return {
-    duration,
-    position,
-    velocity: (time) => (position(time + 0.5) - position(time - 0.5)) * 1000,
-    times,
-    values,
-    sampling,
-  }
+  return { duration, position, velocity, times, values, sampling }
 }
 
 /** One easing over the whole timeline, retaining crossings of piecewise keyframe seams. */

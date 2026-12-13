@@ -791,6 +791,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jjks1s1">JJKS1S1</span> | Unsupported animateSize option "…"; repeat and seek are not supported. |
 | <span id="jjmenu1">JJMENU1</span> | Audio cues require a same-origin asset URL or local blob URL. |
 | <span id="jjmhhlu">JJMHHLU</span> | Expected spring options. |
+| <span id="jjna7qx">JJNA7QX</span> | Invalid curve table "…". |
 | <span id="jjpmne1">JJPMNE1</span> | Unknown roll direction. |
 | <span id="jjpz3mb">JJPZ3MB</span> | Snap needs 1–8 distinct points. |
 | <span id="jjqdqba">JJQDQBA</span> | Unknown physics body. |
@@ -1389,6 +1390,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jzfeqmk">JZFEQMK</span> | Expected a trace object. |
 | <span id="jzfp38u">JZFP38U</span> | Wait for scrollHeader to be ready. |
 | <span id="jzhywrz">JZHYWRZ</span> | Expected numeric keyframes. |
+| <span id="jzjl99l">JZJL99L</span> | Expected a list of curve tables. |
 | <span id="jzjvn3l">JZJVN3L</span> | Property group was disposed. |
 | <span id="jzkg8c0">JZKG8C0</span> | A layout mutation must be synchronous. |
 | <span id="jzmt88t">JZMT88T</span> | Unknown or disposed AppKit motion state. |
