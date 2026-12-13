@@ -11,6 +11,14 @@ await mkdir(output, { recursive: true })
 const failures = []
 const evidence = []
 
+// The playground hydrates when it nears the viewport, so the home page loads its motion later.
+async function homeReady(page) {
+  await expect(page.locator('.hero-art[data-motion-ready="true"]')).toHaveCount(1)
+  await page.locator('#playground').scrollIntoViewIfNeeded()
+  await expect(page.locator('[data-motion-ready="true"]')).toHaveCount(2)
+  await page.evaluate(() => window.scrollTo(0, 0))
+}
+
 async function waitForHydration(page) {
   // RecipeDetail is an async component, so the root app can mount before its
   // server-rendered copy buttons acquire their handlers.
@@ -64,7 +72,11 @@ for (const [name, engine] of [
   })
   try {
     await page.goto(base)
-    await expect(page.locator('[data-motion-ready="true"]')).toHaveCount(2)
+    await expect(page.locator('#playground')).toHaveAttribute(
+      'data-motion-ready',
+      'false',
+    )
+    await homeReady(page)
     await expect(page.locator('h1')).toContainText('FEEL')
     await expect(page.locator('.hero-topline a')).toContainText(
       version.replace('0.1.0-', '').toUpperCase(),
@@ -348,7 +360,7 @@ for (const [name, engine] of [
 
     for (const locale of ['', '/pt-BR', '/es', '/zh-Hans']) {
       await page.goto(`${base}${locale}/`)
-      await expect(page.locator('[data-motion-ready="true"]')).toHaveCount(2)
+      await homeReady(page)
       for (const width of [1440, 768, 390, 320]) {
         await page.setViewportSize({ width, height: 900 })
         expect(
@@ -372,7 +384,7 @@ for (const [name, engine] of [
 
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(`${base}/pt-BR/`)
-    await expect(page.locator('[data-motion-ready="true"]')).toHaveCount(2)
+    await homeReady(page)
     await expect
       .poll(() =>
         page
@@ -384,7 +396,7 @@ for (const [name, engine] of [
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 1440, height: 1000 })
     await page.goto(base)
-    await expect(page.locator('[data-motion-ready="true"]')).toHaveCount(2)
+    await homeReady(page)
     await page.locator('.recipe-card').first().hover()
     await expect(page.locator('.recipe-device video[src]')).toHaveCount(0)
     await page.locator('.motion-footer-bottom button').click()
@@ -652,7 +664,7 @@ for (const [name, engine] of [
     }
     await page.setViewportSize({ width: 1440, height: 1000 })
     await page.goto(base)
-    await expect(page.locator('[data-motion-ready="true"]')).toHaveCount(2)
+    await homeReady(page)
     await expect(page.locator('[data-auralis-ready="true"]')).toBeVisible()
     await page.locator('.auralis-feature').scrollIntoViewIfNeeded()
     const auralisPhone = page.locator('.auralis-phone')
@@ -762,7 +774,7 @@ for (const [name, engine] of [
     }
     await page.setViewportSize({ width: 1440, height: 1000 })
     await page.goto(base)
-    await expect(page.locator('[data-motion-ready="true"]')).toHaveCount(2)
+    await homeReady(page)
     await expect(page.locator('[data-vena-ready="true"]')).toBeVisible()
     await page.locator('.vena-feature').scrollIntoViewIfNeeded()
     // Keep wheel input over the page, outside WebKit's native video controls.
