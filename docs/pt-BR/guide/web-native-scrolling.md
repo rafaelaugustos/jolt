@@ -45,11 +45,13 @@ O JavaScript roda quando a rolagem assenta: em `scrollsnapchange` quando o naveg
 
 A API, a geometria dos ajustes, as causas de mudança, as ações de teclado, o retorno de foco, as áreas seguras, a cobertura do teclado virtual e o ciclo de vida são os mesmos nas duas execuções. Com a rolagem nativa:
 
-- O host vira o contêiner de rolagem enquanto o sheet está aberto, com barras de rolagem ocultas. Ele deixa de receber entrada de ponteiro; o painel e o backdrop continuam recebendo. O painel fica abaixo do host, com a altura da maior parada. O descarte restaura todos os estilos e atributos.
+- O host vira o contêiner de rolagem enquanto o sheet está aberto, com barras de rolagem ocultas. Ele deixa de receber entrada de ponteiro; o painel e o backdrop continuam recebendo. O painel fica abaixo do host, com pelo menos a altura da maior parada, sem limitar a altura do seu conteúdo. O descarte restaura todos os estilos e atributos.
 - As curvas de ajuste e de rolagem suave do navegador assentam o sheet. `spring` não é usado.
 - `onChange(point, 'drag')` informa a entrada de rolagem quando ela assenta, não enquanto o dedo se move.
 - Um `scrollView` dentro do painel rola primeiro. Quando chega à borda, o gesto seguinte move o sheet, porque os navegadores mantêm um único contêiner por gesto. Com gestos de ponteiro, o restante do mesmo contato passa para o sheet.
-- A roda do mouse e o trackpad sobre o painel movem o sheet.
+- A roda do mouse e o trackpad sobre o painel movem o sheet. Um giro da roda assenta na parada mais próxima de onde levou o sheet, como uma soltura sem velocidade, então um giro curto em direção à parada fechada volta à parada aberta. O WebKit leva a roda à próxima parada na sua direção; o Jolt redireciona esse ajuste quando ele começa, e o sheet pode descer alguns pixels antes.
+- Uma entrada logo após uma chamada só a cancela se mover o sheet. Um sheet que está abrindo fica fechado até a rolagem suave começar, mesmo quando o navegador rola para revelar um elemento que acabou de receber o foco, como o primeiro elemento focável após `showModal()`, então ele sempre entra com movimento. Um sheet com `dismissible: false` que assenta fechado enquanto abre volta para a parada para a qual estava abrindo.
+- Um redimensionamento ou uma mudança de conteúdo mede o sheet de novo. Ele mantém a parada, uma chamada em andamento segue para a nova posição da parada e um arraste de mouse continua a partir dela. Um sheet criado dentro de um host oculto, como um `<dialog>` fechado, se mede quando o host aparece.
 - `gestureRelations()` precisa de reconhecedores: relacionar um sheet com rolagem nativa lança um erro que indica `execution: 'gestures'`.
 - Com movimento reduzido, chamadas e teclas saltam para a parada e o backdrop continua acompanhando. A rolagem do usuário mantém o ajuste do próprio navegador.
 
@@ -101,5 +103,6 @@ Todas as execuções com rolagem nativa chegaram à parada antes do fim do bloqu
 - O WebKit no Linux (WebKitGTK e WPE, o motor que o WebKit do Playwright usa no Linux) não rola o host do sheet com a roda do mouse sobre o painel, porque o host tem `pointer-events: none`. Toque, teclado e chamadas continuam movendo o sheet, e o Safari no macOS e no iOS rola normalmente. Use `'gestures'` se um navegador WebKit no Linux for importante para você.
 - O Firefox 157 não tem `ScrollTimeline`. Com `'auto'`, os sheets mantêm os gestos de ponteiro, e os efeitos do carrossel e do deslizar acompanham pelo script, enquanto o Firefox continua rolando na própria thread.
 - Só o Chromium tem `scrollsnapchange`; os outros navegadores informam em `scrollend`.
-- Os navegadores reajustam a posição após mudanças de layout. O Jolt inicia a rolagem suave de uma chamada um quadro depois de mudar a própria geometria, retoma uma rolagem que para antes do destino e devolve a posição ao usuário em entrada de ponteiro, roda ou tecla.
+- Os navegadores reajustam a posição após mudanças de layout. O Jolt inicia a rolagem suave de uma chamada um quadro depois de mudar a própria geometria, e a de um sheet que está abrindo dois quadros depois da chamada, quando o navegador já revelou um elemento que acabou de receber o foco. Ele retoma uma rolagem que para antes do destino e devolve a posição ao usuário em entrada de ponteiro, roda ou tecla que mova o contêiner.
+- O WebKit decide o ajuste da roda na sua thread de rolagem. O Jolt o redireciona pela thread principal, então uma tarefa longa atrasa a correção. O sheet só fecha quando a própria roda passou da metade do caminho até a parada fechada.
 - Arrastes de mouse e caneta rodam na thread principal.

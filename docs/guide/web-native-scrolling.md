@@ -45,11 +45,13 @@ JavaScript runs when a scroll settles: on `scrollsnapchange` where the browser h
 
 The API, snap geometry, change causes, keyboard actions, focus return, safe areas, keyboard coverage and lifecycle are the same in both executions. On native scrolling:
 
-- The host becomes the scroll container while the sheet is open, with hidden scrollbars. It stops receiving pointer input; the panel and backdrop still do. The panel is positioned below the host and sized to the largest stop. Disposal restores every style and attribute.
+- The host becomes the scroll container while the sheet is open, with hidden scrollbars. It stops receiving pointer input; the panel and backdrop still do. The panel is positioned below the host and is at least as tall as the largest stop, without constraining the height of its content. Disposal restores every style and attribute.
 - The browser's snap and smooth-scroll curves settle the sheet. `spring` is not used.
 - `onChange(point, 'drag')` reports scrolling input when the scroll settles, not while the finger moves.
 - A `scrollView` inside the panel scrolls first. Once it reaches its edge, the next gesture moves the sheet, because browsers keep one scroller per gesture. Pointer gestures hand the rest of the same contact to the sheet.
-- Wheels and trackpads over the panel move the sheet.
+- Wheels and trackpads over the panel move the sheet. A wheel settles on the stop nearest to where it took the sheet, like a release without velocity, so a short turn toward the closed stop returns to the open stop. WebKit snaps a wheel to the next stop in its direction; Jolt redirects that snap as it begins, and the sheet can dip a few pixels first.
+- Input right after a call cancels it only if it moves the sheet. An opening sheet stays closed until its smooth scroll starts, even when the browser scrolls to reveal an element that just received focus, such as the first focusable element after `showModal()`, so it always enters with motion. A sheet with `dismissible: false` that comes to rest closed while it opens goes back to the stop it was opening to.
+- A resize or a content change remeasures the sheet. It keeps its stop, a call in flight goes to the stop's new position, and a mouse drag continues from there. A sheet created inside a hidden host, such as a closed `<dialog>`, measures itself when the host appears.
 - `gestureRelations()` needs recognizers: relating a sheet on native scrolling throws and names `execution: 'gestures'`.
 - Under reduced motion, calls and keys jump to the stop and the backdrop still follows. User scrolling keeps the browser's own snapping.
 
@@ -101,5 +103,6 @@ Every native-scrolling run had reached its stop before the block ended; the rest
 - WebKit on Linux (WebKitGTK and WPE, the engine Playwright's Linux WebKit uses) doesn't scroll the sheet host from a wheel over the panel, because the host has `pointer-events: none`. Touch, keyboard and calls still move it, and Safari on macOS and iOS scrolls it. Use `'gestures'` if a Linux WebKit browser matters to you.
 - Firefox 157 has no `ScrollTimeline`. Sheets keep pointer gestures under `'auto'`, and carousel and swipe effects follow from script while Firefox still scrolls on its own thread.
 - Only Chromium has `scrollsnapchange`; other browsers report on `scrollend`.
-- Browsers re-snap after layout changes. Jolt starts a call's smooth scroll a frame after its own geometry changes, resumes one that stops short, and hands the position back on pointer, wheel or key input.
+- Browsers re-snap after layout changes. Jolt starts a call's smooth scroll a frame after its own geometry changes, and an opening sheet's two frames after the call, once the browser has revealed an element that just received focus. It resumes a scroll that stops short and hands the position back on pointer, wheel or key input that moves the scroller.
+- WebKit decides a wheel's snap on its scrolling thread. Jolt redirects it from the main thread, so a long task delays the correction. The sheet closes only when the wheel itself went past the halfway point to the closed stop.
 - Mouse and pen drags run on the main thread.
