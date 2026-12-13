@@ -75,3 +75,31 @@ off()
 En Vue, [`useReducedMotion()`](./vue#reduced-motion) proporciona una referencia que se mantiene actualizada hasta que se desmonta el componente.
 
 Para jugar todo y aun así decidir tú mismo, elige `never` y lee la configuración de la plataforma en la aplicación.
+
+## Frecuencia de fotogramas {#frame-rate}
+
+Por defecto, cada animación de Jolt pide la frecuencia máxima de la pantalla, hasta 120 Hz en un iPhone con ProMotion. Un bucle lento o un fundido largo no necesita tantos fotogramas. `frameRate: 'motion'` hace que cada animación pida la frecuencia que necesita su movimiento:
+
+```ts
+configure({ frameRate: 'motion' }) // el valor por defecto es 'maximum'
+```
+
+Jolt lee el tramo más rápido de cada curva muestreada, así que una curva con easing o spring se juzga por su velocidad máxima, no por su media:
+
+| Movimiento                                                                          | Petición en iOS             | Petición en Android |
+| ----------------------------------------------------------------------------------- | --------------------------- | ------------------- |
+| Se mueve a más de 240 DIP/s, o escala o gira una vista que aún no tiene tamaño      | 80–120 Hz, como por defecto | `HIGH`              |
+| Se mueve entre 30 y 240 DIP/s                                                       | 30–60 Hz                    | `NORMAL`            |
+| Se mueve a hasta 30 DIP/s                                                           | 15–30 Hz                    | `LOW`               |
+| Opacidad, opacidad de sombra o color que cambia hasta su rango completo por segundo | 15–30 Hz                    | `LOW`               |
+| Opacidad, opacidad de sombra o color que cambia más rápido                          | 30–60 Hz                    | `NORMAL`            |
+
+La traslación y las decoraciones medidas en DIPs (radio de esquinas, ancho de borde, radio y desplazamiento de sombra, elevación) cuentan su propio cambio. Una escala cuenta la mitad del ancho o del alto de la vista por unidad, y una rotación cuenta la distancia que recorre su esquina, así que ambas usan el tamaño ya medido cuando empieza la animación. Los colores cuentan el mayor cambio entre canales. Los umbrales mantienen el paso de cada fotograma en como máximo 1 DIP a 30 Hz y 4 DIP a 60 Hz.
+
+Cada animación se juzga por separado. En iOS, cada animación de Core Animation lleva su propio `preferredFrameRateRange`: un nivel menor prefiere 60 o 30 Hz y deja que el sistema baje hasta la mitad, y el sistema dibuja a la frecuencia más alta que pida una animación visible. En Android la petición pertenece a la vista: pide el nivel más alto entre sus animaciones en curso y recupera su propia petición cuando la última termina o se detiene. Los gestos, el scroll y las animaciones fuera de Jolt mantienen sus propias frecuencias, y cada plataforma puede elegir una frecuencia menor por energía, temperatura o accesibilidad.
+
+La petición necesita iOS 15 o Android 15 (API 35). Las versiones anteriores la ignoran. Las frecuencias por encima de 60 Hz en iPhone también necesitan [`CADisableMinimumFrameDurationOnPhone`](./install#promotion-on-ios). Los navegadores no tienen una API para pedir una frecuencia: `requestAnimationFrame` y Web Animations siguen la pantalla, así que el runtime web no tiene la opción `frameRate`.
+
+<Clip name="configure-frame-rate-ios" :width="420" caption="iPhone 17 Pro físico, toques hechos por XCTest: el laboratorio de frecuencia en maximum y luego en motion, con la frecuencia que pide cada bucle bajo su nombre. ReplayKit graba a 60 fotogramas por segundo, así que el vídeo muestra las peticiones, no la frecuencia que eligió la pantalla." />
+
+`'maximum'` sigue siendo el valor por defecto. En un iPhone 17 Pro físico, iOS ya dibujó los seis bucles lentos de la demo a unos 48 Hz con el valor por defecto, y `'motion'` los dibujó a la misma frecuencia. No se pudo leer la energía porque el teléfono estaba cargando, y todavía no se ha medido ningún teléfono Android físico. En un emulador de Android 15, el laboratorio de frecuencia de la demo pidió `LOW` para sus bucles lentos de flotar, respirar, latir y teñir, y `NORMAL` para los de desplazar y girar. Un emulador muestra qué peticiones se hacen, no cuánto ahorran.

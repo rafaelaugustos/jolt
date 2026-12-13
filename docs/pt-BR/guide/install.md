@@ -152,6 +152,8 @@ No iOS 15 ou mais novo, o Jolt solicita até 120 Hz para suas animações nativa
 
 Amostras da curva e frames da tela são coisas diferentes: o Core Animation interpola entre as amostras do Jolt na taxa escolhida pela tela. Renderizar a 120 Hz, por si só, não exige mais amostras.
 
+Loops lentos e fades não precisam da taxa máxima. [`configure({ frameRate: 'motion' })`](./configure#frame-rate) faz cada animação pedir 60 ou 30 Hz quando o movimento permite.
+
 ## Primeira animação
 
 ```vue

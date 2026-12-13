@@ -40,6 +40,32 @@ bind(backdrop, { opacity: y.to([0, 380], [0.5, 0]) })
 drag(sheet, { axis: 'y', value: y, bounds: { top: 0, bottom: 380 }, snap: [0, 190, 380] })
 ```
 
+## Touch prediction {#prediction}
+
+The frame that shows a drag reaches the screen after the touch that moved it, so a dragged view trails a fast finger. With `predict: true`, Jolt draws the view where the platform predicts the finger is heading instead of at the last reported touch:
+
+```ts
+drag(card, { predict: true })
+```
+
+The prediction moves only what is drawn while the finger moves. `onMove` reports the real position. Release velocity, snap selection and the release itself start from the real touch, so a released view never keeps a predicted offset. Bounds and rubberband apply to the drawn position, and `controller.position` reads it. Prediction is off by default.
+
+iOS uses the last of `UIEvent.predictedTouches(for:)` for each touch event. Android 6.0 and later use `MotionEventPredictor` from AndroidX. Jolt doesn't bundle that library, so an app that turns prediction on adds it to `App_Resources/Android/app.gradle`:
+
+```groovy
+dependencies {
+  implementation 'androidx.input:input-motionprediction:1.0.1'
+}
+```
+
+Without it, `drag()` throws when `predict` is true, before anything attaches. On Android 5 there is no predictor and the view follows the real touch. On an iPhone, touches synthesized by XCTest came with no predictions in our tests, so UI tests see the real touch. The [Web drag](./web-gestures#drag) takes the same option.
+
+A prediction extrapolates the recent movement, so it overshoots when a finger turns sharply: the view passes the finger for a frame or two and comes back. A finger that stops sends no more moves, so when none arrives for 40 ms Jolt draws the view at the real touch again.
+
+<Clip name="drag-prediction-android-emulator" :width="420" caption="Android 15 (API 35) emulator at 60 Hz: injected zigzag, circle, fast and medium paths with prediction off, then on. The outline marks the last real touch. Original speed; not physical-device evidence." />
+
+On that emulator, with touches injected every 8 ms, prediction brought the drawn card closer to the finger by about 2 DIP at 400 DIP/s, 6 DIP around a circle and 2 DIP through a zigzag, and by 1–2 DIP on straight lines at 1000 and 2000 DIP/s. Zigzag reversals overshot by up to 5 DIP. Without the 40 ms fallback, the card stayed up to 21 DIP past a stopped finger for about 200 ms; with it, at most two frames. No physical phone has been measured yet and real touch panels report differently, so measure with your own content before turning prediction on. The traces and the method are in [the benchmark results](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/results/2026-12-13-touch-prediction.md).
+
 ## Events
 
 ```ts

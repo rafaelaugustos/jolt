@@ -5235,6 +5235,33 @@
         "test/native-core.spec.ts",
         "benchmarks/budgets.md"
       ]
+    },
+    {
+      "id": "touch-prediction",
+      "issues": [637],
+      "status": "pending",
+      "limit": "Opt-in drag({ predict: true }) on iOS (UIEvent predicted touches), Android 6.0+ (androidx.input MotionEventPredictor, which the app adds) and the Web (getPredictedEvents, returned by Chromium; Firefox and WebKit builds returned none and follow the real pointer). Only the drawn position leads; events, release velocity and snapping stay real, and a stopped contact returns after 40 ms. Measured on an Android emulator and in Chromium only: XCTest touches on a physical iPhone carry no predictions, and the physical Android run did not happen, so no finger-distance gain on a phone is established.",
+      "evidence": [
+        "src/drag.ts",
+        "src/touch-prediction.ts",
+        "src/web/drag.ts",
+        "test/drag.spec.ts",
+        "benchmarks/web-gestures/gestures.spec.ts",
+        "benchmarks/results/2026-12-13-touch-prediction.md"
+      ]
+    },
+    {
+      "id": "frame-rate-per-animation",
+      "issues": [638],
+      "status": "pending",
+      "limit": "Native only and opt-in through configure({ frameRate: 'motion' }): iOS 15+ preferredFrameRateRange per Core Animation animation, Android 15+ View.setRequestedFrameRate categories per view. Browsers expose no frame-rate request, so the Web runtime has no counterpart. Power is not measured on a physical phone; a physical iPhone 17 Pro already ran the demo's slow loops at about 48 Hz under the default.",
+      "evidence": [
+        "src/core/frame-rate.ts",
+        "src/driver/ios-frame-rate.ts",
+        "src/driver/android-frame-rate.ts",
+        "test/frame-rate.spec.ts",
+        "benchmarks/results/2026-12-13-frame-rate.md"
+      ]
     }
   ]
 }

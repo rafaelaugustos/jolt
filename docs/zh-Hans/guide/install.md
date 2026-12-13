@@ -152,6 +152,8 @@ animate(card, { borderRadius: 24 }, { haptic: 'light' })
 
 曲线采样点与屏幕显示帧是两个概念：Core Animation 会按屏幕选定的刷新率，在 Jolt 的采样点之间插值。仅为了以 120 Hz 渲染，并不需要增加采样点。
 
+缓慢的循环和淡入淡出不需要最高帧率。[`configure({ frameRate: 'motion' })`](./configure#frame-rate) 可让每个动画在运动允许时请求 60 或 30 Hz。
+
 ## 第一部动画 {#first-animation}
 
 ```vue

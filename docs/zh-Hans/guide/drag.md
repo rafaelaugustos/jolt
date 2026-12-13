@@ -40,6 +40,32 @@ bind(backdrop, { opacity: y.to([0, 380], [0.5, 0]) })
 drag(sheet, { axis: 'y', value: y, bounds: { top: 0, bottom: 380 }, snap: [0, 190, 380] })
 ```
 
+## 触摸预测 {#prediction}
+
+显示拖动的那一帧总是在移动它的触摸之后才到达屏幕，因此被拖动的视图会落后于快速移动的手指。设置 `predict: true` 后，Jolt 会把视图绘制在平台预测的手指去向，而不是最后一次报告的触摸位置：
+
+```ts
+drag(card, { predict: true })
+```
+
+预测只改变手指移动期间绘制的位置。`onMove` 报告真实位置。释放速度、吸附点选择和释放本身都从真实触摸开始，因此释放后的视图不会保留预测偏移。边界和 rubberband 作用于绘制的位置，`controller.position` 读取的也是它。预测默认关闭。
+
+iOS 在每个触摸事件中使用 `UIEvent.predictedTouches(for:)` 的最后一项。Android 6.0 及以上使用 AndroidX 的 `MotionEventPredictor`。Jolt 不内置该库，开启预测的应用需要在 `App_Resources/Android/app.gradle` 中添加：
+
+```groovy
+dependencies {
+  implementation 'androidx.input:input-motionprediction:1.0.1'
+}
+```
+
+缺少该依赖时，`predict` 为 true 的 `drag()` 会在注册任何监听之前抛出错误。Android 5 没有预测器，视图跟随真实触摸。在我们的测试中，iPhone 上由 XCTest 合成的触摸不带预测，因此 UI 测试看到的是真实触摸。[Web 拖动](./web-gestures#drag)接受同样的选项。
+
+预测是对最近运动的外推，因此在手指急转时会冲过头：视图会超出手指一两帧再回来。停下的手指不再发送移动事件，因此 40 ms 内没有新的移动时，Jolt 会重新把视图绘制在真实触摸位置。
+
+<Clip name="drag-prediction-android-emulator" :width="420" caption="60 Hz 的 Android 15（API 35）模拟器：注入的之字形、圆形、快速和中速路径，先关闭预测，再开启。描边标出最后一次真实触摸。原始速度；不是实体设备证据。" />
+
+在该模拟器上，每 8 ms 注入一次触摸，预测使绘制的卡片更接近手指：400 DIP/s 时约 2 DIP，圆形路径约 6 DIP，之字形约 2 DIP，1000 和 2000 DIP/s 的直线约 1–2 DIP。之字形转向时最多冲过 5 DIP。没有 40 ms 回退时，卡片会在停下的手指前方最多 21 DIP 停留约 200 ms；加入后最多两帧。目前尚未在实体手机上测量，真实触摸屏的报告方式也不同，因此开启预测前请用自己的内容测量。轨迹和方法见[基准测试结果](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/results/2026-12-13-touch-prediction.md)。
+
 ## 事件 {#events}
 
 ```ts

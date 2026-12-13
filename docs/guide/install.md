@@ -152,6 +152,8 @@ This is a preference, not a fixed frame rate. iOS can choose a lower rate for po
 
 Curve samples and display frames are separate: Core Animation interpolates between Jolt's samples at the display's chosen rate. More samples are not required simply to render at 120 Hz.
 
+Slow loops and fades don't need the top rate. [`configure({ frameRate: 'motion' })`](./configure#frame-rate) lets each animation ask for 60 or 30 Hz when its motion allows.
+
 ## First animation
 
 ```vue

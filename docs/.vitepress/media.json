@@ -327,6 +327,10 @@
       "bytes": 48193,
       "sha256": "a248459e15ddb40e2e9a0c526c389f50b8a7473524ec210f9484d1812758ee19"
     },
+    "configure-frame-rate-ios.mp4": {
+      "bytes": 339768,
+      "sha256": "6258015fb1d8a99ba2c028e2e829e8f6f90313cdc94a6590ecfab45112855e93"
+    },
     "controlled-playback-android.mp4": {
       "bytes": 178075,
       "sha256": "3f39b5f689e664a612c91f4f84ab16b6d412d822cbc07af7685b8bbc4a61188f"
@@ -458,6 +462,10 @@
     "drag-ios.mp4": {
       "bytes": 64794,
       "sha256": "421767036c95adf8e9cb6a9636fcfa0676fdbf33acbf82fc9029b82800555741"
+    },
+    "drag-prediction-android-emulator.mp4": {
+      "bytes": 123385,
+      "sha256": "324896979f01c6de038b44f66511b0d250ec49564750ab28a8651060f252fd7c"
     },
     "drag-preemption-web.mp4": {
       "bytes": 97040,
@@ -2266,6 +2274,10 @@
     "web-gestures-header-chromium.mp4": {
       "bytes": 166449,
       "sha256": "93cc1dc945054119bebf82daab47de6a2cff099bd0c8af3f1cc002cfb24a8f92"
+    },
+    "web-gestures-predict-chromium.mp4": {
+      "bytes": 119239,
+      "sha256": "f55dc990caa5b73fc2abe17ff29197dc934974cd71e43e7583eda2b300831528"
     },
     "web-gestures-reorder-chromium.mp4": {
       "bytes": 102070,

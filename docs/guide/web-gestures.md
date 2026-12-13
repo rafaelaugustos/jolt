@@ -37,6 +37,10 @@ dragging.cancel()
 
 <Clip name="web-gestures-drag-chromium" :width="760" caption="Chromium on macOS, real mouse drag/release: bounded inertia, reversal and a borrowed motion value. Original speed; browser footage." />
 
+`predict: true` draws the element at the browser's predicted pointer position, the last entry of `getPredictedEvents()`, while the pointer moves. `onMove`, release velocity, snapping and the release use the real pointer, as in the [native drag](./drag#prediction). Chromium returned predictions for mouse input in our tests. The Firefox and WebKit builds that ship with Playwright 1.64 have the method but returned no predicted events, so the element follows the real pointer there; a browser without the method behaves the same way. Prediction is off by default.
+
+<Clip name="web-gestures-predict-chromium" :width="760" caption="Chromium on macOS, real mouse input through Playwright: the same circle and zigzag with prediction off, then on. The ring is the real pointer. Original speed; Web recording." />
+
 <Clip name="drag-ios" caption="iOS simulator reference: existing bounded drag, rubberband and snap demo, recorded with real native input. Native playback is unchanged." />
 
 ## Composed contacts {#contacts}

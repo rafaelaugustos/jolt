@@ -152,6 +152,8 @@ Es una preferencia, no una frecuencia fija. iOS puede elegir una frecuencia meno
 
 Las muestras de la curva y los fotogramas de pantalla son conceptos distintos: Core Animation interpola las muestras de Jolt a la frecuencia que elija la pantalla. No hacen falta más muestras solo para renderizar a 120 Hz.
 
+Los bucles lentos y los fundidos no necesitan la frecuencia máxima. [`configure({ frameRate: 'motion' })`](./configure#frame-rate) hace que cada animación pida 60 o 30 Hz cuando su movimiento lo permite.
+
 ## Primera animación {#first-animation}
 
 ```vue
