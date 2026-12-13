@@ -1,5 +1,11 @@
 # Historial de versiones
 
+## 0.1.0-rc.27 — Sheets en WebKit {#rc-27}
+
+Un sheet sobre el desplazamiento nativo se mantiene estable en WebKit: el contenido que se encoge ya no provoca un error de bucle del ResizeObserver, soltar justo después de cambiar el tamaño de la ventana ya no se interpreta como un lanzamiento que descarta el sheet, y una fila revelada al abrirse el sheet sigue a la vista. En WebKit, pulsar la superficie de arrastre de un grafo de interacción ya no inicia un arrastre nativo después de que un arrastre anterior dejara texto seleccionado. Lo encontraron las pruebas de navegador de Mavis UI en WebKit.
+
+[Desplazamiento nativo](./web-native-scrolling#sheet)
+
 ## 0.1.0-rc.26 — Soltar un sheet después de un cambio de tamaño {#rc-26}
 
 Un sheet sobre el desplazamiento nativo se mide antes de que se suelte un arrastre con el ratón, así que cambiar el tamaño de la ventana justo antes de soltar ya no lo deja casi cerrado. Lo encontró la prueba del sheet a pantalla completa de Mavis UI en Chromium para Linux; 0.1.0-rc.24 y 0.1.0-rc.25 se comportan igual.
