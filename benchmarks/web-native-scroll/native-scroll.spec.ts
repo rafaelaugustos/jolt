@@ -275,6 +275,65 @@ for (const dismissible of [true, false])
     }
   })
 
+test('a sheet enters with motion when focus moves into it as it opens', async ({
+  page,
+}) => {
+  await boot(page, 'sheet')
+  const heights = await page.evaluate(
+    () =>
+      new Promise<number[]>((done) =>
+        requestAnimationFrame(() => {
+          window.fixture.sheet.open()
+          document.getElementById('field')!.focus()
+          const seen: number[] = []
+          const sample = () => {
+            seen.push(Math.round(window.fixture.sheet.visibleHeight))
+            if (seen.length < 40) requestAnimationFrame(sample)
+            else done(seen)
+          }
+          requestAnimationFrame(sample)
+        }),
+      ),
+  )
+  expect(heights[0], String(heights)).toBeLessThan(40)
+  expect(
+    heights.filter((value) => value > 40 && value < 120).length,
+    String(heights),
+  ).toBeGreaterThan(0)
+  await expect.poll(() => height(page)).toBe(160)
+  expect(await page.evaluate(() => document.activeElement?.id)).toBe('field')
+  expect(await changes(page)).toEqual([['change', 160, 'program']])
+})
+
+test('a sheet made in a hidden host enters with motion as the host appears', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(!scrollTimelines(browserName), 'Firefox keeps the gesture sheet')
+  await boot(page, 'sheet', { hidden: true, fitted: true })
+  const heights = await page.evaluate(
+    () =>
+      new Promise<number[]>((done) => {
+        document.getElementById('stage')!.style.display = ''
+        window.fixture.sheet.open()
+        const seen: number[] = []
+        const sample = () => {
+          seen.push(Math.round(window.fixture.sheet.visibleHeight))
+          if (seen.length < 40) requestAnimationFrame(sample)
+          else done(seen)
+        }
+        requestAnimationFrame(sample)
+      }),
+  )
+  expect(heights[0], String(heights)).toBeLessThan(40)
+  expect(
+    heights.filter((value) => value > 40 && value < 200).length,
+    String(heights),
+  ).toBeGreaterThan(0)
+  await expect.poll(() => height(page)).toBe(240)
+  expect(await changes(page)).toEqual([['change', 'content', 'program']])
+})
+
 test('scroll sheet pauses in place and dispose restores the host', async ({
   page,
   browserName,

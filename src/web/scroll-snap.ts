@@ -301,8 +301,9 @@ export class ScrollBindings {
  * may not cancel it. One that ends or stalls short of its target without input on the
  * scroller resumes, and lands after two tries. Input hands the position back to the
  * user; while a scroll still waits for its frame, only input that moves the scroller
- * does. `resume` runs once the scroll is over, to restore snapping that would otherwise
- * override it.
+ * does. A waiting scroll can hold its origin against other scrolls, such as the browser
+ * revealing a focused element. `resume` runs once the scroll is over, to restore
+ * snapping that would otherwise override it.
  */
 export class ProgramScroll {
   private timer = 0
@@ -315,6 +316,7 @@ export class ProgramScroll {
   private deferred: ((run: boolean) => void) | undefined
   private listening = false
   private origin = Number.NaN
+  private hold = false
   private touched: string | undefined
   constructor(
     private axis: ScrollAxis,
@@ -327,10 +329,11 @@ export class ProgramScroll {
   get active() {
     return this.target !== undefined
   }
-  /** Snap points or overflow changed in this frame. */
-  changed() {
-    if (this.frame) return
+  /** Snap points or overflow changed in this frame. `restart` waits the full two frames. */
+  changed(restart = false) {
+    if (this.frame && !restart) return
     const view = this.view
+    if (this.frame) view.cancelAnimationFrame(this.frame)
     this.frame = view.requestAnimationFrame(() => {
       this.frame = view.requestAnimationFrame(() => {
         this.frame = 0
@@ -340,16 +343,32 @@ export class ProgramScroll {
       })
     })
   }
-  /** Returns false when the scroll already ended. */
-  to(offset: number, behavior: 'smooth' | 'instant', resume?: () => void) {
+  /**
+   * Returns false when the scroll already ended. With `hold`, a scroll waits two full
+   * frames and the tasks queued before them, such as a browser's deferred reveal of a
+   * newly focused element, and keeps the scroller where it was unless input moves it.
+   */
+  to(offset: number, behavior: 'smooth' | 'instant', resume?: () => void, hold = false) {
     const flying = this.target !== undefined
     this.deferred?.(true)
     this.finish()
-    if (behavior === 'smooth' && this.frame) {
+    if (behavior === 'smooth' && (this.frame || hold)) {
+      if (hold) this.changed(true)
       this.resume = resume
       this.target = offset
-      this.pending = () => this.start(offset, 0)
+      this.pending = hold
+        ? () => {
+            this.pending = () => this.start(offset, 0)
+            this.timer = this.view.setTimeout(() => {
+              this.timer = 0
+              const pending = this.pending
+              this.pending = undefined
+              pending?.()
+            })
+          }
+        : () => this.start(offset, 0)
       this.origin = this.axis.read()
+      this.hold = hold
       this.listen(true)
       return true
     }
@@ -422,10 +441,11 @@ export class ProgramScroll {
     if (type === 'pointerdown') resume()
     else this.defer(resume)
   }
-  /** Input that scrolls before a waiting scroll starts takes the position. */
+  /** A scroll before a waiting scroll starts: the user's, or one to undo. */
   private moved = () => {
     if (!this.pending || Math.abs(this.axis.read() - this.origin) < 0.5) return
     if (this.touched) this.yield(this.touched)
+    else if (this.hold) this.axis.write(this.origin)
   }
   private defer(resume: () => void) {
     const scroller = this.axis.scroller,
@@ -490,6 +510,7 @@ export class ProgramScroll {
     this.target = undefined
     this.pending = undefined
     this.touched = undefined
+    this.hold = false
     this.listen(false)
     const resume = this.resume
     this.resume = undefined

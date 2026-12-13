@@ -206,7 +206,7 @@ export function createScrollSheet(
     const travel = geometry.closedY - geometry.height
     const largest = ordered().at(-1)!.height
     styles.set('top', `${geometry.top + geometry.closedY}px`)
-    styles.set('height', `${largest + travel}px`)
+    styles.set('min-height', `${largest + travel}px`)
     if (backdropStyles) {
       backdropStyles.set('height', `${scroller.clientHeight}px`)
       backdropStyles.set('margin-bottom', `${-scroller.clientHeight}px`)
@@ -264,12 +264,13 @@ export function createScrollSheet(
     if (ended) return
     if (next !== null && !geometry.stops.some((stop) => stop.point === next))
       throw new RangeError('Unknown sheet snap point.')
+    const entering = next !== null && point === null
     select(next, cause)
     const offset = offsetOf(next)
     display(next === null ? 0 : geometry.height - (geometry.closedY - offset))
     if (held) return resume?.()
     const instant = immediate || host.reduced()
-    if (!program.to(offset, instant ? 'instant' : 'smooth', resume)) settled()
+    if (!program.to(offset, instant ? 'instant' : 'smooth', resume, entering)) settled()
   }
   const land = () => {
     const index = program.rest(
