@@ -457,6 +457,11 @@
         "exports": ["scrollHeader", "scrollLinked", "scrollValue", "viewportEnter"]
       },
       {
+        "entry": "./web/scroll-snap",
+        "file": "src/web/entries/scroll-snap.ts",
+        "exports": ["carousel", "swipeToDismiss"]
+      },
+      {
         "entry": "./web/sensors",
         "file": "src/web/entries/sensors.ts",
         "exports": ["sensor"]
@@ -4315,6 +4320,32 @@
       "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
       "issues": [631],
       "evidence": ["src/web/entries/scroll.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/scroll-snap",
+      "symbol": "carousel",
+      "nativeStatus": "pending",
+      "webStatus": "pending",
+      "counterpart": null,
+      "contract": "Source candidate from #635: runs on browser scroll snapping, with scroll-driven animations for bound values and a script fallback in Firefox. No Jolt native counterpart yet; native apps page with platform scroll views.",
+      "issues": [635],
+      "evidence": [
+        "src/web/entries/scroll-snap.ts",
+        "benchmarks/web-native-scroll/native-scroll.spec.ts"
+      ]
+    },
+    {
+      "entry": "./web/scroll-snap",
+      "symbol": "swipeToDismiss",
+      "nativeStatus": "pending",
+      "webStatus": "pending",
+      "counterpart": null,
+      "contract": "Source candidate from #635: runs on browser scroll snapping, with scroll-driven animations for bound values and a script fallback in Firefox. No Jolt native counterpart yet; native apps page with platform scroll views.",
+      "issues": [635],
+      "evidence": [
+        "src/web/entries/scroll-snap.ts",
+        "benchmarks/web-native-scroll/native-scroll.spec.ts"
+      ]
     },
     {
       "entry": "./web/sensors",

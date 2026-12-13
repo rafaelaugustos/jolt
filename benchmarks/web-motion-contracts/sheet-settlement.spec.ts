@@ -60,6 +60,7 @@ async function setup(page: Page, relation?: 'waitFor' | 'block', shade = false) 
       scrollView: content,
       snap: [150, 'content'],
       spring: { duration: 800, bounce: 0 },
+      execution: 'gestures',
       onChange: (point, cause) => {
         changes.push(point)
         causes.push([point, cause])

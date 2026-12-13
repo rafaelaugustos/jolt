@@ -2,12 +2,11 @@ import { gestureEndpoint, registerGestureEndpoints } from '../core/gesture-relat
 import {
   releaseStop,
   sheetGeometry,
-  validateSnaps,
   type SheetChangeCause,
   type SheetSnap,
 } from '../core/sheet-geometry.js'
 import type { SpringParams } from '../core/spring.js'
-import { EffectStyles, effectOptions, effectOwnership, effectTarget } from './effect.js'
+import { EffectStyles, effectOwnership } from './effect.js'
 import {
   ownAttribute,
   type WebInteraction,
@@ -17,7 +16,8 @@ import {
 import { createKeyboardSubscription } from './keyboard.js'
 import type { PlatformHost } from './platform-host.js'
 import type { WebGestures } from './gestures.js'
-import { bounded } from './surface-effect.js'
+import { createScrollSheet, scrollSheetAvailable } from './scroll-sheet.js'
+import { sheetKey, sheetSetup, sheetValueText } from './sheet-setup.js'
 
 export type WebSheetSnap = SheetSnap
 /** `back` is Escape on the handle; browsers expose no system back gesture to a page. */
@@ -47,12 +47,21 @@ export interface WebBottomSheetOptions {
     label?: string
     value?: (point: SheetSnap | null) => string | undefined
   }
+  /**
+   * `scroll` runs the sheet on the browser's own scrolling, snap points and scroll
+   * timelines; `gestures` follows pointers from script. `auto`, the default, picks
+   * `scroll` where scroll-driven animations exist and the host holds only the panel
+   * and backdrop.
+   */
+  execution?: 'auto' | 'scroll' | 'gestures'
   /** The selected snap, or `null` on a close request, with what caused the change. */
   onChange?: (point: SheetSnap | null, cause: WebSheetChangeCause) => void
   /** Called after a close settles, with the cause of that close. */
   onDismiss?: (cause: WebSheetChangeCause) => void
 }
 export interface WebBottomSheet extends WebInteraction {
+  /** Whether the browser's scrolling or script-driven gestures move the panel. */
+  readonly execution: 'scroll' | 'gestures'
   readonly isOpen: boolean
   readonly snapPoint: SheetSnap | null
   readonly visibleHeight: number
@@ -69,69 +78,13 @@ export function createBottomSheet(
   options: WebBottomSheetOptions,
   host: PlatformHost & Uses<'bindLayer' | 'gestures' | 'motionValue'>,
 ): WebBottomSheet {
-  const view = effectTarget(panel, host)
-  effectOptions(options, [
-    'host',
-    'handle',
-    'snap',
-    'scrollView',
-    'content',
-    'backdrop',
-    'backdropOpacity',
-    'keyboard',
-    'dismissible',
-    'safeArea',
-    'returnFocus',
-    'spring',
-    'label',
-    'accessibility',
-    'onChange',
-    'onDismiss',
-  ])
-  effectTarget(options.host, host)
-  effectTarget(options.handle, host)
+  const setup = sheetSetup(panel, options, host)
   if (
-    panel.parentElement !== options.host ||
-    !panel.contains(options.handle) ||
-    panel === options.handle
+    options.execution === 'scroll' ||
+    (options.execution !== 'gestures' && scrollSheetAvailable(panel, options, setup.view))
   )
-    throw new TypeError(
-      'A sheet needs a direct host parent and a separate handle inside its panel.',
-    )
-  if (view.getComputedStyle(options.host).position === 'static')
-    throw new TypeError('Position the sheet host before creating a sheet.')
-  for (const target of [options.content, options.scrollView])
-    if (target) {
-      effectTarget(target, host)
-      if (!panel.contains(target) || panel === target)
-        throw new TypeError('Sheet content and scrolling belong inside the panel.')
-    }
-  if (options.backdrop) {
-    effectTarget(options.backdrop, host)
-    if (options.backdrop.parentElement !== options.host || options.backdrop === panel)
-      throw new TypeError('The backdrop must be a sibling of the sheet.')
-  }
-  if (options.keyboard !== undefined && !['follow', 'none'].includes(options.keyboard))
-    throw new TypeError('Unknown keyboard policy.')
-  if (options.dismissible !== undefined && typeof options.dismissible !== 'boolean')
-    throw new TypeError('dismissible must be boolean.')
-  for (const callback of [options.onChange, options.onDismiss])
-    if (callback !== undefined && typeof callback !== 'function')
-      throw new TypeError('Sheet callbacks must be functions.')
-  const labels = options.accessibility
-  if (labels !== undefined) {
-    effectOptions(labels, ['label', 'value'])
-    if (labels.label !== undefined && typeof labels.label !== 'string')
-      throw new TypeError('accessibility.label must be a string.')
-    if (labels.value !== undefined && typeof labels.value !== 'function')
-      throw new TypeError('accessibility.value must be a function.')
-  }
-  validateSnaps(options.snap)
-  const snaps = [...options.snap],
-    opacity = bounded(options.backdropOpacity ?? 0.4, 'backdropOpacity', 0, 1)
-  if (options.safeArea) effectOptions(options.safeArea, ['top', 'bottom'])
-  const safeTop = bounded(options.safeArea?.top ?? 0, 'safeArea.top', 0, 10000),
-    safeBottom = bounded(options.safeArea?.bottom ?? 0, 'safeArea.bottom', 0, 10000)
+    return createScrollSheet(panel, options, host, setup)
+  const { view, snaps, opacity, safeTop, safeBottom, labels } = setup
   const styles = new EffectStyles(panel),
     attributes = new Map<string, () => void>(),
     off: (() => void)[] = []
@@ -178,21 +131,8 @@ export function createBottomSheet(
       host.error(error)
     }
   }
-  let spoken: { point: SheetSnap | null; text: string | undefined } | undefined
-  const valueText = () => {
-    if (!spoken || spoken.point !== point) {
-      let text: string | undefined = point === null ? 'Closed' : String(point)
-      if (labels?.value)
-        try {
-          const custom = labels.value(point)
-          text = typeof custom === 'string' ? custom : undefined
-        } catch (error) {
-          host.error(error)
-        }
-      spoken = { point, text }
-    }
-    return spoken.text
-  }
+  const spoken = sheetValueText(labels, host.error)
+  const valueText = () => spoken.text(point)
   const display = () => {
     if (!gesture || ended) return
     const height = Math.max(0, geometry.height - gesture.y.get())
@@ -278,7 +218,7 @@ export function createBottomSheet(
     const next = measure()
     const changed = JSON.stringify(next) !== JSON.stringify(geometry)
     geometry = next
-    spoken = undefined
+    spoken.reset()
     styles.set('top', `${geometry.top}px`)
     styles.set('height', `${geometry.height + geometry.extension}px`)
     if (changed) gesture?.updateBounds(bounds())
@@ -316,6 +256,7 @@ export function createBottomSheet(
     if (options.dismissible !== false) move(null, cause)
   }
   const control: WebBottomSheet = {
+    execution: 'gestures',
     get disposed() {
       return ended
     },
@@ -371,7 +312,7 @@ export function createBottomSheet(
     attr('tabindex', '0')
     attr('aria-orientation', 'vertical')
     attr('aria-valuemin', '0')
-    attr('aria-label', labels?.label ?? options.label ?? 'Sheet height')
+    attr('aria-label', setup.label)
     gesture = host.gestures(panel, {
       pan: { axis: 'y', bounds: bounds() },
       initial: { y: geometry.closedY },
@@ -394,13 +335,13 @@ export function createBottomSheet(
     off.push(gesture.y.subscribe(display))
     const key = (event: KeyboardEvent) => {
       if (held || event.defaultPrevented) return
-      if (event.key === 'ArrowUp') expand('accessibility')
-      else if (event.key === 'ArrowDown') collapse('accessibility')
-      else if (event.key === 'Home') move(ordered()[0]!.point, 'accessibility')
-      else if (event.key === 'End') move(ordered().at(-1)!.point, 'accessibility')
-      else if (event.key === 'Escape') dismiss('back')
-      else return
-      event.preventDefault()
+      sheetKey(event, {
+        expand,
+        collapse,
+        first: () => move(ordered()[0]!.point, 'accessibility'),
+        last: () => move(ordered().at(-1)!.point, 'accessibility'),
+        dismiss,
+      })
     }
     options.handle.addEventListener('keydown', key)
     off.push(() => options.handle.removeEventListener('keydown', key))

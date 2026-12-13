@@ -200,6 +200,10 @@
       "types": "./dist/web/entries/scroll.d.ts",
       "default": "./dist/web/entries/scroll.js"
     },
+    "./web/scroll-snap": {
+      "types": "./dist/web/entries/scroll-snap.d.ts",
+      "default": "./dist/web/entries/scroll-snap.js"
+    },
     "./web/sensors": {
       "types": "./dist/web/entries/sensors.d.ts",
       "default": "./dist/web/entries/sensors.js"

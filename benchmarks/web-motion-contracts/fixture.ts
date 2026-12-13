@@ -112,6 +112,7 @@ async function setup(mode: string) {
       snap: [180, 400],
       dismissible: false,
       keyboard: 'none',
+      execution: 'gestures',
     })
     photo = zoomable(runtime, img, { viewport: element('photo-space'), dismiss: false })
     await frame()

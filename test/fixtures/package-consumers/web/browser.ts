@@ -66,6 +66,7 @@ import { haptic } from '@rafaelaugusto/jolt/web/haptics'
 import { property } from '@rafaelaugusto/jolt/web/property'
 import { rig2d } from '@rafaelaugusto/jolt/web/rig'
 import { sensor } from '@rafaelaugusto/jolt/web/sensors'
+import { carousel, swipeToDismiss } from '@rafaelaugusto/jolt/web/scroll-snap'
 
 const surface = document.getElementById('card')!
 const motion: WebRuntime = createWebRuntime(document, { reducedMotion: 'never' })
@@ -500,7 +501,15 @@ export function platformContracts(
   const scope = motion.scope()
   const keyboard = onKeyboard(scope, (state) => void state.accuracy)
   followKeyboard(scope, panel, { offset: 8 })
-  bottomSheet(scope, panel, { host: root, handle, snap: [160, '75%'] })
+  const sheet = bottomSheet(scope, panel, {
+    host: root,
+    handle,
+    snap: [160, '75%'],
+    execution: 'gestures',
+  })
+  const slides = carousel(scope, root, { align: 'start', effect: { scale: [0.9, 1] } })
+  const row = swipeToDismiss(scope, handle, { direction: 'left' })
+  void [sheet.execution, slides.index, row.dismissed]
   const modal = interactiveModal(scope, dialog)
   const navigation = sharedNavigation(scope, root)
   const detach = navigation.attach(panel, 'card')
