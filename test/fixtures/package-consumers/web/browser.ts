@@ -67,6 +67,7 @@ import { property } from '@rafaelaugusto/jolt/web/property'
 import { rig2d } from '@rafaelaugusto/jolt/web/rig'
 import { sensor } from '@rafaelaugusto/jolt/web/sensors'
 import { carousel, swipeToDismiss } from '@rafaelaugusto/jolt/web/scroll-snap'
+import { interaction, type MotionDocument } from '@rafaelaugusto/jolt/web/interaction'
 
 const surface = document.getElementById('card')!
 const motion: WebRuntime = createWebRuntime(document, { reducedMotion: 'never' })
@@ -490,6 +491,27 @@ document.getElementById('effects')!.onclick = async () => {
     `${paint && hidden && shown && text && roll}:${target.querySelectorAll('[data-jolt-effect]').length}:${target.textContent}`
 }
 
+const pressDocument: MotionDocument = {
+  version: 1,
+  curves: { press: { type: 'spring', duration: 250, bounce: 0.2 } },
+  interactions: {
+    button: {
+      inputs: { touch: { kind: 'press', target: 'button' } },
+      values: {
+        pressed: { kind: 'spring', follow: 'touch.pressed', spring: 'press', initial: 0 },
+      },
+      bindings: [
+        {
+          target: 'button',
+          property: 'scale',
+          value: 'pressed',
+          map: { input: [0, 1], output: [1, 0.96] },
+        },
+      ],
+    },
+  },
+}
+
 // Declaration-consumer coverage for all platform factories, including scoped handles.
 export function platformContracts(
   panel: HTMLElement,
@@ -509,7 +531,14 @@ export function platformContracts(
   })
   const slides = carousel(scope, root, { align: 'start', effect: { scale: [0.9, 1] } })
   const row = swipeToDismiss(scope, handle, { direction: 'left' })
-  void [sheet.execution, slides.index, row.dismissed]
+  const pressed = interaction(scope, pressDocument, 'button', { button: handle })
+  void [
+    sheet.execution,
+    slides.index,
+    row.dismissed,
+    pressed.value('pressed'),
+    pressed.events,
+  ]
   const modal = interactiveModal(scope, dialog)
   const navigation = sharedNavigation(scope, root)
   const detach = navigation.attach(panel, 'card')
