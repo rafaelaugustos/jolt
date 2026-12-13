@@ -131,9 +131,14 @@ async function chunks() {
   }
 }
 
+// Build plugins run in Node during a build and never reach the browser.
+const buildTime = new Set(['./vite', './webpack', './compiler'])
+
 function entries() {
   return Object.entries(manifest.exports)
-    .filter(([key, value]) => typeof value === 'object' && value.default)
+    .filter(
+      ([key, value]) => typeof value === 'object' && value.default && !buildTime.has(key),
+    )
     .map(([key, value]) => ({ name: key, path: join(root, value.default) }))
 }
 
@@ -153,9 +158,10 @@ async function collect() {
       `export * from ${JSON.stringify(entry.path)}`,
       root,
     )
+  const { compileCallSites } = await import(join(root, 'dist/compiler/calls.js'))
   for (const fixture of scenarios(fixtures))
     results.fixtures[fixture.name] = await measure(
-      readFileSync(fixture.path, 'utf8'),
+      compiled(fixture, compileCallSites),
       fixtures,
       [self],
       platformOf(fixture.name),
@@ -164,6 +170,15 @@ async function collect() {
   results.chunks = sizes
   results.leaks = leaks
   return results
+}
+
+// A web-compiled fixture is measured as the Jolt build plugins leave it.
+function compiled(fixture, compileCallSites) {
+  const source = readFileSync(fixture.path, 'utf8')
+  if (!fixture.name.startsWith('web-compiled-')) return source
+  const result = compileCallSites(source, fixture.path)
+  if (!result?.compiled) throw new Error(`${fixture.name} has no compiled calls.`)
+  return result.code
 }
 
 // NativeScript bundlers define __ANDROID__; a fixture named for a platform is measured as its build.
