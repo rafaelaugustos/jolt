@@ -10,6 +10,7 @@ import { Application, Utils, type View } from '@nativescript/core'
 import type { NumericProperty } from '../properties.js'
 import type { Driver } from './index.js'
 import { frame } from './frame.js'
+import { withFrameRates } from './android-frame-rate.js'
 import { isColorProperty } from '../color.js'
 import {
   playAndroidColor,
@@ -105,7 +106,7 @@ export function createAndroidDriver(): Driver {
   const clock = androidClockFactory()
   const interpolator = new android.view.animation.LinearInterpolator()
 
-  return {
+  return withFrameRates({
     now: () => android.os.SystemClock.uptimeMillis(),
     frame,
     clock,
@@ -335,5 +336,5 @@ export function createAndroidDriver(): Driver {
       Application.on(Application.resumeEvent, callback)
       return () => Application.off(Application.resumeEvent, callback)
     },
-  }
+  })
 }

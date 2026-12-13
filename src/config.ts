@@ -1,4 +1,5 @@
 import { getDriver } from './driver/index.js'
+import { setFrameRatePolicy, type FrameRatePolicy } from './frame-rate.js'
 
 export interface JoltConfig {
   /** Playback speed for every engine animation. `0.2` plays everything five times slower. */
@@ -8,13 +9,24 @@ export interface JoltConfig {
    * `user` follows the platform setting. Opacity and colors still animate.
    */
   reducedMotion?: 'user' | 'always' | 'never'
+  /**
+   * The frame rate native animations ask for. `maximum` asks every animation for the
+   * screen's top rate. `motion` picks it from each animation's speed and size: fast or
+   * large moves keep the maximum, slow loops and fades ask for 60 or 30 Hz.
+   * iOS 15+ and Android 15+; browsers have no frame-rate request.
+   */
+  frameRate?: FrameRatePolicy
 }
 
-const settings: Required<JoltConfig> = { timeScale: 1, reducedMotion: 'user' }
+const settings: Required<Omit<JoltConfig, 'frameRate'>> = {
+  timeScale: 1,
+  reducedMotion: 'user',
+}
 const listeners = new Set<(reduced: boolean) => void>()
 let reported = false
 let unwatch: (() => void) | undefined
 const preferences: readonly JoltConfig['reducedMotion'][] = ['user', 'always', 'never']
+const frameRates: readonly FrameRatePolicy[] = ['maximum', 'motion']
 
 /**
  * Global settings, applied to animations that start after the call.
@@ -22,19 +34,25 @@ const preferences: readonly JoltConfig['reducedMotion'][] = ['user', 'always', '
  * ```ts
  * configure({ timeScale: 0.2 }) // tune a spring in slow motion
  * configure({ reducedMotion: 'always' }) // check the reduced layout
+ * configure({ frameRate: 'motion' }) // slow loops and fades ask for 60 or 30 Hz
  * ```
  */
 export function configure(options: JoltConfig): void {
   if (options === null || typeof options !== 'object')
     throw new TypeError('configure() takes an options object.')
-  const { timeScale, reducedMotion } = options
+  const { timeScale, reducedMotion, frameRate } = options
   if (timeScale !== undefined && (!Number.isFinite(timeScale) || timeScale <= 0))
     throw new RangeError(`Time scale must be a positive finite number, got ${timeScale}.`)
   if (reducedMotion !== undefined && !preferences.includes(reducedMotion))
     throw new TypeError(
       `Reduced motion must be 'user', 'always' or 'never', got ${String(reducedMotion)}.`,
     )
+  if (frameRate !== undefined && !frameRates.includes(frameRate))
+    throw new TypeError(
+      `Frame rate must be 'maximum' or 'motion', got ${String(frameRate)}.`,
+    )
   if (timeScale !== undefined) settings.timeScale = timeScale
+  if (frameRate !== undefined) setFrameRatePolicy(frameRate)
   if (reducedMotion !== undefined) {
     settings.reducedMotion = reducedMotion
     changed()

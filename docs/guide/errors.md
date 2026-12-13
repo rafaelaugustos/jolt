@@ -1038,6 +1038,7 @@ Development builds throw the full message below. Production builds drop the text
 | <span id="jpiyrhv">JPIYRHV</span> | Symbol effect speed must be a positive finite number. |
 | <span id="jpl4ptg">JPL4PTG</span> | Gradient type must be 'linear', 'radial' or 'conic'. |
 | <span id="jplciou">JPLCIOU</span> | Gradient text target is detached or replaced. |
+| <span id="jpm0mft">JPM0MFT</span> | Frame rate must be 'maximum' or 'motion', got …. |
 | <span id="jpm552b">JPM552B</span> | Unknown sensor kind: … |
 | <span id="jpmhpij">JPMHPIJ</span> | Seekable keyframes need at least two explicit finite numbers. |
 | <span id="jpmpwah">JPMPWAH</span> | A layout mutation must not return a promise. |

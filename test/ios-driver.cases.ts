@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { colorMixer } from '../src/color.js'
 import { Color } from '@nativescript/core'
-import { animate, stop, interactionSurface } from '../src/index.js'
+import { animate, stop, interactionSurface, configure } from '../src/index.js'
 import { setDriver } from '../src/driver/index.js'
 import { createIOSDriver } from '../src/driver/ios.js'
 import { createView, flush, state } from './helpers.js'
@@ -781,5 +781,48 @@ describe('iOS reduced motion', () => {
     expect(observers.get(callback)).toBe('reduceMotionChanged')
     off()
     expect(observers.has(callback)).toBe(false)
+  })
+})
+
+describe('iOS frame rate picked from the motion', () => {
+  afterEach(() => configure({ frameRate: 'maximum' }))
+
+  it('keeps the maximum for fast moves and asks less of slow loops and fades', async () => {
+    configure({ frameRate: 'motion' })
+    const { view, layer, shadow } = target()
+    Object.assign(view.nativeViewProtected!, {
+      window: { screen: { maximumFramesPerSecond: 120 } },
+    })
+    const range = (key: string) =>
+      layer.animations.get(key)?.animation.preferredFrameRateRange
+    const fast = animate(view, { x: [0, 300] }, { duration: 300, ease: 'linear' })
+    expect(range('jolt:x')).toEqual({ minimum: 80, maximum: 120, preferred: 120 })
+    fast.stop()
+    const slow = animate(
+      view,
+      { y: [0, 12], opacity: [1, 0.6] },
+      { duration: 1600, ease: 'linear', repeat: Infinity, repeatType: 'reverse' },
+    )
+    expect(range('jolt:y')).toEqual({ minimum: 15, maximum: 30, preferred: 30 })
+    expect(range('jolt:opacity')).toEqual({ minimum: 15, maximum: 30, preferred: 30 })
+    expect(shadow.animations.get('jolt:y')?.animation.preferredFrameRateRange).toEqual(
+      range('jolt:y'),
+    )
+    slow.stop()
+    const pulse = animate(view, { scale: [1, 1.5] }, { duration: 1000, ease: 'linear' })
+    expect(range('jolt:scaleX')).toEqual({ minimum: 30, maximum: 60, preferred: 60 })
+    pulse.stop()
+    expect(await pulse).toBe(false)
+  })
+
+  it('never asks a 60 Hz screen for more than it has', async () => {
+    configure({ frameRate: 'motion' })
+    const { view, layer } = target()
+    const animation = animate(view, { opacity: [0, 1] }, { duration: 200 })
+    expect(
+      layer.animations.get('jolt:opacity')?.animation.preferredFrameRateRange,
+    ).toEqual({ minimum: 30, maximum: 60, preferred: 60 })
+    animation.stop()
+    expect(await animation).toBe(false)
   })
 })

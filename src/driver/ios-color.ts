@@ -3,6 +3,7 @@ import { colorProperty } from '@nativescript/core/ui/styling/style-properties'
 import { formattedTextProperty, textProperty } from '@nativescript/core/ui/text-base'
 import { readColor, type ColorProperty } from '../color.js'
 import { iosPlayback } from './ios-playback.js'
+import { applyFrameRate } from './ios-frame-rate.js'
 import type { Track } from '../track.js'
 
 type TextView = View & {
@@ -203,18 +204,7 @@ export function playIOSColor(
     )
     animation.keyTimes = NSArray.arrayWithArray(track.times as number[])
     animation.duration = Math.max(track.duration, 1) / 1000
-    if (animation.respondsToSelector('setPreferredFrameRateRange:')) {
-      const maximum = Math.min(
-        120,
-        native.window?.screen.maximumFramesPerSecond ??
-          UIScreen.mainScreen.maximumFramesPerSecond,
-      )
-      animation.preferredFrameRateRange = CAFrameRateRangeMake(
-        Math.min(80, maximum),
-        maximum,
-        maximum,
-      )
-    }
+    applyFrameRate(animation, view, track)
     if (track.repeat > 0) {
       animation.autoreverses = track.reverse
       animation.repeatCount = track.reverse ? (track.repeat + 1) / 2 : track.repeat + 1

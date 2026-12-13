@@ -547,4 +547,19 @@ declare class JoltKeyframePlayback extends NSObject {
     removedOnCompletion: boolean,
     completion: number,
   ): void
+  static addToViewLayerShadowKeyKeyPathCurveDurationRepeatCountAutoreversesBeginTimeRemovedOnCompletionFrameRateCompletion?(
+    view: UIView,
+    layer: CALayer,
+    shadow: CALayer | null,
+    key: string,
+    keyPath: string,
+    curve: JoltKeyframeCurve,
+    duration: number,
+    repeatCount: number,
+    autoreverses: boolean,
+    beginTime: number,
+    removedOnCompletion: boolean,
+    frameRate: number,
+    completion: number,
+  ): void
 }

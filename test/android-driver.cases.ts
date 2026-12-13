@@ -1164,3 +1164,59 @@ describe('Android playback controls', () => {
     expect(markers.every((marker) => !marker.active)).toBe(true)
   })
 })
+
+describe('Android frame rate picked from the motion', () => {
+  afterEach(() => configure({ frameRate: 'maximum' }))
+
+  function requesting(sdkInt = 35) {
+    ;(android.os.Build.VERSION as { SDK_INT: number }).SDK_INT = sdkInt
+    Object.assign(android.view.View, {
+      REQUESTED_FRAME_RATE_CATEGORY_LOW: -2,
+      REQUESTED_FRAME_RATE_CATEGORY_NORMAL: -3,
+      REQUESTED_FRAME_RATE_CATEGORY_HIGH: -4,
+    })
+    const { view, native } = container()
+    const requests: number[] = []
+    let requested = Number.NaN
+    Object.assign(native, {
+      getRequestedFrameRate: () => requested,
+      setRequestedFrameRate: (rate: number) => {
+        requested = rate
+        requests.push(rate)
+      },
+    })
+    return { view, requests, requested: () => requested }
+  }
+
+  it('leaves the request alone under the maximum policy and before Android 15', () => {
+    const first = requesting()
+    animate(first.view, { y: [0, 12] }, { duration: 1600 }).stop()
+    expect(first.requests).toEqual([])
+    configure({ frameRate: 'motion' })
+    const older = requesting(34)
+    animate(older.view, { y: [0, 12] }, { duration: 1600 }).stop()
+    expect(older.requests).toEqual([])
+  })
+
+  it('asks for the highest tier among playing tracks and restores the view request', async () => {
+    configure({ frameRate: 'motion' })
+    const { view, requests, requested } = requesting()
+    const slow = animate(
+      view,
+      { y: [0, 12] },
+      { duration: 1600, ease: 'linear', repeat: Infinity, repeatType: 'reverse' },
+    )
+    expect(requested()).toBe(-2)
+    const fast = animate(view, { x: [0, 300] }, { duration: 300, ease: 'linear' })
+    expect(requested()).toBe(-4)
+    animators
+      .find((animator) => animator.holders[0]!.property === 'translationX')!
+      .finish()
+    expect(await fast).toBe(true)
+    expect(requested()).toBe(-2)
+    slow.stop()
+    expect(await slow).toBe(false)
+    expect(requested()).toBeNaN()
+    expect(requests).toEqual([-2, -4, -2, Number.NaN])
+  })
+})
