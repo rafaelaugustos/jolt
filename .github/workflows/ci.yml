@@ -33,11 +33,16 @@ jobs:
   docs-playground:
     needs: changes
     if: needs.changes.outputs.docs == 'true'
+    name: docs-playground (${{ matrix.browser }})
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.64.1-noble
       options: --ipc=host --user pwuser
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -52,6 +57,7 @@ jobs:
         env:
           JOLT_SITE_URL: http://127.0.0.1:5184
           JOLT_PLAYGROUND_ARTIFACTS: /tmp/jolt-playground-review
+          JOLT_PLAYGROUND_BROWSERS: ${{ matrix.browser }}
         run: |
           npm run docs:preview -- --host 127.0.0.1 --port 5184 > /tmp/jolt-playground-preview.log 2>&1 &
           preview_pid=$!
@@ -64,7 +70,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: docs-playground-review
+          name: docs-playground-review-${{ matrix.browser }}
           path: |
             /tmp/jolt-playground-review/
             /tmp/jolt-playground-preview.log
@@ -94,14 +100,43 @@ jobs:
       - run: npm run parity:check
       - run: npm run package:check
       - run: npm run package:nuxt:check
-      - run: npm run web:frameworks:test
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: package-consumers
-          path: |
-            benchmarks/package-consumers/results/
-            benchmarks/web-frameworks/results/
+          path: benchmarks/package-consumers/results/
+  web-frameworks:
+    needs: changes
+    if: needs.changes.outputs.packages == 'true'
+    name: web-frameworks (${{ matrix.shard }}/2)
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      options: --ipc=host --user pwuser
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            benchmarks/native-app/package-lock.json
+      # The consumer fixtures resolve their dependencies without a lockfile; npm 10 crashes on that tree.
+      - run: npm install --global npm@11
+      - run: npm ci && npm ci --prefix benchmarks/angular-tools
+      - run: npm run build
+      - run: npm run web:frameworks:test -- --shard=${{ matrix.shard }}/2
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: web-frameworks-results-${{ matrix.shard }}
+          path: benchmarks/web-frameworks/results/
   web-interaction-depth:
     needs: changes
     if: needs.changes.outputs.web == 'true'
@@ -144,6 +179,8 @@ jobs:
   web-composition:
     needs: changes
     if: needs.changes.outputs.web == 'true'
+    # Suites are balanced by their measured duration; together the shards run every typecheck and suite once.
+    name: web-composition (${{ matrix.shard }})
     runs-on: ubuntu-latest
     # Keep this version aligned with @playwright/test in package.json. The image
     # includes browsers and OS libraries, avoiding slow per-run Ubuntu mirrors.
@@ -151,8 +188,72 @@ jobs:
       image: mcr.microsoft.com/playwright:v1.64.1-noble
       # Match the runner-owned workspace/home; Firefox rejects root in that session.
       options: --ipc=host --user pwuser
-    # All browser suites share this budget, including container/dependency setup.
-    timeout-minutes: 30
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: 1
+            typecheck: |
+              npm run web:motion-contracts:typecheck
+              npm run web:orchestration:typecheck
+              npm run web:visual:typecheck
+              npm run web:portable:typecheck
+              npm run web:interaction-graphs:typecheck
+            test: |
+              npm run web:motion-contracts:test -- --shard=1/2
+              npm run web:orchestration:test
+              npm run web:visual:test
+              npm run web:interaction-graphs:test
+            # Firefox on Linux needs a display for the actual WebGL adapter fixture.
+            # Keep WebGL assertions enabled; Xvfb provides the CI display, not a mock.
+            # The X pointer starts at the screen centre. On a larger screen it stays off the browser
+            # windows, whose stacking changes would otherwise send real button-less moves into a test.
+            headed: xvfb-run --auto-servernum --server-args='-screen 0 3200x2400x24' npm run web:portable:test -- --headed
+          - shard: 2
+            typecheck: |
+              npm run web:support:typecheck
+              npm run web:attachment:typecheck
+              npm run web:core:typecheck
+              npm run web:runtime:typecheck
+            test: |
+              npm run web:motion-contracts:test -- --shard=2/2
+              npm run web:support:test
+              npm run web:attachment:test
+              npm run web:core:test
+              npm run web:runtime:test
+          - shard: 3
+            typecheck: |
+              npm run web:typecheck
+              npm run web:parity:typecheck
+              npm run web:platforms:typecheck
+              npm run web:composition-portable:typecheck
+              npm run web:effects:typecheck
+              npm run web:native-scroll:typecheck
+            test: |
+              npm run web:parity:test
+              npm run web:platforms:test
+              npm run web:composition-portable:test
+              npm run web:effects:test
+              npm run web:values:test
+              npm run web:native-scroll:test
+          - shard: 4
+            typecheck: |
+              npm run web:lifecycle:typecheck
+              npm run web:gestures:typecheck
+              npm run web:press:typecheck
+              npm run web:surfaces:typecheck
+              npm run web:dynamic:typecheck
+              npm run web:proof:typecheck
+              npm run web:integration:typecheck
+            test: |
+              npm run web:lifecycle:test
+              npm run web:gestures:test
+              npm run web:press:test
+              npm run web:surfaces:test
+              npm run web:dynamic:test
+              npm run web:proof:test
+              npm run web:integration:test
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -160,58 +261,19 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci && npm ci --prefix benchmarks/angular-tools
-      - run: npm run web:composition-portable:typecheck
-      - run: npm run web:portable:typecheck
-      - run: npm run web:parity:typecheck
-      - run: npm run web:platforms:typecheck
-      - run: npm run web:native-scroll:typecheck
-      - run: npm run web:surfaces:typecheck
-      - run: npm run web:effects:typecheck
-      - run: npm run web:motion-contracts:typecheck
-      - run: npm run web:gestures:typecheck
-      - run: npm run web:interaction-graphs:typecheck
-      - run: npm run web:attachment:typecheck
-      - run: npm run web:orchestration:typecheck
-      - run: npm run web:typecheck
-      - run: npm run web:lifecycle:typecheck
-      - run: npm run web:visual:typecheck
-      - run: npm run web:support:typecheck
-      - run: npm run web:dynamic:typecheck
-      - run: npm run web:integration:typecheck
-      - run: npm run web:press:typecheck
-      - run: npm run web:runtime:typecheck
-      - run: npm run web:core:typecheck
-      - run: npm run web:proof:typecheck
-      - run: npm run web:proof:test
-      - run: npm run web:runtime:test
-      - run: npm run web:core:test
-      - run: npm run web:press:test
-      - run: npm run web:integration:test
-      - run: npm run web:dynamic:test
-      - run: npm run web:values:test
-      - run: npm run web:support:test
-      - run: npm run web:visual:test
-      - run: npm run web:lifecycle:test
-      - run: npm run web:composition-portable:test
-      - run: npm run web:parity:test
-      - run: npm run web:platforms:test
-      - run: npm run web:native-scroll:test
-      - run: npm run web:surfaces:test
-      - run: npm run web:effects:test
-      - run: npm run web:motion-contracts:test
-      - run: npm run web:gestures:test
-      - run: npm run web:interaction-graphs:test
-      - run: npm run web:attachment:test
-      - run: npm run web:orchestration:test
-      # Firefox on Linux needs a display for the actual WebGL adapter fixture.
-      # Keep WebGL assertions enabled; Xvfb provides the CI display, not a mock.
-      # The X pointer starts at the screen centre. On a larger screen it stays off the browser
-      # windows, whose stacking changes would otherwise send real button-less moves into a test.
-      - run: xvfb-run --auto-servernum --server-args='-screen 0 3200x2400x24' npm run web:portable:test -- --headed
+      - name: Typecheck the shard's fixtures
+        run: ${{ matrix.typecheck }}
+      - name: Warm up the browsers
+        run: node scripts/warm-browsers.mjs
+      - name: Run the shard's browser suites
+        run: ${{ matrix.test }}
+      - name: Run the headed suites
+        if: matrix.headed
+        run: ${{ matrix.headed }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: web-composition-results
+          name: web-composition-results-${{ matrix.shard }}
           path: |
             benchmarks/web-composition/results/
             benchmarks/web-runtime/results/

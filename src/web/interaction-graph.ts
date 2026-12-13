@@ -248,6 +248,14 @@ export function createInteractionGraph(
       false,
     )
     events.on(
+      element,
+      'dragstart',
+      (e: DragEvent) => {
+        if (contacts.has(index)) e.preventDefault()
+      },
+      false,
+    )
+    events.on(
       view,
       'pointermove',
       (e: PointerEvent) => {
