@@ -288,10 +288,8 @@ try {
       'refresh',
       'release',
       'scope',
-      'sequence',
       'set',
       'stop',
-      'timeline',
     ])
     assert.deepEqual(errors, [])
     await page.click('#interactions')

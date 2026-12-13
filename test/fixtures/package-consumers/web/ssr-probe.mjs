@@ -59,6 +59,7 @@ else if (entry.endsWith('/web/testing')) {
     'origamiSpring',
     'presets',
     'resolveListTarget',
+    'sequence',
     'springs',
   ])
 console.log('PASS: SSR import without platform globals, timers or listeners')

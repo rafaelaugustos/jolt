@@ -11,6 +11,7 @@ import {
   type WebNavigationEntry,
   type WebZoomable,
 } from '../../src/web/public.js'
+import { fullEngine } from '../../src/web/entries/engine.js'
 import { press } from '../../src/web/entries/press.js'
 import { haptic } from '../../src/web/entries/haptics.js'
 import { sensor as webSensor } from '../../src/web/entries/sensors.js'
@@ -84,6 +85,7 @@ function boot(next: Mode) {
   runtime?.dispose()
   mode = next
   runtime = createWebRuntime(document)
+  fullEngine(runtime)
   scope = runtime.scope()
   animation = undefined
   sensor = undefined

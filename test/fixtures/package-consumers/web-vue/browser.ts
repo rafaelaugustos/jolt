@@ -8,7 +8,8 @@ import {
   onMounted,
 } from 'vue'
 import { useWebMotion } from '@rafaelaugusto/jolt/web/vue'
-import type { WebMotionValue } from '@rafaelaugusto/jolt/web'
+import { sequence, type WebMotionValue } from '@rafaelaugusto/jolt/web'
+import { timeline } from '@rafaelaugusto/jolt/web/timeline'
 import { gestures as webGestures } from '@rafaelaugusto/jolt/web/gestures'
 import {
   motionValue,
@@ -63,21 +64,21 @@ createApp(
         orchestrate = async () => {
           const animation = scope.animate(input, [55, 80], { duration: 60 })
           const progress = playbackProgress(scope, animation)
-          const sequence = scope.sequence([
+          const steps = sequence(scope, [
             () => animation,
             () => decay(scope, element, { y: 100 }, { snap: [0] }),
           ])
-          const timeline = scope.timeline([
+          const scene = timeline(scope, [
             {
               at: 0,
               run: () => scope.animate(element, { opacity: 1 }, { duration: 60 }),
             },
           ])
-          timeline.pause()
-          timeline.play()
+          scene.pause()
+          scene.play()
           const done = await Promise.all([
-            sequence.finished,
-            timeline.finished,
+            steps.finished,
+            scene.finished,
             states.to('working').finished,
             drawing.animate(1, { duration: 60 }).finished,
           ])
