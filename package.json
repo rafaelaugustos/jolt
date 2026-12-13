@@ -152,13 +152,13 @@
       "types": "./dist/web/entries/glass.d.ts",
       "default": "./dist/web/entries/glass.js"
     },
-    "./web/interaction": {
-      "types": "./dist/web/entries/interaction.d.ts",
-      "default": "./dist/web/entries/interaction.js"
-    },
     "./web/haptics": {
       "types": "./dist/web/entries/haptics.d.ts",
       "default": "./dist/web/entries/haptics.js"
+    },
+    "./web/interaction": {
+      "types": "./dist/web/entries/interaction.d.ts",
+      "default": "./dist/web/entries/interaction.js"
     },
     "./web/interactive-navigation": {
       "types": "./dist/web/entries/interactive-navigation.d.ts",
