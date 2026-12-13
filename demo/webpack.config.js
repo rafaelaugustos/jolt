@@ -1,6 +1,7 @@
 const { resolve } = require('path')
 const webpack = require('@nativescript/webpack')
 const { execFileSync } = require('child_process')
+const { JoltWebpackPlugin } = require('../dist/compiler/webpack.js')
 
 module.exports = (env) => {
   webpack.init(env)
@@ -48,7 +49,23 @@ module.exports = (env) => {
         }),
       },
     ])
+    // Static presets and animate() calls play curves sampled during the build;
+    // --env.noCurveTables builds the same app sampling them at runtime.
+    if (!env.noCurveTables)
+      config.plugin('jolt-compile').use(JoltWebpackPlugin, [
+        {
+          platform: 'nativescript',
+          include: [
+            resolve(__dirname, 'src'),
+            resolve(__dirname, '../benchmarks/stagger-startup.ts'),
+          ],
+        },
+      ])
     config.resolve.alias
+      .set(
+        '@rafaelaugusto/jolt/compiled$',
+        resolve(__dirname, '../dist/core/curve-tables.js'),
+      )
       .set('@rafaelaugusto/jolt/rig$', resolve(__dirname, '../dist/rig/index.js'))
       .set('@rafaelaugusto/jolt/glass$', resolve(__dirname, '../dist/glass/index.js'))
       .set('@rafaelaugusto/jolt/blur$', resolve(__dirname, '../dist/blur/index.js'))
