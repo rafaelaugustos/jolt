@@ -12,9 +12,18 @@ for (const framework of ['react', 'angular', 'svelte', 'solid']) {
       .poll(() => card.evaluate((n) => Number(getComputedStyle(n).opacity)))
       .toBe(1)
     await card.evaluate((n) => ((window as any).retainedIdentity = n))
-    await page.getByRole('button', { name: 'Toggle', exact: true }).click()
-    await expect(card).toHaveCount(1)
-    await page.getByRole('button', { name: 'Toggle', exact: true }).click()
+    const interrupted = await card.evaluate(async (node) => {
+      const toggle = [...document.querySelectorAll('button')].find(
+        (button) => button.textContent?.trim() === 'Toggle',
+      )!
+      toggle.click()
+      while (node.isConnected && Number(getComputedStyle(node).opacity) === 1)
+        await new Promise(requestAnimationFrame)
+      const leaving = node.isConnected
+      toggle.click()
+      return leaving
+    })
+    expect(interrupted).toBe(true)
     await expect
       .poll(() => card.evaluate((n) => Number(getComputedStyle(n).opacity)))
       .toBe(1)
