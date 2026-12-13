@@ -3,7 +3,7 @@ import { prepare } from '../plan.js'
 import { type WebPressOptions, validatePressState, createPress } from '../press.js'
 import { type WebRuntime, clone } from '../runtime.js'
 import { type Values, properties, keyOf } from '../types.js'
-import { haptic } from './platform.js'
+import { haptic } from './haptics.js'
 
 export function press(
   runtime: WebRuntime,

@@ -12,6 +12,8 @@ type Marker = {
 // Beta describes API maturity and does not expire with a release badge.
 const markers: Record<string, Marker> = {
   nitro: { status: 'beta', availability: 'published' },
+  compile: { status: 'new', edition: '0.1.0-rc.23', availability: 'source' },
+  'interaction-graphs': { status: 'new', edition: '0.1.0-rc.23', availability: 'source' },
   'web-runtime': {
     status: 'updated',
     edition: '0.1.0-rc.23',
@@ -29,10 +31,15 @@ const markers: Record<string, Marker> = {
     edition: '0.1.0-rc.20',
     availability: 'published',
   },
+  'web-native-scrolling': {
+    status: 'new',
+    edition: '0.1.0-rc.23',
+    availability: 'source',
+  },
   'web-platforms': {
     status: 'updated',
-    edition: '0.1.0-rc.20',
-    availability: 'published',
+    edition: '0.1.0-rc.23',
+    availability: 'source',
   },
   'native-properties': {
     status: 'updated',

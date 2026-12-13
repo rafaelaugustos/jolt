@@ -14,6 +14,7 @@ import {
 import { animate } from '../dist/index.js'
 import { getDriver, setDriver, type Driver } from '../dist/driver/index.js'
 import type { Track } from '../dist/track.js'
+import { curveTableUse } from '../dist/core/curve-tables.js'
 
 declare const __BENCHMARK_BUILD__: Record<string, unknown>
 
@@ -329,6 +330,7 @@ async function inspectTracks(rows: Label[], native: Driver) {
       ...host.nativeSubmissions(rows, tracks.length),
       properties: [...new Set(tracks.map((track) => track.property))],
       lastDelayMs: Math.max(...tracks.map((track) => track.delay)),
+      sampledTracks: tracks.filter((track) => track.sampling !== undefined).length,
     }
   } finally {
     setDriver(native)
@@ -377,6 +379,7 @@ function createPage() {
       error: undefined as string | undefined,
       finishedAt: '',
       finalThermalState: '',
+      curveTableHits: 0,
     }
     try {
       // Each case has exactly this many attached, non-virtualized rows, including offscreen rows.
@@ -418,6 +421,7 @@ function createPage() {
         })
       }
       report.completed = true
+      report.curveTableHits = curveTableUse.hits
     } catch (error) {
       report.error = String(error)
       status.text = `Benchmark failed: ${report.error}`

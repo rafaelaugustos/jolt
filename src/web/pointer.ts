@@ -5,7 +5,8 @@ import type { WebSpringOptions } from './spring-value.js'
 import { pointerPoint, resolvePointerOptions } from '../core/pointer.js'
 import { renderedAncestors } from './geometry.js'
 import { use } from './engine.js'
-import { motionValue, springValue } from './features/values.js'
+import { springValue } from './features/spring-value.js'
+import { motionValue } from './features/motion-value.js'
 
 export interface WebPointerOptions {
   axis?: 'x' | 'y' | 'both'

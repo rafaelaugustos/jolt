@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jolt · Native scrolling under a busy main thread</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: #000;
+        overflow: hidden;
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+      }
+      #stage {
+        position: absolute;
+        left: 20px;
+        top: 20px;
+        width: 400px;
+        height: 640px;
+        overflow: hidden;
+        background: #000;
+      }
+      #backdrop {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        pointer-events: none;
+        background: #000;
+      }
+      #panel {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 600px;
+        background: #f00;
+        touch-action: none;
+      }
+      #stage[data-execution='scroll'] #panel {
+        touch-action: auto;
+      }
+      #handle {
+        height: 64px;
+      }
+      #track {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        touch-action: pan-y;
+      }
+      #track[data-native] {
+        touch-action: auto;
+      }
+      .slide {
+        flex: none;
+        width: 280px;
+        height: 400px;
+        background: #444;
+      }
+      .slide:first-child {
+        margin-inline-start: 60px;
+      }
+      .slide:last-child {
+        margin-inline-end: 60px;
+      }
+      .slide.mark {
+        background: #0f0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <script type="module" src="/page.js"></script>
+  </body>
+</html>

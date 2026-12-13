@@ -1,6 +1,7 @@
 const { resolve } = require('path')
 const webpack = require('@nativescript/webpack')
 const { execFileSync } = require('child_process')
+const { JoltWebpackPlugin } = require('../dist/compiler/webpack.js')
 
 module.exports = (env) => {
   webpack.init(env)
@@ -48,7 +49,23 @@ module.exports = (env) => {
         }),
       },
     ])
+    // Static presets and animate() calls play curves sampled during the build;
+    // --env.noCurveTables builds the same app sampling them at runtime.
+    if (!env.noCurveTables)
+      config.plugin('jolt-compile').use(JoltWebpackPlugin, [
+        {
+          platform: 'nativescript',
+          include: [
+            resolve(__dirname, 'src'),
+            resolve(__dirname, '../benchmarks/stagger-startup.ts'),
+          ],
+        },
+      ])
     config.resolve.alias
+      .set(
+        '@rafaelaugusto/jolt/compiled$',
+        resolve(__dirname, '../dist/core/curve-tables.js'),
+      )
       .set('@rafaelaugusto/jolt/rig$', resolve(__dirname, '../dist/rig/index.js'))
       .set('@rafaelaugusto/jolt/glass$', resolve(__dirname, '../dist/glass/index.js'))
       .set('@rafaelaugusto/jolt/blur$', resolve(__dirname, '../dist/blur/index.js'))
@@ -119,6 +136,7 @@ module.exports = (env) => {
       env.benchmark ||
       env.fadeBenchmark ||
       env.busyBenchmark ||
+      env.renderThreadBenchmark ||
       env.motionChecks ||
       env.dragChecks ||
       env.interactionChecks ||
@@ -129,12 +147,14 @@ module.exports = (env) => {
         env.hmr ||
         process.env.JOLT_BENCHMARK !== '1' ||
         (env.bindingBenchmark && process.env.JOLT_BINDING_BENCHMARK !== '1') ||
-        ((env.fadeBenchmark || env.busyBenchmark) && !env.android) ||
+        ((env.fadeBenchmark || env.busyBenchmark || env.renderThreadBenchmark) &&
+          !env.android) ||
         [
           env.bindingBenchmark,
           env.benchmark,
           env.fadeBenchmark,
           env.busyBenchmark,
+          env.renderThreadBenchmark,
           env.motionChecks,
           env.dragChecks,
           env.interactionChecks,
@@ -143,7 +163,7 @@ module.exports = (env) => {
         ].filter(Boolean).length !== 1
       ) {
         throw new Error(
-          'Use JOLT_BENCHMARK=1 and --no-hmr with one benchmark flag. --env.fadeBenchmark and --env.busyBenchmark require Android; --env.bindingBenchmark also requires JOLT_BINDING_BENCHMARK=1.',
+          'Use JOLT_BENCHMARK=1 and --no-hmr with one benchmark flag. --env.fadeBenchmark, --env.busyBenchmark and --env.renderThreadBenchmark require Android; --env.bindingBenchmark also requires JOLT_BINDING_BENCHMARK=1.',
         )
       }
       config
@@ -168,9 +188,11 @@ module.exports = (env) => {
                         ? '../benchmarks/motion-lifecycle.ts'
                         : env.busyBenchmark
                           ? '../benchmarks/android-busy.ts'
-                          : env.fadeBenchmark
-                            ? '../benchmarks/android-fade.ts'
-                            : '../benchmarks/stagger-startup.ts',
+                          : env.renderThreadBenchmark
+                            ? '../benchmarks/android-renderthread.ts'
+                            : env.fadeBenchmark
+                              ? '../benchmarks/android-fade.ts'
+                              : '../benchmarks/stagger-startup.ts',
           ),
         )
       if (env.android) {

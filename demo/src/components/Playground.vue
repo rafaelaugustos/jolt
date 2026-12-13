@@ -58,6 +58,8 @@ const emit = defineEmits<{
   imageLab: []
   dragLab: []
   dragValues: []
+  predictionLab: []
+  frameRateLab: []
   layoutLab: []
   sizeLab: []
   liveSprings: []
@@ -188,6 +190,8 @@ onUnmounted(() => {
         <Button text="Bottom sheet" @tap="emit('bottomSheetLab')" />
         <Button text="Drag, fling and snap" @tap="emit('dragLab')" />
         <Button text="Drag a motion value" @tap="emit('dragValues')" />
+        <Button text="Touch prediction" @tap="emit('predictionLab')" />
+        <Button text="Frame rates" @tap="emit('frameRateLab')" />
         <Button text="Image effects and photo zoom" @tap="emit('imageLab')" />
         <MotionPath />
         <Timeline />

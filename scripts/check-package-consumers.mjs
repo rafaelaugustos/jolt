@@ -103,11 +103,12 @@ try {
   assert(!lstatSync(installed).isSymbolicLink())
   const manifest = json(join(installed, 'package.json'))
   assert.deepEqual(
-    Object.keys(manifest.exports).filter((k) => k.startsWith('./web')),
+    Object.keys(manifest.exports).filter((k) => k === './web' || k.startsWith('./web/')),
     [
       './web',
       ...features.map((feature) => './web/' + feature),
       './web/vue',
+      './web/compiled',
       './web/audio',
       './web/inspector',
       './web/testing',
@@ -138,6 +139,9 @@ try {
     import assert from 'node:assert/strict';
     assert.equal(typeof (await import('@rafaelaugusto/jolt/appkit')).appKitMotion, 'function');
     assert.equal(typeof (await import('@rafaelaugusto/jolt/windows')).windowsMotion, 'function');
+    assert.equal((await import('@rafaelaugusto/jolt/vite')).jolt().name, 'jolt:compile');
+    assert.equal(typeof (await import('@rafaelaugusto/jolt/webpack')).JoltWebpackPlugin, 'function');
+    assert.match((await import('@rafaelaugusto/jolt/compiler')).compileCallSites("import { createWebRuntime } from '@rafaelaugusto/jolt/web'\\nconst m = createWebRuntime(document)\\nm.animate(a, 'fadeIn')\\n", 'a.js').code, /__joltPlay/);
     for (const [specifier, file] of [
       ['@rafaelaugusto/jolt', '/dist/index.js'],
       ['@rafaelaugusto/jolt/vue', '/dist/vue/index.js'],
@@ -150,6 +154,11 @@ try {
       ['@rafaelaugusto/jolt/web/inspector', '/dist/web/inspector.js'],
       ['@rafaelaugusto/jolt/web/testing', '/dist/web/testing.js'],
       ['@rafaelaugusto/jolt/web/vue', '/dist/web/vue/index.js'],
+      ['@rafaelaugusto/jolt/web/compiled', '/dist/web/compiled.js'],
+      ['@rafaelaugusto/jolt/compiled', '/dist/core/curve-tables.js'],
+      ['@rafaelaugusto/jolt/vite', '/dist/compiler/vite.js'],
+      ['@rafaelaugusto/jolt/webpack', '/dist/compiler/webpack.js'],
+      ['@rafaelaugusto/jolt/compiler', '/dist/compiler/index.js'],
       ['@rafaelaugusto/jolt/react', '/dist/react/index.js'],
       ['@rafaelaugusto/jolt/svelte', '/dist/svelte/index.js'],
       ['@rafaelaugusto/jolt/solid', '/dist/solid/index.js'],

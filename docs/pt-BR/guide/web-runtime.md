@@ -51,7 +51,7 @@ motion.dispose()
 
 ## Núcleo e entradas de recursos {#feature-entries}
 
-`createWebRuntime()` retorna o núcleo: `animate`, `set`, `stop`, `scope`, `configure`, `definePreset`, `release`, `dispose`, `refresh`, `observeGeometry`, `reducedMotion` e `onReducedMotion`. A mesma entrada exporta `sequence(motion, steps)`. O núcleo transforma cada chamada numa descrição portátil de movimento e a toca com WAAPI e easings `linear()`, sem loop de frames. Uma chamada de `animate()` gera 9,8 KB gzip, contra 30,8 KB no motor completo e 134 KB quando o runtime trazia todos os recursos. Cada outro recurso é uma função na sua própria entrada, listada na [referência da API](./api#entries), e recebe o runtime ou um escopo como primeiro argumento. O escopo continua dono do que cria.
+`createWebRuntime()` retorna o núcleo: `animate`, `set`, `stop`, `scope`, `configure`, `definePreset`, `release`, `dispose`, `refresh`, `observeGeometry`, `reducedMotion` e `onReducedMotion`. A mesma entrada exporta `sequence(motion, steps)`. O núcleo transforma cada chamada numa descrição portátil de movimento e a toca com WAAPI e easings `linear()`, sem loop de frames. Uma chamada de `animate()` gera 9,8 KB gzip, contra 30,8 KB no motor completo e 134 KB quando o runtime trazia todos os recursos. Cada outro recurso é uma função na sua própria entrada, listada na [referência da API](./api#entries), e recebe o runtime ou um escopo como primeiro argumento. Cada função também fica no seu próprio módulo, então uma página separada por code splitting que só chama `scrollLinked` não carrega `drag` nem as outras funções de gesto, mesmo quando outra página as usa. O escopo continua dono do que cria.
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'

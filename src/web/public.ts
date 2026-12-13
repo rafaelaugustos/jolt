@@ -85,6 +85,17 @@ export type {
   WebBottomSheet,
 } from './bottom-sheet.js'
 export type {
+  WebCarousel,
+  WebCarouselCause,
+  WebCarouselEffect,
+  WebCarouselOptions,
+} from './carousel.js'
+export type {
+  WebSwipeDirection,
+  WebSwipeToDismiss,
+  WebSwipeToDismissOptions,
+} from './swipe-dismiss.js'
+export type {
   WebModalState,
   WebInteractiveModalOptions,
   WebInteractiveModal,

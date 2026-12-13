@@ -3,7 +3,7 @@ import type { SpringParams } from '../core/spring.js'
 import type { WebAnimation } from './public.js'
 import type { WebReadableValue } from './value.js'
 import { finite } from './value.js'
-import { assertDragSpace } from './drag.js'
+import { assertDragSpace } from './geometry.js'
 import {
   cleanupResources,
   inputBlocked,

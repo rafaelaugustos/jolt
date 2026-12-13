@@ -1,5 +1,5 @@
 import { createWebRuntime } from '../../src/web/runtime.js'
-import { scrollLinked } from '../../src/web/features/scroll.js'
+import { scrollLinked } from '../../src/web/features/scroll-linked.js'
 
 export function elementDemo() {
   document.querySelector('main')!.innerHTML = `

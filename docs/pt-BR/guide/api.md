@@ -22,6 +22,7 @@ Todos os entries públicos do pacote e o que cada um exporta em runtime. Platafo
 - [`@rafaelaugusto/jolt/vue`](./vue) — `JoltTransition`, `JoltTransitionGroup`, `install`, `transitionHooks`, `useBinding`, `useKeyboard`, `useMotionScope`, `useMotionValue`, `useReducedMotion`, `useScrollValue`, `useShape`, `vAnimate`, `vGradient`, `vPress`.
 - [`@rafaelaugusto/jolt/engine`](./install#full-engine) — `fullEngine`.
 - [`@rafaelaugusto/jolt/gestures`](./gestures) — `GestureSurface`, `gestureRelations`, `gestures`, `scrollHandoff`.
+- [`@rafaelaugusto/jolt/interaction`](./interaction-graphs) — `interaction`.
 - [`@rafaelaugusto/jolt/appkit`](./native-properties#desktop-motion) — `appKitMotion`.
 - [`@rafaelaugusto/jolt/windows`](./native-properties#desktop-motion) — `windowsMotion`.
 - [`@rafaelaugusto/jolt/native`](./native-properties) — `checkNativeProperty`, `mapKitCamera`, `mapKitCoordinate`, `mapLibreCamera`, `mapLibreCoordinate`, `propertyGroup`, `registerNativeProperty`, `sceneKitEnvironmentIntensity`, `sceneKitFieldOfView`, `sceneKitLightColor`, `sceneKitLightIntensity`, `sceneKitMaterialDiffuse`, `sceneKitMaterialEmission`, `sceneKitMaterialTransparency`, `sceneKitPose`, `sceneKitUniform`.
@@ -47,6 +48,7 @@ Todos os entries públicos do pacote e o que cada um exporta em runtime. Platafo
 - [`@rafaelaugusto/jolt/web/effects`](./web-effects) — `conceal`, `confetti`, `gradient`, `gradientText`, `imageEffect`, `liquid`, `loader`, `particles`, `reveal`, `shimmer`, `symbolEffect`.
 - [`@rafaelaugusto/jolt/web/engine`](./web-runtime#full-engine) — `fullEngine`.
 - [`@rafaelaugusto/jolt/web/gestures`](./web-gestures) — `drag`, `dropZones`, `gestures`, `pointerFollow`.
+- [`@rafaelaugusto/jolt/web/interaction`](./interaction-graphs#web) — `interaction`.
 - [`@rafaelaugusto/jolt/web/glass`](./web-parity) — `glass`.
 - [`@rafaelaugusto/jolt/web/haptics`](./web-parity) — `haptic`.
 - [`@rafaelaugusto/jolt/web/interactive-navigation`](./web-platforms) — `interactiveModal`, `interactiveNavigation`.
@@ -59,6 +61,7 @@ Todos os entries públicos do pacote e o que cada um exporta em runtime. Platafo
 - [`@rafaelaugusto/jolt/web/reorder`](./web-gestures) — `reorder`.
 - [`@rafaelaugusto/jolt/web/rig`](./portable-composition) — `rig2d`.
 - [`@rafaelaugusto/jolt/web/scroll`](./web-support) — `scrollHeader`, `scrollLinked`, `scrollValue`, `viewportEnter`.
+- [`@rafaelaugusto/jolt/web/scroll-snap`](./web-native-scrolling) — `carousel`, `swipeToDismiss`.
 - [`@rafaelaugusto/jolt/web/sensors`](./web-parity) — `sensor`.
 - [`@rafaelaugusto/jolt/web/shapes`](./portable-foundations) — `drawBatch`, `shape`.
 - [`@rafaelaugusto/jolt/web/shared-layout`](./web-interactions) — `sharedLayout`.
@@ -76,6 +79,11 @@ Todos os entries públicos do pacote e o que cada um exporta em runtime. Platafo
 - [`@rafaelaugusto/jolt/angular`](./frameworks) — `JoltAnimateDirective`, `JoltIfDirective`, `JoltPressDirective`.
 - [`@rafaelaugusto/jolt/audio`](./interaction-depth) — `audioCue`.
 - [`@rafaelaugusto/jolt/web/audio`](./interaction-depth) — `audioCue`.
+- [`@rafaelaugusto/jolt/vite`](./compile) — plugin `jolt` do Vite.
+- [`@rafaelaugusto/jolt/webpack`](./compile) — `JoltWebpackPlugin`.
+- [`@rafaelaugusto/jolt/compiler`](./compile) — `planWebMotion`, `entranceCss`, `inViewCss`, `interactionCss`, `compileVueMotion`, `compileCallSites`, `nativeCurveTables`, `curveTableModule`, `jolt`, `JoltWebpackPlugin`.
+- [`@rafaelaugusto/jolt/compiled`](./compile) — `registerCurveTables`, `curveTableUse`, `forgetCurveTables`.
+- [`@rafaelaugusto/jolt/web/compiled`](./compile) — `play`, `compiledRuntime`, `inViewFallback`.
 - [`@rafaelaugusto/jolt/web/inspector`](./portable-tools) — `createMotionInspector`, `inspectorPlot`, `inspectorSpring`, `springCode`.
 - [`@rafaelaugusto/jolt/web/testing`](./portable-tools) — `parseTrace`, `recordInteraction`, `replayInteraction`, `replayPlot`, `replaySensor`, `traceRandom`.
 - [`@rafaelaugusto/jolt/web/react`](./web-frameworks) — `useAnimate`, `useMotion`, `usePresence`, `usePress`.

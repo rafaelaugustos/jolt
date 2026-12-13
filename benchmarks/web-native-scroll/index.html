@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jolt · Native scrolling</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 24px;
+        font:
+          16px/1.45 system-ui,
+          sans-serif;
+        background: #101622;
+        color: #edf2ff;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 26px;
+      }
+      p {
+        margin: 0 0 14px;
+        color: #b9c3dc;
+      }
+      nav {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      button {
+        border: 1px solid #5a6288;
+        border-radius: 8px;
+        padding: 8px 14px;
+        color: inherit;
+        background: #29304c;
+        font: inherit;
+        cursor: pointer;
+      }
+      #stage {
+        position: relative;
+        height: 420px;
+        border-radius: 18px;
+        overflow: hidden;
+        background: #192a3b;
+      }
+      #backdrop {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        pointer-events: none;
+        background: #05050a;
+      }
+      #sheet {
+        visibility: hidden;
+        background: #38556a;
+        border-radius: 18px 18px 0 0;
+        padding: 0 16px 16px;
+      }
+      #handle {
+        padding: 14px 0 10px;
+        text-align: center;
+        cursor: grab;
+        outline-offset: -4px;
+      }
+      #handle::before {
+        content: '';
+        display: block;
+        width: 48px;
+        height: 5px;
+        border-radius: 5px;
+        background: #adc2d6;
+        margin: 0 auto 8px;
+      }
+      #sheet.fitted {
+        display: flex;
+        flex-direction: column;
+      }
+      #body {
+        height: 240px;
+      }
+      #list {
+        height: 210px;
+        overflow: auto;
+        background: #2f4759;
+        border-radius: 12px;
+      }
+      #list div {
+        padding: 10px 14px;
+        border-bottom: 1px solid #ffffff14;
+      }
+      #track {
+        display: flex;
+        gap: 16px;
+        padding: 40px 0;
+        height: 100%;
+        align-items: center;
+      }
+      .slide {
+        flex: none;
+        width: 240px;
+        height: 300px;
+        border-radius: 22px;
+        display: grid;
+        place-items: center;
+        font-size: 44px;
+        font-weight: 700;
+        color: #0d1a2a;
+      }
+      .slide:first-child {
+        margin-inline-start: calc(50% - 120px);
+      }
+      .slide:last-child {
+        margin-inline-end: calc(50% - 120px);
+      }
+      #rows {
+        padding: 22px;
+        display: grid;
+        gap: 12px;
+      }
+      .cell {
+        border-radius: 14px;
+        background: #22364b;
+        overflow: hidden;
+      }
+      .row {
+        padding: 18px 20px;
+        background: #4f7fa8;
+        border-radius: 14px;
+        font-size: 18px;
+      }
+      #stage.busy {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        background: transparent;
+        overflow: visible;
+      }
+      .half {
+        position: relative;
+        overflow: hidden;
+        border-radius: 18px;
+        background: #192a3b;
+      }
+      .half .label {
+        position: absolute;
+        inset: 14px 16px auto;
+        font-weight: 600;
+        z-index: 1;
+      }
+      .half .host {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      .half .shade {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        pointer-events: none;
+        background: #05050a;
+      }
+      .half .panel {
+        visibility: hidden;
+        background: #38556a;
+        border-radius: 18px 18px 0 0;
+        padding: 0 16px 16px;
+        min-height: 380px;
+      }
+      .half .grip {
+        padding: 14px 0 10px;
+        text-align: center;
+        cursor: grab;
+      }
+      .half .grip::before {
+        content: '';
+        display: block;
+        width: 48px;
+        height: 5px;
+        border-radius: 5px;
+        background: #adc2d6;
+        margin: 0 auto 8px;
+      }
+      #clock {
+        font-variant-numeric: tabular-nums;
+      }
+      .touch {
+        position: fixed;
+        width: 44px;
+        height: 44px;
+        margin: -22px 0 0 -22px;
+        border-radius: 50%;
+        background: #ffffffaa;
+        border: 2px solid #fff;
+        pointer-events: none;
+        z-index: 10;
+      }
+      output {
+        display: block;
+        margin-top: 10px;
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 id="title">Native scrolling</h1>
+    <p id="description"></p>
+    <nav>
+      <button id="action">Open</button>
+      <button id="reverse">Expand</button>
+    </nav>
+    <div id="stage"></div>
+    <output id="status"></output>
+    <output id="clock"></output>
+    <script type="module" src="/fixture.js"></script>
+  </body>
+</html>

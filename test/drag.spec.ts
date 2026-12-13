@@ -533,3 +533,98 @@ describe('native pan input', () => {
     controller.dispose()
   })
 })
+
+describe('drag touch prediction', () => {
+  function predicted() {
+    const offset = { x: 0, y: 0 }
+    const attached: unknown[] = []
+    const detached = vi.fn()
+    vi.stubGlobal('JoltTouchPrediction', {
+      attachToView(view: unknown) {
+        attached.push(view)
+        return {
+          get offsetX() {
+            return offset.x
+          },
+          get offsetY() {
+            return offset.y
+          },
+          detach: detached,
+        }
+      },
+    })
+    return { offset, attached, detached }
+  }
+
+  it('shows the predicted position while events, velocity and release stay real', () => {
+    const prediction = predicted()
+    const view = createView(),
+      moves: number[] = [],
+      released = vi.fn()
+    const controller = drag(view, {
+      axis: 'x',
+      bounds: { left: 0, right: 300 },
+      snap: [0, 300],
+      predict: true,
+      onMove: ({ x }) => moves.push(x),
+      onRelease: released,
+    })
+    expect(prediction.attached).toEqual([view.nativeViewProtected])
+    begin(view)
+    prediction.offset.x = 12
+    pan(view, 2, 40, 5)
+    expect(view.translateX).toBe(52)
+    expect(view.translateY).toBe(0)
+    expect(moves).toEqual([0, 40])
+    prediction.offset.x = 400
+    pan(view, 2, 60)
+    expect(view.translateX).toBe(300)
+    prediction.offset.x = 20
+    pan(view, 3, 70)
+    expect(released.mock.calls[0]![0]).toMatchObject({ x: 70, target: { x: 0 } })
+    controller.dispose()
+    expect(prediction.detached).toHaveBeenCalledOnce()
+    vi.unstubAllGlobals()
+  })
+
+  it('returns to the real touch when the finger stops sending moves', () => {
+    vi.useFakeTimers()
+    const prediction = predicted()
+    const view = createView()
+    const controller = drag(view, { axis: 'x', predict: true })
+    begin(view)
+    prediction.offset.x = 12
+    pan(view, 2, 40, 5)
+    expect(view.translateX).toBe(52)
+    vi.advanceTimersByTime(30)
+    pan(view, 2, 50, 5)
+    vi.advanceTimersByTime(30)
+    expect(view.translateX).toBe(62)
+    vi.advanceTimersByTime(10)
+    expect(view.translateX).toBe(50)
+    prediction.offset.x = 0
+    pan(view, 2, 55, 5)
+    vi.advanceTimersByTime(100)
+    expect(view.translateX).toBe(55)
+    prediction.offset.x = 12
+    pan(view, 2, 60, 5)
+    controller.dispose()
+    vi.advanceTimersByTime(100)
+    expect(vi.getTimerCount()).toBe(0)
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  it('stays off by default and validates the option', () => {
+    const prediction = predicted()
+    const view = createView()
+    drag(view, { axis: 'x' }).dispose()
+    expect(prediction.attached).toEqual([])
+    expect(() => drag(view, { predict: 1 } as never)).toThrow('predict must be boolean')
+    vi.unstubAllGlobals()
+    expect(() => drag(view, { predict: true })).toThrow(
+      'Rebuild the iOS app to use touch prediction.',
+    )
+    expect(view.listenerCount('pan')).toBe(0)
+  })
+})

@@ -151,13 +151,20 @@ static double mapped(double value, const JoltMapping *maps, NSUInteger count) {
 
 @implementation JoltLiveSpring
 static NSMutableArray<JoltLiveSpring *> *nodes;
+static NSMutableArray<id<JoltFrameObserver>> *observers;
 static CADisplayLink *displayLink;
 static double previousFrame;
 + (void)initialize {
-    if (self == [JoltLiveSpring class]) nodes = [NSMutableArray new];
+    if (self == [JoltLiveSpring class]) { nodes = [NSMutableArray new]; observers = [NSMutableArray new]; }
 }
++ (void)observe:(id<JoltFrameObserver>)observer {
+    if (![observers containsObject:observer]) [observers addObject:observer];
+    [self schedule];
+}
++ (void)unobserve:(id<JoltFrameObserver>)observer { [observers removeObject:observer]; }
++ (void)wake { [self schedule]; }
 + (void)schedule {
-    if (displayLink || !nodes.count) return;
+    if (displayLink || (!nodes.count && !observers.count)) return;
     displayLink = [CADisplayLink displayLinkWithTarget:self selector:@selector(tick:)];
     if (@available(iOS 15.0, *)) {
         float maximum = MIN(120, UIScreen.mainScreen.maximumFramesPerSecond);
@@ -169,6 +176,12 @@ static double previousFrame;
     double now = link.timestamp * 1000;
     double remaining = previousFrame == 0 ? 1.0 / 120 : MIN(.064, MAX(0, link.timestamp - previousFrame));
     previousFrame = link.timestamp;
+    BOOL observed = NO;
+    if (observers.count) {
+        [CATransaction begin]; [CATransaction setDisableActions:YES];
+        for (id<JoltFrameObserver> observer in [observers copy]) observed |= [observer frame:now seconds:remaining];
+        [CATransaction commit];
+    }
     while (remaining > 1e-9) {
         double dt = MIN(remaining, 1.0 / 240);
         remaining -= dt;
@@ -176,7 +189,7 @@ static double previousFrame;
         for (JoltLiveSpring *node in nodes)
             if (!node.reduced || remaining <= 1e-9) [node step:now - remaining * 1000 seconds:dt];
     }
-    BOOL active = NO;
+    BOOL active = observed;
     [CATransaction begin]; [CATransaction setDisableActions:YES];
     for (JoltLiveSpring *node in nodes) {
         [node apply]; active |= node.moving;
@@ -273,6 +286,13 @@ static double previousFrame;
     _state = (JoltSpringState){value, velocity}; self.moving = YES;
     [CATransaction begin]; [CATransaction setDisableActions:YES]; [self apply]; [CATransaction commit];
     [JoltLiveSpring schedule];
+}
+- (void)drive:(double)value velocity:(double)velocity present:(BOOL)present {
+    if (self.disposed) return;
+    self.dataInput = NO; self.sensorDriven = YES; self.inputHeld = YES; self.direct = YES; self.targetValue = value;
+    if (_inputCount) [self replaceInputs:@[] rest:0];
+    _state = (JoltSpringState){value, velocity}; self.moving = NO;
+    if (present) { [CATransaction begin]; [CATransaction setDisableActions:YES]; [self apply]; [CATransaction commit]; }
 }
 - (void)releaseInput:(double)target velocity:(double)velocity {
     if (self.disposed) return;
@@ -380,7 +400,7 @@ static double previousFrame;
         child.source = nil; [child setTarget:mapped(self.position, child->_sourceMaps, child->_sourceMapCount)];
     }
     self.source = nil; self.graph = nil; self.graphSources = nil;
-    if (!nodes.count) { [displayLink invalidate]; displayLink = nil; previousFrame = 0; }
+    if (!nodes.count && !observers.count) { [displayLink invalidate]; displayLink = nil; previousFrame = 0; }
 }
 @end
 

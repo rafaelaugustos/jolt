@@ -50,6 +50,7 @@
     "src/angular",
     "test/fixtures/portable-consumer",
     "src/web",
+    "src/compiler",
     "test/fixtures/package-consumers"
   ]
 }

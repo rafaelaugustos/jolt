@@ -1,0 +1,108 @@
+# Native scrolling on the Web
+
+**Source candidate, not yet published.** Issue [#635](https://github.com/rafaelaugustos/jolt/issues/635), part of the [performance roadmap](https://github.com/rafaelaugustos/jolt/issues/628). Sheets, carousels and swipe-to-dismiss rows can move by the browser's own scrolling. The browser scrolls them on its compositor (Chromium) or scrolling thread (Safari and WebKit), with the platform's inertia, edge limits, wheel, trackpad and keyboard scrolling. Values tied to the position, such as a backdrop fade or a slide's scale, run as scroll-driven animations. JavaScript reads state only when a scroll settles, so a busy main thread does not stop the motion.
+
+```ts
+import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { bottomSheet } from '@rafaelaugusto/jolt/web/bottom-sheet'
+import { carousel, swipeToDismiss } from '@rafaelaugusto/jolt/web/scroll-snap'
+
+const motion = createWebRuntime(document)
+const sheet = bottomSheet(motion, panel, {
+  host,
+  handle,
+  backdrop,
+  snap: [160, '75%'],
+  execution: 'auto',
+})
+sheet.execution // 'scroll' in Chromium and Safari, 'gestures' in Firefox
+const slides = carousel(motion, track, {
+  label: 'Featured albums',
+  effect: { scale: [0.86, 1], opacity: [0.6, 1] },
+  onChange: (index, cause) => console.log(index, cause),
+})
+const row = swipeToDismiss(motion, message, {
+  direction: 'left',
+  onDismiss: () => message.parentElement!.remove(),
+})
+```
+
+<Clip name="web-native-scrolling-chromium" :width="920" caption="Chromium 156 on macOS, original speed, with touch synthesized through the DevTools protocol. A tap opens the sheet; touch drags and flings expand it, scroll its list, collapse and dismiss it, page the carousel and swipe two rows away. The white dot marks the touch point. Not a phone recording." />
+
+<Clip name="web-native-scrolling-busy-chromium" :width="920" caption="Chromium 156 on macOS, original speed. Both sheets get the same call, then the main thread is blocked for 2 s and the script clock stops. The pointer-gesture sheet waits for the block to end; the native-scrolling sheet moves through it. Synthesized touch flings repeat the comparison on each sheet, with a new block starting 60 ms after each touch begins." />
+
+<Clip name="web-native-scrolling-webkit" :width="920" caption="WebKit 27.2, the engine Safari uses, on macOS at original speed. Playwright wheel, keyboard and mouse input move the sheet, carousel and rows; a short wheel toward the closed stop dips the sheet and returns it to its stop. The last part blocks the main thread for 2 s twice: the native-scrolling sheet keeps moving on WebKit's scrolling thread while the pointer-gesture sheet waits." />
+
+## How it works {#how}
+
+Each surface sits in a scroll container with mandatory [scroll snapping](https://developer.mozilla.org/docs/Web/CSS/CSS_scroll_snap). Jolt adds one hidden, 1 px snap marker per stop and leaves the motion to the browser. The stops and the values that follow the position come from the same [interaction description](./portable-foundations) that native backends use: a drag value with snap and dismiss stops, and bindings mapped from it. Each binding becomes a keyframe effect on a `ScrollTimeline` over a pixel range, so the browser evaluates it while it scrolls.
+
+JavaScript runs when a scroll settles: on `scrollsnapchange` where the browser has it (Chromium), otherwise on `scrollend`. Calls such as `open()`, `expand()`, `goTo()` and `dismiss()` start a smooth `scrollTo`, which the browser also animates off the main thread. Mice and pens do not drag-scroll in browsers, so their drags move the offset from script and release onto the nearest stop with their velocity. Touch, wheels, trackpads and keyboards stay with the browser.
+
+## Bottom sheet {#sheet}
+
+[`bottomSheet()`](./web-platforms#sheet) takes `execution: 'auto' | 'scroll' | 'gestures'`. The default is `'gestures'`, so existing sheets, their gesture relations and their spring keep working. `'auto'` uses native scrolling when the browser has scroll snapping, `scrollend` and scroll-driven animations, and the host contains only the panel and the optional backdrop. Otherwise it keeps pointer gestures. `sheet.execution` reports the result: under `'auto'`, `'scroll'` in Chromium and Safari and `'gestures'` in Firefox, which has no `ScrollTimeline`. `'scroll'` requires only scroll snapping and `scrollend`; without scroll timelines the backdrop follows from script. `'gestures'` keeps the pointer implementation everywhere.
+
+The API, snap geometry, change causes, keyboard actions, focus return, safe areas, keyboard coverage and lifecycle are the same in both executions. On native scrolling:
+
+- The host becomes the scroll container while the sheet is open, with hidden scrollbars. It stops receiving pointer input; the panel and backdrop still do. The panel is positioned below the host and is at least as tall as the largest stop, without constraining the height of its content. Disposal restores every style and attribute.
+- The browser's snap and smooth-scroll curves settle the sheet. `spring` is not used.
+- `onChange(point, 'drag')` reports scrolling input when the scroll settles, not while the finger moves.
+- A `scrollView` inside the panel scrolls first. Once it reaches its edge, the next gesture moves the sheet, because browsers keep one scroller per gesture. Pointer gestures hand the rest of the same contact to the sheet.
+- Wheels and trackpads over the panel move the sheet. A wheel settles on the stop nearest to where it took the sheet, like a release without velocity, so a short turn toward the closed stop returns to the open stop. WebKit snaps a wheel to the next stop in its direction; Jolt redirects that snap as it begins, and the sheet can dip a few pixels first.
+- Input right after a call cancels it only if it moves the sheet. An opening sheet stays closed until its smooth scroll starts, even when the browser scrolls to reveal an element that just received focus, such as the first focusable element after `showModal()`, so it always enters with motion. A sheet with `dismissible: false` that comes to rest closed while it opens goes back to the stop it was opening to.
+- A resize or a content change remeasures the sheet. It keeps its stop, a call in flight goes to the stop's new position, and a mouse drag continues from there. A sheet created inside a hidden host, such as a closed `<dialog>`, measures itself when the host appears.
+- `gestureRelations()` needs recognizers: relating a sheet on native scrolling throws and names `execution: 'gestures'`.
+- Under reduced motion, calls and keys jump to the stop and the backdrop still follows. User scrolling keeps the browser's own snapping.
+
+## Carousel {#carousel}
+
+`carousel(motion, scroller, options)` turns a horizontal container into a snapping carousel. Its element children are the slides unless `items` names them. Give the container leading and trailing space, such as a margin on the first and last slide, so the edge slides can reach their alignment.
+
+| Option     | Default    | Meaning                                                                                       |
+| ---------- | ---------- | --------------------------------------------------------------------------------------------- |
+| `align`    | `'center'` | Where a resting slide sits: `'start'`, `'center'` or `'end'`.                                 |
+| `stop`     | `'normal'` | `'always'` stops a fling at the next slide.                                                   |
+| `effect`   | none       | Per property, `[away, rest]` or `[start, rest, end]` values by distance from the rest offset. |
+| `label`    | none       | Accessible name of the carousel.                                                              |
+| `keyboard` | `true`     | Arrow keys follow the reading direction; Home and End go to the first and last slide.         |
+| `onChange` | none       | `(index, cause)`, with `cause` `'drag'`, `'accessibility'` or `'program'`.                    |
+
+`effect` accepts `opacity`, `x`, `y`, `scale`, `scaleX`, `scaleY`, `rotate`, `rotateX` and `rotateY`; values between neighbouring slides interpolate. The controller exposes `index`, `count`, `execution`, `goTo(index, { behavior })`, `next()`, `previous()`, `remeasure()`, `pause()`, `play()`, `cancel()` and `dispose()`. `execution` is `'scroll-timeline'`, or `'scheduler'` where effects follow from script.
+
+The container gets `aria-roledescription="carousel"`, the optional label and a tab stop. Slides stay in the document and in reading order; the application owns their labels, such as "2 of 7". Right-to-left containers scroll and page in their own direction. Under reduced motion, calls jump and spatial effects stop; opacity effects remain.
+
+## Swipe to dismiss {#swipe}
+
+`swipeToDismiss(motion, row, options)` lets a row leave sideways. Its parent becomes the scroller and must contain only the row. The row keeps its own text direction.
+
+`direction` is `'left'`, `'right'` or `'both'` (default). `fade` (default `true`) fades the row with its distance. `onDismiss(direction)` runs once the row has settled outside; remove the row there, or call `reset()` to bring it back. The controller also exposes `dismissed`, `dismiss(direction?)`, `remeasure()`, `execution`, `pause()`, `play()`, `cancel()` and `dispose()`. Swiping should not be the only way to remove an item: give the row a visible action that calls `dismiss()`.
+
+## Collapsing headers {#headers}
+
+Not part of this change. [`scrollHeader`](./web-support) keeps its frame-driven execution. Its pull-to-refresh stretch reads overscroll beyond the scroll range, which a scroll timeline clamps, and its anchors and title visibility need script. Moving only the header translation, parallax and fades to a scroll timeline is feasible and remains open on #635.
+
+## Under a busy main thread {#measurements}
+
+The [frame-timing benchmark](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/results/2026-12-13-native-scrolling.md) starts a move, then holds the main thread for 2 s, and reads the painted frames from the browser's screencast. Three runs per row on an Apple M4 Max with headless Chromium 156 and WebKit 27.2; the share is the part of the whole move that happened during the block.
+
+| Move                           | Pointer gestures (control) | Native scrolling | Motion 15.0.2 | GSAP 3.15.1 |
+| ------------------------------ | -------------------------: | ---------------: | ------------: | ----------: |
+| Sheet call, Chromium           |                         0% |             100% |          100% |          0% |
+| Sheet call, WebKit             |                         0% |             100% |       98–100% |      15–16% |
+| Carousel call, Chromium        |                       100% |             100% |          100% |          0% |
+| Carousel call, WebKit          |                       100% |             100% |       99–100% |      15–16% |
+| Sheet touch fling, Chromium    |                         6% |           78–80% |          6–9% |        6–7% |
+| Carousel touch fling, Chromium |                         4% |           85–87% |            4% |          4% |
+
+Every native-scrolling run had reached its stop before the block ended; the rest of a touch fling's travel happened before the block started. The pointer-gesture carousel's call uses `animate()`, which the browser also runs off the main thread, and so do Motion's calls. Drags with pointer events wait for the main thread in every library. Wheels moved the native-scrolling sheet and carousel during the block in both browsers. Touch was measured in Chromium only, and a synthesized touch that begins after a block has started waits for it, even on a plain scroller; the benchmark page lists the method, the Firefox rows and the limits.
+
+## Limits {#limits}
+
+- The browser chooses the snap and smooth-scroll curves; they differ between engines and from native springs. Jolt does not promise identical pixels.
+- WebKit on Linux (WebKitGTK and WPE, the engine Playwright's Linux WebKit uses) doesn't scroll the sheet host from a wheel over the panel, because the host has `pointer-events: none`. Touch, keyboard and calls still move it, and Safari on macOS and iOS scrolls it. Use `'gestures'` if a Linux WebKit browser matters to you.
+- Firefox 157 has no `ScrollTimeline`. Sheets keep pointer gestures under `'auto'`, and carousel and swipe effects follow from script while Firefox still scrolls on its own thread.
+- Only Chromium has `scrollsnapchange`; other browsers report on `scrollend`.
+- Browsers re-snap after layout changes. Jolt starts a call's smooth scroll a frame after its own geometry changes, and an opening sheet's two frames after the call, once the browser has revealed an element that just received focus. It resumes a scroll that stops short and hands the position back on pointer, wheel or key input that moves the scroller.
+- WebKit decides a wheel's snap on its scrolling thread. Jolt redirects it from the main thread, so a long task delays the correction. The sheet closes only when the wheel itself went past the halfway point to the closed stop.
+- Mouse and pen drags run on the main thread.

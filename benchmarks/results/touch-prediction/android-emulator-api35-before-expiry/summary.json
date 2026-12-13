@@ -1,0 +1,540 @@
+{
+  "prediction-off-1.json": {
+    "platform": "android",
+    "contacts": [
+      {
+        "durationMs": 880.0,
+        "samples": 63,
+        "frames": 24,
+        "movingFrames": 12,
+        "lag": {
+          "mean": 8.86,
+          "p50": 8.62,
+          "p95": 10.62,
+          "max": 10.62
+        },
+        "overshoot": 0.0,
+        "framesPastStop": 0
+      },
+      {
+        "durationMs": 672.0,
+        "samples": 31,
+        "frames": 23,
+        "movingFrames": 8,
+        "lag": {
+          "mean": 20.52,
+          "p50": 21.07,
+          "p95": 21.43,
+          "max": 21.43
+        },
+        "overshoot": 0.0,
+        "framesPastStop": 0
+      },
+      {
+        "durationMs": 640.0,
+        "samples": 25,
+        "frames": 21,
+        "movingFrames": 6,
+        "lag": {
+          "mean": 40.38,
+          "p50": 42.56,
+          "p95": 42.64,
+          "max": 42.64
+        },
+        "overshoot": 0.0,
+        "framesPastStop": 0
+      },
+      {
+        "durationMs": 1336.0,
+        "samples": 149,
+        "frames": 58,
+        "movingFrames": 43,
+        "lag": {
+          "mean": 22.24,
+          "p50": 21.91,
+          "p95": 25.66,
+          "max": 109.92
+        },
+        "overshoot": 0.0,
+        "framesPastStop": 0
+      },
+      {
+        "durationMs": 1224.0,
+        "samples": 133,
+        "frames": 55,
+        "movingFrames": 40,
+        "lag": {
+          "mean": 15.75,
+          "p50": 15.62,
+          "p95": 16.39,
+          "max": 19.36
+        },
+        "overshoot": 1.65,
+        "framesPastStop": 0
+      },
+      {
+        "durationMs": 912.0,
+        "samples": 73,
+        "frames": 32,
+        "movingFrames": 13,
+        "lag": {
+          "mean": 18.55,
+          "p50": 17.76,
+          "p95": 33.28,
+          "max": 33.28
+        },
+        "overshoot": 0.0,
+        "framesPastStop": 0
+      },
+      {
+        "durationMs": 0.0,
+        "samples": 2,
+        "frames": 0,
+        "movingFrames": 0,
+        "lag": null,
+        "overshoot": 0.0,
+        "framesPastStop": 0
+      }
+    ]
+  },
+  "prediction-off-3.json": {
+    "platform": "android",
+    "contacts": [
+      {
+        "durationMs": 880.0,
+        "samples": 59,
+        "frames": 10,
+        "movingFrames": 10,
+        "lag": {
+          "mean": 9.18,
+          "p50": 8.62,
+          "p95": 14.2,
+          "max": 14.2
+        },
+        "overshoot": 0.0,
+        "framesPastStop": 0
+      },
+      {
+        "durationMs": 672.0,
+        "samples": 31,
+        "frames": 17,
+        "movingFrames": 6,
+        "lag": {
+          "mean": 21.1,
+          "p50": 21.07,
+          "p95": 21.26,
+          "max": 21.26
+        },
+        "overshoot": 0.0,
+        "framesPastStop": 0
+      },
+      {
+        "durationMs": 640.0,
+        "samples": 25,
+        "frames": 21,
+        "movingFrames": 6,
+        "lag": {
+          "mean": 40.49,
+          "p50": 42.56,
+          "p95": 42.63,
+          "max": 42.63
+        },
+        "overshoot": 0.0,
+        "framesPastStop": 0
+      },
+      {
+        "durationMs": 1336.0,
+        "samples": 124,
+        "frames": 15,
+        "movingFrames": 11,
+        "lag": {
+          "mean": 56.8,
+          "p50": 42.62,
+          "p95": 131.83,
+          "max": 131.83
+        },
+        "overshoot": 0.0,
+        "framesPastStop": 0
+      },
+      {
+        "durationMs": 1224.0,
+        "samples": 124,
+        "frames": 36,
+        "movingFrames": 26,
+        "lag": {
+          "mean": 35.61,
+          "p50": 16.64,
+          "p95": 76.93,
+          "max": 93.64
+        },
+        "overshoot": 1.25,
+        "framesPastStop": 0
+      },
+      {
+        "durationMs": 912.0,
+        "samples": 73,
+        "frames": 33,
+        "movingFrames": 15,
+        "lag": {
+          "mean": 15.09,
+          "p50": 11.62,
+          "p95": 33.02,
+          "max": 33.02
+        },
+        "overshoot": 0.0,
+        "framesPastStop": 0
+      },
+      {
+        "durationMs": 0.0,
+        "samples": 2,
+        "frames": 0,
+        "movingFrames": 0,
+        "lag": null,
+        "overshoot": 0.0,
+        "framesPastStop": 0
+      }
+    ]
+  },
+  "prediction-on-2.json": {
+    "platform": "android",
+    "contacts": [
+      {
+        "durationMs": 880.0,
+        "samples": 65,
+        "frames": 30,
+        "movingFrames": 16,
+        "lag": {
+          "mean": 6.9,
+          "p50": 6.89,
+          "p95": 8.67,
+          "max": 8.67
+        },
+        "overshoot": 2.21,
+        "framesPastStop": 12
+      },
+      {
+        "durationMs": 672.0,
+        "samples": 30,
+        "frames": 22,
+        "movingFrames": 7,
+        "lag": {
+          "mean": 27.26,
+          "p50": 21.15,
+          "p95": 48.52,
+          "max": 48.52
+        },
+        "overshoot": 0.0,
+        "framesPastStop": 0
+      },
+      {
+        "durationMs": 640.0,
+        "samples": 25,
+        "frames": 21,
+        "movingFrames": 6,
+        "lag": {
+          "mean": 35.59,
+          "p50": 42.58,
+          "p95": 42.82,
+          "max": 42.82
+        },
+        "overshoot": 21.47,
+        "framesPastStop": 12
+      },
+      {
+        "durationMs": 1336.0,
+        "samples": 154,
+        "frames": 61,
+        "movingFrames": 47,
+        "lag": {
+          "mean": 20.16,
+          "p50": 21.91,
+          "p95": 22.28,
+          "max": 34.76
+        },
+        "overshoot": 5.23,
+        "framesPastStop": 0
+      },
+      {
+        "durationMs": 1224.0,
+        "samples": 129,
+        "frames": 53,
+        "movingFrames": 38,
+        "lag": {
+          "mean": 14.54,
+          "p50": 12.29,
+          "p95": 15.72,
+          "max": 62.12
+        },
+        "overshoot": 3.76,
+        "framesPastStop": 12
+      },
+      {
+        "durationMs": 912.0,
+        "samples": 73,
+        "frames": 34,
+        "movingFrames": 18,
+        "lag": {
+          "mean": 12.05,
+          "p50": 9.37,
+          "p95": 32.75,
+          "max": 32.75
+        },
+        "overshoot": 0.01,
+        "framesPastStop": 0
+      },
+      {
+        "durationMs": 0.0,
+        "samples": 2,
+        "frames": 0,
+        "movingFrames": 0,
+        "lag": null,
+        "overshoot": 0.0,
+        "framesPastStop": 0
+      }
+    ]
+  },
+  "prediction-on-4.json": {
+    "platform": "android",
+    "contacts": [
+      {
+        "durationMs": 880.0,
+        "samples": 65,
+        "frames": 30,
+        "movingFrames": 15,
+        "lag": {
+          "mean": 8.88,
+          "p50": 6.94,
+          "p95": 27.99,
+          "max": 27.99
+        },
+        "overshoot": 2.18,
+        "framesPastStop": 12
+      },
+      {
+        "durationMs": 672.0,
+        "samples": 32,
+        "frames": 24,
+        "movingFrames": 8,
+        "lag": {
+          "mean": 19.5,
+          "p50": 21.07,
+          "p95": 21.26,
+          "max": 21.26
+        },
+        "overshoot": 4.03,
+        "framesPastStop": 12
+      },
+      {
+        "durationMs": 640.0,
+        "samples": 25,
+        "frames": 20,
+        "movingFrames": 5,
+        "lag": {
+          "mean": 37.97,
+          "p50": 42.56,
+          "p95": 53.11,
+          "max": 53.11
+        },
+        "overshoot": 10.74,
+        "framesPastStop": 12
+      },
+      {
+        "durationMs": 1336.0,
+        "samples": 138,
+        "frames": 43,
+        "movingFrames": 30,
+        "lag": {
+          "mean": 22.44,
+          "p50": 21.91,
+          "p95": 40.37,
+          "max": 64.69
+        },
+        "overshoot": 4.96,
+        "framesPastStop": 0
+      },
+      {
+        "durationMs": 1224.0,
+        "samples": 133,
+        "frames": 56,
+        "movingFrames": 41,
+        "lag": {
+          "mean": 13.06,
+          "p50": 12.08,
+          "p95": 15.72,
+          "max": 15.72
+        },
+        "overshoot": 3.56,
+        "framesPastStop": 12
+      },
+      {
+        "durationMs": 912.0,
+        "samples": 75,
+        "frames": 35,
+        "movingFrames": 17,
+        "lag": {
+          "mean": 12.42,
+          "p50": 9.42,
+          "p95": 30.53,
+          "max": 30.53
+        },
+        "overshoot": 0.0,
+        "framesPastStop": 0
+      },
+      {
+        "durationMs": 0.0,
+        "samples": 2,
+        "frames": 0,
+        "movingFrames": 0,
+        "lag": null,
+        "overshoot": 0.0,
+        "framesPastStop": 0
+      }
+    ]
+  },
+  "pooled": {
+    "slow": {
+      "off": {
+        "overshoot": 0.0,
+        "framesPastStop": 0,
+        "frames": 22,
+        "lag": {
+          "mean": 9.01,
+          "p50": 8.62,
+          "p95": 10.62,
+          "max": 14.2
+        }
+      },
+      "on": {
+        "overshoot": 2.21,
+        "framesPastStop": 12,
+        "frames": 31,
+        "lag": {
+          "mean": 7.86,
+          "p50": 6.89,
+          "p95": 15.63,
+          "max": 27.99
+        }
+      }
+    },
+    "medium": {
+      "off": {
+        "overshoot": 0.0,
+        "framesPastStop": 0,
+        "frames": 14,
+        "lag": {
+          "mean": 20.77,
+          "p50": 21.07,
+          "p95": 21.43,
+          "max": 21.43
+        }
+      },
+      "on": {
+        "overshoot": 4.03,
+        "framesPastStop": 12,
+        "frames": 15,
+        "lag": {
+          "mean": 23.12,
+          "p50": 21.08,
+          "p95": 48.52,
+          "max": 48.52
+        }
+      }
+    },
+    "fast": {
+      "off": {
+        "overshoot": 0.0,
+        "framesPastStop": 0,
+        "frames": 12,
+        "lag": {
+          "mean": 40.43,
+          "p50": 42.56,
+          "p95": 42.64,
+          "max": 42.64
+        }
+      },
+      "on": {
+        "overshoot": 21.47,
+        "framesPastStop": 12,
+        "frames": 11,
+        "lag": {
+          "mean": 36.67,
+          "p50": 42.56,
+          "p95": 53.11,
+          "max": 53.11
+        }
+      }
+    },
+    "zigzag": {
+      "off": {
+        "overshoot": 0.0,
+        "framesPastStop": 0,
+        "frames": 54,
+        "lag": {
+          "mean": 29.28,
+          "p50": 21.91,
+          "p95": 109.92,
+          "max": 131.83
+        }
+      },
+      "on": {
+        "overshoot": 5.23,
+        "framesPastStop": 0,
+        "frames": 77,
+        "lag": {
+          "mean": 21.05,
+          "p50": 21.91,
+          "p95": 33.14,
+          "max": 64.69
+        }
+      }
+    },
+    "circle": {
+      "off": {
+        "overshoot": 1.65,
+        "framesPastStop": 0,
+        "frames": 66,
+        "lag": {
+          "mean": 23.57,
+          "p50": 15.64,
+          "p95": 73.1,
+          "max": 93.64
+        }
+      },
+      "on": {
+        "overshoot": 3.76,
+        "framesPastStop": 12,
+        "frames": 79,
+        "lag": {
+          "mean": 13.77,
+          "p50": 12.24,
+          "p95": 15.72,
+          "max": 62.12
+        }
+      }
+    },
+    "settle": {
+      "off": {
+        "overshoot": 0.0,
+        "framesPastStop": 0,
+        "frames": 28,
+        "lag": {
+          "mean": 16.7,
+          "p50": 15.38,
+          "p95": 33.02,
+          "max": 33.28
+        }
+      },
+      "on": {
+        "overshoot": 0.01,
+        "framesPastStop": 0,
+        "frames": 35,
+        "lag": {
+          "mean": 12.23,
+          "p50": 9.37,
+          "p95": 30.53,
+          "max": 32.75
+        }
+      }
+    }
+  }
+}

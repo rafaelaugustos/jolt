@@ -9,7 +9,7 @@ import {
   type ReorderMove,
 } from '../core/reorder.js'
 import { constrain } from '../core/gesture-math.js'
-import { assertDragSpace } from './drag.js'
+import { assertDragSpace } from './geometry.js'
 import { createGestureScroll } from './gesture-scroll.js'
 import {
   cleanupResources,

@@ -75,3 +75,31 @@ off()
 No Vue, [`useReducedMotion()`](./vue#movimento-reduzido) devolve um ref que fica atualizado até o componente desmontar.
 
 Para tocar tudo e ainda decidir por conta própria, escolha `never` e leia a configuração da plataforma no app.
+
+## Taxa de quadros {#frame-rate}
+
+Por padrão, toda animação do Jolt pede a taxa máxima da tela, até 120 Hz em um iPhone com ProMotion. Um loop lento ou um fade longo não precisa de tantos quadros. `frameRate: 'motion'` faz cada animação pedir a taxa de que o seu movimento precisa:
+
+```ts
+configure({ frameRate: 'motion' }) // o padrão é 'maximum'
+```
+
+O Jolt lê o trecho mais rápido de cada curva amostrada, então uma curva com easing ou spring é julgada pela velocidade de pico, não pela média:
+
+| Movimento                                                                      | Pedido no iOS             | Pedido no Android |
+| ------------------------------------------------------------------------------ | ------------------------- | ----------------- |
+| Move a mais de 240 DIP/s, ou escala ou gira uma view que ainda não tem tamanho | 80–120 Hz, como no padrão | `HIGH`            |
+| Move entre 30 e 240 DIP/s                                                      | 30–60 Hz                  | `NORMAL`          |
+| Move a até 30 DIP/s                                                            | 15–30 Hz                  | `LOW`             |
+| Opacidade, opacidade da sombra ou cor mudando até a faixa inteira por segundo  | 15–30 Hz                  | `LOW`             |
+| Opacidade, opacidade da sombra ou cor mudando mais rápido                      | 30–60 Hz                  | `NORMAL`          |
+
+Translação e as decorações medidas em DIPs (raio dos cantos, largura da borda, raio e deslocamento da sombra, elevação) contam a própria mudança. Uma escala conta metade da largura ou da altura da view por unidade, e uma rotação conta a distância percorrida pelo canto, então as duas usam o tamanho já medido quando a animação começa. Cores contam a maior mudança entre os canais. Os limites mantêm o passo de cada quadro em no máximo 1 DIP a 30 Hz e 4 DIP a 60 Hz.
+
+Cada animação é julgada sozinha. No iOS, cada animação do Core Animation leva o próprio `preferredFrameRateRange`: uma faixa menor prefere 60 ou 30 Hz e deixa o sistema descer até a metade disso, e o sistema desenha na taxa mais alta pedida por uma animação visível. No Android, o pedido pertence à view: ela pede a faixa mais alta entre as animações em andamento e recupera o próprio pedido quando a última termina ou é parada. Gestos, scroll e animações fora do Jolt mantêm as próprias taxas, e cada plataforma ainda pode escolher uma taxa menor por energia, temperatura ou acessibilidade.
+
+O pedido precisa do iOS 15 ou do Android 15 (API 35). Versões anteriores o ignoram. Taxas acima de 60 Hz no iPhone também precisam de [`CADisableMinimumFrameDurationOnPhone`](./install#promotion-no-ios). Navegadores não têm API para pedir uma taxa de quadros: `requestAnimationFrame` e Web Animations seguem a tela, então o runtime Web não tem a opção `frameRate`.
+
+<Clip name="configure-frame-rate-ios" :width="420" caption="iPhone 17 Pro físico, toques feitos pelo XCTest: o laboratório de taxa de quadros em maximum e depois em motion, com a taxa que cada loop pede abaixo do nome. O ReplayKit grava a 60 quadros por segundo, então o vídeo mostra os pedidos, não a taxa escolhida pela tela." />
+
+`'maximum'` continua sendo o padrão. Em um iPhone 17 Pro físico, o iOS já desenhou os seis loops lentos do demo a cerca de 48 Hz com o padrão, e `'motion'` os desenhou na mesma taxa. Não foi possível ler a energia porque o aparelho estava carregando, e nenhum celular Android físico foi medido ainda. Em um emulador Android 15, o laboratório de taxa de quadros do demo pediu `LOW` para os loops lentos de flutuar, respirar, pulsar e tingir, e `NORMAL` para os de deslizar e girar. Um emulador mostra quais pedidos são feitos, não quanto eles economizam.

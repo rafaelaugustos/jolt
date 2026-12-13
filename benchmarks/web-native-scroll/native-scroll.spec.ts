@@ -1,0 +1,706 @@
+import { expect, test, type Page } from '@playwright/test'
+
+type Boot = Parameters<Window['fixture']['boot']>
+const load = async (page: Page, mode?: Boot[0]) => {
+  await page.goto(mode ? `/?mode=${mode}` : '/')
+  await page.evaluate(() => window.ready)
+}
+const boot = async (page: Page, mode: Boot[0], settings: Boot[1] = {}) => {
+  await load(page)
+  await page.evaluate(
+    ([mode, settings]) => window.fixture.boot(mode, settings as Boot[1]),
+    [mode, settings as Record<string, unknown>] as const,
+  )
+}
+const height = (page: Page) =>
+  page.evaluate(() => Math.round(window.fixture.sheet.visibleHeight))
+const changes = (page: Page) => page.evaluate(() => window.fixture.changes as unknown[][])
+const scrollTimelines = (name: string) => name !== 'firefox'
+const frames = (page: Page, count: number) =>
+  page.evaluate(
+    (count) =>
+      new Promise<void>((done) => {
+        const next = (left: number) =>
+          left ? requestAnimationFrame(() => next(left - 1)) : done()
+        next(count)
+      }),
+    count,
+  )
+const scrollEnds = (page: Page) =>
+  page.evaluate(() => Number(document.getElementById('stage')!.dataset.ends ?? 0))
+const countScrollEnds = (page: Page) =>
+  page.evaluate(() => {
+    const stage = document.getElementById('stage')!
+    stage.dataset.ends = '0'
+    stage.addEventListener('scrollend', () => {
+      stage.dataset.ends = String(Number(stage.dataset.ends) + 1)
+    })
+  })
+
+test('an auto sheet runs on native scrolling where scroll timelines exist', async ({
+  page,
+  browserName,
+}) => {
+  await boot(page, 'sheet')
+  expect(await page.evaluate(() => window.fixture.sheet.execution)).toBe(
+    scrollTimelines(browserName) ? 'scroll' : 'gestures',
+  )
+  await boot(page, 'sheet', { sheet: { execution: 'gestures' } })
+  expect(await page.evaluate(() => window.fixture.sheet.execution)).toBe('gestures')
+  await boot(page, 'sheet', { defaultExecution: true })
+  expect(await page.evaluate(() => window.fixture.sheet.execution)).toBe('gestures')
+  await boot(page, 'sheet', { extra: true })
+  expect(await page.evaluate(() => window.fixture.sheet.execution)).toBe('gestures')
+  await expect(
+    page.evaluate(() =>
+      window.fixture.boot('sheet', { extra: true, sheet: { execution: 'scroll' } }),
+    ),
+  ).rejects.toThrow(/only|children|backdrop/)
+  await expect(
+    page.evaluate(() =>
+      window.fixture.boot('sheet', { sheet: { execution: 'fast' as never } }),
+    ),
+  ).rejects.toThrow(/execution/)
+})
+
+for (const execution of ['auto', 'gestures'] as const)
+  test(`${execution} sheet snaps by keyboard, dismisses once and returns focus`, async ({
+    page,
+  }) => {
+    await boot(page, 'sheet', { sheet: { execution } })
+    await page.locator('#action').focus()
+    await page.locator('#action').click()
+    await expect.poll(() => height(page)).toBe(160)
+    await page.locator('#handle').focus()
+    await page.keyboard.press('End')
+    await expect.poll(() => height(page)).toBe(315)
+    expect(
+      await page.evaluate(() => [
+        getComputedStyle(document.getElementById('backdrop')!).opacity,
+        document.getElementById('handle')!.getAttribute('aria-valuenow'),
+      ]),
+    ).toEqual(['0.4', '315'])
+    await page.keyboard.press('ArrowDown')
+    await expect.poll(() => height(page)).toBe(160)
+    await page.keyboard.press('Escape')
+    await expect.poll(() => height(page)).toBe(0)
+    await expect
+      .poll(() => page.evaluate(() => document.activeElement?.id))
+      .toBe('action')
+    expect(await changes(page)).toEqual([
+      ['change', 160, 'program'],
+      ['change', '75%', 'accessibility'],
+      ['change', 160, 'accessibility'],
+      ['change', null, 'back'],
+      ['dismiss', 'back'],
+    ])
+    expect(
+      await page.evaluate(
+        () => getComputedStyle(document.getElementById('sheet')!).visibility,
+      ),
+    ).toBe('hidden')
+  })
+
+test('scroll sheet follows wheels and leaves the list its own scrolling', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(!scrollTimelines(browserName), 'Firefox keeps the gesture sheet')
+  test.skip(
+    browserName === 'webkit' && process.platform === 'linux',
+    'WebKitGTK and WPE do not scroll a pointer-events: none host from a wheel over its panel',
+  )
+  await boot(page, 'sheet')
+  await page.evaluate(() => window.fixture.sheet.open(160))
+  await expect.poll(() => height(page)).toBe(160)
+  const handle = (await page.locator('#handle').boundingBox())!
+  await page.mouse.move(handle.x + 60, handle.y + 10)
+  await page.mouse.wheel(0, 200)
+  await expect.poll(() => height(page)).toBe(315)
+  await expect
+    .poll(async () => (await changes(page)).at(-1))
+    .toEqual(['change', '75%', 'drag'])
+  const list = (await page.locator('#list').boundingBox())!
+  await page.mouse.move(list.x + 60, list.y + 60)
+  await page.mouse.wheel(0, 120)
+  await expect
+    .poll(() => page.evaluate(() => document.getElementById('list')!.scrollTop))
+    .toBeGreaterThan(60)
+  expect(await height(page)).toBe(315)
+  await page.mouse.move(handle.x + 60, handle.y - 140)
+  await page.mouse.wheel(0, -600)
+  await expect.poll(() => height(page)).toBe(0)
+  await expect
+    .poll(async () => (await changes(page)).filter(([kind]) => kind === 'dismiss'))
+    .toEqual([['dismiss', 'drag']])
+})
+
+test('touch drags chain from the list to the sheet', async ({
+  page,
+  browserName,
+  context,
+}) => {
+  test.skip(
+    browserName !== 'chromium',
+    'Touch scrolling is driven through the DevTools protocol',
+  )
+  test.skip(
+    process.platform === 'linux',
+    'Headless Chromium on Linux ignores synthesized touch scroll gestures, even on a plain scroller',
+  )
+  await boot(page, 'sheet')
+  const cdp = await context.newCDPSession(page)
+  const swipe = (x: number, y: number, yDistance: number) =>
+    cdp.send('Input.synthesizeScrollGesture', {
+      x,
+      y,
+      yDistance,
+      speed: 800,
+      gestureSourceType: 'touch',
+      preventFling: true,
+    })
+  await page.evaluate(() => window.fixture.sheet.open(160))
+  await expect.poll(() => height(page)).toBe(160)
+  const list = (await page.locator('#list').boundingBox())!
+  await swipe(list.x + 80, list.y + 40, -100)
+  await expect
+    .poll(() => page.evaluate(() => document.getElementById('list')!.scrollTop))
+    .toBeGreaterThan(80)
+  expect(await height(page)).toBe(160)
+  await swipe(list.x + 80, list.y + 40, 200)
+  await expect
+    .poll(() => page.evaluate(() => document.getElementById('list')!.scrollTop))
+    .toBe(0)
+  await swipe(list.x + 80, list.y + 40, 150)
+  await expect.poll(() => height(page)).toBe(0)
+  await page.evaluate(() => window.fixture.sheet.open(160))
+  await expect.poll(() => height(page)).toBe(160)
+  const handle = (await page.locator('#handle').boundingBox())!
+  await swipe(handle.x + 80, handle.y + 10, -200)
+  await expect.poll(() => height(page)).toBe(315)
+})
+
+for (const execution of ['auto', 'gestures'] as const)
+  test(`${execution} sheet settles program moves at once under reduced motion`, async ({
+    page,
+  }) => {
+    await boot(page, 'sheet', { reducedMotion: 'always', sheet: { execution } })
+    expect(
+      await page.evaluate(async () => {
+        window.fixture.sheet.open('75%')
+        await new Promise(requestAnimationFrame)
+        await new Promise(requestAnimationFrame)
+        return Math.round(window.fixture.sheet.visibleHeight)
+      }),
+    ).toBe(315)
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => getComputedStyle(document.getElementById('backdrop')!).opacity,
+        ),
+      )
+      .toBe('0.4')
+  })
+
+test('mouse drags move the sheet without selecting its text', async ({ page }) => {
+  await boot(page, 'sheet')
+  await page.evaluate(() => window.fixture.sheet.open())
+  await expect.poll(() => height(page)).toBe(160)
+  await page.evaluate(() => window.fixture.sheet.expand())
+  await expect.poll(() => height(page)).toBeGreaterThan(160)
+  const expanded = await height(page)
+  const handle = (await page.locator('#handle').boundingBox())!
+  const x = handle.x + handle.width / 2,
+    y = handle.y + Math.min(handle.height / 2, 24)
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  for (let step = 1; step <= 24; step++) {
+    await page.mouse.move(x, y + step * 6)
+    await page.waitForTimeout(12)
+  }
+  await page.mouse.up()
+  await expect.poll(() => height(page)).toBeLessThan(expanded)
+  expect(await page.evaluate(() => String(getSelection()))).toBe('')
+})
+
+test('a sheet that cannot close opens on the stop it was given', async ({ page }) => {
+  await boot(page, 'sheet', { sheet: { dismissible: false, snap: [120, 360] } })
+  await page.evaluate(() => window.fixture.sheet.open(120))
+  await expect.poll(() => height(page)).toBe(120)
+  await page.waitForTimeout(400)
+  expect(await height(page)).toBe(120)
+  expect(await page.evaluate(() => window.fixture.sheet.snapPoint)).toBe(120)
+  await page.evaluate(() => window.fixture.sheet.expand())
+  await expect.poll(() => height(page)).toBe(360)
+  await page.evaluate(() => window.fixture.sheet.collapse())
+  await expect.poll(() => height(page)).toBe(120)
+})
+
+for (const reducedMotion of ['always', 'never'] as const)
+  test(`a sheet opened as it is created stays open${reducedMotion === 'always' ? ' under reduced motion' : ''}`, async ({
+    page,
+  }) => {
+    await load(page, 'swipe')
+    await page.evaluate((reducedMotion) => {
+      window.fixture.boot('sheet', { reducedMotion })
+      window.fixture.sheet.open()
+    }, reducedMotion)
+    await expect.poll(() => height(page)).toBe(160)
+    await frames(page, 30)
+    expect(await height(page)).toBe(160)
+    expect(await changes(page)).toEqual([['change', 160, 'program']])
+  })
+
+for (const dismissible of [true, false])
+  test(`input right after an open lets it finish${dismissible ? '' : ' on a sheet that cannot close'}`, async ({
+    page,
+  }) => {
+    await boot(page, 'sheet', { sheet: { dismissible } })
+    const scrolling = await page.evaluate(
+      () => window.fixture.sheet.execution === 'scroll',
+    )
+    for (const type of ['keydown', 'wheel', ...(scrolling ? ['pointerdown'] : [])]) {
+      await boot(page, 'sheet', { sheet: { dismissible } })
+      await page.evaluate((type) => {
+        window.fixture.sheet.open()
+        const handle = document.getElementById('handle')!
+        if (type === 'keydown')
+          handle.dispatchEvent(new KeyboardEvent(type, { key: 'Shift', bubbles: true }))
+        else if (type === 'wheel')
+          handle.dispatchEvent(new WheelEvent(type, { bubbles: true }))
+        else
+          for (const kind of ['pointerdown', 'pointerup'])
+            handle.dispatchEvent(
+              new PointerEvent(kind, {
+                bubbles: true,
+                pointerType: 'mouse',
+                isPrimary: true,
+              }),
+            )
+      }, type)
+      await expect.poll(() => height(page), { message: type }).toBe(160)
+      await frames(page, 30)
+      expect(await height(page), type).toBe(160)
+      expect(await changes(page), type).toEqual([['change', 160, 'program']])
+    }
+  })
+
+test('a short wheel settles on the stop nearest to where it went', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(!scrollTimelines(browserName), 'Firefox keeps the gesture sheet')
+  test.skip(
+    browserName === 'webkit' && process.platform === 'linux',
+    'WebKitGTK and WPE do not scroll a pointer-events: none host from a wheel over its panel',
+  )
+  await boot(page, 'sheet')
+  for (const stop of [160, '75%'] as const) {
+    await page.evaluate((stop) => window.fixture.sheet.snapTo(stop), stop)
+    const opened = stop === 160 ? 160 : 315
+    await expect.poll(() => height(page)).toBe(opened)
+    await countScrollEnds(page)
+    const handle = (await page.locator('#handle').boundingBox())!
+    await page.mouse.move(handle.x + 60, handle.y + 10)
+    await page.mouse.wheel(0, -12)
+    await expect.poll(() => scrollEnds(page)).toBeGreaterThan(0)
+    await expect.poll(() => height(page)).toBe(opened)
+    await frames(page, 30)
+    expect(await height(page)).toBe(opened)
+  }
+  expect(await changes(page)).toEqual([
+    ['change', 160, 'program'],
+    ['change', '75%', 'program'],
+  ])
+})
+
+test('a sheet enters with motion when focus moves into it as it opens', async ({
+  page,
+}) => {
+  await boot(page, 'sheet')
+  const heights = await page.evaluate(
+    () =>
+      new Promise<number[]>((done) =>
+        requestAnimationFrame(() => {
+          window.fixture.sheet.open()
+          document.getElementById('field')!.focus()
+          const seen: number[] = []
+          const sample = () => {
+            seen.push(Math.round(window.fixture.sheet.visibleHeight))
+            if (seen.length < 40) requestAnimationFrame(sample)
+            else done(seen)
+          }
+          requestAnimationFrame(sample)
+        }),
+      ),
+  )
+  expect(heights[0], String(heights)).toBeLessThan(40)
+  expect(
+    heights.filter((value) => value > 40 && value < 120).length,
+    String(heights),
+  ).toBeGreaterThan(0)
+  await expect.poll(() => height(page)).toBe(160)
+  expect(await page.evaluate(() => document.activeElement?.id)).toBe('field')
+  expect(await changes(page)).toEqual([['change', 160, 'program']])
+})
+
+test('a sheet made in a hidden host enters with motion as the host appears', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(!scrollTimelines(browserName), 'Firefox keeps the gesture sheet')
+  await boot(page, 'sheet', { hidden: true, fitted: true })
+  const heights = await page.evaluate(
+    () =>
+      new Promise<number[]>((done) => {
+        document.getElementById('stage')!.style.display = ''
+        window.fixture.sheet.open()
+        const seen: number[] = []
+        const sample = () => {
+          seen.push(Math.round(window.fixture.sheet.visibleHeight))
+          if (seen.length < 40) requestAnimationFrame(sample)
+          else done(seen)
+        }
+        requestAnimationFrame(sample)
+      }),
+  )
+  expect(heights[0], String(heights)).toBeLessThan(40)
+  expect(
+    heights.filter((value) => value > 40 && value < 200).length,
+    String(heights),
+  ).toBeGreaterThan(0)
+  await expect.poll(() => height(page)).toBe(240)
+  expect(await changes(page)).toEqual([['change', 'content', 'program']])
+})
+
+for (const moment of ['during a mouse drag', 'as a drag settles'] as const)
+  test(`a resize ${moment} keeps the sheet on its open stop`, async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(!scrollTimelines(browserName), 'Firefox keeps the gesture sheet')
+    await page.setViewportSize({ width: 920, height: 740 })
+    await boot(page, 'sheet', {
+      stageHeight: 'calc(100vh - 220px)',
+      sheet: { snap: ['75%'] },
+    })
+    await page.evaluate(() => window.fixture.sheet.open())
+    await expect.poll(() => height(page)).toBe(390)
+    const handle = (await page.locator('#handle').boundingBox())!
+    const x = handle.x + handle.width / 2,
+      y = handle.y + 10
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    for (let step = 1; step <= 10; step++) {
+      await page.mouse.move(x, y + step * 10)
+      await page.waitForTimeout(12)
+    }
+    const measured = () =>
+      page.evaluate(() =>
+        document.getElementById('handle')!.getAttribute('aria-valuemax'),
+      )
+    const before = await measured()
+    if (moment === 'during a mouse drag') {
+      await page.setViewportSize({ width: 920, height: 1400 })
+      await expect.poll(measured).not.toBe(before)
+      await page.mouse.move(x, y + 104)
+      await page.waitForTimeout(150)
+      await page.mouse.up()
+    } else {
+      await page.waitForTimeout(150)
+      await page.mouse.up()
+      await page.setViewportSize({ width: 920, height: 1400 })
+    }
+    await expect.poll(() => height(page)).toBe(885)
+    await frames(page, 30)
+    expect(await height(page)).toBe(885)
+    expect(await page.evaluate(() => window.fixture.sheet.snapPoint)).toBe('75%')
+    expect((await changes(page)).filter(([kind]) => kind === 'dismiss')).toEqual([])
+  })
+
+test('scroll sheet pauses in place and dispose restores the host', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(!scrollTimelines(browserName), 'Firefox keeps the gesture sheet')
+  await boot(page, 'sheet')
+  await page.evaluate(() => window.fixture.sheet.open(160))
+  await expect.poll(() => height(page)).toBe(160)
+  await page.evaluate(() => {
+    window.fixture.sheet.expand()
+    window.fixture.sheet.pause()
+  })
+  const held = await height(page)
+  await page.waitForTimeout(400)
+  expect(await height(page)).toBe(held)
+  await page.evaluate(() => window.fixture.sheet.play())
+  await expect.poll(() => height(page)).toBe(315)
+  await expect(
+    page.evaluate(() =>
+      window.fixture.gestureRelations([
+        { gesture: window.fixture.sheet, other: {}, relation: 'block' },
+      ]),
+    ),
+  ).rejects.toThrow(/execution: 'gestures'/)
+  await page.evaluate(() => window.fixture.sheet.dispose())
+  expect(
+    await page.evaluate(() => [
+      ...['stage', 'sheet', 'backdrop', 'list'].map(
+        (id) => document.getElementById(id)!.getAttribute('style') ?? '',
+      ),
+      document.querySelectorAll('[data-jolt-snap]').length,
+      document.getElementById('stage')!.scrollTop,
+      document.getElementById('sheet')!.getAttribute('role'),
+    ]),
+  ).toEqual(['', '', '', '', 0, 0, null])
+})
+
+const slideState = (page: Page) =>
+  page.evaluate(() => {
+    const track = document.getElementById('track')!
+    const slides = [...track.querySelectorAll<HTMLElement>('.slide')]
+    const centre = (element: HTMLElement) => {
+      const box = element.getBoundingClientRect()
+      return box.left + box.width / 2
+    }
+    return {
+      index: window.fixture.carousel.index,
+      offset: Math.round(centre(slides[window.fixture.carousel.index]!) - centre(track)),
+      transforms: slides.map((slide) => getComputedStyle(slide).transform),
+      opacity: slides.map((slide) => Number(getComputedStyle(slide).opacity).toFixed(2)),
+    }
+  })
+
+test('carousel snaps by keys and calls, in either direction', async ({ page }) => {
+  for (const rtl of [false, true]) {
+    await boot(page, 'carousel', { rtl })
+    await page.locator('#track').focus()
+    await page.keyboard.press(rtl ? 'ArrowLeft' : 'ArrowRight')
+    await expect.poll(async () => (await slideState(page)).index).toBe(1)
+    await expect
+      .poll(async () => Math.abs((await slideState(page)).offset))
+      .toBeLessThan(2)
+    await page.keyboard.press('End')
+    await expect.poll(async () => (await slideState(page)).index).toBe(6)
+    await page.keyboard.press('Home')
+    await page.evaluate(() => window.fixture.carousel.next())
+    await expect.poll(async () => (await slideState(page)).index).toBe(1)
+    await expect
+      .poll(async () => Math.abs((await slideState(page)).offset))
+      .toBeLessThan(2)
+    expect(await changes(page)).toEqual([
+      ['change', 1, 'accessibility'],
+      ['change', 6, 'accessibility'],
+      ['change', 0, 'accessibility'],
+      ['change', 1, 'program'],
+    ])
+    expect(
+      await page.evaluate(() => [
+        document.getElementById('track')!.getAttribute('aria-roledescription'),
+        document.getElementById('track')!.getAttribute('aria-label'),
+      ]),
+    ).toEqual(['carousel', 'Colors'])
+  }
+})
+
+test('carousel effects follow the scroll position', async ({ page, browserName }) => {
+  await boot(page, 'carousel')
+  expect(await page.evaluate(() => window.fixture.carousel.execution)).toBe(
+    scrollTimelines(browserName) ? 'scroll-timeline' : 'scheduler',
+  )
+  await expect
+    .poll(async () => (await slideState(page)).opacity.slice(0, 3))
+    .toEqual(['1.00', '0.55', '0.55'])
+  const step = await page.evaluate(() => {
+    const slides = document.querySelectorAll<HTMLElement>('.slide')
+    return slides[1]!.offsetLeft - slides[0]!.offsetLeft
+  })
+  await page.evaluate((step) => {
+    window.fixture.carousel.pause()
+    document.getElementById('track')!.scrollLeft = step / 2
+  }, step)
+  await expect
+    .poll(async () => (await slideState(page)).opacity.slice(0, 2))
+    .toEqual(['0.78', '0.78'])
+  expect((await slideState(page)).transforms[0]).toMatch(/^matrix\(0\.91/)
+  await page.evaluate(() => window.fixture.carousel.play())
+  await expect.poll(async () => (await slideState(page)).opacity[0]).toBe('1.00')
+})
+
+test('carousel settles mouse drags and wheels on a slide', async ({ page }) => {
+  await boot(page, 'carousel')
+  const box = (await page.locator('#track').boundingBox())!
+  await page.mouse.move(box.x + 500, box.y + 200)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 400, box.y + 200, { steps: 4 })
+  await page.waitForTimeout(150)
+  await page.mouse.up()
+  await expect.poll(async () => (await slideState(page)).index).toBe(0)
+  await page.mouse.move(box.x + 500, box.y + 200)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 300, box.y + 200, { steps: 4 })
+  await page.waitForTimeout(150)
+  await page.mouse.up()
+  await expect.poll(async () => (await slideState(page)).index).toBe(1)
+  await expect.poll(async () => Math.abs((await slideState(page)).offset)).toBeLessThan(2)
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.getElementById('track')!.style.scrollSnapType),
+    )
+    .toBe('x mandatory')
+  await page.mouse.wheel(260, 0)
+  await expect.poll(async () => (await slideState(page)).index).toBeGreaterThan(1)
+  await expect.poll(async () => Math.abs((await slideState(page)).offset)).toBeLessThan(2)
+  expect((await changes(page)).every(([, , cause]) => cause === 'drag')).toBe(true)
+})
+
+test('a wheel right after a mouse release keeps its scroll', async ({ page }) => {
+  await boot(page, 'carousel')
+  await page.evaluate(() =>
+    document.getElementById('track')!.addEventListener('wheel', () => {}),
+  )
+  const box = (await page.locator('#track').boundingBox())!
+  await page.mouse.move(box.x + 500, box.y + 200)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 300, box.y + 200, { steps: 4 })
+  await page.waitForTimeout(150)
+  await page.mouse.up()
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        const track = document.getElementById('track')!
+        const slide = track.querySelectorAll<HTMLElement>('.slide')[1]!
+        const centre = (box: DOMRect) => (box.left + box.right) / 2
+        const check = () =>
+          Math.abs(
+            centre(slide.getBoundingClientRect()) - centre(track.getBoundingClientRect()),
+          ) < 2
+            ? done()
+            : requestAnimationFrame(check)
+        check()
+      }),
+  )
+  await page.mouse.wheel(260, 0)
+  await expect.poll(async () => (await slideState(page)).index).toBeGreaterThan(1)
+  await expect.poll(async () => Math.abs((await slideState(page)).offset)).toBeLessThan(2)
+})
+
+test('carousel keeps opacity and jumps under reduced motion', async ({ page }) => {
+  await boot(page, 'carousel', { reducedMotion: 'always' })
+  const state = await page.evaluate(async () => {
+    window.fixture.carousel.goTo(3)
+    const offset = document.getElementById('track')!.scrollLeft
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+    return offset
+  })
+  expect(state).toBeGreaterThan(0)
+  const slides = await slideState(page)
+  expect(slides.index).toBe(3)
+  expect(slides.transforms.every((transform) => transform === 'none')).toBe(true)
+  expect(slides.opacity[3]).toBe('1.00')
+  expect(slides.opacity[2]).toBe('0.55')
+})
+
+test('carousel dispose restores the scroller and slides', async ({ page }) => {
+  await boot(page, 'carousel')
+  await page.evaluate(() => window.fixture.carousel.goTo(2, { behavior: 'instant' }))
+  await page.evaluate(() => window.fixture.carousel.dispose())
+  expect(
+    await page.evaluate(() => {
+      const track = document.getElementById('track')!
+      return [
+        track.getAttribute('style') ?? '',
+        track.getAttribute('tabindex'),
+        track.getAttribute('aria-roledescription'),
+        [...track.children].map((slide) => [
+          (slide as HTMLElement).style.scrollSnapAlign,
+          getComputedStyle(slide).transform,
+          getComputedStyle(slide).opacity,
+        ]),
+      ]
+    }),
+  ).toEqual(['', null, null, Array.from({ length: 7 }, () => ['', 'none', '1'])])
+})
+
+const rowState = (page: Page, index = 0) =>
+  page.evaluate((index) => {
+    const row = document.getElementById(`row${index}`)!
+    const cell = row.parentElement!.getBoundingClientRect()
+    return {
+      dismissed: window.fixture.rows[index]!.dismissed,
+      left: Math.round(row.getBoundingClientRect().left - cell.left),
+      opacity: Number(getComputedStyle(row).opacity).toFixed(2),
+    }
+  }, index)
+
+test('swipe leaves by mouse, wheel and call, and resets', async ({ page }) => {
+  await boot(page, 'swipe')
+  expect(await rowState(page)).toEqual({ dismissed: null, left: 0, opacity: '1.00' })
+  const row = (await page.locator('#row0').boundingBox())!
+  await page.mouse.move(row.x + row.width - 20, row.y + 20)
+  await page.mouse.down()
+  await page.mouse.move(row.x + 20, row.y + 20, { steps: 10 })
+  await page.mouse.up()
+  await expect.poll(async () => (await rowState(page)).dismissed).toBe('left')
+  await expect.poll(async () => (await rowState(page)).opacity).toBe('0.00')
+  expect((await rowState(page)).left).toBe(-Math.round(row.width))
+  await page.evaluate(() => window.fixture.rows[1]!.dismiss('right'))
+  await expect.poll(async () => (await rowState(page, 1)).dismissed).toBe('right')
+  const third = (await page.locator('#row2').boundingBox())!
+  await page.mouse.move(third.x + 200, third.y + 20)
+  await page.mouse.wheel(-third.width, 0)
+  await expect.poll(async () => (await rowState(page, 2)).dismissed).toBe('right')
+  await page.mouse.move(row.x + 200, row.y + 120)
+  const fourth = (await page.locator('#row3').boundingBox())!
+  await page.mouse.move(fourth.x + 200, fourth.y + 20)
+  await page.mouse.down()
+  await page.mouse.move(fourth.x + 160, fourth.y + 20, { steps: 4 })
+  await page.waitForTimeout(150)
+  await page.mouse.up()
+  await expect.poll(async () => (await rowState(page, 3)).left).toBe(0)
+  expect(await changes(page)).toEqual([
+    ['dismiss', 0, 'left'],
+    ['dismiss', 1, 'right'],
+    ['dismiss', 2, 'right'],
+  ])
+  await page.evaluate(() => window.fixture.rows.forEach((row) => row.reset()))
+  for (const index of [0, 1, 2])
+    await expect
+      .poll(() => rowState(page, index))
+      .toEqual({
+        dismissed: null,
+        left: 0,
+        opacity: '1.00',
+      })
+})
+
+test('swipe direction limits where a row can leave', async ({ page }) => {
+  await boot(page, 'swipe', { swipe: { direction: 'left', fade: false } })
+  await expect(
+    page.evaluate(() => window.fixture.rows[0]!.dismiss('right')),
+  ).rejects.toThrow(/cannot leave/)
+  const row = (await page.locator('#row0').boundingBox())!
+  await page.mouse.move(row.x + 200, row.y + 20)
+  await page.mouse.wheel(-row.width, 0)
+  await page.waitForTimeout(600)
+  expect(await rowState(page)).toEqual({ dismissed: null, left: 0, opacity: '1.00' })
+  await page.evaluate(() => window.fixture.rows[0]!.dismiss())
+  await expect.poll(async () => (await rowState(page)).dismissed).toBe('left')
+  expect((await rowState(page)).opacity).toBe('1.00')
+})
+
+test('swipe dispose restores the row and its parent', async ({ page }) => {
+  await boot(page, 'swipe')
+  await page.evaluate(() => window.fixture.rows[0]!.dismiss('left'))
+  await expect.poll(async () => (await rowState(page)).dismissed).toBe('left')
+  await page.evaluate(() => window.fixture.rows[0]!.dispose())
+  expect(
+    await page.evaluate(() => [
+      document.getElementById('row0')!.getAttribute('style') ?? '',
+      document.getElementById('row0')!.parentElement!.getAttribute('style') ?? '',
+      document.getElementById('row0')!.parentElement!.children.length,
+      getComputedStyle(document.getElementById('row0')!).opacity,
+    ]),
+  ).toEqual(['', '', 1, '1'])
+})

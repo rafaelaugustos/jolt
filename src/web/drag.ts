@@ -5,15 +5,15 @@ import type { FrameScheduler, FrameTask } from './scheduler.js'
 import { finite, type WebMotionValue } from './value.js'
 import { DEFAULT_FRICTION } from '../core/decay.js'
 import {
-  resistDrag,
-  resumeDrag,
+  PREDICTION_TIMEOUT,
   dragDestination,
   type DragCurve,
 } from '../core/drag-physics.js'
+import { resistDrag, resumeDrag } from '../core/drag-resistance.js'
 import type { Plan } from './plan.js'
 import type { PlaybackAnimation } from './types.js'
 import type { SpringParams } from '../core/spring.js'
-import { renderedAncestors, identityTransform, translationTransform } from './geometry.js'
+import { renderedAncestors } from './geometry.js'
 
 export interface WebDragOptions {
   axis?: 'x' | 'y' | 'both'
@@ -33,6 +33,12 @@ export interface WebDragOptions {
   handle?: HTMLElement
   /** Admit button/link press descendants after movement slop; editable controls remain excluded. */
   dragFromPress?: boolean
+  /**
+   * Shows the element where the browser predicts the pointer is heading
+   * (`getPredictedEvents()`), where available. Events, release velocity and snapping
+   * keep using real pointer events. Defaults to false.
+   */
+  predict?: boolean
   onStart?: (event: WebDragEvent) => void
   onMove?: (event: WebDragEvent) => void
   onRelease?: (event: WebDragRelease) => void
@@ -95,6 +101,7 @@ export function dragOptions(options: WebDragOptions) {
         'value',
         'handle',
         'dragFromPress',
+        'predict',
         'onStart',
         'onMove',
         'onRelease',
@@ -109,6 +116,8 @@ export function dragOptions(options: WebDragOptions) {
     throw new TypeError('disabled must be boolean.')
   if (options.dragFromPress !== undefined && typeof options.dragFromPress !== 'boolean')
     throw new TypeError('dragFromPress must be boolean.')
+  if (options.predict !== undefined && typeof options.predict !== 'boolean')
+    throw new TypeError('predict must be boolean.')
   if (options.release !== undefined && !['spring', 'decay'].includes(options.release))
     throw new TypeError('Invalid drag release mode.')
   const friction = options.friction ?? DEFAULT_FRICTION
@@ -190,35 +199,6 @@ export function dragPlans(
   }))
 }
 
-/** Validate only ancestors participating in this rendered coordinate space. */
-export function assertDragSpace(
-  target: HTMLElement,
-  baselineIdentity: boolean,
-  translatedAncestors: boolean | ((node: Element) => boolean) = false,
-) {
-  if (!baselineIdentity)
-    throw new TypeError('Drag requires an identity static CSS transform baseline.')
-  const view = target.ownerDocument.defaultView!
-  for (const node of renderedAncestors(target)) {
-    const css = view.getComputedStyle(node)
-    if (
-      (css.zoom && css.zoom !== '1' && css.zoom !== 'normal') ||
-      css.perspective !== 'none' ||
-      (node !== target &&
-        !identityTransform(node, css) &&
-        !(
-          translationTransform(node, css) &&
-          (typeof translatedAncestors === 'function'
-            ? translatedAncestors(node)
-            : translatedAncestors)
-        ))
-    )
-      throw new TypeError(
-        'Drag does not support transformed or zoomed ancestors inside its rendered coordinate root. Use an untransformed drag surface inside a modal dialog/popover, or remove the affecting transform.',
-      )
-  }
-}
-
 interface DragAdapter {
   shift(delta: DragPoint): void
   beforeRelease?: (moved: boolean) => void
@@ -262,7 +242,9 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
     settling = false
   let start: DragPoint = { x: 0, y: 0 },
     origin = start,
-    latest = start
+    latest = start,
+    ahead: DragPoint = { x: 0, y: 0 },
+    aheadAt = 0
   let moved = false,
     suppressUntil = 0
   let samples: { x: number; y: number; time: number }[] = []
@@ -287,9 +269,10 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
   const notify = (
     name: 'onStart' | 'onMove' | 'onCancel' | 'onSettle',
     speed = { x: 0, y: 0 },
+    point: DragPoint = host.read(),
   ) => {
     try {
-      options[name]?.({ ...host.read(), velocity: speed })
+      options[name]?.({ ...point, velocity: speed })
     } catch (error) {
       host.error(error)
     }
@@ -307,6 +290,15 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
     },
     update: () => {
       if (pointer !== undefined) flush()
+    },
+  }
+  const expiry: FrameTask = {
+    update: () => {
+      if (pointer === undefined || !admitted || (!ahead.x && !ahead.y)) return false
+      if (view.performance.now() - aheadAt < PREDICTION_TIMEOUT) return true
+      ahead = { x: 0, y: 0 }
+      host.write(position(), velocity(samples.at(-1)?.time ?? 0))
+      return false
     },
   }
   const blocked = (includePaused = true) => {
@@ -330,11 +322,11 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
     }
     return false
   }
-  const position = (): DragPoint => {
+  const position = (offset?: DragPoint): DragPoint => {
     const axis = (key: 'x' | 'y') => {
       if ((key === 'x' && options.axis === 'y') || (key === 'y' && options.axis === 'x'))
         return origin[key]
-      const value = origin[key] + latest[key] - start[key]
+      const value = origin[key] + latest[key] - start[key] + (offset?.[key] ?? 0)
       const bounds = dragCurve(options, key, 0).bounds
       return options.rubberband
         ? resistDrag(value, bounds, resistance[key])
@@ -380,8 +372,9 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
       cancel()
       return
     }
-    host.write(position(), velocity(samples.at(-1)?.time ?? 0))
-    notify('onMove', velocity(samples.at(-1)?.time ?? 0))
+    const speed = velocity(samples.at(-1)?.time ?? 0)
+    host.write(position(ahead), speed)
+    notify('onMove', speed, position())
   }
   const releaseCapture = (id: number) => {
     if (releaseShared) {
@@ -410,6 +403,7 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
     admitted = false
     peer.fail()
     host.scheduler.remove(task)
+    host.scheduler.remove(expiry)
     try {
       host.cancel()
     } finally {
@@ -514,6 +508,7 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
       }
     contactTime = event.timeStamp
     start = latest = { x: event.clientX, y: event.clientY }
+    ahead = { x: 0, y: 0 }
     admitted = !peer.coordinated && !fromPress
     // A slop- or relation-gated drag samples at its later admission, not at press time.
     if (admitted) host.begin(contactTime, event)
@@ -546,7 +541,13 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
       }
       for (const sample of event.getCoalescedEvents?.() ?? []) capture(sample)
       capture(event)
+      const predicted = options.predict ? event.getPredictedEvents?.().at(-1) : undefined
+      ahead = predicted
+        ? { x: predicted.clientX - event.clientX, y: predicted.clientY - event.clientY }
+        : { x: 0, y: 0 }
+      aheadAt = view.performance.now()
       host.scheduler.add(task)
+      if (ahead.x || ahead.y) host.scheduler.add(expiry)
     },
     true,
     true,
@@ -558,6 +559,7 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
       if (event.pointerId !== pointer) return
       const speed = velocity(event.timeStamp)
       capture(event)
+      ahead = { x: 0, y: 0 }
       flush()
       if (pointer === undefined) return
       if (!admitted) {
@@ -578,6 +580,7 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
         id = pointer
       pointer = undefined
       host.scheduler.remove(task)
+      host.scheduler.remove(expiry)
       if (moved) {
         suppressUntil = view.performance.now() + 500
         const to = destination(p, speed)
@@ -682,6 +685,7 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
     disposed = true
     abort.abort()
     host.scheduler.remove(task)
+    host.scheduler.remove(expiry)
     scrollRoot?.removeEventListener('scroll', onScroll, true)
     scrollRoot = undefined
     if (stopAnimation && target.isConnected && target.ownerDocument === document)

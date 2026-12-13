@@ -1,0 +1,80 @@
+{
+  "maximum-1.trace": {
+    "vsyncHz": 48.0,
+    "displayedPerSecond": 47.3,
+    "seconds": 62,
+    "impact": {
+      "cpu": 0.0,
+      "gpu": 0.0,
+      "display": 0.0
+    },
+    "systemPercentPerHour": 0.0,
+    "charging": true,
+    "thermal": ["Nominal"]
+  },
+  "maximum-2.trace": {
+    "vsyncHz": 49.7,
+    "displayedPerSecond": 45.1,
+    "seconds": 62,
+    "impact": {
+      "cpu": 0.0,
+      "gpu": 0.0,
+      "display": 0.0
+    },
+    "systemPercentPerHour": 0.0,
+    "charging": true,
+    "thermal": ["Nominal"]
+  },
+  "maximum-3.trace": {
+    "vsyncHz": 48.0,
+    "displayedPerSecond": 47.3,
+    "seconds": 62,
+    "impact": {
+      "cpu": 0.0,
+      "gpu": 0.0,
+      "display": 0.0
+    },
+    "systemPercentPerHour": 0.0,
+    "charging": true,
+    "thermal": ["Nominal"]
+  },
+  "motion-1.trace": {
+    "vsyncHz": 59.9,
+    "displayedPerSecond": 59.0,
+    "seconds": 62,
+    "impact": {
+      "cpu": 0.0,
+      "gpu": 0.0,
+      "display": 0.0
+    },
+    "systemPercentPerHour": 0.0,
+    "charging": true,
+    "thermal": ["Nominal"]
+  },
+  "motion-2.trace": {
+    "vsyncHz": 59.9,
+    "displayedPerSecond": 59.1,
+    "seconds": 62,
+    "impact": {
+      "cpu": 0.0,
+      "gpu": 0.0,
+      "display": 0.0
+    },
+    "systemPercentPerHour": 0.0,
+    "charging": true,
+    "thermal": ["Nominal"]
+  },
+  "motion-3.trace": {
+    "vsyncHz": 60.0,
+    "displayedPerSecond": 59.1,
+    "seconds": 62,
+    "impact": {
+      "cpu": 0.0,
+      "gpu": 0.0,
+      "display": 0.0
+    },
+    "systemPercentPerHour": 0.0,
+    "charging": true,
+    "thermal": ["Nominal"]
+  }
+}

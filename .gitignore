@@ -39,6 +39,8 @@ demo/App_Resources/iOS/preview-car.usdz
 
 benchmarks/web-runtime/results/
 benchmarks/web-core/results/
+benchmarks/web-compile/results/
+benchmarks/web-native-scroll/results/
 benchmarks/web-runtime/captures/
 
 benchmarks/package-consumers/results/
@@ -70,6 +72,8 @@ benchmarks/web-attachment/captures/
 
 benchmarks/web-gestures/results/
 benchmarks/web-gestures/captures/
+benchmarks/web-interaction-graphs/results/
+benchmarks/web-interaction-graphs/captures/
 
 benchmarks/web-effects/results/
 benchmarks/web-effects/captures/

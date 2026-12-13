@@ -3,9 +3,11 @@ import { createWebRuntime, type WebRuntime } from '../../src/web/runtime.js'
 import type { WebReadableValue, WebMotionValue, WebBinding } from '../../src/web/value.js'
 import type { WebScrollLink, WebScrollValue } from '../../src/web/scroll.js'
 import type { PlaybackAnimation } from '../../src/web/types.js'
-import { motionValue, springValue, bind } from '../../src/web/features/values.js'
+import { springValue } from '../../src/web/features/spring-value.js'
+import { motionValue } from '../../src/web/features/motion-value.js'
+import { bind } from '../../src/web/features/values.js'
 import { press } from '../../src/web/features/press.js'
-import { scrollLinked } from '../../src/web/features/scroll.js'
+import { scrollLinked } from '../../src/web/features/scroll-linked.js'
 import { exposeFeatures } from '../web-shared/features.js'
 
 exposeFeatures()

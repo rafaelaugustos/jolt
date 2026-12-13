@@ -155,6 +155,24 @@ declare class JoltGestureSession extends NSObject {
   updateLeftRightTopBottom(left: number, right: number, top: number, bottom: number): void
   dispose(): void
 }
+declare class JoltInteractionGraph extends NSObject {
+  static supported(): boolean
+  static attachInputsBindingsViewsReducedOnEvent(
+    packed: string,
+    inputs: NSArray<UIView>,
+    bindings: string,
+    views: NSArray<UIView>,
+    reduced: boolean,
+    onEvent: (event: number, value: number) => void,
+  ): JoltInteractionGraph
+  readonly frames: number
+  readonly events: number
+  value(node: number): number
+  setReduced(reduced: boolean): void
+  setEnabled(enabled: boolean): void
+  cancel(): void
+  dispose(): void
+}
 declare class JoltGestureLink extends NSObject {
   static connectOtherRelation(
     first: UIGestureRecognizer,
@@ -529,4 +547,26 @@ declare class JoltKeyframePlayback extends NSObject {
     removedOnCompletion: boolean,
     completion: number,
   ): void
+  static addToViewLayerShadowKeyKeyPathCurveDurationRepeatCountAutoreversesBeginTimeRemovedOnCompletionFrameRateCompletion?(
+    view: UIView,
+    layer: CALayer,
+    shadow: CALayer | null,
+    key: string,
+    keyPath: string,
+    curve: JoltKeyframeCurve,
+    duration: number,
+    repeatCount: number,
+    autoreverses: boolean,
+    beginTime: number,
+    removedOnCompletion: boolean,
+    frameRate: number,
+    completion: number,
+  ): void
+}
+
+declare class JoltTouchPrediction extends UIGestureRecognizer {
+  static attachToView(view: UIView): JoltTouchPrediction
+  readonly offsetX: number
+  readonly offsetY: number
+  detach(): void
 }

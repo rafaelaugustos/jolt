@@ -10,10 +10,12 @@ import type {
 } from '../../src/web/public.js'
 import { virtualList } from './virtual-list.js'
 import { zoomable } from '../../src/web/features/zoom.js'
-import { scrollHeader } from '../../src/web/features/scroll.js'
-import { reorder as runReorder } from '../../src/web/features/lists.js'
-import { motionValue, bind } from '../../src/web/features/values.js'
-import { drag, gestures } from '../../src/web/features/gestures.js'
+import { scrollHeader } from '../../src/web/features/scroll-header.js'
+import { reorder as runReorder } from '../../src/web/features/reorder.js'
+import { motionValue } from '../../src/web/features/motion-value.js'
+import { bind } from '../../src/web/features/values.js'
+import { drag } from '../../src/web/features/drag.js'
+import { gestures } from '../../src/web/features/gestures.js'
 import { exposeFeatures } from '../web-shared/features.js'
 
 exposeFeatures()
@@ -168,7 +170,19 @@ function setup(mode = 'drag', config: Record<string, unknown> = {}) {
       },
       ...config,
     })
-  } else if (mode === 'drag' || mode === 'value') {
+  } else if (mode === 'drag' || mode === 'value' || mode === 'predict') {
+    if (mode === 'predict') {
+      const ring = document.createElement('div')
+      ring.id = 'pointer'
+      surface.append(ring)
+      card.className = 'predicting'
+      card.textContent = config.predict === false ? 'REAL' : 'PREDICTED'
+      surface.addEventListener('pointermove', (event) => {
+        const box = surface.getBoundingClientRect()
+        ring.style.opacity = '1'
+        ring.style.translate = `${event.clientX - box.x}px ${event.clientY - box.y}px`
+      })
+    }
     if (mode === 'value') {
       value = motionValue(runtime, 0)
       bind(runtime, card, { x: value })
@@ -184,6 +198,13 @@ function setup(mode = 'drag', config: Record<string, unknown> = {}) {
       onCancel: record('cancel'),
       onRelease: record('release'),
       onSettle: record('settled'),
+      ...(mode === 'predict'
+        ? {
+            axis: 'both' as const,
+            bounds: { left: -260, right: 320, top: -120, bottom: 150 },
+            predict: true,
+          }
+        : {}),
       ...config,
     })
   } else {

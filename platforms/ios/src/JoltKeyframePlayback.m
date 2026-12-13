@@ -19,12 +19,25 @@ static void (^handler)(NSInteger);
          duration:(double)duration repeatCount:(float)repeatCount autoreverses:(BOOL)autoreverses
         beginTime:(double)beginTime removedOnCompletion:(BOOL)removedOnCompletion
        completion:(NSInteger)identifier {
+    [self addToView:view layer:layer shadow:shadow key:key keyPath:keyPath curve:curve
+           duration:duration repeatCount:repeatCount autoreverses:autoreverses
+          beginTime:beginTime removedOnCompletion:removedOnCompletion frameRate:0 completion:identifier];
+}
+
++ (void)addToView:(UIView *)view layer:(CALayer *)layer shadow:(CALayer *)shadow
+              key:(NSString *)key keyPath:(NSString *)keyPath curve:(JoltKeyframeCurve *)curve
+         duration:(double)duration repeatCount:(float)repeatCount autoreverses:(BOOL)autoreverses
+        beginTime:(double)beginTime removedOnCompletion:(BOOL)removedOnCompletion
+        frameRate:(float)frameRate completion:(NSInteger)identifier {
     CAKeyframeAnimation *animation = [CAKeyframeAnimation animationWithKeyPath:keyPath];
     // iOS 15+. The app must opt in through CADisableMinimumFrameDurationOnPhone.
     if (@available(iOS 15.0, *)) {
         UIScreen *screen = view.window.screen ?: UIScreen.mainScreen;
         float maximum = MIN(120, (float)screen.maximumFramesPerSecond);
-        animation.preferredFrameRateRange = CAFrameRateRangeMake(MIN(80, maximum), maximum, maximum);
+        float fixed = MIN(frameRate, maximum);
+        animation.preferredFrameRateRange = fixed > 0
+            ? CAFrameRateRangeMake(fixed / 2, fixed, fixed)
+            : CAFrameRateRangeMake(MIN(80, maximum), maximum, maximum);
     }
     animation.values = curve.values;
     animation.keyTimes = curve.times;

@@ -1,0 +1,45 @@
+prediction-off-1.json ios
+  contact 0: 1025.0 ms, 53 moving frames, lag mean 14.26 p95 14.56 max 50.0 DIP, overshoot 0.0 DIP
+  contact 1: 791.7 ms, 26 moving frames, lag mean 27.48 p95 30.12 max 30.16 DIP, overshoot 0.0 DIP
+  contact 2: 741.7 ms, 20 moving frames, lag mean 51.32 p95 56.07 max 56.07 DIP, overshoot 0.0 DIP
+  contact 3: 1049.8 ms, 57 moving frames, lag mean 16.08 p95 27.63 max 60.85 DIP, overshoot 0.0 DIP
+  contact 4: 1032.9 ms, 56 moving frames, lag mean 16.22 p95 19.3 max 139.34 DIP, overshoot 0.0 DIP
+  contact 5: 1024.6 ms, 57 moving frames, lag mean 21.88 p95 30.33 max 31.9 DIP, overshoot 0.0 DIP
+  contact 6: 58.3 ms, 0 moving frames, lag mean None p95 None max None DIP, overshoot 0.0 DIP
+prediction-off-3.json ios
+  contact 0: 1025.0 ms, 53 moving frames, lag mean 13.7 p95 13.97 max 50.0 DIP, overshoot 0.0 DIP
+  contact 1: 791.7 ms, 26 moving frames, lag mean 26.43 p95 28.96 max 28.97 DIP, overshoot 0.0 DIP
+  contact 2: 741.7 ms, 22 moving frames, lag mean 31.97 p95 36.32 max 36.86 DIP, overshoot 0.0 DIP
+  contact 3: 1050.0 ms, 59 moving frames, lag mean 11.26 p95 23.59 max 54.5 DIP, overshoot 0.0 DIP
+  contact 4: 1033.3 ms, 55 moving frames, lag mean 20.66 p95 21.48 max 138.59 DIP, overshoot 0.0 DIP
+  contact 5: 1025.0 ms, 57 moving frames, lag mean 21.8 p95 30.2 max 31.56 DIP, overshoot 0.0 DIP
+  contact 6: 58.3 ms, 0 moving frames, lag mean None p95 None max None DIP, overshoot 0.0 DIP
+prediction-on-2.json ios
+  contact 0: 1024.7 ms, 53 moving frames, lag mean 14.41 p95 14.65 max 50.0 DIP, overshoot 0.0 DIP
+  contact 1: 791.7 ms, 28 moving frames, lag mean 19.9 p95 22.49 max 22.6 DIP, overshoot 0.0 DIP
+  contact 2: 741.3 ms, 22 moving frames, lag mean 33.42 p95 38.18 max 38.21 DIP, overshoot 0.0 DIP
+  contact 3: 1050.0 ms, 57 moving frames, lag mean 15.97 p95 28.39 max 60.85 DIP, overshoot 0.0 DIP
+  contact 4: 1032.3 ms, 55 moving frames, lag mean 17.27 p95 19.59 max 138.59 DIP, overshoot 0.0 DIP
+  contact 5: 1025.0 ms, 57 moving frames, lag mean 19.74 p95 26.74 max 27.32 DIP, overshoot 0.0 DIP
+  contact 6: 58.3 ms, 0 moving frames, lag mean None p95 None max None DIP, overshoot 0.0 DIP
+prediction-on-4.json ios
+  contact 0: 1025.0 ms, 53 moving frames, lag mean 14.0 p95 14.21 max 50.0 DIP, overshoot 0.0 DIP
+  contact 1: 791.7 ms, 28 moving frames, lag mean 17.78 p95 20.17 max 20.2 DIP, overshoot 0.0 DIP
+  contact 2: 741.7 ms, 20 moving frames, lag mean 53.74 p95 59.04 max 59.04 DIP, overshoot 0.0 DIP
+  contact 3: 1050.0 ms, 59 moving frames, lag mean 11.04 p95 22.46 max 54.5 DIP, overshoot 0.0 DIP
+  contact 4: 1033.3 ms, 57 moving frames, lag mean 15.57 p95 17.4 max 139.34 DIP, overshoot 0.0 DIP
+  contact 5: 1025.0 ms, 55 moving frames, lag mean 31.44 p95 38.43 max 39.26 DIP, overshoot 0.0 DIP
+  contact 6: 58.3 ms, 0 moving frames, lag mean None p95 None max None DIP, overshoot 0.0 DIP
+path      prediction  frames  mean   p95    overshoot (DIP)  frames past the stop
+slow      off            106  13.98  14.48     0.0       0
+slow      on             106  14.21  14.62     0.0       0
+medium    off             52  26.96  29.95     0.0       0
+medium    on              56  18.84  22.46     0.0       0
+fast      off             42  41.19  55.94     0.0       0
+fast      on              42   43.1  58.54     0.0       0
+zigzag    off            116  13.63  27.61     0.0       0
+zigzag    on             116  13.46  28.21     0.0       0
+circle    off            111  18.42  20.86     0.0       0
+circle    on             112  16.41  19.09     0.0       0
+settle    off            114  21.84   30.2     0.0       0
+settle    on             112  25.49  36.77     0.0       0

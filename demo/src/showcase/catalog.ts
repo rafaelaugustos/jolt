@@ -34,6 +34,7 @@ import EasingCurves from '../components/EasingCurves.vue'
 import Tuning from '../components/Tuning.vue'
 import Press from '../components/Press.vue'
 import GestureLab from '../components/GestureLab.vue'
+import InteractionGraphsLab from '../components/InteractionGraphsLab.vue'
 import LiveSprings from '../components/LiveSprings.vue'
 import NativeCapabilities from '../components/NativeCapabilities.vue'
 import DragLab from '../components/DragLab.vue'
@@ -340,6 +341,15 @@ export const examples = [
     category: 'Touch',
     description: 'Pan, pinch and rotate together.',
     component: markRaw(GestureLab),
+    full: true,
+    ios: false,
+  },
+  {
+    id: 'interaction-graphs',
+    title: 'Interaction graphs',
+    category: 'Touch',
+    description: 'Drag, press, swipe and a sheet, run natively from one document.',
+    component: markRaw(InteractionGraphsLab),
     full: true,
     ios: false,
   },

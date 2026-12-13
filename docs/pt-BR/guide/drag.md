@@ -40,6 +40,32 @@ bind(backdrop, { opacity: y.to([0, 380], [0.5, 0]) })
 drag(sheet, { axis: 'y', value: y, bounds: { top: 0, bottom: 380 }, snap: [0, 190, 380] })
 ```
 
+## Previsão de toque {#prediction}
+
+O frame que mostra um arraste chega à tela depois do toque que o moveu, então a view arrastada fica atrás de um dedo rápido. Com `predict: true`, o Jolt desenha a view onde a plataforma prevê que o dedo está indo, em vez de no último toque informado:
+
+```ts
+drag(card, { predict: true })
+```
+
+A previsão move apenas o que é desenhado enquanto o dedo se move. `onMove` informa a posição real. A velocidade de soltura, a escolha do snap e a própria soltura partem do toque real, então uma view solta nunca guarda um deslocamento previsto. Limites e rubberband valem para a posição desenhada, e `controller.position` lê essa posição. A previsão vem desligada por padrão.
+
+O iOS usa o último de `UIEvent.predictedTouches(for:)` em cada evento de toque. O Android 6.0 ou mais recente usa o `MotionEventPredictor` do AndroidX. O Jolt não inclui essa biblioteca, então um app que liga a previsão a adiciona em `App_Resources/Android/app.gradle`:
+
+```groovy
+dependencies {
+  implementation 'androidx.input:input-motionprediction:1.0.1'
+}
+```
+
+Sem ela, `drag()` lança um erro quando `predict` é true, antes de registrar qualquer coisa. No Android 5 não há previsor e a view segue o toque real. Em um iPhone, toques sintetizados pelo XCTest vieram sem previsão nos nossos testes, então testes de UI veem o toque real. O [arraste Web](./web-gestures#drag) aceita a mesma opção.
+
+Uma previsão extrapola o movimento recente, então ela passa do ponto quando o dedo muda de direção bruscamente: a view ultrapassa o dedo por um ou dois frames e volta. Um dedo parado não envia mais movimentos, então, quando nenhum chega em 40 ms, o Jolt volta a desenhar a view no toque real.
+
+<Clip name="drag-prediction-android-emulator" :width="420" caption="Emulador Android 15 (API 35) a 60 Hz: trajetos injetados em zigue-zague, círculo, rápido e médio com a previsão desligada e depois ligada. O contorno marca o último toque real. Velocidade original; não é evidência de aparelho físico." />
+
+Nesse emulador, com toques injetados a cada 8 ms, a previsão aproximou o card desenhado do dedo em cerca de 2 DIP a 400 DIP/s, 6 DIP no círculo e 2 DIP no zigue-zague, e em 1–2 DIP em linhas retas a 1000 e 2000 DIP/s. As inversões do zigue-zague passaram do ponto em até 5 DIP. Sem o retorno após 40 ms, o card ficava até 21 DIP além de um dedo parado por cerca de 200 ms; com ele, no máximo dois frames. Nenhum aparelho físico foi medido ainda e telas de toque reais se comportam de outro jeito, então meça com o seu conteúdo antes de ligar a previsão. Os traces e o método estão nos [resultados do benchmark](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/results/2026-12-13-touch-prediction.md).
+
 ## Eventos
 
 ```ts

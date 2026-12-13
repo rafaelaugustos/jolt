@@ -164,10 +164,12 @@ jobs:
       - run: npm run web:portable:typecheck
       - run: npm run web:parity:typecheck
       - run: npm run web:platforms:typecheck
+      - run: npm run web:native-scroll:typecheck
       - run: npm run web:surfaces:typecheck
       - run: npm run web:effects:typecheck
       - run: npm run web:motion-contracts:typecheck
       - run: npm run web:gestures:typecheck
+      - run: npm run web:interaction-graphs:typecheck
       - run: npm run web:attachment:typecheck
       - run: npm run web:orchestration:typecheck
       - run: npm run web:typecheck
@@ -193,10 +195,12 @@ jobs:
       - run: npm run web:composition-portable:test
       - run: npm run web:parity:test
       - run: npm run web:platforms:test
+      - run: npm run web:native-scroll:test
       - run: npm run web:surfaces:test
       - run: npm run web:effects:test
       - run: npm run web:motion-contracts:test
       - run: npm run web:gestures:test
+      - run: npm run web:interaction-graphs:test
       - run: npm run web:attachment:test
       - run: npm run web:orchestration:test
       # Firefox on Linux needs a display for the actual WebGL adapter fixture.
@@ -223,9 +227,11 @@ jobs:
             benchmarks/web-attachment/results/
             benchmarks/web-motion-contracts/results/
             benchmarks/web-gestures/results/
+            benchmarks/web-interaction-graphs/results/
             benchmarks/web-effects/results/
             benchmarks/web-surfaces/results/
             benchmarks/web-platforms/results/
+            benchmarks/web-native-scroll/results/
             benchmarks/web-parity/results/
             benchmarks/web-portable/results/
             benchmarks/web-composition-portable/results/
@@ -256,6 +262,7 @@ jobs:
           java-version: 17
       - run: sh benchmarks/android-particle-tests/run.sh
       - run: python3 benchmarks/live-spring-tests/test_solver.py
+      - run: python3 -m unittest discover -s benchmarks/interaction-graph-tests -p 'test_*.py'
       - run: python3 benchmarks/verify-live-color.py
       - run: python3 benchmarks/verify-circle-math.py
       - run: python3 benchmarks/verify-sensor-math.py --web

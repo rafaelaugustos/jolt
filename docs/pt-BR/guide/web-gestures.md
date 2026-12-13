@@ -37,6 +37,10 @@ dragging.cancel()
 
 <Clip name="web-gestures-drag-chromium" :width="760" caption="Chromium no macOS, arraste e soltura reais por mouse: inércia limitada, inversão e motion value emprestado. Velocidade original; gravação Web." />
 
+`predict: true` desenha o elemento na posição prevista pelo navegador, a última entrada de `getPredictedEvents()`, enquanto o ponteiro se move. `onMove`, a velocidade de soltura, o snap e a soltura usam o ponteiro real, como no [arraste nativo](./drag#prediction). O Chromium retornou previsões para o mouse nos nossos testes. As versões de Firefox e WebKit que acompanham o Playwright 1.64 têm o método, mas não retornaram eventos previstos, então o elemento segue o ponteiro real nelas; um navegador sem o método se comporta da mesma forma. A previsão vem desligada por padrão.
+
+<Clip name="web-gestures-predict-chromium" :width="760" caption="Chromium no macOS, mouse real via Playwright: o mesmo círculo e zigue-zague com a previsão desligada e depois ligada. O anel é o ponteiro real. Velocidade original; gravação Web." />
+
 <Clip name="drag-ios" caption="Referência no simulador iOS: demo nativa existente de drag com limites, rubberband e snap, com input real. Playback nativo preservado." />
 
 ## Composição de contatos {#contacts}

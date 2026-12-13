@@ -1,0 +1,592 @@
+import type { MotionDocument } from '../core/description.js'
+import { registerGestureEndpoints } from '../core/gesture-relations.js'
+import { compileScrollPlan } from '../core/scroll-interaction.js'
+import {
+  releaseStop,
+  sheetGeometry,
+  type SheetChangeCause,
+  type SheetGeometry,
+  type SheetSnap,
+} from '../core/sheet-geometry.js'
+import type { WebBottomSheet, WebBottomSheetOptions } from './bottom-sheet.js'
+import { EffectStyles, effectOwnership } from './effect.js'
+import { inputChild, ownAttribute } from './interaction.js'
+import { createKeyboardSubscription } from './keyboard.js'
+import type { PlatformHost } from './platform-host.js'
+import type { Uses } from './interaction.js'
+import {
+  ScrollAxis,
+  ScrollBindings,
+  SnapMarkers,
+  mouseScrolling,
+  nativeScrollSnap,
+  observeSnaps,
+  ProgramScroll,
+  scrollTimelines,
+  type ScrollRealm,
+} from './scroll-snap.js'
+import { sheetKey, sheetValueText, type sheetSetup } from './sheet-setup.js'
+
+/** Native scrolling replaces the gestures only where nothing else lives in the host. */
+export function scrollSheetAvailable(
+  panel: HTMLElement,
+  options: WebBottomSheetOptions,
+  view: ScrollRealm,
+) {
+  return (
+    nativeScrollSnap(view) &&
+    scrollTimelines(view) &&
+    [...options.host.children].every(
+      (child) => child === panel || child === options.backdrop,
+    )
+  )
+}
+
+/**
+ * The sheet as an interaction description (#630): a vertical pan that drags the panel
+ * between its stops, the closed position as one more stop when the sheet can close, and
+ * the backdrop fading with the visible height.
+ */
+export function sheetDescription(
+  geometry: SheetGeometry,
+  opacity: number,
+  dismissible: boolean,
+): MotionDocument {
+  const largest = Math.max(...geometry.stops.map((stop) => stop.height))
+  return {
+    version: 1,
+    interactions: {
+      sheet: {
+        inputs: { drag: { kind: 'pan', target: 'panel', handle: 'handle', axis: 'y' } },
+        values: {
+          y: {
+            kind: 'drag',
+            input: 'drag',
+            axis: 'y',
+            initial: geometry.closedY,
+            bounds: [Math.min(...geometry.stops.map((stop) => stop.y)), geometry.closedY],
+            release: {
+              snap: [
+                ...geometry.stops.map((stop) => stop.y),
+                ...(dismissible ? [geometry.closedY] : []),
+              ],
+            },
+          },
+        },
+        bindings: [
+          { target: 'panel', property: 'y', value: 'y' },
+          {
+            target: 'backdrop',
+            property: 'opacity',
+            value: 'y',
+            map: {
+              input: [geometry.height - largest, geometry.height],
+              output: [opacity, 0],
+              clamp: true,
+            },
+          },
+        ],
+        events: {
+          dismissed: { value: 'y', crosses: geometry.closedY - 0.5, direction: 'up' },
+        },
+      },
+    },
+  }
+}
+
+export function createScrollSheet(
+  panel: HTMLElement,
+  options: WebBottomSheetOptions,
+  host: PlatformHost & Uses<'bindLayer' | 'motionValue'>,
+  setup: ReturnType<typeof sheetSetup>,
+): WebBottomSheet {
+  const { view, snaps, opacity, safeTop, safeBottom, labels } = setup
+  if (!nativeScrollSnap(view))
+    throw new TypeError('Scroll execution needs scroll snapping and scrollend.')
+  if (
+    ![...options.host.children].every(
+      (child) => child === panel || child === options.backdrop,
+    )
+  )
+    throw new TypeError(
+      'Scroll execution scrolls the host; give it only the panel and backdrop.',
+    )
+  const dismissible = options.dismissible !== false
+  const scroller = options.host
+  const hostStyles = new EffectStyles(scroller),
+    styles = new EffectStyles(panel),
+    backdropStyles = options.backdrop ? new EffectStyles(options.backdrop) : undefined,
+    attributes = new Map<string, () => void>(),
+    off: (() => void)[] = []
+  const axis = new ScrollAxis(scroller, 'y')
+  const program = new ProgramScroll(axis, () => {
+    if (!mouse?.active && !held) land()
+  })
+  let ended = false,
+    held = false,
+    point: SheetSnap | null = null,
+    wasOpen = false,
+    closeCause: SheetChangeCause = 'program',
+    focus: HTMLElement | undefined,
+    markers: SnapMarkers | undefined,
+    bindings: ScrollBindings | undefined,
+    offsets: { point: SheetSnap | null; offset: number }[] = [],
+    wheel: { origin: number; travel: number; time: number; last: number } | undefined
+  const keyboard = createKeyboardSubscription(() => {
+    if (markers) remeasure()
+  }, host)
+  const measure = () => {
+    const rect = scroller.getBoundingClientRect()
+    return sheetGeometry(
+      snaps,
+      scroller.clientHeight,
+      rect.bottom,
+      view.innerHeight,
+      options.keyboard === 'none' ? 0 : keyboard.snapshot().height,
+      safeTop,
+      safeBottom,
+      options.content?.scrollHeight ?? panel.scrollHeight,
+    )
+  }
+  let geometry = measure()
+  const offsetOf = (next: SheetSnap | null) =>
+    next === null
+      ? 0
+      : geometry.closedY - geometry.stops.find((stop) => stop.point === next)!.y
+  const ordered = () => [...geometry.stops].sort((a, b) => a.height - b.height)
+  const visible = () =>
+    Math.max(
+      0,
+      Math.min(geometry.height, axis.read() - (geometry.closedY - geometry.height)),
+    )
+  const attr = (name: string, value: string) => {
+    attributes.get(name)?.()
+    attributes.set(name, ownAttribute(options.handle, name, value))
+  }
+  const callback = (fn: () => void) => {
+    try {
+      fn()
+    } catch (error) {
+      host.error(error)
+    }
+  }
+  const spoken = sheetValueText(labels, host.error)
+  const display = (height = visible()) => {
+    if (ended) return
+    backdropStyles?.set('pointer-events', point === null ? 'none' : 'auto')
+    attr('aria-valuenow', String(Math.round(height)))
+    const text = spoken.text(point)
+    if (text === undefined) {
+      attributes.get('aria-valuetext')?.()
+      attributes.delete('aria-valuetext')
+    } else attr('aria-valuetext', text)
+  }
+  let plan = compileScrollPlan(sheetDescription(geometry, opacity, dismissible), 'sheet')
+  /**
+   * One marker per stop of the plan, at `closedY - y`. A sheet that cannot close keeps
+   * its closed position only until it first opens.
+   */
+  const place = () => {
+    program.changed()
+    offsets = plan.stops.map((stop) => ({
+      point:
+        stop.value >= geometry.closedY
+          ? null
+          : (
+              geometry.stops.find(
+                (entry) => entry.point === point && entry.y === stop.value,
+              ) ?? geometry.stops.find((entry) => entry.y === stop.value)!
+            ).point,
+      offset: plan.range[1] - stop.value,
+    }))
+    if (!dismissible && point === null) offsets.unshift({ point: null, offset: 0 })
+    markers?.update(offsets.map((entry) => entry.offset))
+  }
+  const layout = () => {
+    plan = compileScrollPlan(sheetDescription(geometry, opacity, dismissible), 'sheet')
+    const travel = geometry.closedY - geometry.height
+    const largest = ordered().at(-1)!.height
+    styles.set('top', `${geometry.top + geometry.closedY}px`)
+    styles.set('min-height', `${largest + travel}px`)
+    if (backdropStyles) {
+      backdropStyles.set('height', `${scroller.clientHeight}px`)
+      backdropStyles.set('margin-bottom', `${-scroller.clientHeight}px`)
+    }
+    place()
+    if (options.backdrop) {
+      if (!bindings)
+        bindings = new ScrollBindings(
+          view,
+          axis,
+          new Map([[options.backdrop, plan.bindings]]),
+          host.reduced(),
+        )
+      bindings.update(plan.range[1], plan.range[1] - plan.range[0], host.reduced())
+    }
+    attr('aria-valuemax', String(Math.round(geometry.height)))
+  }
+  const settled = () => {
+    if (ended || held) return
+    display()
+    if (point === null) {
+      hostStyles.set('overflow-y', 'hidden')
+      styles.set('visibility', 'hidden')
+      if (wasOpen) {
+        wasOpen = false
+        if (focus?.isConnected && panel.contains(host.document.activeElement))
+          focus.focus({ preventScroll: true })
+        callback(() => options.onDismiss?.(closeCause))
+      }
+    } else if (!dismissible && offsets[0]?.point === null) place()
+  }
+  const select = (next: SheetSnap | null, cause: SheetChangeCause) => {
+    if (next !== null && point === null) {
+      focus =
+        options.returnFocus ??
+        (host.document.activeElement instanceof view.HTMLElement
+          ? host.document.activeElement
+          : undefined)
+      wasOpen = true
+      styles.set('visibility', 'visible')
+      hostStyles.set('overflow-y', 'auto')
+      program.changed()
+    }
+    const changed = point !== next
+    if (next === null && point !== null) closeCause = cause
+    point = next
+    if (changed) callback(() => options.onChange?.(next, cause))
+  }
+  const move = (
+    next: SheetSnap | null,
+    cause: SheetChangeCause,
+    immediate = false,
+    resume?: () => void,
+  ) => {
+    if (ended) return
+    if (next !== null && !geometry.stops.some((stop) => stop.point === next))
+      throw new RangeError('Unknown sheet snap point.')
+    const entering = next !== null && point === null
+    select(next, cause)
+    endWheel()
+    const offset = offsetOf(next)
+    display(next === null ? 0 : geometry.height - (geometry.closedY - offset))
+    if (held) return resume?.()
+    const instant = immediate || host.reduced()
+    if (!program.to(offset, instant ? 'instant' : 'smooth', resume, entering)) settled()
+  }
+  /**
+   * The stop nearest to where a recent wheel took the sheet, as a drag released without
+   * velocity. Some engines snap a wheel to the next stop in its direction instead.
+   */
+  const wheelStop = () => {
+    if (!wheel || view.performance.now() - wheel.time > 2000) return
+    const intended = Math.min(axis.max, Math.max(0, wheel.origin + wheel.travel))
+    let best: (typeof offsets)[number] | undefined
+    for (const entry of offsets)
+      if (
+        (entry.point !== null || dismissible) &&
+        (!best || Math.abs(entry.offset - intended) < Math.abs(best.offset - intended))
+      )
+        best = entry
+    return best && { intended, stop: best }
+  }
+  function endWheel() {
+    if (!wheel) return
+    wheel = undefined
+    scroller.removeEventListener('scroll', follow)
+  }
+  /** Settles a wheel on its own stop when the browser chose another one. */
+  const redirect = () => {
+    const target = wheelStop()
+    endWheel()
+    if (!target || Math.abs(target.stop.offset - axis.read()) <= 1.5) return false
+    move(target.stop.point, 'drag')
+    return true
+  }
+  /** Takes over as soon as the browser carries a finished wheel away from its stop. */
+  function follow() {
+    if (!wheel || held || program.active || mouse?.active) return
+    const now = axis.read(),
+      last = wheel.last
+    wheel.last = now
+    if (view.performance.now() - wheel.time < 50) return
+    const target = wheelStop()
+    if (!target) return
+    const away = Math.abs(now - target.stop.offset)
+    if (
+      away > Math.abs(target.intended - target.stop.offset) + 2 &&
+      away > Math.abs(last - target.stop.offset)
+    )
+      redirect()
+  }
+  const land = () => {
+    if (redirect()) return
+    const index = program.rest(
+      offsets.map((entry) => entry.offset),
+      host.reduced() ? 'instant' : 'smooth',
+    )
+    if (index !== undefined) arrive(offsets[index]!.point)
+  }
+  /** The browser settled somewhere: adopt the stop it snapped to, if any. */
+  const arrive = (next: SheetSnap | null | undefined) => {
+    if (ended || held || next === undefined) return
+    if (next === null && point !== null && !dismissible) return move(point, 'program')
+    if (next !== point) select(next, 'drag')
+    settled()
+  }
+  function remeasure() {
+    if (ended) return
+    if (
+      !panel.isConnected ||
+      !scroller.isConnected ||
+      panel.parentElement !== scroller ||
+      !styles.owns() ||
+      !hostStyles.owns()
+    ) {
+      dispose()
+      return
+    }
+    const next = measure()
+    const changed = JSON.stringify(next) !== JSON.stringify(geometry)
+    const before = offsetOf(point)
+    geometry = next
+    spoken.reset()
+    if (changed) {
+      layout()
+      const offset = offsetOf(point)
+      if (mouse?.active) mouse.shift(offset - before)
+      else if (!held && !program.retarget(offset)) axis.write(offset)
+    }
+    display()
+  }
+  function dispose() {
+    if (ended) return
+    ended = true
+    endWheel()
+    program.dispose()
+    keyboard.dispose()
+    mouse?.dispose()
+    for (const cleanup of off.splice(0).reverse()) cleanup()
+    bindings?.dispose()
+    markers?.dispose()
+    scroller.scrollTop = 0
+    styles.restore()
+    hostStyles.restore()
+    backdropStyles?.restore()
+    for (const restore of attributes.values()) restore()
+  }
+  const expand = (cause: SheetChangeCause) =>
+    move(
+      ordered().find((s) => s.height > control.visibleHeight + 1)?.point ??
+        ordered().at(-1)!.point,
+      cause,
+    )
+  const collapse = (cause: SheetChangeCause) =>
+    move(
+      ordered()
+        .reverse()
+        .find((s) => s.height < control.visibleHeight - 1)?.point ?? ordered()[0]!.point,
+      cause,
+    )
+  const dismiss = (cause: SheetChangeCause) => {
+    if (dismissible) move(null, cause)
+  }
+  const control: WebBottomSheet = {
+    execution: 'scroll',
+    get disposed() {
+      return ended
+    },
+    get paused() {
+      return held
+    },
+    get isOpen() {
+      return point !== null
+    },
+    get snapPoint() {
+      return point
+    },
+    get visibleHeight() {
+      return ended ? 0 : visible()
+    },
+    open(next = ordered()[0]!.point) {
+      move(next, 'program')
+    },
+    snapTo: (next) => move(next, 'program'),
+    expand: () => expand('program'),
+    collapse: () => collapse('program'),
+    dismiss: () => dismiss('program'),
+    remeasure,
+    pause() {
+      if (ended || held) return
+      endWheel()
+      program.halt()
+      held = true
+      keyboard.pause()
+      const offset = axis.read()
+      hostStyles.set('scroll-snap-type', 'none')
+      axis.write(offset)
+      hostStyles.set('overflow-y', 'hidden')
+    },
+    play() {
+      if (ended || !held) return
+      held = false
+      keyboard.play()
+      hostStyles.set('overflow-y', point === null && !wasOpen ? 'hidden' : 'auto')
+      program.changed()
+      move(point, 'program', false, () =>
+        hostStyles.set('scroll-snap-type', 'y mandatory'),
+      )
+    },
+    cancel() {
+      if (!ended) move(point, 'program')
+    },
+    dispose,
+  }
+  let mouse: ReturnType<typeof mouseScrolling> | undefined
+  try {
+    off.push(effectOwnership(panel, 'sheet', host, dispose))
+    hostStyles.set('overflow-x', 'hidden')
+    hostStyles.set('overflow-y', 'hidden')
+    hostStyles.set('scroll-snap-type', 'y mandatory')
+    hostStyles.set('overscroll-behavior', 'none')
+    hostStyles.set('scrollbar-width', 'none')
+    hostStyles.set('scroll-behavior', 'auto')
+    hostStyles.set('pointer-events', 'none')
+    styles.set('position', 'absolute')
+    styles.set('left', '0px')
+    styles.set('right', '0px')
+    styles.set('margin', '0px')
+    styles.set('box-sizing', 'border-box')
+    styles.set('visibility', 'hidden')
+    styles.set('pointer-events', 'auto')
+    styles.set('user-select', 'none')
+    if (backdropStyles) {
+      backdropStyles.set('position', 'sticky')
+      backdropStyles.set('display', 'block')
+      backdropStyles.set('top', '0px')
+      backdropStyles.set('bottom', 'auto')
+      backdropStyles.set('left', 'auto')
+      backdropStyles.set('right', 'auto')
+      backdropStyles.set('margin-top', '0px')
+      backdropStyles.set('touch-action', 'none')
+      backdropStyles.set('pointer-events', 'none')
+      backdropStyles.set('opacity', '0')
+    }
+    scroller.scrollTop = 0
+    markers = new SnapMarkers(axis, [])
+    attr('role', 'slider')
+    attr('tabindex', '0')
+    attr('aria-orientation', 'vertical')
+    attr('aria-valuemin', '0')
+    attr('aria-label', setup.label)
+    layout()
+    off.push(
+      observeSnaps(scroller, {
+        change: (target) => {
+          const index = markers!.indexOf(target)
+          if (
+            index >= 0 &&
+            !mouse?.active &&
+            !program.active &&
+            Math.abs(offsets[index]!.offset - axis.read()) <= 1.5 &&
+            !redirect()
+          )
+            arrive(offsets[index]!.point)
+        },
+        end: () => {
+          if (!mouse?.active && !held && program.ended()) land()
+        },
+      }),
+    )
+    mouse = mouseScrolling(panel, axis, {
+      accepts: (event) => !held && point !== null && !inputChild(event, panel),
+      begin: () => hostStyles.set('scroll-snap-type', 'none'),
+      release: (offset, velocity) => {
+        const next =
+          releaseStop(geometry, geometry.closedY - offset, -velocity, dismissible)
+            ?.point ?? null
+        move(next, 'drag', false, () => hostStyles.set('scroll-snap-type', 'y mandatory'))
+      },
+    })
+    const key = (event: KeyboardEvent) => {
+      if (held || event.defaultPrevented) return
+      sheetKey(event, {
+        expand,
+        collapse,
+        first: () => move(ordered()[0]!.point, 'accessibility'),
+        last: () => move(ordered().at(-1)!.point, 'accessibility'),
+        dismiss,
+      })
+    }
+    options.handle.addEventListener('keydown', key)
+    off.push(() => options.handle.removeEventListener('keydown', key))
+    const click = () => {
+      if (!held) dismiss('backdrop')
+    }
+    options.backdrop?.addEventListener('click', click)
+    off.push(() => options.backdrop?.removeEventListener('click', click))
+    const scrollsInside = (event: WheelEvent) => {
+      for (const node of event.composedPath()) {
+        if (node === panel || node === scroller) return false
+        if (
+          node instanceof view.Element &&
+          node.scrollHeight > node.clientHeight &&
+          (event.deltaY < 0
+            ? node.scrollTop > 0
+            : node.scrollTop + node.clientHeight < node.scrollHeight - 1) &&
+          /^(auto|scroll)$/.test(view.getComputedStyle(node).overflowY)
+        )
+          return true
+      }
+      return false
+    }
+    const wheeled = (event: WheelEvent) => {
+      if (held || point === null || mouse?.active || !event.deltaY) return
+      if (scrollsInside(event)) return
+      if (!wheel || event.timeStamp - wheel.time > 300) {
+        const origin = program.active ? axis.read() : offsetOf(point)
+        if (!wheel) scroller.addEventListener('scroll', follow, { passive: true })
+        wheel = { origin, travel: 0, time: 0, last: axis.read() }
+      }
+      wheel.travel +=
+        event.deltaY *
+        (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? axis.size : 1)
+      wheel.time = event.timeStamp
+    }
+    scroller.addEventListener('wheel', wheeled, { passive: true })
+    scroller.addEventListener('pointerdown', endWheel, { passive: true })
+    scroller.addEventListener('keydown', endWheel, { passive: true })
+    off.push(() => {
+      scroller.removeEventListener('wheel', wheeled)
+      scroller.removeEventListener('pointerdown', endWheel)
+      scroller.removeEventListener('keydown', endWheel)
+    })
+    const dragStart = (event: Event) => event.preventDefault()
+    panel.addEventListener('dragstart', dragStart)
+    off.push(() => panel.removeEventListener('dragstart', dragStart))
+    off.push(
+      host.onReduced(() => {
+        if (bindings) layout()
+      }),
+    )
+    const observer = new view.ResizeObserver(remeasure)
+    observer.observe(scroller)
+    if (options.content) observer.observe(options.content)
+    off.push(
+      () => observer.disconnect(),
+      host.register(panel, control, () => {
+        if (!styles.owns() || !hostStyles.owns() || !panel.isConnected) dispose()
+      }),
+      registerGestureEndpoints(control, () => {
+        throw new TypeError(
+          "A sheet on native scrolling has no recognizer to relate; create it with execution: 'gestures'.",
+        )
+      }),
+    )
+    display(0)
+    return control
+  } catch (error) {
+    dispose()
+    throw error
+  }
+}

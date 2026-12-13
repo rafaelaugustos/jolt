@@ -10,6 +10,7 @@ import { after, type Driver } from './index.js'
 import { hasInteractionSurface } from '../interaction-surface.js'
 import { retainInteractiveLayout } from './ios-layout.js'
 import { frame } from './frame.js'
+import { applyFrameRate, trackHertz } from './ios-frame-rate.js'
 import type { Track } from '../track.js'
 
 interface Handle {
@@ -173,7 +174,13 @@ export function createIOSDriver(): Driver {
         const instance = ++generation
         completions.delete(completion)
         completion = -1
-        if (native && !timing.paused) {
+        const hertz = native && !timing.paused ? trackHertz(view, track) : 0
+        if (
+          native &&
+          !timing.paused &&
+          (!hertz ||
+            native.addToViewLayerShadowKeyKeyPathCurveDurationRepeatCountAutoreversesBeginTimeRemovedOnCompletionFrameRateCompletion)
+        ) {
           if (!infinite) {
             completion = nextCompletion++
             completions.set(completion, () => {
@@ -182,7 +189,7 @@ export function createIOSDriver(): Driver {
               onEnd()
             })
           }
-          native.addToViewLayerShadowKeyKeyPathCurveDurationRepeatCountAutoreversesBeginTimeRemovedOnCompletionCompletion(
+          const playback = [
             view.nativeViewProtected,
             layers[0]!,
             layers[1] ?? null,
@@ -198,24 +205,24 @@ export function createIOSDriver(): Driver {
             track.reverse,
             timing.beginTime(),
             !infinite,
-            completion,
-          )
+          ] as const
+          if (hertz)
+            native.addToViewLayerShadowKeyKeyPathCurveDurationRepeatCountAutoreversesBeginTimeRemovedOnCompletionFrameRateCompletion!(
+              ...playback,
+              hertz,
+              completion,
+            )
+          else
+            native.addToViewLayerShadowKeyKeyPathCurveDurationRepeatCountAutoreversesBeginTimeRemovedOnCompletionCompletion(
+              ...playback,
+              completion,
+            )
           return
         }
         const animation = CAKeyframeAnimation.animationWithKeyPath(
           keyPaths[track.property as NumericProperty],
         )
-        // iOS 15+. The app must opt in through CADisableMinimumFrameDurationOnPhone.
-        if (animation.respondsToSelector('setPreferredFrameRateRange:')) {
-          const nativeView = view.nativeViewProtected as UIView
-          const screen = nativeView.window?.screen ?? UIScreen.mainScreen
-          const maximum = Math.min(120, screen.maximumFramesPerSecond)
-          animation.preferredFrameRateRange = CAFrameRateRangeMake(
-            Math.min(80, maximum),
-            maximum,
-            maximum,
-          )
-        }
+        applyFrameRate(animation, view, track)
         animation.values = NSArray.arrayWithArray(
           track.values.map((value) => (rotation ? radians(value) : value)),
         )

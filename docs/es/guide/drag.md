@@ -40,6 +40,32 @@ bind(backdrop, { opacity: y.to([0, 380], [0.5, 0]) })
 drag(sheet, { axis: 'y', value: y, bounds: { top: 0, bottom: 380 }, snap: [0, 190, 380] })
 ```
 
+## Predicción del toque {#prediction}
+
+El fotograma que muestra un arrastre llega a la pantalla después del toque que lo movió, así que una vista arrastrada queda detrás de un dedo rápido. Con `predict: true`, Jolt dibuja la vista donde la plataforma predice que va el dedo, en lugar de en el último toque informado:
+
+```ts
+drag(card, { predict: true })
+```
+
+La predicción solo mueve lo que se dibuja mientras el dedo se mueve. `onMove` informa la posición real. La velocidad de liberación, la elección del snap y la liberación misma parten del toque real, así que una vista liberada nunca conserva un desplazamiento previsto. Los límites y el rubberband se aplican a la posición dibujada, y `controller.position` la lee. La predicción viene desactivada por defecto.
+
+iOS usa el último de `UIEvent.predictedTouches(for:)` en cada evento táctil. Android 6.0 y posteriores usan `MotionEventPredictor` de AndroidX. Jolt no incluye esa biblioteca, así que una aplicación que activa la predicción la añade en `App_Resources/Android/app.gradle`:
+
+```groovy
+dependencies {
+  implementation 'androidx.input:input-motionprediction:1.0.1'
+}
+```
+
+Sin ella, `drag()` lanza un error cuando `predict` es true, antes de registrar nada. En Android 5 no hay predictor y la vista sigue el toque real. En un iPhone, los toques sintetizados por XCTest llegaron sin predicción en nuestras pruebas, así que las pruebas de UI ven el toque real. El [arrastre web](./web-gestures#drag) acepta la misma opción.
+
+Una predicción extrapola el movimiento reciente, así que se pasa cuando el dedo gira bruscamente: la vista adelanta al dedo durante uno o dos fotogramas y vuelve. Un dedo quieto ya no envía movimientos, así que, cuando no llega ninguno en 40 ms, Jolt vuelve a dibujar la vista en el toque real.
+
+<Clip name="drag-prediction-android-emulator" :width="420" caption="Emulador de Android 15 (API 35) a 60 Hz: trayectos inyectados en zigzag, círculo, rápido y medio con la predicción desactivada y luego activada. El contorno marca el último toque real. Velocidad original; no es evidencia de un dispositivo físico." />
+
+En ese emulador, con toques inyectados cada 8 ms, la predicción acercó la tarjeta dibujada al dedo unos 2 DIP a 400 DIP/s, 6 DIP en el círculo y 2 DIP en el zigzag, y 1–2 DIP en líneas rectas a 1000 y 2000 DIP/s. Los giros del zigzag se pasaron hasta 5 DIP. Sin el retorno tras 40 ms, la tarjeta quedaba hasta 21 DIP más allá de un dedo detenido durante unos 200 ms; con él, como mucho dos fotogramas. Todavía no se ha medido ningún dispositivo físico y las pantallas táctiles reales informan de otra forma, así que mide con tu propio contenido antes de activar la predicción. Las trazas y el método están en [los resultados del benchmark](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/results/2026-12-13-touch-prediction.md).
+
 ## Eventos {#events}
 
 ```ts

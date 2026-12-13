@@ -1,6 +1,6 @@
 import type { WebMotion } from '../context.js'
 import { call, use } from '../engine.js'
-import { sensor as sensorInPlatform } from '../features/platform.js'
+import { sensor as sensorInSensors } from '../features/sensors.js'
 
 export function sensor(
   motion: WebMotion,
@@ -18,5 +18,5 @@ export function sensor(
   options?: import('../sensors.js').WebSensorOptions,
 ): import('../sensors.js').WebRotationSensor | import('../sensors.js').WebVectorSensor
 export function sensor(motion: WebMotion, ...args: unknown[]) {
-  return use(motion, (runtime) => call(sensorInPlatform, runtime, args))
+  return use(motion, (runtime) => call(sensorInSensors, runtime, args))
 }

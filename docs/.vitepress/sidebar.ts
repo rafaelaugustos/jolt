@@ -78,6 +78,7 @@ export function sidebar(
           page('press', 'press'),
           page('drag', 'drag'),
           page('gestures', 'gestures'),
+          page('interactionGraphs', 'interaction-graphs'),
           page('interactionSurface', 'interaction-surface'),
           page('portableFoundations', 'portable-foundations'),
           page('interactionDepth', 'interaction-depth'),
@@ -274,6 +275,7 @@ export function sidebar(
         ['Web runtime', 'Runtime Web', 'Runtime Web', 'Web 运行时'],
         [
           page('webRuntime', 'web-runtime'),
+          page('compile', 'compile'),
           page('webDynamic', 'web-dynamic'),
           page('webSupport', 'web-support'),
           page('webPress', 'web-press'),
@@ -289,6 +291,7 @@ export function sidebar(
           page('webEffects', 'web-effects'),
           page('webSurfaces', 'web-surfaces'),
           page('webPlatforms', 'web-platforms'),
+          page('webNativeScrolling', 'web-native-scrolling'),
           page('webParity', 'web-parity'),
           page('webOrchestration', 'web-orchestration'),
           page('webCollections', 'web-collections'),

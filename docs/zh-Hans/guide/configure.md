@@ -75,3 +75,31 @@ off()
 在 Vue 中，[`useReducedMotion()`](./vue#reduced-motion) 提供了一个在组件卸载之前保持最新的引用。
 
 如需播放所有动画并自行决定如何适配，请选择 `never`，然后在应用中读取平台设置。
+
+## 帧率 {#frame-rate}
+
+默认情况下，每个 Jolt 动画都会请求屏幕的最高刷新率，在 ProMotion iPhone 上最高 120 Hz。缓慢的循环或较长的淡入淡出并不需要这么多帧。`frameRate: 'motion'` 让每个动画只请求其运动所需的帧率：
+
+```ts
+configure({ frameRate: 'motion' }) // 默认值是 'maximum'
+```
+
+Jolt 读取每条采样曲线中最快的一段，因此带缓动或弹簧的曲线按峰值速度而不是平均速度判断：
+
+| 运动                                                   | iOS 请求              | Android 请求 |
+| ------------------------------------------------------ | --------------------- | ------------ |
+| 移动速度超过 240 DIP/s，或缩放、旋转尚未确定尺寸的视图 | 80–120 Hz，与默认相同 | `HIGH`       |
+| 移动速度为 30–240 DIP/s                                | 30–60 Hz              | `NORMAL`     |
+| 移动速度不超过 30 DIP/s                                | 15–30 Hz              | `LOW`        |
+| 不透明度、阴影不透明度或颜色每秒变化不超过其完整范围   | 15–30 Hz              | `LOW`        |
+| 不透明度、阴影不透明度或颜色变化更快                   | 30–60 Hz              | `NORMAL`     |
+
+平移以及以 DIP 计量的装饰属性（圆角半径、边框宽度、阴影半径与偏移、elevation）按自身变化计算。缩放每单位按视图宽度或高度的一半计算，旋转按角点移动的距离计算，因此两者都使用动画开始时已完成布局的尺寸。颜色按变化最大的通道计算。这些阈值保证每帧的步长在 30 Hz 时不超过 1 DIP，在 60 Hz 时不超过 4 DIP。
+
+每个动画单独判断。在 iOS 上，每个 Core Animation 动画都带有自己的 `preferredFrameRateRange`：较低档位首选 60 或 30 Hz，并允许系统降到其一半；系统按可见动画中请求的最高帧率绘制。在 Android 上，请求属于视图：视图请求其正在播放的动画中最高的档位，最后一个动画结束或停止时恢复视图自己的请求。手势、滚动和 Jolt 之外的动画保持各自的帧率，平台仍可能出于功耗、温度或无障碍原因选择更低的帧率。
+
+该请求需要 iOS 15 或 Android 15（API 35），更早的版本会忽略它。在 iPhone 上使用 60 Hz 以上的帧率还需要 [`CADisableMinimumFrameDurationOnPhone`](./install#promotion-on-ios)。浏览器没有请求帧率的 API：`requestAnimationFrame` 和 Web Animations 跟随显示器，因此 Web 运行时没有 `frameRate` 选项。
+
+<Clip name="configure-frame-rate-ios" :width="420" caption="实体 iPhone 17 Pro，由 XCTest 驱动的点击：帧率实验页先在 maximum 下运行，再切换到 motion，每个循环名称下方显示其请求的帧率。ReplayKit 以每秒 60 帧录制，因此视频显示的是请求，而不是屏幕实际选择的帧率。" />
+
+默认值仍为 `'maximum'`。在实体 iPhone 17 Pro 上，iOS 在默认设置下已经以约 48 Hz 绘制演示应用的六个缓慢循环，`'motion'` 下的帧率相同。由于手机在充电，无法读取功耗；目前也尚未在实体 Android 手机上测量。在 Android 15 模拟器上，演示应用的帧率实验页为缓慢的漂浮、呼吸、脉动和着色循环请求了 `LOW`，为平移和旋转循环请求了 `NORMAL`。模拟器只能说明发出了哪些请求，不能说明节省了多少。

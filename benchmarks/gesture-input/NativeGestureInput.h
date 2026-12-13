@@ -17,4 +17,9 @@ NSString * _Nullable JoltPointerTrace(CGRect region);
 // One uninterrupted real OS contact, optionally reversing before release.
 NSString * _Nullable JoltScrollContact(CGPoint start, CGPoint delta, CGPoint reverse, double hold);
 
+// A short real contact that crosses the pan threshold, then accelerates and lifts while moving.
+NSString * _Nullable JoltFlick(CGPoint start, CGPoint delta);
+
 NSString * _Nullable JoltReorderContact(CGPoint start, CGPoint end, CGPoint reverse, double dwell, double reverseDwell);
+// One contact through `points`, one sample per `interval` seconds, holding before and after.
+NSString * _Nullable JoltPointerPath(NSArray<NSValue *> * _Nonnull points, double interval, double hold);

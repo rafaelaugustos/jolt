@@ -31,6 +31,7 @@ static double clamp(double value, double minimum, double maximum) { return MAX(m
 - (void)touchStarted:(UITouch *)touch;
 - (void)finish:(BOOL)cancelled;
 - (void)applyScroll;
+- (NSArray<JoltLiveSpring *> *)nodes;
 @end
 
 @implementation JoltAxisPan
@@ -83,6 +84,12 @@ static double clamp(double value, double minimum, double maximum) { return MAX(m
 @end
 
 @implementation JoltGestureSession
+- (NSArray<JoltLiveSpring *> *)nodes {
+    NSMutableArray *nodes = [NSMutableArray arrayWithCapacity:4];
+    for (JoltLiveSpring *node in @[self.x ?: NSNull.null, self.y ?: NSNull.null, self.scale ?: NSNull.null, self.rotation ?: NSNull.null])
+        if (node != (id)NSNull.null) [nodes addObject:node];
+    return nodes;
+}
 - (UIGestureRecognizer *)recognizer:(NSString *)kind {
     if ([kind isEqual:@"pan"]) return self.pan;
     if ([kind isEqual:@"pinch"]) return self.pinch;
@@ -143,14 +150,16 @@ static double clamp(double value, double minimum, double maximum) { return MAX(m
     self.scrollPosition = MAX([self scrollMinimum],self.horizontal?self.scroll.contentOffset.x:self.scroll.contentOffset.y);
     self.panelOwnsVelocity=NO;
     self.velocityX = self.velocityY = 0;
-    for (JoltLiveSpring *node in @[self.x, self.y, self.scale, self.rotation]) [node releaseInput:node.position velocity:0];
+    for (JoltLiveSpring *node in self.nodes) [node releaseInput:node.position velocity:0];
+    [self.driver gestureContact:YES];
     if (self.contactEvents) [self emit:6];
 }
 - (void)emit:(NSInteger)state { if (!self.disposed && self.onState) self.onState(state, self.velocityX, self.velocityY); }
 - (void)begin {
     if (self.active || self.disposed || !self.enabled) return;
     self.active = YES;
-    for (JoltLiveSpring *node in @[self.x, self.y, self.scale, self.rotation]) [node holdInput:node.position velocity:0];
+    for (JoltLiveSpring *node in self.nodes) [node holdInput:node.position velocity:0];
+    [self.driver gestureBegan];
     [self emit:1];
 }
 - (void)panned:(JoltAxisPan *)pan {
@@ -159,7 +168,9 @@ static double clamp(double value, double minimum, double maximum) { return MAX(m
         [self begin]; if (self.disposed || !self.enabled || !self.active) return;
         self.velocityX = (pan.axis & 1) ? pan.velocity.x : 0; self.velocityY = (pan.axis & 2) ? pan.velocity.y : 0;
         double dx = pan.delta.x, dy = pan.delta.y;
-        if (self.fromScroll) {
+        if (self.driver && !self.fromScroll) {
+            [self.driver gestureMovedX:(pan.axis & 1) ? dx : 0 y:(pan.axis & 2) ? dy : 0 velocityX:self.velocityX velocityY:self.velocityY];
+        } else if (self.fromScroll) {
             [self consumeScrollDelta:self.horizontal?dx:dy];
         } else {
             if (pan.axis & 1) [self.x holdInput:clamp(self.x.position + dx, self.minX, self.maxX) velocity:self.velocityX];
@@ -241,10 +252,15 @@ static double clamp(double value, double minimum, double maximum) { return MAX(m
 - (void)finish:(BOOL)cancelled {
     BOOL hadContact = self.contact;
     self.contact = NO;
-    if (!self.active) { if (hadContact && self.contactEvents) [self emit:7]; return; }
+    if (!self.active) {
+        if (hadContact) [self.driver gestureContact:NO];
+        if (hadContact && self.contactEvents) [self emit:7];
+        return;
+    }
     self.active = NO;
     if(self.fromScroll && !self.panelOwnsVelocity)self.velocityX=self.velocityY=0;
-    for (JoltLiveSpring *node in @[self.x, self.y, self.scale, self.rotation]) [node releaseInput:node.position velocity:0];
+    for (JoltLiveSpring *node in self.nodes) [node releaseInput:node.position velocity:0];
+    [self.driver gestureEndedVelocityX:self.velocityX velocityY:self.velocityY cancelled:cancelled];
     self.ending = !cancelled;
     @try { [self emit:cancelled ? 3 : 2]; } @finally { self.ending = NO; }
     if (hadContact && self.contactEvents) [self emit:7];
@@ -253,7 +269,7 @@ static double clamp(double value, double minimum, double maximum) { return MAX(m
     if (self.active) [self finish:YES];
     else {
         [self finish:YES];
-        for (JoltLiveSpring *node in @[self.x, self.y, self.scale, self.rotation]) [node releaseInput:node.position velocity:0];
+        for (JoltLiveSpring *node in self.nodes) [node releaseInput:node.position velocity:0];
     }
     for (UIGestureRecognizer *g in @[self.pan, self.pinch, self.rotate, self.tap, self.doubleTap]) if (g.enabled) { g.enabled = NO; g.enabled = YES; }
 }

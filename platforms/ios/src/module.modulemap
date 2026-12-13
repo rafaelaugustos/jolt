@@ -15,11 +15,13 @@ module JoltMotion {
     header "JoltLiveSpring.h"
     header "JoltLivePaint.h"
     header "JoltGestureSession.h"
+    header "JoltInteractionGraph.h"
     header "JoltGestureLink.h"
     header "JoltReorderSession.h"
     header "JoltRealizedReorder.h"
     header "JoltSharedLayoutFlight.h"
     header "JoltMotionProbe.h"
     header "JoltKeyframePlayback.h"
+    header "JoltTouchPrediction.h"
     export *
 }

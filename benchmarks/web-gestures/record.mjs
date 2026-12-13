@@ -33,7 +33,7 @@ try {
     const page = await context.newPage(),
       errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
-    await page.goto('http://127.0.0.1:4294')
+    await page.goto(`http://127.0.0.1:${process.env.JOLT_GESTURES_PORT ?? 4294}`)
     await page.click(`[data-mode="${mode}"]`)
     await page.waitForTimeout(700)
     const click = async (id, wait = 650) => {
@@ -61,6 +61,39 @@ try {
       await page.click('[data-mode="value"]')
       await page.waitForTimeout(500)
       await drag('#surface', 130, 0)
+    } else if (mode === 'predict') {
+      const trace = async () => {
+        const box = await page.locator('#card').boundingBox(),
+          x = box.x + box.width / 2,
+          y = box.y + box.height / 2
+        await page.mouse.move(x, y)
+        await page.mouse.down()
+        await page.waitForTimeout(200)
+        for (let i = 1; i <= 90; i++) {
+          const angle = (i / 90) * Math.PI * 2
+          await page.mouse.move(x + Math.sin(angle) * 120, y + 90 - Math.cos(angle) * 90)
+          await page.waitForTimeout(12)
+        }
+        let at = x
+        for (const dx of [160, -320, 320, -160]) {
+          for (let i = 1; i <= 20; i++) {
+            await page.mouse.move(at + (dx * i) / 20, y)
+            await page.waitForTimeout(12)
+          }
+          at += dx
+        }
+        await page.waitForTimeout(250)
+        await page.mouse.up()
+        await page.waitForTimeout(900)
+      }
+      for (const predict of [false, true]) {
+        await page.evaluate(
+          (predict) => window.demo.setup('predict', { predict }),
+          predict,
+        )
+        await page.waitForTimeout(600)
+        await trace()
+      }
     } else if (mode === 'gesture') {
       const session = await context.newCDPSession(page),
         box = await page.locator('#surface').boundingBox()

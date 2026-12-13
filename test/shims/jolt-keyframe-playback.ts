@@ -37,6 +37,37 @@ export function createJoltKeyframePlayback() {
       removedOnCompletion: boolean,
       identifier: number,
     ) {
+      JoltKeyframePlayback.addToViewLayerShadowKeyKeyPathCurveDurationRepeatCountAutoreversesBeginTimeRemovedOnCompletionFrameRateCompletion(
+        view,
+        layer,
+        shadow,
+        key,
+        keyPath,
+        curve,
+        duration,
+        repeatCount,
+        autoreverses,
+        beginTime,
+        removedOnCompletion,
+        0,
+        identifier,
+      )
+    },
+    addToViewLayerShadowKeyKeyPathCurveDurationRepeatCountAutoreversesBeginTimeRemovedOnCompletionFrameRateCompletion(
+      view: { window?: { screen?: Screen } },
+      layer: Layer,
+      shadow: Layer | null,
+      key: string,
+      keyPath: string,
+      curve: { values: unknown; times: unknown },
+      duration: number,
+      repeatCount: number,
+      autoreverses: boolean,
+      beginTime: number,
+      removedOnCompletion: boolean,
+      frameRate: number,
+      identifier: number,
+    ) {
       const animation = CAKeyframeAnimation.animationWithKeyPath(
         keyPath,
       ) as unknown as Animation
@@ -44,11 +75,11 @@ export function createJoltKeyframePlayback() {
       if (animation.respondsToSelector?.('setPreferredFrameRateRange:')) {
         const screen = view.window?.screen ?? (UIScreen.mainScreen as unknown as Screen)
         const maximum = Math.min(120, screen.maximumFramesPerSecond)
-        animation.preferredFrameRateRange = CAFrameRateRangeMake(
-          Math.min(80, maximum),
-          maximum,
-          maximum,
-        )
+        const fixed = Math.min(frameRate, maximum)
+        animation.preferredFrameRateRange =
+          fixed > 0
+            ? CAFrameRateRangeMake(fixed / 2, fixed, fixed)
+            : CAFrameRateRangeMake(Math.min(80, maximum), maximum, maximum)
       }
       animation.values = curve.values
       animation.keyTimes = curve.times

@@ -60,3 +60,32 @@ export function translationTransform(
     (css.scale === 'none' || css.scale.split(/\s+/).every((v) => Number(v) === 1))
   )
 }
+
+/** Validate only ancestors participating in this rendered coordinate space. */
+export function assertDragSpace(
+  target: HTMLElement,
+  baselineIdentity: boolean,
+  translatedAncestors: boolean | ((node: Element) => boolean) = false,
+) {
+  if (!baselineIdentity)
+    throw new TypeError('Drag requires an identity static CSS transform baseline.')
+  const view = target.ownerDocument.defaultView!
+  for (const node of renderedAncestors(target)) {
+    const css = view.getComputedStyle(node)
+    if (
+      (css.zoom && css.zoom !== '1' && css.zoom !== 'normal') ||
+      css.perspective !== 'none' ||
+      (node !== target &&
+        !identityTransform(node, css) &&
+        !(
+          translationTransform(node, css) &&
+          (typeof translatedAncestors === 'function'
+            ? translatedAncestors(node)
+            : translatedAncestors)
+        ))
+    )
+      throw new TypeError(
+        'Drag does not support transformed or zoomed ancestors inside its rendered coordinate root. Use an untransformed drag surface inside a modal dialog/popover, or remove the affecting transform.',
+      )
+  }
+}

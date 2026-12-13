@@ -44,6 +44,10 @@
       "types": "./dist/gestures/index.d.ts",
       "default": "./dist/gestures/index.js"
     },
+    "./interaction": {
+      "types": "./dist/interaction/index.d.ts",
+      "default": "./dist/interaction/index.js"
+    },
     "./appkit": {
       "types": "./dist/desktop/appkit.d.ts",
       "default": "./dist/desktop/appkit.js"
@@ -152,6 +156,10 @@
       "types": "./dist/web/entries/haptics.d.ts",
       "default": "./dist/web/entries/haptics.js"
     },
+    "./web/interaction": {
+      "types": "./dist/web/entries/interaction.d.ts",
+      "default": "./dist/web/entries/interaction.js"
+    },
     "./web/interactive-navigation": {
       "types": "./dist/web/entries/interactive-navigation.d.ts",
       "default": "./dist/web/entries/interactive-navigation.js"
@@ -191,6 +199,10 @@
     "./web/scroll": {
       "types": "./dist/web/entries/scroll.d.ts",
       "default": "./dist/web/entries/scroll.js"
+    },
+    "./web/scroll-snap": {
+      "types": "./dist/web/entries/scroll-snap.d.ts",
+      "default": "./dist/web/entries/scroll-snap.js"
     },
     "./web/sensors": {
       "types": "./dist/web/entries/sensors.d.ts",
@@ -256,6 +268,26 @@
       "types": "./dist/audio/index.d.ts",
       "default": "./dist/audio/index.js"
     },
+    "./compiled": {
+      "types": "./dist/core/curve-tables.d.ts",
+      "default": "./dist/core/curve-tables.js"
+    },
+    "./vite": {
+      "types": "./dist/compiler/vite.d.ts",
+      "default": "./dist/compiler/vite.js"
+    },
+    "./webpack": {
+      "types": "./dist/compiler/webpack.d.ts",
+      "default": "./dist/compiler/webpack.js"
+    },
+    "./compiler": {
+      "types": "./dist/compiler/index.d.ts",
+      "default": "./dist/compiler/index.js"
+    },
+    "./web/compiled": {
+      "types": "./dist/web/compiled.d.ts",
+      "default": "./dist/web/compiled.js"
+    },
     "./web/audio": {
       "types": "./dist/web/audio.d.ts",
       "default": "./dist/web/audio.js"
@@ -296,7 +328,7 @@
   "sideEffects": false,
   "scripts": {
     "parity:check": "node scripts/check-capability-matrix.mjs",
-    "build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json && tsc -p tsconfig.web.json && npm run build:angular && node scripts/production-errors.mjs dist",
+    "build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.compiler.json && tsc -p tsconfig.build.json && tsc -p tsconfig.web.json && npm run build:angular && node scripts/production-errors.mjs dist",
     "dev": "tsc -p tsconfig.build.json --watch",
     "typecheck": "tsc --noEmit",
     "benchmark:typecheck": "tsc -p benchmarks/tsconfig.json",
@@ -331,6 +363,9 @@
     "web:core": "node benchmarks/web-core/server.mjs",
     "web:core:typecheck": "tsc -p benchmarks/web-core/tsconfig.json",
     "web:core:test": "playwright test -c benchmarks/web-core/playwright.config.mjs",
+    "web:compile": "node benchmarks/web-compile/server.mjs",
+    "web:compile:typecheck": "tsc -p benchmarks/web-compile/tsconfig.json",
+    "web:compile:test": "playwright test -c benchmarks/web-compile/playwright.config.mjs",
     "web:check": "node scripts/check-web-runtime.mjs",
     "package:check": "node scripts/check-package-consumers.mjs",
     "web:press": "node benchmarks/web-press/server.mjs",
@@ -361,6 +396,9 @@
     "web:gestures": "node benchmarks/web-gestures/server.mjs",
     "web:gestures:typecheck": "tsc -p benchmarks/web-gestures/tsconfig.json",
     "web:gestures:test": "playwright test -c benchmarks/web-gestures/playwright.config.mjs",
+    "web:interaction-graphs": "node benchmarks/web-interaction-graphs/server.mjs",
+    "web:interaction-graphs:typecheck": "tsc -p benchmarks/web-interaction-graphs/tsconfig.json",
+    "web:interaction-graphs:test": "playwright test -c benchmarks/web-interaction-graphs/playwright.config.mjs",
     "web:effects": "node benchmarks/web-effects/server.mjs",
     "web:effects:typecheck": "tsc -p benchmarks/web-effects/tsconfig.json",
     "web:effects:test": "playwright test -c benchmarks/web-effects/playwright.config.mjs",
@@ -370,6 +408,10 @@
     "web:platforms": "node benchmarks/web-platforms/server.mjs",
     "web:platforms:typecheck": "tsc -p benchmarks/web-platforms/tsconfig.json",
     "web:platforms:test": "playwright test -c benchmarks/web-platforms/playwright.config.mjs",
+    "web:native-scroll": "node benchmarks/web-native-scroll/server.mjs",
+    "web:native-scroll:typecheck": "tsc -p benchmarks/web-native-scroll/tsconfig.json",
+    "web:native-scroll:test": "playwright test -c benchmarks/web-native-scroll/playwright.config.mjs",
+    "bench:native-scrolling": "node benchmarks/native-scrolling/measure.mjs",
     "web:parity": "node benchmarks/web-parity/server.mjs",
     "web:parity:typecheck": "tsc -p benchmarks/web-parity/tsconfig.json",
     "web:parity:test": "playwright test -c benchmarks/web-parity/playwright.config.mjs",

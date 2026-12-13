@@ -37,6 +37,10 @@ dragging.cancel()
 
 <Clip name="web-gestures-drag-chromium" :width="760" caption="macOS Chromium：真实鼠标拖动与释放、有界惯性和借用数值。原始速度。" />
 
+`predict: true` 会在指针移动时，把元素绘制在浏览器预测的指针位置，即 `getPredictedEvents()` 的最后一项。`onMove`、释放速度、吸附和释放都使用真实指针，与[原生拖动](./drag#prediction)相同。在我们的测试中，Chromium 为鼠标输入返回了预测。Playwright 1.64 附带的 Firefox 和 WebKit 版本有该方法，但没有返回预测事件，因此元素在这些浏览器中跟随真实指针；没有该方法的浏览器也是如此。预测默认关闭。
+
+<Clip name="web-gestures-predict-chromium" :width="760" caption="macOS Chromium，通过 Playwright 的真实鼠标输入：同样的圆形和之字形，先关闭预测，再开启。圆环是真实指针。原始速度；Web 录制。" />
+
 <Clip name="drag-ios" caption="iOS 模拟器参考：原有边界拖动、阻力与吸附演示。真实原生输入；播放行为未改动。" />
 
 ## 组合触点 {#contacts}

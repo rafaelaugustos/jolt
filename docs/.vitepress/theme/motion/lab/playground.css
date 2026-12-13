@@ -526,6 +526,49 @@
 .motion-site .motion-home .lab-catalog .lab-horizontal-card:nth-child(even) {
   background: #e8b9d8;
 }
+.motion-site .motion-home .lab-catalog .lab-carousel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 90%;
+  height: 200px;
+}
+.motion-site .motion-home .lab-catalog .lab-carousel-slide {
+  flex: none;
+  width: 120px;
+  height: 160px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--acid);
+  color: #253018;
+  font-size: 42px;
+}
+.motion-site .motion-home .lab-catalog .lab-carousel-slide:nth-child(even) {
+  background: #e8b9d8;
+}
+.motion-site .motion-home .lab-catalog .lab-carousel-slide:first-child {
+  margin-inline-start: calc(50% - 60px);
+}
+.motion-site .motion-home .lab-catalog .lab-carousel-slide:last-child {
+  margin-inline-end: calc(50% - 60px);
+}
+.motion-site .motion-home .lab-catalog .lab-swipe-list {
+  display: grid;
+  gap: 10px;
+  width: 85%;
+}
+.motion-site .motion-home .lab-catalog .lab-swipe-cell {
+  border-radius: 12px;
+  background: #ffffff14;
+  overflow: hidden;
+}
+.motion-site .motion-home .lab-catalog .lab-swipe-row {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--acid);
+  color: #253018;
+}
 .motion-site .motion-home .lab-catalog .lab-progress-track {
   height: 3px;
   background: #ffffff20;

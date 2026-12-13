@@ -68,7 +68,7 @@ An interaction is a small graph:
 
 References are `input.channel` or a value name. Validation checks every reference, runs each program through `scalarProgram`, and rejects values that depend on themselves. The four graphs in [`test/fixtures/descriptions`](../test/fixtures/descriptions) cover drag with snap, press, bottom sheet and swipe-to-dismiss.
 
-This is the shape native live springs already execute: `src/live-spring-driver.ts` sends spring nodes, follow edges with mappings, scalar programs and view bindings to iOS and Android as JSON. #636 extends that executor with inputs, release rules and events instead of introducing a second graph.
+#636 runs these graphs. `compileInteraction` in `src/core/interaction-graph.ts` packs an interaction into a numeric program that three line-for-line ports of one executor read: `src/core/interaction-core.ts` on the Web, `JoltInteractionCore.h` on iOS and `InteractionCore.java` on Android. The native executors share the live spring clock and its view bindings, so inputs, release rules and bindings run on the display link or Choreographer and only declared events reach JavaScript. `benchmarks/interaction-graph-tests` replays the four fixture graphs through all three ports and compares every frame. The [interaction graphs guide](../docs/guide/interaction-graphs.md) documents `interaction()` from `@rafaelaugusto/jolt/interaction` and `@rafaelaugusto/jolt/web/interaction`.
 
 ## What stays imperative
 

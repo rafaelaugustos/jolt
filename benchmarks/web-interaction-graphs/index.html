@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jolt · Interaction graphs</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f3f5fa;
+      color: #1c2638;
+      font: 16px system-ui;
+    }
+    main {
+      width: 420px;
+      margin: 0 auto;
+      padding: 22px 18px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+    h2 {
+      margin: 18px 0 8px;
+      font-size: 15px;
+      color: #4a5872;
+      font-weight: 600;
+    }
+    #counters {
+      margin-top: 6px;
+      color: #4a5872;
+      font:
+        14px ui-monospace,
+        monospace;
+    }
+    .track {
+      position: relative;
+      height: 76px;
+      border-radius: 38px;
+      background: #dfe5f1;
+    }
+    #card {
+      position: absolute;
+      left: 4px;
+      top: 4px;
+      width: 68px;
+      height: 68px;
+      border-radius: 34px;
+      background: #4168b5;
+      cursor: grab;
+    }
+    #button {
+      height: 60px;
+      border-radius: 18px;
+      background: #263345;
+      color: white;
+      display: grid;
+      place-items: center;
+      font-weight: 600;
+      user-select: none;
+    }
+    .rows {
+      position: relative;
+      height: 64px;
+      border-radius: 16px;
+      background: #f6d8d5;
+      overflow: hidden;
+    }
+    .rows span {
+      position: absolute;
+      right: 18px;
+      top: 20px;
+      color: #9c3a30;
+      font-weight: 600;
+    }
+    #row {
+      position: absolute;
+      inset: 0;
+      background: white;
+      border-radius: 16px;
+      padding: 20px 18px;
+      box-shadow: 0 1px 3px #0002;
+    }
+    #stage {
+      position: relative;
+      height: 300px;
+      border-radius: 18px;
+      background: #dfe5f1;
+      overflow: hidden;
+    }
+    #stage p {
+      margin: 18px;
+      color: #4a5872;
+    }
+    #backdrop {
+      position: absolute;
+      inset: 0;
+      background: #0b1220;
+      pointer-events: none;
+    }
+    #panel {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 300px;
+      background: white;
+      border-radius: 18px 18px 0 0;
+      box-shadow: 0 -2px 10px #0002;
+    }
+    #handle {
+      height: 44px;
+      display: grid;
+      place-items: center;
+      cursor: grab;
+    }
+    #handle::after {
+      content: '';
+      width: 44px;
+      height: 5px;
+      border-radius: 3px;
+      background: #b8c1d3;
+    }
+    #panel p {
+      margin: 0 18px;
+    }
+  </style>
+  <main>
+    <h1>Interaction graphs</h1>
+    <div id="counters">frames 0 · events 0</div>
+    <h2>Drag with snap</h2>
+    <div class="track"><div id="card"></div></div>
+    <h2>Press</h2>
+    <div id="button">Hold me</div>
+    <h2>Swipe to dismiss</h2>
+    <div class="rows">
+      <span id="removed"></span>
+      <div id="row">Swipe this row away</div>
+    </div>
+    <h2>Sheet</h2>
+    <div id="stage">
+      <p id="sheet-status">Drag the handle</p>
+      <div id="backdrop"></div>
+      <div id="panel">
+        <div id="handle"></div>
+        <p>One graph moves the panel and fades the backdrop.</p>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="/fixture.js"></script>
+</html>

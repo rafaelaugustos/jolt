@@ -20,6 +20,9 @@ public final class LiveSpring {
             double now = nanos / 1e6;
             double remaining = previousFrame == 0 ? 1.0 / 120 : Math.min(.064, Math.max(0, (nanos - previousFrame) / 1e9));
             previousFrame = nanos;
+            boolean observed = false;
+            if (!observers.isEmpty())
+                for (FrameObserver observer : observers.toArray(new FrameObserver[0])) observed |= observer.frame(now, remaining);
             // Older nodes precede their followers. Substeps bound chain phase error at 60/120Hz.
             while (remaining > 1e-9) {
                 double dt = Math.min(remaining, 1.0 / 240);
@@ -30,7 +33,7 @@ public final class LiveSpring {
                     if (!node.reduced || remaining <= 1e-9) node.step(now - remaining * 1000, dt);
                 }
             }
-            boolean active = false;
+            boolean active = observed;
             for (int i = 0; i < nodes.size(); i++) {
                 LiveSpring node = nodes.get(i);
                 node.apply();
@@ -39,8 +42,14 @@ public final class LiveSpring {
             if (active) schedule(); else previousFrame = 0;
         }
     };
+    /** Native executors that step on this clock before its nodes apply. */
+    public interface FrameObserver { boolean frame(double now, double seconds); }
+    private static final ArrayList<FrameObserver> observers = new ArrayList<>();
+    static void observe(FrameObserver observer) { if (!observers.contains(observer)) observers.add(observer); wakeClock(); }
+    static void unobserve(FrameObserver observer) { observers.remove(observer); }
+    static void wakeClock() { schedule(); }
     private static void schedule() {
-        if (scheduled || nodes.isEmpty()) return;
+        if (scheduled || nodes.isEmpty() && observers.isEmpty()) return;
         scheduled = true;
         Choreographer.getInstance().postFrameCallback(clock);
     }
@@ -140,6 +149,13 @@ public final class LiveSpring {
         state.position = value; state.velocity = velocity; moving = true;
         apply(); schedule();
     }
+    /** Shows a value computed elsewhere, such as an interaction executor; never starts the clock. */
+    void drive(double value, double velocity, boolean present) {
+        if (disposed) return;
+        dataInput = false; sensorInput = true; inputHeld = true; direct = true; inputs = NONE;
+        targetValue = value; state.position = value; state.velocity = velocity; moving = false;
+        if (present) apply();
+    }
     public void releaseInput(double target, double velocity) {
         if (disposed) return;
         inputHeld = false; state.velocity = velocity; setTarget(target);
@@ -232,7 +248,7 @@ public final class LiveSpring {
             }
         }
         source = null; graph = null; graphSources = null; graphValues = graphVelocities = null;
-        if (nodes.isEmpty() && scheduled) {
+        if (nodes.isEmpty() && observers.isEmpty() && scheduled) {
             Choreographer.getInstance().removeFrameCallback(clock);
             scheduled = false; previousFrame = 0;
         }

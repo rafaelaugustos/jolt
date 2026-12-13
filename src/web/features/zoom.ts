@@ -1,5 +1,6 @@
 import { gestures } from './gestures.js'
-import { bindInLayer, motionValue } from './values.js'
+import { motionValue } from './motion-value.js'
+import { bindInLayer } from './values.js'
 import type { WebRuntime } from '../runtime.js'
 import { type WebZoomableOptions, createZoomable } from '../zoomable.js'
 import { interactionHost } from './hosts.js'

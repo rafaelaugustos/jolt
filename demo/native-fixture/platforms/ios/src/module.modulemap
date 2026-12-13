@@ -4,5 +4,7 @@ module JoltNativeFixture {
     header "JoltBudgetProbe.h"
     header "JoltBudgetDiagnostics.h"
     header "JoltSensorFaultProbe.h"
+    header "JoltPredictionTrace.h"
+    header "JoltScreenCapture.h"
     export *
 }

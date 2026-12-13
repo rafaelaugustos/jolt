@@ -56,6 +56,7 @@ try {
       snap: ['content'],
       dismissible: false,
       spring: { duration: 850, bounce: 0 },
+      execution: 'gestures',
     })
     const zoom = Jolt.zoomable(runtime, get('photo'), {
       viewport: get('viewport'),

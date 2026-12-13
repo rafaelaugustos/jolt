@@ -27,6 +27,8 @@ export interface CoreState {
   handles: Map<Run, (delegate: WebAnimation) => WebAnimation>
   /** Geometry the engine should observe once it owns these elements. */
   leases: Set<{ target: HTMLElement; binding?: WebBinding }>
+  /** Interactions that run without the engine, released with the runtime. */
+  cleanups: Set<() => void>
   runtime: WebRuntime
   assert(): void
   disposed(): boolean
@@ -67,6 +69,7 @@ export function createCoreRuntime(
     player,
     handles: new Map(),
     leases: new Set(),
+    cleanups: new Set(),
     assert: () => {
       if (disposed) throw new Error('The Web runtime is disposed.')
     },
@@ -317,6 +320,7 @@ export function createCoreRuntime(
     dispose() {
       if (disposed) return
       for (const scope of [...scopes]) scope.dispose()
+      for (const cleanup of [...state.cleanups]) cleanup()
       for (const element of [...player.surfaces.keys()]) player.release(element)
       host.engine?.dispose()
       disposed = true

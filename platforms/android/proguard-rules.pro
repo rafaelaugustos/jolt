@@ -3,6 +3,8 @@
 -keep class org.rafaelaugusto.jolt.CircleWorld { *; }
 -keep class org.rafaelaugusto.jolt.CircleWorld$* { *; }
 -keep class org.rafaelaugusto.jolt.MotionProbe { *; }
+-keep class org.rafaelaugusto.jolt.TouchPrediction { *; }
+-dontwarn androidx.input.motionprediction.**
 -keep class org.nativescript.widgets.BorderDrawable { *; }
 -keepnames class org.nativescript.widgets.BoxShadowDrawable
 -keepclassmembers class org.nativescript.widgets.BoxShadowDrawable {

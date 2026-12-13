@@ -21,6 +21,71 @@ public final class NativeGestureInput {
         if (!((Boolean)inject.invoke(manager, event, 2))) throw new IllegalStateException("Input injection failed");
         event.recycle(); SystemClock.sleep(16);
     }
+    private static void at(long time, int action, float x, float y) throws Exception {
+        while (SystemClock.uptimeMillis() < time) SystemClock.sleep(1);
+        MotionEvent.PointerProperties[] properties = { new MotionEvent.PointerProperties() };
+        properties[0].id = 0; properties[0].toolType = MotionEvent.TOOL_TYPE_FINGER;
+        MotionEvent.PointerCoords[] coordinates = { new MotionEvent.PointerCoords() };
+        coordinates[0].x = x; coordinates[0].y = y; coordinates[0].pressure = 1; coordinates[0].size = .04f;
+        MotionEvent event = MotionEvent.obtain(down, time, action, 1, properties, coordinates, 0, 0, 1, 1, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0);
+        if (!((Boolean)inject.invoke(manager, event, 0))) throw new IllegalStateException("Input injection failed");
+        event.recycle();
+    }
+    /** One contact through `points` (x, y pairs in pixels), one sample every 8 ms, without waiting for the app. */
+    private static void path(float[] points) throws Exception {
+        down = SystemClock.uptimeMillis();
+        long time = down;
+        at(time, MotionEvent.ACTION_DOWN, points[0], points[1]);
+        time += 250;
+        for (int i = 0; i < points.length; i += 2) at(time += 8, MotionEvent.ACTION_MOVE, points[i], points[i + 1]);
+        time += 250;
+        at(time, MotionEvent.ACTION_MOVE, points[points.length - 2], points[points.length - 1]);
+        at(time + 20, MotionEvent.ACTION_UP, points[points.length - 2], points[points.length - 1]);
+    }
+    private static float[] line(float x, float y, float dx, float dy, float speed, float density) {
+        int steps = Math.max(2, Math.round((float) Math.hypot(dx, dy) / speed / .008f));
+        float[] points = new float[(steps + 1) * 2];
+        for (int i = 0; i <= steps; i++) {
+            points[i * 2] = x + dx * density * i / steps; points[i * 2 + 1] = y + dy * density * i / steps;
+        }
+        return points;
+    }
+    private static float[] prediction(String name, float cx, float cy, float d) {
+        switch (name) {
+            case "slow": return line(cx, cy, 140, 0, 400, d);
+            case "medium": return line(cx, cy, -140, 0, 1000, d);
+            case "fast": return line(cx, cy, 0, 220, 2000, d);
+            case "zigzag": {
+                float[] legs = { 100, -200, 200, -200, 100 };
+                java.util.ArrayList<Float> all = new java.util.ArrayList<>();
+                all.add(cx); all.add(cy);
+                for (int leg = 0; leg < legs.length; leg++) {
+                    float[] part = line(all.get(all.size() - 2), all.get(all.size() - 1), legs[leg], leg % 2 == 0 ? 30 : -30, 1000, d);
+                    for (int i = 2; i < part.length; i++) all.add(part[i]);
+                }
+                float[] points = new float[all.size()];
+                for (int i = 0; i < points.length; i++) points[i] = all.get(i);
+                return points;
+            }
+            case "circle": {
+                int steps = Math.round(.7f / .008f);
+                float[] points = new float[(steps + 1) * 2];
+                for (int i = 0; i <= steps; i++) {
+                    double angle = 2 * Math.PI * i / steps;
+                    points[i * 2] = cx + (float) (80 * d * Math.sin(angle)); points[i * 2 + 1] = cy + (float) (80 * d * (1 - Math.cos(angle)));
+                }
+                return points;
+            }
+            default: {
+                float[] points = new float[49 * 2];
+                for (int i = 0; i <= 48; i++) {
+                    double t = i / 48.0, eased = 1 - Math.pow(1 - t, 3);
+                    points[i * 2] = cx - (float) (150 * d * eased); points[i * 2 + 1] = cy + (float) (150 * d * eased);
+                }
+                return points;
+            }
+        }
+    }
     public static void main(String[] args) throws Exception {
         Class<?> type;
         try { type = Class.forName("android.hardware.input.InputManagerGlobal"); }
@@ -28,6 +93,11 @@ public final class NativeGestureInput {
         manager = type.getMethod("getInstance").invoke(null);
         inject = type.getMethod("injectInputEvent", InputEvent.class, int.class);
         float cx = Float.parseFloat(args[0]), cy = Float.parseFloat(args[1]);
+        if (args.length > 3 && args[2].equals("prediction")) {
+            float density = Float.parseFloat(args[3]);
+            for (int i = 4; i < args.length; i++) { path(prediction(args[i], cx, cy, density)); SystemClock.sleep(1000); }
+            return;
+        }
         if(args.length>7 && args[2].equals("scroll-contact")) {
             float dx=Float.parseFloat(args[3]),dy=Float.parseFloat(args[4]);
             float rx=Float.parseFloat(args[5]),ry=Float.parseFloat(args[6]);

@@ -1309,4 +1309,22 @@ export const portuguese: Record<string, string> = {
     'Arraste um corpo. As outras massas acompanham pelas molas nativas.',
   'Change target': 'Mudar alvo',
   'Run native checks': 'Executar checks nativos',
+  'Interaction graphs': 'Grafos de interação',
+  'Drag, press, swipe and a sheet, run natively from one document.':
+    'Arraste, toque, deslize e uma folha, executados nativamente a partir de um documento.',
+  'native frames {0} · JS events {1}': 'quadros nativos {0} · eventos JS {1}',
+  'Drag, press, swipe and pull the sheet.': 'Arraste, toque, deslize e puxe a folha.',
+  'Drag with snap': 'Arrasto com encaixe',
+  'Hold me': 'Segure aqui',
+  'Swipe to dismiss': 'Deslize para remover',
+  'Swipe this row away': 'Deslize esta linha para fora',
+  Removed: 'Removida',
+  'Pull the handle up, then drag it down.':
+    'Puxe a alça para cima e depois arraste para baixo.',
+  'One graph moves the panel and fades the backdrop.':
+    'Um grafo move o painel e esmaece o fundo.',
+  'Sheet expanded': 'Folha expandida',
+  'Sheet dismissed at {0}': 'Folha dispensada em {0}',
+  'Row dismissed toward {0}': 'Linha removida em direção a {0}',
+  Press: 'Toque',
 }

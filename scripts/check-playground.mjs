@@ -21,13 +21,17 @@ const core = publicFile.program.body
   .flatMap((node) => node.specifiers.map((specifier) => specifier.exported.name))
 const entries = new URL('src/web/entries/', root)
 const features = []
-for (const name of await readdir(entries))
-  for (const node of (await read(new URL(name, entries))).program.body)
-    if (
+const collect = async (url) => {
+  for (const node of (await read(url)).program.body)
+    if (node.type === 'ExportAllDeclaration')
+      await collect(new URL(node.source.value.replace(/\.js$/, '.ts'), url))
+    else if (
       node.type === 'ExportNamedDeclaration' &&
       ['TSDeclareFunction', 'FunctionDeclaration'].includes(node.declaration?.type)
     )
       features.push(node.declaration.id.name)
+}
+for (const name of await readdir(entries)) await collect(new URL(name, entries))
 const methods = new Set([
   ...picked.types.map((type) => type.literal.value),
   ...core,

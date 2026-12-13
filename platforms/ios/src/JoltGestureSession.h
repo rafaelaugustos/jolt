@@ -2,7 +2,15 @@
 #import "JoltLiveSpring.h"
 
 NS_ASSUME_NONNULL_BEGIN
+/** Receives the pan natively instead of moving the four live values; used by interaction graphs. */
+@protocol JoltGestureDriver <NSObject>
+- (void)gestureContact:(BOOL)down;
+- (void)gestureBegan;
+- (void)gestureMovedX:(double)dx y:(double)dy velocityX:(double)velocityX velocityY:(double)velocityY;
+- (void)gestureEndedVelocityX:(double)velocityX velocityY:(double)velocityY cancelled:(BOOL)cancelled;
+@end
 @interface JoltGestureSession : NSObject
+@property(nonatomic, weak, nullable) id<JoltGestureDriver> driver;
 @property(nonatomic, readonly) BOOL active;
 - (nullable UIGestureRecognizer *)recognizer:(NSString *)kind;
 + (BOOL)supportsContactEvents;
@@ -13,8 +21,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)replayScroll:(NSInteger)phase delta:(double)delta velocity:(double)velocity;
 - (void)replayScrollOffset:(double)offset;
 + (instancetype)attach:(UIView *)surface scroll:(nullable UIScrollView *)scroll
-                     x:(JoltLiveSpring *)x y:(JoltLiveSpring *)y scale:(JoltLiveSpring *)scale rotation:(JoltLiveSpring *)rotation
-               options:(NSString *)options onState:(void (^)(NSInteger, double, double))onState;
+                     x:(nullable JoltLiveSpring *)x y:(nullable JoltLiveSpring *)y scale:(nullable JoltLiveSpring *)scale rotation:(nullable JoltLiveSpring *)rotation
+               options:(NSString *)options onState:(nullable void (^)(NSInteger, double, double))onState;
 - (void)cancel;
 - (void)refreshScrollDelegate;
 - (void)setEnabled:(BOOL)enabled;

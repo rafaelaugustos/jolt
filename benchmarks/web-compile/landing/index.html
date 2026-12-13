@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Compiled motion</title>
+    <style>
+      #state {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        z-index: 1;
+        margin: 0;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: #2a2f3d;
+        color: #e9ebf2;
+        font:
+          13px/1.2 system-ui,
+          sans-serif;
+      }
+      #state.hydrated {
+        background: #1d5b3a;
+      }
+    </style>
+  </head>
+  <body>
+    <p id="state">Server HTML, JavaScript still loading</p>
+    <div id="app"><!--app--></div>
+    <script type="module" src="./client.ts"></script>
+  </body>
+</html>

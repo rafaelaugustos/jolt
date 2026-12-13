@@ -8,6 +8,7 @@ import {
   type DecorationProperty,
 } from '../decoration.js'
 import { iosPlayback } from './ios-playback.js'
+import { applyFrameRate } from './ios-frame-rate.js'
 import type { Track } from '../track.js'
 
 type NativeView = UIView & { outerShadowContainerLayer?: CALayer }
@@ -241,18 +242,7 @@ export function playIOSDecoration(
             : track.repeat + 1
         }
         timing.configure(animation, layer)
-        if (animation.respondsToSelector('setPreferredFrameRateRange:')) {
-          const max = Math.min(
-            120,
-            native.window?.screen.maximumFramesPerSecond ??
-              UIScreen.mainScreen.maximumFramesPerSecond,
-          )
-          animation.preferredFrameRateRange = CAFrameRateRangeMake(
-            Math.min(80, max),
-            max,
-            max,
-          )
-        }
+        applyFrameRate(animation, view, track)
         layer.addAnimationForKey(animation, key)
       }
       CATransaction.commit()

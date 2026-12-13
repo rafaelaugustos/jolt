@@ -3,7 +3,7 @@ import { advancedDemo } from './advanced-demo.js'
 import { pointerFollow } from '../../src/web/entries/gestures.js'
 import { bind, motionValue, springValue } from '../../src/web/entries/values.js'
 import { press as webPress } from '../../src/web/entries/press.js'
-import { viewportEnter } from '../../src/web/features/scroll.js'
+import { viewportEnter } from '../../src/web/features/viewport.js'
 import { press as runPress } from '../../src/web/features/press.js'
 
 export function demo(lab: LifecycleLab) {
