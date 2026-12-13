@@ -1118,7 +1118,9 @@ final class SwiftUIAcceptance: XCTestCase {
       app.scrollViews["jolt-sheet-scroll"].firstMatch.scroll(byDeltaX: 0, deltaY: -180)
       XCTAssertTrue(wait { firstStop.frame.midY < firstStopY - 40 })
       XCTAssertEqual(handle.frame.midY, expandedY, accuracy: 4)
-      app.scrollViews["jolt-sheet-scroll"].firstMatch.scroll(byDeltaX: 0, deltaY: 600)
+      app.scrollViews["jolt-sheet-scroll"].firstMatch.scroll(byDeltaX: 0, deltaY: 180)
+      XCTAssertTrue(wait { abs(firstStop.frame.midY - firstStopY) < 2 })
+      XCTAssertEqual(handle.frame.midY, expandedY, accuracy: 4)
     #endif
     let field = app.textFields["panel-note"]
     XCTAssertTrue(field.waitForExistence(timeout: 3))
