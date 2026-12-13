@@ -1,5 +1,11 @@
 # 版本历史
 
+## 0.1.0-rc.25 — 面板修复 {#rc-25}
+
+修复 0.1.0-rc.24 中 Web 面板的两个问题。在原生滚动上运行的面板重新把 panel 的高度设为最大停靠点的高度，因此用 `max-height: 100%` 受 panel 限制的内容可以在其中滚动；这类内容变高时，调用 `remeasure()` 来增大 `'content'` 停靠点。在隐藏 host（例如关闭的 `<dialog>`）中创建的指针手势面板会在文档变化时保留，并在 host 出现时带着动画进入。
+
+[原生滚动](./web-native-scrolling#sheet) · [Web 面板](./web-platforms)
+
 ## 0.1.0-rc.24 — 编译动画与原生滚动 {#rc-24}
 
 静态动画现在可以在应用构建时编译。Vite 和 webpack 插件把 `v-motion` 指令编译成 CSS，把静态 `animate()` 调用编译成 2.5 KB 的执行器，因此落地页在 JavaScript 到达之前就能播放入场动画；在 NativeScript 上，静态预设以曲线表的形式发布，启动时不再采样。Web 功能代码现在按能力拆分，页面只打包它实际调用的部分：指南页面中的 Jolt 代码块从 83.6 KB 降到 50.7 KB（gzip）。

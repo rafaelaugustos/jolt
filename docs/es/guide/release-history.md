@@ -1,5 +1,11 @@
 # Historial de versiones
 
+## 0.1.0-rc.25 — Correcciones de sheets {#rc-25}
+
+Corrige dos problemas de los sheets web de 0.1.0-rc.24. Un sheet sobre el desplazamiento nativo vuelve a dar a su panel la altura de su parada más alta, así que el contenido limitado por el panel con `max-height: 100%` se desplaza dentro de él; cuando ese contenido crece, llama a `remeasure()` para agrandar una parada `'content'`. Un sheet con gestos de puntero creado en un host oculto, como un `<dialog>` cerrado, se conserva durante los cambios del documento y entra con movimiento cuando el host aparece.
+
+[Desplazamiento nativo](./web-native-scrolling#sheet) · [Sheets web](./web-platforms)
+
 ## 0.1.0-rc.24 — Movimiento compilado y scroll nativo {#rc-24}
 
 El movimiento estático puede compilarse durante el build de la app. Los plugins de Vite y webpack convierten las directivas `v-motion` en CSS y las llamadas estáticas a `animate()` en un ejecutor de 2,5 KB, así que una landing page reproduce sus entradas antes de que llegue su JavaScript; en NativeScript, los presets estáticos se publican como tablas de curva y no se muestrea nada al arrancar. El código de las funciones Web ahora se divide por capacidad, así que una página solo empaqueta lo que llama: el chunk de Jolt en una página de guía bajó de 83,6 a 50,7 KB gzip.

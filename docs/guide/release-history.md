@@ -1,5 +1,11 @@
 # Release history
 
+## 0.1.0-rc.25 — Sheet fixes {#rc-25}
+
+Fixes two Web sheet problems in 0.1.0-rc.24. A sheet on native scrolling gives its panel the height of its largest stop again, so content bounded by the panel with `max-height: 100%` scrolls inside it; when that content grows, call `remeasure()` to grow a `'content'` stop. A sheet with pointer gestures created in a hidden host, such as a closed `<dialog>`, stays through document changes and enters with motion when the host appears.
+
+[Native scrolling](./web-native-scrolling#sheet) · [Web sheets](./web-platforms)
+
 ## 0.1.0-rc.24 — Compiled motion and native scrolling {#rc-24}
 
 Static motion can be compiled while the app builds. The Vite and webpack plugins turn `v-motion` directives into CSS and static `animate()` calls into a 2.5 KB executor, so a landing page plays its entrances before its JavaScript arrives; on NativeScript, static presets ship as curve tables and nothing is sampled at startup. Web feature code is now split per capability, so a page bundles only what it calls: the Jolt chunk on a guide page went from 83.6 to 50.7 KB gzip.
