@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { CallSiteOptions } from './calls.js'
 import type { VueMotionOptions } from './vue.js'
@@ -11,7 +11,10 @@ export interface JoltWebpackOptions extends VueMotionOptions, CallSiteOptions {
    * at startup. Default `web`.
    */
   platform?: 'web' | 'nativescript'
-  /** Folders scanned for static motion on NativeScript. Default `src` and `app`. */
+  /**
+   * Folders or files scanned for static motion on NativeScript, relative to the webpack
+   * context. Default `src` and `app`.
+   */
   include?: string[]
   /** Compile `v-motion` in single-file components to CSS (Web). Default true. */
   templates?: boolean
@@ -50,7 +53,7 @@ export class JoltWebpackPlugin {
     const { platform = 'web', ...options } = this.options
     if (platform === 'nativescript') {
       const folders = (options.include ?? ['src', 'app'])
-        .map((folder) => join(compiler.context, folder))
+        .map((folder) => resolve(compiler.context, folder))
         .filter((folder) => existsSync(folder))
       const request = `!!${loader}?${JSON.stringify({ tables: folders })}!${here('./curve-table-entry.js')}`
       const entry = compiler.options.entry

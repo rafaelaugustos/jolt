@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { extname, join } from 'node:path'
 import type { CurveTable } from '../core/curve-tables.js'
 import { nativeCurveTables } from './native.js'
@@ -15,7 +15,7 @@ export async function staticCallsIn(file: string, source: string) {
   return scriptStaticCalls(source)
 }
 
-/** Source files under the folders, skipping dependencies and build output. */
+/** Source files under the folders, or the files themselves, skipping dependencies. */
 export function sourceFiles(folders: readonly string[]) {
   const found: string[] = []
   const visit = (folder: string) => {
@@ -33,7 +33,9 @@ export function sourceFiles(folders: readonly string[]) {
       else if (scripts.has(extname(name)) || extname(name) === '.vue') found.push(path)
     }
   }
-  folders.forEach(visit)
+  for (const path of folders)
+    if (existsSync(path) && statSync(path).isFile()) found.push(path)
+    else visit(path)
   return found.sort()
 }
 

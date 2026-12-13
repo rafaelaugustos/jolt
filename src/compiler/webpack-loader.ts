@@ -14,6 +14,7 @@ interface LoaderContext {
   emitWarning(warning: Error): void
 }
 
+const scripts = /\.(?:[cm]?[jt]sx?|vue)$/
 const compiled = new Map<string, Awaited<ReturnType<typeof compileVueMotion>>>()
 
 export default function joltLoader(this: LoaderContext, source: string) {
@@ -22,7 +23,8 @@ export default function joltLoader(this: LoaderContext, source: string) {
   const warn = (warning: string) => this.emitWarning(new Error(warning))
   const run = async () => {
     if (tables) {
-      for (const folder of tables) this.addContextDependency(folder)
+      for (const folder of tables)
+        if (!scripts.test(folder)) this.addContextDependency(folder)
       const files = sourceFiles(tables)
       for (const file of files) this.addDependency(file)
       return curveTableModule(await curveTablesFor(files))
