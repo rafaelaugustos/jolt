@@ -83,6 +83,10 @@ test('scroll sheet follows wheels and leaves the list its own scrolling', async 
   browserName,
 }) => {
   test.skip(!scrollTimelines(browserName), 'Firefox keeps the gesture sheet')
+  test.skip(
+    browserName === 'webkit' && process.platform === 'linux',
+    'WebKitGTK and WPE do not scroll a pointer-events: none host from a wheel over its panel',
+  )
   await boot(page, 'sheet')
   await page.evaluate(() => window.fixture.sheet.open(160))
   await expect.poll(() => height(page)).toBe(160)
@@ -116,6 +120,10 @@ test('touch drags chain from the list to the sheet', async ({
   test.skip(
     browserName !== 'chromium',
     'Touch scrolling is driven through the DevTools protocol',
+  )
+  test.skip(
+    process.platform === 'linux',
+    'Headless Chromium on Linux ignores synthesized touch scroll gestures, even on a plain scroller',
   )
   await boot(page, 'sheet')
   const cdp = await context.newCDPSession(page)
