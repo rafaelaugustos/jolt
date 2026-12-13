@@ -1,0 +1,45 @@
+prediction-off-1.json android
+  contact 0: 880.0 ms, 14 moving frames, lag mean 9.32 p95 20.32 max 20.32 DIP, overshoot 0.0 DIP
+  contact 1: 672.0 ms, 7 moving frames, lag mean 21.1 p95 21.25 max 21.25 DIP, overshoot 0.0 DIP
+  contact 2: 640.0 ms, 6 moving frames, lag mean 40.96 p95 43.04 max 43.04 DIP, overshoot 0.0 DIP
+  contact 3: 1336.0 ms, 44 moving frames, lag mean 23.83 p95 48.49 max 60.64 DIP, overshoot 0.0 DIP
+  contact 4: 1224.0 ms, 24 moving frames, lag mean 18.27 p95 38.39 max 44.94 DIP, overshoot 1.5 DIP
+  contact 5: 912.0 ms, 17 moving frames, lag mean 14.84 p95 32.57 max 32.57 DIP, overshoot 0.0 DIP
+  contact 6: 0.0 ms, 0 moving frames, lag mean None p95 None max None DIP, overshoot 0.0 DIP
+prediction-off-3.json android
+  contact 0: 880.0 ms, 21 moving frames, lag mean 8.54 p95 8.71 max 8.72 DIP, overshoot 0.0 DIP
+  contact 1: 672.0 ms, 8 moving frames, lag mean 21.12 p95 21.25 max 21.25 DIP, overshoot 0.0 DIP
+  contact 2: 640.0 ms, 6 moving frames, lag mean 40.66 p95 42.8 max 42.8 DIP, overshoot 0.0 DIP
+  contact 3: 1336.0 ms, 48 moving frames, lag mean 20.93 p95 28.35 max 28.57 DIP, overshoot 0.0 DIP
+  contact 4: 1224.0 ms, 32 moving frames, lag mean 19.78 p95 50.86 max 62.11 DIP, overshoot 1.47 DIP
+  contact 5: 912.0 ms, 16 moving frames, lag mean 16.22 p95 34.99 max 34.99 DIP, overshoot 0.0 DIP
+  contact 6: 0.0 ms, 0 moving frames, lag mean None p95 None max None DIP, overshoot 0.0 DIP
+prediction-on-2.json android
+  contact 0: 880.0 ms, 20 moving frames, lag mean 6.52 p95 8.63 max 8.63 DIP, overshoot 1.99 DIP
+  contact 1: 672.0 ms, 8 moving frames, lag mean 19.2 p95 21.2 max 21.2 DIP, overshoot 0.0 DIP
+  contact 2: 640.0 ms, 6 moving frames, lag mean 35.72 p95 43.04 max 43.04 DIP, overshoot 0.0 DIP
+  contact 3: 1336.0 ms, 48 moving frames, lag mean 20.6 p95 32.13 max 32.33 DIP, overshoot 5.06 DIP
+  contact 4: 1224.0 ms, 41 moving frames, lag mean 12.98 p95 15.8 max 15.8 DIP, overshoot 1.61 DIP
+  contact 5: 912.0 ms, 18 moving frames, lag mean 11.85 p95 32.57 max 32.57 DIP, overshoot 0.0 DIP
+  contact 6: 0.0 ms, 0 moving frames, lag mean None p95 None max None DIP, overshoot 0.0 DIP
+prediction-on-4.json android
+  contact 0: 880.0 ms, 21 moving frames, lag mean 6.35 p95 7.1 max 8.62 DIP, overshoot 0.0 DIP
+  contact 1: 672.0 ms, 8 moving frames, lag mean 20.48 p95 21.24 max 21.24 DIP, overshoot 0.0 DIP
+  contact 2: 640.0 ms, 6 moving frames, lag mean 41.56 p95 46.4 max 46.4 DIP, overshoot 0.0 DIP
+  contact 3: 1336.0 ms, 48 moving frames, lag mean 19.83 p95 23.79 max 23.97 DIP, overshoot 0.96 DIP
+  contact 4: 1224.0 ms, 41 moving frames, lag mean 12.96 p95 15.75 max 15.75 DIP, overshoot 0.19 DIP
+  contact 5: 912.0 ms, 17 moving frames, lag mean 12.0 p95 30.35 max 30.35 DIP, overshoot 0.0 DIP
+  contact 6: 0.0 ms, 0 moving frames, lag mean None p95 None max None DIP, overshoot 0.0 DIP
+path      prediction  frames  mean   p95    overshoot (DIP)  frames past the stop
+slow      off             35   8.85   8.72     0.0       0
+slow      on              41   6.43   7.22    1.99       2
+medium    off             15  21.11  21.25     0.0       0
+medium    on              16  19.84  21.24     0.0       0
+fast      off             12  40.81  43.04     0.0       0
+fast      on              12  38.64   46.4     0.0       0
+zigzag    off             92  22.31  39.73     0.0       0
+zigzag    on              96  20.21  23.97    5.06       0
+circle    off             56  19.13  44.94     1.5       0
+circle    on              82  12.97  15.75    1.61       0
+settle    off             33  15.51  32.63     0.0       0
+settle    on              35  11.93  30.35     0.0       0
