@@ -8,7 +8,13 @@ import { bottomSheet } from '@rafaelaugusto/jolt/web/bottom-sheet'
 import { carousel, swipeToDismiss } from '@rafaelaugusto/jolt/web/scroll-snap'
 
 const motion = createWebRuntime(document)
-const sheet = bottomSheet(motion, panel, { host, handle, backdrop, snap: [160, '75%'] })
+const sheet = bottomSheet(motion, panel, {
+  host,
+  handle,
+  backdrop,
+  snap: [160, '75%'],
+  execution: 'auto',
+})
 sheet.execution // 'scroll' in Chromium and Safari, 'gestures' in Firefox
 const slides = carousel(motion, track, {
   label: 'Featured albums',
@@ -35,7 +41,7 @@ JavaScript runs when a scroll settles: on `scrollsnapchange` where the browser h
 
 ## Bottom sheet {#sheet}
 
-[`bottomSheet()`](./web-platforms#sheet) takes `execution: 'auto' | 'scroll' | 'gestures'`. The default `'auto'` uses native scrolling when the browser has scroll snapping, `scrollend` and scroll-driven animations, and the host contains only the panel and the optional backdrop. Otherwise it keeps pointer gestures. `sheet.execution` reports the result: `'scroll'` in Chromium and Safari, `'gestures'` in Firefox, which has no `ScrollTimeline`. `'scroll'` requires only scroll snapping and `scrollend`; without scroll timelines the backdrop follows from script. `'gestures'` keeps the pointer implementation everywhere.
+[`bottomSheet()`](./web-platforms#sheet) takes `execution: 'auto' | 'scroll' | 'gestures'`. The default is `'gestures'`, so existing sheets, their gesture relations and their spring keep working. `'auto'` uses native scrolling when the browser has scroll snapping, `scrollend` and scroll-driven animations, and the host contains only the panel and the optional backdrop. Otherwise it keeps pointer gestures. `sheet.execution` reports the result: under `'auto'`, `'scroll'` in Chromium and Safari and `'gestures'` in Firefox, which has no `ScrollTimeline`. `'scroll'` requires only scroll snapping and `scrollend`; without scroll timelines the backdrop follows from script. `'gestures'` keeps the pointer implementation everywhere.
 
 The API, snap geometry, change causes, keyboard actions, focus return, safe areas, keyboard coverage and lifecycle are the same in both executions. On native scrolling:
 

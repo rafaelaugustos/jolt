@@ -8,7 +8,13 @@ import { bottomSheet } from '@rafaelaugusto/jolt/web/bottom-sheet'
 import { carousel, swipeToDismiss } from '@rafaelaugusto/jolt/web/scroll-snap'
 
 const motion = createWebRuntime(document)
-const sheet = bottomSheet(motion, panel, { host, handle, backdrop, snap: [160, '75%'] })
+const sheet = bottomSheet(motion, panel, {
+  host,
+  handle,
+  backdrop,
+  snap: [160, '75%'],
+  execution: 'auto',
+})
 sheet.execution // 'scroll' en Chromium y Safari, 'gestures' en Firefox
 const slides = carousel(motion, track, {
   label: 'Álbumes destacados',
@@ -35,7 +41,7 @@ JavaScript se ejecuta cuando el desplazamiento se asienta: en `scrollsnapchange`
 
 ## Bottom sheet {#sheet}
 
-[`bottomSheet()`](./web-platforms#sheet) acepta `execution: 'auto' | 'scroll' | 'gestures'`. El valor por defecto `'auto'` usa el desplazamiento nativo cuando el navegador tiene scroll snapping, `scrollend` y animaciones guiadas por desplazamiento, y el host contiene solo el panel y el backdrop opcional. Si no, mantiene los gestos de puntero. `sheet.execution` informa el resultado: `'scroll'` en Chromium y Safari, `'gestures'` en Firefox, que no tiene `ScrollTimeline`. `'scroll'` solo exige scroll snapping y `scrollend`; sin scroll timelines, el backdrop sigue desde el script. `'gestures'` mantiene la implementación de puntero en todos los navegadores.
+[`bottomSheet()`](./web-platforms#sheet) acepta `execution: 'auto' | 'scroll' | 'gestures'`. El valor por defecto es `'gestures'`, así que los sheets existentes, sus relaciones de gestos y su resorte siguen funcionando. `'auto'` usa el desplazamiento nativo cuando el navegador tiene scroll snapping, `scrollend` y animaciones guiadas por desplazamiento, y el host contiene solo el panel y el backdrop opcional. Si no, mantiene los gestos de puntero. `sheet.execution` informa el resultado: con `'auto'`, `'scroll'` en Chromium y Safari y `'gestures'` en Firefox, que no tiene `ScrollTimeline`. `'scroll'` solo exige scroll snapping y `scrollend`; sin scroll timelines, el backdrop sigue desde el script. `'gestures'` mantiene la implementación de puntero en todos los navegadores.
 
 La API, la geometría de los ajustes, las causas de cambio, las acciones de teclado, la devolución del foco, las áreas seguras, la cobertura del teclado virtual y el ciclo de vida son iguales en ambas ejecuciones. Con desplazamiento nativo:
 

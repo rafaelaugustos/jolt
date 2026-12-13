@@ -8,7 +8,13 @@ import { bottomSheet } from '@rafaelaugusto/jolt/web/bottom-sheet'
 import { carousel, swipeToDismiss } from '@rafaelaugusto/jolt/web/scroll-snap'
 
 const motion = createWebRuntime(document)
-const sheet = bottomSheet(motion, panel, { host, handle, backdrop, snap: [160, '75%'] })
+const sheet = bottomSheet(motion, panel, {
+  host,
+  handle,
+  backdrop,
+  snap: [160, '75%'],
+  execution: 'auto',
+})
 sheet.execution // Chromium 与 Safari 中为 'scroll'，Firefox 中为 'gestures'
 const slides = carousel(motion, track, {
   label: '精选专辑',
@@ -35,7 +41,7 @@ JavaScript 在滚动停稳时运行：浏览器支持时使用 `scrollsnapchange
 
 ## 底部面板 {#sheet}
 
-[`bottomSheet()`](./web-platforms#sheet) 接受 `execution: 'auto' | 'scroll' | 'gestures'`。默认的 `'auto'` 在浏览器支持 scroll snapping、`scrollend` 和滚动驱动动画，并且 host 只包含 panel 与可选 backdrop 时使用原生滚动，否则保留指针手势。`sheet.execution` 报告实际结果：Chromium 和 Safari 中为 `'scroll'`，没有 `ScrollTimeline` 的 Firefox 中为 `'gestures'`。`'scroll'` 只要求 scroll snapping 和 `scrollend`；没有滚动时间线时，backdrop 由脚本跟随。`'gestures'` 在所有浏览器中保留指针实现。
+[`bottomSheet()`](./web-platforms#sheet) 接受 `execution: 'auto' | 'scroll' | 'gestures'`。默认值为 `'gestures'`，因此现有面板及其手势关系和弹簧保持不变。`'auto'` 在浏览器支持 scroll snapping、`scrollend` 和滚动驱动动画，并且 host 只包含 panel 与可选 backdrop 时使用原生滚动，否则保留指针手势。`sheet.execution` 报告实际结果：在 `'auto'` 下，Chromium 和 Safari 中为 `'scroll'`，没有 `ScrollTimeline` 的 Firefox 中为 `'gestures'`。`'scroll'` 只要求 scroll snapping 和 `scrollend`；没有滚动时间线时，backdrop 由脚本跟随。`'gestures'` 在所有浏览器中保留指针实现。
 
 两种执行方式的 API、停靠几何、变更原因、键盘操作、焦点返回、安全区域、虚拟键盘遮挡和生命周期都相同。使用原生滚动时：
 

@@ -8,7 +8,13 @@ import { bottomSheet } from '@rafaelaugusto/jolt/web/bottom-sheet'
 import { carousel, swipeToDismiss } from '@rafaelaugusto/jolt/web/scroll-snap'
 
 const motion = createWebRuntime(document)
-const sheet = bottomSheet(motion, panel, { host, handle, backdrop, snap: [160, '75%'] })
+const sheet = bottomSheet(motion, panel, {
+  host,
+  handle,
+  backdrop,
+  snap: [160, '75%'],
+  execution: 'auto',
+})
 sheet.execution // 'scroll' no Chromium e no Safari, 'gestures' no Firefox
 const slides = carousel(motion, track, {
   label: 'Álbuns em destaque',
@@ -35,7 +41,7 @@ O JavaScript roda quando a rolagem assenta: em `scrollsnapchange` quando o naveg
 
 ## Bottom sheet {#sheet}
 
-[`bottomSheet()`](./web-platforms#sheet) aceita `execution: 'auto' | 'scroll' | 'gestures'`. O padrão `'auto'` usa a rolagem nativa quando o navegador oferece scroll snapping, `scrollend` e animações guiadas por rolagem, e o host contém apenas o painel e o backdrop opcional. Caso contrário, mantém os gestos de ponteiro. `sheet.execution` informa o resultado: `'scroll'` no Chromium e no Safari, `'gestures'` no Firefox, que não tem `ScrollTimeline`. `'scroll'` exige apenas scroll snapping e `scrollend`; sem scroll timelines, o backdrop acompanha pelo script. `'gestures'` mantém a implementação por ponteiro em todos os navegadores.
+[`bottomSheet()`](./web-platforms#sheet) aceita `execution: 'auto' | 'scroll' | 'gestures'`. O padrão é `'gestures'`, então sheets existentes, suas relações de gestos e sua mola continuam funcionando. `'auto'` usa a rolagem nativa quando o navegador oferece scroll snapping, `scrollend` e animações guiadas por rolagem, e o host contém apenas o painel e o backdrop opcional. Caso contrário, mantém os gestos de ponteiro. `sheet.execution` informa o resultado: com `'auto'`, `'scroll'` no Chromium e no Safari e `'gestures'` no Firefox, que não tem `ScrollTimeline`. `'scroll'` exige apenas scroll snapping e `scrollend`; sem scroll timelines, o backdrop acompanha pelo script. `'gestures'` mantém a implementação por ponteiro em todos os navegadores.
 
 A API, a geometria dos ajustes, as causas de mudança, as ações de teclado, o retorno de foco, as áreas seguras, a cobertura do teclado virtual e o ciclo de vida são os mesmos nas duas execuções. Com a rolagem nativa:
 
