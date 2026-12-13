@@ -461,6 +461,34 @@ final class DocsTests: XCTestCase {
         tap("Back to collection")
         XCTAssertFalse(app.descendants(matching: .any)["shape-lab"].firstMatch.exists)
     }
+    func testInteractionGraphs() throws {
+        languageLaunch("en", "graph-counters", ["--showcase-example=interaction-graphs"])
+        func center(_ id: String, _ dx: CGFloat = 0.5) -> CGPoint {
+            let element = app.descendants(matching: .any)[id].firstMatch
+            XCTAssertTrue(element.waitForExistence(timeout: 5), app.debugDescription)
+            return CGPoint(x: element.frame.minX + element.frame.width * dx, y: element.frame.midY)
+        }
+        let track = app.descendants(matching: .any)["graph-card"].firstMatch.frame
+        let span = app.descendants(matching: .any)["graph-row"].firstMatch.frame.width - track.width - 8
+        try record("interaction-graphs-ios") {
+            XCTAssertNil(JoltScrollContact(center("graph-card"), CGPoint(x: span * 0.45, y: 0), .zero, 0.15))
+            Thread.sleep(forTimeInterval: 1.0)
+            XCTAssertNil(JoltFlick(center("graph-card"), CGPoint(x: 70, y: 0)))
+            Thread.sleep(forTimeInterval: 1.2)
+            XCTAssertNil(JoltScrollContact(center("graph-card"), CGPoint(x: -span, y: 0), .zero, 0.15))
+            Thread.sleep(forTimeInterval: 1.0)
+            app.descendants(matching: .any)["graph-button"].firstMatch.press(forDuration: 1.2)
+            Thread.sleep(forTimeInterval: 0.8)
+            XCTAssertNil(JoltScrollContact(center("graph-row", 0.3), CGPoint(x: 70, y: 0), .zero, 0.15))
+            Thread.sleep(forTimeInterval: 1.0)
+            XCTAssertNil(JoltFlick(center("graph-row", 0.3), CGPoint(x: 120, y: 0)))
+            Thread.sleep(forTimeInterval: 2.2)
+            XCTAssertNil(JoltScrollContact(center("graph-handle"), CGPoint(x: 0, y: -120), .zero, 0.15))
+            Thread.sleep(forTimeInterval: 1.2)
+            XCTAssertNil(JoltFlick(center("graph-handle"), CGPoint(x: 0, y: 160)))
+            Thread.sleep(forTimeInterval: 1.6)
+        }
+    }
     func testBottomSheetSafeArea() throws {
         launch(["--bottom-sheet", "--sheet-safe-area"], "Open stays")
         try record("bottom-sheet-safe-area-ios") {

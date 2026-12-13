@@ -13,9 +13,14 @@ const runtime = createWebRuntime(document, { reducedMotion: 'never' })
 const log: string[] = []
 let rowGraph: WebInteractionGraph | undefined
 const graphs: Record<string, WebInteractionGraph> = {}
+const retired = { frames: 0, events: 0 }
 
 function swipe() {
-  rowGraph?.dispose()
+  if (rowGraph) {
+    retired.frames += rowGraph.frames
+    retired.events += rowGraph.events
+    rowGraph.dispose()
+  }
   rowGraph = interaction(
     runtime,
     doc(swipeDismiss),
@@ -70,8 +75,8 @@ graphs.sheet = interaction(
 swipe()
 
 const totals = () => {
-  let frames = 0,
-    events = 0
+  let frames = retired.frames,
+    events = retired.events
   for (const graph of Object.values(graphs)) {
     frames += graph.frames
     events += graph.events

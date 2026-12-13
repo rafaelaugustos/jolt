@@ -27,6 +27,19 @@ NSString *JoltScrollContact(CGPoint start, CGPoint delta, CGPoint reverse, doubl
     return [record synthesizeWithError:&error]?nil:error.localizedDescription?:@"XCTest event synthesis failed";
 }
 
+NSString *JoltFlick(CGPoint start, CGPoint delta) {
+    Class paths=NSClassFromString(@"XCPointerEventPath"), records=NSClassFromString(@"XCSynthesizedEventRecord");
+    if(!paths || !records)return @"XCTest pointer-path interfaces are unavailable";
+    id path=[[paths alloc]initForTouchAtPoint:start offset:0];
+    double length=hypot(delta.x,delta.y), ux=length?delta.x/length:0, uy=length?delta.y/length:0;
+    [path moveToPoint:CGPointMake(start.x+ux*12,start.y+uy*12) atOffset:.15];
+    for(int i=1;i<=8;i++)[path moveToPoint:CGPointMake(start.x+ux*12+(delta.x-ux*12)*i/8,start.y+uy*12+(delta.y-uy*12)*i/8) atOffset:.15+i*.012];
+    [path liftUpAtOffset:.251];
+    id record=[[records alloc]initWithName:@"Jolt flick" interfaceOrientation:UIInterfaceOrientationPortrait];
+    [record addPointerEventPath:path];NSError *error=nil;
+    return [record synthesizeWithError:&error]?nil:error.localizedDescription?:@"XCTest event synthesis failed";
+}
+
 // Hold at real viewport edges while native autoscroll recycles rows, then reverse.
 NSString *JoltReorderContact(CGPoint start, CGPoint end, CGPoint reverse, double dwell, double reverseDwell) {
     Class paths=NSClassFromString(@"XCPointerEventPath"), records=NSClassFromString(@"XCSynthesizedEventRecord");
