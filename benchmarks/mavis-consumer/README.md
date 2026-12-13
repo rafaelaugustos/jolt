@@ -31,8 +31,9 @@ Chromium, Firefox and WebKit run the sheet, carousel, retained drawing, sensor
 and Kanban scenarios on the production catalog bundle. The sheet tests grab
 the moving panel and check the offset during contact and after release.
 RC.17 calls Web features as runtime methods, so the runner first applies
-`mavis-631.patch`, which imports them from the feature entries instead
-(getcortexlabs/mavis-ui#506). The responsive Kanban scenario runs in a second
+`mavis-631.patch`, which imports them from the feature entries instead, calls
+`sequence()` and `timeline()` as functions and attaches the full engine for its
+press layers (getcortexlabs/mavis-ui#506). The responsive Kanban scenario runs in a second
 build with `mavis-425.patch` on top, which removes the RC.17 adapter's eager
 layout cancellation. The runner restores the tracked source in a finally
 block. Review the fixture revision and both patches when adopting a newer
