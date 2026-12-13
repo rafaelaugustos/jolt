@@ -196,7 +196,12 @@ public final class PredictiveBackSession extends OnBackPressedCallback implement
         disposed = true; unschedule(); restore(); disconnect(); phase = 0; emit(7); listener = null; sharedScene = null;
     }
     @Override public void onViewDetachedFromWindow(View v) {
-        if (phase == 4) { restore(); disconnect(); } else dispose();
+        if (phase == 4) {
+            // The route can detach its detail before the live return page is ready.
+            // Keep the shared cover until the navigation adapter acknowledges commit.
+            if (sharedScene == null || !sharedScene.isAnimating()) restore();
+            disconnect();
+        } else dispose();
     }
     @Override public void onViewAttachedToWindow(View v) { }
     @Override public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
