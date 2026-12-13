@@ -1,3 +1,4 @@
+import { fullEngine } from '@rafaelaugusto/jolt/engine'
 import { runPortableLifecycle } from '../../portable-lifecycle/native'
 declare const __JOLT_PORTABLE_LIFECYCLE__: boolean
 import { runDrawingRetention } from '../../drawing-retention/native'
@@ -16,6 +17,8 @@ import { runCollectionContinuity } from '../../collection-layouts/continuity-nat
 declare const __JOLT_COLLECTION_CONTINUITY__: boolean
 import { runPlatformRegressions } from '../../platform-regressions/native'
 declare const __JOLT_PLATFORM_REGRESSIONS__: boolean
+fullEngine()
+
 if (__JOLT_PORTABLE_LIFECYCLE__) runPortableLifecycle()
 else if (__JOLT_DRAWING_RETENTION__) runDrawingRetention()
 else if (__JOLT_PLATFORM_REGRESSIONS__) runPlatformRegressions()

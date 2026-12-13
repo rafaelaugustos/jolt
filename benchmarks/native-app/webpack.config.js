@@ -17,6 +17,7 @@ module.exports = (env) => {
         resolve(__dirname, '../../dist/sensors/index.js'),
       )
       .set('@rafaelaugusto/jolt$', resolve(__dirname, '../../dist/index.js'))
+      .set('@rafaelaugusto/jolt/engine$', resolve(__dirname, '../../dist/full-engine.js'))
       .set(
         '@rafaelaugusto/jolt/testing$',
         resolve(__dirname, '../../dist/testing/index.js'),

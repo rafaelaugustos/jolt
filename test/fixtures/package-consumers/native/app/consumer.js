@@ -7,6 +7,7 @@ import {
 } from '@rafaelaugusto/jolt'
 import { rig2d } from '@rafaelaugusto/jolt/rig'
 import { audioCue } from '@rafaelaugusto/jolt/audio'
+import { fullEngine } from '@rafaelaugusto/jolt/engine'
 import { mapKitCoordinate } from '@rafaelaugusto/jolt/native'
 import { install } from '@rafaelaugusto/jolt/vue'
 
@@ -22,4 +23,5 @@ globalThis.__JOLT_PACKED_NATIVE__ = {
   withTimelineCues,
   rig2d,
   audioCue,
+  fullEngine,
 }

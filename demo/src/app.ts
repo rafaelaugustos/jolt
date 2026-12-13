@@ -3,12 +3,14 @@ import { createApp, registerElement } from 'nativescript-vue'
 import { SVGView } from '@nativescript-community/ui-svg'
 import { ReorderHandle, ReorderSurface } from '@rafaelaugusto/jolt/reorder'
 import Jolt from '@rafaelaugusto/jolt/vue'
+import { fullEngine } from '@rafaelaugusto/jolt/engine'
 import App from './PreviewApp.vue'
 import { router } from './showcase/router'
 import { launchArgument } from './launch'
 import { knownFolders } from '@nativescript/core'
 import './native-elements'
 
+fullEngine()
 registerElement('GlassContainer', () => GlassContainer)
 registerElement('GlassView', () => GlassView)
 registerElement('SVGView', () => SVGView)

@@ -57,6 +57,7 @@ module.exports = (env) => {
       // Jolt from this repository: run `npm run dev` at the root
       .set('@rafaelaugusto/jolt/sensors$', resolve(__dirname, '../dist/sensors/index.js'))
       .set('@rafaelaugusto/jolt$', resolve(__dirname, '../dist/index.js'))
+      .set('@rafaelaugusto/jolt/engine$', resolve(__dirname, '../dist/full-engine.js'))
       .set(
         '@rafaelaugusto/jolt/gestures$',
         resolve(__dirname, '../dist/gestures/index.js'),
