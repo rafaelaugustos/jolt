@@ -7,7 +7,7 @@ import {
   type EasingFunction,
 } from './easing.js'
 import { sampleCurve, type SampledCurve } from './sampling.js'
-import { curveTable, curveTableUse, type CurveTable } from './curve-tables.js'
+import type { CurveTable } from './curve-tables.js'
 import { solveDecay } from './decay.js'
 import { solveGravity } from './gravity.js'
 import { solveDragRelease } from './drag-physics.js'
@@ -49,7 +49,7 @@ export interface Track {
   velocityAt(elapsed: number): number
 }
 
-interface Motion {
+export interface Motion {
   duration: number
   position(time: number): number
   velocity(time: number): number
@@ -131,16 +131,30 @@ export function curveTableKey(
   return shape === undefined ? undefined : `${property}|${slowdown}|${keyframes}|${shape}`
 }
 
-function tabled(
+type TableLookup = (
   property: Property,
   keyframes: readonly number[],
   curve: Curve,
   velocity: number,
   slowdown: number,
+) => Motion | undefined
+
+let lookupTable: TableLookup | undefined
+
+/** Installed by `registerCurveTables`, so apps without tables carry none of this. */
+export function useCurveTables(lookup: TableLookup) {
+  lookupTable = lookup
+}
+
+/** The motion a registered table describes, with the closed form for interruptions. */
+export function tableMotion(
+  property: Property,
+  keyframes: readonly number[],
+  curve: Curve,
+  velocity: number,
+  slowdown: number,
+  table: CurveTable,
 ): Motion | undefined {
-  const key = curveTableKey(property, keyframes, curve, velocity, slowdown)
-  const table = key === undefined ? undefined : curveTable(key)
-  if (!table) return undefined
   const [, duration, arrival, times, values] = table
   const base = duration / slowdown
   let motion: Motion
@@ -162,7 +176,6 @@ function tabled(
   } else if (curve.type === 'tween') {
     motion = tween(property, keyframes, curve, slowdown, table)
   } else return undefined
-  curveTableUse.hits++
   return { ...slow(motion, slowdown), arrival }
 }
 
@@ -238,7 +251,7 @@ export function createTrack(
   let played = key === undefined ? undefined : sharedMotion(key)
   if (!played) {
     played =
-      tabled(property, keyframes, curve, velocity, slowdown) ??
+      lookupTable?.(property, keyframes, curve, velocity, slowdown) ??
       slow(
         curve.type === 'spring'
           ? spring(property, keyframes, curve, velocity * slowdown, slowdown)

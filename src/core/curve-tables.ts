@@ -1,3 +1,5 @@
+import { curveTableKey, tableMotion, useCurveTables } from './track.js'
+
 /**
  * A trajectory sampled during the build: the key of the inputs it was sampled for, its
  * duration and arrival in milliseconds, and the keyframe times and values a track plays.
@@ -11,6 +13,9 @@ export type CurveTable = readonly [
 ]
 
 const tables = new Map<string, CurveTable>()
+
+/** How many registered trajectories tracks have played since the last reset. */
+export const curveTableUse = { hits: 0 }
 
 /**
  * Registers trajectories a build step already sampled. A track whose inputs match one
@@ -32,12 +37,15 @@ export function registerCurveTables(entries: readonly CurveTable[]) {
       throw new TypeError(`Invalid curve table "${String(key)}".`)
     tables.set(key, entry)
   }
+  useCurveTables((property, keyframes, curve, velocity, slowdown) => {
+    const key = curveTableKey(property, keyframes, curve, velocity, slowdown)
+    const table = key === undefined ? undefined : tables.get(key)
+    const motion =
+      table && tableMotion(property, keyframes, curve, velocity, slowdown, table)
+    if (motion) curveTableUse.hits++
+    return motion
+  })
 }
-
-export const curveTable = (key: string) => tables.get(key)
-
-/** How many registered trajectories tracks have played since the last reset. */
-export const curveTableUse = { hits: 0 }
 
 export function forgetCurveTables() {
   tables.clear()
