@@ -141,7 +141,7 @@ try {
     assert.equal(typeof (await import('@rafaelaugusto/jolt/windows')).windowsMotion, 'function');
     assert.equal((await import('@rafaelaugusto/jolt/vite')).jolt().name, 'jolt:compile');
     assert.equal(typeof (await import('@rafaelaugusto/jolt/webpack')).JoltWebpackPlugin, 'function');
-    assert.match((await import('@rafaelaugusto/jolt/compiler')).compileCallSites("import { createWebRuntime } from '@rafaelaugusto/jolt/web'\nconst m = createWebRuntime(document)\nm.animate(a, 'fadeIn')\n", 'a.js').code, /__joltPlay/);
+    assert.match((await import('@rafaelaugusto/jolt/compiler')).compileCallSites("import { createWebRuntime } from '@rafaelaugusto/jolt/web'\\nconst m = createWebRuntime(document)\\nm.animate(a, 'fadeIn')\\n", 'a.js').code, /__joltPlay/);
     for (const [specifier, file] of [
       ['@rafaelaugusto/jolt', '/dist/index.js'],
       ['@rafaelaugusto/jolt/vue', '/dist/vue/index.js'],
