@@ -8,6 +8,8 @@ Two checks keep the weight of the package and the work handed to native code fro
 
 An entry is measured with all of its exports kept. A fixture is the import a typical app writes for one use: a single `animate()` call, a preset with stagger, a press, a sheet, the Vue composable. Fixtures show what tree shaking leaves; entries show the ceiling.
 
+The app in [`size/split`](./size/split) is built with esbuild code splitting: the main chunk animates with the core, and two pages load `scrollLinked` and `drag` with dynamic imports. Each chunk is measured with the chunks it imports statically, which is what a browser downloads before that page runs, and has a budget in the `chunks` group. The check also fails when the `scrollLinked` chunk statically loads drag's modules, which means feature code reached a chunk that both pages share.
+
 When growth is intended, run `npm run size:update` and commit the new budgets with the change. It rounds each measurement up to the next 100 bytes. The check suggests the same command when something is more than 1 KB under its budget, so savings become the new limit.
 
 ## Native cost per call
@@ -73,6 +75,18 @@ The NativeScript entry went through the same split. `animate()` from `@rafaelaug
 | NativeScript, `bottomSheet` from `/bottom-sheet`             | 118.5 KB | 39.9 KB | 35.5 KB |
 
 One `animate()` call drops from 30.2 KB to 18.5 KB on iOS and 17.2 KB on Android. An app that calls `fullEngine()` pays about 9 KB for it, roughly what it carried before minus the other platform's driver.
+
+[#652](https://github.com/rafaelaugustos/jolt/issues/652) kept feature code out of the chunk that code-split pages share. The Web engine imported the drag, press, motion value, scroll, layout, size, stroke and diagnostics modules for their types, and several features shared one module, so esbuild put drag, gestures, layout and motion values in the chunk that every page with a feature loads. The engine now imports only types from those modules, each feature has its own module, and an entry with several features re-exports them with `export *`, which esbuild and Rollup both split per module. `test/web-entries.spec.mjs` fails when the engine's import graph reaches a feature module. The [`size/split`](./size/split) app with the same setup, before on main `ab630bb4`:
+
+| Chunk with its static imports | Minified         | gzip           | Brotli         |
+| ----------------------------- | ---------------- | -------------- | -------------- |
+| main, core `animate()`        | 38.2 → 33.4 KB   | 14.7 → 13.0 KB | 13.4 → 11.7 KB |
+| `scrollLinked` page           | 151.4 → 137.3 KB | 52.0 → 47.0 KB | 45.2 → 41.0 KB |
+| `drag` page                   | 145.5 → 140.3 KB | 49.9 → 48.5 KB | 43.6 → 42.4 KB |
+
+Before, the `scrollLinked` page also loaded `dist/web/drag.js`. The documentation site has the same shape: guide pages load `scrollLinked` in a dynamic chunk, and other pages use more features. Built with VitePress 1.6.4 (Vite 6.4.6, Rollup 4.64.6), the Jolt chunk on a guide page went from 81.6 KB to 49.5 KB gzip, and the page's JavaScript from 167.1 KB to 134.9 KB. A single Vite bundle of `createWebRuntime`, `animate` and `scrollLinked` for the same target is 48.9 KB; the rest of the chunk is its export list, the site's own motion helper, and exports that other pages use from modules in the chunk.
+
+Entries measured whole kept their minified size within 5 bytes. Their gzip moved between −575 and +443 bytes because modules are now bundled in a different order, and their budgets follow the new measurements.
 
 The same setup applied to other motion libraries, pinned in [`size/references`](./size/references) and measured with `npm ci --prefix benchmarks/size/references && npm run size:references`:
 

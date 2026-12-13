@@ -6,7 +6,7 @@ import {
   writeFileSync,
   appendFileSync,
 } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
 
@@ -15,6 +15,8 @@ const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 const budgetsFile = join(root, 'benchmarks/budgets/size.json')
 const fixtures = join(root, 'benchmarks/size/fixtures')
 const references = join(root, 'benchmarks/size/references')
+const split = join(root, 'benchmarks/size/split')
+const groups = ['entries', 'fixtures', 'chunks']
 const mode = process.argv.includes('--update')
   ? 'update'
   : process.argv.includes('--references')
@@ -62,13 +64,70 @@ async function measure(contents, resolveDir, plugins = [self], platform = {}) {
     define: { 'process.env.NODE_ENV': '"production"', ...platform },
     logLevel: 'silent',
   })
-  const code = result.outputFiles[0].contents
+  return compressed(result.outputFiles[0].contents)
+}
+
+const compressed = (code) => ({
+  minified: code.length,
+  gzip: gzipSync(code, { level: 9 }).length,
+  brotli: brotliCompressSync(code, {
+    params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
+  }).length,
+})
+
+const draggable = /^dist\/web\/(features\/|functions\/)?drag\.js$/
+
+async function chunks() {
+  const result = await build({
+    entryPoints: [join(split, 'main.js')],
+    absWorkingDir: root,
+    outdir: join(root, 'dist-split'),
+    bundle: true,
+    splitting: true,
+    write: false,
+    minify: true,
+    format: 'esm',
+    target: 'es2022',
+    platform: 'browser',
+    external,
+    plugins: [self],
+    define: { 'process.env.NODE_ENV': '"production"' },
+    metafile: true,
+    logLevel: 'silent',
+  })
+  const outputs = result.metafile.outputs
+  const files = new Map(
+    result.outputFiles.map((file) => [relative(root, file.path), file.contents]),
+  )
+  const closure = (entry) => {
+    const start = Object.keys(outputs).find((path) =>
+      outputs[path].entryPoint?.endsWith(`benchmarks/size/split/${entry}.js`),
+    )
+    if (!start) throw new Error(`The split fixture has no ${entry} chunk.`)
+    const seen = new Set()
+    const visit = (path) => {
+      if (seen.has(path)) return
+      seen.add(path)
+      for (const record of outputs[path].imports)
+        if (record.kind === 'import-statement' && !record.external) visit(record.path)
+    }
+    visit(start)
+    const paths = [...seen]
+    const modules = paths.flatMap((path) =>
+      Object.entries(outputs[path].inputs)
+        .filter(([, input]) => input.bytesInOutput > 0)
+        .map(([name]) => name),
+    )
+    const code = Buffer.concat(paths.map((path) => files.get(path)))
+    return { modules, size: compressed(code) }
+  }
+  const scroll = closure('scroll-linked')
+  const drag = closure('drag')
+  if (!drag.modules.some((name) => draggable.test(name)))
+    throw new Error('The drag split fixture no longer loads drag.')
   return {
-    minified: code.length,
-    gzip: gzipSync(code, { level: 9 }).length,
-    brotli: brotliCompressSync(code, {
-      params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
-    }).length,
+    sizes: { main: closure('main').size, 'scroll-linked': scroll.size, drag: drag.size },
+    leaks: scroll.modules.filter((name) => draggable.test(name)),
   }
 }
 
@@ -88,7 +147,7 @@ function scenarios(directory) {
 async function collect() {
   if (!existsSync(join(root, 'dist/index.js')))
     throw new Error('dist/ is missing. Run npm run build first.')
-  const results = { entries: {}, fixtures: {} }
+  const results = { entries: {}, fixtures: {}, chunks: {} }
   for (const entry of entries())
     results.entries[entry.name] = await measure(
       `export * from ${JSON.stringify(entry.path)}`,
@@ -101,6 +160,9 @@ async function collect() {
       [self],
       platformOf(fixture.name),
     )
+  const { sizes, leaks } = await chunks()
+  results.chunks = sizes
+  results.leaks = leaks
   return results
 }
 
@@ -152,23 +214,28 @@ if (mode === 'references') {
 } else {
   const results = await collect()
   if (mode === 'update') {
-    const budgets = { entries: {}, fixtures: {} }
-    for (const group of ['entries', 'fixtures'])
+    const budgets = { entries: {}, fixtures: {}, chunks: {} }
+    for (const group of groups)
       for (const [name, size] of Object.entries(results[group]))
         budgets[group][name] = ceiling(size.gzip)
     writeFileSync(budgetsFile, JSON.stringify(budgets, null, 2) + '\n')
     report(table('Package entries', results.entries, budgets.entries))
     report(table('Usage fixtures', results.fixtures, budgets.fixtures))
+    report(table('Code-split chunks', results.chunks, budgets.chunks))
     console.log(`Updated ${budgetsFile}`)
   } else {
     const budgets = JSON.parse(readFileSync(budgetsFile, 'utf8'))
     report(table('Package entries', results.entries, budgets.entries))
     report(table('Usage fixtures', results.fixtures, budgets.fixtures))
-    const failures = []
+    report(table('Code-split chunks', results.chunks, budgets.chunks))
+    const failures = results.leaks.map(
+      (name) =>
+        `The scroll-linked chunk statically loads ${name}, which only drag needs.`,
+    )
     const loose = []
-    for (const group of ['entries', 'fixtures']) {
+    for (const group of groups) {
       for (const [name, size] of Object.entries(results[group])) {
-        const budget = budgets[group][name]
+        const budget = budgets[group]?.[name]
         if (budget === undefined) failures.push(`${name} has no budget.`)
         else if (size.gzip > budget)
           failures.push(
@@ -176,7 +243,7 @@ if (mode === 'references') {
           )
         else if (budget - size.gzip >= 1024) loose.push(name)
       }
-      for (const name of Object.keys(budgets[group]))
+      for (const name of Object.keys(budgets[group] ?? {}))
         if (!(name in results[group]))
           failures.push(`${name} has a budget but no longer exists.`)
     }
