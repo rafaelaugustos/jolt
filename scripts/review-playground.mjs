@@ -7,12 +7,13 @@ import {
 
 const base = process.env.JOLT_SITE_URL || 'http://127.0.0.1:5184'
 const output = process.env.JOLT_PLAYGROUND_ARTIFACTS || '/tmp/jolt-playground-review'
+const engines = { chromium, webkit }
+const names = process.env.JOLT_PLAYGROUND_BROWSERS?.split(',') ?? Object.keys(engines)
 await mkdir(output, { recursive: true })
 const failures = []
-for (const [name, engine] of [
-  ['chromium', chromium],
-  ['webkit', webkit],
-]) {
+for (const name of names) {
+  const engine = engines[name]
+  if (!engine) throw new Error(`Unknown playground browser: ${name}`)
   const browser = await engine.launch()
   const context = await browser.newContext({
     viewport: { width: 1440, height: 1000 },
@@ -81,4 +82,4 @@ await writeFile(`${output}/results.json`, JSON.stringify({ failures }, null, 2))
 if (failures.length) {
   console.error(failures.join('\n'))
   process.exitCode = 1
-} else console.log('All playground experiments passed in Chromium and WebKit.')
+} else console.log(`All playground experiments passed in ${names.join(', ')}.`)
