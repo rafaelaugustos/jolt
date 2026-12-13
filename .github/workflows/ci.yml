@@ -197,70 +197,63 @@ jobs:
             typecheck: |
               npm run web:motion-contracts:typecheck
               npm run web:orchestration:typecheck
-              npm run web:attachment:typecheck
+              npm run web:visual:typecheck
+              npm run web:portable:typecheck
               npm run web:interaction-graphs:typecheck
             test: |
-              npm run web:motion-contracts:test -- --shard=1/3
+              npm run web:motion-contracts:test -- --shard=1/2
               npm run web:orchestration:test
-              npm run web:attachment:test
-              npm run web:interaction-graphs:test
-          - shard: 2
-            typecheck: |
-              npm run web:runtime:typecheck
-              npm run web:surfaces:typecheck
-              npm run web:proof:typecheck
-            test: |
-              npm run web:motion-contracts:test -- --shard=2/3
-              npm run web:surfaces:test
-              npm run web:proof:test
-              npm run web:runtime:test
-          - shard: 3
-            typecheck: |
-              npm run web:integration:typecheck
-              npm run web:effects:typecheck
-              npm run web:core:typecheck
-            test: |
-              npm run web:motion-contracts:test -- --shard=3/3
-              npm run web:effects:test
-              npm run web:core:test
-              npm run web:integration:test
-          - shard: 4
-            typecheck: |
-              npm run web:native-scroll:typecheck
-              npm run web:press:typecheck
-              npm run web:visual:typecheck
-            test: |
-              npm run web:press:test
               npm run web:visual:test
-              npm run web:values:test
-              npm run web:native-scroll:test
-          - shard: 5
-            typecheck: |
-              npm run web:typecheck
-              npm run web:lifecycle:typecheck
-              npm run web:platforms:typecheck
-              npm run web:support:typecheck
-              npm run web:dynamic:typecheck
-            test: |
-              npm run web:lifecycle:test
-              npm run web:platforms:test
-              npm run web:support:test
-              npm run web:dynamic:test
-          - shard: 6
-            typecheck: |
-              npm run web:gestures:typecheck
-              npm run web:parity:typecheck
-              npm run web:composition-portable:typecheck
-              npm run web:portable:typecheck
-            test: |
-              npm run web:gestures:test
-              npm run web:parity:test
-              npm run web:composition-portable:test
+              npm run web:interaction-graphs:test
             # Firefox on Linux needs a display for the actual WebGL adapter fixture.
             # Keep WebGL assertions enabled; Xvfb provides the CI display, not a mock.
             # The X pointer starts at the screen centre. On a larger screen it stays off the browser
             # windows, whose stacking changes would otherwise send real button-less moves into a test.
             headed: xvfb-run --auto-servernum --server-args='-screen 0 3200x2400x24' npm run web:portable:test -- --headed
+          - shard: 2
+            typecheck: |
+              npm run web:support:typecheck
+              npm run web:attachment:typecheck
+              npm run web:core:typecheck
+              npm run web:runtime:typecheck
+            test: |
+              npm run web:motion-contracts:test -- --shard=2/2
+              npm run web:support:test
+              npm run web:attachment:test
+              npm run web:core:test
+              npm run web:runtime:test
+          - shard: 3
+            typecheck: |
+              npm run web:typecheck
+              npm run web:parity:typecheck
+              npm run web:platforms:typecheck
+              npm run web:composition-portable:typecheck
+              npm run web:effects:typecheck
+              npm run web:native-scroll:typecheck
+            test: |
+              npm run web:parity:test
+              npm run web:platforms:test
+              npm run web:composition-portable:test
+              npm run web:effects:test
+              npm run web:values:test
+              npm run web:native-scroll:test
+          - shard: 4
+            typecheck: |
+              npm run web:lifecycle:typecheck
+              npm run web:gestures:typecheck
+              npm run web:press:typecheck
+              npm run web:surfaces:typecheck
+              npm run web:dynamic:typecheck
+              npm run web:proof:typecheck
+              npm run web:integration:typecheck
+            test: |
+              npm run web:lifecycle:test
+              npm run web:gestures:test
+              npm run web:press:test
+              npm run web:surfaces:test
+              npm run web:dynamic:test
+              npm run web:proof:test
+              npm run web:integration:test
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
