@@ -104,6 +104,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Resolve Maven Central through Google's mirror
+        run: mkdir -p ~/.gradle/init.d && cp .github/gradle/maven-central-mirror.gradle ~/.gradle/init.d/
       - name: Cache Gradle dependencies
         uses: actions/cache@v6
         with:

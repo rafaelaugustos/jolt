@@ -1,0 +1,15 @@
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def central = ['https://repo.maven.apache.org/maven2', 'https://repo1.maven.org/maven2']
+def redirect = { RepositoryHandler repositories ->
+  repositories.withType(MavenArtifactRepository).configureEach { repository ->
+    if (central.any { repository.url.toString().startsWith(it) }) repository.url = mirror
+  }
+}
+beforeSettings { settings ->
+  redirect(settings.pluginManagement.repositories)
+  redirect(settings.dependencyResolutionManagement.repositories)
+}
+allprojects {
+  redirect(buildscript.repositories)
+  redirect(repositories)
+}
