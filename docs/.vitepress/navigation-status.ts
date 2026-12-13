@@ -15,9 +15,9 @@ const markers: Record<string, Marker> = {
   'web-runtime': {
     status: 'updated',
     edition: '0.1.0-rc.23',
-    availability: 'source',
+    availability: 'published',
   },
-  install: { status: 'updated', edition: '0.1.0-rc.23', availability: 'source' },
+  install: { status: 'updated', edition: '0.1.0-rc.23', availability: 'published' },
   'bottom-sheet': {
     status: 'updated',
     edition: '0.1.0-rc.20',
