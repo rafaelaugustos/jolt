@@ -39,9 +39,15 @@ function files(directory, extension) {
   })
 }
 
+// The build plugins run in Node during the build, where messages stay readable.
+const buildTime = (file, root) =>
+  relative(root, file).split('\\').join('/').startsWith('compiler/')
+
 export function collect(root) {
   const codes = new Map()
-  for (const file of files(join(root, 'src'), '.ts'))
+  for (const file of files(join(root, 'src'), '.ts').filter(
+    (file) => !buildTime(file, join(root, 'src')),
+  ))
     for (const match of readFileSync(file, 'utf8').matchAll(pattern)) {
       const code = errorCode(match[3])
       const message = readableMessage(match[3])
@@ -156,6 +162,7 @@ export function transform(code, helper) {
 export function transformDirectory(directory) {
   let total = 0
   for (const file of files(directory, '.js')) {
+    if (buildTime(file, directory)) continue
     const original = readFileSync(file, 'utf8')
     let helper = relative(dirname(file), join(directory, 'core/error-code.js'))
       .split('\\')
