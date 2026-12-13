@@ -397,14 +397,14 @@
         "exports": ["glass"]
       },
       {
-        "entry": "./web/interaction",
-        "file": "src/web/entries/interaction.ts",
-        "exports": ["interaction"]
-      },
-      {
         "entry": "./web/haptics",
         "file": "src/web/entries/haptics.ts",
         "exports": ["haptic"]
+      },
+      {
+        "entry": "./web/interaction",
+        "file": "src/web/entries/interaction.ts",
+        "exports": ["interaction"]
       },
       {
         "entry": "./web/interactive-navigation",
