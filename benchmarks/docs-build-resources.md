@@ -35,12 +35,12 @@ Hosted deploys of `e55e5c9` and `be237a6` failed in Orbit with `Reached heap lim
 
 Local Node 22 runs of the VitePress build at `be237a6` (macOS arm64, single observations):
 
-| Heap limit | Result | Peak resident memory | Time |
-| ---------: | ------ | -------------------: | ---: |
-| 1,536 MiB | passed | 1.9 GiB | 40.3 s |
-| 1,792 MiB | passed | 2.0 GiB | 33.4 s |
-| 2,048 MiB | passed | 2.1 GiB | 37.9 s |
-| 4,096 MiB | passed | 2.8 GiB | 28.9 s |
+| Heap limit | Result | Peak resident memory |   Time |
+| ---------: | ------ | -------------------: | -----: |
+|  1,536 MiB | passed |              1.9 GiB | 40.3 s |
+|  1,792 MiB | passed |              2.0 GiB | 33.4 s |
+|  2,048 MiB | passed |              2.1 GiB | 37.9 s |
+|  4,096 MiB | passed |              2.8 GiB | 28.9 s |
 
 The build script now sets 2,048 MiB: a margin over the smallest passing limit for x86 hosts, and about half of the build reservation. If the build budget falls below 3 GiB, lower this flag or raise the build memory first.
 
