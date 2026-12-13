@@ -1,5 +1,11 @@
 # Release history
 
+## 0.1.0-rc.26 — Sheet release after a resize {#rc-26}
+
+A sheet on native scrolling measures itself before a mouse drag releases, so a window resize just before the release no longer leaves it almost closed. Found by Mavis UI's full-screen sheet test on Linux Chromium; 0.1.0-rc.24 and 0.1.0-rc.25 behave the same way.
+
+[Native scrolling](./web-native-scrolling#sheet)
+
 ## 0.1.0-rc.25 — Sheet fixes {#rc-25}
 
 Fixes two Web sheet problems in 0.1.0-rc.24. A sheet on native scrolling gives its panel the height of its largest stop again, so content bounded by the panel with `max-height: 100%` scrolls inside it; when that content grows, call `remeasure()` to grow a `'content'` stop. A sheet with pointer gestures created in a hidden host, such as a closed `<dialog>`, stays through document changes and enters with motion when the host appears.

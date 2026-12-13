@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.1.0-rc.26 — Sheet solto depois de um redimensionamento {#rc-26}
+
+Um sheet na rolagem nativa se mede antes de um arraste com o mouse ser solto, então redimensionar a janela logo antes de soltar não o deixa mais quase fechado. Encontrado pelo teste do sheet em tela cheia da Mavis UI no Chromium do Linux; a 0.1.0-rc.24 e a 0.1.0-rc.25 se comportam da mesma forma.
+
+[Rolagem nativa](./web-native-scrolling#sheet)
+
 ## 0.1.0-rc.25 — Correções de sheets {#rc-25}
 
 Corrige dois problemas de sheets na Web da 0.1.0-rc.24. Um sheet na rolagem nativa volta a dar ao painel a altura da maior parada, então o conteúdo limitado pelo painel com `max-height: 100%` rola dentro dele; quando esse conteúdo cresce, chame `remeasure()` para aumentar uma parada `'content'`. Um sheet com gestos de ponteiro criado em um host oculto, como um `<dialog>` fechado, continua existindo durante mudanças no documento e entra com movimento quando o host aparece.

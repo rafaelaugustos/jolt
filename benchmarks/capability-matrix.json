@@ -1,7 +1,7 @@
 {
   "baseline": {
-    "version": "0.1.0-rc.25",
-    "commit": "08201414385ec4436abd11d42d209ac59c2889f4",
+    "version": "0.1.0-rc.26",
+    "commit": "f092285ba31d4f95f640f6c0651b5838e94489c3",
     "audited": "2026-12-13",
     "scope": "Runtime exports, WebRuntime and native/Web keyframe properties. Type-only exports and nested options still need behavioral conformance; inventory coverage does not prove full parity.",
     "acceptanceScope": "Maintainer selected simulators/emulators only for this delivery on 2026-11-03. The RC.21 AppKit acceptance also used a physical Force Touch trackpad for magnification, rotation and the tactile pulse. RC.22 also covered physical iPhone tilt and Mac trackpad gestures, iOS Simulator VoiceOver, real AppKit and XAML windows, and virtual reorder across Chromium, Firefox and WebKit. RC.23 measured bundle sizes with npm run size:check and stagger startup on a physical iPhone 17 Pro and POCO M3 Pro 5G; its Web and native suites ran in CI. RC.24 measured busy-thread scrolling in Chromium and WebKit, touch prediction on an Android emulator, frame-rate requests on a physical iPhone 17 Pro and interaction graphs on an iOS simulator, an Android emulator and Chromium; physical Android measurements for touch prediction, frame rates and RenderThread paths remain open."

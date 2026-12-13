@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.0-rc.26 (2026-12-13)
+
+- Measure a native-scrolling sheet before a mouse drag releases. A resize the ResizeObserver had not reported yet left the release choosing a stop from the old geometry after the browser had clamped the scroll position, so the sheet settled almost closed; a shifted drag also keeps the position the pointer meant (#668).
+
 ## 0.1.0-rc.25 (2026-12-13)
 
 - Give a native-scrolling sheet's panel the height of its largest stop again. In 0.1.0-rc.24 the panel only had a minimum height, so content limited to it with `max-height: 100%` grew to its natural height and a scrolling body inside it never scrolled. A `'content'` stop measures its content in full, and grows with content bounded by the panel after `remeasure()` (#666).

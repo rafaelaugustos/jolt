@@ -1,5 +1,11 @@
 # Historial de versiones
 
+## 0.1.0-rc.26 — Soltar un sheet después de un cambio de tamaño {#rc-26}
+
+Un sheet sobre el desplazamiento nativo se mide antes de que se suelte un arrastre con el ratón, así que cambiar el tamaño de la ventana justo antes de soltar ya no lo deja casi cerrado. Lo encontró la prueba del sheet a pantalla completa de Mavis UI en Chromium para Linux; 0.1.0-rc.24 y 0.1.0-rc.25 se comportan igual.
+
+[Desplazamiento nativo](./web-native-scrolling#sheet)
+
 ## 0.1.0-rc.25 — Correcciones de sheets {#rc-25}
 
 Corrige dos problemas de los sheets web de 0.1.0-rc.24. Un sheet sobre el desplazamiento nativo vuelve a dar a su panel la altura de su parada más alta, así que el contenido limitado por el panel con `max-height: 100%` se desplaza dentro de él; cuando ese contenido crece, llama a `remeasure()` para agrandar una parada `'content'`. Un sheet con gestos de puntero creado en un host oculto, como un `<dialog>` cerrado, se conserva durante los cambios del documento y entra con movimiento cuando el host aparece.
