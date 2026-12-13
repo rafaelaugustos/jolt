@@ -35,6 +35,7 @@ type Settings = {
   defaultExecution?: boolean
   stageHeight?: string
   hidden?: boolean
+  dialog?: boolean
   fitted?: boolean
 }
 let runtime: WebRuntime = createWebRuntime(document, { reducedMotion: 'never' })
@@ -43,9 +44,21 @@ let sheet: WebBottomSheet | undefined,
   slides: WebCarousel | undefined,
   rows: WebSwipeToDismiss[] = []
 let changes: unknown[] = []
+let dialog: HTMLDialogElement | undefined
 
 function boot(mode: Mode, settings: Settings = {}) {
   runtime.dispose()
+  if (dialog) {
+    dialog.before(stage)
+    dialog.remove()
+    dialog = undefined
+  }
+  if (settings.dialog) {
+    dialog = document.createElement('dialog')
+    dialog.id = 'dialog'
+    stage.before(dialog)
+    dialog.append(stage)
+  }
   runtime = createWebRuntime(document, {
     reducedMotion: settings.reducedMotion ?? 'never',
   })

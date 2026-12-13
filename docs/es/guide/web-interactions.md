@@ -17,7 +17,7 @@ dialog.addEventListener('close', () => open.dispose(), { once: true })
 
 Descendientes ordinarios de ancestros con escala/rotación/zoom siguen necesitando adaptación de coordenadas. Jolt rechaza esos espacios antes de modificar touch-action o adjuntar input. Una raíz transformada dentro del modal afecta la geometría. Mantenga identidad en el transform estático de la superficie arrastrable. Use top layer real o input sin transform; z-index no crea esta frontera.
 
-Cerrar un dialog libera superficies sin caja renderizada. Cancelar/descartar tras cerrarlo es seguro; recree attachments al abrir. Jolt no sustituye selección, foco, Escape, scroll del contenido o navegación. Los fallos preservan esos comportamientos del host. FLIP y geometría del puntero usan la misma frontera.
+Cerrar un dialog libera superficies sin caja renderizada. Cancelar/descartar tras cerrarlo es seguro; recree attachments al abrir. Los [bottom sheets](./web-platforms#sheet) son la excepción: conservan su panel mientras el dialog está cerrado. Jolt no sustituye selección, foco, Escape, scroll del contenido o navegación. Los fallos preservan esos comportamientos del host. FLIP y geometría del puntero usan la misma frontera.
 
 <Clip name="web-lifecycle-overlay-chromium" :width="900" caption="Chromium en macOS arm64: clics reales abren un modal tipo Select dentro de un card con traslación/rotación, arrastran, eligen Porto, reabren y cierran con Escape. Demuestra Jolt, no el componente Mavis." />
 <Clip name="bottom-sheet-ios" caption="Demo NativeScript existente en inglés, simulador iOS 26: arrastre/scroll, crecimiento del contenido, teclado y cierre reales. Referencia nativa, no la corrección Web." />
