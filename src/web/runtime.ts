@@ -1725,10 +1725,7 @@ export class WebRuntime {
       (!names || names.includes(entry.property)) &&
       (options?.layer === undefined || entry.layer === options.layer)
     for (const [target, surface] of this.surfaces)
-      if (
-        [...surface.state.entries.values()].some(matches) &&
-        (!target.isConnected || !target.getClientRects().length)
-      )
+      if ([...surface.state.entries.values()].some(matches) && this.unavailable(target))
         this.release(target)
     for (const entry of [...this.valueTracks.values()])
       if (matches(entry)) this.valueOps!.removeValue(this, entry, false)
@@ -1931,12 +1928,7 @@ export class WebRuntime {
             )
               source.dispose()
           for (const target of [...this.surfaces.keys()])
-            if (
-              !target.isConnected ||
-              target.ownerDocument !== this.document ||
-              !target.getClientRects().length
-            )
-              this.release(target, true)
+            if (this.unavailable(target)) this.release(target, true)
           for (const entries of [...this.interactions.values()])
             for (const refresh of [...entries.values()]) refresh()
           for (const press of this.presses.values()) press.refresh()
@@ -1958,6 +1950,23 @@ export class WebRuntime {
         })
         this.observers.set(root, observer)
       }
+  }
+
+  /**
+   * Detached targets release, and so do mounted targets without a box, unless a
+   * controller registered on the target keeps it and the target itself is still a box.
+   */
+  unavailable(target: HTMLElement) {
+    return (
+      !target.isConnected ||
+      target.ownerDocument !== this.document ||
+      (!target.getClientRects().length &&
+        !(
+          [...(this.interactions.get(target)?.keys() ?? [])].some((resource) =>
+            resource.retainUnrendered?.(),
+          ) && !/^(none|contents)$/.test(this.view.getComputedStyle(target).display)
+        ))
+    )
   }
 
   release(target: HTMLElement, detached = false) {

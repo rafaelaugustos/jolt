@@ -9,6 +9,11 @@ export interface OwnedBinding extends WebBinding {
 export interface WebInteraction {
   /** An explicitly retained renderer may pause through temporary DOM removal. */
   retainDetached?(): boolean
+  /**
+   * A controller whose host can be hidden, such as a closed dialog, keeps its surface
+   * while an ancestor leaves the surface without a box.
+   */
+  retainUnrendered?(): boolean
   readonly disposed: boolean
   readonly paused: boolean
   pause(): void

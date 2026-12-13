@@ -177,11 +177,7 @@ export function unbind(
   selected: ReadonlyMap<string, LiveEntry>,
 ) {
   if (surface.disposed) return
-  if (
-    !surface.target.isConnected ||
-    surface.target.ownerDocument !== runtime.document ||
-    !surface.target.getClientRects().length
-  ) {
+  if (runtime.unavailable(surface.target)) {
     runtime.release(surface.target)
     return
   }
