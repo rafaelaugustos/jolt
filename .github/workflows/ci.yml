@@ -211,9 +211,9 @@ jobs:
               npm run web:proof:typecheck
             test: |
               npm run web:motion-contracts:test -- --shard=2/3
-              npm run web:runtime:test
               npm run web:surfaces:test
               npm run web:proof:test
+              npm run web:runtime:test
           - shard: 3
             typecheck: |
               npm run web:integration:typecheck
@@ -221,19 +221,19 @@ jobs:
               npm run web:core:typecheck
             test: |
               npm run web:motion-contracts:test -- --shard=3/3
-              npm run web:integration:test
               npm run web:effects:test
               npm run web:core:test
+              npm run web:integration:test
           - shard: 4
             typecheck: |
               npm run web:native-scroll:typecheck
               npm run web:press:typecheck
               npm run web:visual:typecheck
             test: |
-              npm run web:native-scroll:test
               npm run web:press:test
               npm run web:visual:test
               npm run web:values:test
+              npm run web:native-scroll:test
           - shard: 5
             typecheck: |
               npm run web:typecheck
