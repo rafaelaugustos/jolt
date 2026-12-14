@@ -5,9 +5,10 @@ import {
   JoltInViewDirective,
   JoltPressDirective,
 } from '@rafaelaugusto/jolt/web/angular'
-import { features, plans } from '../content.js'
+import { copy, features, plans } from '../content.js'
 
 export class App {
+  copy = copy
   features = features
   plans = plans
 }
@@ -21,10 +22,10 @@ Component({
   ],
   template: `<main class="page">
     <header class="hero">
-      <p class="eyebrow" [joltAnimate]="'fadeIn'">Compiled motion · Angular</p>
+      <p class="eyebrow" [joltAnimate]="'fadeIn'">{{ copy.eyebrow }} · Angular</p>
       <h1 [joltAnimate]="'fadeInUp'">Motion that starts with the first paint</h1>
       <p class="lead" [joltAnimate]="['fadeInUp', { delay: 90 }]">
-        Static motion is resolved during the build. The page ships CSS, not animation code.
+        {{ copy.lead }}
       </p>
       <div class="actions" [joltAnimate]="['zoomIn', { delay: 180 }]">
         <button class="primary" [joltHover]="{ scale: 1.05, y: -2 }" [joltPress]="{ scale: 0.94 }">

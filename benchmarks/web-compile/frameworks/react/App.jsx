@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { useAnimate, useHover, useInView, usePress } from '@rafaelaugusto/jolt/web/react'
-import { features, plans } from '../content.js'
+import { copy, features, plans } from '../content.js'
 
 function Feature({ feature, index }) {
   const ref = useRef(null)
@@ -46,12 +46,11 @@ export function App() {
     <main className="page">
       <header className="hero">
         <p ref={eyebrow} className="eyebrow">
-          Compiled motion · React
+          {copy.eyebrow} · React
         </p>
         <h1 ref={title}>Motion that starts with the first paint</h1>
         <p ref={lead} className="lead">
-          Static motion is resolved during the build. The page ships CSS, not animation
-          code.
+          {copy.lead}
         </p>
         <div ref={actions} className="actions">
           <button ref={primary} className="primary">

@@ -1,18 +1,17 @@
 import { For } from 'solid-js'
 import { animate, hover, inView, press } from '@rafaelaugusto/jolt/web/solid'
-import { features, plans } from '../content.js'
+import { copy, features, plans } from '../content.js'
 
 export function App() {
   return (
     <main class="page">
       <header class="hero">
         <p class="eyebrow" use:animate={'fadeIn'}>
-          Compiled motion · Solid
+          {copy.eyebrow} · Solid
         </p>
         <h1 use:animate={'fadeInUp'}>Motion that starts with the first paint</h1>
         <p class="lead" use:animate={['fadeInUp', { delay: 90 }]}>
-          Static motion is resolved during the build. The page ships CSS, not animation
-          code.
+          {copy.lead}
         </p>
         <div class="actions" use:animate={['zoomIn', { delay: 180 }]}>
           <button

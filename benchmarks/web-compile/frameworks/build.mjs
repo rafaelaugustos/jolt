@@ -92,6 +92,7 @@ export async function buildFramework(compiler, name, variant, out, pluginOptions
     base: `/${name}-${variant}/`,
     configFile: false,
     logLevel: 'silent',
+    define: { __VARIANT__: JSON.stringify(variant) },
     resolve: { alias: aliases(join(out, 'angular-adapter.js')), dedupe: shared },
     plugins: [...(variant === 'compiled' ? [wrapped] : []), ...plugins[name]()],
     build: ssr
