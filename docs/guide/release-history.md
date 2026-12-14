@@ -1,5 +1,11 @@
 # Release history
 
+## 0.1.0-rc.28 — Controlled graphs and smaller Web bundles {#rc-28}
+
+Control spring targets from the app and receive release and settle events. Press, values and scroll-linked playback use the Web core. Vite and webpack compile more framework bindings, sequences and scroll timelines. On iOS, drags now count the distance from touch-down.
+
+[Interaction graphs](./interaction-graphs) · [Compiled motion](./compile) · [Web scrolling](./web-native-scrolling)
+
 ## 0.1.0-rc.27 — Sheets in WebKit {#rc-27}
 
 A sheet on native scrolling stays stable in WebKit: content that shrinks no longer raises a ResizeObserver loop error, a quick release right after a window resize no longer reads as a fling that dismisses the sheet, and a row revealed as the sheet opens stays in view. In WebKit, a press on an interaction graph's pan surface no longer starts a native drag after an earlier drag left a text selection. Found by Mavis UI's browser tests in WebKit.

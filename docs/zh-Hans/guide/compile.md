@@ -62,7 +62,7 @@ export default defineConfig({ plugins: [jolt(), vue()] })
 
 ## React、Solid、Svelte 和 Angular {#react-solid-svelte-and-angular}
 
-已包含在下一版本的源码中，尚未发布到 npm 包。
+自 **0.1.0-rc.28** 起可用。
 
 ```ts
 // vite.config.ts
@@ -138,7 +138,7 @@ export const pop = (card: HTMLElement) =>
 
 ## 序列与自定义预设 {#sequences-and-defined-presets}
 
-已包含在下一版本的源码中，尚未发布到 npm 包。
+自 **0.1.0-rc.28** 起可用。
 
 <Clip name="compile-web-sequence" caption="左侧是构建插件编译的两个 sequence() 调用，右侧是在 Web 核心上运行的相同调用，在 macOS 的 Chromium 中录制。重叠、带 stagger 的步骤、与上一步同时开始的步骤，以及模块用 createPreset() 定义的预设，两侧同时开始。" />
 
@@ -168,7 +168,7 @@ export const intro = (logo: HTMLElement, rows: HTMLElement[], badge: HTMLElement
 
 ## 滚动联动动画 {#scroll-linked}
 
-已包含在下一版本的源码中，尚未发布到 npm 包。
+自 **0.1.0-rc.28** 起可用。
 
 <Clip name="compile-web-scroll" caption="同样的 scrollLinked() 调用分别通过 Web 运行时（蓝色）和构建插件编译后（橙色）运行，在 macOS 上的 Chromium 中用真实的鼠标滚轮录制：像素范围、关键帧时间、两个锚点范围和一个滚动容器。" />
 

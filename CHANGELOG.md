@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.1.0-rc.28 (2026-12-14)
+
+- Drive interaction graphs from application state, retain velocity when changing spring targets, and receive release and settle events. Program format 2 adds gesture relations, pointer, pinch and rotation inputs, and accessibility actions. Rebuild native apps with matching binaries. SwiftUI supports the pan and press subset (#687, #691).
+- Use Web press, values and scroll-linked motion without loading the full engine. The gzip fixtures measure 13.3, 20.4 and 18.8 KiB respectively. Call `fullEngine(motion)` before using application layers, paths, gravity or other advanced options if your page previously relied on one of those features to attach it. NativeScript adapters also import less code (#694).
+- Compile static React, Solid, Svelte and Angular motion, sequences, presets and scroll-linked animations with Vite or webpack. Dynamic calls and unsupported scroll timelines retain runtime playback (#690, #696, #697).
+- Let a Web header follow browser scrolling while the main thread is busy. Keep controllers through hidden hosts, fix touch in mobile browsers and import just the scrolling or gesture implementation for sheets that use one mode (#684, #685, #688).
+- Count the full distance from touch-down on iOS while keeping UIKit recognition and release velocity. Keep prediction opt-in and the maximum frame rate as the default. Support the NativeScript compiler on native entries (#693, #689, #695, #686).
+
 ## 0.1.0-rc.27 (2026-12-13)
 
 - Keep native-scrolling sheets stable in WebKit through resizes and reveals (#672). Content that shrinks no longer raises a ResizeObserver loop error: a change in the host still remeasures at once, while a change only in the content remeasures on the next frame. A mouse release right after a resize takes its velocity only from the movement after the change, so the sheet no longer reads the shift as a fling and dismisses itself. A `'content'` stop already held at the full height skips its unbounded measurement, and the `scrollView` keeps its scroll position when the measurement runs, so a row revealed as the sheet opens stays in view. Found by Mavis UI's browser tests in WebKit.

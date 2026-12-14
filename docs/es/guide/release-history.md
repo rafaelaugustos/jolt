@@ -1,5 +1,11 @@
 # Historial de versiones
 
+## 0.1.0-rc.28 — Grafos controlados y paquetes Web más pequeños {#rc-28}
+
+Controla los destinos de los resortes desde la aplicación y recibe eventos al soltar y al llegar al reposo. La respuesta a la pulsación, los valores y la animación ligada al desplazamiento usan el núcleo Web. Vite y webpack compilan más integraciones, secuencias y líneas de tiempo de desplazamiento. En iOS, el arrastre mide la distancia desde el primer contacto.
+
+[Grafos de interacción](./interaction-graphs) · [Movimiento compilado](./compile) · [Desplazamiento Web](./web-native-scrolling)
+
 ## 0.1.0-rc.27 — Sheets en WebKit {#rc-27}
 
 Un sheet sobre el desplazamiento nativo se mantiene estable en WebKit: el contenido que se encoge ya no provoca un error de bucle del ResizeObserver, soltar justo después de cambiar el tamaño de la ventana ya no se interpreta como un lanzamiento que descarta el sheet, y una fila revelada al abrirse el sheet sigue a la vista. En WebKit, pulsar la superficie de arrastre de un grafo de interacción ya no inicia un arrastre nativo después de que un arrastre anterior dejara texto seleccionado. Lo encontraron las pruebas de navegador de Mavis UI en WebKit.

@@ -107,7 +107,7 @@ Consumidores de tarball validados: React 19.3.1 com Strict Mode, Angular 22.2.4 
 
 ## Hover e in view
 
-Disponível no código-fonte da próxima versão. Ainda não está em um pacote publicado.
+Disponível desde a **0.1.0-rc.28**.
 
 ```tsx
 // React

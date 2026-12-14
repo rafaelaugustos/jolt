@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.1.0-rc.28 — Grafos controlados e pacotes Web menores {#rc-28}
+
+Controle os destinos das molas pelo app e receba eventos de soltura e repouso. A resposta ao toque, os valores e a animação vinculada à rolagem usam o núcleo Web. Vite e webpack compilam mais integrações, sequências e linhas do tempo de rolagem. No iOS, o arraste passa a contar a distância desde o primeiro toque.
+
+[Grafos de interação](./interaction-graphs) · [Movimento compilado](./compile) · [Rolagem na Web](./web-native-scrolling)
+
 ## 0.1.0-rc.27 — Sheets no WebKit {#rc-27}
 
 Um sheet na rolagem nativa fica estável no WebKit: um conteúdo que encolhe não gera mais um erro de loop do ResizeObserver, soltar o arraste logo depois de redimensionar a janela não é mais lido como um lançamento que dispensa o sheet, e uma linha revelada quando o sheet abre continua visível. No WebKit, tocar na superfície de pan de um interaction graph não inicia mais um arraste nativo depois que um arraste anterior deixou texto selecionado. Encontrado pelos testes de navegador da Mavis UI no WebKit.

@@ -36,7 +36,7 @@ RC.12 añade [presencia del puntero, propiedades coordinadas, actividad del rend
 
 La aceptación con punteros físicos y el interruptor de silencio del iPhone siguen pendientes. #415 ahora utiliza mediciones emuladas aprobadas del coste del inspector; el teléfono antiguo sigue siendo evidencia histórica de compatibilidad. Latencia/PSS (#405, #406) siguen como deuda técnica. Los resultados no demuestran superioridad de rendimiento ni reproducción durante bloqueos de JavaScript.
 
-**Versión actual: 0.1.0-rc.27.** Incluye [adaptadores nativos](./frameworks), [fuentes adicionales de sensores](./device-sensors#vector-sources), [correcciones del teclado móvil](./mobile-web), [scroll Web relativo al elemento](./web-support#element-range), [entradas de shaders y vídeo local en iOS](./image-effects) y [mejoras de reproducción Android](./android-performance). [Instala paquetes de la misma versión](./install) y recompila las apps nativas.
+**Versión actual: 0.1.0-rc.28.** Incluye [adaptadores nativos](./frameworks), [fuentes adicionales de sensores](./device-sensors#vector-sources), [correcciones del teclado móvil](./mobile-web), [scroll Web relativo al elemento](./web-support#element-range), [entradas de shaders y vídeo local en iOS](./image-effects) y [mejoras de reproducción Android](./android-performance). [Instala paquetes de la misma versión](./install) y recompila las apps nativas.
 
 **Novedades de RC.10:** [degradados, carga y texto Web](./web-effects), [partículas, blur, formas y efectos de imagen](./web-surfaces), [teclado, paneles, navegación, física e iconos](./web-platforms), [gravedad, haptics, sensores, glass y retorno a miniaturas por clave](./web-parity), además de [headers de Core ScrollView nativo](./scroll-header#retained-scrollview) y [reordenación de filas montadas](./reorder#retained-rows). Recompila las aplicaciones nativas. La adopción en Mavis sigue separada.
 
@@ -48,7 +48,7 @@ La aceptación con punteros físicos y el interruptor de silencio del iPhone sig
 
 **Desde RC.7:** [colores, bordes, pintura continua, tamaño real, FLIP y escenas con seek](./web-visual) amplían este runtime. La paridad completa continúa en [#236](https://github.com/rafaelaugustos/jolt/issues/236).
 
-**Esta guía cubre la versión 0.1.0-rc.27.** Las funciones nativas mantienen sus límites documentados mientras continúa la validación estable. Desde 0.1.0-rc.19, las entradas Web ya no son experimentales y tienen el mismo estado de versión candidata que las entradas nativas; publicarlas no completa la integración Mavis ni establece paridad de todas las APIs entre native y Web.
+**Esta guía cubre la versión 0.1.0-rc.28.** Las funciones nativas mantienen sus límites documentados mientras continúa la validación estable. Desde 0.1.0-rc.19, las entradas Web ya no son experimentales y tienen el mismo estado de versión candidata que las entradas nativas; publicarlas no completa la integración Mavis ni establece paridad de todas las APIs entre native y Web.
 
 RC.6 incluye [movimiento continuo Web](./web-dynamic), con valores, followers y drag/snap, además de [mapeos numéricos, geometría y scroll vertical](./web-support).
 

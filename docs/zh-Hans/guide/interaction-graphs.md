@@ -2,7 +2,7 @@
 
 交互图把手势描述为数据：输入驱动值，值驱动视图属性，只有你声明的事件才会回到你的代码。`interaction()` 把动效文档中的一个交互编译成紧凑的程序，并交给每个平台各自的执行器。iOS 在 display link 上用 Objective-C 运行它，Android 在 Choreographer 上用 Java 运行它，Web 在运行时的帧循环中运行它。触摸输入、弹簧、松手速度、吸附点、边界、映射和绑定都留在执行器中；不会每帧调用 JavaScript。
 
-自 **0.1.0-rc.24** 起可用，由 #636 跟踪。由应用设置的目标、松手与静止事件、捏合、旋转与指针输入、手势关系、`panFromPress` 以及无障碍操作（#671，程序格式 2）已在源码中，尚未包含在已发布的版本里。现有的 `press()`、`drag()`、`gestures()` 和 `bottomSheet()` API 保持不变；参见[从会话 API 迁移](#migration)。
+自 **0.1.0-rc.24** 起可用，由 #636 跟踪。由应用设置的目标、松手与静止事件、捏合、旋转与指针输入、手势关系、`panFromPress` 以及无障碍操作（#671，程序格式 2）自 **0.1.0-rc.28** 起可用。现有的 `press()`、`drag()`、`gestures()` 和 `bottomSheet()` API 保持不变；参见[从会话 API 迁移](#migration)。
 
 ## 描述交互 {#document}
 
