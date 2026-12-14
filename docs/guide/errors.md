@@ -728,6 +728,7 @@ Development builds throw the full message below. Production builds drop the text
 | <span id="jgw84ku">JGW84KU</span> | Drag bounds must have finite left/right/top/bottom edges. |
 | <span id="jgx0vt3">JGX0VT3</span> | Live paint needs rebuilt Jolt native classes. |
 | <span id="jgxucib">JGXUCIB</span> | Rig parts must use distinct views. |
+| <span id="jgxwq43">JGXWQ43</span> | Hover requires values. |
 | <span id="jgy5ma3">JGY5MA3</span> | pointerFollow requires one input region. |
 | <span id="jgz59m6">JGZ59M6</span> | Expected finite scroll keyframes. |
 | <span id="jgzmll9">JGZMLL9</span> | Expected … point. |
