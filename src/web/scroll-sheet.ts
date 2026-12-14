@@ -122,8 +122,12 @@ export function createScrollSheet(
   const program = new ProgramScroll(axis, () => {
     if (!mouse?.active && !held) land()
   })
+  const shown = () => scroller.getClientRects().length > 0
   let ended = false,
     held = false,
+    boxed = shown(),
+    entering = false,
+    frame = 0,
     point: SheetSnap | null = null,
     wasOpen = false,
     closeCause: SheetChangeCause = 'program',
@@ -178,11 +182,21 @@ export function createScrollSheet(
       ? 0
       : geometry.closedY - geometry.stops.find((stop) => stop.point === next)!.y
   const ordered = () => [...geometry.stops].sort((a, b) => a.height - b.height)
+  /** A hidden host has no scroll offset; the sheet rests where its calls left it. */
   const visible = () =>
     Math.max(
       0,
-      Math.min(geometry.height, axis.read() - (geometry.closedY - geometry.height)),
+      Math.min(
+        geometry.height,
+        (boxed ? axis.read() : entering ? 0 : offsetOf(point)) -
+          (geometry.closedY - geometry.height),
+      ),
     )
+  const later = () =>
+    (frame ||= view.requestAnimationFrame(() => {
+      frame = 0
+      remeasure()
+    }))
   const attr = (name: string, value: string) => {
     attributes.get(name)?.()
     attributes.set(name, ownAttribute(options.handle, name, value))
@@ -284,6 +298,10 @@ export function createScrollSheet(
     point = next
     if (changed) callback(() => options.onChange?.(next, cause))
   }
+  /**
+   * Without a box, as in a closed dialog, the host cannot scroll: calls take effect at
+   * once, and an opening sheet enters once the host appears.
+   */
   const move = (
     next: SheetSnap | null,
     cause: SheetChangeCause,
@@ -291,16 +309,29 @@ export function createScrollSheet(
     resume?: () => void,
   ) => {
     if (ended) return
+    const opening = next !== null && (point === null || entering)
+    if (shown() !== boxed) remeasure()
+    if (ended) return
     if (next !== null && !geometry.stops.some((stop) => stop.point === next))
       throw new RangeError('Unknown sheet snap point.')
-    const entering = next !== null && point === null
     select(next, cause)
     endWheel()
     const offset = offsetOf(next)
-    display(next === null ? 0 : geometry.height - (geometry.closedY - offset))
+    if (!boxed) entering = opening
+    display(
+      !boxed
+        ? visible()
+        : next === null
+          ? 0
+          : geometry.height - (geometry.closedY - offset),
+    )
     if (held) return resume?.()
+    if (!boxed) {
+      resume?.()
+      return settled()
+    }
     const instant = immediate || host.reduced()
-    if (!program.to(offset, instant ? 'instant' : 'smooth', resume, entering)) settled()
+    if (!program.to(offset, instant ? 'instant' : 'smooth', resume, opening)) settled()
   }
   /**
    * The stop nearest to where a recent wheel took the sheet, as a drag released without
@@ -374,15 +405,41 @@ export function createScrollSheet(
       dispose()
       return
     }
+    if (!shown()) {
+      if (boxed) {
+        boxed = false
+        endWheel()
+        program.finish()
+        settled()
+        later()
+      }
+      return
+    }
+    /**
+     * The browser restores or re-snaps the offset of a host that appears, so the sheet
+     * writes its own before the first frame and enters from there.
+     */
+    const appeared = !boxed
+    boxed = true
     const next = measure()
-    const changed = JSON.stringify(next) !== JSON.stringify(geometry)
+    const changed = appeared || JSON.stringify(next) !== JSON.stringify(geometry)
     const before = offsetOf(point)
     geometry = next
     spoken.reset()
     if (changed) {
       layout()
       const offset = offsetOf(point)
-      if (mouse?.active) mouse.shift(offset - before)
+      if (appeared) {
+        const enter = entering
+        entering = false
+        axis.write(enter ? 0 : offset)
+        if (
+          enter &&
+          !held &&
+          !program.to(offset, host.reduced() ? 'instant' : 'smooth', undefined, true)
+        )
+          settled()
+      } else if (mouse?.active) mouse.shift(offset - before)
       else if (!held && !program.retarget(offset)) axis.write(offset)
     }
     display()
@@ -511,6 +568,8 @@ export function createScrollSheet(
     off.push(
       observeSnaps(scroller, {
         change: (target) => {
+          // A host shown again in the task that hid it reports the offset the browser restored.
+          if (!boxed) remeasure()
           const index = markers!.indexOf(target)
           if (
             index >= 0 &&
@@ -522,6 +581,7 @@ export function createScrollSheet(
             arrive(offsets[index]!.point)
         },
         end: () => {
+          if (!boxed) remeasure()
           if (!mouse?.active && !held && program.ended()) land()
         },
       }),
@@ -602,14 +662,9 @@ export function createScrollSheet(
      * The panel's new height can resize the content again, inside the observation that
      * reported it, so a content change remeasures on the next frame.
      */
-    let frame = 0
     const observer = new view.ResizeObserver((entries) => {
       if (entries.some((entry) => entry.target === scroller)) remeasure()
-      else
-        frame ||= view.requestAnimationFrame(() => {
-          frame = 0
-          remeasure()
-        })
+      else later()
     })
     observer.observe(scroller)
     if (options.content) observer.observe(options.content)
