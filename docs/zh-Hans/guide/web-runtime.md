@@ -51,7 +51,7 @@ motion.dispose()
 
 ## 核心与功能入口 {#feature-entries}
 
-`createWebRuntime()` 返回核心：`animate`、`set`、`stop`、`scope`、`configure`、`definePreset`、`release`、`dispose`、`refresh`、`observeGeometry`、`reducedMotion` 和 `onReducedMotion`。同一入口还导出 `sequence(motion, steps)`。核心把每次调用转换为可移植的运动描述，并用 WAAPI 和 `linear()` 缓动播放，没有帧循环。一次 `animate()` 调用打包后为 9.8 KB gzip，完整引擎为 30.8 KB，而运行时包含全部功能时为 134 KB。其他功能都是各自入口中的函数（见 [API 参考](./api#entries)），第一个参数是运行时或作用域。每个函数也位于独立的模块中，因此在代码分割的应用里，只调用 `scrollLinked` 的页面不会加载 `drag` 或其他手势函数，即使另一个页面用到了它们。作用域仍然拥有它创建的资源。
+`createWebRuntime()` 返回核心：`animate`、`set`、`stop`、`scope`、`configure`、`definePreset`、`release`、`dispose`、`refresh`、`observeGeometry`、`reducedMotion` 和 `onReducedMotion`。同一入口还导出 `sequence(motion, steps)`。核心把每次调用转换为可移植的运动描述，并用 WAAPI 和 `linear()` 缓动播放，没有帧循环。一次 `animate()` 调用打包后为 10.1 KB gzip，完整引擎为 30.8 KB，而运行时包含全部功能时为 134 KB。其他功能都是各自入口中的函数（见 [API 参考](./api#entries)），第一个参数是运行时或作用域。每个函数也位于独立的模块中，因此在代码分割的应用里，只调用 `scrollLinked` 的页面不会加载 `drag` 或其他手势函数，即使另一个页面用到了它们。作用域仍然拥有它创建的资源。
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
@@ -67,11 +67,28 @@ motion.scope((scope) => {
 })
 ```
 
+按压反馈、运动值、绑定和滚动联动也在核心上运行：`press`、`motionValue`、`springValue`、`bind`、`scrollValue`、`scrollLinked` 以及对运动值调用 `animate()` 都不会引入完整引擎。绑定通过同一个播放器写入；浏览器支持 CSS 滚动时间线时，滚动联动绑定会在其上播放。`benchmarks/size/fixtures` 中的体积 fixture 用 `npm run size:check` 测量每种用法，单位为 KB gzip。此前，按压、数值和滚动都会引入完整引擎：
+
+| 用法                                             | Fixture                |    现在 |    之前 |
+| ------------------------------------------------ | ---------------------- | ------: | ------: |
+| 一次 `animate()` 调用                            | `web-animate`          | 10.1 KB |  9.9 KB |
+| `press(motion, button, { scale: 0.96 })`         | `web-press`            | 13.3 KB | 40.3 KB |
+| `motionValue`、`springValue` 和 `bind`           | `web-values`           | 20.4 KB | 43.1 KB |
+| 一个 `scrollLinked` 进度条                       | `web-scroll`           | 18.8 KB | 45.6 KB |
+| 代码分割页面中的一个 `scrollLinked` 进度条       | `scroll-linked` chunk  | 24.9 KB | 47.1 KB |
+| 通过 `usePress`/`useMotion` 使用按压、数值和滚动 | `web-react-features`   | 28.3 KB | 50.3 KB |
+| 通过 `useWebMotion().use()` 使用相同功能         | `web-vue-features`     | 28.9 KB | 50.9 KB |
+| 通过 Svelte action 使用相同功能                  | `web-svelte-features`  | 28.2 KB | 50.2 KB |
+| 通过 Solid 指令使用相同功能                      | `web-solid-features`   | 28.4 KB | 50.3 KB |
+| 通过 `joltPress` 和 `joltMotion` 使用相同功能    | `web-angular-features` | 29.6 KB | 51.5 KB |
+
+核心本身增加了约 0.2 KB，用于把按压反馈作为私有图层播放，并写入绑定的数值。
+
 ### 完整引擎 {#full-engine}
 
-运行时或其作用域首次使用某个功能入口时，会引入完整引擎，运行时随后在引擎上继续运行。正在运动的元素从当前值继续：弹簧保留速度，tween 在剩余时间内缓出，循环开始新的周期，待执行的延迟保留剩余部分。句柄、preset、作用域和几何观察都会迁移，因此为核心编写的代码无需修改。
+第一个需要完整引擎的入口会引入它，运行时随后在引擎上继续运行。`press`、数值和滚动联动不会引入；`playbackProgress`、`scrollHeader`、`timeline`、手势、布局和其他入口会引入。正在运动的元素从当前值继续：弹簧保留速度，tween 在剩余时间内缓出，循环开始新的周期，待执行的延迟保留剩余部分。句柄、preset、作用域和几何观察都会迁移，因此为核心编写的代码无需修改。按压反馈、绑定和滚动链接会随其元素迁移到引擎。运动值会继续在核心上播放，直到引擎通过 `fullEngine()` 或某个自行驱动数值动画的功能安装数值播放，随后带着原有速度在引擎上继续。
 
-引擎还能播放核心不包含的内容：[图层](./layers)、运动路径与路径变形、重力、阴影、椭圆圆角半径、`repeatDelay`、触觉反馈以及 `animate()` 中的运动值。在核心上使用这些选项会抛出提及 `fullEngine()` 的错误。没有其他入口引入引擎时，可以自行引入：
+引擎还能播放核心不包含的内容：元素上的[图层](./layers)、运动路径与路径变形、重力、阴影、椭圆圆角半径、`repeatDelay` 和触觉反馈，以及运动值上的重力、`repeatDelay`、`easeTrack`、`acceleration` 和 `restitution`。在核心上使用这些选项会抛出提及 `fullEngine()` 的错误，在 `press()`、数值或滚动链接之后也是如此，因为它们不会引入引擎。没有其他入口引入引擎时，可以自行引入：
 
 ```ts
 import { fullEngine } from '@rafaelaugusto/jolt/web/engine'
@@ -80,13 +97,13 @@ fullEngine(motion)
 motion.animate(card, { scale: 0.96 }, { layer: 'press', duration: 120 })
 ```
 
-使用功能入口的页面会同时包含两者：核心在引擎之上增加约 7 KB gzip。
+使用需要引擎的入口的页面会同时包含两者：核心在引擎之上增加约 7 KB gzip。`fullEngine()` 还会安装数值播放，因此 `@rafaelaugusto/jolt/web/engine` 打包后为 33.1 KB，此前为 31.6 KB。
 
 ### 升级 {#upgrading}
 
 把每个方法调用改为对应函数：`motion.reorder(list, options)` 改为 `reorder(motion, list, options)`，`scope.drag(card)` 改为 `drag(scope, card)`。框架适配器保留 `animate`、`press` 及其指令。Vue 的 `useWebMotion()` 助手去掉了 `press`、`animateSize` 和 `animateLayout`；改为把 `motion.scope()` 传给这些函数：`press(motion.scope(), el, { scale: 0.96 })`。
 
-`motion.sequence(steps)` 改为来自 `@rafaelaugusto/jolt/web` 的 `sequence(motion, steps)`，`motion.timeline(steps)` 改为来自 `@rafaelaugusto/jolt/web/timeline` 的 `timeline(motion, steps)`；作用域同样作为第一个参数传入。使用图层、运动路径、重力、阴影或 `repeatDelay` 的调用需要先调用 `fullEngine(motion)`，除非其他功能入口已经引入了引擎。
+`motion.sequence(steps)` 改为来自 `@rafaelaugusto/jolt/web` 的 `sequence(motion, steps)`，`motion.timeline(steps)` 改为来自 `@rafaelaugusto/jolt/web/timeline` 的 `timeline(motion, steps)`；作用域同样作为第一个参数传入。使用图层、运动路径、重力、阴影或 `repeatDelay` 的调用需要先调用 `fullEngine(motion)`，除非某个需要引擎的入口已经引入了引擎。`press()`、数值和滚动链接不再引入引擎：依赖它们来使用图层或路径的页面需要调用 `fullEngine(motion)`。
 
 当打包工具把 `process.env.NODE_ENV` 定义为 `"production"` 时，生产构建还会去掉校验消息，只抛出简短的[错误代码](./errors)。
 

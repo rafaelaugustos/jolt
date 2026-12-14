@@ -136,6 +136,21 @@ animate(card, { borderRadius: 24 }, { haptic: 'light' })
 
 一次 `animate()` 调用打包后在 iOS 上为 18.5 KB gzip，在 Android 上为 17.2 KB，此前为 30.2 KB；完整引擎另增约 9 KB。NativeScript 的打包器会定义 `__ANDROID__`，从而把另一个平台的驱动排除在构建之外。未定义它的打包器会保留两个驱动：21.6 KB。
 
+`press()`、运动值和滚动联动同样无需完整引擎。`benchmarks/size/fixtures` 中的体积 fixture 用 `npm run size:check` 测量每种用法，单位为 KB gzip，依次为 iOS、Android 以及保留两个驱动的构建。框架适配器过去通过私有运动作用域引用了所有功能的代码，又通过一次类型检查引用了数值模块，因此只用一次按压的组件也要为全部功能付出体积：
+
+| 用法                                           | Fixture                |               现在 |               之前 |
+| ---------------------------------------------- | ---------------------- | -----------------: | -----------------: |
+| `press(button, { scale: 0.96 })`               | `native-press`         | 20.4 / 19.4 / 23.8 | 20.4 / 19.4 / 23.8 |
+| `motionValue`、`springValue` 和 `bind`         | `native-values`        | 28.9 / 27.9 / 32.3 | 28.8 / 27.9 / 32.2 |
+| 一个 `scrollLinked` 进度条                     | `native-scroll`        | 33.5 / 32.6 / 36.9 | 33.5 / 32.6 / 36.9 |
+| 来自 `@rafaelaugusto/jolt/vue` 的 `v-press`    | `native-vue-press`     |               24.1 |               59.1 |
+| `useMotionValue` 和 `useBinding`               | `native-vue-values`    |               32.6 |               61.7 |
+| `useScrollValue` 和 `useBinding`               | `native-vue-scroll`    |               33.5 |               62.8 |
+| 来自 `@rafaelaugusto/jolt/react` 的 `usePress` | `native-react-press`   |               25.0 |               58.5 |
+| Svelte 的 `press` action                       | `native-svelte-press`  |               24.8 |               58.3 |
+| Solid 的 `press` 指令                          | `native-solid-press`   |               24.9 |               58.5 |
+| `JoltPressDirective`                           | `native-angular-press` |               25.9 |               59.3 |
+
 ### 升级 {#upgrading}
 
 使用分层、`path`、`haptic` 选项或装饰属性的应用，把上面两行加到启动代码中，例如 `app.ts`。其他无需改动。

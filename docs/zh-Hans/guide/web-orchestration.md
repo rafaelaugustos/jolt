@@ -4,7 +4,7 @@
 
 ## 数值与播放进度 {#values}
 
-`animate(value, destinationOrKeyframes, transition)` 接受同一上下文的可变数值。`null` 读取当前通道。替换继承位置与速度；命名数值层以加法叠加，即使该数值绑定到缩放也一样。完成的层保留终值；停止该层会移除其贡献。`set(value, number)` 清除播放和所有层，`stop(value)` 保留合成值。派生值或其他上下文的值会在改变所有权之前被拒绝。
+`animate(value, destinationOrKeyframes, transition)` 接受同一上下文的可变数值。在[完整引擎](./web-runtime#full-engine)安装数值播放之前，它在核心上播放；重力、`repeatDelay`、`easeTrack`、`acceleration` 和 `restitution` 需要 `fullEngine(motion)`。`null` 读取当前通道。替换继承位置与速度；命名数值层以加法叠加，即使该数值绑定到缩放也一样。完成的层保留终值；停止该层会移除其贡献。`set(value, number)` 清除播放和所有层，`stop(value)` 保留合成值。派生值或其他上下文的值会在改变所有权之前被拒绝。
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'

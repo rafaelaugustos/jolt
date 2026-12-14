@@ -4,7 +4,7 @@ Adiciones disponibles desde **0.1.0-rc.8**, seguidas en #327–#333. Usan las mi
 
 ## Valores y progreso {#values}
 
-`animate(value, destinoOFotogramas, transición)` acepta un valor numérico mutable del mismo contexto. `null` lee el canal actual. La sustitución hereda posición y velocidad; las capas escalares se suman, incluso al alimentar escala. Una capa terminada conserva su destino; detenerla elimina su contribución. `set(value, número)` elimina reproducción y capas; `stop(value)` conserva el valor combinado. Los valores derivados o de otro contexto se rechazan antes de cambiar la propiedad del movimiento.
+`animate(value, destinoOFotogramas, transición)` acepta un valor numérico mutable del mismo contexto. Se reproduce en el núcleo hasta que el [motor completo](./web-runtime#full-engine) instala su reproducción de valores; gravedad, `repeatDelay`, `easeTrack`, `acceleration` y `restitution` necesitan `fullEngine(motion)`. `null` lee el canal actual. La sustitución hereda posición y velocidad; las capas escalares se suman, incluso al alimentar escala. Una capa terminada conserva su destino; detenerla elimina su contribución. `set(value, número)` elimina reproducción y capas; `stop(value)` conserva el valor combinado. Los valores derivados o de otro contexto se rechazan antes de cambiar la propiedad del movimiento.
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'

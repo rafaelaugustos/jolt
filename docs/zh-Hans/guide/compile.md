@@ -71,7 +71,7 @@ export const pop = (card: HTMLElement) =>
   motion.animate(card, { scale: [0.9, 1], opacity: [0, 1] }, 'snappy')
 ```
 
-当模块中某个运行时的所有用法都是参数为字面量、起始值明确的 `animate()` 调用时，插件会把该运行时替换为编译版本。每个调用随后用 `element.animate()` 播放捕获的效果，模块不再导入运行时。只要运行时还有其他用法，例如 `motion.animate(card, { x: offset })` 或把 `motion` 传到别处，它的所有调用都继续使用运行时。体积测试覆盖了两种情况：两个编译后的调用连同关键帧为 2.4 KB gzip，而在运行时上播放相同调用的测试为 9.8 KB。
+当模块中某个运行时的所有用法都是参数为字面量、起始值明确的 `animate()` 调用时，插件会把该运行时替换为编译版本。每个调用随后用 `element.animate()` 播放捕获的效果，模块不再导入运行时。只要运行时还有其他用法，例如 `motion.animate(card, { x: offset })` 或把 `motion` 传到别处，它的所有调用都继续使用运行时。体积测试覆盖了两种情况：两个编译后的调用连同关键帧为 2.4 KB gzip，而在运行时上播放相同调用的测试为 10.1 KB。
 
 编译后的调用返回相同形式的句柄。动画完成时 `finished` 解析为 `true`；被停止或其属性被另一个编译调用接管时解析为 `false`。`pause()`、`play()`、`progress` 和 `stop(properties)` 的行为与运行时一致。
 

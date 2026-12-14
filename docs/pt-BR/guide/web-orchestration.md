@@ -4,7 +4,7 @@ Adições disponíveis desde a **0.1.0-rc.8**, acompanhadas pelas #327–#333. E
 
 ## Valores e progresso do playback {#values}
 
-`animate(value, destinoOuKeyframes, transição)` aceita um valor numérico mutável do mesmo contexto. `null` lê o canal atual. A substituição herda posição e velocidade; layers escalares nomeados somam suas contribuições, inclusive quando o valor alimenta escala. Um layer concluído mantém o destino; pará-lo remove sua contribuição. `set(value, número)` limpa playback e layers. `stop(value)` mantém o valor combinado. Valores derivados ou de outro contexto são rejeitados antes da troca de ownership.
+`animate(value, destinoOuKeyframes, transição)` aceita um valor numérico mutável do mesmo contexto. Ele toca no núcleo até o [motor completo](./web-runtime#full-engine) instalar sua reprodução de valores; gravidade, `repeatDelay`, `easeTrack`, `acceleration` e `restitution` precisam de `fullEngine(motion)`. `null` lê o canal atual. A substituição herda posição e velocidade; layers escalares nomeados somam suas contribuições, inclusive quando o valor alimenta escala. Um layer concluído mantém o destino; pará-lo remove sua contribuição. `set(value, número)` limpa playback e layers. `stop(value)` mantém o valor combinado. Valores derivados ou de outro contexto são rejeitados antes da troca de ownership.
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'

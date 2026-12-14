@@ -71,7 +71,7 @@ export const pop = (card: HTMLElement) =>
   motion.animate(card, { scale: [0.9, 1], opacity: [0, 1] }, 'snappy')
 ```
 
-Quando todo uso de um runtime em um módulo é uma chamada de `animate()` com argumentos literais e valores iniciais explícitos, o plugin troca o runtime por um compilado. Cada chamada passa a tocar os efeitos capturados com `element.animate()`, e o módulo deixa de importar o runtime. Um runtime com qualquer outro uso, como `motion.animate(card, { x: offset })` ou passar `motion` adiante, mantém o runtime para todas as suas chamadas. As fixtures de tamanho medem os dois casos: duas chamadas compiladas ocupam 2,4 KB gzip incluindo seus keyframes, enquanto as fixtures que tocam as mesmas chamadas no runtime medem 9,8 KB.
+Quando todo uso de um runtime em um módulo é uma chamada de `animate()` com argumentos literais e valores iniciais explícitos, o plugin troca o runtime por um compilado. Cada chamada passa a tocar os efeitos capturados com `element.animate()`, e o módulo deixa de importar o runtime. Um runtime com qualquer outro uso, como `motion.animate(card, { x: offset })` ou passar `motion` adiante, mantém o runtime para todas as suas chamadas. As fixtures de tamanho medem os dois casos: duas chamadas compiladas ocupam 2,4 KB gzip incluindo seus keyframes, enquanto as fixtures que tocam as mesmas chamadas no runtime medem 10,1 KB.
 
 Uma chamada compilada devolve o mesmo formato de handle. `finished` resolve como `true` quando o movimento termina e como `false` quando ele é parado ou outra chamada compilada assume uma de suas propriedades. `pause()`, `play()`, `progress` e `stop(properties)` se comportam como no runtime.
 
