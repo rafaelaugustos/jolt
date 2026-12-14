@@ -117,6 +117,11 @@ interface Owner {
 }
 
 const owners = new WeakMap<Element, Map<string, Owner>>()
+/** An element's own inline transform before compiled motion wrote its final pose there. */
+const inline = new WeakMap<HTMLElement, string>()
+const keep = (element: HTMLElement) => {
+  if (!inline.has(element)) inline.set(element, element.style.transform)
+}
 const identity =
   /^translate\(0px, 0px\) rotate\(0deg\)( rotateY\(0deg\) rotateX\(0deg\))? scale\(1, 1\)$/
 const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
@@ -200,6 +205,8 @@ export function play(
     if (!map) owners.set(element, (map = new Map()))
     for (const effect of effects) {
       map.get(effect.group)?.play.interrupt(map.get(effect.group)!.animation)
+      if (effect.group === 'transform' && inline.has(element))
+        element.style.transform = inline.get(element)!
       const animation = element.animate(
         effect.keyframes.map(({ value, offset, easing }) => ({
           [effect.group]: value,
@@ -226,8 +233,12 @@ export function play(
           if (!running.has(animation)) return
           release(animation)
           const value = last(effect)
-          if (effect.group !== 'transform' || !identity.test(value))
+          if (effect.group !== 'transform')
             element.style.setProperty(kebab(effect.group), value)
+          else if (!identity.test(value)) {
+            keep(element)
+            element.style.transform = value
+          }
           animation.cancel()
           settle()
         },
@@ -267,8 +278,9 @@ export function play(
     },
     stop(properties) {
       const groups = properties && new Set(properties.map(groupOf))
-      for (const [animation, { effect }] of [...running])
+      for (const [animation, { element, effect }] of [...running])
         if (!groups || groups.has(effect.group)) {
+          if (effect.group === 'transform') keep(element)
           animation.commitStyles()
           self.interrupt(animation)
         }
