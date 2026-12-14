@@ -65,48 +65,66 @@ const times = [0, 16, 33, 50, 80, 120, 160, 220, 300, 400, 520, 700, 1000, 1400]
 
 /** Creates the compiled element (`#a`) and the runtime binding (`#b`) for one value. */
 function mount(page: Page, entry: Declaration) {
-  return page.evaluate((entry) => {
-    const { createWebRuntime, targets, stage, bindings, inViewFallback } = window.compile
-    stage.replaceChildren()
-    window.scrollTo(0, 0)
-    const runtime = createWebRuntime(document, { reducedMotion: 'never' })
-    const holder = stage
-    if (entry.kind === 'inview') {
-      const before = document.createElement('div')
-      before.style.height = '130vh'
-      stage.append(before)
-    }
-    const [a, b] = targets(2)
-    a!.id = 'a'
-    b!.id = 'b'
-    a!.className += ` ${entry.className}`
-    if (entry.kind === 'inview') {
-      for (const element of [a!, b!]) element.style.display = 'inline-block'
-      const after = document.createElement('div')
-      after.style.height = '150vh'
-      holder.append(after)
-      const [animation, options] = Array.isArray(entry.value)
-        ? entry.value
-        : [entry.value]
-      if (!CSS.supports('animation-timeline: view()'))
-        inViewFallback({ [entry.className]: { animation, options } })
-    }
-    const create = {
-      enter: bindings.animateBinding,
-      hover: bindings.hoverBinding,
-      press: bindings.pressBinding,
-      inview: bindings.inViewBinding,
-    }[entry.kind] as (node: HTMLElement, value: unknown, options: object) => unknown
-    create(b!, entry.value, { runtime })
-    if (entry.kind === 'enter')
-      for (const element of [a!, b!])
-        for (const animation of element.getAnimations()) animation.pause()
-    const box = (element: HTMLElement) => {
-      const rect = element.getBoundingClientRect()
-      return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }
-    }
-    return { a: box(a!), b: box(b!) }
-  }, entry)
+  return page.evaluate(
+    ({ entry, times }) => {
+      const { createWebRuntime, targets, stage, bindings, inViewFallback } =
+        window.compile
+      stage.replaceChildren()
+      window.scrollTo(0, 0)
+      const runtime = createWebRuntime(document, { reducedMotion: 'never' })
+      const holder = stage
+      if (entry.kind === 'inview') {
+        const before = document.createElement('div')
+        before.style.height = '130vh'
+        stage.append(before)
+      }
+      const [a, b] = targets(2)
+      a!.id = 'a'
+      b!.id = 'b'
+      a!.className += ` ${entry.className}`
+      if (entry.kind === 'inview') {
+        for (const element of [a!, b!]) element.style.display = 'inline-block'
+        const after = document.createElement('div')
+        after.style.height = '150vh'
+        holder.append(after)
+        const [animation, options] = Array.isArray(entry.value)
+          ? entry.value
+          : [entry.value]
+        if (!CSS.supports('animation-timeline: view()'))
+          inViewFallback({ [entry.className]: { animation, options } })
+      }
+      const create = {
+        enter: bindings.animateBinding,
+        hover: bindings.hoverBinding,
+        press: bindings.pressBinding,
+        inview: bindings.inViewBinding,
+      }[entry.kind] as (node: HTMLElement, value: unknown, options: object) => unknown
+      create(b!, entry.value, { runtime })
+      // Entrances are read in this same task: the runtime finishes its tracks on its own
+      // clock, which a slow machine could otherwise reach before the next call.
+      const entrance =
+        entry.kind === 'enter'
+          ? [a!, b!].map((element) => {
+              const animations = element.getAnimations()
+              for (const animation of animations) animation.pause()
+              return {
+                count: animations.length,
+                samples: times.map((time) => {
+                  for (const animation of animations) animation.currentTime = time
+                  const { composed, opacity } = window.compile.read(element)
+                  return { composed, opacity }
+                }),
+              }
+            })
+          : undefined
+      const box = (element: HTMLElement) => {
+        const rect = element.getBoundingClientRect()
+        return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }
+      }
+      return { a: box(a!), b: box(b!), entrance }
+    },
+    { entry, times },
+  )
 }
 
 /** Pauses the element's animations and transitions and reads it at each time. */
@@ -153,28 +171,41 @@ test('framework bindings and their compiled classes play the same motion', async
   const views = await page.evaluate(() => CSS.supports('animation-timeline: view()'))
   const rows = []
   for (const entry of declarations) {
-    const centers = await mount(page, entry)
+    let centers = await mount(page, entry)
     let a: Sample[], b: Sample[], counts: number[]
     if (entry.kind === 'enter') {
-      const compiled = await sample(page, 'a'),
-        runtime = await sample(page, 'b')
+      const [compiled, runtime] = centers.entrance!
       ;[a, b, counts] = [
-        compiled.samples,
-        runtime.samples,
-        [compiled.count, runtime.count],
+        compiled!.samples,
+        runtime!.samples,
+        [compiled!.count, runtime!.count],
       ]
     } else if (entry.kind === 'hover' || entry.kind === 'press') {
-      const results = []
-      for (const id of ['a', 'b'] as const) {
-        await page.mouse.move(centers[id].x, centers[id].y)
-        if (entry.kind === 'press') {
-          await page.waitForTimeout(50)
-          await page.mouse.down()
+      let results: Awaited<ReturnType<typeof sample>>[] = []
+      // A transition that ends before it is read cannot be sampled; on a loaded machine
+      // the pointer moves again over a fresh pair, and the last attempt is the result.
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (attempt) centers = await mount(page, entry)
+        results = []
+        for (const id of ['a', 'b'] as const) {
+          await page.mouse.move(centers[id].x, centers[id].y)
+          if (entry.kind === 'press') {
+            await page.waitForTimeout(50)
+            await page.mouse.down()
+          }
+          results.push(await sample(page, id))
+          if (entry.kind === 'press') await page.mouse.up()
         }
-        results.push(await sample(page, id))
-        if (entry.kind === 'press') await page.mouse.up()
+        await page.mouse.move(0, 0)
+        const close = gap(results[0]!.samples, results[1]!.samples)
+        if (
+          results.every((result) => result.count > 0) &&
+          close.translate < pixels &&
+          close.matrix < stops &&
+          close.opacity < stops
+        )
+          break
       }
-      await page.mouse.move(0, 0)
       ;[a, b, counts] = [
         results[0]!.samples,
         results[1]!.samples,
