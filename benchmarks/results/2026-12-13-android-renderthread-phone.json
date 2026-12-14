@@ -1,0 +1,3532 @@
+{
+  "generatedFrom": "benchmarks/android-renderthread-summary.py over android-renderthread.mjs passes",
+  "device": {
+    "emulator": false,
+    "props": {
+      "ro.build.fingerprint": "Redmi/camellia/camellia:13/TP1A.220624.014/V14.0.6.0.TKSMIXM:user/release-keys",
+      "ro.build.version.sdk": "36",
+      "ro.build.version.release": "16",
+      "ro.product.cpu.abi": "arm64-v8a",
+      "ro.hardware.egl": "meow",
+      "ro.kernel.qemu.gles": ""
+    }
+  },
+  "ready": {
+    "build": {
+      "commit": "3de33c0d8836c4b4826029c3dca956cc7e7cf7b1",
+      "dirty": false,
+      "jolt": "0.1.0-rc.27",
+      "core": "9.1.4",
+      "webpack": "5.101.3",
+      "nativeScriptWebpack": "5.0.38",
+      "runtime": "9.1.1",
+      "driverSha256": "89d6149634bd6621b705ecba02245d0ee6d96f7a7e42536c10e54429474cdf87",
+      "bundleMode": "production",
+      "builtAt": "2026-12-14T01:44:33.784Z"
+    },
+    "phase": "ready",
+    "sdk": 36,
+    "release": "16",
+    "device": "M2103K19PG",
+    "fingerprint": "Redmi/camellia/camellia:13/TP1A.220624.014/V14.0.6.0.TKSMIXM:user/release-keys",
+    "debuggable": false,
+    "hardwareAccelerated": true,
+    "screen": {
+      "width": 1080,
+      "height": 2400,
+      "density": 2.75
+    },
+    "refreshRate": 90,
+    "hiddenApi": {
+      "sdk": 36,
+      "targetSdk": 36,
+      "classes": [
+        {
+          "class": "android.view.RenderNodeAnimator",
+          "found": true,
+          "superclass": "android.graphics.animation.RenderNodeAnimator",
+          "constructor": {
+            "reachable": false,
+            "error": "java.lang.NoSuchMethodException: android.view.RenderNodeAnimator.<init> [int, float]"
+          },
+          "setTargetView": {
+            "reachable": false,
+            "error": "java.lang.NoSuchMethodException: android.view.RenderNodeAnimator.setTarget [class android.view.View]"
+          },
+          "setStartValue": {
+            "reachable": false,
+            "error": "java.lang.NoSuchMethodException: android.view.RenderNodeAnimator.setStartValue [float]"
+          },
+          "rotationConstant": {
+            "reachable": false,
+            "error": "java.lang.NoSuchFieldException: ROTATION"
+          },
+          "visibleDeclaredMethods": []
+        },
+        {
+          "class": "android.graphics.animation.RenderNodeAnimator",
+          "found": true,
+          "superclass": "android.animation.Animator",
+          "constructor": {
+            "reachable": false,
+            "error": "java.lang.NoSuchMethodException: android.graphics.animation.RenderNodeAnimator.<init> [int, float]"
+          },
+          "setTargetView": {
+            "reachable": false,
+            "error": "java.lang.NoSuchMethodException: android.graphics.animation.RenderNodeAnimator.setTarget [class android.view.View]"
+          },
+          "setStartValue": {
+            "reachable": false,
+            "error": "java.lang.NoSuchMethodException: android.graphics.animation.RenderNodeAnimator.setStartValue [float]"
+          },
+          "rotationConstant": {
+            "reachable": false,
+            "error": "java.lang.NoSuchFieldException: ROTATION"
+          },
+          "visibleDeclaredMethods": [
+            "cancel",
+            "clone",
+            "clone",
+            "end",
+            "getDuration",
+            "getInterpolator",
+            "getStartDelay",
+            "getTotalDuration",
+            "isRunning",
+            "isStarted",
+            "pause",
+            "resume",
+            "setDuration",
+            "setInterpolator",
+            "setStartDelay",
+            "start"
+          ]
+        }
+      ],
+      "strictModeViolations": [
+        "Landroid/view/RenderNodeAnimator;-><init>(IF)V",
+        "Landroid/view/RenderNodeAnimator;->setTarget(Landroid/view/View;)V",
+        "Landroid/graphics/animation/RenderNodeAnimator;->setStartValue(F)V",
+        "Landroid/graphics/animation/RenderNodeAnimator;->ROTATION:I",
+        "Landroid/graphics/animation/RenderNodeAnimator;-><init>(IF)V",
+        "Landroid/graphics/animation/RenderNodeAnimator;->setStartValue(F)V",
+        "Landroid/graphics/animation/RenderNodeAnimator;->ROTATION:I"
+      ]
+    },
+    "paths": [
+      {
+        "name": "jolt",
+        "title": "Jolt spin \u00b7 main thread",
+        "available": true
+      },
+      {
+        "name": "reveal",
+        "title": "Circular reveal \u00b7 public control",
+        "available": true
+      },
+      {
+        "name": "renderNode",
+        "title": "RenderNodeAnimator \u00b7 reflection",
+        "available": true
+      },
+      {
+        "name": "vector",
+        "title": "AnimatedVectorDrawable",
+        "available": true
+      },
+      {
+        "name": "texture",
+        "title": "TextureView \u00b7 producer thread",
+        "available": true
+      },
+      {
+        "name": "surface",
+        "title": "SurfaceView \u00b7 producer thread",
+        "available": true
+      },
+      {
+        "name": "shaderView",
+        "title": "RuntimeShader \u00b7 View",
+        "available": true
+      },
+      {
+        "name": "shaderSurface",
+        "title": "RuntimeShader \u00b7 SurfaceView thread",
+        "available": true
+      },
+      {
+        "name": "animatedImage",
+        "title": "AnimatedImageDrawable",
+        "available": true
+      }
+    ],
+    "bounds": {
+      "jolt": {
+        "x": 55,
+        "y": 332,
+        "width": 474,
+        "height": 264
+      },
+      "reveal": {
+        "x": 551,
+        "y": 332,
+        "width": 474,
+        "height": 264
+      },
+      "renderNode": {
+        "x": 55,
+        "y": 653,
+        "width": 474,
+        "height": 264
+      },
+      "vector": {
+        "x": 551,
+        "y": 653,
+        "width": 474,
+        "height": 264
+      },
+      "texture": {
+        "x": 55,
+        "y": 974,
+        "width": 474,
+        "height": 264
+      },
+      "surface": {
+        "x": 551,
+        "y": 974,
+        "width": 474,
+        "height": 264
+      },
+      "shaderView": {
+        "x": 55,
+        "y": 1295,
+        "width": 474,
+        "height": 264
+      },
+      "shaderSurface": {
+        "x": 551,
+        "y": 1295,
+        "width": 474,
+        "height": 264
+      },
+      "animatedImage": {
+        "x": 55,
+        "y": 1616,
+        "width": 474,
+        "height": 264
+      }
+    },
+    "trialMs": 1800,
+    "workDelayMs": 400,
+    "workMs": 300
+  },
+  "passes": [
+    {
+      "pass": 1,
+      "results": [
+        {
+          "id": 1,
+          "mode": "idle",
+          "hostLoad": [130.0390625, 308.439453125, 330.15234375],
+          "app": {
+            "id": 1,
+            "mode": "idle",
+            "startedAt": 280013044,
+            "workStartedAt": 280013469,
+            "workReturnedAt": 280013774,
+            "completedAt": 280015489,
+            "mainThreadId": 13555,
+            "failures": {},
+            "details": {
+              "jolt": {},
+              "reveal": {
+                "animator": "android.animation.RevealAnimator"
+              },
+              "renderNode": {
+                "error": "java.lang.NoSuchMethodException: android.view.RenderNodeAnimator.<init> [int, float]",
+                "viewRotationAtEnd": 0
+              },
+              "vector": {
+                "drawable": "android.graphics.drawable.AnimatedVectorDrawable"
+              },
+              "texture": {
+                "producerFrames": 72,
+                "producerThread": 13591
+              },
+              "surface": {
+                "producerFrames": 83,
+                "producerThread": 13592
+              },
+              "shaderView": {
+                "draws": 128,
+                "drawThread": 13555
+              },
+              "shaderSurface": {
+                "producerFrames": 71,
+                "producerThread": 13593
+              },
+              "animatedImage": {
+                "drawable": "android.graphics.drawable.AnimatedImageDrawable"
+              }
+            }
+          },
+          "video": {
+            "width": 1080,
+            "height": 2400,
+            "frames": 120,
+            "scaleX": 1,
+            "scaleY": 1
+          },
+          "summary": {
+            "mode": "idle",
+            "startMs": 950.3,
+            "window": {
+              "fromMs": 1350.3,
+              "toMs": 1650.3,
+              "durationMs": 300
+            },
+            "beforeWork": {
+              "jolt": {
+                "intervals": 23,
+                "changed": 23,
+                "longestStillMs": 24.3,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 23,
+                "changed": 15,
+                "longestStillMs": 153.8,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 23,
+                "changed": 0,
+                "longestStillMs": 400,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 23,
+                "changed": 23,
+                "longestStillMs": 24.3,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 23,
+                "changed": 11,
+                "longestStillMs": 73.3,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 23,
+                "changed": 23,
+                "longestStillMs": 24.3,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 23,
+                "changed": 23,
+                "longestStillMs": 24.3,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 23,
+                "changed": 19,
+                "longestStillMs": 37.4,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 23,
+                "changed": 10,
+                "longestStillMs": 53.1,
+                "updating": true
+              }
+            },
+            "duringWork": {
+              "jolt": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 28.7,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 28.7,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 19,
+                "changed": 0,
+                "longestStillMs": 300,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 28.7,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 19,
+                "changed": 7,
+                "longestStillMs": 68.1,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 19,
+                "changed": 16,
+                "longestStillMs": 33.8,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 28.7,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 19,
+                "changed": 11,
+                "longestStillMs": 36.7,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 19,
+                "changed": 9,
+                "longestStillMs": 49.6,
+                "updating": true
+              }
+            }
+          }
+        },
+        {
+          "id": 2,
+          "mode": "main",
+          "hostLoad": [152.677734375, 307.37939453125, 329.5205078125],
+          "app": {
+            "id": 2,
+            "mode": "main",
+            "startedAt": 280022945,
+            "workStartedAt": 280023366,
+            "workReturnedAt": 280023666,
+            "work": {
+              "elapsedMs": 300,
+              "checksum": -223426560
+            },
+            "completedAt": 280025382,
+            "mainThreadId": 13555,
+            "failures": {},
+            "details": {
+              "jolt": {},
+              "reveal": {
+                "animator": "android.animation.RevealAnimator"
+              },
+              "renderNode": {
+                "error": "java.lang.NoSuchMethodException: android.view.RenderNodeAnimator.<init> [int, float]",
+                "viewRotationAtEnd": 0
+              },
+              "vector": {
+                "drawable": "android.graphics.drawable.AnimatedVectorDrawable"
+              },
+              "texture": {
+                "producerFrames": 87,
+                "producerThread": 13591
+              },
+              "surface": {
+                "producerFrames": 120,
+                "producerThread": 13592
+              },
+              "shaderView": {
+                "draws": 114,
+                "drawThread": 13555
+              },
+              "shaderSurface": {
+                "producerFrames": 91,
+                "producerThread": 13593
+              },
+              "animatedImage": {
+                "drawable": "android.graphics.drawable.AnimatedImageDrawable"
+              }
+            }
+          },
+          "video": {
+            "width": 1080,
+            "height": 2400,
+            "frames": 123,
+            "scaleX": 1,
+            "scaleY": 1
+          },
+          "summary": {
+            "mode": "main",
+            "startMs": 889.1,
+            "window": {
+              "fromMs": 1316.9,
+              "toMs": 1581.7,
+              "durationMs": 264.7
+            },
+            "beforeWork": {
+              "jolt": {
+                "intervals": 22,
+                "changed": 22,
+                "longestStillMs": 26.6,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 22,
+                "changed": 15,
+                "longestStillMs": 126.4,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 22,
+                "changed": 0,
+                "longestStillMs": 400,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 22,
+                "changed": 22,
+                "longestStillMs": 26.6,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 22,
+                "changed": 12,
+                "longestStillMs": 72.4,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 22,
+                "changed": 18,
+                "longestStillMs": 38.5,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 22,
+                "changed": 22,
+                "longestStillMs": 26.6,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 22,
+                "changed": 16,
+                "longestStillMs": 39.9,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 22,
+                "changed": 10,
+                "longestStillMs": 79.9,
+                "updating": true
+              }
+            },
+            "duringWork": {
+              "jolt": {
+                "intervals": 17,
+                "changed": 1,
+                "longestStillMs": 264.7,
+                "updating": false
+              },
+              "reveal": {
+                "intervals": 17,
+                "changed": 16,
+                "longestStillMs": 31.4,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 17,
+                "changed": 0,
+                "longestStillMs": 264.7,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 17,
+                "changed": 16,
+                "longestStillMs": 31.4,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 17,
+                "changed": 0,
+                "longestStillMs": 264.7,
+                "updating": false
+              },
+              "surface": {
+                "intervals": 17,
+                "changed": 17,
+                "longestStillMs": 22.5,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 17,
+                "changed": 1,
+                "longestStillMs": 264.7,
+                "updating": false
+              },
+              "shaderSurface": {
+                "intervals": 17,
+                "changed": 16,
+                "longestStillMs": 22.5,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 17,
+                "changed": 10,
+                "longestStillMs": 50.5,
+                "updating": true
+              }
+            }
+          }
+        },
+        {
+          "id": 3,
+          "mode": "main",
+          "hostLoad": [171.91552734375, 306.47607421875, 328.94482421875],
+          "app": {
+            "id": 3,
+            "mode": "main",
+            "startedAt": 280031905,
+            "workStartedAt": 280032324,
+            "workReturnedAt": 280032624,
+            "work": {
+              "elapsedMs": 300,
+              "checksum": 1638502400
+            },
+            "completedAt": 280034357,
+            "mainThreadId": 13555,
+            "failures": {},
+            "details": {
+              "jolt": {},
+              "reveal": {
+                "animator": "android.animation.RevealAnimator"
+              },
+              "renderNode": {
+                "error": "java.lang.NoSuchMethodException: android.view.RenderNodeAnimator.<init> [int, float]",
+                "viewRotationAtEnd": 0
+              },
+              "vector": {
+                "drawable": "android.graphics.drawable.AnimatedVectorDrawable"
+              },
+              "texture": {
+                "producerFrames": 89,
+                "producerThread": 13591
+              },
+              "surface": {
+                "producerFrames": 128,
+                "producerThread": 13592
+              },
+              "shaderView": {
+                "draws": 114,
+                "drawThread": 13555
+              },
+              "shaderSurface": {
+                "producerFrames": 96,
+                "producerThread": 13593
+              },
+              "animatedImage": {
+                "drawable": "android.graphics.drawable.AnimatedImageDrawable"
+              }
+            }
+          },
+          "video": {
+            "width": 1080,
+            "height": 2400,
+            "frames": 123,
+            "scaleX": 1,
+            "scaleY": 1
+          },
+          "summary": {
+            "mode": "main",
+            "startMs": 943.9,
+            "window": {
+              "fromMs": 1341.6,
+              "toMs": 1634.2,
+              "durationMs": 292.5
+            },
+            "beforeWork": {
+              "jolt": {
+                "intervals": 26,
+                "changed": 26,
+                "longestStillMs": 25.2,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 26,
+                "changed": 18,
+                "longestStillMs": 119.9,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 26,
+                "changed": 0,
+                "longestStillMs": 400,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 26,
+                "changed": 26,
+                "longestStillMs": 25.2,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 26,
+                "changed": 15,
+                "longestStillMs": 63.6,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 26,
+                "changed": 23,
+                "longestStillMs": 32,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 26,
+                "changed": 26,
+                "longestStillMs": 25.2,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 26,
+                "changed": 23,
+                "longestStillMs": 38.9,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 26,
+                "changed": 12,
+                "longestStillMs": 57,
+                "updating": true
+              }
+            },
+            "duringWork": {
+              "jolt": {
+                "intervals": 18,
+                "changed": 1,
+                "longestStillMs": 292.5,
+                "updating": false
+              },
+              "reveal": {
+                "intervals": 18,
+                "changed": 17,
+                "longestStillMs": 34.4,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 18,
+                "changed": 0,
+                "longestStillMs": 292.5,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 18,
+                "changed": 17,
+                "longestStillMs": 34.4,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 18,
+                "changed": 0,
+                "longestStillMs": 292.5,
+                "updating": false
+              },
+              "surface": {
+                "intervals": 18,
+                "changed": 18,
+                "longestStillMs": 22.5,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 18,
+                "changed": 1,
+                "longestStillMs": 292.5,
+                "updating": false
+              },
+              "shaderSurface": {
+                "intervals": 18,
+                "changed": 18,
+                "longestStillMs": 22.5,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 18,
+                "changed": 9,
+                "longestStillMs": 67.6,
+                "updating": true
+              }
+            }
+          }
+        },
+        {
+          "id": 4,
+          "mode": "idle",
+          "hostLoad": [200.88623046875, 308.22705078125, 329.3017578125],
+          "app": {
+            "id": 4,
+            "mode": "idle",
+            "startedAt": 280042874,
+            "workStartedAt": 280043320,
+            "workReturnedAt": 280043631,
+            "completedAt": 280045369,
+            "mainThreadId": 13555,
+            "failures": {},
+            "details": {
+              "jolt": {},
+              "reveal": {
+                "animator": "android.animation.RevealAnimator"
+              },
+              "renderNode": {
+                "error": "java.lang.NoSuchMethodException: android.view.RenderNodeAnimator.<init> [int, float]",
+                "viewRotationAtEnd": 0
+              },
+              "vector": {
+                "drawable": "android.graphics.drawable.AnimatedVectorDrawable"
+              },
+              "texture": {
+                "producerFrames": 79,
+                "producerThread": 13591
+              },
+              "surface": {
+                "producerFrames": 86,
+                "producerThread": 13592
+              },
+              "shaderView": {
+                "draws": 141,
+                "drawThread": 13555
+              },
+              "shaderSurface": {
+                "producerFrames": 77,
+                "producerThread": 13593
+              },
+              "animatedImage": {
+                "drawable": "android.graphics.drawable.AnimatedImageDrawable"
+              }
+            }
+          },
+          "video": {
+            "width": 1080,
+            "height": 2400,
+            "frames": 122,
+            "scaleX": 1,
+            "scaleY": 1
+          },
+          "summary": {
+            "mode": "idle",
+            "startMs": 898.1,
+            "window": {
+              "fromMs": 1298.1,
+              "toMs": 1598.1,
+              "durationMs": 300
+            },
+            "beforeWork": {
+              "jolt": {
+                "intervals": 26,
+                "changed": 25,
+                "longestStillMs": 26.7,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 26,
+                "changed": 18,
+                "longestStillMs": 104.6,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 26,
+                "changed": 0,
+                "longestStillMs": 400,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 26,
+                "changed": 26,
+                "longestStillMs": 26.7,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 26,
+                "changed": 11,
+                "longestStillMs": 84.1,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 26,
+                "changed": 19,
+                "longestStillMs": 42.6,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 26,
+                "changed": 25,
+                "longestStillMs": 26.7,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 26,
+                "changed": 16,
+                "longestStillMs": 39.8,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 26,
+                "changed": 10,
+                "longestStillMs": 62.4,
+                "updating": true
+              }
+            },
+            "duringWork": {
+              "jolt": {
+                "intervals": 18,
+                "changed": 18,
+                "longestStillMs": 25.7,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 18,
+                "changed": 18,
+                "longestStillMs": 25.7,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 18,
+                "changed": 0,
+                "longestStillMs": 300,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 18,
+                "changed": 18,
+                "longestStillMs": 25.7,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 18,
+                "changed": 4,
+                "longestStillMs": 77.6,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 18,
+                "changed": 9,
+                "longestStillMs": 39,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 18,
+                "changed": 18,
+                "longestStillMs": 25.7,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 18,
+                "changed": 9,
+                "longestStillMs": 41.9,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 18,
+                "changed": 9,
+                "longestStillMs": 55,
+                "updating": true
+              }
+            }
+          }
+        },
+        {
+          "id": 5,
+          "mode": "main",
+          "hostLoad": [220.75244140625, 308.90478515625, 329.29345703125],
+          "app": {
+            "id": 5,
+            "mode": "main",
+            "startedAt": 280053405,
+            "workStartedAt": 280053835,
+            "workReturnedAt": 280054135,
+            "work": {
+              "elapsedMs": 300,
+              "checksum": -883412992
+            },
+            "completedAt": 280055858,
+            "mainThreadId": 13555,
+            "failures": {},
+            "details": {
+              "jolt": {},
+              "reveal": {
+                "animator": "android.animation.RevealAnimator"
+              },
+              "renderNode": {
+                "error": "java.lang.NoSuchMethodException: android.view.RenderNodeAnimator.<init> [int, float]",
+                "viewRotationAtEnd": 0
+              },
+              "vector": {
+                "drawable": "android.graphics.drawable.AnimatedVectorDrawable"
+              },
+              "texture": {
+                "producerFrames": 92,
+                "producerThread": 13591
+              },
+              "surface": {
+                "producerFrames": 130,
+                "producerThread": 13592
+              },
+              "shaderView": {
+                "draws": 115,
+                "drawThread": 13555
+              },
+              "shaderSurface": {
+                "producerFrames": 93,
+                "producerThread": 13593
+              },
+              "animatedImage": {
+                "drawable": "android.graphics.drawable.AnimatedImageDrawable"
+              }
+            }
+          },
+          "video": {
+            "width": 1080,
+            "height": 2400,
+            "frames": 123,
+            "scaleX": 1,
+            "scaleY": 1
+          },
+          "summary": {
+            "mode": "main",
+            "startMs": 1267.2,
+            "window": {
+              "fromMs": 1716.1,
+              "toMs": 2035.6,
+              "durationMs": 319.6
+            },
+            "beforeWork": {
+              "jolt": {
+                "intervals": 26,
+                "changed": 26,
+                "longestStillMs": 25.9,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 26,
+                "changed": 19,
+                "longestStillMs": 112.1,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 26,
+                "changed": 0,
+                "longestStillMs": 400,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 26,
+                "changed": 26,
+                "longestStillMs": 25.9,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 26,
+                "changed": 12,
+                "longestStillMs": 54.9,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 26,
+                "changed": 26,
+                "longestStillMs": 25.9,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 26,
+                "changed": 26,
+                "longestStillMs": 25.9,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 26,
+                "changed": 20,
+                "longestStillMs": 37.2,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 26,
+                "changed": 10,
+                "longestStillMs": 68.2,
+                "updating": true
+              }
+            },
+            "duringWork": {
+              "jolt": {
+                "intervals": 20,
+                "changed": 1,
+                "longestStillMs": 319.6,
+                "updating": false
+              },
+              "reveal": {
+                "intervals": 20,
+                "changed": 20,
+                "longestStillMs": 26.2,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 20,
+                "changed": 0,
+                "longestStillMs": 319.6,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 20,
+                "changed": 20,
+                "longestStillMs": 26.2,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 20,
+                "changed": 1,
+                "longestStillMs": 319.6,
+                "updating": false
+              },
+              "surface": {
+                "intervals": 20,
+                "changed": 20,
+                "longestStillMs": 26.2,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 20,
+                "changed": 1,
+                "longestStillMs": 319.6,
+                "updating": false
+              },
+              "shaderSurface": {
+                "intervals": 20,
+                "changed": 19,
+                "longestStillMs": 26.2,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 20,
+                "changed": 10,
+                "longestStillMs": 47.5,
+                "updating": true
+              }
+            }
+          }
+        },
+        {
+          "id": 6,
+          "mode": "idle",
+          "hostLoad": [250.1455078125, 312.31201171875, 330.2646484375],
+          "app": {
+            "id": 6,
+            "mode": "idle",
+            "startedAt": 280063799,
+            "workStartedAt": 280064211,
+            "workReturnedAt": 280064520,
+            "completedAt": 280066234,
+            "mainThreadId": 13555,
+            "failures": {},
+            "details": {
+              "jolt": {},
+              "reveal": {
+                "animator": "android.animation.RevealAnimator"
+              },
+              "renderNode": {
+                "error": "java.lang.NoSuchMethodException: android.view.RenderNodeAnimator.<init> [int, float]",
+                "viewRotationAtEnd": 0
+              },
+              "vector": {
+                "drawable": "android.graphics.drawable.AnimatedVectorDrawable"
+              },
+              "texture": {
+                "producerFrames": 83,
+                "producerThread": 13591
+              },
+              "surface": {
+                "producerFrames": 92,
+                "producerThread": 13592
+              },
+              "shaderView": {
+                "draws": 138,
+                "drawThread": 13555
+              },
+              "shaderSurface": {
+                "producerFrames": 80,
+                "producerThread": 13593
+              },
+              "animatedImage": {
+                "drawable": "android.graphics.drawable.AnimatedImageDrawable"
+              }
+            }
+          },
+          "video": {
+            "width": 1080,
+            "height": 2400,
+            "frames": 120,
+            "scaleX": 1,
+            "scaleY": 1
+          },
+          "summary": {
+            "mode": "idle",
+            "startMs": 943.6,
+            "window": {
+              "fromMs": 1343.6,
+              "toMs": 1643.6,
+              "durationMs": 300
+            },
+            "beforeWork": {
+              "jolt": {
+                "intervals": 24,
+                "changed": 24,
+                "longestStillMs": 27.1,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 24,
+                "changed": 17,
+                "longestStillMs": 81.5,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 24,
+                "changed": 0,
+                "longestStillMs": 400,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 24,
+                "changed": 24,
+                "longestStillMs": 27.1,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 24,
+                "changed": 12,
+                "longestStillMs": 71.9,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 24,
+                "changed": 21,
+                "longestStillMs": 40.2,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 24,
+                "changed": 24,
+                "longestStillMs": 27.1,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 24,
+                "changed": 21,
+                "longestStillMs": 36,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 24,
+                "changed": 10,
+                "longestStillMs": 62.2,
+                "updating": true
+              }
+            },
+            "duringWork": {
+              "jolt": {
+                "intervals": 16,
+                "changed": 16,
+                "longestStillMs": 31.3,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 16,
+                "changed": 16,
+                "longestStillMs": 31.3,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 16,
+                "changed": 0,
+                "longestStillMs": 300,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 16,
+                "changed": 16,
+                "longestStillMs": 31.3,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 16,
+                "changed": 6,
+                "longestStillMs": 77.9,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 16,
+                "changed": 11,
+                "longestStillMs": 40.6,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 16,
+                "changed": 16,
+                "longestStillMs": 31.3,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 16,
+                "changed": 9,
+                "longestStillMs": 46.5,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 16,
+                "changed": 9,
+                "longestStillMs": 62.6,
+                "updating": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pass": 2,
+      "results": [
+        {
+          "id": 1,
+          "mode": "idle",
+          "hostLoad": [273.91064453125, 314.50439453125, 330.7314453125],
+          "app": {
+            "id": 1,
+            "mode": "idle",
+            "startedAt": 280078595,
+            "workStartedAt": 280079022,
+            "workReturnedAt": 280079341,
+            "completedAt": 280081079,
+            "mainThreadId": 14108,
+            "failures": {},
+            "details": {
+              "jolt": {},
+              "reveal": {
+                "animator": "android.animation.RevealAnimator"
+              },
+              "renderNode": {
+                "error": "java.lang.NoSuchMethodException: android.view.RenderNodeAnimator.<init> [int, float]",
+                "viewRotationAtEnd": 0
+              },
+              "vector": {
+                "drawable": "android.graphics.drawable.AnimatedVectorDrawable"
+              },
+              "texture": {
+                "producerFrames": 85,
+                "producerThread": 14142
+              },
+              "surface": {
+                "producerFrames": 75,
+                "producerThread": 14143
+              },
+              "shaderView": {
+                "draws": 137,
+                "drawThread": 14108
+              },
+              "shaderSurface": {
+                "producerFrames": 75,
+                "producerThread": 14144
+              },
+              "animatedImage": {
+                "drawable": "android.graphics.drawable.AnimatedImageDrawable"
+              }
+            }
+          },
+          "video": {
+            "width": 1080,
+            "height": 2400,
+            "frames": 121,
+            "scaleX": 1,
+            "scaleY": 1
+          },
+          "summary": {
+            "mode": "idle",
+            "startMs": 935,
+            "window": {
+              "fromMs": 1335,
+              "toMs": 1635,
+              "durationMs": 300
+            },
+            "beforeWork": {
+              "jolt": {
+                "intervals": 23,
+                "changed": 23,
+                "longestStillMs": 25.1,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 23,
+                "changed": 14,
+                "longestStillMs": 166.4,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 23,
+                "changed": 0,
+                "longestStillMs": 400,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 23,
+                "changed": 23,
+                "longestStillMs": 25.1,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 23,
+                "changed": 10,
+                "longestStillMs": 75.7,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 23,
+                "changed": 18,
+                "longestStillMs": 35.9,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 23,
+                "changed": 23,
+                "longestStillMs": 25.1,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 23,
+                "changed": 17,
+                "longestStillMs": 35.9,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 23,
+                "changed": 10,
+                "longestStillMs": 73.6,
+                "updating": true
+              }
+            },
+            "duringWork": {
+              "jolt": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 24.7,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 24.7,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 19,
+                "changed": 0,
+                "longestStillMs": 300,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 24.7,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 19,
+                "changed": 8,
+                "longestStillMs": 49,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 19,
+                "changed": 11,
+                "longestStillMs": 40.4,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 24.7,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 19,
+                "changed": 11,
+                "longestStillMs": 40.4,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 19,
+                "changed": 9,
+                "longestStillMs": 68,
+                "updating": true
+              }
+            }
+          }
+        },
+        {
+          "id": 2,
+          "mode": "main",
+          "hostLoad": [286.8974609375, 315.3134765625, 330.73193359375],
+          "app": {
+            "id": 2,
+            "mode": "main",
+            "startedAt": 280090263,
+            "workStartedAt": 280090699,
+            "workReturnedAt": 280090999,
+            "work": {
+              "elapsedMs": 300,
+              "checksum": -714969088
+            },
+            "completedAt": 280092717,
+            "mainThreadId": 14108,
+            "failures": {},
+            "details": {
+              "jolt": {},
+              "reveal": {
+                "animator": "android.animation.RevealAnimator"
+              },
+              "renderNode": {
+                "error": "java.lang.NoSuchMethodException: android.view.RenderNodeAnimator.<init> [int, float]",
+                "viewRotationAtEnd": 0
+              },
+              "vector": {
+                "drawable": "android.graphics.drawable.AnimatedVectorDrawable"
+              },
+              "texture": {
+                "producerFrames": 105,
+                "producerThread": 14142
+              },
+              "surface": {
+                "producerFrames": 93,
+                "producerThread": 14143
+              },
+              "shaderView": {
+                "draws": 120,
+                "drawThread": 14108
+              },
+              "shaderSurface": {
+                "producerFrames": 104,
+                "producerThread": 14144
+              },
+              "animatedImage": {
+                "drawable": "android.graphics.drawable.AnimatedImageDrawable"
+              }
+            }
+          },
+          "video": {
+            "width": 1080,
+            "height": 2400,
+            "frames": 122,
+            "scaleX": 1,
+            "scaleY": 1
+          },
+          "summary": {
+            "mode": "main",
+            "startMs": 934.1,
+            "window": {
+              "fromMs": 1354.6,
+              "toMs": 1661.1,
+              "durationMs": 306.5
+            },
+            "beforeWork": {
+              "jolt": {
+                "intervals": 24,
+                "changed": 24,
+                "longestStillMs": 23.5,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 24,
+                "changed": 16,
+                "longestStillMs": 141.7,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 24,
+                "changed": 0,
+                "longestStillMs": 400,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 24,
+                "changed": 24,
+                "longestStillMs": 23.5,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 24,
+                "changed": 10,
+                "longestStillMs": 73.9,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 24,
+                "changed": 19,
+                "longestStillMs": 37.7,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 24,
+                "changed": 24,
+                "longestStillMs": 23.5,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 24,
+                "changed": 18,
+                "longestStillMs": 37.7,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 24,
+                "changed": 10,
+                "longestStillMs": 51.8,
+                "updating": true
+              }
+            },
+            "duringWork": {
+              "jolt": {
+                "intervals": 19,
+                "changed": 1,
+                "longestStillMs": 306.5,
+                "updating": false
+              },
+              "reveal": {
+                "intervals": 19,
+                "changed": 15,
+                "longestStillMs": 39.5,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 19,
+                "changed": 0,
+                "longestStillMs": 306.5,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 19,
+                "changed": 15,
+                "longestStillMs": 39.5,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 19,
+                "changed": 0,
+                "longestStillMs": 306.5,
+                "updating": false
+              },
+              "surface": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 23.1,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 19,
+                "changed": 1,
+                "longestStillMs": 306.5,
+                "updating": false
+              },
+              "shaderSurface": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 23.1,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 19,
+                "changed": 10,
+                "longestStillMs": 68.4,
+                "updating": true
+              }
+            }
+          }
+        },
+        {
+          "id": 3,
+          "mode": "main",
+          "hostLoad": [291.78125, 315.43212890625, 330.59423828125],
+          "app": {
+            "id": 3,
+            "mode": "main",
+            "startedAt": 280101954,
+            "workStartedAt": 280102366,
+            "workReturnedAt": 280102666,
+            "work": {
+              "elapsedMs": 300,
+              "checksum": 2572249088
+            },
+            "completedAt": 280104386,
+            "mainThreadId": 14108,
+            "failures": {},
+            "details": {
+              "jolt": {},
+              "reveal": {
+                "animator": "android.animation.RevealAnimator"
+              },
+              "renderNode": {
+                "error": "java.lang.NoSuchMethodException: android.view.RenderNodeAnimator.<init> [int, float]",
+                "viewRotationAtEnd": 0
+              },
+              "vector": {
+                "drawable": "android.graphics.drawable.AnimatedVectorDrawable"
+              },
+              "texture": {
+                "producerFrames": 117,
+                "producerThread": 14142
+              },
+              "surface": {
+                "producerFrames": 93,
+                "producerThread": 14143
+              },
+              "shaderView": {
+                "draws": 114,
+                "drawThread": 14108
+              },
+              "shaderSurface": {
+                "producerFrames": 129,
+                "producerThread": 14144
+              },
+              "animatedImage": {
+                "drawable": "android.graphics.drawable.AnimatedImageDrawable"
+              }
+            }
+          },
+          "video": {
+            "width": 1080,
+            "height": 2400,
+            "frames": 123,
+            "scaleX": 1,
+            "scaleY": 1
+          },
+          "summary": {
+            "mode": "main",
+            "startMs": 953.4,
+            "window": {
+              "fromMs": 1366.1,
+              "toMs": 1679.7,
+              "durationMs": 313.6
+            },
+            "beforeWork": {
+              "jolt": {
+                "intervals": 25,
+                "changed": 24,
+                "longestStillMs": 31.9,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 25,
+                "changed": 18,
+                "longestStillMs": 97.1,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 25,
+                "changed": 0,
+                "longestStillMs": 400,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 25,
+                "changed": 25,
+                "longestStillMs": 20.8,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 25,
+                "changed": 12,
+                "longestStillMs": 71.1,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 25,
+                "changed": 19,
+                "longestStillMs": 36.6,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 25,
+                "changed": 24,
+                "longestStillMs": 31.9,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 25,
+                "changed": 20,
+                "longestStillMs": 36.6,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 25,
+                "changed": 10,
+                "longestStillMs": 46.8,
+                "updating": true
+              }
+            },
+            "duringWork": {
+              "jolt": {
+                "intervals": 21,
+                "changed": 1,
+                "longestStillMs": 313.6,
+                "updating": false
+              },
+              "reveal": {
+                "intervals": 21,
+                "changed": 21,
+                "longestStillMs": 21.9,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 21,
+                "changed": 0,
+                "longestStillMs": 313.6,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 21,
+                "changed": 21,
+                "longestStillMs": 21.9,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 21,
+                "changed": 0,
+                "longestStillMs": 313.6,
+                "updating": false
+              },
+              "surface": {
+                "intervals": 21,
+                "changed": 20,
+                "longestStillMs": 21.9,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 21,
+                "changed": 1,
+                "longestStillMs": 313.6,
+                "updating": false
+              },
+              "shaderSurface": {
+                "intervals": 21,
+                "changed": 21,
+                "longestStillMs": 21.9,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 21,
+                "changed": 10,
+                "longestStillMs": 46.6,
+                "updating": true
+              }
+            }
+          }
+        },
+        {
+          "id": 4,
+          "mode": "idle",
+          "hostLoad": [322.08056640625, 320.93798828125, 332.291015625],
+          "app": {
+            "id": 4,
+            "mode": "idle",
+            "startedAt": 280113847,
+            "workStartedAt": 280114266,
+            "workReturnedAt": 280114596,
+            "completedAt": 280116304,
+            "mainThreadId": 14108,
+            "failures": {},
+            "details": {
+              "jolt": {},
+              "reveal": {
+                "animator": "android.animation.RevealAnimator"
+              },
+              "renderNode": {
+                "error": "java.lang.NoSuchMethodException: android.view.RenderNodeAnimator.<init> [int, float]",
+                "viewRotationAtEnd": 0
+              },
+              "vector": {
+                "drawable": "android.graphics.drawable.AnimatedVectorDrawable"
+              },
+              "texture": {
+                "producerFrames": 80,
+                "producerThread": 14142
+              },
+              "surface": {
+                "producerFrames": 72,
+                "producerThread": 14143
+              },
+              "shaderView": {
+                "draws": 132,
+                "drawThread": 14108
+              },
+              "shaderSurface": {
+                "producerFrames": 73,
+                "producerThread": 14144
+              },
+              "animatedImage": {
+                "drawable": "android.graphics.drawable.AnimatedImageDrawable"
+              }
+            }
+          },
+          "video": {
+            "width": 1080,
+            "height": 2400,
+            "frames": 121,
+            "scaleX": 1,
+            "scaleY": 1
+          },
+          "summary": {
+            "mode": "idle",
+            "startMs": 926.5,
+            "window": {
+              "fromMs": 1326.5,
+              "toMs": 1626.5,
+              "durationMs": 300
+            },
+            "beforeWork": {
+              "jolt": {
+                "intervals": 24,
+                "changed": 23,
+                "longestStillMs": 42.3,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 24,
+                "changed": 16,
+                "longestStillMs": 172.3,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 24,
+                "changed": 0,
+                "longestStillMs": 400,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 24,
+                "changed": 24,
+                "longestStillMs": 27.7,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 24,
+                "changed": 11,
+                "longestStillMs": 56.2,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 24,
+                "changed": 17,
+                "longestStillMs": 37.4,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 24,
+                "changed": 23,
+                "longestStillMs": 42.3,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 24,
+                "changed": 17,
+                "longestStillMs": 37.4,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 24,
+                "changed": 11,
+                "longestStillMs": 61.7,
+                "updating": true
+              }
+            },
+            "duringWork": {
+              "jolt": {
+                "intervals": 18,
+                "changed": 18,
+                "longestStillMs": 23.3,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 18,
+                "changed": 18,
+                "longestStillMs": 23.3,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 18,
+                "changed": 0,
+                "longestStillMs": 300,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 18,
+                "changed": 18,
+                "longestStillMs": 23.3,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 18,
+                "changed": 4,
+                "longestStillMs": 75.7,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 18,
+                "changed": 9,
+                "longestStillMs": 39.4,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 18,
+                "changed": 18,
+                "longestStillMs": 23.3,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 18,
+                "changed": 9,
+                "longestStillMs": 39.4,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 18,
+                "changed": 9,
+                "longestStillMs": 38.1,
+                "updating": true
+              }
+            }
+          }
+        },
+        {
+          "id": 5,
+          "mode": "main",
+          "hostLoad": [461.69189453125, 352.9619140625, 343.45361328125],
+          "app": {
+            "id": 5,
+            "mode": "main",
+            "startedAt": 280127143,
+            "workStartedAt": 280127576,
+            "workReturnedAt": 280127876,
+            "work": {
+              "elapsedMs": 300,
+              "checksum": 209328128
+            },
+            "completedAt": 280129591,
+            "mainThreadId": 14108,
+            "failures": {},
+            "details": {
+              "jolt": {},
+              "reveal": {
+                "animator": "android.animation.RevealAnimator"
+              },
+              "renderNode": {
+                "error": "java.lang.NoSuchMethodException: android.view.RenderNodeAnimator.<init> [int, float]",
+                "viewRotationAtEnd": 0
+              },
+              "vector": {
+                "drawable": "android.graphics.drawable.AnimatedVectorDrawable"
+              },
+              "texture": {
+                "producerFrames": 108,
+                "producerThread": 14142
+              },
+              "surface": {
+                "producerFrames": 95,
+                "producerThread": 14143
+              },
+              "shaderView": {
+                "draws": 121,
+                "drawThread": 14108
+              },
+              "shaderSurface": {
+                "producerFrames": 102,
+                "producerThread": 14144
+              },
+              "animatedImage": {
+                "drawable": "android.graphics.drawable.AnimatedImageDrawable"
+              }
+            }
+          },
+          "video": {
+            "width": 1080,
+            "height": 2400,
+            "frames": 121,
+            "scaleX": 1,
+            "scaleY": 1
+          },
+          "summary": {
+            "mode": "main",
+            "startMs": 954.3,
+            "window": {
+              "fromMs": 1404.6,
+              "toMs": 1684.4,
+              "durationMs": 279.8
+            },
+            "beforeWork": {
+              "jolt": {
+                "intervals": 25,
+                "changed": 25,
+                "longestStillMs": 27.5,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 25,
+                "changed": 17,
+                "longestStillMs": 91.5,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 25,
+                "changed": 0,
+                "longestStillMs": 400,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 25,
+                "changed": 25,
+                "longestStillMs": 27.5,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 25,
+                "changed": 12,
+                "longestStillMs": 67.8,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 25,
+                "changed": 21,
+                "longestStillMs": 41,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 25,
+                "changed": 25,
+                "longestStillMs": 27.5,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 25,
+                "changed": 21,
+                "longestStillMs": 41,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 25,
+                "changed": 10,
+                "longestStillMs": 57.8,
+                "updating": true
+              }
+            },
+            "duringWork": {
+              "jolt": {
+                "intervals": 20,
+                "changed": 1,
+                "longestStillMs": 279.8,
+                "updating": false
+              },
+              "reveal": {
+                "intervals": 20,
+                "changed": 20,
+                "longestStillMs": 24.5,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 20,
+                "changed": 0,
+                "longestStillMs": 279.8,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 20,
+                "changed": 20,
+                "longestStillMs": 24.5,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 20,
+                "changed": 0,
+                "longestStillMs": 279.8,
+                "updating": false
+              },
+              "surface": {
+                "intervals": 20,
+                "changed": 20,
+                "longestStillMs": 24.5,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 20,
+                "changed": 1,
+                "longestStillMs": 279.8,
+                "updating": false
+              },
+              "shaderSurface": {
+                "intervals": 20,
+                "changed": 20,
+                "longestStillMs": 24.5,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 20,
+                "changed": 9,
+                "longestStillMs": 52.8,
+                "updating": true
+              }
+            }
+          }
+        },
+        {
+          "id": 6,
+          "mode": "idle",
+          "hostLoad": [546.63623046875, 376.986328125, 352.18505859375],
+          "app": {
+            "id": 6,
+            "mode": "idle",
+            "startedAt": 280150897,
+            "workStartedAt": 280151326,
+            "workReturnedAt": 280151639,
+            "completedAt": 280153365,
+            "mainThreadId": 14108,
+            "failures": {},
+            "details": {
+              "jolt": {},
+              "reveal": {
+                "animator": "android.animation.RevealAnimator"
+              },
+              "renderNode": {
+                "error": "java.lang.NoSuchMethodException: android.view.RenderNodeAnimator.<init> [int, float]",
+                "viewRotationAtEnd": 0
+              },
+              "vector": {
+                "drawable": "android.graphics.drawable.AnimatedVectorDrawable"
+              },
+              "texture": {
+                "producerFrames": 86,
+                "producerThread": 14142
+              },
+              "surface": {
+                "producerFrames": 79,
+                "producerThread": 14143
+              },
+              "shaderView": {
+                "draws": 140,
+                "drawThread": 14108
+              },
+              "shaderSurface": {
+                "producerFrames": 77,
+                "producerThread": 14144
+              },
+              "animatedImage": {
+                "drawable": "android.graphics.drawable.AnimatedImageDrawable"
+              }
+            }
+          },
+          "video": {
+            "width": 1080,
+            "height": 2400,
+            "frames": 120,
+            "scaleX": 1,
+            "scaleY": 1
+          },
+          "summary": {
+            "mode": "idle",
+            "startMs": 949.4,
+            "window": {
+              "fromMs": 1349.4,
+              "toMs": 1649.4,
+              "durationMs": 300
+            },
+            "beforeWork": {
+              "jolt": {
+                "intervals": 23,
+                "changed": 23,
+                "longestStillMs": 23.7,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 23,
+                "changed": 15,
+                "longestStillMs": 153.8,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 23,
+                "changed": 0,
+                "longestStillMs": 400,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 23,
+                "changed": 23,
+                "longestStillMs": 23.7,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 23,
+                "changed": 10,
+                "longestStillMs": 71.9,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 23,
+                "changed": 18,
+                "longestStillMs": 39.7,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 23,
+                "changed": 23,
+                "longestStillMs": 23.7,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 23,
+                "changed": 16,
+                "longestStillMs": 39.1,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 23,
+                "changed": 10,
+                "longestStillMs": 55.8,
+                "updating": true
+              }
+            },
+            "duringWork": {
+              "jolt": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 24.9,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 24.9,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 19,
+                "changed": 0,
+                "longestStillMs": 300,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 24.9,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 19,
+                "changed": 7,
+                "longestStillMs": 58,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 19,
+                "changed": 11,
+                "longestStillMs": 39.7,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 24.9,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 19,
+                "changed": 12,
+                "longestStillMs": 36.5,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 19,
+                "changed": 9,
+                "longestStillMs": 56,
+                "updating": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pass": 3,
+      "results": [
+        {
+          "id": 1,
+          "mode": "idle",
+          "hostLoad": [626.47802734375, 402.9345703125, 361.87451171875],
+          "app": {
+            "id": 1,
+            "mode": "idle",
+            "startedAt": 280173569,
+            "workStartedAt": 280173995,
+            "workReturnedAt": 280174322,
+            "completedAt": 280176028,
+            "mainThreadId": 14652,
+            "failures": {},
+            "details": {
+              "jolt": {},
+              "reveal": {
+                "animator": "android.animation.RevealAnimator"
+              },
+              "renderNode": {
+                "error": "java.lang.NoSuchMethodException: android.view.RenderNodeAnimator.<init> [int, float]",
+                "viewRotationAtEnd": 0
+              },
+              "vector": {
+                "drawable": "android.graphics.drawable.AnimatedVectorDrawable"
+              },
+              "texture": {
+                "producerFrames": 82,
+                "producerThread": 14686
+              },
+              "surface": {
+                "producerFrames": 73,
+                "producerThread": 14687
+              },
+              "shaderView": {
+                "draws": 133,
+                "drawThread": 14652
+              },
+              "shaderSurface": {
+                "producerFrames": 71,
+                "producerThread": 14688
+              },
+              "animatedImage": {
+                "drawable": "android.graphics.drawable.AnimatedImageDrawable"
+              }
+            }
+          },
+          "video": {
+            "width": 1080,
+            "height": 2400,
+            "frames": 121,
+            "scaleX": 1,
+            "scaleY": 1
+          },
+          "summary": {
+            "mode": "idle",
+            "startMs": 994.9,
+            "window": {
+              "fromMs": 1394.9,
+              "toMs": 1694.9,
+              "durationMs": 300
+            },
+            "beforeWork": {
+              "jolt": {
+                "intervals": 23,
+                "changed": 23,
+                "longestStillMs": 28.5,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 23,
+                "changed": 16,
+                "longestStillMs": 104.6,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 23,
+                "changed": 0,
+                "longestStillMs": 400,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 23,
+                "changed": 23,
+                "longestStillMs": 28.5,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 23,
+                "changed": 10,
+                "longestStillMs": 71.5,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 23,
+                "changed": 18,
+                "longestStillMs": 40.4,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 23,
+                "changed": 23,
+                "longestStillMs": 28.5,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 23,
+                "changed": 18,
+                "longestStillMs": 40.4,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 23,
+                "changed": 10,
+                "longestStillMs": 53.5,
+                "updating": true
+              }
+            },
+            "duringWork": {
+              "jolt": {
+                "intervals": 18,
+                "changed": 18,
+                "longestStillMs": 26.9,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 18,
+                "changed": 18,
+                "longestStillMs": 26.9,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 18,
+                "changed": 0,
+                "longestStillMs": 300,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 18,
+                "changed": 18,
+                "longestStillMs": 26.9,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 18,
+                "changed": 5,
+                "longestStillMs": 68.5,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 18,
+                "changed": 10,
+                "longestStillMs": 50.8,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 18,
+                "changed": 17,
+                "longestStillMs": 26.9,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 18,
+                "changed": 10,
+                "longestStillMs": 50.8,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 18,
+                "changed": 9,
+                "longestStillMs": 52.6,
+                "updating": true
+              }
+            }
+          }
+        },
+        {
+          "id": 2,
+          "mode": "main",
+          "hostLoad": [663.99462890625, 418.29052734375, 367.80078125],
+          "app": {
+            "id": 2,
+            "mode": "main",
+            "startedAt": 280184304,
+            "workStartedAt": 280184717,
+            "workReturnedAt": 280185017,
+            "work": {
+              "elapsedMs": 300,
+              "checksum": 2965131264
+            },
+            "completedAt": 280186736,
+            "mainThreadId": 14652,
+            "failures": {},
+            "details": {
+              "jolt": {},
+              "reveal": {
+                "animator": "android.animation.RevealAnimator"
+              },
+              "renderNode": {
+                "error": "java.lang.NoSuchMethodException: android.view.RenderNodeAnimator.<init> [int, float]",
+                "viewRotationAtEnd": 0
+              },
+              "vector": {
+                "drawable": "android.graphics.drawable.AnimatedVectorDrawable"
+              },
+              "texture": {
+                "producerFrames": 105,
+                "producerThread": 14686
+              },
+              "surface": {
+                "producerFrames": 121,
+                "producerThread": 14687
+              },
+              "shaderView": {
+                "draws": 112,
+                "drawThread": 14652
+              },
+              "shaderSurface": {
+                "producerFrames": 90,
+                "producerThread": 14688
+              },
+              "animatedImage": {
+                "drawable": "android.graphics.drawable.AnimatedImageDrawable"
+              }
+            }
+          },
+          "video": {
+            "width": 1080,
+            "height": 2400,
+            "frames": 122,
+            "scaleX": 1,
+            "scaleY": 1
+          },
+          "summary": {
+            "mode": "main",
+            "startMs": 950.5,
+            "window": {
+              "fromMs": 1371.7,
+              "toMs": 1679.6,
+              "durationMs": 307.9
+            },
+            "beforeWork": {
+              "jolt": {
+                "intervals": 24,
+                "changed": 24,
+                "longestStillMs": 25.2,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 24,
+                "changed": 18,
+                "longestStillMs": 109,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 24,
+                "changed": 0,
+                "longestStillMs": 400,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 24,
+                "changed": 24,
+                "longestStillMs": 25.2,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 24,
+                "changed": 13,
+                "longestStillMs": 77.9,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 24,
+                "changed": 19,
+                "longestStillMs": 41.1,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 24,
+                "changed": 24,
+                "longestStillMs": 25.2,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 24,
+                "changed": 19,
+                "longestStillMs": 41.1,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 24,
+                "changed": 11,
+                "longestStillMs": 52.5,
+                "updating": true
+              }
+            },
+            "duringWork": {
+              "jolt": {
+                "intervals": 19,
+                "changed": 1,
+                "longestStillMs": 307.9,
+                "updating": false
+              },
+              "reveal": {
+                "intervals": 19,
+                "changed": 15,
+                "longestStillMs": 39.9,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 19,
+                "changed": 0,
+                "longestStillMs": 307.9,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 19,
+                "changed": 15,
+                "longestStillMs": 39.9,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 19,
+                "changed": 0,
+                "longestStillMs": 307.9,
+                "updating": false
+              },
+              "surface": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 24.8,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 19,
+                "changed": 1,
+                "longestStillMs": 307.9,
+                "updating": false
+              },
+              "shaderSurface": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 24.8,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 19,
+                "changed": 10,
+                "longestStillMs": 50.4,
+                "updating": true
+              }
+            }
+          }
+        },
+        {
+          "id": 3,
+          "mode": "main",
+          "hostLoad": [732.22998046875, 445.3603515625, 378.33740234375],
+          "app": {
+            "id": 3,
+            "mode": "main",
+            "startedAt": 280195509,
+            "workStartedAt": 280195923,
+            "workReturnedAt": 280196222,
+            "work": {
+              "elapsedMs": 300,
+              "checksum": 2392367104
+            },
+            "completedAt": 280197934,
+            "mainThreadId": 14652,
+            "failures": {},
+            "details": {
+              "jolt": {},
+              "reveal": {
+                "animator": "android.animation.RevealAnimator"
+              },
+              "renderNode": {
+                "error": "java.lang.NoSuchMethodException: android.view.RenderNodeAnimator.<init> [int, float]",
+                "viewRotationAtEnd": 0
+              },
+              "vector": {
+                "drawable": "android.graphics.drawable.AnimatedVectorDrawable"
+              },
+              "texture": {
+                "producerFrames": 97,
+                "producerThread": 14686
+              },
+              "surface": {
+                "producerFrames": 95,
+                "producerThread": 14687
+              },
+              "shaderView": {
+                "draws": 116,
+                "drawThread": 14652
+              },
+              "shaderSurface": {
+                "producerFrames": 90,
+                "producerThread": 14688
+              },
+              "animatedImage": {
+                "drawable": "android.graphics.drawable.AnimatedImageDrawable"
+              }
+            }
+          },
+          "video": {
+            "width": 1080,
+            "height": 2400,
+            "frames": 120,
+            "scaleX": 1,
+            "scaleY": 1
+          },
+          "summary": {
+            "mode": "main",
+            "startMs": 927,
+            "window": {
+              "fromMs": 1353.2,
+              "toMs": 1651.8,
+              "durationMs": 298.6
+            },
+            "beforeWork": {
+              "jolt": {
+                "intervals": 24,
+                "changed": 24,
+                "longestStillMs": 25,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 24,
+                "changed": 17,
+                "longestStillMs": 91.6,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 24,
+                "changed": 0,
+                "longestStillMs": 400,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 24,
+                "changed": 24,
+                "longestStillMs": 25,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 24,
+                "changed": 13,
+                "longestStillMs": 71.5,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 24,
+                "changed": 21,
+                "longestStillMs": 37.5,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 24,
+                "changed": 24,
+                "longestStillMs": 25,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 24,
+                "changed": 20,
+                "longestStillMs": 41,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 24,
+                "changed": 11,
+                "longestStillMs": 53.7,
+                "updating": true
+              }
+            },
+            "duringWork": {
+              "jolt": {
+                "intervals": 19,
+                "changed": 1,
+                "longestStillMs": 298.6,
+                "updating": false
+              },
+              "reveal": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 25.1,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 19,
+                "changed": 0,
+                "longestStillMs": 298.6,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 25.1,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 19,
+                "changed": 0,
+                "longestStillMs": 298.6,
+                "updating": false
+              },
+              "surface": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 25.1,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 19,
+                "changed": 1,
+                "longestStillMs": 298.6,
+                "updating": false
+              },
+              "shaderSurface": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 25.1,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 19,
+                "changed": 9,
+                "longestStillMs": 52.9,
+                "updating": true
+              }
+            }
+          }
+        },
+        {
+          "id": 4,
+          "mode": "idle",
+          "hostLoad": [753.51220703125, 454.53466796875, 381.9677734375],
+          "app": {
+            "id": 4,
+            "mode": "idle",
+            "startedAt": 280207768,
+            "workStartedAt": 280208187,
+            "workReturnedAt": 280208513,
+            "completedAt": 280210218,
+            "mainThreadId": 14652,
+            "failures": {},
+            "details": {
+              "jolt": {},
+              "reveal": {
+                "animator": "android.animation.RevealAnimator"
+              },
+              "renderNode": {
+                "error": "java.lang.NoSuchMethodException: android.view.RenderNodeAnimator.<init> [int, float]",
+                "viewRotationAtEnd": 0
+              },
+              "vector": {
+                "drawable": "android.graphics.drawable.AnimatedVectorDrawable"
+              },
+              "texture": {
+                "producerFrames": 87,
+                "producerThread": 14686
+              },
+              "surface": {
+                "producerFrames": 78,
+                "producerThread": 14687
+              },
+              "shaderView": {
+                "draws": 146,
+                "drawThread": 14652
+              },
+              "shaderSurface": {
+                "producerFrames": 78,
+                "producerThread": 14688
+              },
+              "animatedImage": {
+                "drawable": "android.graphics.drawable.AnimatedImageDrawable"
+              }
+            }
+          },
+          "video": {
+            "width": 1080,
+            "height": 2400,
+            "frames": 123,
+            "scaleX": 1,
+            "scaleY": 1
+          },
+          "summary": {
+            "mode": "idle",
+            "startMs": 910.5,
+            "window": {
+              "fromMs": 1310.5,
+              "toMs": 1610.5,
+              "durationMs": 300
+            },
+            "beforeWork": {
+              "jolt": {
+                "intervals": 25,
+                "changed": 25,
+                "longestStillMs": 23.3,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 25,
+                "changed": 18,
+                "longestStillMs": 126.7,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 25,
+                "changed": 0,
+                "longestStillMs": 400,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 25,
+                "changed": 25,
+                "longestStillMs": 23.3,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 25,
+                "changed": 9,
+                "longestStillMs": 65.5,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 25,
+                "changed": 17,
+                "longestStillMs": 38.6,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 25,
+                "changed": 25,
+                "longestStillMs": 23.3,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 25,
+                "changed": 18,
+                "longestStillMs": 38.6,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 25,
+                "changed": 10,
+                "longestStillMs": 66.3,
+                "updating": true
+              }
+            },
+            "duringWork": {
+              "jolt": {
+                "intervals": 20,
+                "changed": 20,
+                "longestStillMs": 24.7,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 20,
+                "changed": 20,
+                "longestStillMs": 24.7,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 20,
+                "changed": 0,
+                "longestStillMs": 300,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 20,
+                "changed": 20,
+                "longestStillMs": 24.7,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 20,
+                "changed": 6,
+                "longestStillMs": 70.2,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 20,
+                "changed": 10,
+                "longestStillMs": 36.6,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 20,
+                "changed": 19,
+                "longestStillMs": 35.7,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 20,
+                "changed": 9,
+                "longestStillMs": 36.6,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 20,
+                "changed": 10,
+                "longestStillMs": 55.6,
+                "updating": true
+              }
+            }
+          }
+        },
+        {
+          "id": 5,
+          "mode": "main",
+          "hostLoad": [776.62255859375, 469.2802734375, 388.044921875],
+          "app": {
+            "id": 5,
+            "mode": "main",
+            "startedAt": 280214972,
+            "workStartedAt": 280215383,
+            "workReturnedAt": 280215683,
+            "work": {
+              "elapsedMs": 300,
+              "checksum": 2731245568
+            },
+            "completedAt": 280217409,
+            "mainThreadId": 14652,
+            "failures": {},
+            "details": {
+              "jolt": {},
+              "reveal": {
+                "animator": "android.animation.RevealAnimator"
+              },
+              "renderNode": {
+                "error": "java.lang.NoSuchMethodException: android.view.RenderNodeAnimator.<init> [int, float]",
+                "viewRotationAtEnd": 0
+              },
+              "vector": {
+                "drawable": "android.graphics.drawable.AnimatedVectorDrawable"
+              },
+              "texture": {
+                "producerFrames": 104,
+                "producerThread": 14686
+              },
+              "surface": {
+                "producerFrames": 106,
+                "producerThread": 14687
+              },
+              "shaderView": {
+                "draws": 123,
+                "drawThread": 14652
+              },
+              "shaderSurface": {
+                "producerFrames": 88,
+                "producerThread": 14688
+              },
+              "animatedImage": {
+                "drawable": "android.graphics.drawable.AnimatedImageDrawable"
+              }
+            }
+          },
+          "video": {
+            "width": 1080,
+            "height": 2400,
+            "frames": 124,
+            "scaleX": 1,
+            "scaleY": 1
+          },
+          "summary": {
+            "mode": "main",
+            "startMs": 921.2,
+            "window": {
+              "fromMs": 1331.3,
+              "toMs": 1593.3,
+              "durationMs": 262
+            },
+            "beforeWork": {
+              "jolt": {
+                "intervals": 25,
+                "changed": 25,
+                "longestStillMs": 23.2,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 25,
+                "changed": 18,
+                "longestStillMs": 92.8,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 25,
+                "changed": 0,
+                "longestStillMs": 400,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 25,
+                "changed": 25,
+                "longestStillMs": 23.2,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 25,
+                "changed": 10,
+                "longestStillMs": 53.1,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 25,
+                "changed": 25,
+                "longestStillMs": 23.2,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 25,
+                "changed": 24,
+                "longestStillMs": 23.2,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 25,
+                "changed": 20,
+                "longestStillMs": 39.1,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 25,
+                "changed": 10,
+                "longestStillMs": 67.1,
+                "updating": true
+              }
+            },
+            "duringWork": {
+              "jolt": {
+                "intervals": 17,
+                "changed": 1,
+                "longestStillMs": 262,
+                "updating": false
+              },
+              "reveal": {
+                "intervals": 17,
+                "changed": 11,
+                "longestStillMs": 56.6,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 17,
+                "changed": 0,
+                "longestStillMs": 262,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 17,
+                "changed": 11,
+                "longestStillMs": 56.6,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 17,
+                "changed": 0,
+                "longestStillMs": 262,
+                "updating": false
+              },
+              "surface": {
+                "intervals": 17,
+                "changed": 17,
+                "longestStillMs": 28.9,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 17,
+                "changed": 1,
+                "longestStillMs": 262,
+                "updating": false
+              },
+              "shaderSurface": {
+                "intervals": 17,
+                "changed": 13,
+                "longestStillMs": 42.8,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 17,
+                "changed": 9,
+                "longestStillMs": 56.6,
+                "updating": true
+              }
+            }
+          }
+        },
+        {
+          "id": 6,
+          "mode": "idle",
+          "hostLoad": [801.51318359375, 484.677734375, 394.45458984375],
+          "app": {
+            "id": 6,
+            "mode": "idle",
+            "startedAt": 280223547,
+            "workStartedAt": 280223972,
+            "workReturnedAt": 280224292,
+            "completedAt": 280226019,
+            "mainThreadId": 14652,
+            "failures": {},
+            "details": {
+              "jolt": {},
+              "reveal": {
+                "animator": "android.animation.RevealAnimator"
+              },
+              "renderNode": {
+                "error": "java.lang.NoSuchMethodException: android.view.RenderNodeAnimator.<init> [int, float]",
+                "viewRotationAtEnd": 0
+              },
+              "vector": {
+                "drawable": "android.graphics.drawable.AnimatedVectorDrawable"
+              },
+              "texture": {
+                "producerFrames": 86,
+                "producerThread": 14686
+              },
+              "surface": {
+                "producerFrames": 81,
+                "producerThread": 14687
+              },
+              "shaderView": {
+                "draws": 139,
+                "drawThread": 14652
+              },
+              "shaderSurface": {
+                "producerFrames": 77,
+                "producerThread": 14688
+              },
+              "animatedImage": {
+                "drawable": "android.graphics.drawable.AnimatedImageDrawable"
+              }
+            }
+          },
+          "video": {
+            "width": 1080,
+            "height": 2400,
+            "frames": 120,
+            "scaleX": 1,
+            "scaleY": 1
+          },
+          "summary": {
+            "mode": "idle",
+            "startMs": 931.2,
+            "window": {
+              "fromMs": 1331.2,
+              "toMs": 1631.2,
+              "durationMs": 300
+            },
+            "beforeWork": {
+              "jolt": {
+                "intervals": 24,
+                "changed": 24,
+                "longestStillMs": 24.4,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 24,
+                "changed": 18,
+                "longestStillMs": 92,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 24,
+                "changed": 0,
+                "longestStillMs": 400,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 24,
+                "changed": 24,
+                "longestStillMs": 24.4,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 24,
+                "changed": 9,
+                "longestStillMs": 72.6,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 24,
+                "changed": 17,
+                "longestStillMs": 40.1,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 24,
+                "changed": 24,
+                "longestStillMs": 24.4,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 24,
+                "changed": 16,
+                "longestStillMs": 40.1,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 24,
+                "changed": 10,
+                "longestStillMs": 54.9,
+                "updating": true
+              }
+            },
+            "duringWork": {
+              "jolt": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 25.4,
+                "updating": true
+              },
+              "reveal": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 25.4,
+                "updating": true
+              },
+              "renderNode": {
+                "intervals": 19,
+                "changed": 0,
+                "longestStillMs": 300,
+                "updating": false
+              },
+              "vector": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 25.4,
+                "updating": true
+              },
+              "texture": {
+                "intervals": 19,
+                "changed": 6,
+                "longestStillMs": 68.4,
+                "updating": true
+              },
+              "surface": {
+                "intervals": 19,
+                "changed": 10,
+                "longestStillMs": 42.2,
+                "updating": true
+              },
+              "shaderView": {
+                "intervals": 19,
+                "changed": 19,
+                "longestStillMs": 25.4,
+                "updating": true
+              },
+              "shaderSurface": {
+                "intervals": 19,
+                "changed": 9,
+                "longestStillMs": 42.2,
+                "updating": true
+              },
+              "animatedImage": {
+                "intervals": 19,
+                "changed": 9,
+                "longestStillMs": 46,
+                "updating": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "table": {
+    "main": {
+      "trials": 9,
+      "windowMedianMs": 298.6,
+      "windowRangeMs": [262, 319.6],
+      "tiles": {
+        "jolt": {
+          "longestStillMedianMs": 298.6,
+          "updating": 0,
+          "longestStillMaxMs": 319.6
+        },
+        "reveal": {
+          "longestStillMedianMs": 31.4,
+          "updating": 9,
+          "longestStillMaxMs": 56.6
+        },
+        "renderNode": {
+          "longestStillMedianMs": 298.6,
+          "updating": 0,
+          "longestStillMaxMs": 319.6
+        },
+        "vector": {
+          "longestStillMedianMs": 31.4,
+          "updating": 9,
+          "longestStillMaxMs": 56.6
+        },
+        "texture": {
+          "longestStillMedianMs": 298.6,
+          "updating": 0,
+          "longestStillMaxMs": 319.6
+        },
+        "surface": {
+          "longestStillMedianMs": 24.5,
+          "updating": 9,
+          "longestStillMaxMs": 28.9
+        },
+        "shaderView": {
+          "longestStillMedianMs": 298.6,
+          "updating": 0,
+          "longestStillMaxMs": 319.6
+        },
+        "shaderSurface": {
+          "longestStillMedianMs": 24.5,
+          "updating": 9,
+          "longestStillMaxMs": 42.8
+        },
+        "animatedImage": {
+          "longestStillMedianMs": 52.8,
+          "updating": 9,
+          "longestStillMaxMs": 68.4
+        }
+      }
+    },
+    "idle": {
+      "trials": 9,
+      "windowMedianMs": 300,
+      "windowRangeMs": [300, 300],
+      "tiles": {
+        "jolt": {
+          "longestStillMedianMs": 25.4,
+          "updating": 9,
+          "longestStillMaxMs": 31.3
+        },
+        "reveal": {
+          "longestStillMedianMs": 25.4,
+          "updating": 9,
+          "longestStillMaxMs": 31.3
+        },
+        "renderNode": {
+          "longestStillMedianMs": 300,
+          "updating": 0,
+          "longestStillMaxMs": 300
+        },
+        "vector": {
+          "longestStillMedianMs": 25.4,
+          "updating": 9,
+          "longestStillMaxMs": 31.3
+        },
+        "texture": {
+          "longestStillMedianMs": 68.5,
+          "updating": 9,
+          "longestStillMaxMs": 77.9
+        },
+        "surface": {
+          "longestStillMedianMs": 39.7,
+          "updating": 9,
+          "longestStillMaxMs": 50.8
+        },
+        "shaderView": {
+          "longestStillMedianMs": 25.7,
+          "updating": 9,
+          "longestStillMaxMs": 35.7
+        },
+        "shaderSurface": {
+          "longestStillMedianMs": 40.4,
+          "updating": 9,
+          "longestStillMaxMs": 50.8
+        },
+        "animatedImage": {
+          "longestStillMedianMs": 55,
+          "updating": 9,
+          "longestStillMaxMs": 68
+        }
+      }
+    }
+  }
+}

@@ -46,10 +46,17 @@ node benchmarks/android-renderthread.mjs emulator-5562 /tmp/jolt-rt/api26 \
 
 The collector installs the APK, sets the Animator duration scale to 1x, restarts the app and reads its reports from logcat (shell cannot read app storage on API 30). It runs six trials (`idle, main, main, idle, main, idle`); emulator trials are recorded at 540×1200 and 24 Mbit/s. It keeps the recordings, per-frame change counts, the app reports, hidden-API logcat lines and `summary.json`.
 
+On a phone that already has a benchmark build, build this one under another application ID so it doesn't replace it: `JOLT_APP_ID=org.nativescript.jolt.devicelab` before `ns build`, and the same variable for the collector. The collector leaves the Animator duration scale at 1x; restore the phone's setting afterwards (`adb shell settings delete global animator_duration_scale` if it had none). Run it several times into separate folders and pool the passes:
+
+```sh
+python3 benchmarks/android-renderthread-summary.py /tmp/jolt-rt/phone-1 /tmp/jolt-rt/phone-2 \
+  --json phone.json --csv phone.csv
+```
+
 ## Interpret
 
 For each decoded frame interval and tile, the analysis counts pixels whose gray level changed by more than 24 inside the tile, inset by 6 px. A tile moved when more than 30 pixels, or 0.2% of its area, changed. The reference tile's first sustained movement marks the start. In `main` trials, its longest pause after that is the blocked window; `idle` trials use the scheduled 400–700 ms window instead.
 
 `longestStillMs` is the longest span in that window without a visible change. A tile keeps updating when it changed and that span is at most half the window. The recording itself runs at about 50 frames per second and occasionally drops a frame, so idle tiles show still spans of 20–100 ms; a stopped tile shows the whole window, about 300 ms.
 
-This is a visual check of the composed screen on an emulator. It does not measure RenderThread frame rate, presentation latency or power, and emulator results are not physical-device evidence. Run it on a physical phone before shipping any of these paths.
+This is a visual check of the composed screen. It does not measure RenderThread frame rate, presentation latency or power. Emulator results are not physical-device evidence; the [physical-phone run](./results/2026-12-13-android-renderthread.md#physical-phone) is the reference for each path, and a path that ships needs its own run on a phone.
