@@ -187,6 +187,6 @@ module.exports = (env) => {
 | Svelte  |                 15.7 KB |                   57.2 KB |       1.9 KB |
 | Angular |                326.9 KB |                  369.9 KB |       1.9 KB |
 
-编译后的页面都不会在初始 chunk 中加载 Jolt。在缺少 view timeline 的浏览器中，in-view 回退会加载一个 10.2 KB 的 chunk。浏览器测试会检查每个标题在 JavaScript 到达之前就开始移动，并将编译后的类与 `useAnimate`、`useHover`、`usePress` 和 `useInView` 对比：在 Chromium、Firefox 和 WebKit 中，在采样的时间点和滚动位置上，入场、悬停、按压和进入视口的动画差异都小于 0.1 px，不透明度和缩放差异小于 0.001。在着陆页上滚动到任意位置时，view timeline 与 `useInView` 的缩放差异最大测得 0.0012。体积检查测得：一个使用四个 hook 的 React 组件编译后（JavaScript 与 CSS 合计）为 1.6 KB gzip，运行时版本为 43.0 KB。
+编译后的页面都不会在初始 chunk 中加载 Jolt。在缺少 view timeline 的浏览器中，in-view 回退会加载一个 10.2 KB 的 chunk。浏览器测试会检查每个标题在 JavaScript 到达之前就开始移动，并将编译后的类与 `useAnimate`、`useHover`、`usePress` 和 `useInView` 对比：在 Chromium、Firefox 和 WebKit 中，入场、悬停、按压和进入视口的动画差异都小于 0.1 px，不透明度和缩放差异小于 0.001。体积检查测得：一个使用四个 hook 的 React 组件编译后（JavaScript 与 CSS 合计）为 1.6 KB gzip，运行时版本为 43.0 KB。
 
 可通过 `npm run web:compile:test`、`npm run size:check` 和 `npx vitest run test/compiler-native.spec.ts test/compiler-frameworks.spec.mjs` 复现。

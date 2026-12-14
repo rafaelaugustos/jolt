@@ -7,11 +7,6 @@ declare global {
 }
 
 const pixels = 0.1
-/**
- * Scrolled to arbitrary positions, the compiled view timeline and the in-view binding
- * measured up to 0.0012 apart in scale (0.0009 on macOS).
- */
-const scrolledStops = 0.002
 const stops = 0.001
 const frameworks = ['react', 'solid', 'svelte', 'angular'] as const
 
@@ -399,17 +394,15 @@ for (const name of frameworks) {
       samples.push(await read('button.primary'))
       const card = page.locator('.plan').first()
       const views = await page.evaluate(() => CSS.supports('animation-timeline: view()'))
+      // The variants' copy wraps differently, so their cards start at different fractions
+      // of a pixel. On a whole pixel, the same scroll depth reaches the same view progress.
+      const top = await card.evaluate((element: HTMLElement) => {
+        const exact = element.parentElement!.getBoundingClientRect().top + scrollY
+        element.style.marginTop = `${Math.ceil(exact) - exact}px`
+        return Math.ceil(exact)
+      })
       for (const depth of views ? [-40, 40, 120, 600] : [-40, 600]) {
-        await card.evaluate((element: HTMLElement, depth) => {
-          let top = 0
-          for (
-            let node: HTMLElement | null = element;
-            node;
-            node = node.offsetParent as HTMLElement | null
-          )
-            top += node.offsetTop
-          window.scrollTo(0, top - innerHeight + depth)
-        }, depth)
+        await page.evaluate((y) => window.scrollTo(0, y - innerHeight), top + depth)
         await page.waitForTimeout(views ? 300 : 1500)
         samples.push(await read('.plan'))
       }
@@ -421,8 +414,8 @@ for (const name of frameworks) {
     expect(pointer.opacity).toBeLessThan(stops)
     const inView = gap(states.compiled!.slice(5), states.runtime!.slice(5))
     expect(inView.translate).toBeLessThan(pixels)
-    expect(inView.matrix, inView.where).toBeLessThan(scrolledStops)
-    expect(inView.opacity).toBeLessThan(scrolledStops)
+    expect(inView.matrix, inView.where).toBeLessThan(stops)
+    expect(inView.opacity).toBeLessThan(stops)
     expect(states.compiled![2]!.composed[0]).toBeCloseTo(0.94, 3)
     expect(states.compiled![1]!.composed[13]).toBeCloseTo(-2, 3)
   })
