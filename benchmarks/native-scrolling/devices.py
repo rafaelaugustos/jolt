@@ -120,7 +120,8 @@ class Ios:
 
     def describe(self):
         return 'iOS simulator ' + subprocess.check_output(
-            ['xcrun', 'simctl', 'getenv', self.udid, 'SIMULATOR_RUNTIME_VERSION'], text=True).strip()
+            ['xcrun', 'simctl', 'getenv', self.udid, 'SIMULATOR_RUNTIME_VERSION'],
+            text=True).strip()
 
     def close(self):
         try:
@@ -270,6 +271,17 @@ class Page:
     def settle(self, seconds=1.5):
         time.sleep(seconds)
         self.wait(lambda report: False, 0.6)
+        return self.state
+
+    def until(self, accept, timeout=10):
+        """The state once it satisfies `accept` and keeps it for a moment; load delays it."""
+        end = time.time() + timeout
+        while time.time() < end:
+            if self.state and accept(self.state):
+                settled = self.settle(0.4)
+                if accept(settled):
+                    return settled
+            self.wait(lambda report: False, 0.3)
         return self.state
 
 
@@ -546,9 +558,15 @@ def check(device, out):
     def visit(mode, settings=None, **extra):
         return open_fixture(device, server, mode, settings, **extra)
 
+    # Phones snap scroll offsets to device pixels, so a stop can round a pixel away.
     def expect(name, state, ok):
         results.append({'check': name, 'ok': bool(ok), 'state': state})
         print(('ok  ' if ok else 'FAIL') + ' ' + name, flush=True)
+
+    def expect_until(page, name, accept):
+        state = page.until(accept)
+        expect(name, state, accept(state))
+        return state
 
     try:
         page = visit('sheet')
@@ -556,37 +574,35 @@ def check(device, out):
         expect('the sheet runs on native scrolling', state, state['sheet']['execution'] == 'scroll')
         action = rect(page, '#action')
         page.tap(action['cx'], action['cy'])
-        state = page.settle()
-        expect('a tap on Open opens the sheet at 160', state, state['sheet']['height'] == 160)
+        state = expect_until(page, 'a tap on Open opens the sheet at 160',
+                             lambda state: abs(state['sheet']['height'] - 160) <= 1)
         listing = rect(page, '#list')
         page.drag((listing['cx'], listing['y'] + 60), (listing['cx'], listing['y'] - 40), 500,
                   hold=0.2)
-        state = page.settle()
-        expect('a drag on the list scrolls the list and keeps the stop', state,
-               state['list'] > 40 and state['sheet']['height'] == 160)
+        state = expect_until(page, 'a drag on the list scrolls the list and keeps the stop',
+                             lambda state: state['list'] > 40
+                             and abs(state['sheet']['height'] - 160) <= 1)
         page.drag((listing['cx'], listing['y'] + 20), (listing['cx'], listing['y'] + 220), 500,
                   hold=0.2)
-        state = page.settle()
-        expect('a drag down scrolls the list back to its top', state, state['list'] == 0)
+        state = expect_until(page, 'a drag down scrolls the list back to its top',
+                             lambda state: state['list'] == 0)
         page.tap(action['cx'], action['cy'])
-        state = page.settle()
+        state = page.until(lambda state: abs(state['sheet']['height'] - 160) <= 1)
         handle = rect(page, '#handle')
         page.drag((handle['cx'], handle['cy']), (handle['cx'], handle['cy'] - 220), 900)
-        state = page.settle()
-        expect('a drag up on the handle expands the sheet to 75%', state,
-               state['sheet']['height'] == 315)
+        state = expect_until(page, 'a drag up on the handle expands the sheet to 75%',
+                             lambda state: abs(state['sheet']['height'] - 315) <= 1)
         listing = rect(page, '#list')
         page.drag((listing['cx'], listing['y'] + 20), (listing['cx'], listing['y'] + 300), 2000)
-        state = page.settle(2)
-        expect('a fling down from the list top moves the sheet down', state,
-               state['sheet']['height'] < 315)
+        state = expect_until(page, 'a fling down from the list top moves the sheet down',
+                             lambda state: state['sheet']['height'] < 315)
         page.tap(action['cx'], action['cy'])
-        state = page.settle()
+        state = page.until(lambda state: abs(state['sheet']['height'] - 160) <= 1)
         handle = rect(page, '#handle')
         page.tap(handle['cx'], handle['y'] - 80)
-        state = page.settle()
-        expect('a tap on the backdrop dismisses the sheet', state,
-               state['sheet']['height'] == 0 and ['dismiss', 'backdrop'] in state['changes'])
+        state = expect_until(page, 'a tap on the backdrop dismisses the sheet',
+                             lambda state: state['sheet']['height'] == 0
+                             and ['dismiss', 'backdrop'] in state['changes'])
 
         page = visit('sheet', {'modal': 'content'}, open=1)
         state = page.state
@@ -595,9 +611,9 @@ def check(device, out):
                state['sheet']['execution'] == expected and state['sheet']['height'] > 0)
         handle = rect(page, '#handle')
         page.drag((handle['cx'], handle['cy']), (handle['cx'], handle['cy'] + 400), 2500)
-        state = page.settle(2)
-        expect('a fling down on its handle dismisses it', state,
-               state['sheet']['height'] == 0 and ['dismiss', 'drag'] in state['changes'])
+        state = expect_until(page, 'a fling down on its handle dismisses it',
+                             lambda state: state['sheet']['height'] == 0
+                             and ['dismiss', 'drag'] in state['changes'])
 
         page = visit('carousel')
         state = page.state
@@ -605,16 +621,15 @@ def check(device, out):
                state['carousel']['execution'] == 'scroll-timeline')
         track = rect(page, '#track')
         page.drag((track['cx'] + 95, track['cy']), (track['cx'] - 95, track['cy']), 300, hold=0.2)
-        state = page.settle()
-        expect('a slow swipe past half a slide moves one slide', state, state['carousel']['index'] == 1)
+        state = expect_until(page, 'a slow swipe past half a slide moves one slide',
+                             lambda state: state['carousel']['index'] == 1)
         page.drag((track['cx'] + 120, track['cy']), (track['cx'] - 120, track['cy']), 2500)
-        state = page.settle(2)
-        expect('a fling moves at least one more slide', state, state['carousel']['index'] >= 2)
+        state = expect_until(page, 'a fling moves at least one more slide',
+                             lambda state: state['carousel']['index'] >= 2)
         reached = state['carousel']['index']
         page.drag((track['cx'] - 95, track['cy']), (track['cx'] + 95, track['cy']), 300, hold=0.2)
-        state = page.settle()
-        expect('a slow swipe back moves one slide back', state,
-               state['carousel']['index'] == reached - 1)
+        state = expect_until(page, 'a slow swipe back moves one slide back',
+                             lambda state: state['carousel']['index'] == reached - 1)
         page.drag((track['cx'] + 40, track['cy']), (track['cx'] - 40, track['cy']), 300, hold=0.2)
         state = page.settle()
         expect('a slow swipe short of half a slide returns', state,
@@ -629,14 +644,12 @@ def check(device, out):
         expect('swipe rows run on a scroll timeline', state, 'scroll-timeline' in state['status'])
         row = rect(page, '.row', 0)
         page.drag((row['cx'] + 60, row['cy']), (row['x'] - 40, row['cy']), 1500)
-        state = page.settle(2)
-        expect('a fling left dismisses the first row', state,
-               ['dismiss', 0, 'left'] in state['changes'])
+        state = expect_until(page, 'a fling left dismisses the first row',
+                             lambda state: ['dismiss', 0, 'left'] in state['changes'])
         row = rect(page, '.row', 1)
         page.drag((row['cx'] - 60, row['cy']), (row['x'] + row['w'] + 40, row['cy']), 1500)
-        state = page.settle(2)
-        expect('a fling right dismisses the second row', state,
-               ['dismiss', 1, 'right'] in state['changes'])
+        state = expect_until(page, 'a fling right dismisses the second row',
+                             lambda state: ['dismiss', 1, 'right'] in state['changes'])
         row = rect(page, '.row', 2)
         page.drag((row['cx'], row['cy']), (row['cx'] - 50, row['cy']), 200, hold=0.3)
         state = page.settle(1.5)
@@ -653,9 +666,9 @@ def check(device, out):
                state['header']['execution'] == 'scroll-timeline')
         feed = rect(page, '.feed')
         page.drag((feed['cx'], feed['y'] + feed['h'] - 40), (feed['cx'], feed['y'] + 80), 1500)
-        state = page.settle(2.5)
-        expect('a touch fling scrolls the list and collapses the header', state,
-               state['header']['offset'] > 136 and round(state['header']['cover']) == -136)
+        state = expect_until(page, 'a touch fling scrolls the list and collapses the header',
+                             lambda state: state['header']['offset'] > 136
+                             and round(state['header']['cover']) == -136)
         for _ in range(6):
             if page.state['header']['offset'] == 0:
                 break
@@ -671,9 +684,9 @@ def check(device, out):
         expect('a short pull at the top does not refresh', state,
                ['refresh'] not in state['changes'] and abs(state['header']['pull']) < 0.5)
         page.drag((feed['cx'], feed['y'] + 240), (feed['cx'], feed['y'] + 420), 300, hold=0.3)
-        state = page.settle(1)
-        expect('a long pull at the top refreshes once', state,
-               state['changes'].count(['refresh']) == 1 and state['header']['refreshing'])
+        state = expect_until(page, 'a long pull at the top refreshes once',
+                             lambda state: state['changes'].count(['refresh']) == 1
+                             and state['header']['refreshing'])
     finally:
         server.close()
     (out / f'{device.name}-checks.json').write_text(json.dumps(
