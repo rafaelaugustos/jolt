@@ -62,7 +62,7 @@ El hover y el press usan las propiedades individuales `translate`, `scale` y `ro
 
 ## React, Solid, Svelte y Angular {#react-solid-svelte-and-angular}
 
-Disponible en el código fuente de la próxima versión. Todavía no está en un paquete publicado.
+Disponible desde **0.1.0-rc.28**.
 
 ```ts
 // vite.config.ts
@@ -138,7 +138,7 @@ Límites de las llamadas compiladas:
 
 ## Secuencias y presets definidos {#sequences-and-defined-presets}
 
-Disponible en el código fuente de la próxima versión. Todavía no está en un paquete publicado.
+Disponible desde **0.1.0-rc.28**.
 
 <Clip name="compile-web-sequence" caption="Dos llamadas a sequence() compiladas por los plugins de build (a la izquierda) y las mismas llamadas en el núcleo Web (a la derecha), grabadas en Chromium en macOS. Solapamiento, un paso con stagger, un paso que empieza junto con el anterior y presets que el módulo define con createPreset() empiezan a la vez en ambos lados." />
 
@@ -168,7 +168,7 @@ Lo que mantiene el núcleo para el runtime: un paso que es una función, un paso
 
 ## Movimiento ligado al scroll {#scroll-linked}
 
-Disponible en el código fuente de la próxima versión. Todavía no está en un paquete publicado.
+Disponible desde **0.1.0-rc.28**.
 
 <Clip name="compile-web-scroll" caption="Las mismas llamadas a scrollLinked() por el runtime Web (azul) y compiladas por los plugins de build (naranja), grabadas en Chromium en macOS con la rueda del ratón real: un rango en píxeles, tiempos de keyframes, dos rangos de ancla y un contenedor con scroll." />
 

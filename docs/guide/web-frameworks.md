@@ -107,7 +107,7 @@ Validated packed consumers: React 19.3.1 (Strict Mode), Angular 22.2.4 (partial 
 
 ## Hover and in view
 
-Available in the source of the next release. It is not in a published package yet.
+Available since **0.1.0-rc.28**.
 
 ```tsx
 // React

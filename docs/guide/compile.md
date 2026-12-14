@@ -62,7 +62,7 @@ Hover and press use the individual `translate`, `scale` and `rotate` properties,
 
 ## React, Solid, Svelte and Angular {#react-solid-svelte-and-angular}
 
-Available in the source of the next release. It is not in a published package yet.
+Available since **0.1.0-rc.28**.
 
 ```ts
 // vite.config.ts
@@ -138,7 +138,7 @@ Limits of compiled calls:
 
 ## Sequences and defined presets {#sequences-and-defined-presets}
 
-Available in the source of the next release. It is not in a published package yet.
+Available since **0.1.0-rc.28**.
 
 <Clip name="compile-web-sequence" caption="Two sequence() calls compiled by the build plugins (left) and the same calls on the Web core (right), recorded in Chromium on macOS. Overlap, a staggered step, a step that starts with the previous one, and presets the module defines with createPreset() start together on both sides." />
 
@@ -168,7 +168,7 @@ What keeps the core for the runtime: a step that is a function, a step or positi
 
 ## Scroll-linked motion {#scroll-linked}
 
-Available in the source of the next release. It is not in a published package yet.
+Available since **0.1.0-rc.28**.
 
 <Clip name="compile-web-scroll" caption="The same scrollLinked() calls through the Web runtime (blue) and compiled by the build plugins (orange), recorded in Chromium on macOS with real wheel input: a pixel range, keyframe times, two anchor ranges and a scrolling container." />
 

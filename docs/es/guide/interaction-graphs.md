@@ -2,7 +2,7 @@
 
 Un grafo de interacción describe un gesto como datos: las entradas alimentan valores, los valores mueven propiedades de las vistas y solo los eventos que declaras llegan a tu código. `interaction()` compila una interacción de un documento de movimiento en un programa compacto y lo entrega a un ejecutor por plataforma. iOS lo ejecuta en Objective-C sobre el display link, Android en Java sobre el Choreographer y la Web en el bucle de fotogramas del runtime. El tacto, los resortes, la velocidad al soltar, los puntos de anclaje, los límites, los mapeos y los bindings permanecen en ese ejecutor; JavaScript no se llama en cada fotograma.
 
-Disponible desde **0.1.0-rc.24**, seguido en #636. Los destinos fijados por la app, los eventos de soltar y de reposo, las entradas de pinch, rotación y puntero, las relaciones entre gestos, `panFromPress` y las acciones de accesibilidad (#671, formato de programa 2) están en el código fuente y todavía no en una versión publicada. Las API `press()`, `drag()`, `gestures()` y `bottomSheet()` existentes no cambian; consulta [migración desde las API de sesión](#migration).
+Disponible desde **0.1.0-rc.24**, seguido en #636. Los destinos fijados por la app, los eventos de soltar y de reposo, las entradas de pinch, rotación y puntero, las relaciones entre gestos, `panFromPress` y las acciones de accesibilidad (#671, formato de programa 2) están disponibles desde **0.1.0-rc.28**. Las API `press()`, `drag()`, `gestures()` y `bottomSheet()` existentes no cambian; consulta [migración desde las API de sesión](#migration).
 
 ## Describe la interacción {#document}
 
@@ -177,7 +177,7 @@ const sheet = interaction(
 )
 ```
 
-<Clip name="interaction-graphs-ios" caption="Entrada táctil real mediante XCTest en un simulador de iOS: un drag que se ancla y se lanza entre puntos, un press mantenido que reduce el botón, una fila deslizada más allá de su distancia de descarte y una hoja que se sube y se lanza hacia abajo. El contador llegó a 760 fotogramas nativos y 3 eventos de JavaScript, uno por evento declarado. Grabación en simulador, no es una medición de rendimiento en un dispositivo físico." />
+<Clip name="interaction-graphs-ios" caption="Entrada táctil real mediante XCTest en un simulador de iOS: un drag que se ancla y se lanza entre puntos, un press mantenido que reduce el botón, una fila deslizada más allá de su distancia de descarte y una hoja que se sube y se lanza hacia abajo. El contador llegó a 816 fotogramas nativos y 3 eventos de JavaScript, uno por evento declarado. Grabación en simulador, no es una medición de rendimiento en un dispositivo físico." />
 
 <Clip name="interaction-graphs-android" caption="El mismo laboratorio en un emulador de Android con entrada del sistema desde adb: drag con anclaje, press mantenido, deslizar para descartar y hoja. El contador terminó en 656 fotogramas nativos y 3 eventos de JavaScript. Grabación en emulador, no es una medición de rendimiento en un dispositivo físico." />
 
@@ -210,6 +210,8 @@ Un pan ignora los contactos que empiezan en botones, enlaces, `[role="button"]` 
 `pointerX` y `pointerY` convierten las coordenadas del cliente con el rectángulo delimitador del elemento, lo que deshace la traslación y la escala del elemento y sus ancestros; un elemento girado da coordenadas en su rectángulo delimitador girado. Los bindings son motion values vinculados a los elementos. `pause()`, `play()`, `cancel()` y `dispose()` siguen el [ciclo de vida de las interacciones](./web-lifecycle) del runtime, y descartar el runtime descarta el grafo.
 
 <Clip name="interaction-graphs-chromium" caption="La fixture web en Chromium, conducida por entrada de ratón de Playwright: drag con anclaje, press mantenido, deslizar para descartar y hoja, todo a partir de los mismos documentos. El contador terminó en 708 fotogramas y 3 eventos. Grabación en navegador; Firefox y WebKit ejecutan la misma suite en CI sin grabación." />
+
+<Clip name="interaction-graphs-short-pan-chromium" caption="Chromium con entrada de ratón de Playwright. Ambos gestos mueven la fila 72 px a la izquierda, por debajo del umbral de 153,6 px. Al soltarla en reposo, la fila vuelve. Un gesto a −1640 px/s supera el umbral de 800 px/s y la descarta una sola vez. La demostración vuelve a mostrar la fila." />
 
 <Clip name="controlled-graphs-chromium" caption="La fixture web en Chromium, conducida por entrada de ratón de Playwright y dos puntos táctiles de DevTools para el pinch: botones y drags mueven el pager, un drag rechazado vuelve con un resorte, un drag desde un botón Details se convierte en pan y su clic se suprime con panFromPress, el chip espera como gesto relacionado, la foto se amplía a 2× y gira 90° y vuelve, y el divisor salta bajo el puntero. El contador terminó en 1142 fotogramas y 17 eventos. Grabación en navegador; Firefox y WebKit ejecutan las mismas pruebas sin grabación." />
 
