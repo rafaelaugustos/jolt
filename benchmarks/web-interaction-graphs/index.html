@@ -126,6 +126,127 @@
     #panel p {
       margin: 0 18px;
     }
+    .months {
+      display: flex;
+      gap: 0;
+      position: relative;
+      height: 34px;
+      margin-bottom: 8px;
+    }
+    .months span {
+      flex: 1;
+      text-align: center;
+      line-height: 30px;
+      color: #4a5872;
+      font-weight: 600;
+    }
+    #indicator {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      box-sizing: border-box;
+      height: 30px;
+      border-bottom: 4px solid #4168b5;
+      outline-offset: 2px;
+    }
+    #pager {
+      position: relative;
+      height: 132px;
+      border-radius: 18px;
+      background: #dfe5f1;
+      overflow: hidden;
+    }
+    #track {
+      display: flex;
+      height: 100%;
+    }
+    .month {
+      flex: none;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .month button {
+      font: 600 14px system-ui;
+      padding: 8px 14px;
+      border: 0;
+      border-radius: 12px;
+      background: #263345;
+      color: white;
+    }
+    #chip {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 17px;
+      background: #d9822b;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+    .controls button {
+      font: 600 14px system-ui;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid #b8c1d3;
+      background: white;
+    }
+    #pager-status {
+      margin-left: auto;
+      color: #4a5872;
+    }
+    #frame {
+      position: relative;
+      height: 220px;
+      border-radius: 18px;
+      background: #1c2638;
+      overflow: hidden;
+    }
+    #photo {
+      position: absolute;
+      left: 110px;
+      top: 50px;
+      width: 160px;
+      height: 120px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f0b35a, #d9534f 55%, #6a4fb5);
+      pointer-events: none;
+    }
+    #dot {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 10px;
+      border: 3px solid white;
+      pointer-events: none;
+    }
+    #compare {
+      position: relative;
+      height: 60px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #4168b5, #6fb07c);
+      overflow: hidden;
+    }
+    #divider {
+      position: absolute;
+      left: -2px;
+      top: 0;
+      width: 4px;
+      height: 100%;
+      background: white;
+      pointer-events: none;
+    }
   </style>
   <main>
     <h1>Interaction graphs</h1>
@@ -148,6 +269,28 @@
         <p>One graph moves the panel and fades the backdrop.</p>
       </div>
     </div>
+    <h2>Controlled pager</h2>
+    <div class="months">
+      <span>May</span><span>June</span><span>July</span><span>August</span>
+      <div id="indicator"></div>
+    </div>
+    <div id="pager">
+      <div id="track"></div>
+      <div id="chip"></div>
+    </div>
+    <div class="controls">
+      <button id="previous">Previous</button>
+      <button id="next">Next</button>
+      <label><input id="lock" type="checkbox" /> Reject changes</label>
+      <span id="pager-status">May</span>
+    </div>
+    <h2>Pinch and rotate</h2>
+    <div id="frame">
+      <div id="photo"></div>
+      <div id="dot"></div>
+    </div>
+    <h2>Pointer divider</h2>
+    <div id="compare"><div id="divider"></div></div>
   </main>
   <script type="module" src="/fixture.js"></script>
 </html>
