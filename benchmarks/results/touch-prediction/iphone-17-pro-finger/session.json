@@ -1,0 +1,241 @@
+{
+  "started": "2026-12-14T03:45:19.075Z",
+  "complete": false,
+  "device": {
+    "platform": "ios",
+    "system": "27.3",
+    "model": "iPhone",
+    "maximumFramesPerSecond": 120,
+    "scale": 3,
+    "lowPowerMode": false,
+    "thermalState": 0,
+    "brightness": 0.3499999940395355,
+    "reduceMotion": false
+  },
+  "passesPerBlock": 3,
+  "exercises": [
+    {
+      "name": "line",
+      "minimumMs": 1500,
+      "minimumTravel": 300
+    },
+    {
+      "name": "shake",
+      "minimumMs": 1500,
+      "minimumTravel": 300
+    },
+    {
+      "name": "circle",
+      "minimumMs": 1500,
+      "minimumTravel": 600
+    },
+    {
+      "name": "stop",
+      "minimumMs": 600,
+      "minimumTravel": 250
+    }
+  ],
+  "blocks": [
+    {
+      "path": "line",
+      "block": 1,
+      "predict": false,
+      "file": "line-off-1.json",
+      "passes": [
+        {
+          "durationMs": 5474,
+          "travel": 2511
+        },
+        {
+          "durationMs": 6081,
+          "travel": 315
+        },
+        {
+          "durationMs": 8397,
+          "travel": 358
+        }
+      ],
+      "rejected": [
+        {
+          "durationMs": 1247,
+          "travel": 115
+        },
+        {
+          "durationMs": 4249,
+          "travel": 117
+        },
+        {
+          "durationMs": 780,
+          "travel": 102
+        },
+        {
+          "durationMs": 931,
+          "travel": 616
+        },
+        {
+          "durationMs": 1705,
+          "travel": 98
+        },
+        {
+          "durationMs": 2320,
+          "travel": 113
+        },
+        {
+          "durationMs": 1263,
+          "travel": 101
+        },
+        {
+          "durationMs": 239,
+          "travel": 100
+        },
+        {
+          "durationMs": 1046,
+          "travel": 89
+        },
+        {
+          "durationMs": 3422,
+          "travel": 110
+        },
+        {
+          "durationMs": 362,
+          "travel": 93
+        },
+        {
+          "durationMs": 179,
+          "travel": 84
+        },
+        {
+          "durationMs": 1894,
+          "travel": 123
+        },
+        {
+          "durationMs": 10188,
+          "travel": 114
+        },
+        {
+          "durationMs": 2329,
+          "travel": 106
+        },
+        {
+          "durationMs": 1503,
+          "travel": 115
+        },
+        {
+          "durationMs": 1618,
+          "travel": 118
+        },
+        {
+          "durationMs": 662,
+          "travel": 130
+        },
+        {
+          "durationMs": 220,
+          "travel": 115
+        },
+        {
+          "durationMs": 204,
+          "travel": 113
+        },
+        {
+          "durationMs": 1488,
+          "travel": 109
+        },
+        {
+          "durationMs": 1837,
+          "travel": 107
+        },
+        {
+          "durationMs": 2563,
+          "travel": 116
+        },
+        {
+          "durationMs": 1696,
+          "travel": 114
+        },
+        {
+          "durationMs": 176,
+          "travel": 87
+        },
+        {
+          "durationMs": 121,
+          "travel": 112
+        },
+        {
+          "durationMs": 522,
+          "travel": 767
+        },
+        {
+          "durationMs": 1486,
+          "travel": 677
+        },
+        {
+          "durationMs": 2612,
+          "travel": 110
+        }
+      ]
+    },
+    {
+      "path": "line",
+      "block": 2,
+      "predict": true,
+      "file": "line-on-2.json",
+      "passes": [
+        {
+          "durationMs": 8297,
+          "travel": 353
+        },
+        {
+          "durationMs": 7205,
+          "travel": 310
+        },
+        {
+          "durationMs": 5946,
+          "travel": 313
+        }
+      ],
+      "rejected": []
+    },
+    {
+      "path": "line",
+      "block": 3,
+      "predict": true,
+      "file": "line-on-3.json",
+      "passes": [
+        {
+          "durationMs": 4812,
+          "travel": 336
+        },
+        {
+          "durationMs": 5061,
+          "travel": 364
+        },
+        {
+          "durationMs": 5461,
+          "travel": 372
+        }
+      ],
+      "rejected": []
+    },
+    {
+      "path": "line",
+      "block": 4,
+      "predict": false,
+      "file": "line-off-4.json",
+      "passes": [
+        {
+          "durationMs": 5153,
+          "travel": 367
+        },
+        {
+          "durationMs": 4719,
+          "travel": 377
+        },
+        {
+          "durationMs": 5254,
+          "travel": 357
+        }
+      ],
+      "rejected": []
+    }
+  ]
+}

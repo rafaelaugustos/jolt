@@ -43,10 +43,11 @@ Todas las entradas públicas del paquete y lo que cada una exporta en runtime. L
 - [`@rafaelaugusto/jolt/glass`](./glass) — `GlassContainer`, `GlassView`, `supportsLiquidGlass`.
 - [`@rafaelaugusto/jolt/web`](./web-runtime) — `createPreset`, `createWebRuntime`, `cubicBezier`, `drawingLimits`, `gestureRelations`, `listTransferOptions`, `listTransferScroll`, `origamiSpring`, `presets`, `resolveListTarget`, `sequence`, `springs`. El runtime lleva el núcleo (`animate`, `set`, `stop`, `scope`, `configure`, `observeGeometry`); cada otra capacidad es una función de las entradas siguientes que recibe primero el runtime o un scope. Las capas, trayectorias de movimiento, gravedad, sombras y `repeatDelay` necesitan el [motor completo](./web-runtime#full-engine).
 - [`@rafaelaugusto/jolt/web/blur`](./web-surfaces) — `blur`.
-- [`@rafaelaugusto/jolt/web/bottom-sheet`](./web-platforms) — `bottomSheet`.
+- [`@rafaelaugusto/jolt/web/bottom-sheet`](./web-platforms) — `bottomSheet` con todas las ejecuciones.
 - [`@rafaelaugusto/jolt/web/diagnostics`](./web-interactions) — `diagnostics`.
 - [`@rafaelaugusto/jolt/web/effects`](./web-effects) — `conceal`, `confetti`, `gradient`, `gradientText`, `imageEffect`, `liquid`, `loader`, `particles`, `reveal`, `shimmer`, `symbolEffect`.
 - [`@rafaelaugusto/jolt/web/engine`](./web-runtime#full-engine) — `fullEngine`.
+- [`@rafaelaugusto/jolt/web/gesture-sheet`](./web-native-scrolling#entries) — `bottomSheet`, solo gestos de puntero.
 - [`@rafaelaugusto/jolt/web/gestures`](./web-gestures) — `drag`, `dropZones`, `gestures`, `pointerFollow`.
 - [`@rafaelaugusto/jolt/web/interaction`](./interaction-graphs#web) — `interaction`.
 - [`@rafaelaugusto/jolt/web/glass`](./web-parity) — `glass`.
@@ -61,6 +62,7 @@ Todas las entradas públicas del paquete y lo que cada una exporta en runtime. L
 - [`@rafaelaugusto/jolt/web/reorder`](./web-gestures) — `reorder`.
 - [`@rafaelaugusto/jolt/web/rig`](./portable-composition) — `rig2d`.
 - [`@rafaelaugusto/jolt/web/scroll`](./web-support) — `scrollHeader`, `scrollLinked`, `scrollValue`, `viewportEnter`.
+- [`@rafaelaugusto/jolt/web/scroll-sheet`](./web-native-scrolling#entries) — `bottomSheet`, solo desplazamiento nativo, sin el motor.
 - [`@rafaelaugusto/jolt/web/scroll-snap`](./web-native-scrolling) — `carousel`, `swipeToDismiss`.
 - [`@rafaelaugusto/jolt/web/sensors`](./web-parity) — `sensor`.
 - [`@rafaelaugusto/jolt/web/shapes`](./portable-foundations) — `drawBatch`, `shape`.

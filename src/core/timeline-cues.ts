@@ -190,7 +190,7 @@ export function createTimelineCues(
     async (completed) => {
       if (completed && !disposed) {
         due(source.read().time)
-        await Promise.all([...pending])
+        await Promise.all(Array.from(pending))
       }
       cleanup()
       return completed && !cancelled

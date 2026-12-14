@@ -1,4 +1,5 @@
 import { Application, Utils, isAndroid, isIOS, type View } from '@nativescript/core'
+import { layout } from '@nativescript/core/utils/layout-helper'
 import { toView } from './animate.js'
 import { resolveEasing } from './easing.js'
 import type { Animation } from './engine.js'
@@ -6,6 +7,7 @@ import type { Target } from './types.js'
 import { onReducedMotion, reducedMotion } from './config.js'
 import { timingCurves } from './core/easing.js'
 import { revealDefinition } from './core/loading.js'
+import type { NativeSubclassing } from './native-subclassing.js'
 
 export interface RevealOptions {
   /** Circle origin in DIPs from the target's top-left corner. Defaults to its center. */
@@ -38,7 +40,7 @@ const running = new WeakMap<View, Running>()
 const callbacks = new WeakMap<NSObject, (finished: boolean) => void>()
 const ease = resolveEasing(revealDefinition.ease)
 const key = 'jolt:reveal'
-let Delegate: typeof NSObject | undefined
+let Delegate: any
 
 /** Reveals a view through an expanding circle, then removes the temporary clip. */
 export function reveal(target: Target, options: RevealOptions = {}): Animation {
@@ -119,14 +121,7 @@ function completion(
   callback: (finished: boolean) => void,
 ): NSObject & CAAnimationDelegate {
   if (!Delegate) {
-    // Use the runtime subclass API so published JS needs no NativeClass transform.
-    const base = NSObject as typeof NSObject & {
-      extend(
-        methods: object,
-        options: { protocols: unknown[]; name: string },
-      ): typeof NSObject
-    }
-    Delegate = base.extend(
+    Delegate = (NSObject as NativeSubclassing).extend(
       {
         animationDidStopFinished(
           this: NSObject,
@@ -539,14 +534,10 @@ class AndroidCircularAnimation implements Animation {
         ? this.inherited.circle
         : undefined
     const x = Math.round(
-      this.point
-        ? Utils.layout.toDevicePixels(this.point.x)
-        : (inherited?.x ?? width / 2),
+      this.point ? layout.toDevicePixels(this.point.x) : (inherited?.x ?? width / 2),
     )
     const y = Math.round(
-      this.point
-        ? Utils.layout.toDevicePixels(this.point.y)
-        : (inherited?.y ?? height / 2),
+      this.point ? layout.toDevicePixels(this.point.y) : (inherited?.y ?? height / 2),
     )
     const radius =
       Math.hypot(
@@ -566,18 +557,17 @@ class AndroidCircularAnimation implements Animation {
       this.to.radius,
     )
     animator.setDuration(this.duration)
-    animator.setInterpolator(
-      new android.view.animation.PathInterpolator(...timingCurves.easeInOut),
-    )
+    const [x1, y1, x2, y2] = timingCurves.easeInOut
+    animator.setInterpolator(new android.view.animation.PathInterpolator(x1, y1, x2, y2))
     let cancelled = false
     animator.addListener(
       new android.animation.Animator.AnimatorListener({
-        onAnimationStart() {},
-        onAnimationRepeat() {},
-        onAnimationCancel() {
+        onAnimationStart(animation: android.animation.Animator) {},
+        onAnimationRepeat(animation: android.animation.Animator) {},
+        onAnimationCancel(animation: android.animation.Animator) {
           cancelled = true
         },
-        onAnimationEnd: () => {
+        onAnimationEnd: (animation: android.animation.Animator) => {
           if (this.animator === animator) this.end(!cancelled)
         },
       }),

@@ -86,6 +86,47 @@ public final class NativeGestureInput {
             }
         }
     }
+    private static float[] join(float[]... parts) {
+        int length = 0;
+        for (int i = 0; i < parts.length; i++) length += parts[i].length - (i > 0 ? 2 : 0);
+        float[] points = new float[length];
+        int at = 0;
+        for (int i = 0; i < parts.length; i++) {
+            int from = i > 0 ? 2 : 0;
+            System.arraycopy(parts[i], from, points, at, parts[i].length - from);
+            at += parts[i].length - from;
+        }
+        return points;
+    }
+    private static float[] hold(float x, float y, int millis) {
+        float[] points = new float[(millis / 8 + 1) * 2];
+        for (int i = 0; i < points.length; i += 2) { points[i] = x; points[i + 1] = y; }
+        return points;
+    }
+    /** The guided prediction session's exercises, from the card's center. */
+    private static float[] session(String name, float cx, float cy, float d) {
+        switch (name) {
+            case "line": return join(line(cx, cy, 120, 0, 120, d), line(cx + 120 * d, cy, -240, 0, 120, d));
+            case "shake": {
+                float[][] legs = new float[7][];
+                legs[0] = line(cx, cy, 80, 0, 700, d);
+                for (int leg = 1; leg < legs.length; leg++)
+                    legs[leg] = line(cx + (leg % 2 == 1 ? 80 : -80) * d, cy, leg % 2 == 1 ? -160 : 160, 0, 700, d);
+                return join(legs);
+            }
+            case "circle": {
+                float[] start = line(cx, cy, 0, -100, 300, d);
+                int steps = Math.round(3f / .008f);
+                float[] points = new float[(steps + 1) * 2];
+                for (int i = 0; i <= steps; i++) {
+                    double angle = 4 * Math.PI * i / steps;
+                    points[i * 2] = cx + (float) (100 * d * Math.sin(angle)); points[i * 2 + 1] = cy - (float) (100 * d * Math.cos(angle));
+                }
+                return join(start, points);
+            }
+            default: return join(line(cx, cy, -120, 0, 250, d), line(cx - 120 * d, cy, 240, 0, 1200, d), hold(cx + 120 * d, cy, 1000));
+        }
+    }
     public static void main(String[] args) throws Exception {
         Class<?> type;
         try { type = Class.forName("android.hardware.input.InputManagerGlobal"); }
@@ -93,6 +134,11 @@ public final class NativeGestureInput {
         manager = type.getMethod("getInstance").invoke(null);
         inject = type.getMethod("injectInputEvent", InputEvent.class, int.class);
         float cx = Float.parseFloat(args[0]), cy = Float.parseFloat(args[1]);
+        if (args.length > 5 && args[2].equals("session")) {
+            float density = Float.parseFloat(args[3]);
+            for (int i = 0; i < Integer.parseInt(args[5]); i++) { path(session(args[4], cx, cy, density)); SystemClock.sleep(900); }
+            return;
+        }
         if (args.length > 3 && args[2].equals("prediction")) {
             float density = Float.parseFloat(args[3]);
             for (int i = 4; i < args.length; i++) { path(prediction(args[i], cx, cy, density)); SystemClock.sleep(1000); }
