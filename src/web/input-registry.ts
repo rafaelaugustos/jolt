@@ -24,9 +24,10 @@ export function inputRegistry<Binding extends { detach(): void; refresh(): void 
     let observed = new Set<Node>()
     const observer = new view.MutationObserver(() => {
       for (const [element, entry] of [...bindings])
-        if (!element.isConnected || element.ownerDocument !== core.document)
+        if (!element.isConnected || element.ownerDocument !== core.document) {
+          bindings.delete(element)
           entry.detach()
-        else entry.refresh()
+        } else entry.refresh()
       observe()
     })
     const observe = () => {
