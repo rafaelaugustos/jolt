@@ -222,8 +222,10 @@ class Page:
         self.id = id
         server.reports()
         device.open(url)
-        time.sleep(4 if device.name == 'ios' else 3)
         self.state = None
+        if not self.wait(lambda report: True, 60):
+            raise RuntimeError('The page never loaded: ' + url)
+        time.sleep(1)
         for _ in range(3):
             device.tap(*guess)
             touch = self.wait(lambda report: 'touch' in report, 5)

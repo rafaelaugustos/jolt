@@ -378,6 +378,7 @@ if (params.has('device')) {
       )
     })
   bench.setup(params.get('scene') as Scene, params.get('variant') as Variant)
+  post({ ready: true })
   let touches = 0
   document.addEventListener(
     'touchstart',
