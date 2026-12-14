@@ -140,6 +140,25 @@ public final class NativeGestureInput {
             send(args[2].equals("reorder-cancel") ? MotionEvent.ACTION_CANCEL : MotionEvent.ACTION_UP, cx, endY);
             return;
         }
+        if (args.length > 6 && args[2].equals("pinch-turn")) {
+            float radius = Float.parseFloat(args[3]), scale = Float.parseFloat(args[4]);
+            double degrees = Double.parseDouble(args[5]);
+            int steps = Math.max(2, Integer.parseInt(args[6]) / 16);
+            down = SystemClock.uptimeMillis();
+            send(MotionEvent.ACTION_DOWN, cx - radius, cy);
+            send(MotionEvent.ACTION_POINTER_DOWN | (1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT), cx - radius, cy, cx + radius, cy);
+            float ax = cx - radius, ay = cy, bx = cx + radius, by = cy;
+            for (int i = 1; i <= steps; i++) {
+                double t = (double) i / steps, angle = t * degrees * Math.PI / 180, r = radius * (1 + (scale - 1) * t);
+                ax = (float) (cx - Math.cos(angle) * r); ay = (float) (cy - Math.sin(angle) * r);
+                bx = (float) (cx + Math.cos(angle) * r); by = (float) (cy + Math.sin(angle) * r);
+                send(MotionEvent.ACTION_MOVE, ax, ay, bx, by);
+            }
+            SystemClock.sleep(300);
+            send(MotionEvent.ACTION_POINTER_UP | (1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT), ax, ay, bx, by);
+            send(MotionEvent.ACTION_UP, ax, ay);
+            return;
+        }
         if (args.length > 2 && args[2].equals("double")) {
             down = SystemClock.uptimeMillis(); send(MotionEvent.ACTION_DOWN, cx, cy); send(MotionEvent.ACTION_UP, cx, cy);
             SystemClock.sleep(70);

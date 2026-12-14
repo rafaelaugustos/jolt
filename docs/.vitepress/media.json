@@ -331,6 +331,18 @@
       "bytes": 339768,
       "sha256": "6258015fb1d8a99ba2c028e2e829e8f6f90313cdc94a6590ecfab45112855e93"
     },
+    "controlled-graphs-android.mp4": {
+      "bytes": 391871,
+      "sha256": "1cd3abdb9e3b5ffcd3292623418c0b4c713c1fa16648489b0795087420efbeb8"
+    },
+    "controlled-graphs-chromium.mp4": {
+      "bytes": 208866,
+      "sha256": "24c54bb030874d7192b2f4ecaa3d9325f9c56d1f10e8e2f36548f8ae3f2ed10c"
+    },
+    "controlled-graphs-ios.mp4": {
+      "bytes": 308462,
+      "sha256": "b4ad59615b808e524745e37a804c572a0f0e7194cc77664e995b7f6bbd55a1bf"
+    },
     "controlled-playback-android.mp4": {
       "bytes": 178075,
       "sha256": "3f39b5f689e664a612c91f4f84ab16b6d412d822cbc07af7685b8bbc4a61188f"

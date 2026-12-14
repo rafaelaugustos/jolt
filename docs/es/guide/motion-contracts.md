@@ -6,7 +6,7 @@
 
 Crea `gestureRelations()` después de montar controladores inactivos y antes del contacto. Con `waitFor`, `gesture` espera el fallo de `other`; `simultaneous` permite ambos; `block` permite que el objetivo empiece mientras el bloqueador aún es posible y lo cancela cuando este reconoce. Un contacto bloqueado no reinicia. Así, el carrusel puede cancelar el feedback de press al empezar a moverse.
 
-`gestures`, `drag`, `zoomable`, `bottomSheet`, `reorder` y la función devuelta por `press` exponen endpoints. El tipo predeterminado es `pan`, excepto `reorder` (`longPress`) y `press` (`tap`). `kind`/`otherKind` seleccionan un `pan`, `pinch`, `rotate`, `tap` o `longPress` habilitado. El sheet coordina su pan interno; zoomable, pan/pinch/tap. Con `dismiss:false`, una foto en escala mínima hace fallar su pan para que se mueva el sheet que espera.
+`gestures`, `drag`, `zoomable`, `bottomSheet`, `reorder`, la función devuelta por `press` y un [grafo de interacción](./interaction-graphs#relations) o su `input(name)` exponen endpoints. El tipo predeterminado es `pan`, excepto `reorder` (`longPress`) y `press` (`tap`). `kind`/`otherKind` seleccionan un `pan`, `pinch`, `rotate`, `tap` o `longPress` habilitado. El sheet coordina su pan interno; zoomable, pan/pinch/tap. Con `dismiss:false`, una foto en escala mínima hace fallar su pan para que se mueva el sheet que espera.
 
 ```ts
 import { gestureRelations } from '@rafaelaugusto/jolt/web'

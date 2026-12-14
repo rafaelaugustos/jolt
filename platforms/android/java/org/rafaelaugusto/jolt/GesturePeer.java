@@ -15,6 +15,15 @@ public final class GesturePeer {
     public boolean isActive() { return phase==POSSIBLE || phase==ACTIVE; }
     public boolean isDisposed() { return disposed; }
     public boolean isCoordinated() { return !links.isEmpty(); }
+    /** True while a related recognizer on the same contact may still recognize alongside this one. */
+    public boolean isContested() {
+        for (Link link : links) {
+            if (link.a==null) continue;
+            GesturePeer other=link.a==this?link.b:link.a;
+            if (!other.disposed && other.contact==contact && other.isActive()) return true;
+        }
+        return false;
+    }
     public void begin(long contact) { if (!disposed) { this.contact=contact; phase=POSSIBLE; ready=null; } }
     public boolean request(Runnable ready) {
         if (disposed || phase==FAILED || phase==RECOGNIZED) return false;

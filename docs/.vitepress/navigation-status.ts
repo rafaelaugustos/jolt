@@ -14,9 +14,9 @@ const markers: Record<string, Marker> = {
   nitro: { status: 'beta', availability: 'published' },
   compile: { status: 'new', edition: '0.1.0-rc.24', availability: 'published' },
   'interaction-graphs': {
-    status: 'new',
-    edition: '0.1.0-rc.24',
-    availability: 'published',
+    status: 'updated',
+    edition: '0.1.0-rc.27',
+    availability: 'source',
   },
   configure: { status: 'updated', edition: '0.1.0-rc.24', availability: 'published' },
   drag: { status: 'updated', edition: '0.1.0-rc.24', availability: 'published' },

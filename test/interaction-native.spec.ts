@@ -2,12 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Application } from '@nativescript/core'
 import { interaction, type MotionDocument } from '../src/interaction/index.js'
 import { InteractionCore } from '../src/core/interaction-core.js'
+import { gestureRelations } from '../src/core/gesture-relations.js'
+import { nativeGestureRecognizer } from '../src/gesture-relations-native.js'
 import { configure } from '../src/config.js'
 import { createView } from './helpers.js'
 import dragSnap from './fixtures/descriptions/drag-snap.json'
 import press from './fixtures/descriptions/press.json'
 import bottomSheet from './fixtures/descriptions/bottom-sheet.json'
 import swipeDismiss from './fixtures/descriptions/swipe-dismiss.json'
+import tabs from './fixtures/descriptions/tabs.json'
+import cropper from './fixtures/descriptions/cropper.json'
 
 const doc = (value: unknown) => value as MotionDocument
 
@@ -19,6 +23,9 @@ class FakeGraph {
   enabled = true
   disposed = false
   cancelled = 0
+  targets: [number, number, number, boolean][] = []
+  replaced = 0
+  recognizers: FakeRecognizer[] = []
   constructor(
     readonly packed: number[],
     readonly inputs: unknown[],
@@ -61,6 +68,29 @@ class FakeGraph {
   value(node: number) {
     return this.core.value(node)
   }
+  velocity(node: number) {
+    return this.core.velocity(node)
+  }
+  toTargetVelocityAnimated(
+    node: number,
+    target: number,
+    velocity: number,
+    animated: boolean,
+  ) {
+    this.targets.push([node, target, velocity, animated])
+    const moved = this.core.to(node, target, velocity, animated)
+    this.deliver()
+    return moved
+  }
+  recognizer(input: number) {
+    return (this.recognizers[input] ??= new FakeRecognizer())
+  }
+  replaceBindings(packed: string, bindings: string) {
+    this.cancel()
+    this.core = new InteractionCore(JSON.parse(packed))
+    ;(this as { bindings: unknown }).bindings = JSON.parse(bindings)
+    this.replaced++
+  }
   setReduced(value: boolean) {
     this.core.setReduced(value)
   }
@@ -78,6 +108,10 @@ class FakeGraph {
   }
 }
 
+class FakeRecognizer {
+  numberOfTouches = 0
+}
+const links: [unknown, unknown, string][] = []
 const graph = () => FakeGraph.created.at(-1)!
 let controls: ReturnType<typeof interaction>[] = []
 const create = (...args: Parameters<typeof interaction>) => {
@@ -88,7 +122,22 @@ const create = (...args: Parameters<typeof interaction>) => {
 
 beforeEach(() => {
   FakeGraph.created = []
+  links.length = 0
   vi.stubGlobal('NSArray', { arrayWithArray: (items: unknown[]) => items })
+  vi.stubGlobal('UIGestureRecognizer', FakeRecognizer)
+  vi.stubGlobal('JoltGestureLink', {
+    connectOtherRelation: (first: unknown, second: unknown, relation: string) => {
+      const link: [unknown, unknown, string] = [first, second, relation]
+      links.push(link)
+      return { dispose: () => links.splice(links.indexOf(link), 1) }
+    },
+    detach() {},
+  })
+  vi.stubGlobal('UIAccessibilityCustomAction', {
+    alloc: () => ({
+      initWithNameActionHandler: (name: string, run: () => boolean) => ({ name, run }),
+    }),
+  })
   vi.stubGlobal('JoltInteractionGraph', {
     attachInputsBindingsViewsReducedOnEvent: (
       packed: string,
@@ -252,7 +301,10 @@ describe('interaction() on native views', () => {
     card.notify({ eventName: 'loaded', object: card })
     expect(graph()).not.toBe(first)
     expect(control.value('x')).toBe(150)
+    const reloaded = graph()
     control.update({ width: 400 })
+    expect(graph()).toBe(reloaded)
+    expect(reloaded.replaced).toBe(1)
     expect(graph().value(0)).toBe(150)
     graph().input((core) => {
       core.contact(0, true)
@@ -307,6 +359,201 @@ describe('interaction() on native views', () => {
     expect(() => interaction(doc(press), 'button', { button: createView() })).toThrow(
       /Rebuild/,
     )
+  })
+
+  it('moves a drag value with to() in one native call and reports release and settle once', () => {
+    const pager = createView(),
+      track = createView(),
+      indicator = createView()
+    const change = vi.fn(),
+      settle = vi.fn()
+    const control = create(
+      doc(tabs),
+      'tabs',
+      { pager, track, indicator },
+      { parameters: { width: 300, tabWidth: 80 }, on: { change, settle } },
+    )
+    const native = graph()
+    control.to('x', -600)
+    expect(native.targets).toEqual([[0, -600, NaN, true]])
+    let frames = 0
+    while (native.frame()) frames++
+    expect(frames).toBeGreaterThan(20)
+    expect(control.value('x')).toBe(-600)
+    expect(settle).toHaveBeenCalledExactlyOnceWith(-600)
+    expect(change).not.toHaveBeenCalled()
+    native.input((core) => {
+      core.contact(0, true)
+      core.begin(0)
+      core.move(0, -120, 0, -900, 0)
+      core.end(0, -900, 0, false)
+    })
+    expect(change).toHaveBeenCalledExactlyOnceWith(-900)
+    native.settle()
+    expect(settle).toHaveBeenLastCalledWith(-900)
+    expect(settle).toHaveBeenCalledTimes(2)
+    expect(control.events).toBe(3)
+    expect(native.targets).toHaveLength(1)
+    expect(() => control.to('nothing', 0)).toThrow(/not a drag value/)
+    expect(() => control.to('x', Number.NaN)).toThrow(/finite/)
+    control.to('x', 0, { animated: false })
+    expect(control.value('x')).toBe(0)
+  })
+
+  it('keeps the velocity of a moving value that to() retargets', () => {
+    const pager = createView(),
+      track = createView(),
+      indicator = createView()
+    const control = create(
+      doc(tabs),
+      'tabs',
+      { pager, track, indicator },
+      { parameters: { width: 300, tabWidth: 80 } },
+    )
+    const native = graph()
+    control.to('x', -900)
+    for (let i = 0; i < 6; i++) native.frame()
+    const before = control.velocity('x')
+    expect(before).toBeLessThan(-500)
+    control.to('x', 0)
+    expect(control.velocity('x')).toBe(before)
+    control.to('x', -300, { velocity: 200 })
+    expect(control.velocity('x')).toBe(200)
+  })
+
+  it('relates one input by name, or the interaction for its only input of a kind', () => {
+    const frame = createView(),
+      photo = createView(),
+      dot = createView()
+    const control = create(
+      doc(cropper),
+      'cropper',
+      { frame, photo, dot },
+      { parameters: { width: 300, height: 400 } },
+    )
+    const native = graph()
+    const other = nativeGestureRecognizer(new FakeRecognizer(), 'pan')
+    const relations = gestureRelations([
+      { gesture: control.input('pinch'), other, relation: 'waitFor' },
+      { gesture: control, kind: 'rotate', other, relation: 'simultaneous' },
+    ])
+    expect(links).toEqual([
+      [native.recognizer(1), expect.any(FakeRecognizer), 'waitFor'],
+      [native.recognizer(2), expect.any(FakeRecognizer), 'simultaneous'],
+    ])
+    expect(control.input('pinch')).toBe(control.input('pinch'))
+    expect(control.input('pinch').kind).toBe('pinch')
+    expect(() =>
+      gestureRelations([{ gesture: control, other, relation: 'block' }]),
+    ).toThrow()
+    expect(() => control.input('missing')).toThrow(/no input/)
+    control.update({ width: 320 })
+    expect(links).toHaveLength(2)
+    relations.dispose()
+    expect(links).toHaveLength(0)
+    other.dispose()
+  })
+
+  it('makes a slot an adjustable control that moves between stops', () => {
+    const pager = createView(),
+      track = createView(),
+      indicator = createView()
+    const change = vi.fn()
+    const control = create(
+      doc(tabs),
+      'tabs',
+      { pager, track, indicator },
+      {
+        parameters: { width: 300, tabWidth: 80 },
+        on: { change },
+        accessibility: {
+          pager: {
+            value: 'x',
+            label: 'Month',
+            describe: (_, index) => ['May', 'June', 'July', 'August'][index]!,
+          },
+        },
+      },
+    )
+    const native = graph()
+    const view = pager as unknown as {
+      accessible: boolean
+      accessibilityLabel: string
+      accessibilityValue: string
+      accessibilityRole: string
+      nativeViewProtected: { accessibilityCustomActions: { name: string; run(): void }[] }
+    }
+    expect(view.accessible).toBe(true)
+    expect(view.accessibilityRole).toBe('adjustable')
+    expect(view.accessibilityLabel).toBe('Month')
+    expect(view.accessibilityValue).toBe('May')
+    const actions = view.nativeViewProtected.accessibilityCustomActions
+    expect(actions.map((action) => action.name)).toEqual(['Next', 'Previous'])
+    actions[0]!.run()
+    expect(native.targets).toEqual([[0, -300, NaN, true]])
+    expect(change).toHaveBeenCalledExactlyOnceWith(-300)
+    expect(view.accessibilityValue).toBe('June')
+    native.settle()
+    expect(control.value('x')).toBe(-300)
+    actions[1]!.run()
+    actions[1]!.run()
+    expect(change).toHaveBeenLastCalledWith(0)
+    native.settle()
+    native.input((core) => {
+      core.contact(0, true)
+      core.begin(0)
+      core.move(0, -620, 0, 0, 0)
+      core.end(0, 0, 0, false)
+    })
+    native.settle()
+    expect(view.accessibilityValue).toBe('July')
+    expect(() =>
+      interaction(
+        doc(tabs),
+        'tabs',
+        { pager, track, indicator },
+        {
+          parameters: { width: 300, tabWidth: 80 },
+          accessibility: { pager: { value: 'missing' } },
+        },
+      ),
+    ).toThrow(/drag value/)
+    control.dispose()
+    expect(view.accessibilityRole).toBeUndefined()
+    expect(view.nativeViewProtected.accessibilityCustomActions).toBeNull()
+    const named = create(
+      doc(tabs),
+      'tabs',
+      { pager, track, indicator },
+      {
+        parameters: { width: 300, tabWidth: 80 },
+        accessibility: {
+          pager: {
+            value: 'x',
+            activate: -600,
+            actions: { next: 'Próximo', previous: 'Anterior', activate: 'Abrir' },
+          },
+        },
+      },
+    )
+    expect(
+      view.nativeViewProtected.accessibilityCustomActions.map((action) => action.name),
+    ).toEqual(['Próximo', 'Anterior', 'Abrir'])
+    expect(view.accessibilityValue).toBe('1 of 4')
+    named.dispose()
+    expect(() =>
+      interaction(
+        doc(tabs),
+        'tabs',
+        { pager, track, indicator },
+        {
+          parameters: { width: 300, tabWidth: 80 },
+          accessibility: {
+            pager: { value: 'x', actions: { next: 1 as unknown as string } },
+          },
+        },
+      ),
+    ).toThrow(/actions/)
   })
 
   it('waits for every slot to load before attaching', () => {

@@ -74,6 +74,7 @@ benchmarks/web-gestures/results/
 benchmarks/web-gestures/captures/
 benchmarks/web-interaction-graphs/results/
 benchmarks/web-interaction-graphs/captures/
+benchmarks/web-interaction-graphs/captures-controlled/
 
 benchmarks/web-effects/results/
 benchmarks/web-effects/captures/

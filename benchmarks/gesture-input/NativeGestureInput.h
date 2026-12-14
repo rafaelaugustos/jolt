@@ -23,3 +23,6 @@ NSString * _Nullable JoltFlick(CGPoint start, CGPoint delta);
 NSString * _Nullable JoltReorderContact(CGPoint start, CGPoint end, CGPoint reverse, double dwell, double reverseDwell);
 // One contact through `points`, one sample per `interval` seconds, holding before and after.
 NSString * _Nullable JoltPointerPath(NSArray<NSValue *> * _Nonnull points, double interval, double hold);
+// Two contacts `radius` from `center` that scale their distance by `scale` and turn by
+// `degrees` over `duration`, hold still, then lift together.
+NSString * _Nullable JoltPinchTurn(CGPoint center, CGFloat radius, CGFloat scale, CGFloat degrees, double duration);

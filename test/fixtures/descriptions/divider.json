@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "parameters": { "width": null },
+  "interactions": {
+    "compare": {
+      "inputs": { "pan": { "kind": "pan", "target": "frame", "axis": "x" } },
+      "values": {
+        "split": {
+          "kind": "drag",
+          "input": "pan",
+          "axis": "x",
+          "start": "pointer",
+          "initial": { "param": "width", "scale": 0.5 },
+          "bounds": [0, { "param": "width" }]
+        }
+      },
+      "bindings": [{ "target": "divider", "property": "x", "value": "split" }],
+      "events": {
+        "change": { "value": "split", "on": "release" },
+        "settle": { "value": "split", "on": "settle" }
+      }
+    }
+  }
+}
