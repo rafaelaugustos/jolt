@@ -420,17 +420,16 @@ export function createPhysicsWorld(
       element.setAttribute('stroke-width', String(guide.line.width ?? 2))
     }
   }
+  const intact = () =>
+    !ended &&
+    container.isConnected &&
+    bodies.every(
+      (b, i) =>
+        b.view.parentElement === container && bindings[i]?.owns() && styles[i]?.owns(),
+    )
   const refresh = () => {
     if (ended) return
-    if (
-      !container.isConnected ||
-      bodies.some(
-        (b, i) =>
-          b.view.parentElement !== container ||
-          !bindings[i]?.owns() ||
-          !styles[i]?.owns(),
-      )
-    ) {
+    if (!intact()) {
       dispose()
       return
     }
@@ -486,6 +485,7 @@ export function createPhysicsWorld(
     lines.clear()
   }
   const control: WebPhysicsWorld = {
+    retainUnrendered: intact,
     get disposed() {
       return ended
     },
@@ -651,6 +651,8 @@ export function createPhysicsWorld(
         y = host.motionValue(b.y - b.r)
       values.push({ x, y })
       bindings.push(host.bindLayer(spec.view, { x, y }, host.layer('physics')))
+      // Registered on each body too, so a hidden container keeps their surfaces.
+      off.push(host.register(spec.view, control, () => {}))
       spec.view.addEventListener(
         'pointerdown',
         (event: PointerEvent) => {

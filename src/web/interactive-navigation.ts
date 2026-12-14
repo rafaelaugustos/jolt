@@ -201,6 +201,7 @@ export function createInteractiveNavigation(
         .forEach((fn) => fn())
       notify('disposed')
     },
+    retainUnrendered: () => !ended && target.isConnected && !!binding?.owns(),
   }
   try {
     off.push(effectOwnership(target, 'interactive-navigation', host, handle.dispose))
@@ -269,6 +270,15 @@ export function createInteractiveNavigation(
       }),
       host.register(target, handle, () => {
         if (!target.isConnected || !binding?.owns()) handle.dispose()
+        // Hiding the host stops the recognizer's spring; finish where it was going.
+        else if (
+          !target.getClientRects().length &&
+          (state === 'finishing' || state === 'cancelling')
+        ) {
+          gesture?.jumpTo({ [axis]: state === 'finishing' ? distance() : 0 })
+          if (state === 'finishing') commit()
+          else notify('idle')
+        }
       }),
     )
     return handle

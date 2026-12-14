@@ -265,7 +265,8 @@ export function createScrollHeader(
     return true
   }
   const measure = (preserveOffset = true) => {
-    if (disposed) return
+    // A hidden host, such as a closed dialog, keeps the last geometry until it has a box.
+    if (disposed || !source.getClientRects().length) return
     const next = readGeometry(),
       before = geometry,
       current = source.scrollTop
@@ -313,6 +314,11 @@ export function createScrollHeader(
     get disposed() {
       return disposed
     },
+    retainUnrendered: () =>
+      !disposed &&
+      source.isConnected &&
+      source.ownerDocument === document &&
+      surfaces.every((node) => node.isConnected),
     remeasure() {
       if (!disposed) host.scheduler.add(measureTask)
     },
@@ -469,15 +475,12 @@ export function createScrollHeader(
     }
     restores.push(offset.subscribe(schedule), host.onReduced(schedule))
     const refresh = () => {
-      if (
-        !source.isConnected ||
-        source.ownerDocument !== document ||
-        surfaces.some((node) => !node.isConnected)
-      )
-        handle.dispose()
+      if (!handle.retainUnrendered!()) handle.dispose()
       else if (inputBlocked(source)) handle.cancel()
     }
     restores.push(host.register(source, handle, refresh))
+    // The bound surfaces keep the header too, so a hidden host does not release them.
+    for (const node of surfaces) restores.push(host.register(node, handle, () => {}))
     for (const node of new Set([source, ...surfaces])) resize.observe(node)
     events.on(document, 'visibilitychange', () => {
       if (document.hidden) handle.cancel()

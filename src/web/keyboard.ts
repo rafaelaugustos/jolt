@@ -252,7 +252,8 @@ export function createKeyboardFollower(
       stop()
       return
     }
-    if (held) return
+    // A target in a hidden host, such as a closed dialog, keeps its offset until it has a box.
+    if (held || !target.getClientRects().length) return
     const state = source(host).snapshot(),
       rect = target.getBoundingClientRect()
     const scale = target.offsetHeight > 0 ? rect.height / target.offsetHeight : 1
@@ -283,7 +284,13 @@ export function createKeyboardFollower(
       cancel: stop,
       snapshot: () => source(host).snapshot(),
     }),
-    { disposed: { get: () => ended }, paused: { get: () => held } },
+    {
+      disposed: { get: () => ended },
+      paused: { get: () => held },
+      retainUnrendered: {
+        value: () => !ended && target.isConnected && !!binding?.owns(),
+      },
+    },
   ) as WebKeyboardSubscription
   try {
     off.push(effectOwnership(target, 'keyboard', host, stop))
