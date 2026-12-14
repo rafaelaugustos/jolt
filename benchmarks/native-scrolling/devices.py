@@ -349,12 +349,13 @@ def analyse(page, path, scene):
     end = after[0] if after else marks[-1][0]
     initial, final = series[0][1], series[-1][1]
 
-    def before(t):
-        earlier = [s for s in series if s[0] <= t]
+    def before(t, inclusive=True):
+        earlier = [s for s in series if s[0] < t or inclusive and s[0] == t]
         return earlier[-1] if earlier else series[0]
 
-    a, b = before(start), before(end)
-    inside = [s for s in series if start < s[0] <= end]
+    # The frame that turns the marker black can also carry the first move after the block.
+    a, b = before(start), before(end, False)
+    inside = [s for s in series if start < s[0] < end]
     moving, previous, gap, last = 0, a[1], 0, start
     arrived = next((s for s in series if s[0] >= start and abs(s[1] - final) <= 2), None)
     for t, v in inside:
