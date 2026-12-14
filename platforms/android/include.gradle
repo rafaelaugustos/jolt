@@ -8,12 +8,14 @@ dependencies {
         def widgets = new File(project.ext.USER_PROJECT_ROOT, 'node_modules/@nativescript/core/platforms/android/widgets-release.aar')
         compileOnly files(zipTree(widgets).matching { include 'classes.jar' })
     }
-}
-
-// Applied by the NativeScript app. Preserve fields used by the native color target.
-def joltDependency = nativescriptDependencies.find { it.name == '@rafaelaugusto/jolt' }
-if (joltDependency != null) {
-    android.buildTypes.all {
-        proguardFile new File(rootDir, "${joltDependency.directory}/platforms/android/proguard-rules.pro")
+    // The NativeScript app build lists its plugins in nativescriptDependencies. Keep the classes its
+    // JavaScript reaches by name; a compiled build calls them directly and does not define the list.
+    if (project.hasProperty('nativescriptDependencies')) {
+        def joltDependency = nativescriptDependencies.find { it.name == '@rafaelaugusto/jolt' }
+        if (joltDependency != null) {
+            android.buildTypes.all {
+                proguardFile new File(rootDir, "${joltDependency.directory}/platforms/android/proguard-rules.pro")
+            }
+        }
     }
 }

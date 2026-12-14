@@ -4,12 +4,12 @@ import {
   Screen,
   GestureTypes,
   isIOS,
-  Utils,
   type View,
   type PanGestureEventData,
   type EventData,
   type ScrollView,
 } from '@nativescript/core'
+import { layout } from '@nativescript/core/utils/layout-helper'
 import { animate } from '../animate.js'
 import { asRoot, bind, motionValue } from '../motion-value.js'
 import { drag, type Drag } from '../drag.js'
@@ -150,7 +150,7 @@ export function nativeTracePosition(view: View, axis: 'x' | 'y'): number {
     return Number(layer.valueForKeyPath(`transform.translation.${axis}`))
   }
   const native = view.nativeViewProtected as android.view.View
-  return Utils.layout.toDeviceIndependentPixels(
+  return layout.toDeviceIndependentPixels(
     axis === 'x' ? native.getTranslationX() : native.getTranslationY(),
   )
 }

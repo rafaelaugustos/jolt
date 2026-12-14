@@ -5,6 +5,7 @@ import { sheetActions } from '../bottom-sheet/native.js'
 import { getDriver } from '../driver/index.js'
 import { ReorderHandle } from './handle.js'
 import type { ReorderAdapter, ReorderKey, ReorderOptions } from './types.js'
+import { nativeProbe } from '../native-probe.js'
 
 export interface RealizedReorderItem<K extends ReorderKey = ReorderKey> {
   key: K
@@ -191,7 +192,10 @@ export function realizedRowsAdapter<K extends ReorderKey>(
       } else {
         if (typeof org.rafaelaugusto.jolt.RealizedReorder === 'undefined')
           throw new Error('Rebuild the native application for realized-row reorder.')
-        if (horizontal && !org.rafaelaugusto.jolt.RealizedReorder.supportsAxes?.())
+        if (
+          horizontal &&
+          !nativeProbe(() => org.rafaelaugusto.jolt.RealizedReorder.supportsAxes())
+        )
           throw new Error('Rebuild the native app to use horizontal reorder.')
         native = new org.rafaelaugusto.jolt.RealizedReorder(
           source.nativeViewProtected,

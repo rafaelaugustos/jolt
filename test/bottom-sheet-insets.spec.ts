@@ -4,10 +4,8 @@ import { hostInsets } from '../src/bottom-sheet/native.js'
 
 vi.mock('@nativescript/core', async (original) => {
   const core = await original<typeof import('./shims/core.js')>()
-  return {
-    ...core,
-    Utils: { layout: { toDeviceIndependentPixels: (value: number) => value / 3 } },
-  }
+  const layout = { toDeviceIndependentPixels: (value: number) => value / 3 }
+  return { ...core, layout, Utils: { layout } }
 })
 
 describe('bottom sheet host insets', () => {

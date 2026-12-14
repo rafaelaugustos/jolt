@@ -4,6 +4,7 @@ import { nativeLiveNode } from './live-spring-driver.js'
 import { retainScrollDelegate } from './driver/ios-scroll-delegate.js'
 import { nativeGestureEndpoints } from './gesture-relations-native.js'
 import type { GestureEndpoint, GestureRecognizerKind } from './core/gesture-relations.js'
+import { nativeProbe } from './native-probe.js'
 
 export interface GestureSettings {
   axis: number
@@ -109,14 +110,14 @@ export function createGestureDriver(
   }
   if (
     options.contactEvents &&
-    typeof org.rafaelaugusto.jolt.GestureSession.supportsContactEvents !== 'function'
+    !nativeProbe(() => org.rafaelaugusto.jolt.GestureSession.supportsContactEvents())
   )
     throw new Error(
       'Rebuild the native app to use gesture contact events and bottomSheet().',
     )
   if (
     scroll &&
-    typeof org.rafaelaugusto.jolt.GestureSession.supportsScrollAdapters !== 'function'
+    !nativeProbe(() => org.rafaelaugusto.jolt.GestureSession.supportsScrollAdapters())
   )
     throw new Error('Rebuild the native app to use scroll handoff adapters.')
   const [x, y, scale, rotation] = nodes as [

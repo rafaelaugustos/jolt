@@ -1,4 +1,5 @@
-import { Utils, type View } from '@nativescript/core'
+import { type View } from '@nativescript/core'
+import { layout } from '@nativescript/core/utils/layout-helper'
 import type { GradientFrame, GradientPainter, GradientType } from '../gradient.js'
 
 const floats = (values: readonly number[]) => {
@@ -35,7 +36,7 @@ export function androidGradient(
     const native = view.nativeViewProtected as android.view.View | undefined
     if (!native) return
     const corner = typeof view.borderRadius === 'number' ? view.borderRadius : 0
-    layer.setCorner(corner * Utils.layout.getDisplayDensity())
+    layer.setCorner(corner * layout.getDisplayDensity())
     const background = native.getBackground()
     if (stack && background === stack) return
     const layers = Array.create(android.graphics.drawable.Drawable, 2)
