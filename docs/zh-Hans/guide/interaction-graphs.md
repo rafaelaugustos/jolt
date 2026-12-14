@@ -117,9 +117,82 @@ Pointer Events 以与原生平台相同的激活规则驱动 `pan` 和 `press`�
 
 <Clip name="interaction-graphs-chromium" caption="Chromium 中的 Web 测试页面，由 Playwright 鼠标输入驱动：吸附拖动、长按、滑动删除和面板，全部来自同一组文档。计数器最终为 708 帧和 3 个事件。浏览器录制；Firefox 和 WebKit 在 CI 中运行同一套测试，但没有录制。" />
 
+## 在 SwiftUI 中运行 {#swiftui}
+
+```swift
+import SwiftUI
+import JoltSwiftUI
+
+// 同一份 v1 文档，可以是 JSON，也可以是 JoltJSON 字面量。
+let dragSnap = try JoltMotionDocument(json: dragSnapJSON)
+
+struct Track: View {
+  @StateObject private var graph = try! JoltInteractionGraph(
+    dragSnap, interaction: "card", parameters: ["width": 236])
+
+  var body: some View {
+    RoundedRectangle(cornerRadius: 18)
+      .frame(width: 64, height: 64)
+      .joltInteraction(graph, slot: "card")
+  }
+}
+```
+
+`JoltInteractionGraph` 在 Swift 中编译文档，并在共享的 `JoltClock` 上用 iOS 插件的 C 执行器步进打包后的程序，支持 iOS 17+ 和 macOS 14+。对每个槽位的视图应用 `joltInteraction(_:slot:)`：它的绑定成为该视图的变换和不透明度，以该槽位为目标的 `pan` 或 `press` 从它接收触摸。与 Web 相同，平移沿轴移动 8 点后激活，在交叉轴上超过 12 点则失败；松手速度取自 SwiftUI 的拖动速度。槽位消失、被禁用或离开活动窗口时会取消其接触。图遵循“减弱动态效果”、`joltReducedMotion` 和时钟的时间缩放。`update(parameters:)`、`cancel()`、`pause()`、`play()`、`suspend()`、`resume()`、`dispose()`、`frames` 和 `events` 的行为与其他平台一致，`on:` 中传入的处理函数是唯一调用应用代码的地方。
+
+Swift 编译器是 TypeScript 编译器的移植版本。`npm run swiftui:check` 保持由 TypeScript 编译器和执行器生成的测试夹具为最新，`swift test` 用它们比对编译后的程序、被拒绝的文档以及完整的执行器轨迹。
+
+<Clip name="swiftui-graphs-ios" caption="iPhone 17 Pro 模拟器（iOS 27.0）上的原生 SwiftUI，由 XCTest 触摸驱动：吸附并被甩到末端的拖动、长按、滑动删除的行，以及先上拉再下甩的面板。计数器最终为 383 个执行器帧和 3 个 Swift 事件。模拟器录屏，并非真机性能测量。" />
+
+<Clip name="swiftui-graphs-macos" caption="同一个 SwiftUI 实验页作为 macOS 应用在本机运行，由 XCTest 鼠标拖动驱动。计数器最终为 852 个执行器帧和 3 个 Swift 事件。只录制演示窗口。" />
+
+## 在 NitroUI 中运行 {#nitro}
+
+::: code-group
+
+```tsx [React]
+import { View } from 'nitro-ui-renderer'
+import { useNitroInteraction } from '@rafaelaugusto/jolt-nitro/react'
+import { dragSnap } from './interaction-graphs'
+
+function Track() {
+  const card = useNitroInteraction(dragSnap, 'card', { parameters: { width: 236 } })
+  return (
+    <View layout={{ width: 300, height: 64 }}>
+      <View ref={card.ref('card')} layout={{ width: 64, height: 64 }} />
+    </View>
+  )
+}
+```
+
+```ts [Vue]
+import { useTemplateRef } from '@vue/runtime-core'
+import type { ViewHandle } from '@getcortexlabs/nitroui-vue'
+import { useNitroInteraction } from '@rafaelaugusto/jolt-nitro/vue'
+import { dragSnap } from './interaction-graphs'
+
+const card = useTemplateRef<ViewHandle>('card')
+const graph = useNitroInteraction(
+  dragSnap,
+  'card',
+  { card },
+  { parameters: { width: 236 } },
+)
+```
+
+:::
+
+`nitroInteraction(document, name, views, options)` 在 JavaScript 中编译一次文档，并把程序交给 `JoltInteraction` 原生模块。iOS 在 display link 上用 C 执行器运行，Android 在 Choreographer 上用 Java 执行器运行，与 NativeScript 插件使用同一份源码。输入遵循 NativeScript 的平移会话：按下即接触，沿轴移动 8 点或 dp 后激活，在交叉轴上超过 12 则失败；松手时 iOS 使用最后一次移动的速度，Android 使用 `VelocityTracker`。绑定在 iOS 上写入图层变换和不透明度，在 Android 上写入 View 的平移（dp）、缩放、旋转和 alpha。每个槽位的视图都挂载后，hooks 才会连接，任一视图离开时即销毁；新的 `parameters` 会更新正在运行的图，并让每个已拖动的值保持原位。`nitroInteractionSlots()` 列出图所需的槽位。
+
+NitroUI 没有布局回调，因此请根据你自己的布局值传入测量尺寸。`user` 减弱动态效果设置会在图连接、更新或恢复播放时读取。在 Android 上，槽位通过 `View.OnTouchListener` 接收触摸：消费了触摸的子视图会保留它；非容器视图若被 NitroUI 手势识别器替换了该监听器，也同样如此。
+
+<Clip name="nitro-graphs-react-ios" caption="iPhone 17 Pro 模拟器（iOS 27.0）上的 NitroUI React，由 XCTest 触摸驱动：同一组文档实现的吸附拖动、长按、滑动删除和面板。计数器最终为 802 个原生帧和 3 个 JavaScript 事件。模拟器录屏。" />
+
+<Clip name="nitro-graphs-react-android" caption="Pixel 7 模拟器（Android 16）上的 NitroUI React，由 adb 输入驱动：吸附拖动、长按、滑动删除和面板。计数器最终为 322 个原生帧和 3 个 JavaScript 事件。模拟器录屏。" />
+
 ## 统计 JavaScript 工作量 {#counting}
 
-每个执行器都会统计自己步进的帧数和投递的事件数。`npm test` 让 TypeScript 执行器依次运行吸附拖动、长按、面板和滑动删除行，并检查只投递已声明的事件。Python 一致性测试在 C 和 Java 移植版本上运行同样的轨迹，`npm run web:interaction-graphs:test` 则在 Chromium、Firefox 和 WebKit 中用真实指针输入重复这些轨迹。每条轨迹中，拖动和长按不投递任何事件；面板和列表行只投递各自的事件。
+每个执行器都会统计自己步进的帧数和投递的事件数。`npm test` 让 TypeScript 执行器依次运行吸附拖动、长按、面板和滑动删除行，并检查只投递已声明的事件，NativeScript 入口和 NitroUI 所有者都会检查。Python 一致性测试在 C 和 Java 移植版本上运行同样的轨迹，`swift test` 从 Swift 在 C 执行器上运行它们，`npm run web:interaction-graphs:test` 则在 Chromium、Firefox 和 WebKit 中用真实指针输入重复这些轨迹。每条轨迹中，拖动和长按不投递任何事件；面板和列表行只投递各自的事件。SwiftUI UI 测试和 NitroUI 测试应用用系统输入驱动整个实验页，最终恰好投递三个事件。
 
 ## 从会话 API 迁移 {#migration}
 
@@ -132,4 +205,4 @@ Pointer Events 以与原生平台相同的激活规则驱动 `pan` 和 `press`�
 | 用 `drag()` 实现滑动删除       | 一个 `release.dismiss.to` 为一对值的 `drag` 值，以及一个通过 `program` 的 `opacity` 绑定。    |
 | `bottomSheet()` 的拖动与背景   | 一个带 `handle` 的 `pan`、多个吸附点、一个 `dismiss` 边缘，以及经过映射的背景 `opacity`。     |
 
-会话 API 的以下部分尚无图形式：`bottomSheet()` 的键盘跟随、滚动交接和无障碍操作；`gestures()` 的捏合与旋转；`reorder()`、`scrollHeader()` 和预测性返回；影响布局的属性；以及 SwiftUI 和 Nitro 执行器。需要这些能力时请继续使用对应 API。
+会话 API 的以下部分尚无图形式：`bottomSheet()` 的键盘跟随、滚动交接和无障碍操作；`gestures()` 的捏合与旋转；`reorder()`、`scrollHeader()` 和预测性返回；以及影响布局的属性。需要这些能力时请继续使用对应 API。

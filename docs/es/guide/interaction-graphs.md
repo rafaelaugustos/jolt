@@ -117,9 +117,82 @@ Pointer Events alimentan `pan` y `press` con las mismas reglas de activación qu
 
 <Clip name="interaction-graphs-chromium" caption="La fixture web en Chromium, conducida por entrada de ratón de Playwright: drag con anclaje, press mantenido, deslizar para descartar y hoja, todo a partir de los mismos documentos. El contador terminó en 708 fotogramas y 3 eventos. Grabación en navegador; Firefox y WebKit ejecutan la misma suite en CI sin grabación." />
 
+## Ejecútalo en SwiftUI {#swiftui}
+
+```swift
+import SwiftUI
+import JoltSwiftUI
+
+// El mismo documento v1, como JSON o como literal JoltJSON.
+let dragSnap = try JoltMotionDocument(json: dragSnapJSON)
+
+struct Track: View {
+  @StateObject private var graph = try! JoltInteractionGraph(
+    dragSnap, interaction: "card", parameters: ["width": 236])
+
+  var body: some View {
+    RoundedRectangle(cornerRadius: 18)
+      .frame(width: 64, height: 64)
+      .joltInteraction(graph, slot: "card")
+  }
+}
+```
+
+`JoltInteractionGraph` compila el documento en Swift y avanza el programa empaquetado en el ejecutor C del plugin de iOS, sobre el `JoltClock` compartido, en iOS 17+ y macOS 14+. Aplica `joltInteraction(_:slot:)` a la vista de cada slot: sus bindings se convierten en la transformación y la opacidad de la vista, y un `pan` o `press` cuyo destino es el slot recibe sus toques. Los pans se activan tras 8 puntos en su eje y fallan pasados 12 puntos en el eje cruzado, como en la Web; la velocidad al soltar es la velocidad de drag de SwiftUI. Un slot que desaparece, se deshabilita o sale de la ventana activa cancela sus contactos. El grafo sigue Reducir movimiento, `joltReducedMotion` y la escala de tiempo del reloj. `update(parameters:)`, `cancel()`, `pause()`, `play()`, `suspend()`, `resume()`, `dispose()`, `frames` y `events` se comportan como en las otras plataformas, y los handlers pasados en `on:` son las únicas llamadas al código de la aplicación.
+
+El compilador Swift es un port del compilador TypeScript. `npm run swiftui:check` mantiene al día las fixtures generadas por el compilador y el ejecutor TypeScript, y `swift test` compara con ellas los programas compilados, los documentos rechazados y trazas completas del ejecutor.
+
+<Clip name="swiftui-graphs-ios" caption="SwiftUI nativo en un simulador iPhone 17 Pro (iOS 27.0), conducido por toques de XCTest: un drag que se ancla y se lanza hasta el final, un press mantenido, una fila descartada con un deslizamiento y una hoja que se sube y se lanza hacia abajo. El contador termina en 383 fotogramas del ejecutor y 3 eventos Swift. Grabación en simulador, no es una medición de rendimiento en dispositivo." />
+
+<Clip name="swiftui-graphs-macos" caption="El mismo laboratorio SwiftUI como app de macOS en este Mac, conducido por arrastres de ratón de XCTest. El contador termina en 852 fotogramas del ejecutor y 3 eventos Swift. Solo se graba la ventana de la demo." />
+
+## Ejecútalo en NitroUI {#nitro}
+
+::: code-group
+
+```tsx [React]
+import { View } from 'nitro-ui-renderer'
+import { useNitroInteraction } from '@rafaelaugusto/jolt-nitro/react'
+import { dragSnap } from './interaction-graphs'
+
+function Track() {
+  const card = useNitroInteraction(dragSnap, 'card', { parameters: { width: 236 } })
+  return (
+    <View layout={{ width: 300, height: 64 }}>
+      <View ref={card.ref('card')} layout={{ width: 64, height: 64 }} />
+    </View>
+  )
+}
+```
+
+```ts [Vue]
+import { useTemplateRef } from '@vue/runtime-core'
+import type { ViewHandle } from '@getcortexlabs/nitroui-vue'
+import { useNitroInteraction } from '@rafaelaugusto/jolt-nitro/vue'
+import { dragSnap } from './interaction-graphs'
+
+const card = useTemplateRef<ViewHandle>('card')
+const graph = useNitroInteraction(
+  dragSnap,
+  'card',
+  { card },
+  { parameters: { width: 236 } },
+)
+```
+
+:::
+
+`nitroInteraction(document, name, views, options)` compila el documento una vez en JavaScript y entrega el programa al módulo nativo `JoltInteraction`. iOS lo ejecuta en el ejecutor C sobre un display link y Android en el ejecutor Java sobre Choreographer, las mismas fuentes que el plugin de NativeScript. La entrada sigue las sesiones de pan de NativeScript: contacto al tocar, activación tras 8 puntos o dp en el eje, fallo pasados 12 en el eje cruzado y, al soltar, la velocidad del último movimiento en iOS o de `VelocityTracker` en Android. Los bindings escriben transformaciones y opacidad de la capa en iOS, y traslación en dp, escala, rotación y alpha de la View en Android. Los hooks se conectan cuando la vista de cada slot está montada y se descartan cuando una sale; nuevos `parameters` actualizan el grafo en ejecución y mantienen cada valor arrastrado donde está. `nitroInteractionSlots()` lista los slots que necesita un grafo.
+
+NitroUI no tiene callback de layout, así que pasa tamaños medidos desde tus propios valores de layout. La opción `user` de movimiento reducido se lee cuando el grafo se conecta, se actualiza o vuelve a reproducirse. En Android, un slot recibe sus toques mediante `View.OnTouchListener`: un hijo que consume el toque se queda con él, igual que una vista que no es contenedor cuyos reconocedores de gestos de NitroUI reemplazan ese listener.
+
+<Clip name="nitro-graphs-react-ios" caption="NitroUI React en un simulador iPhone 17 Pro (iOS 27.0), conducido por toques de XCTest: drag con anclaje, press mantenido, deslizar para descartar y hoja a partir de los mismos documentos. El contador termina en 802 fotogramas nativos y 3 eventos JavaScript. Grabación en simulador." />
+
+<Clip name="nitro-graphs-react-android" caption="NitroUI React en un emulador Pixel 7 (Android 16), conducido por entrada de adb: drag con anclaje, press mantenido, deslizar para descartar y hoja. El contador termina en 322 fotogramas nativos y 3 eventos JavaScript. Grabación en emulador." />
+
 ## Contar el trabajo en JavaScript {#counting}
 
-Cada ejecutor cuenta los fotogramas que avanza y los eventos que entrega. `npm test` conduce el ejecutor TypeScript a través de un drag con anclaje, un press, una hoja y una fila de deslizar para descartar, y comprueba que solo se entregan los eventos declarados. La suite de paridad en Python ejecuta las mismas trazas en los ports de C y Java, y `npm run web:interaction-graphs:test` las repite en Chromium, Firefox y WebKit con entrada de puntero real. En cada traza, el drag y el press no entregan eventos; la hoja y la fila entregan solo los suyos.
+Cada ejecutor cuenta los fotogramas que avanza y los eventos que entrega. `npm test` conduce el ejecutor TypeScript a través de un drag con anclaje, un press, una hoja y una fila de deslizar para descartar, y comprueba que solo se entregan los eventos declarados, tanto por la entrada de NativeScript como por el propietario de NitroUI. La suite de paridad en Python ejecuta las mismas trazas en los ports de C y Java, `swift test` las ejecuta en el ejecutor C desde Swift, y `npm run web:interaction-graphs:test` las repite en Chromium, Firefox y WebKit con entrada de puntero real. En cada traza, el drag y el press no entregan eventos; la hoja y la fila entregan solo los suyos. La prueba de UI de SwiftUI y las fixtures de NitroUI conducen todo el laboratorio con entrada del sistema y terminan con exactamente tres eventos.
 
 ## Migración desde las API de sesión {#migration}
 
@@ -132,4 +205,4 @@ Las API de gestos existentes conservan sus sesiones nativas y su comportamiento 
 | Deslizar para descartar con `drag()` | Un valor `drag` con `release.dismiss.to` como par y un binding `opacity` a través de un `program`.      |
 | Drag y fondo de `bottomSheet()`      | Un `pan` con `handle`, puntos de anclaje, un único borde de `dismiss` y una `opacity` de fondo mapeada. |
 
-Estas partes de las API de sesión todavía no tienen forma de grafo: seguimiento del teclado, traspaso al scroll y acciones de accesibilidad en `bottomSheet()`; pinch y rotación de `gestures()`; `reorder()`, `scrollHeader()` y el retroceso predictivo; propiedades que afectan al layout; y ejecutores para SwiftUI y Nitro. Sigue usando esas API donde las necesites.
+Estas partes de las API de sesión todavía no tienen forma de grafo: seguimiento del teclado, traspaso al scroll y acciones de accesibilidad en `bottomSheet()`; pinch y rotación de `gestures()`; `reorder()`, `scrollHeader()` y el retroceso predictivo; y propiedades que afectan al layout. Sigue usando esas API donde las necesites.

@@ -34,6 +34,8 @@ JoltBottomSheet(panel, label: "Details", returnFocus: { openerFocused = true }) 
 
 <Clip name="swiftui-panel-macos" caption="原生 macOS：鼠标拖动、滚动、文本输入、Escape 和焦点恢复；不包含软键盘或触控板验证。" />
 
+如果拖动、长按或面板以数据描述，并需要与 NativeScript、NitroUI 和 Web 共享，请使用 [交互图](./interaction-graphs#swiftui)，配合 `JoltInteractionGraph` 和 `joltInteraction(_:slot:)`。
+
 ## 已实现行的测量高度
 
 `measuresRows: true` 启用测量，原有固定 `rowHeight` 仍兼容。最多 1,000 个唯一稳定字符串 ID，长度 1–128。视图实现所有行，手柄至少 44 点，超过 10,000 点裁剪；模型接受 24–10,000 点测量和 0–100 点间距。没有虚拟化。文本、Dynamic Type 和布局均可更新测量。

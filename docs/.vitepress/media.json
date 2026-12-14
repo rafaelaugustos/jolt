@@ -1215,6 +1215,14 @@
       "bytes": 87084,
       "sha256": "9d74dbd22f35523e5fc7849bbae2760d620100a97ab31ff0e676e60b1b36ce38"
     },
+    "nitro-graphs-react-android.mp4": {
+      "bytes": 350356,
+      "sha256": "1e26ddd6df0e2ea50fa83518124cac0b11ad5dcd70f33b3525148f709294ee15"
+    },
+    "nitro-graphs-react-ios.mp4": {
+      "bytes": 250371,
+      "sha256": "7bfc6dc10ec46ce8cbbd1f4f85eb4e0c46f41748722ddbed4627de610e6e7f59"
+    },
     "nitro-kinetic-press-comparison.mp4": {
       "bytes": 2845489,
       "sha256": "2bc359ab79fd8d0a71890c16abd8cb700843763b8ca121bf2663e6f281315577"
@@ -1934,6 +1942,14 @@
     "swiftui-graphics-macos.mp4": {
       "bytes": 98712,
       "sha256": "db5301c47d66959ab23705861f548169b823d1a39aa742bc1a7797f7b50d1b64"
+    },
+    "swiftui-graphs-ios.mp4": {
+      "bytes": 121686,
+      "sha256": "89d646939f640bedffd7ef5aab9c7bdb72fe792f098b0b61a78b7a8decdf2de0"
+    },
+    "swiftui-graphs-macos.mp4": {
+      "bytes": 168409,
+      "sha256": "602c4e62b7ecc3e78ceebef0ad25231a6d711452787877f02be9a9b9d4c4223d"
     },
     "swiftui-image-ios.mp4": {
       "bytes": 1080230,

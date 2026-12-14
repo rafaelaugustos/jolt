@@ -72,6 +72,10 @@ watchEffect(() => {
 
 :::
 
+## Interaction graphs
+
+`nitroInteraction()` and the `useNitroInteraction` hooks for React and Vue run a [declarative interaction graph](./interaction-graphs#nitro) on NitroUI views. Drags with snap, presses, swipe-to-dismiss rows and sheets run natively on iOS and Android from the same documents as NativeScript, SwiftUI and the Web; only declared events call into JavaScript.
+
 ## Kinetic Press
 
 Kinetic Press is one gallery rendered by two native apps. Its first screen assembles the press mark with Jolt. In the gallery, Sunsplice separates eight ink bands, Undertow animates the scale of seven columns, and Night Bloom rotates individual petals. Pause a print, turn to the next one or open its notes to suspend playback. The notes let you switch to reduced motion or replay the intro.

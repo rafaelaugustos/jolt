@@ -72,6 +72,10 @@ watchEffect(() => {
 
 :::
 
+## 交互图 {#interaction-graphs}
+
+`nitroInteraction()` 以及适用于 React 和 Vue 的 `useNitroInteraction` hooks 会在 NitroUI 视图上运行[声明式交互图](./interaction-graphs#nitro)。吸附拖动、长按、滑动删除行和面板在 iOS 和 Android 上原生运行，使用与 NativeScript、SwiftUI 和 Web 相同的文档；只有已声明的事件会调用 JavaScript。
+
 ## Kinetic Press
 
 Kinetic Press 用两个原生应用呈现同一个动态版画集。首屏上的标志由 Jolt 驱动，随后展示三幅作品。Sunsplice 将太阳分成八条色带，Undertow 让七根立柱起伏，Night Bloom 让每片花瓣独立旋转。可以暂停、翻到下一幅，或打开作品笔记以暂时挂起播放。笔记中还可开启减弱动态效果或重播开场。
