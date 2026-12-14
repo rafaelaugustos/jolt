@@ -13,7 +13,8 @@ export const transforms = [
 ] as const
 export const isTransform = (property: string) =>
   (transforms as readonly string[]).includes(property)
-const groupOf = (property: string) => (isTransform(property) ? 'transform' : property)
+export const groupOf = (property: string) =>
+  isTransform(property) ? 'transform' : property
 const STEP = 1000 / 60
 
 const unit = (property: string) =>
@@ -78,6 +79,13 @@ export interface Channel {
   layer?: string
   lives: Live[]
   rest: Frame
+  /** A bound value, read at each write instead of the rest. */
+  source?: Source
+}
+
+export interface Source {
+  get(): Frame
+  getVelocity(): number
 }
 
 /** Scale and opacity layers multiply the base value; the others add to it. */
@@ -106,6 +114,20 @@ export interface PlayOptions {
 const runTime = (run: Run, time: number) => run.held ?? time - run.origin
 
 export type Player = ReturnType<typeof createPlayer>
+
+type Bound = (surface: Surface, group: string, depth: boolean, moving: boolean) => void
+/** Unbind a channel that playback or `stop()` takes, holding its value. */
+type Taken = (surface: Surface, channel: Channel) => void
+export type Internals = [
+  surfaceOf: (element: HTMLElement) => Surface,
+  channelOf: (surface: Surface, property: string, layer?: string) => Channel,
+  composed: (surface: Surface, property: string, time: number, value?: Frame) => Frame,
+  css: (surface: Surface, group: string, time: number, depth: boolean) => string,
+  pose: (surface: Surface, value: (property: string) => Frame, depth: boolean) => string,
+  write: (surface: Surface, group: string, value: string) => void,
+  render: (surface: Surface, group: string) => void,
+  halt: (lives: readonly Live[]) => void,
+]
 
 export function createPlayer(document: Document) {
   const view = document.defaultView!
@@ -154,7 +176,11 @@ export function createPlayer(document: Document) {
       if (runTime(candidate.run, time) >= candidate.segment.start) live = candidate
     // Before its delay ends, a motion holds its first frame, as its effect fills backwards.
     live ??= channel?.lives[0]
-    if (!live) return { value: channel?.rest ?? +property.startsWith('scale'), speed: 0 }
+    if (!live)
+      return {
+        value: channel?.source?.get() ?? channel?.rest ?? +property.startsWith('scale'),
+        speed: channel?.source?.getVelocity() ?? 0,
+      }
     const local = Math.max(0, runTime(live.run, time) - live.segment.start)
     return {
       value: valueOf(property, live.segment, local),
@@ -213,8 +239,12 @@ export function createPlayer(document: Document) {
     } scale(${scaleX}, ${scaleY})`.trim()
   }
 
-  function composed(surface: Surface, property: string, time: number) {
-    let value = valueAt(surface, property, time).value
+  function composed(
+    surface: Surface,
+    property: string,
+    time: number,
+    value = valueAt(surface, property, time).value,
+  ) {
     for (const channel of surface.channels.values())
       if (channel.layer && channel.property === property) {
         const layer = valueAt(surface, property, time, channel.layer).value as number
@@ -255,6 +285,8 @@ export function createPlayer(document: Document) {
     const name = group
     const first = lives[0]
     const moving = lives.filter((live) => live.run.held === undefined)
+    if (channels.some((channel) => channel.source))
+      return bound!(surface, group, depth, moving.length > 0)
     if (!first || !moving.length) {
       write(surface, group, css(surface, group, time, depth))
       return
@@ -421,6 +453,7 @@ export function createPlayer(document: Document) {
                 ? current.value + frame
                 : (frame as Frame),
           )
+        if (channel.source) taken!(surface, channel)
         const live: Live = {
           run,
           surface,
@@ -481,14 +514,12 @@ export function createPlayer(document: Document) {
   function stopElement(element: HTMLElement, properties?: readonly string[]) {
     const surface = surfaces.get(element)
     if (!surface) return
-    halt(
-      [...surface.channels.values()]
-        .filter(
-          (channel) =>
-            !channel.layer && (!properties || properties.includes(channel.property)),
-        )
-        .flatMap((channel) => channel.lives),
+    const channels = [...surface.channels.values()].filter(
+      (channel) =>
+        !channel.layer && (!properties || properties.includes(channel.property)),
     )
+    for (const channel of channels) if (channel.source) taken!(surface, channel)
+    halt(channels.flatMap((channel) => channel.lives))
   }
 
   /** Release a surface whose element left the document. */
@@ -514,7 +545,25 @@ export function createPlayer(document: Document) {
     for (const [name, value] of surface.original) element.style.setProperty(name, value)
   }
 
+  let bound: Bound | undefined, taken: Taken | undefined
   return {
+    /**
+     * Let bound values into the player. `install` receives its internals and returns
+     * how to write a group with a bound channel, and what to do when playback or
+     * `stop()` takes one.
+     */
+    extend(install: (internals: Internals) => [Bound, Taken]) {
+      ;[bound, taken] = install([
+        surfaceOf,
+        channelOf,
+        composed,
+        css,
+        pose,
+        write,
+        render,
+        halt,
+      ])
+    },
     now,
     surfaces,
     play,

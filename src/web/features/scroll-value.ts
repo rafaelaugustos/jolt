@@ -1,3 +1,4 @@
+import type { Host } from '../context.js'
 import type { WebRuntime } from '../runtime.js'
 import {
   type WebScrollSource,
@@ -5,8 +6,23 @@ import {
   type WebScrollValue,
   scrollAxis,
 } from '../scroll.js'
-import { scrollNode } from './scroll.js'
-import { valueHandle } from './values.js'
+import { engineValues, valueHandle, type ValueHost } from '../value-host.js'
+import { scrollSource } from './scroll.js'
+import { installValues } from '../value-system.js'
+
+export function createScrollValue(
+  values: ValueHost,
+  host: Host,
+  source: WebScrollSource = values.document,
+  options?: WebScrollValueOptions,
+): WebScrollValue {
+  const node = scrollSource(values, host, source, scrollAxis(options))
+  return valueHandle(
+    values,
+    node,
+    Object.assign(node.readableHandle(), { refresh: () => node.refresh() }),
+  )
+}
 
 export function scrollValue(
   runtime: WebRuntime,
@@ -14,10 +30,6 @@ export function scrollValue(
   options?: WebScrollValueOptions,
 ): WebScrollValue {
   runtime.assert()
-  const node = scrollNode(runtime, source, scrollAxis(options))
-  return valueHandle(
-    runtime,
-    node,
-    Object.assign(node.readableHandle(), { refresh: () => node.refresh() }),
-  )
+  installValues(runtime)
+  return createScrollValue(engineValues(runtime), { engine: runtime }, source, options)
 }

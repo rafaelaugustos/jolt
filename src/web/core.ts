@@ -16,6 +16,8 @@ import type {
 } from './types.js'
 import type { WebBinding } from './value.js'
 import type { WebRuntime as Engine } from './runtime.js'
+import type { ValueShare } from './value-host.js'
+import type { ScrollOps } from './bindings.js'
 
 /** What the full engine takes over when a feature first needs it. */
 export interface CoreState {
@@ -34,6 +36,10 @@ export interface CoreState {
   releases: Set<(target: HTMLElement) => void>
   /** Features running on the core move onto the engine once it attaches. */
   moves?: Set<(engine: Engine) => void>
+  /** Values created on the core, which the engine shares once it attaches. */
+  share?: ValueShare
+  /** How scroll mappings play, once a scroll function ran on the core. */
+  scrollOps?: ScrollOps
   runtime: WebRuntime
   /** Play on the core, as a private layer when `layer` is set. */
   play(
@@ -287,19 +293,25 @@ export function createCoreRuntime(
       assert()
       if (host.engine) return host.engine.animate(target, animation, options)
       if (isValue(target) || typeof animation === 'number' || Array.isArray(animation))
-        needsEngine('Animating a motion value')
+        return (
+          state.share?.valuePlayer ?? needsEngine('Animating a motion value')
+        ).animateValue(0, target, animation, options)
       return play(target, animation, options)
     },
     set(target: never, values: never) {
       assert()
       if (host.engine) return host.engine.set(target, values)
-      if (isValue(target)) needsEngine('Setting a motion value')
+      if (isValue(target))
+        return (state.share?.valuePlayer ?? needsEngine('Setting a motion value')).set(
+          target,
+          values,
+        )
       return play(target, values as Values, { duration: 0 })
     },
     stop(target: never, properties?: never, options?: { layer?: string }) {
       assert()
       if (host.engine) return host.engine.stop(target, properties, options)
-      if (isValue(target)) return
+      if (isValue(target)) return state.share?.valuePlayer?.stop(target, properties)
       for (const element of targets(target))
         player.stopElement(element, (properties as string[] | undefined)?.flatMap(expand))
     },

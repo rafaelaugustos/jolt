@@ -1,7 +1,7 @@
 import { playbackSource, registerPlayback } from '../core/playback.js'
 import type { CoreState } from './core.js'
 import { contextOf, type Host, type WebMotion } from './context.js'
-import type { Frame, Segment } from './interpreter/curve.js'
+import { remainder, type Frame } from './interpreter/curve.js'
 import type { Run } from './interpreter/player.js'
 import type { WebAnimation } from './public.js'
 import {
@@ -14,7 +14,7 @@ import type { AnimateOptions, Keyframes } from './types.js'
 export function engineOf(host: Host): Runtime {
   if (host.engine) return host.engine
   const core = host.core!
-  const engine = createEngine(core.document, core.settings)
+  const engine = createEngine(core.document, core.settings, core.share)
   for (const [name, preset] of core.presets) engine.definePreset(name, preset)
   host.engine = engine
   handoff(core, engine)
@@ -66,39 +66,6 @@ function combine(animations: readonly WebAnimation[]): WebAnimation {
     stop: (properties, options) =>
       animations.forEach((animation) => animation.stop(properties, options)),
   }
-}
-
-/** The rest of a segment from `elapsed`, as keyframes and a transition for the engine. */
-function remainder(
-  segment: Segment,
-  curve: Record<string, unknown>,
-  elapsed: number,
-  current: Frame,
-  speed: number,
-  timeScale: number,
-): [Frame[], Record<string, unknown>] {
-  const timing = Object.fromEntries(
-    Object.entries(curve).filter(([key]) => !['delay', 'repeat'].includes(key)),
-  )
-  const repeat = curve.repeat === 'infinite' ? Infinity : curve.repeat
-  if (elapsed < 0)
-    return [
-      [...segment.frames],
-      { ...timing, ...(repeat !== undefined && { repeat }), delay: -elapsed * timeScale },
-    ]
-  if (segment.repeat)
-    return [[...segment.frames], { ...timing, ...(repeat !== undefined && { repeat }) }]
-  const remaining = Math.max(0, segment.duration - elapsed) * timeScale
-  if (segment.spring)
-    return [
-      [current, segment.frames.at(-1)!],
-      { type: 'spring', ...segment.spring, velocity: speed },
-    ]
-  const position = segment.progress(elapsed) * (segment.frames.length - 1)
-  return [
-    [current, ...segment.frames.slice(Math.floor(position) + 1)],
-    { duration: remaining, ease: 'easeOut' },
-  ]
 }
 
 /**

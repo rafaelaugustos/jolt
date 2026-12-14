@@ -23,13 +23,13 @@ const sides = ['Top', 'Right', 'Bottom', 'Left'].map((side) => `border${side}`)
 const corners = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(
   (corner) => `border${corner}Radius`,
 )
-const shorthands: Record<string, string[]> = {
+export const shorthands: Record<string, string[]> = {
   scale: ['scaleX', 'scaleY'],
   borderRadius: corners,
   borderColor: sides.map((side) => side + 'Color'),
   borderWidth: sides.map((side) => side + 'Width'),
 }
-const supported =
+export const supported =
   /^(x|y|rotate[XY]?|scale[XY]?|opacity|color|backgroundColor|border(Top|Right|Bottom|Left)(Color|Width)|border(Top|Bottom)(Left|Right)Radius)$/
 const engineOnly =
   /^(path|orient|layer|haptic|easeTrack|acceleration|restitution)$|^shadow|Radius[XY]$/

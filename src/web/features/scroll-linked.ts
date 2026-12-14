@@ -1,5 +1,7 @@
-import { valueHandle, bind } from './values.js'
-import { type WebRuntime, clone } from '../runtime.js'
+import { bindValues, checkTarget, type BoundValues } from '../bindings.js'
+import type { Host } from '../context.js'
+import type { CoreState } from '../core.js'
+import type { WebRuntime } from '../runtime.js'
 import { ElementScrollRange, type WebElementScrollRange } from '../scroll-range.js'
 import {
   type WebScrollSource,
@@ -10,26 +12,57 @@ import {
   scrollPlan,
   ScrollLinkedNode,
 } from '../scroll.js'
-import type { WebBinding, WebBindings } from '../value.js'
-import { scrollNode } from './scroll.js'
+import type { WebBindings } from '../value.js'
+import { engineValues, register, type ValueHost } from '../value-host.js'
+import { scrollSource } from './scroll.js'
+import { installValues } from '../value-system.js'
 
-export function scrollLinked(
-  runtime: WebRuntime,
+type Link = WebScrollLink & { owns(): boolean }
+
+const registries = new WeakMap<CoreState, Map<HTMLElement, Set<Link>>>()
+
+/** Links by target: the engine's once it attaches, the core's before. */
+function linksOf(host: Host) {
+  if (host.engine) return host.engine.scrollLinks
+  const core = host.core!
+  let links = registries.get(core)
+  if (!links) {
+    const created = (links = new Map<HTMLElement, Set<Link>>())
+    registries.set(core, created)
+    const release = (target: HTMLElement) => {
+      for (const link of [...(created.get(target) ?? [])]) link.dispose()
+    }
+    core.releases.add(release)
+    ;(core.moves ??= new Set()).add((engine) => {
+      for (const [target, set] of created)
+        engine.scrollLinks.set(
+          target,
+          new Set([...(engine.scrollLinks.get(target) ?? []), ...set]),
+        )
+      created.clear()
+      core.releases.delete(release)
+    })
+  }
+  return links
+}
+
+export function createScrollLinked(
+  values: ValueHost,
+  host: Host,
   source: WebScrollSource,
   target: HTMLElement,
   frames: WebScrollKeyframes,
   options: WebScrollOptions,
 ): WebScrollLink {
-  runtime.assert()
-  runtime.targets(target)
+  checkTarget(host, target)
   const elementRange =
     options?.range && !Array.isArray(options.range)
       ? new ElementScrollRange(
-          runtime.document,
+          values.document,
           source,
           scrollAxis({ axis: options.axis }),
           options.range as WebElementScrollRange,
-          runtime.scheduler,
+          values.share.scheduler,
         )
       : undefined
   if (elementRange && target.contains((options.range as WebElementScrollRange).element))
@@ -37,13 +70,13 @@ export function scrollLinked(
       'Use a separate layout anchor for element scroll ranges; animate its child or a sibling.',
     )
   const plan = scrollPlan(frames, options, elementRange?.measure())
-  const scroll = scrollNode(runtime, source, plan.axis)
+  const scroll = scrollSource(values, host, source, plan.axis)
   const nodes = new Set<ScrollLinkedNode>()
-  let binding: WebBinding | undefined
+  let binding: BoundValues
   try {
-    const values: WebBindings = {}
+    const bindings: WebBindings = {}
     for (const [property, entry] of plan.plans) {
-      const node = new ScrollLinkedNode(
+      const node: ScrollLinkedNode = new ScrollLinkedNode(
         scroll,
         property,
         plan.range,
@@ -51,35 +84,29 @@ export function scrollLinked(
         plan.native,
         entry.input,
         entry.output,
-        () => runtime.reduced(),
-        runtime.report,
-        () => runtime.values.delete(node),
+        () => values.reduced(),
+        values.report,
+        () => values.share.values.delete(node),
       )
       nodes.add(node)
-      values[property] = valueHandle(runtime, node, node.readableHandle())
+      bindings[property] = register(values, node, node.readableHandle()) as never
     }
-    binding = bind(runtime, target, values)
+    binding = bindValues(host, target, bindings)
   } catch (error) {
     elementRange?.dispose()
     for (const node of nodes) node.dispose()
     scroll.dispose()
     throw error
   }
-  const surface = runtime.surfaces.get(target)!
   let ended = false
-  const link: WebScrollLink & { owns(): boolean } = {
-    owns: () =>
-      !ended &&
-      !surface.disposed &&
-      [...surface.state.bindings.values()].some((b) =>
-        nodes.has(b.source as ScrollLinkedNode),
-      ),
+  const link: Link = {
+    owns: () => !ended && target.isConnected && binding.some(),
     get execution() {
-      return link.owns()
-        ? surface.path === 'scroll-timeline'
-          ? 'scroll-timeline'
-          : 'scheduler'
-        : 'released'
+      if (!link.owns()) {
+        link.dispose()
+        return 'released'
+      }
+      return binding.path() === 'scroll-timeline' ? 'scroll-timeline' : 'scheduler'
     },
     refresh: () => {
       if (ended) return
@@ -87,24 +114,25 @@ export function scrollLinked(
       if (ended || scroll.disposed) return
       const range = elementRange?.measure()
       if (range) for (const node of nodes) node.setRange(range)
-      surface.refreshGeometry()
-      runtime.transaction(new Map([[surface, clone(surface.state)]]), runtime.now())
+      binding.rebuild()
     },
     dispose: () => {
       if (ended) return
       ended = true
       elementRange?.dispose()
-      const links = runtime.scrollLinks.get(target)
-      links?.delete(link)
-      if (!links?.size) runtime.scrollLinks.delete(target)
-      binding?.dispose()
+      const links = linksOf(host)
+      links.get(target)?.delete(link)
+      if (!links.get(target)?.size) links.delete(target)
+      binding.dispose()
       for (const node of nodes) node.dispose()
       scroll.dispose()
     },
   }
-  const links = runtime.scrollLinks.get(target) ?? new Set()
-  links.add(link)
-  runtime.scrollLinks.set(target, links)
+  const links = linksOf(host)
+  links.set(target, (links.get(target) ?? new Set()).add(link))
+  binding.watch(() => {
+    if (!link.owns()) link.dispose()
+  })
   scroll.onDispose(link.dispose)
   try {
     elementRange?.observe(
@@ -122,12 +150,11 @@ export function scrollLinked(
           return
         scroll.refresh()
         for (const node of nodes) node.setRange(range)
-        surface.refreshGeometry()
-        runtime.transaction(new Map([[surface, clone(surface.state)]]), runtime.now())
+        binding.rebuild()
       },
       (error) => {
         link.dispose()
-        runtime.report(error)
+        values.report(error)
       },
     )
   } catch (error) {
@@ -135,4 +162,23 @@ export function scrollLinked(
     throw error
   }
   return link
+}
+
+export function scrollLinked(
+  runtime: WebRuntime,
+  source: WebScrollSource,
+  target: HTMLElement,
+  frames: WebScrollKeyframes,
+  options: WebScrollOptions,
+): WebScrollLink {
+  runtime.assert()
+  installValues(runtime)
+  return createScrollLinked(
+    engineValues(runtime),
+    { engine: runtime },
+    source,
+    target,
+    frames,
+    options,
+  )
 }

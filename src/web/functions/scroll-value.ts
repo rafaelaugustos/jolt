@@ -1,7 +1,7 @@
 import type { WebMotion } from '../context.js'
-import { call, use } from '../engine.js'
-import { scrollValue as scrollValueInScrollValue } from '../features/scroll-value.js'
+import { createScrollValue } from '../features/scroll-value.js'
 import type { WebScrollSource, WebScrollValueOptions, WebScrollValue } from '../scroll.js'
+import { valueFeature } from '../value-host.js'
 
 export function scrollValue(
   motion: WebMotion,
@@ -9,5 +9,12 @@ export function scrollValue(
   options?: WebScrollValueOptions,
 ): WebScrollValue
 export function scrollValue(motion: WebMotion, ...args: unknown[]) {
-  return use(motion, (runtime) => call(scrollValueInScrollValue, runtime, args))
+  return valueFeature(motion, (values, host) =>
+    createScrollValue(
+      values,
+      host,
+      args[0] as WebScrollSource | undefined,
+      args[1] as WebScrollValueOptions | undefined,
+    ),
+  )
 }

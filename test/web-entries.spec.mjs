@@ -45,6 +45,27 @@ describe('Web feature entries', () => {
     ).toHaveLength(3)
   })
 
+  it.each([
+    [
+      'press',
+      "import { press } from './src/web/entries/press.ts'\npress(motion, document.body)",
+    ],
+    [
+      'values',
+      "import { bind, motionValue, springValue } from './src/web/entries/values.ts'\nconst x = motionValue(motion, 0)\nbind(motion, document.body, { x: springValue(motion, x) })",
+    ],
+    [
+      'scroll',
+      "import { scrollLinked, scrollValue } from './src/web/entries/scroll.ts'\nscrollValue(motion)\nscrollLinked(motion, document, document.body, { x: [0, 1] }, { range: [0, 1] })",
+    ],
+  ])('runs %s on the core, without the full engine', async (_, code) => {
+    const modules = await bundled(
+      `import { createWebRuntime } from './src/web/public.ts'\nconst motion = createWebRuntime(document)\n${code}`,
+    )
+    expect(modules).not.toContain('src/web/runtime.ts')
+    expect(modules).not.toContain('src/web/engine.ts')
+  })
+
   it('imports only the types of features into the full engine', async () => {
     const modules = await bundled("export * from './src/web/entries/engine.ts'", true)
     expect(

@@ -1,12 +1,12 @@
 import type { WebMotion } from '../context.js'
-import { call, use } from '../engine.js'
-import { scrollLinked as scrollLinkedInScrollLinked } from '../features/scroll-linked.js'
+import { createScrollLinked } from '../features/scroll-linked.js'
 import type {
   WebScrollSource,
   WebScrollKeyframes,
   WebScrollOptions,
   WebScrollLink,
 } from '../scroll.js'
+import { valueFeature } from '../value-host.js'
 
 export function scrollLinked(
   motion: WebMotion,
@@ -16,5 +16,14 @@ export function scrollLinked(
   options: WebScrollOptions,
 ): WebScrollLink
 export function scrollLinked(motion: WebMotion, ...args: unknown[]) {
-  return use(motion, (runtime) => call(scrollLinkedInScrollLinked, runtime, args))
+  return valueFeature(motion, (values, host) =>
+    createScrollLinked(
+      values,
+      host,
+      args[0] as WebScrollSource,
+      args[1] as HTMLElement,
+      args[2] as WebScrollKeyframes,
+      args[3] as WebScrollOptions,
+    ),
+  )
 }
