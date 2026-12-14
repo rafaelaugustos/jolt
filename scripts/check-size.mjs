@@ -42,8 +42,13 @@ const external = [
 const self = {
   name: 'jolt-exports',
   setup(build) {
+    // A chunk loaded later, such as a fallback, is not part of the initial size.
+    build.onResolve({ filter: /^\./ }, ({ path, kind, importer }) =>
+      kind === 'dynamic-import' && importer.startsWith(join(root, 'dist'))
+        ? { path, external: true }
+        : undefined,
+    )
     build.onResolve({ filter: /^@rafaelaugusto\/jolt(\/.*)?$/ }, ({ path, kind }) => {
-      // A chunk loaded later, such as the in-view fallback, is not part of the initial size.
       if (kind === 'dynamic-import') return { path, external: true }
       const key = '.' + path.slice('@rafaelaugusto/jolt'.length)
       const target = manifest.exports[key]?.default
