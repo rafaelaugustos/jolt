@@ -7,6 +7,7 @@ import type { Target } from './types.js'
 import { onReducedMotion, reducedMotion } from './config.js'
 import { timingCurves } from './core/easing.js'
 import { revealDefinition } from './core/loading.js'
+import type { NativeSubclassing } from './native-subclassing.js'
 
 export interface RevealOptions {
   /** Circle origin in DIPs from the target's top-left corner. Defaults to its center. */
@@ -39,7 +40,7 @@ const running = new WeakMap<View, Running>()
 const callbacks = new WeakMap<NSObject, (finished: boolean) => void>()
 const ease = resolveEasing(revealDefinition.ease)
 const key = 'jolt:reveal'
-let Delegate: typeof NSObject | undefined
+let Delegate: any
 
 /** Reveals a view through an expanding circle, then removes the temporary clip. */
 export function reveal(target: Target, options: RevealOptions = {}): Animation {
@@ -120,14 +121,7 @@ function completion(
   callback: (finished: boolean) => void,
 ): NSObject & CAAnimationDelegate {
   if (!Delegate) {
-    // Use the runtime subclass API so published JS needs no NativeClass transform.
-    const base = NSObject as typeof NSObject & {
-      extend(
-        methods: object,
-        options: { protocols: unknown[]; name: string },
-      ): typeof NSObject
-    }
-    Delegate = base.extend(
+    Delegate = (NSObject as NativeSubclassing).extend(
       {
         animationDidStopFinished(
           this: NSObject,
