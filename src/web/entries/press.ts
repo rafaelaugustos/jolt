@@ -1,5 +1,5 @@
 import { contextOf, type WebMotion } from '../context.js'
-import { press as pressOn } from '../features/press.js'
+import { pressOn } from '../features/press.js'
 import type { WebPressOptions, WebPress } from '../press.js'
 import type { Values } from '../types.js'
 

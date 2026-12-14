@@ -20,7 +20,7 @@ let layers = 0
  * Press feedback is a private layer over the element's other motion. It plays on
  * the core until a feature brings in the full engine, then on the engine.
  */
-export function press(
+export function pressOn(
   host: Host,
   target: HTMLElement,
   values: Values = { scale: 0.96 },
@@ -56,6 +56,7 @@ export function press(
     Object.keys(copied).map((p) => [p, p === 'opacity' || p.startsWith('scale') ? 1 : 0]),
   )
   if (engine) engine.play(target, neutral, { duration: 0 }, layer)
+  else core.play(target, neutral, { duration: 0 }, 0, layer)
   const document = target.ownerDocument
   const binding = createPress(
     target,
@@ -180,3 +181,11 @@ function registryOf(core: CoreState): Registry {
   registries.set(core, registry)
   return registry
 }
+
+/** Press feedback on the engine. */
+export const press = (
+  runtime: WebRuntime,
+  target: HTMLElement,
+  values?: Values,
+  options?: WebPressOptions,
+) => pressOn({ engine: runtime }, target, values, options)
