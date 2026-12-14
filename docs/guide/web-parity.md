@@ -107,6 +107,8 @@ console.log(surface.snapshot().backend)
 
 `interactiveNavigation()` uses the existing gesture engine and a private translation layer. A horizontal gesture starts within 32 CSS pixels of the leading edge by default; vertical gestures use the whole surface. Release position and velocity choose cancellation or exit. A spring settles from the current pose and velocity, then `commit` calls the application router exactly once. Returning `false`, rejecting or timing out rolls the view back. `cancel()` reverses an in-flight exit; `back()` supplies a keyboard/button path. The router must honor its abort signal and resolve after route commitment. Jolt cannot undo an application route that already changed, and does not intercept browser history, implement OS predictive back or manage route focus automatically. Scope disposal removes its own contribution and input handlers.
 
+A page in a hidden host, such as a closed `<dialog>` or a `display: none` tab, keeps its controller, as a hidden native Frame does. Its input is unavailable while hidden; an exit or return in flight finishes where it was going, so `commit` still runs once. Removing the page still disposes the controller. The published 0.1.0-rc.27 package disposes it at the next document change after its host hides ([#662](https://github.com/rafaelaugustos/jolt/issues/662)).
+
 ```ts
 const backGesture = interactiveNavigation(scope, page, {
   axis: 'x',

@@ -550,6 +550,149 @@ test('a gesture sheet keeps its stop while its dialog closes and reopens', async
   expect(errors).toEqual([])
 })
 
+/**
+ * What each frame paints: an intersection observation runs after layout and resize
+ * observations, just before paint, so it sees the offset the browser shows.
+ */
+type Painted = [shown: number, visible: boolean]
+const paints = (
+  page: Page,
+  steps: { host: 'stage' | 'dialog'; dismiss?: 'task' | 'frame'; open?: boolean },
+) =>
+  page.evaluate(async ({ host, dismiss, open }) => {
+    const frame = () => new Promise(requestAnimationFrame)
+    const stage = document.getElementById('stage')!,
+      panel = document.getElementById('sheet')!,
+      dialog = document.getElementById('dialog') as HTMLDialogElement | null
+    const show = () => (dialog ? dialog.showModal() : (stage.style.display = ''))
+    const hide = () => (dialog ? dialog.close() : (stage.style.display = 'none'))
+    const samples: Painted[] = []
+    const record = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          if (entry.rootBounds)
+            samples.push([
+              Math.round(entry.rootBounds.bottom - entry.boundingClientRect.top),
+              getComputedStyle(panel).visibility === 'visible',
+            ])
+      },
+      { root: stage, threshold: Array.from({ length: 101 }, (_, i) => i / 100) },
+    )
+    if (dismiss) {
+      show()
+      window.fixture.sheet.open()
+      for (let i = 0; i < 90 && Math.round(window.fixture.sheet.visibleHeight) < 240; i++)
+        await frame()
+      await frame()
+      hide()
+      if (dismiss === 'frame') await frame()
+      window.fixture.sheet.dismiss()
+      if (dismiss === 'frame') await frame()
+    }
+    record.observe(panel)
+    if (host === 'dialog') show()
+    else stage.style.display = ''
+    if (open) window.fixture.sheet.open()
+    for (let i = 0; i < 45; i++) await frame()
+    record.disconnect()
+    return samples
+  }, steps)
+
+for (const host of ['dialog', 'stage'] as const)
+  test(`a native-scrolling sheet entering from a hidden ${host} first paints its closed position`, async ({
+    page,
+  }) => {
+    const errors = reported(page)
+    await boot(page, 'sheet', {
+      ...(host === 'dialog' ? { dialog: true } : { hidden: true }),
+      fitted: true,
+      sheet: { execution: 'scroll' },
+    })
+    await mutate(page)
+    const samples = await paints(page, { host, open: true })
+    const shown = samples.filter(([, visible]) => visible).map(([at]) => at)
+    expect(shown[0], JSON.stringify(samples)).toBeLessThan(120)
+    expect(
+      shown.filter((at, i) => i > 0 && at < shown[i - 1]! - 2),
+      JSON.stringify(samples),
+    ).toEqual([])
+    await expect.poll(() => height(page)).toBe(240)
+    expect(await changes(page)).toEqual([['change', 'content', 'program']])
+    expect(errors).toEqual([])
+  })
+
+for (const host of ['dialog', 'stage'] as const)
+  for (const dismiss of ['task', 'frame'] as const)
+    test(`a native-scrolling sheet dismissed while its ${host} is hidden stays closed when it appears${dismiss === 'task' ? ' in the same task' : ''}`, async ({
+      page,
+    }) => {
+      const errors = reported(page)
+      await boot(page, 'sheet', {
+        ...(host === 'dialog' ? { dialog: true } : { hidden: true }),
+        fitted: true,
+        sheet: { execution: 'scroll' },
+      })
+      const samples = await paints(page, { host, dismiss })
+      expect(
+        samples.filter(([at, visible]) => visible && at > 2),
+        JSON.stringify(samples),
+      ).toEqual([])
+      await frames(page, 30)
+      expect(
+        await page.evaluate(() => [
+          window.fixture.sheet.snapPoint,
+          window.fixture.sheet.visibleHeight,
+          getComputedStyle(document.getElementById('sheet')!).visibility,
+        ]),
+      ).toEqual([null, 0, 'hidden'])
+      expect(await changes(page)).toEqual([
+        ['change', 'content', 'program'],
+        ['change', null, 'program'],
+        ['dismiss', 'program'],
+      ])
+      expect(errors).toEqual([])
+    })
+
+test('a native-scrolling sheet keeps its stop while its dialog closes and reopens', async ({
+  page,
+}) => {
+  const errors = reported(page)
+  await boot(page, 'sheet', {
+    dialog: true,
+    fitted: true,
+    sheet: { execution: 'scroll' },
+  })
+  const interrupted = await page.evaluate(async () => {
+    const dialog = document.getElementById('dialog') as HTMLDialogElement
+    dialog.showModal()
+    window.fixture.sheet.open()
+    let height = 0
+    for (let frame = 0; frame < 60 && !height; frame++) {
+      await new Promise(requestAnimationFrame)
+      height = window.fixture.sheet.visibleHeight
+    }
+    dialog.close()
+    return height
+  })
+  expect(interrupted).toBeGreaterThan(0)
+  expect(interrupted).toBeLessThan(240)
+  await mutate(page)
+  expect(
+    await page.evaluate(() => [
+      window.fixture.sheet.disposed,
+      window.fixture.sheet.snapPoint,
+      Math.round(window.fixture.sheet.visibleHeight),
+    ]),
+  ).toEqual([false, 'content', 240])
+  const samples = await paints(page, { host: 'dialog' })
+  expect(
+    samples.filter(([at, visible]) => !visible || Math.abs(at - 240) > 2),
+    JSON.stringify(samples),
+  ).toEqual([])
+  expect(await changes(page)).toEqual([['change', 'content', 'program']])
+  expect(errors).toEqual([])
+})
+
 for (const [change, title] of [
   ['panel', 'its panel leaves the document'],
   ['host', 'its host leaves the document'],

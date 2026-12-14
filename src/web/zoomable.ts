@@ -200,14 +200,14 @@ export function createZoomable(
       y: constrain(event.y, b.top, b.bottom),
     })
   }
+  const detached = () =>
+    !image.isConnected ||
+    !viewport.isConnected ||
+    image.ownerDocument !== document ||
+    image.parentElement !== viewport
   const measure = () => {
     if (disposed) return
-    if (
-      !image.isConnected ||
-      !viewport.isConnected ||
-      image.ownerDocument !== document ||
-      image.parentElement !== viewport
-    ) {
+    if (detached()) {
       handle.dispose()
       return
     }
@@ -334,6 +334,7 @@ export function createZoomable(
     get paused() {
       return paused
     },
+    retainUnrendered: () => !disposed && !detached(),
     zoomTo(scale, focus, animated = true) {
       if (
         !Number.isFinite(scale) ||
@@ -429,7 +430,10 @@ export function createZoomable(
     if (!viewport.hasAttribute('tabindex'))
       restores.push(ownAttribute(viewport, 'tabindex', '0'))
     for (const target of new Set([options.backdrop, options.chrome]))
-      if (target) bindings.push(host.bindLayer(target, { opacity }, layer))
+      if (target) {
+        bindings.push(host.bindLayer(target, { opacity }, layer))
+        restores.push(host.register(target, handle, () => {}))
+      }
     resize.observe(viewport)
     resize.observe(image)
     mutations.observe(image, {
@@ -510,13 +514,7 @@ export function createZoomable(
       false,
     )
     const refresh = () => {
-      if (
-        !image.isConnected ||
-        !viewport.isConnected ||
-        image.ownerDocument !== document ||
-        image.parentElement !== viewport
-      )
-        handle.dispose()
+      if (detached()) handle.dispose()
       else if (inputBlocked(viewport)) handle.cancel()
     }
     unregister = host.register(viewport, handle, refresh)

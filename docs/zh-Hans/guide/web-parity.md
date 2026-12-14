@@ -107,6 +107,8 @@ console.log(surface.snapshot().backend)
 
 `interactiveNavigation()` 复用手势引擎并使用独立平移图层。水平手势默认从边缘前 32 CSS 像素开始，垂直手势使用整个表面。释放位置和速度决定取消或退出。弹簧从当前姿态和速度继续，退出后 `commit` 调用应用路由一次。返回 `false`、拒绝或超时会回滚视图。`cancel()` 反转进行中的退出；`back()` 支持按钮和键盘。路由必须遵循取消信号，并在路由确认后完成 Promise。Jolt 无法撤销应用已更改的路由，不拦截浏览器历史、不实现操作系统预测返回，也不自动管理路由焦点。scope 销毁会移除自身图层与输入监听器。
 
+隐藏 host（例如关闭的 `<dialog>` 或 `display: none` 的标签页）中的页面会保留其控制器，与隐藏的原生 Frame 一致。隐藏期间输入不可用；进行中的退出或返回会完成到原定位置，因此 `commit` 仍只调用一次。移除页面仍会销毁控制器。已发布的 0.1.0-rc.27 包会在 host 隐藏后的下一次文档变化时销毁它（[#662](https://github.com/rafaelaugustos/jolt/issues/662)）。
+
 ```ts
 const backGesture = interactiveNavigation(scope, page, {
   axis: 'x',

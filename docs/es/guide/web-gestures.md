@@ -89,6 +89,8 @@ bind(scope, panel, { y: gesture.y })
 
 Usa una caja de imagen centrada en su padre directo, normalmente `width:100%; height:100%; object-fit:contain`. Su contribución de transform es independiente. Pinch focal, pan limitado, doble tap, rueda, teclas +/−/0/flechas y Escape comparten controlador; los atajos de zoom de página siguen en el navegador. ready/error/state describen carga, geometría y estado. Backdrop/chrome opcionales usan opacidad independiente. El cierre es una intención protegida: la aplicación navega y los cancel/complete obsoletos devuelven false.
 
+Una foto en un host oculto, como un `<dialog>` cerrado o una pestaña con `display: none`, conserva su controlador, su pose y las contribuciones de backdrop/chrome. Mientras la viewport no tiene tamaño, `ready` es false, `zoomTo()` y `reset()` no hacen nada y una animación en curso se detiene donde está; el controlador vuelve a medir cuando la viewport tiene tamaño. Una foto creada en un dialog cerrado se configura cuando el dialog se abre. Quitar la imagen o la viewport sigue desechándola. El paquete publicado 0.1.0-rc.27 la desecha en el siguiente cambio del documento después de que el host se oculta ([#662](https://github.com/rafaelaugustos/jolt/issues/662)).
+
 ```ts
 const photo = zoomable(scope, image, {
   viewport,
@@ -118,6 +120,8 @@ photo.reset()
 ## Cabecera, anclas y actualización {#header}
 
 Declara portada, imagen/títulos/sección fija opcionales y el contenedor real de scroll. Jolt controla un espaciador desmontable y contribuciones de movimiento. La altura mínima puede medirse dinámicamente. preserveAnchor conserva una fila visible por clave durante cambios síncronos o asíncronos; si desaparece, usa una posición superviviente. scrollToItem/scrollToTop/remeasure y los controles comparten fuente. Los títulos transfieren visibilidad y foco. El refresh opcional tiene una única promise, umbral, cancelación y error/reintento. commit comprueba la solicitud antes del cambio y de restaurar el ancla. Un cambio asíncrono debe comprobar cancelled antes de escribir después de un await. Cancelar resuelve inmediatamente el resultado.
+
+Una cabecera en un host oculto, como un `<dialog>` cerrado o una pestaña con `display: none`, conserva sus bindings y su última geometría, y vuelve a seguir la fuente de desplazamiento cuando el host aparece. Su entrada no está disponible mientras está oculta, así que el siguiente cambio del documento cancela un tirón o una actualización en curso. Una cabecera creada en un host oculto necesita un `expanded` explícito, porque la portada no tiene altura medida allí. Quitar la fuente o una superficie sigue desechándola. El paquete publicado 0.1.0-rc.27 libera los bindings de la cabecera en el siguiente cambio del documento después de que el host se oculta, así que deja de seguir el desplazamiento sin desecharse ([#662](https://github.com/rafaelaugustos/jolt/issues/662)).
 
 ```ts
 const header = scrollHeader(scope, scroller, {
