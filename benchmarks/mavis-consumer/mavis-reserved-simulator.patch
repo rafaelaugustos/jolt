@@ -1,0 +1,21 @@
+diff --git a/scripts/check-native-jolt-ci.mjs b/scripts/check-native-jolt-ci.mjs
+index 706f6ab..bbf6c00 100644
+--- a/scripts/check-native-jolt-ci.mjs
++++ b/scripts/check-native-jolt-ci.mjs
+@@ -31,12 +31,15 @@ let device,
+   booted = false
+ if (platform === 'ios') {
+   const devices = JSON.parse(run('xcrun', ['simctl', 'list', 'devices', 'available', '--json']))
++  const reserved = process.env.MAVIS_IOS_SIMULATOR?.split(',')
+   for (const [name, entries] of Object.entries(devices.devices)) {
+     if (!name.includes('iOS')) continue
+     const phone = entries.find(
+       (entry) =>
+         entry.isAvailable &&
+-        entry.name.startsWith(['dashboard', 'preference'].includes(probe) ? 'iPad' : 'iPhone'),
++        (reserved
++          ? reserved.includes(entry.udid)
++          : entry.name.startsWith(['dashboard', 'preference'].includes(probe) ? 'iPad' : 'iPhone')),
+     )
+     if (phone) {
+       device = phone.udid

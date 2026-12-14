@@ -61,7 +61,8 @@ jobs:
             runner: ubuntu-24.04
           - platform: ios
             runner: macos-26
-    runs-on: ${{ matrix.runner }}
+    # MAC_RUNNER=mac sends same-repository iOS runs to the maintainer's Mac; forks stay hosted.
+    runs-on: ${{ matrix.platform == 'ios' && vars.MAC_RUNNER == 'mac' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","jolt-mac"]') || matrix.runner }}
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v7
@@ -69,10 +70,13 @@ jobs:
         if: matrix.platform == 'ios'
         timeout-minutes: 5
         run: |
-          device=$(xcrun simctl list devices available --json | jq -er 'first(.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.isAvailable and (.name | startswith("iPad"))))')
+          filter='.name | startswith("iPad")'
+          if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then filter='.name == env.JOLT_CI_IPAD'; fi
+          device=$(xcrun simctl list devices available --json | jq -er "first(.devices | to_entries[] | select(.key | contains(\"iOS\")) | .value[] | select(.isAvailable and ($filter)))")
           udid=$(jq -r .udid <<< "$device")
           if [ "$(jq -r .state <<< "$device")" != "Booted" ]; then xcrun simctl boot "$udid"; fi
           echo "MAVIS_IPAD=$udid" >> "$GITHUB_ENV"
+          if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then echo "MAVIS_IOS_SIMULATOR=$udid" >> "$GITHUB_ENV"; fi
       - uses: actions/checkout@v7
         with:
           repository: getcortexlabs/mavis-ui
@@ -82,7 +86,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22.23.3
-          cache: npm
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
           cache-dependency-path: .local/mavis/package-lock.json
       - uses: actions/download-artifact@v8
         with:
@@ -105,12 +109,13 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-mavis-catalog-${{ hashFiles('.local/mavis/examples/catalog/package-lock.json') }}
           restore-keys: gradle-mavis-catalog-
+      # A self-hosted Mac keeps its own Ruby, CocoaPods and xcodeproj.
       - uses: ruby/setup-ruby@v1
-        if: matrix.platform == 'ios'
+        if: matrix.platform == 'ios' && runner.environment == 'github-hosted'
         with:
           ruby-version: '3.3'
       - run: gem install xcodeproj cocoapods --no-document
-        if: matrix.platform == 'ios'
+        if: matrix.platform == 'ios' && runner.environment == 'github-hosted'
       - run: npm install -g nativescript@9.1.2
         if: matrix.platform != 'web'
       - working-directory: .local/mavis
@@ -139,6 +144,10 @@ jobs:
         if: matrix.platform == 'ios'
         timeout-minutes: 12
         run: xcrun simctl bootstatus "$MAVIS_IPAD" -b
+      - name: Keep the pinned probe on the runner's reserved iPad
+        if: matrix.platform == 'ios' && runner.environment == 'self-hosted'
+        working-directory: .local/mavis
+        run: grep -qs MAVIS_IOS_SIMULATOR scripts/check-native-jolt-ci.mjs scripts/check-native-simulator.mjs || git apply ../../benchmarks/mavis-consumer/mavis-reserved-simulator.patch
       - if: matrix.platform == 'ios'
         working-directory: .local/mavis
         run: node scripts/check-native-jolt-ci.mjs ios --probe=dashboard
@@ -168,3 +177,6 @@ jobs:
             .local/mavis/artifacts/mavis-consumer/
             .local/mavis/artifacts/dashboard/${{ matrix.platform }}/
             !.local/mavis/artifacts/dashboard/${{ matrix.platform }}/build/
+      - name: Shut down the reserved iPad
+        if: always() && matrix.platform == 'ios' && runner.environment == 'self-hosted' && env.MAVIS_IPAD != ''
+        run: xcrun simctl shutdown "$MAVIS_IPAD" || true

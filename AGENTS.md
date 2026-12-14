@@ -21,3 +21,11 @@ Whenever a capability is delivered for mobile, deliver its feasible Web equivale
 Share platform-independent definitions, recipes and lifecycle semantics where possible; keep platform execution in adapters. Document supported properties, units, accessibility, interruption, cancellation, disposal and platform limits. Do not promise identical pixels, native threading, hardware access or performance where browser capabilities differ. For genuinely platform-specific behavior, record the concrete reason and any useful fallback; a native implementation alone does not establish Web support.
 
 Include native and Web acceptance evidence in the owning issue and delivery plan. Implementation may use linked PRs, but keep a portable feature's overall status pending until both feasible backends are validated. Apply the recording requirements above and include reviewed browser recordings for new visible Web behavior. For native bug fixes, check the equivalent Web behavior when applicable without inventing a browser defect or forcing an irrelevant port. Track existing published native-only gaps explicitly without rewriting their release history. Apply the Mavis adoption follow-up requirement whenever the Web capability lands.
+
+# Mac runner for PRs and releases
+
+Turn the maintainer's Mac runner on before pushing a Jolt PR or publishing a release, and turn it off as soon as that PR's checks or the release finish. This is a standing user requirement.
+
+- On: `~/actions-runner/runner.sh on jolt`. Off: `~/actions-runner/runner.sh off jolt`. Check: `~/actions-runner/runner.sh status jolt`.
+- Only the macOS jobs move to the Mac (Native CI iOS, `swiftui (ios)` and the Mavis gate's iOS job); the rest stays on GitHub-hosted runners, and pull requests from forks never use it.
+- Turn it off even when a run fails or is abandoned; don't leave it on between tasks.

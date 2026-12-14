@@ -36,7 +36,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.native == 'true'
     # Keep Apple Silicon: the Intel simulator crashes during NativeScript app startup.
-    runs-on: macos-26
+    # MAC_RUNNER=mac sends same-repository runs to the maintainer's Mac; forks stay hosted.
+    runs-on: ${{ vars.MAC_RUNNER == 'mac' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","jolt-mac"]') || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -46,10 +47,11 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, os, subprocess
+          reserved = os.environ['JOLT_CI_IPHONE'] if os.environ['RUNNER_ENVIRONMENT'] == 'self-hosted' else None
           devices = json.loads(subprocess.check_output(
               ['xcrun', 'simctl', 'list', 'devices', 'available', '--json'], timeout=120))
           device = next(d for runtime, group in sorted(devices['devices'].items()) if '.iOS-' in runtime
-                        for d in group if d['name'].startswith('iPhone'))
+                        for d in group if (d['name'] == reserved if reserved else d['name'].startswith('iPhone')))
           if device['state'] != 'Booted':
               subprocess.run(['xcrun', 'simctl', 'boot', device['udid']], check=True, timeout=120)
           with open(os.environ['GITHUB_ENV'], 'a') as env:
@@ -59,7 +61,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
           cache-dependency-path: |
             package-lock.json
             benchmarks/native-app/package-lock.json
@@ -85,6 +87,9 @@ jobs:
         with:
           name: native-ios
           path: benchmarks/native-app/results/
+      - name: Shut down the reserved simulator
+        if: always() && runner.environment == 'self-hosted' && env.JOLT_SIMULATOR != ''
+        run: xcrun simctl shutdown "$JOLT_SIMULATOR" || true
 
   android:
     needs: changes
