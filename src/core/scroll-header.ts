@@ -68,6 +68,30 @@ export function headerGeometry(
   }
 }
 
+export interface HeaderTrack {
+  input: readonly [number, number]
+  output: readonly [number, number]
+}
+
+/**
+ * What the scroll offset drives, as clamped linear maps from offset to value: the
+ * header and section translation, the artwork parallax and the two title opacities.
+ */
+export function headerTracks(geometry: ScrollHeaderGeometry): {
+  translate: HeaderTrack
+  artwork: HeaderTrack
+  title: HeaderTrack
+  toolbar: HeaderTrack
+} {
+  const { range, titleFade, toolbarFade } = geometry
+  return {
+    translate: { input: [0, range], output: [0, -range] },
+    artwork: { input: [0, range], output: [0, geometry.parallax] },
+    title: { input: [titleFade[0] * range, titleFade[1] * range], output: [1, 0] },
+    toolbar: { input: [toolbarFade[0] * range, toolbarFade[1] * range], output: [0, 1] },
+  }
+}
+
 /** Keep collapsed rows relative to the pinned edge; keep expanded content in place. */
 export function resizedOffset(
   offset: number,
