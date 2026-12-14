@@ -4,7 +4,25 @@ import XCTest
   import CoreGraphics
 #endif
 
-final class SwiftUIAcceptance: XCTestCase {
+private extension XCTestCase {
+  @MainActor func lab(_ argument: String) -> XCUIApplication {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-ApplePersistenceIgnoreState", "YES",
+      argument,
+    ]
+    app.launch()
+    #if os(macOS)
+      if app.windows.count == 0 { app.typeKey("n", modifierFlags: .command) }
+    #endif
+    return app
+  }
+}
+
+// VoiceOver changes how iOS interprets taps. Group its real reader gestures in
+// their own suite so ordinary input tests never run between reader sessions.
+final class VoiceOverAcceptance: XCTestCase {
   #if os(iOS) && compiler(>=6.4)
     @available(iOS 27, *)
     @MainActor private func expectSpeech(_ fragment: String) throws {
@@ -28,13 +46,21 @@ final class SwiftUIAcceptance: XCTestCase {
       XCTAssertNil(JoltReaderDoubleTap(point))
     }
 
+    @available(iOS 27, *)
+    @MainActor private func enableReader() throws {
+      let reader = XCUIDevice.shared.voiceOverService
+      if !reader.isEnabled {
+        addTeardownBlock { @MainActor in
+          try XCUIDevice.shared.voiceOverService.disable()
+        }
+      }
+      try reader.enable()
+    }
+
     @MainActor func testRefreshVoiceOver() throws {
       guard #available(iOS 27, *) else { throw XCTSkip("Requires the VoiceOver service") }
+      try enableReader()
       let app = lab("--refresh-studio")
-      let reader = XCUIDevice.shared.voiceOverService
-      let enabled = reader.isEnabled
-      defer { if !enabled { try? reader.disable() } }
-      try reader.enable()
       try activateWithReader(app.buttons["refresh-go"], label: "Refresh")
       try expectSpeech("Refreshing trails")
       try expectSpeech("Trails updated")
@@ -42,11 +68,9 @@ final class SwiftUIAcceptance: XCTestCase {
 
     @MainActor func testNavigationVoiceOver() throws {
       guard #available(iOS 27, *) else { throw XCTSkip("Requires the VoiceOver service") }
+      try enableReader()
       let app = lab("--route-studio")
       let reader = XCUIDevice.shared.voiceOverService
-      let enabled = reader.isEnabled
-      defer { if !enabled { try? reader.disable() } }
-      try reader.enable()
       try activateWithReader(app.buttons["route-row-2"], label: "Walk 2")
       XCTAssertTrue(app.buttons["route-back"].waitForExistence(timeout: 5))
       try expectSpeech("Walk 2")
@@ -56,6 +80,9 @@ final class SwiftUIAcceptance: XCTestCase {
       XCTAssertTrue(try reader.moveForward().utterance.contains("Walk 3"))
     }
   #endif
+}
+
+final class SwiftUIAcceptance: XCTestCase {
   @MainActor func testImageStudio() {
     let app = lab("--image-studio")
     let image = app.descendants(matching: .any)["fx-image"].firstMatch
@@ -622,19 +649,6 @@ final class SwiftUIAcceptance: XCTestCase {
     let text = label(app, "scroll-status")
     guard let start = text.range(of: "Progress: ") else { return -1 }
     return Double(text[start.upperBound...].prefix { $0 != " " && $0 != "·" }) ?? -1
-  }
-  @MainActor private func lab(_ argument: String) -> XCUIApplication {
-    continueAfterFailure = false
-    let app = XCUIApplication()
-    app.launchArguments = [
-      "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-ApplePersistenceIgnoreState", "YES",
-      argument,
-    ]
-    app.launch()
-    #if os(macOS)
-      if app.windows.count == 0 { app.typeKey("n", modifierFlags: .command) }
-    #endif
-    return app
   }
   @MainActor func testInteractionGraphs() {
     let app = lab("--interaction-graphs")
