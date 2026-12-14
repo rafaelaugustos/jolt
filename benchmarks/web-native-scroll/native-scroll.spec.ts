@@ -1353,11 +1353,18 @@ for (const execution of ['auto', 'scheduler'] as const)
     await boot(page, 'header', { header: { execution } })
     await page.locator('.entry >> nth=2').click()
     await page.keyboard.press('End')
-    await expect.poll(async () => (await headerState(page)).offset).toBeGreaterThan(2000)
+    const end = await page.evaluate(() => {
+      const feed = document.querySelector('.feed')!
+      return feed.scrollHeight - feed.clientHeight
+    })
+    await expect
+      .poll(async () => (await headerState(page)).offset)
+      .toBeGreaterThan(end - 1)
     expect((await headerState(page)).cover).toBeCloseTo(-136, 0)
     await expect(page.locator('.small')).toHaveAttribute('aria-hidden', 'false')
     await expect(page.locator('.big')).toHaveAttribute('inert', '')
     await page.keyboard.press('Home')
+    await expect.poll(async () => (await headerState(page)).offset).toBe(0)
     await expect.poll(async () => (await headerState(page)).cover).toBeCloseTo(0, 0)
     await expect(page.locator('.big')).toHaveAttribute('aria-hidden', 'false')
     await expect(page.locator('.small')).toHaveAttribute('inert', '')
