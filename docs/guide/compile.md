@@ -134,7 +134,37 @@ Limits of compiled calls:
 
 - A compiled call that interrupts a moving spring starts from its own keyframes without the incoming velocity, while the runtime hands velocity over. Keep the runtime for motion that is interrupted mid-flight.
 - Compiled calls and runtime calls do not coordinate on the same element. Do not animate one element from both.
-- Endless repeats, relative values, values that start from the current one, `layer`, and custom presets stay with the runtime.
+- Endless repeats, relative values, values that start from the current one, `layer`, and presets defined in another module or from values only known at runtime stay with the runtime.
+
+## Sequences and defined presets {#sequences-and-defined-presets}
+
+Available in the source of the next release. It is not in a published package yet.
+
+<Clip name="compile-web-sequence" caption="Two sequence() calls compiled by the build plugins (left) and the same calls on the Web core (right), recorded in Chromium on macOS. Overlap, a staggered step, a step that starts with the previous one, and presets the module defines with createPreset() start together on both sides." />
+
+```ts
+import { createPreset, createWebRuntime, sequence } from '@rafaelaugusto/jolt/web'
+
+const motion = createWebRuntime(document)
+motion.definePreset('rise', createPreset('fadeInUp', { distance: 48, duration: 350 }))
+export const intro = (logo: HTMLElement, rows: HTMLElement[], badge: HTMLElement) =>
+  sequence(motion, [
+    [logo, 'popIn'],
+    [rows, 'rise', { stagger: 40, at: '-150' }],
+    [badge, { opacity: [0, 1] }, { duration: 200, at: '<' }],
+  ])
+```
+
+A `sequence(motion, steps)` call counts as a use the plugin can compile when `steps` is an array of `[target, animation, options]` tuples with literal animations and options, `at` included. The build captures each step's effects and the time its motion looks done, the arrival a sequence waits for. A compiled sequence starts each step from timers, as the core does: unpositioned steps and positive offsets after the previous step's arrival, negative offsets before it, `'<'` with the previous step, and numbers from the sequence's start. Later steps keep their current look until they start, as on the core. `finished` resolves once every step has started, arrived and finished, and `stop()` stops the started steps and cancels the rest.
+
+`motion.definePreset(name, preset)` with a literal preset, or with `createPreset()` and literal arguments, resolves during the build: the definition leaves the module and the calls that name the preset play its effects. A name defined twice keeps the runtime.
+
+On NativeScript, the webpack plugin samples the same steps into curve tables:
+
+<Clip name="compile-native-sequence-ios" caption="A sequence() with built-in and defined presets, a staggered step and an absolute position, built with the webpack plugin, in the iPhone 17 Pro simulator on iOS 27.0. The status line counts the tracks that played from curve tables registered at startup and those sampled in the app." />
+<Clip name="compile-native-sequence-android" caption="The same fixture on a Pixel 7 emulator (Android 16, API 36): every track of the sequence plays from a curve table." />
+
+What keeps the core for the runtime: a step that is a function, a step or position only known at runtime, a preset defined in another module, and `timeline()`, whose pause and play control the whole scene.
 
 ## webpack and NativeScript
 
@@ -152,7 +182,7 @@ module.exports = (env) => {
 }
 ```
 
-With `platform: 'nativescript'`, the plugin reads the files in `include` (folders or files relative to the webpack context, default `src` and `app`), finds presets and `animate()` calls with literal arguments, including `v-animate`, `v-motion`, `enter` and `leave` in Vue templates, and samples their curves during the build. A small module that runs before your app registers them. When a track's property, keyframes, curve and starting velocity match a table, it plays the stored keyframes instead of sampling. Anything else samples as before, so the result is the same with or without the plugin. Changing a scanned file rebuilds the tables in watch mode.
+With `platform: 'nativescript'`, the plugin reads the files in `include` (folders or files relative to the webpack context, default `src` and `app`), finds presets and `animate()` calls with literal arguments, including `v-animate`, `v-motion`, `enter` and `leave` in Vue templates, and samples their curves during the build. The steps of `sequence([...])` and `timeline([...])` with literal animations and options are sampled the same way, without their `at`, and so are presets the app defines with `definePreset(name, preset)` from a literal or from `createPreset()` with literal arguments (next release). A small module that runs before your app registers them. When a track's property, keyframes, curve and starting velocity match a table, it plays the stored keyframes instead of sampling. Anything else samples as before, so the result is the same with or without the plugin. Changing a scanned file rebuilds the tables in watch mode.
 
 On the Web, `new JoltWebpackPlugin()` does what the Vite plugin does. It adds a pre-loader for Vue and Svelte components and for script modules, so it sees them before the loaders that transform JSX or TypeScript. The webpack tests cover `vue-loader` and JSX modules.
 
@@ -189,4 +219,6 @@ The same landing page, built with Vite 8 for React 19, Solid 1.9, Svelte 5 and A
 
 None of the compiled pages loads Jolt in its initial chunks. Where view timelines are missing, the in-view fallback loads a 10.2 KB chunk. The browser tests check that each heading moves before its JavaScript arrives, and compare the compiled classes with `useAnimate`, `useHover`, `usePress` and `useInView`: entrances, hover, press and in-view motion stay under 0.1 px and 0.001 of opacity and scale apart in Chromium, Firefox and WebKit. The size check measures a React component with four hooks at 1.6 KB gzip compiled, JavaScript and CSS together, and 43.0 KB on the runtime.
 
-Reproduce with `npm run web:compile:test`, `npm run size:check` and `npx vitest run test/compiler-native.spec.ts test/compiler-frameworks.spec.mjs`.
+Sequences and defined presets: the size check measures a two-step `sequence()` at 2.4 KB gzip compiled and 11.8 KB on the core, and a module that defines two presets and plays them at 2.0 KB and 10.5 KB. In Chromium, Firefox and WebKit, five compiled sequences started each step within 14 ms of the core, both driven by timers on a machine with a load average between 450 and 1,000, and each step's effects stayed within 0.009 px, 0.0002 of scale and 0.0003 of opacity of the core's, with and without reduced motion. In the sequence fixture on the iPhone 17 Pro simulator (iOS 27.0) and a Pixel 7 emulator (Android 16), all 16 tracks played from curve tables and none was sampled in the app. With the tables removed, the app sampled the same 16 tracks, and their keyframe values matched the tables within 1.2e-16.
+
+Reproduce with `npm run web:compile:test`, `npm run size:check` and `npx vitest run test/compiler-native.spec.ts test/compiler-frameworks.spec.mjs test/compiler-web.spec.mjs`.

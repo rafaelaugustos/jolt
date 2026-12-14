@@ -134,7 +134,37 @@ export const pop = (card: HTMLElement) =>
 
 - 编译调用打断正在运动的弹簧时，会从自己的关键帧开始，不继承传入的速度；运行时则会传递速度。需要在中途打断的动画请保留运行时。
 - 编译调用与运行时调用不会在同一元素上协调。不要同时用两者驱动同一个元素。
-- 无限重复、相对值、从当前值开始的值、`layer` 以及自定义预设仍由运行时处理。
+- 无限重复、相对值、从当前值开始的值、`layer`，以及在其他模块中定义或由运行时才知道的值定义的预设，仍由运行时处理。
+
+## 序列与自定义预设 {#sequences-and-defined-presets}
+
+已包含在下一版本的源码中，尚未发布到 npm 包。
+
+<Clip name="compile-web-sequence" caption="左侧是构建插件编译的两个 sequence() 调用，右侧是在 Web 核心上运行的相同调用，在 macOS 的 Chromium 中录制。重叠、带 stagger 的步骤、与上一步同时开始的步骤，以及模块用 createPreset() 定义的预设，两侧同时开始。" />
+
+```ts
+import { createPreset, createWebRuntime, sequence } from '@rafaelaugusto/jolt/web'
+
+const motion = createWebRuntime(document)
+motion.definePreset('rise', createPreset('fadeInUp', { distance: 48, duration: 350 }))
+export const intro = (logo: HTMLElement, rows: HTMLElement[], badge: HTMLElement) =>
+  sequence(motion, [
+    [logo, 'popIn'],
+    [rows, 'rise', { stagger: 40, at: '-150' }],
+    [badge, { opacity: [0, 1] }, { duration: 200, at: '<' }],
+  ])
+```
+
+当 `steps` 是由 `[target, animation, options]` 元组组成的数组，且动画和选项（包括 `at`）都是字面量时，`sequence(motion, steps)` 调用算作插件可以编译的用法。构建会捕获每一步的效果，以及其动画看起来完成的时刻，也就是序列等待的到达时间。编译后的序列像核心一样用计时器启动每一步：未指定位置的步骤和正偏移在上一步到达之后开始，负偏移在到达之前开始，`'<'` 与上一步同时开始，数字从序列开始计时。与核心一样，后面的步骤在开始之前保持当前外观。所有步骤都已开始、到达并结束后 `finished` 才会解析；`stop()` 会停止已开始的步骤并取消其余步骤。
+
+使用字面量预设，或使用参数为字面量的 `createPreset()` 调用的 `motion.definePreset(name, preset)` 会在构建时解析：定义从模块中移除，引用该预设的调用直接播放它的效果。同一名称定义两次时保留运行时。
+
+在 NativeScript 上，webpack 插件会把相同的步骤采样为曲线表：
+
+<Clip name="compile-native-sequence-ios" caption="一个包含内置预设和自定义预设、带 stagger 的步骤以及绝对位置的 sequence()，用 webpack 插件构建，在 iOS 27.0 的 iPhone 17 Pro 模拟器中运行。状态行统计了从启动时注册的曲线表播放的 track，以及在应用中采样的 track。" />
+<Clip name="compile-native-sequence-android" caption="同一测试应用在 Pixel 7 模拟器（Android 16，API 36）上运行：序列中的每个 track 都从曲线表播放。" />
+
+仍保留核心的情况：函数形式的步骤、运行时才知道的步骤或位置、在其他模块中定义的预设，以及 `timeline()`，因为它的 pause 和 play 控制整个场景。
 
 ## webpack 与 NativeScript
 
@@ -152,7 +182,7 @@ module.exports = (env) => {
 }
 ```
 
-使用 `platform: 'nativescript'` 时，插件读取 `include` 中的文件（相对于 webpack 上下文的文件夹或文件，默认 `src` 和 `app`），找到预设和参数为字面量的 `animate()` 调用（包括 Vue 模板中的 `v-animate`、`v-motion`、`enter` 和 `leave`），并在构建时采样它们的曲线。一个在应用之前运行的小模块会注册这些曲线表。当 track 的属性、关键帧、曲线和初始速度与某张表匹配时，它直接播放存储的关键帧而不再采样。其余情况照常采样，因此有无插件结果相同。在 watch 模式下修改被扫描的文件会重新生成曲线表。
+使用 `platform: 'nativescript'` 时，插件读取 `include` 中的文件（相对于 webpack 上下文的文件夹或文件，默认 `src` 和 `app`），找到预设和参数为字面量的 `animate()` 调用（包括 Vue 模板中的 `v-animate`、`v-motion`、`enter` 和 `leave`），并在构建时采样它们的曲线。`sequence([...])` 和 `timeline([...])` 中动画和选项为字面量的步骤也会以同样方式采样（不含 `at`）；应用通过 `definePreset(name, preset)` 用字面量或参数为字面量的 `createPreset()` 定义的预设同样如此（下一版本）。一个在应用之前运行的小模块会注册这些曲线表。当 track 的属性、关键帧、曲线和初始速度与某张表匹配时，它直接播放存储的关键帧而不再采样。其余情况照常采样，因此有无插件结果相同。在 watch 模式下修改被扫描的文件会重新生成曲线表。
 
 在 Web 上，`new JoltWebpackPlugin()` 完成与 Vite 插件相同的工作。它为 Vue 和 Svelte 组件以及脚本模块添加 pre-loader，因此会在转换 JSX 或 TypeScript 的 loader 之前看到源码。webpack 测试覆盖 `vue-loader` 和 JSX 模块。
 
@@ -189,4 +219,6 @@ module.exports = (env) => {
 
 编译后的页面都不会在初始 chunk 中加载 Jolt。在缺少 view timeline 的浏览器中，in-view 回退会加载一个 10.2 KB 的 chunk。浏览器测试会检查每个标题在 JavaScript 到达之前就开始移动，并将编译后的类与 `useAnimate`、`useHover`、`usePress` 和 `useInView` 对比：在 Chromium、Firefox 和 WebKit 中，入场、悬停、按压和进入视口的动画差异都小于 0.1 px，不透明度和缩放差异小于 0.001。体积检查测得：一个使用四个 hook 的 React 组件编译后（JavaScript 与 CSS 合计）为 1.6 KB gzip，运行时版本为 43.0 KB。
 
-可通过 `npm run web:compile:test`、`npm run size:check` 和 `npx vitest run test/compiler-native.spec.ts test/compiler-frameworks.spec.mjs` 复现。
+序列与自定义预设：体积检查测得，两步的 `sequence()` 编译后为 2.4 KB gzip，在核心上为 11.8 KB；一个定义并播放两个预设的模块分别为 2.0 KB 和 10.5 KB。在 Chromium、Firefox 和 WebKit 中，五个编译后的序列每一步的开始时间与核心相差不超过 14 ms（两侧都由计时器驱动，机器的平均负载在 450 到 1,000 之间），每一步的效果与核心相差不超过 0.009 px、缩放 0.0002 和不透明度 0.0003，无论是否启用减少动态效果。在 iPhone 17 Pro 模拟器（iOS 27.0）和 Pixel 7 模拟器（Android 16）上的序列测试应用中，全部 16 个 track 都从曲线表播放，没有一个在应用中采样。移除曲线表后，应用采样了同样的 16 个 track，其关键帧值与曲线表的差异小于 1.2e-16。
+
+可通过 `npm run web:compile:test`、`npm run size:check` 和 `npx vitest run test/compiler-native.spec.ts test/compiler-frameworks.spec.mjs test/compiler-web.spec.mjs` 复现。
