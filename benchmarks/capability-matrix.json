@@ -592,7 +592,7 @@
       {
         "entry": "./web/compiled",
         "file": "src/web/compiled.ts",
-        "exports": ["compiledRuntime", "inViewFallback", "play"]
+        "exports": ["compiledRuntime", "inViewFallback", "play", "sequence"]
       },
       {
         "entry": "./web/audio",
@@ -4856,6 +4856,20 @@
       "contract": "Plays a compiled static animate() call with element.animate(): finished resolves true on completion and false when interrupted by another compiled call. A compiled call that interrupts a moving spring does not carry its velocity, and compiled and core calls on one element do not coordinate.",
       "issues": [633, 634],
       "evidence": ["src/web/compiled.ts", "benchmarks/web-compile/compile.spec.ts"]
+    },
+    {
+      "entry": "./web/compiled",
+      "symbol": "sequence",
+      "nativeStatus": "platform-specific",
+      "webStatus": "published",
+      "counterpart": "sequence() with registered curve tables",
+      "contract": "Plays a compiled static sequence() or timeline() with element.animate(), starting each step when the core would: after the previous step arrives, at an offset from it, together with it or at an absolute time. stop() cancels the steps that have not started and stops the rest.",
+      "issues": [682],
+      "evidence": [
+        "src/web/compiled.ts",
+        "benchmarks/web-compile/sequences.spec.ts",
+        "benchmarks/sequence-tables.ts"
+      ]
     },
     {
       "entry": "./web/compiled",
