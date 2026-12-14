@@ -503,8 +503,9 @@ export class Surface {
             }
             if (!('rangeStart' in animation))
               throw new Error('Animation ranges are unsupported.')
-            ranged.rangeStart = `${first.range[0]}px`
-            ranged.rangeEnd = `${first.range[1]}px`
+            // Chrome 133 on Android reads a bare px range in device pixels; calc() keeps CSS px.
+            ranged.rangeStart = `calc(0% + ${first.range[0]}px)`
+            ranged.rangeEnd = `calc(0% + ${first.range[1]}px)`
             void animation.finished.catch(() => {})
           }
           return { ...compiled, ...current, animation, path: 'scroll-timeline' as const }
