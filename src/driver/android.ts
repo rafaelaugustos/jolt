@@ -299,12 +299,12 @@ export function createAndroidDriver(): Driver {
       let active = true
       marker.addListener(
         new android.animation.Animator.AnimatorListener({
-          onAnimationStart() {},
-          onAnimationRepeat() {},
-          onAnimationCancel() {
+          onAnimationStart(animation: android.animation.Animator) {},
+          onAnimationRepeat(animation: android.animation.Animator) {},
+          onAnimationCancel(animation: android.animation.Animator) {
             active = false
           },
-          onAnimationEnd() {
+          onAnimationEnd(animation: android.animation.Animator) {
             if (!active) return
             active = false
             callback()

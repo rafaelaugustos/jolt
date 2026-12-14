@@ -569,12 +569,12 @@ class AndroidCircularAnimation implements Animation {
     let cancelled = false
     animator.addListener(
       new android.animation.Animator.AnimatorListener({
-        onAnimationStart() {},
-        onAnimationRepeat() {},
-        onAnimationCancel() {
+        onAnimationStart(animation: android.animation.Animator) {},
+        onAnimationRepeat(animation: android.animation.Animator) {},
+        onAnimationCancel(animation: android.animation.Animator) {
           cancelled = true
         },
-        onAnimationEnd: () => {
+        onAnimationEnd: (animation: android.animation.Animator) => {
           if (this.animator === animator) this.end(!cancelled)
         },
       }),
