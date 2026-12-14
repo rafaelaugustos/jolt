@@ -147,10 +147,6 @@ test('scroll sheet follows wheels and leaves the list its own scrolling', async 
   browserName,
 }) => {
   test.skip(!scrollTimelines(browserName), 'Firefox keeps the gesture sheet')
-  test.skip(
-    browserName === 'webkit' && process.platform === 'linux',
-    'WebKitGTK and WPE do not scroll a pointer-events: none host from a wheel over its panel',
-  )
   await boot(page, 'sheet')
   await page.evaluate(() => window.fixture.sheet.open(160))
   await expect.poll(() => height(page)).toBe(160)
@@ -331,10 +327,6 @@ test('a short wheel settles on the stop nearest to where it went', async ({
   browserName,
 }) => {
   test.skip(!scrollTimelines(browserName), 'Firefox keeps the gesture sheet')
-  test.skip(
-    browserName === 'webkit' && process.platform === 'linux',
-    'WebKitGTK and WPE do not scroll a pointer-events: none host from a wheel over its panel',
-  )
   await boot(page, 'sheet')
   for (const stop of [160, '75%'] as const) {
     await page.evaluate((stop) => window.fixture.sheet.snapTo(stop), stop)
