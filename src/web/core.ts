@@ -15,6 +15,7 @@ import type {
   WebConfig,
 } from './types.js'
 import type { WebBinding } from './value.js'
+import type { WebRuntime as Engine } from './runtime.js'
 
 /** What the full engine takes over when a feature first needs it. */
 export interface CoreState {
@@ -29,7 +30,19 @@ export interface CoreState {
   leases: Set<{ target: HTMLElement; binding?: WebBinding }>
   /** Interactions that run without the engine, released with the runtime. */
   cleanups: Set<() => void>
+  /** Called with each target that `release()` frees. */
+  releases: Set<(target: HTMLElement) => void>
+  /** Features running on the core move onto the engine once it attaches. */
+  moves?: Set<(engine: Engine) => void>
   runtime: WebRuntime
+  /** Play on the core, as a private layer when `layer` is set. */
+  play(
+    target: unknown,
+    animation: Keyframes | string,
+    options: AnimateOptions | SpringName | undefined,
+    delay?: number,
+    layer?: string,
+  ): WebAnimation
   assert(): void
   disposed(): boolean
   /** Validate a call the way `animate()` would, without playing it. */
@@ -70,6 +83,8 @@ export function createCoreRuntime(
     handles: new Map(),
     leases: new Set(),
     cleanups: new Set(),
+    releases: new Set(),
+    play,
     assert: () => {
       if (disposed) throw new Error('The Web runtime is disposed.')
     },
@@ -217,6 +232,7 @@ export function createCoreRuntime(
     animation: Keyframes | string,
     options: AnimateOptions | SpringName | undefined,
     delay = 0,
+    layer?: string,
   ): WebAnimation {
     const elements = targets(target)
     const motion = compile(animation, options, presets)
@@ -225,7 +241,7 @@ export function createCoreRuntime(
     const run = player.play(
       elements,
       motion,
-      { delay, slowdown: 1 / state.settings.timeScale, reduced: reduced() },
+      { delay, slowdown: 1 / state.settings.timeScale, reduced: reduced(), layer },
       (completed) => done(completed),
     )
     run.done = done
@@ -325,6 +341,7 @@ export function createCoreRuntime(
     },
     release(target) {
       player.release(target)
+      state.releases.forEach((release) => release(target))
       host.engine?.release(target)
     },
     dispose() {

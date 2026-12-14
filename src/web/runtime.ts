@@ -877,7 +877,6 @@ export class WebRuntime {
     if (transforms) this.contactTransforms.set(event, transforms)
   }
   nextLayout = 0
-  nextPress = 0
   nextInteraction = 0
   readonly preference: MediaQueryList
   reported: boolean
@@ -1095,6 +1094,10 @@ export class WebRuntime {
           ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, copy(x)]))
           : v
     return copy(preset) as Preset
+  }
+  /** Validate keyframes and options the way `play()` prepares them, without playing. */
+  check(animation: Keyframes | string, options?: AnimateOptions | SpringName) {
+    prepare(animation, options, this.presets, 1)
   }
   definePreset(name: string, preset: Preset) {
     this.assert()

@@ -1,6 +1,7 @@
 import { createWebRuntime, type WebPress } from '../../src/web/public.js'
 import { createWebRuntime as createInternalRuntime } from '../../src/web/runtime.js'
 import { press } from '../../src/web/entries/press.js'
+import { engineFor } from '../../src/web/engine.js'
 import { exposeFeatures } from '../web-shared/features.js'
 
 exposeFeatures()
@@ -76,6 +77,7 @@ window.addEventListener('keydown', (event) => {
 const lab = {
   createWebRuntime: createInternalRuntime,
   createPublicRuntime: createWebRuntime,
+  engineFor,
 }
 declare global {
   var pressLab: typeof lab

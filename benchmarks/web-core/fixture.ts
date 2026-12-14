@@ -1,6 +1,5 @@
 import { createWebRuntime, sequence } from '../../src/web/public.js'
 import { fullEngine } from '../../src/web/entries/engine.js'
-import { press } from '../../src/web/entries/press.js'
 import { withTimelineCues } from '../../src/web/entries/timeline.js'
 import { playbackProgress } from '../../src/web/entries/values.js'
 
@@ -42,7 +41,6 @@ const core = {
   createWebRuntime,
   sequence,
   fullEngine,
-  press,
   withTimelineCues,
   playbackProgress,
   targets,
