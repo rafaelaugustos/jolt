@@ -310,4 +310,78 @@ motion.animate(card, 'rise')
       'recipe.js:3 motion.definePreset() keeps the core: The preset is only known at runtime.',
     ])
   })
+  it('compiles static scroll-linked motion to scroll and view timelines', () => {
+    const result = compileCallSites(
+      `import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { scrollLinked, scrollValue } from '@rafaelaugusto/jolt/web/scroll'
+const motion = createWebRuntime(document)
+export const header = (card) =>
+  scrollLinked(motion, document, card, { y: [0, -60], opacity: [1, 0.4] }, { range: [0, 400] })
+export const ribbon = (section, ribbon) =>
+  scrollLinked(motion, document, ribbon, { x: [0, -220] }, { range: { element: section, start: 'center end' } })
+export { scrollValue }
+`,
+      'scroll.js',
+    )
+    expect(result.warnings).toEqual([])
+    expect(result.compiled).toBe(2)
+    expect(result.code).toContain(
+      "import { scrollValue } from '@rafaelaugusto/jolt/web/scroll'",
+    )
+    expect(result.code).toContain('scrollLinked as __joltScroll')
+    expect(result.code).toContain(
+      '__joltScroll(motion, document, ribbon, __joltMotion1, { x: [0, -220] }, { range: { element: section',
+    )
+    const [header, ribbon] = [
+      ...result.code.matchAll(/const __joltMotion\d+ = (.*)/g),
+    ].map((match) => JSON.parse(match[1]))
+    expect(header.range).toEqual(['0px', '400px'])
+    expect(header.frames.at(-1)).toEqual({
+      offset: 1,
+      transform: 'translate(0px, -60px) rotate(0deg) scale(1, 1)',
+      opacity: 0.4,
+    })
+    expect(header.reduced.map((frame) => frame.transform)).toEqual([
+      'translate(0px, -60px) rotate(0deg) scale(1, 1)',
+      'translate(0px, -60px) rotate(0deg) scale(1, 1)',
+    ])
+    expect(ribbon).toMatchObject({
+      view: true,
+      range: ['entry-crossing 50%', 'exit-crossing 100%'],
+    })
+  })
+
+  it('keeps the runtime for scroll motion the timelines cannot play the same way', () => {
+    for (const [args, reason] of [
+      [
+        "{ x: [0, 40] }, { range: { element: section, end: 'center center' } }",
+        'Alignments to the middle of the viewport keep the runtime.',
+      ],
+      [
+        "{ x: [0, 40] }, { range: [0, 200], execution: 'scheduler' }",
+        'execution: "scheduler" asks for the scheduler.',
+      ],
+      [
+        '{ scaleX: [0, 1] }, { range: [0, 200] }',
+        'Scales that reach zero stay on the scheduler, as in the runtime.',
+      ],
+      [
+        '{ x: [0, 40] }, { range: [0, height] }',
+        'The scroll options are only known at runtime.',
+      ],
+    ]) {
+      const result = compileCallSites(
+        `import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { scrollLinked } from '@rafaelaugusto/jolt/web/scroll'
+const motion = createWebRuntime(document)
+scrollLinked(motion, document, card, ${args})
+`,
+        'scroll.js',
+      )
+      expect(result.compiled, args).toBe(0)
+      expect(result.warnings).toEqual([
+        `scroll.js:4 scrollLinked(motion) keeps the core: ${reason}`,
+      ])
+    }
+  })
 })

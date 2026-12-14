@@ -2,6 +2,8 @@ import { createPreset } from '../core/preset-recipe.js'
 import { parsePosition, type Position } from '../core/sequence.js'
 import type { Preset } from '../web/types.js'
 import { elementsOf, findCalls, literalArgument, type Call } from './scan.js'
+import type { CompiledScroll } from '../web/compiled.js'
+import { compileScroll } from './scroll.js'
 import { describeWebMotion, planWebMotion, type WebPlan } from './web.js'
 
 export interface CallSiteOptions {
@@ -15,8 +17,14 @@ export interface CallSiteResult {
   warnings: string[]
 }
 
-const webEntry = /import\s*\{([^}]*)\}\s*from\s*(['"])@rafaelaugusto\/jolt\/web\2\s*;?/g
-const known = new Set(['createWebRuntime', 'sequence', 'createPreset'])
+const webEntry =
+  /import\s*\{([^}]*)\}\s*from\s*(['"])(@rafaelaugusto\/jolt\/web(?:\/scroll)?)\2\s*;?/g
+const known: Record<string, string> = {
+  createWebRuntime: '@rafaelaugusto/jolt/web',
+  sequence: '@rafaelaugusto/jolt/web',
+  createPreset: '@rafaelaugusto/jolt/web',
+  scrollLinked: '@rafaelaugusto/jolt/web/scroll',
+}
 
 const escape = (name: string) => name.replace(/\$/g, '\\$')
 
@@ -110,20 +118,24 @@ export function compileCallSites(
   for (const match of source.matchAll(webEntry))
     for (const specifier of match[1]!.split(',')) {
       const parts = specifier.trim().split(/\s+as\s+/)
-      if (known.has(parts[0]!))
+      if (known[parts[0]!] === match[3])
         imported.set(parts[0]!, { local: parts[1] ?? parts[0]!, statement: match })
     }
   const factory = imported.get('createWebRuntime')?.local
   if (!factory) return undefined
   const sequenceName = imported.get('sequence')?.local
   const presetFactory = imported.get('createPreset')?.local
+  const scrollName = imported.get('scrollLinked')?.local
   const line = (index: number) => source.slice(0, index).split('\n').length
   const warnings: string[] = []
   const edits: { start: number; end: number; text: string }[] = []
   const hoisted: string[] = []
   let sequences = 0
+  let scrolls = 0
   const names = new Set(['animate', 'definePreset'])
   if (sequenceName) names.add(sequenceName)
+  if (scrollName) names.add(scrollName)
+  const bare = new Set([sequenceName, scrollName].filter(Boolean))
   const calls = findCalls(source, names)
   const bindings = source.matchAll(
     new RegExp(
@@ -135,28 +147,30 @@ export function compileCallSites(
     const name = binding[1]!
     const own = calls.filter((call) =>
       call.callee.object === undefined
-        ? call.callee.name === sequenceName && call.args[0]?.text.trim() === name
-        : call.callee.object === name && call.callee.name !== sequenceName,
+        ? bare.has(call.callee.name) && call.args[0]?.text.trim() === name
+        : call.callee.object === name && !bare.has(call.callee.name),
     )
     if (!own.length || uses(source, name).length !== own.length + 1) continue
     const literal = (call: Call) =>
       call.callee.name === 'definePreset' ||
-      (call.callee.object === undefined
-        ? call.args.length === 2 &&
-          !!elementsOf(call.args[1]!.text)?.every((step) =>
-            elementsOf(step)
-              ?.slice(1)
-              .every((arg) => literalArgument({ text: arg })),
-          )
-        : call.args.length >= 2 &&
-          call.args.length <= 3 &&
-          !!literalArgument(call.args[1]) &&
-          !!literalArgument(call.args[2]))
+      (call.callee.object === undefined && call.callee.name === scrollName
+        ? !!literalArgument(call.args[3])
+        : call.callee.object === undefined
+          ? call.args.length === 2 &&
+            !!elementsOf(call.args[1]!.text)?.every((step) =>
+              elementsOf(step)
+                ?.slice(1)
+                .every((arg) => literalArgument({ text: arg })),
+            )
+          : call.args.length >= 2 &&
+            call.args.length <= 3 &&
+            !!literalArgument(call.args[1]) &&
+            !!literalArgument(call.args[2]))
     if (!own.every(literal)) continue
     const presets = new Map<string, Preset>()
     const local: { start: number; end: number; text: string }[] = []
     const motions: string[] = []
-    const hoist = (motion: WebPlan) => {
+    const hoist = (motion: WebPlan | CompiledScroll) => {
       const id = `__joltMotion${hoisted.length + motions.length}`
       motions.push(`const ${id} = ${JSON.stringify(motion)}`)
       return id
@@ -192,6 +206,21 @@ export function compileCallSites(
             start: call.start,
             end: call.end,
             text: `__joltPlay(${name}, ${call.args[0]!.text.trim()}, ${id})`,
+          })
+          continue
+        }
+        if (call.callee.name === scrollName) {
+          if (call.args.length !== 5)
+            throw new TypeError('Expected a source, a target, keyframes and options.')
+          const [, source, target, frames, settings] = call.args.map((arg) =>
+            arg.text.trim(),
+          )
+          const id = hoist(compileScroll(frames, settings))
+          scrolls++
+          local.push({
+            start: call.start,
+            end: call.end,
+            text: `__joltScroll(${name}, ${source}, ${target}, ${id}, ${frames}, ${settings})`,
           })
           continue
         }
@@ -244,7 +273,7 @@ export function compileCallSites(
       start: from,
       end: from + statement[0].length,
       text: specifiers.length
-        ? `import { ${specifiers.join(', ')} } from '@rafaelaugusto/jolt/web'`
+        ? `import { ${specifiers.join(', ')} } from '${statement[3]}'`
         : '',
     })
   }
@@ -256,6 +285,7 @@ export function compileCallSites(
     code = code.slice(0, edit.start) + edit.text + code.slice(edit.end)
   const players = ['play as __joltPlay', 'compiledRuntime as __joltRuntime']
   if (sequences) players.push('sequence as __joltSequence')
+  if (scrolls) players.push('scrollLinked as __joltScroll')
   code = `import { ${players.join(', ')} } from ${module}\n${hoisted.join('\n')}\n${code}`
   return { code, compiled: hoisted.length, warnings }
 }
