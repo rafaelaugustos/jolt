@@ -422,7 +422,9 @@ export function createScrollHeader(
     ? new view.IntersectionObserver(
         (entries) => {
           const entry = entries.at(-1)
-          if (entry && !disposed && !paused) compactAt(!entry.isIntersecting)
+          // A hidden host reports no intersection; the titles keep their state until it returns.
+          if (entry && !disposed && !paused && source.getClientRects().length)
+            compactAt(!entry.isIntersecting)
         },
         { root: source === document.scrollingElement ? null : source },
       )

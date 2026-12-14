@@ -1531,3 +1531,39 @@ test('a paused header holds its surfaces and dispose restores them', async ({ pa
     ]),
   ).toEqual(['', ...Array.from({ length: 5 }, () => [true, '1', 0]).flat(), 0])
 })
+
+test('a hidden header keeps its titles and follows its list again when shown', async ({
+  page,
+}) => {
+  await boot(page, 'header')
+  const titles = () =>
+    page.evaluate(() => [
+      document.querySelector('.big')!.getAttribute('aria-hidden'),
+      document.querySelector('.small')!.getAttribute('aria-hidden'),
+    ])
+  const expanded = await titles()
+  const host = page.locator('#one')
+  await host.evaluate((node) => ((node as HTMLElement).style.display = 'none'))
+  await frames(page, 6)
+  expect(await titles()).toEqual(expanded)
+  await host.evaluate((node) => ((node as HTMLElement).style.display = ''))
+  await frames(page, 3)
+  expect(await titles()).toEqual(expanded)
+  await scrollFeed(page, 300)
+  await expect
+    .poll(async () => (await headerState(page)).cover)
+    .toBeCloseTo(expectedHeader(300).cover, 0)
+  const compact = await titles()
+  expect(compact).not.toEqual(expanded)
+  await host.evaluate((node) => ((node as HTMLElement).style.display = 'none'))
+  await frames(page, 6)
+  await host.evaluate((node) => ((node as HTMLElement).style.display = ''))
+  await frames(page, 3)
+  expect(await titles()).toEqual(compact)
+  expect((await headerState(page)).offset).toBe(300)
+  await scrollFeed(page, 40)
+  await expect
+    .poll(async () => (await headerState(page)).cover)
+    .toBeCloseTo(expectedHeader(40).cover, 0)
+  expect(await titles()).toEqual(expanded)
+})
