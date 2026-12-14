@@ -1,4 +1,5 @@
-import { Application, Utils, isAndroid, isIOS, type View } from '@nativescript/core'
+import { Application, isAndroid, isIOS, type View } from '@nativescript/core'
+import { layout } from '@nativescript/core/utils/layout-helper'
 import { animate, stop, toView } from './animate.js'
 import type { EasingFunction, EasingName } from './easing.js'
 import type { Spring, Transition, Tween } from './transition.js'
@@ -130,7 +131,7 @@ function watchIOS() {
 }
 
 function watchAndroid() {
-  const density = Utils.layout.getDisplayDensity()
+  const density = layout.getDisplayDensity()
   let observer:
     | org.rafaelaugusto.jolt.KeyboardObserver
     | org.rafaelaugusto.jolt.KeyboardFrame
@@ -276,7 +277,7 @@ function followIOS(view: View, offset: number) {
 
 function followAndroid(view: View, offset: number) {
   if (legacy()) return followLegacy(view, offset)
-  const density = Utils.layout.getDisplayDensity()
+  const density = layout.getDisplayDensity()
   let disposed = false
   let follower: org.rafaelaugusto.jolt.KeyboardFollower | undefined
   const attach = () => {
@@ -319,7 +320,7 @@ function followAndroid(view: View, offset: number) {
 
 /** Android 7 to 10: no frame-by-frame progress, so the view animates with the keyboard's usual timing. */
 function followLegacy(view: View, offset: number) {
-  const density = Utils.layout.getDisplayDensity()
+  const density = layout.getDisplayDensity()
   let disposed = false
   let follower: org.rafaelaugusto.jolt.KeyboardFrameFollower | undefined
   const attach = () => {

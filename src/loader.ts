@@ -1,11 +1,5 @@
-import {
-  Application,
-  Color,
-  Utils,
-  isAndroid,
-  isIOS,
-  type View,
-} from '@nativescript/core'
+import { Application, Color, isAndroid, isIOS, type View } from '@nativescript/core'
+import { layout } from '@nativescript/core/utils/layout-helper'
 import { toView } from './animate.js'
 import type { Target } from './types.js'
 import { reducedMotion } from './config.js'
@@ -73,7 +67,7 @@ export function loader(target: Target, options: LoaderOptions = {}): EffectHandl
           native,
           settings.duration,
           new Color(settings.color).argb | 0,
-          Utils.layout.toDevicePixels(settings.size),
+          layout.toDevicePixels(settings.size),
           settings.style === 'ring',
           kind.count,
           kind.width,

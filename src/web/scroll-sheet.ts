@@ -12,8 +12,7 @@ import type { WebBottomSheet, WebBottomSheetOptions } from './bottom-sheet.js'
 import { EffectStyles, effectOwnership } from './effect.js'
 import { inputChild, ownAttribute } from './interaction.js'
 import { createKeyboardSubscription } from './keyboard.js'
-import type { PlatformHost } from './platform-host.js'
-import type { Uses } from './interaction.js'
+import type { ScrollSheetHost } from './platform-host.js'
 import {
   ScrollAxis,
   ScrollBindings,
@@ -107,7 +106,7 @@ export function sheetDescription(
 export function createScrollSheet(
   panel: HTMLElement,
   options: WebBottomSheetOptions,
-  host: PlatformHost & Uses<'bindLayer' | 'motionValue'>,
+  host: ScrollSheetHost,
   setup: ReturnType<typeof sheetSetup>,
 ): WebBottomSheet {
   const { view, snaps, opacity, safeTop, safeBottom, labels } = setup

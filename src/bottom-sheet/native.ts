@@ -1,11 +1,11 @@
 import {
   Application,
   Screen,
-  Utils,
   isIOS,
   type ScrollView,
   type View,
 } from '@nativescript/core'
+import { layout } from '@nativescript/core/utils/layout-helper'
 
 function firstResponder(view: UIView): UIView | undefined {
   if (view.isFirstResponder) return view
@@ -19,7 +19,7 @@ function firstResponder(view: UIView): UIView | undefined {
 /** Core reports a view's safe-area insets in device pixels; the sheet works in DIPs. */
 export function hostInsets(view: View): { top: number; bottom: number } {
   const insets = view.getSafeAreaInsets()
-  const dip = Utils.layout.toDeviceIndependentPixels
+  const dip = layout.toDeviceIndependentPixels
   return { top: dip(insets.top), bottom: dip(insets.bottom) }
 }
 export function windowHeight(view: View): number {
@@ -33,7 +33,7 @@ export function windowHeight(view: View): number {
   if (android.os.Build.VERSION.SDK_INT >= 30 && activity)
     return (
       activity.getWindowManager().getCurrentWindowMetrics().getBounds().height() /
-      Utils.layout.getDisplayDensity()
+      layout.getDisplayDensity()
     )
   return Screen.mainScreen.heightDIPs
 }

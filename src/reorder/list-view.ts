@@ -12,6 +12,7 @@ import { sheetActions as viewActions } from '../bottom-sheet/native.js'
 import type { ReorderAdapter, ReorderKey } from './types.js'
 import { ReorderHandle } from './handle.js'
 import { ReorderSurface } from './surface.js'
+import { nativeProbe } from '../native-probe.js'
 
 /** Flat Core ListView only. Sectioned lists and plugin collection views need another adapter. */
 export function coreListAdapter<T>(list: ListView): ReorderAdapter<T> {
@@ -134,7 +135,9 @@ export function recycledListAdapter<T>(
             throw new Error('Rebuild the native app to use reorder().')
           if (
             port.collection &&
-            !org.rafaelaugusto.jolt.ReorderSession.supportsCollections?.()
+            !nativeProbe(() =>
+              org.rafaelaugusto.jolt.ReorderSession.supportsCollections(),
+            )
           )
             throw new Error('Rebuild the native app to use CollectionView reorder.')
           native = new org.rafaelaugusto.jolt.ReorderSession(
