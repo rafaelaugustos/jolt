@@ -46,7 +46,7 @@ import {
   type Transition,
 } from '../index.js'
 import type { LayoutExit } from '../core/layout-exit.js'
-import { isDerived } from '../motion-value.js'
+import { isValue } from '../value-hooks.js'
 import { scopeOwnership } from '../scope-ownership.js'
 import { prepareGradient, type GradientValues } from '../gradient.js'
 import { currentKeyboard } from '../keyboard.js'
@@ -96,7 +96,7 @@ function split<T>(
 
 function same(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true
-  if (isDerived(a) || isDerived(b)) return false
+  if (isValue(a) || isValue(b)) return false
   if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null)
     return false
   if (Array.isArray(a) !== Array.isArray(b)) return false
@@ -186,7 +186,7 @@ function paint(el: Host, value: GradientValue, animated: boolean) {
     options.center?.y,
     ...options.colors,
     ...(options.stops ?? []),
-  ].some(isDerived)
+  ].some(isValue)
   if (current && current.gradient.type === options.type) {
     const { type, ...values } = options
     const previous = current.release
