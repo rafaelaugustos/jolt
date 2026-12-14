@@ -1,6 +1,7 @@
 import { attach } from './context.js'
 import type { ScrollSystem } from './features/scroll.js'
-import type { ValueSystem } from './features/values.js'
+import type { ValueSystem } from './value-system.js'
+import type { ValuePlayer } from './value-player.js'
 
 import type { ListChanges } from '../core/list-changes.js'
 
@@ -49,6 +50,7 @@ import { FrameScheduler, type FrameTask } from './scheduler.js'
 import { surfaceConflict, type StyleConflict } from './surface-conflict.js'
 import type { ScrollValueNode, NativeScrollBinding, WebScrollLink } from './scroll.js'
 import type { NumericValue, MotionInputNode, WebBinding } from './value.js'
+import type { ValueShare } from './value-host.js'
 import { cyclesFor, endless, flatten, sampled, span, type Point } from './curve.js'
 import { prepare, type Plan } from './plan.js'
 import { readProperty, resolveProperty } from './style.js'
@@ -503,8 +505,9 @@ export class Surface {
             }
             if (!('rangeStart' in animation))
               throw new Error('Animation ranges are unsupported.')
-            ranged.rangeStart = `${first.range[0]}px`
-            ranged.rangeEnd = `${first.range[1]}px`
+            // Chrome 133 on Android reads a bare px range in device pixels; calc() keeps CSS px.
+            ranged.rangeStart = `calc(0% + ${first.range[0]}px)`
+            ranged.rangeEnd = `calc(0% + ${first.range[1]}px)`
             void animation.finished.catch(() => {})
           }
           return { ...compiled, ...current, animation, path: 'scroll-timeline' as const }
@@ -877,15 +880,14 @@ export class WebRuntime {
     if (transforms) this.contactTransforms.set(event, transforms)
   }
   nextLayout = 0
-  nextPress = 0
   nextInteraction = 0
   readonly preference: MediaQueryList
   reported: boolean
   disposed = false
   pendingFrame?: FrameTask
   readonly scheduler: FrameScheduler
-  readonly values = new Set<NumericValue>()
-  readonly playbacks = new WeakSet<MotionAnimation>()
+  readonly values: Set<NumericValue>
+  readonly playbacks: WeakSet<object>
   readonly paths = new Map<SVGGeometryElement, StrokeSurface>()
   readonly listControllers = new Map<HTMLElement, ListChanges<unknown>>()
   readonly itemAnimations = new Set<WebItemsAnimation>()
@@ -898,6 +900,13 @@ export class WebRuntime {
   readonly valueTracks = new Set<ValueEntry>()
   readonly valueStates = new Map<MotionInputNode, ValueState>()
   valueOps?: ValueSystem
+  valuePlayer?: ValuePlayer
+  /** Ends value bindings; installed with the first one. */
+  unbinding?: (
+    runtime: WebRuntime,
+    surface: Surface,
+    selected: ReadonlyMap<string, LiveEntry>,
+  ) => void
   scrollOps?: ScrollSystem
   readonly valueTask: FrameTask = {
     update: () => {
@@ -910,7 +919,7 @@ export class WebRuntime {
   }
   readonly scrollSources = new Set<ScrollValueNode>()
   readonly scrollLinks = new Map<HTMLElement, Set<WebScrollLink & { owns(): boolean }>>()
-  readonly nodes = new WeakMap<object, NumericValue>()
+  readonly nodes: WeakMap<object, NumericValue>
   readonly visibility = () => {
     this.scheduler.hidden(this.document.hidden)
     this.timers.visibilityChanged()
@@ -924,18 +933,25 @@ export class WebRuntime {
   constructor(
     readonly document: Document,
     options: RuntimeOptions = {},
+    shared?: ValueShare,
   ) {
     attach(this, { engine: this })
     const view = document?.defaultView
     if (!view)
       throw new TypeError('A live document is required to create the Web runtime.')
     this.view = view as Realm
-    this.scheduler = new FrameScheduler({
-      now: () => this.now(),
-      request: (callback) => this.view.requestAnimationFrame(callback),
-      cancel: (id) => this.view.cancelAnimationFrame(id),
-      error: this.report,
-    })
+    this.scheduler =
+      shared?.scheduler ??
+      new FrameScheduler({
+        now: () => this.now(),
+        request: (callback) => this.view.requestAnimationFrame(callback),
+        cancel: (id) => this.view.cancelAnimationFrame(id),
+        error: this.report,
+      })
+    this.values = shared?.values ?? new Set()
+    this.nodes = shared?.nodes ?? new WeakMap()
+    this.playbacks = shared?.playbacks ?? new WeakSet()
+    this.valuePlayer = shared?.valuePlayer
     this.timers = new ContextTimers(
       this.view,
       () => this.scheduler.now(),
@@ -971,9 +987,23 @@ export class WebRuntime {
   }
 
   valueSystem() {
-    if (!this.valueOps)
+    const ops = this.valueOps ?? this.valuePlayer
+    if (!ops)
       throw new TypeError('Expected a live mutable motion value owned by this runtime.')
-    return this.valueOps
+    return ops as ValueSystem
+  }
+
+  /** The live input value behind a handle of this runtime. */
+  mutable(target: object) {
+    const node = this.nodes.get(target)
+    if (!node || !('playback' in node) || node.disposed)
+      throw new TypeError('Expected a live mutable motion value owned by this runtime.')
+    return node as MotionInputNode
+  }
+
+  /** The surface of a target, created on first use. */
+  surfaceOf(target: HTMLElement) {
+    return this.surfaces.get(target) ?? new Surface(this, target)
   }
 
   now() {
@@ -1095,6 +1125,10 @@ export class WebRuntime {
           ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, copy(x)]))
           : v
     return copy(preset) as Preset
+  }
+  /** Validate keyframes and options the way `play()` prepares them, without playing. */
+  check(animation: Keyframes | string, options?: AnimateOptions | SpringName) {
+    prepare(animation, options, this.presets, 1)
   }
   definePreset(name: string, preset: Preset) {
     this.assert()
@@ -1298,7 +1332,7 @@ export class WebRuntime {
     }[] = []
     for (let i = 0; i < targets.length; i++) {
       const element = targets[i]!
-      const surface = this.surfaces.get(element) ?? new Surface(this, element)
+      const surface = this.surfaceOf(element)
       surface.assert()
       const paths = new Map<MotionPath, ReturnType<typeof compilePath>>()
       const tracks = plans[i]!.map((plan) => {
@@ -1452,7 +1486,7 @@ export class WebRuntime {
     values: Values | number,
   ) {
     if (typeof values === 'number' || this.nodes.has(target)) {
-      const source = this.valueSystem().mutable(this, target)
+      const source = this.mutable(target)
       if (typeof values !== 'number')
         throw new TypeError('Expected a finite numeric value.')
       source.set(values)
@@ -1595,8 +1629,7 @@ export class WebRuntime {
             this.ownership.claim(surface.target, key)
           if (surface.state.bindings.get(key) !== entry)
             this.diagnosticEvent('claimed', entry.source, surface.target, entry.property)
-          const ending = () =>
-            this.valueOps!.unbind(this, surface, new Map([[key, entry]]))
+          const ending = () => this.unbinding?.(this, surface, new Map([[key, entry]]))
           entry.cleanup =
             prepared.get(surface)!.path === 'scroll-timeline'
               ? entry.source.onDispose(ending)
@@ -1760,11 +1793,14 @@ export class WebRuntime {
       this.nodes.has(target) ||
       (!Array.isArray(target) && !(target instanceof this.view.HTMLElement))
     ) {
-      const values = this.valueSystem()
-      const source = values.mutable(this, target)
+      const source = this.mutable(target)
       if (Array.isArray(selected))
         throw new TypeError('Numeric values have named layers, not property keys.')
-      values.resetValue(this, source, (selected as { layer?: string } | undefined)?.layer)
+      ;(this.valueOps ?? this.valuePlayer)?.resetValue(
+        this,
+        source,
+        (selected as { layer?: string } | undefined)?.layer,
+      )
       return
     }
     if (selected !== undefined && !Array.isArray(selected))
@@ -1775,7 +1811,7 @@ export class WebRuntime {
       throw new TypeError('Unsupported property to stop.')
     for (const surface of this.surfaces.values())
       if (targets.has(surface.target) && options?.layer === undefined)
-        this.valueOps?.unbind(
+        this.unbinding?.(
           this,
           surface,
           new Map(
@@ -2149,6 +2185,9 @@ export class WebRuntime {
   }
 }
 
-export const createWebRuntime = (document: Document, options?: RuntimeOptions) =>
-  new WebRuntime(document, options)
+export const createWebRuntime = (
+  document: Document,
+  options?: RuntimeOptions,
+  shared?: ValueShare,
+) => new WebRuntime(document, options, shared)
 import type { RenderActivity } from '../core/render-activity.js'

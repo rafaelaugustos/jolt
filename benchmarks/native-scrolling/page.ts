@@ -1,15 +1,17 @@
-import { animate as motionAnimate } from 'motion'
+import { animate as motionAnimate, scroll as motionScroll } from 'motion'
 import { gsap } from 'gsap'
 import { Draggable } from 'gsap/Draggable'
 import { InertiaPlugin } from 'gsap/InertiaPlugin'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { createWebRuntime, type WebRuntime } from '../../src/web/public.js'
 import { bottomSheet } from '../../src/web/entries/bottom-sheet.js'
 import { drag } from '../../src/web/entries/gestures.js'
 import { carousel } from '../../src/web/entries/scroll-snap.js'
+import { scrollHeader } from '../../src/web/entries/scroll.js'
 
-gsap.registerPlugin(Draggable, InertiaPlugin)
+gsap.registerPlugin(Draggable, InertiaPlugin, ScrollTrigger)
 
-export type Scene = 'sheet' | 'carousel'
+export type Scene = 'sheet' | 'carousel' | 'header'
 export type Variant = 'jolt-gestures' | 'jolt-scroll' | 'motion' | 'gsap'
 
 const stage = document.getElementById('stage')!
@@ -211,6 +213,89 @@ function track(variant: Variant) {
   }
 }
 
+/**
+ * A 200 px blue header over a list collapses to 64 px over the first 136 px of
+ * scrolling. Every variant scrolls natively; only the header's motion differs.
+ */
+function header(variant: Variant) {
+  const expanded = 200,
+    minimum = 64,
+    range = expanded - minimum
+  stage.innerHTML =
+    '<div id="feed"><div id="rows">' +
+    Array.from({ length: 40 }, (_, i) => `<div class="row">Row ${i + 1}</div>`).join('') +
+    '</div></div><div id="cover"><div id="cover-title">Library</div></div><div id="cover-small">Library</div>'
+  const feed = document.getElementById('feed')!,
+    cover = document.getElementById('cover')!,
+    title = document.getElementById('cover-title')!,
+    small = document.getElementById('cover-small')!
+  go = () => feed.scrollTo({ top: 300, behavior: 'smooth' })
+  if (variant === 'jolt-gestures' || variant === 'jolt-scroll') {
+    runtime = createWebRuntime(document, { reducedMotion: 'never' })
+    const controller = scrollHeader(runtime, feed, {
+      header: cover,
+      title,
+      toolbarTitle: small,
+      minimum,
+      execution: variant === 'jolt-scroll' ? 'auto' : 'scheduler',
+    })
+    stage.dataset.execution = controller.execution
+    return
+  }
+  document.getElementById('rows')!.style.paddingTop = `${expanded}px`
+  small.style.opacity = '0'
+  if (variant === 'motion') {
+    const max = feed.scrollHeight - feed.clientHeight,
+      at = range / max
+    const stops = [
+      motionScroll(
+        motionAnimate(
+          cover,
+          {
+            transform: [
+              'translateY(0px)',
+              `translateY(${-range}px)`,
+              `translateY(${-range}px)`,
+            ],
+          },
+          { ease: 'linear', times: [0, at, 1] },
+        ),
+        { container: feed },
+      ),
+      motionScroll(
+        motionAnimate(
+          title,
+          { opacity: [1, 0, 0] },
+          { ease: 'linear', times: [0, at * 0.7, 1] },
+        ),
+        { container: feed },
+      ),
+      motionScroll(
+        motionAnimate(
+          small,
+          { opacity: [0, 0, 1, 1] },
+          { ease: 'linear', times: [0, at * 0.55, at * 0.95, 1] },
+        ),
+        { container: feed },
+      ),
+    ]
+    cleanup.push(() => stops.forEach((stop) => stop()))
+    return
+  }
+  const timeline = gsap.timeline({
+    scrollTrigger: { scroller: feed, start: 0, end: range, scrub: true },
+  })
+  timeline
+    .to(cover, { y: -range, ease: 'none', duration: 1 }, 0)
+    .to(title, { opacity: 0, ease: 'none', duration: 0.7 }, 0)
+    .fromTo(small, { opacity: 0 }, { opacity: 1, ease: 'none', duration: 0.4 }, 0.55)
+  cleanup.push(() => {
+    timeline.scrollTrigger?.kill()
+    timeline.kill()
+  })
+}
+
+const blockMs = 2000
 /** Busy main thread, as one long task would hold it. */
 function block(ms: number) {
   const end = performance.now() + ms
@@ -226,6 +311,7 @@ const bench = {
     runtime = undefined
     delete stage.dataset.execution
     if (scene === 'sheet') sheet(variant)
+    else if (scene === 'header') header(variant)
     else track(variant)
   },
   /** Start the move, give it two frames, then hold the main thread. */
@@ -259,3 +345,57 @@ declare global {
   }
 }
 window.bench = bench
+
+/**
+ * Devices: the first touch calibrates, then either the next touch or a tap on Go starts
+ * the block. The marker turns white in the frame before the block and black after it,
+ * so a screen recording shows the block window.
+ */
+const params = new URL(location.href).searchParams
+if (params.has('device')) {
+  document.body.classList.add('device')
+  const post = (body: object) =>
+    void fetch('/report', {
+      method: 'POST',
+      body: JSON.stringify({ ...body, id: params.get('run') }),
+    }).catch(() => {})
+  const marker = document.getElementById('marker')!,
+    start = document.getElementById('go')!
+  const ms = Number(params.get('ms') ?? blockMs),
+    delay = Number(params.get('delay') ?? 120)
+  const marked = () =>
+    new Promise<void>((done) => {
+      marker.style.background = '#fff'
+      requestAnimationFrame(() =>
+        setTimeout(() => {
+          const from = now()
+          block(ms)
+          const to = now()
+          marker.style.background = '#000'
+          post({ block: [from, to] })
+          done()
+        }),
+      )
+    })
+  bench.setup(params.get('scene') as Scene, params.get('variant') as Variant)
+  post({ ready: true })
+  let touches = 0
+  document.addEventListener(
+    'touchstart',
+    (event) => {
+      const touch = event.changedTouches[0]!
+      post({
+        touch: [touch.clientX, touch.clientY],
+        dpr: devicePixelRatio,
+        execution: stage.dataset.execution,
+      })
+      if (++touches === 2 && params.get('input') === 'touch')
+        setTimeout(() => void marked(), delay)
+    },
+    { passive: true, capture: true },
+  )
+  start.addEventListener('click', () => {
+    go()
+    requestAnimationFrame(() => requestAnimationFrame(() => void marked()))
+  })
+}

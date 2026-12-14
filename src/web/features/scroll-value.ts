@@ -1,12 +1,8 @@
 import type { WebRuntime } from '../runtime.js'
-import {
-  type WebScrollSource,
-  type WebScrollValueOptions,
-  type WebScrollValue,
-  scrollAxis,
-} from '../scroll.js'
-import { scrollNode } from './scroll.js'
-import { valueHandle } from './values.js'
+import type { WebScrollSource, WebScrollValueOptions, WebScrollValue } from '../scroll.js'
+import { createScrollValue } from '../scroll-links.js'
+import { engineValues } from '../value-host.js'
+import { installValues } from '../value-system.js'
 
 export function scrollValue(
   runtime: WebRuntime,
@@ -14,10 +10,6 @@ export function scrollValue(
   options?: WebScrollValueOptions,
 ): WebScrollValue {
   runtime.assert()
-  const node = scrollNode(runtime, source, scrollAxis(options))
-  return valueHandle(
-    runtime,
-    node,
-    Object.assign(node.readableHandle(), { refresh: () => node.refresh() }),
-  )
+  installValues(runtime)
+  return createScrollValue(engineValues(runtime), { engine: runtime }, source, options)
 }

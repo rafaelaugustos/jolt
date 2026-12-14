@@ -2,9 +2,9 @@ import type { View } from '@nativescript/core'
 import { set, toView } from '../animate.js'
 import { currentValue, propertyRevision, ViewAnimation, type Plan } from '../engine.js'
 import { getDriver } from '../driver/index.js'
-import { motionScope } from '../motion-scope.js'
+import { scopeOwnership } from '../scope-ownership.js'
 import { readValue } from '../properties.js'
-import type { TimelineAnimation } from '../sequence.js'
+import { timeline, type TimelineAnimation } from '../sequence.js'
 import { createTrack } from '../track.js'
 import {
   resolveTransition,
@@ -55,7 +55,7 @@ export function rig2d(
   targets: Record<string, Target | null> = {},
 ): Rig {
   const { parts, used, sockets, select } = resolveRigDefinition(definition)
-  const scope = motionScope(),
+  const [scope, startOwned] = scopeOwnership(),
     identity = {}
   type Binding = {
     view: View
@@ -188,26 +188,25 @@ export function rig2d(
         })
         return { binding, plans }
       })
-      return scope.timeline(
-        prepared.map(({ binding, plans }) => ({
-          at: 0,
-          run() {
-            const animation = new ViewAnimation(binding.view, plans)
-            binding.animation?.stop()
-            binding.animation = animation
-            const record = () => {
-              if (binding.animation === animation)
-                remember(
-                  binding,
-                  plans.map((plan) => plan.property as Channel),
-                )
-            }
-            animation.onReady(record)
-            if (animation.ready) record()
-            return animation
-          },
-        })),
-      )
+      const steps = prepared.map(({ binding, plans }) => ({
+        at: 0,
+        run() {
+          const animation = new ViewAnimation(binding.view, plans)
+          binding.animation?.stop()
+          binding.animation = animation
+          const record = () => {
+            if (binding.animation === animation)
+              remember(
+                binding,
+                plans.map((plan) => plan.property as Channel),
+              )
+          }
+          animation.onReady(record)
+          if (animation.ready) record()
+          return animation
+        },
+      }))
+      return startOwned(() => timeline(steps))
     },
     attach(replacements) {
       alive()

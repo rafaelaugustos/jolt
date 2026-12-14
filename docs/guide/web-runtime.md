@@ -51,7 +51,7 @@ motion.dispose()
 
 ## Core and feature entries {#feature-entries}
 
-`createWebRuntime()` returns the core: `animate`, `set`, `stop`, `scope`, `configure`, `definePreset`, `release`, `dispose`, `refresh`, `observeGeometry`, `reducedMotion` and `onReducedMotion`. The same entry exports `sequence(motion, steps)`. The core turns each call into a portable motion description and plays it with WAAPI and `linear()` easings, with no frame loop. One `animate()` call bundles to 9.8 KB gzip, down from 30.8 KB on the full engine and 134 KB when the runtime carried every capability. Every other capability is a function in its own entry, listed in the [API reference](./api#entries), and takes the runtime or a scope as its first argument. Each function also sits in its own module, so a code-split page that calls only `scrollLinked` doesn't load `drag` or the other gesture functions, even when another page uses them. A scope owns what it creates, as before.
+`createWebRuntime()` returns the core: `animate`, `set`, `stop`, `scope`, `configure`, `definePreset`, `release`, `dispose`, `refresh`, `observeGeometry`, `reducedMotion` and `onReducedMotion`. The same entry exports `sequence(motion, steps)`. The core turns each call into a portable motion description and plays it with WAAPI and `linear()` easings, with no frame loop. One `animate()` call bundles to 10.1 KB gzip, down from 30.8 KB on the full engine and 134 KB when the runtime carried every capability. Every other capability is a function in its own entry, listed in the [API reference](./api#entries), and takes the runtime or a scope as its first argument. Each function also sits in its own module, so a code-split page that calls only `scrollLinked` doesn't load `drag` or the other gesture functions, even when another page uses them. A scope owns what it creates, as before.
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
@@ -67,11 +67,28 @@ motion.scope((scope) => {
 })
 ```
 
+Press feedback, motion values, bindings and scroll-linked motion also run on the core: `press`, `motionValue`, `springValue`, `bind`, `scrollValue`, `scrollLinked` and `animate()` on a motion value don't bring in the full engine. Bindings write through the same player, and a scroll-linked binding plays on a CSS scroll timeline where the browser supports one. The size fixtures in `benchmarks/size/fixtures` measure each usage with `npm run size:check`, in KB gzip. Before this change, press, values and scroll brought in the full engine:
+
+| Usage                                                   | Fixture                |     Now |  Before |
+| ------------------------------------------------------- | ---------------------- | ------: | ------: |
+| One `animate()` call                                    | `web-animate`          | 10.1 KB |  9.9 KB |
+| `press(motion, button, { scale: 0.96 })`                | `web-press`            | 13.3 KB | 40.3 KB |
+| `motionValue`, `springValue` and `bind`                 | `web-values`           | 20.4 KB | 43.1 KB |
+| One `scrollLinked` progress bar                         | `web-scroll`           | 18.8 KB | 45.6 KB |
+| A code-split page with one `scrollLinked` bar           | `scroll-linked` chunk  | 25.0 KB | 47.1 KB |
+| Press, values and scroll through `usePress`/`useMotion` | `web-react-features`   | 28.4 KB | 50.3 KB |
+| The same through `useWebMotion().use()`                 | `web-vue-features`     | 28.9 KB | 50.9 KB |
+| The same through the Svelte actions                     | `web-svelte-features`  | 28.3 KB | 50.2 KB |
+| The same through the Solid directives                   | `web-solid-features`   | 28.4 KB | 50.3 KB |
+| The same through `joltPress` and `joltMotion`           | `web-angular-features` | 30.6 KB | 51.5 KB |
+
+The core itself grew by about 0.2 KB to play press feedback as a private layer and to write bound values.
+
 ### The full engine {#full-engine}
 
-The first feature entry that a runtime or one of its scopes uses brings in the full engine, and the runtime continues on it. Elements already moving carry on from their current values: springs keep their velocity, tweens ease out over their remaining time, loops start a new cycle and pending delays keep what is left. Handles, presets, scopes and geometry observers carry over, so code written against the core keeps working.
+The first entry that needs the full engine brings it in, and the runtime continues on it. `press`, values and scroll-linked motion don't; `playbackProgress`, `scrollHeader`, `timeline`, gestures, layout and the other entries do. Elements already moving carry on from their current values: springs keep their velocity, tweens ease out over their remaining time, loops start a new cycle and pending delays keep what is left. Handles, presets, scopes and geometry observers carry over, so code written against the core keeps working. Press feedback, bindings and scroll links move to the engine with their elements. Motion values keep playing on the core until the engine installs its value playback, with `fullEngine()` or a feature that animates values itself, and then continue there with their velocity.
 
-The engine also plays what the core leaves out: [layers](./layers), motion paths and path morphing, gravity, shadows, elliptical corner radii, `repeatDelay`, haptics and motion values in `animate()`. On the core these options throw an error that names `fullEngine()`. Bring the engine in yourself when no other entry does:
+The engine also plays what the core leaves out: [layers](./layers), motion paths and path morphing, gravity, shadows, elliptical corner radii, `repeatDelay` and haptics on elements, and gravity, `repeatDelay`, `easeTrack`, `acceleration` and `restitution` on motion values. On the core these options throw an error that names `fullEngine()`, also after `press()`, values or scroll links, which don't bring the engine in. Bring the engine in yourself when no other entry does:
 
 ```ts
 import { fullEngine } from '@rafaelaugusto/jolt/web/engine'
@@ -80,13 +97,13 @@ fullEngine(motion)
 motion.animate(card, { scale: 0.96 }, { layer: 'press', duration: 120 })
 ```
 
-A page that uses a feature entry ships both: the core adds about 7 KB gzip to the engine.
+A page that uses an entry that needs the engine ships both: the core adds about 7 KB gzip to the engine. `fullEngine()` also installs value playback, so `@rafaelaugusto/jolt/web/engine` bundles to 33.1 KB, up from 31.6 KB.
 
 ### Upgrading {#upgrading}
 
 Move each method call to its function: `motion.reorder(list, options)` becomes `reorder(motion, list, options)`, and `scope.drag(card)` becomes `drag(scope, card)`. Framework adapters keep `animate`, `press` and their directives. The Vue `useWebMotion()` helper drops `press`, `animateSize` and `animateLayout`; pass `motion.scope()` to the functions instead: `press(motion.scope(), el, { scale: 0.96 })`.
 
-`motion.sequence(steps)` becomes `sequence(motion, steps)` from `@rafaelaugusto/jolt/web`, and `motion.timeline(steps)` becomes `timeline(motion, steps)` from `@rafaelaugusto/jolt/web/timeline`; pass a scope the same way. Calls that use layers, motion paths, gravity, shadows or `repeatDelay` need `fullEngine(motion)` first, unless another feature entry already brought the engine in.
+`motion.sequence(steps)` becomes `sequence(motion, steps)` from `@rafaelaugusto/jolt/web`, and `motion.timeline(steps)` becomes `timeline(motion, steps)` from `@rafaelaugusto/jolt/web/timeline`; pass a scope the same way. Calls that use layers, motion paths, gravity, shadows or `repeatDelay` need `fullEngine(motion)` first, unless an entry that needs the engine already brought it in. `press()`, values and scroll links no longer do: a page that relied on them for layers or paths calls `fullEngine(motion)`.
 
 Production builds also drop the validation messages and throw a short [error code](./errors) when the bundler defines `process.env.NODE_ENV` as `"production"`.
 

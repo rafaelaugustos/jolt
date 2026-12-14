@@ -4,7 +4,25 @@ import XCTest
   import CoreGraphics
 #endif
 
-final class SwiftUIAcceptance: XCTestCase {
+private extension XCTestCase {
+  @MainActor func lab(_ argument: String) -> XCUIApplication {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-ApplePersistenceIgnoreState", "YES",
+      argument,
+    ]
+    app.launch()
+    #if os(macOS)
+      if app.windows.count == 0 { app.typeKey("n", modifierFlags: .command) }
+    #endif
+    return app
+  }
+}
+
+// VoiceOver changes how iOS interprets taps. Group its real reader gestures in
+// their own suite so ordinary input tests never run between reader sessions.
+final class VoiceOverAcceptance: XCTestCase {
   #if os(iOS) && compiler(>=6.4)
     @available(iOS 27, *)
     @MainActor private func expectSpeech(_ fragment: String) throws {
@@ -28,13 +46,21 @@ final class SwiftUIAcceptance: XCTestCase {
       XCTAssertNil(JoltReaderDoubleTap(point))
     }
 
+    @available(iOS 27, *)
+    @MainActor private func enableReader() throws {
+      let reader = XCUIDevice.shared.voiceOverService
+      if !reader.isEnabled {
+        addTeardownBlock { @MainActor in
+          try XCUIDevice.shared.voiceOverService.disable()
+        }
+      }
+      try reader.enable()
+    }
+
     @MainActor func testRefreshVoiceOver() throws {
       guard #available(iOS 27, *) else { throw XCTSkip("Requires the VoiceOver service") }
+      try enableReader()
       let app = lab("--refresh-studio")
-      let reader = XCUIDevice.shared.voiceOverService
-      let enabled = reader.isEnabled
-      defer { if !enabled { try? reader.disable() } }
-      try reader.enable()
       try activateWithReader(app.buttons["refresh-go"], label: "Refresh")
       try expectSpeech("Refreshing trails")
       try expectSpeech("Trails updated")
@@ -42,11 +68,9 @@ final class SwiftUIAcceptance: XCTestCase {
 
     @MainActor func testNavigationVoiceOver() throws {
       guard #available(iOS 27, *) else { throw XCTSkip("Requires the VoiceOver service") }
+      try enableReader()
       let app = lab("--route-studio")
       let reader = XCUIDevice.shared.voiceOverService
-      let enabled = reader.isEnabled
-      defer { if !enabled { try? reader.disable() } }
-      try reader.enable()
       try activateWithReader(app.buttons["route-row-2"], label: "Walk 2")
       XCTAssertTrue(app.buttons["route-back"].waitForExistence(timeout: 5))
       try expectSpeech("Walk 2")
@@ -56,6 +80,9 @@ final class SwiftUIAcceptance: XCTestCase {
       XCTAssertTrue(try reader.moveForward().utterance.contains("Walk 3"))
     }
   #endif
+}
+
+final class SwiftUIAcceptance: XCTestCase {
   @MainActor func testImageStudio() {
     let app = lab("--image-studio")
     let image = app.descendants(matching: .any)["fx-image"].firstMatch
@@ -623,18 +650,58 @@ final class SwiftUIAcceptance: XCTestCase {
     guard let start = text.range(of: "Progress: ") else { return -1 }
     return Double(text[start.upperBound...].prefix { $0 != " " && $0 != "·" }) ?? -1
   }
-  @MainActor private func lab(_ argument: String) -> XCUIApplication {
-    continueAfterFailure = false
-    let app = XCUIApplication()
-    app.launchArguments = [
-      "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-ApplePersistenceIgnoreState", "YES",
-      argument,
-    ]
-    app.launch()
-    #if os(macOS)
-      if app.windows.count == 0 { app.typeKey("n", modifierFlags: .command) }
-    #endif
-    return app
+  @MainActor func testInteractionGraphs() {
+    let app = lab("--interaction-graphs")
+    let card = app.descendants(matching: .any)["graph-card"].firstMatch
+    XCTAssertTrue(card.waitForExistence(timeout: 10))
+    Thread.sleep(forTimeInterval: 0.6)
+    cue("start")
+    let position = {
+      let text = self.label(app, "graph-card-position")
+      guard let start = text.range(of: "Card at ") else { return -1.0 }
+      return Double(text[start.upperBound...].prefix { $0 == "-" || $0.isNumber }) ?? -1
+    }
+    XCTAssertEqual(position(), 0)
+    let track = app.descendants(matching: .any)["graph-track"].firstMatch
+    let cardWidth = Double(card.frame.width)
+    let travel = Double(track.frame.width) - cardWidth
+    XCTAssertGreaterThan(travel, 0)
+    let at = { (x: Double) in
+      track.coordinate(withNormalizedOffset: .init(dx: 0, dy: 0.5))
+        .withOffset(.init(dx: x + cardWidth / 2, dy: 0))
+    }
+    // Release between stops and check the graph's midpoint on this screen.
+    at(0).press(
+      forDuration: 0.1, thenDragTo: at(travel * 0.4), withVelocity: .slow, thenHoldForDuration: 0.1)
+    XCTAssertTrue(wait { abs(position() - travel / 2) <= 1 }, "\(position()) of \(travel)")
+    Thread.sleep(forTimeInterval: 0.5)
+    let middle = position()
+    at(middle).press(
+      forDuration: 0.05, thenDragTo: at(travel * 0.8), withVelocity: .fast, thenHoldForDuration: 0)
+    XCTAssertTrue(wait { abs(position() - travel) <= 1 }, "\(position()) of \(travel)")
+    let hold = app.descendants(matching: .any)["graph-press"].firstMatch
+    hold.press(forDuration: 1.2)
+    let row = app.descendants(matching: .any)["graph-row"].firstMatch
+    let swipe = row.coordinate(withNormalizedOffset: .init(dx: 0.3, dy: 0.5))
+    swipe.press(
+      forDuration: 0.05, thenDragTo: swipe.withOffset(.init(dx: 220, dy: 0)), withVelocity: .fast,
+      thenHoldForDuration: 0)
+    XCTAssertTrue(wait { self.label(app, "graph-status").contains("Row dismissed right") })
+    let stage = app.descendants(matching: .any)["graph-stage"].firstMatch
+    let handle = { (y: Double) in stage.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0)).withOffset(.init(dx: 0, dy: y + 15)) }
+    handle(144).press(
+      forDuration: 0.1, thenDragTo: handle(-6), withVelocity: .fast, thenHoldForDuration: 0)
+    XCTAssertTrue(wait { self.label(app, "graph-status").contains("Sheet expanded") })
+    Thread.sleep(forTimeInterval: 0.6)
+    handle(0).press(
+      forDuration: 0.05, thenDragTo: handle(240), withVelocity: .fast, thenHoldForDuration: 0)
+    XCTAssertTrue(wait { self.label(app, "graph-status").contains("Sheet dismissed") })
+    Thread.sleep(forTimeInterval: 0.8)
+    let counter = label(app, "graph-counter")
+    XCTAssertTrue(counter.contains("Swift events: 3"), counter)
+    let frames = Int(counter.components(separatedBy: "Native frames: ").last?.prefix { $0.isNumber } ?? "") ?? 0
+    XCTAssertGreaterThan(frames, 100, counter)
+    cue("stop")
   }
   @MainActor func testInteractionExpansion() {
     let app = lab("--interaction-lab")

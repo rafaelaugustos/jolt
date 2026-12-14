@@ -1,11 +1,10 @@
+import { createMotionValue } from '../motion-values.js'
 import type { WebRuntime } from '../runtime.js'
-import { MotionInputNode } from '../value.js'
-import { valueHandle } from './values.js'
+import { engineValues } from '../value-host.js'
+import { installValues } from '../value-system.js'
 
 export function motionValue(runtime: WebRuntime, initial: number) {
   runtime.assert()
-  const node = new MotionInputNode(runtime.scheduler, initial, runtime.report, () =>
-    runtime.values.delete(node),
-  )
-  return valueHandle(runtime, node, node.handle())
+  installValues(runtime)
+  return createMotionValue(engineValues(runtime), initial)
 }

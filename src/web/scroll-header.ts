@@ -1,20 +1,25 @@
 import {
   headerGeometry,
+  headerTracks,
   resizedOffset,
+  type HeaderTrack,
   type ScrollHeaderGeometry,
 } from '../core/scroll-header.js'
 import { constrain } from '../core/gesture-math.js'
 import { itemKeys, type ReorderKey } from '../core/reorder.js'
 import {
   cleanupResources,
+  gesturePointers,
   inputBlocked,
   inputEvents,
   ownAttribute,
+  ownStyle,
   type InteractionHost,
+  type OwnedBinding,
   type WebInteraction,
   type Uses,
 } from './interaction.js'
-import type { WebBinding } from './value.js'
+import type { WebBinding, WebReadableValue } from './value.js'
 import type { WebGestures } from './gestures.js'
 import type { FrameTask } from './scheduler.js'
 export interface WebHeaderItem {
@@ -44,8 +49,16 @@ export interface WebScrollHeaderOptions {
   onRefresh?: (context: WebRefreshContext) => void | Promise<void>
   onRefreshError?: (error: unknown) => void
   refreshThreshold?: number
+  /**
+   * `'auto'` (default) lets the browser play the collapse, parallax and title fades
+   * from a scroll timeline where it has one, so they need no script per frame.
+   * `'scheduler'` updates them from script on every frame.
+   */
+  execution?: 'auto' | 'scheduler'
 }
 export interface WebScrollHeader extends WebInteraction {
+  /** `'scroll-timeline'` while the browser plays the header from the scroll position. */
+  readonly execution: 'scroll-timeline' | 'scheduler'
   readonly geometry: Readonly<ScrollHeaderGeometry>
   readonly state: Readonly<{
     offset: number
@@ -134,6 +147,12 @@ export function createScrollHeader(
   for (const fn of [options.items, options.onRefresh, options.onRefreshError])
     if (fn !== undefined && typeof fn !== 'function')
       throw new TypeError('Header callbacks must be functions.')
+  if (
+    options.execution !== undefined &&
+    !['auto', 'scheduler'].includes(options.execution)
+  )
+    throw new TypeError("Header execution must be 'auto' or 'scheduler'.")
+  const timeline = options.execution !== 'scheduler'
   const readGeometry = () => {
     const resolve = (value: number | (() => number) | undefined, fallback: number) =>
       typeof value === 'function' ? value() : (value ?? fallback)
@@ -164,13 +183,17 @@ export function createScrollHeader(
         finish(value: boolean): void
       }
     | undefined
-  const offset = host.scrollValue(source),
-    pull = host.motionValue(0),
-    translate = host.motionValue(0),
-    artwork = host.motionValue(0),
-    title = host.motionValue(1),
-    toolbar = host.motionValue(0)
-  const values = [offset, pull, translate, artwork, title, toolbar],
+  const offset = host.scrollValue(source)
+  const scripted = timeline
+    ? undefined
+    : {
+        pull: host.motionValue(0),
+        translate: host.motionValue(0),
+        artwork: host.motionValue(0),
+        title: host.motionValue(1),
+        toolbar: host.motionValue(0),
+      }
+  const values = [offset, ...Object.values(scripted ?? {})],
     bindings: WebBinding[] = [],
     restores: (() => void)[] = []
   const expandedTitle = titleVisibility(options.title),
@@ -178,11 +201,22 @@ export function createScrollHeader(
   const spacer = document.createElement('div')
   spacer.setAttribute('aria-hidden', 'true')
   spacer.dataset.joltHeaderSpacer = ''
-  spacer.style.cssText = 'flex:none;pointer-events:none;'
+  spacer.style.cssText = `flex:none;pointer-events:none;${timeline ? 'position:relative;' : ''}`
+  /** Ends where the titles hand over, so crossing it is the only scroll script sees. */
+  const sentinel = timeline ? document.createElement('div') : undefined
+  if (sentinel) {
+    sentinel.style.cssText = 'position:absolute;left:0;width:1px;pointer-events:none;'
+    spacer.append(sentinel)
+  }
   const events = inputEvents(source),
-    layer = host.layer('header')
+    layer = host.layer('header'),
+    pullLayer = host.layer('header-pull')
   let gesture: WebGestures | undefined,
-    lastCompact = false
+    lastCompact = false,
+    links = new Map<HTMLElement, OwnedBinding>(),
+    linked: WebReadableValue[] = [],
+    linkKey = '',
+    pulled: OwnedBinding[] = []
   const rows = () => {
     const items = [...(options.items?.() ?? [])]
     itemKeys(items, (item) => item.key)
@@ -200,17 +234,87 @@ export function createScrollHeader(
   }
   const fade = (p: number, interval: readonly [number, number]) =>
     constrain((p - interval[0]) / (interval[1] - interval[0]), 0, 1)
-  const update = () => {
-    if (disposed || paused) return
+  const at = (track: HeaderTrack, y: number) =>
+    track.output[0] +
+    (track.output[1] - track.output[0]) *
+      constrain((y - track.input[0]) / (track.input[1] - track.input[0]), 0, 1)
+  /**
+   * Binds each surface to its track of the scroll offset, which the runtime plays from
+   * a scroll timeline where the browser has one. A paused header holds where it is.
+   */
+  const link = () => {
+    const tracks = headerTracks(geometry),
+      reduced = host.reduced(),
+      key = JSON.stringify([tracks, paused, reduced])
+    if (key === linkKey) return
     const y = offset.get(),
-      progress = constrain(y / geometry.range, 0, 1),
-      drag = gesture?.position.y ?? 0
-    pull.set(drag)
-    translate.set(-Math.min(geometry.range, Math.max(0, y)) + drag)
-    artwork.set(host.reduced() ? 0 : progress * geometry.parallax)
-    title.set(1 - fade(progress, geometry.titleFade))
-    toolbar.set(fade(progress, geometry.toolbarFade))
-    const compact = progress >= geometry.focusHandoff
+      made: WebReadableValue[] = [],
+      next = new Map<HTMLElement, OwnedBinding>()
+    const value = (track: HeaderTrack) => {
+      const created = paused
+        ? host.motionValue(at(track, y))
+        : offset.to([...track.input], [...track.output])
+      made.push(created)
+      return created
+    }
+    try {
+      const translate = value(tracks.translate)
+      next.set(options.header, host.bindLayer(options.header, { y: translate }, layer))
+      if (options.section)
+        next.set(
+          options.section,
+          host.bindLayer(options.section, { y: translate }, layer),
+        )
+      if (options.artwork && !reduced)
+        next.set(
+          options.artwork,
+          host.bindLayer(options.artwork, { y: value(tracks.artwork) }, layer),
+        )
+      if (options.title)
+        next.set(
+          options.title,
+          host.bindLayer(options.title, { opacity: value(tracks.title) }, layer),
+        )
+      if (options.toolbarTitle)
+        next.set(
+          options.toolbarTitle,
+          host.bindLayer(options.toolbarTitle, { opacity: value(tracks.toolbar) }, layer),
+        )
+    } catch (error) {
+      for (const binding of next.values()) binding.dispose()
+      for (const created of made) created.dispose()
+      throw error
+    }
+    const previous = [...links.values()],
+      values = linked
+    links = next
+    linked = made
+    linkKey = key
+    cleanupResources([
+      ...previous.map((binding) => () => binding.dispose()),
+      ...values.map((value) => () => value.dispose()),
+    ])
+  }
+  /** The pull adds to the collapse from script, only while it is away from rest. */
+  const syncPull = () => {
+    if (!gesture) return
+    const active = Math.abs(gesture.position.y) > 0.01 || !!request
+    if (active && !pulled.length) {
+      pulled.push(host.bindLayer(options.header, { y: gesture.y }, pullLayer))
+      if (options.section)
+        pulled.push(host.bindLayer(options.section, { y: gesture.y }, pullLayer))
+    } else if (!active && pulled.length)
+      cleanupResources(pulled.splice(0).map((binding) => () => binding.dispose()))
+  }
+  const place = () => {
+    if (!sentinel) return
+    const root = source === document.scrollingElement,
+      origin = root ? 0 : source.getBoundingClientRect().top + source.clientTop,
+      start = spacer.getBoundingClientRect().top - origin + source.scrollTop
+    sentinel.style.top = `${-start}px`
+    sentinel.style.height = `${Math.max(0, geometry.focusHandoff * geometry.range - 0.1)}px`
+  }
+  const compactAt = (compact: boolean) => {
     const old = compact ? options.title : options.toolbarTitle
     const transferFocus = compact !== lastCompact && old?.contains(document.activeElement)
     // Update our visibility ownership before moving focus; mutating inert outside
@@ -221,6 +325,19 @@ export function createScrollHeader(
       if (transferFocus) (compact ? compactTitle : expandedTitle).focus()
       lastCompact = compact
     }
+  }
+  const update = () => {
+    if (disposed || paused) return
+    if (!scripted) return syncPull()
+    const y = offset.get(),
+      progress = constrain(y / geometry.range, 0, 1),
+      drag = gesture?.position.y ?? 0
+    scripted.pull.set(drag)
+    scripted.translate.set(-Math.min(geometry.range, Math.max(0, y)) + drag)
+    scripted.artwork.set(host.reduced() ? 0 : progress * geometry.parallax)
+    scripted.title.set(1 - fade(progress, geometry.titleFade))
+    scripted.toolbar.set(fade(progress, geometry.toolbarFade))
+    compactAt(progress >= geometry.focusHandoff)
   }
   const task: FrameTask = { update }
   const schedule = () => {
@@ -275,6 +392,11 @@ export function createScrollHeader(
     for (const surface of surfaces) host.refresh(surface)
     if (preserveOffset) source.scrollTop = resizedOffset(current, before, next)
     offset.refresh()
+    if (timeline) {
+      link()
+      place()
+      compactAt(offset.get() >= geometry.focusHandoff * geometry.range)
+    }
     schedule()
   }
   const measureTask: FrameTask = { read: () => measure() }
@@ -295,7 +417,27 @@ export function createScrollHeader(
     }
     schedule()
   }
+  let touch: { id: number; anchor?: number } | undefined
+  const intersections = sentinel
+    ? new view.IntersectionObserver(
+        (entries) => {
+          const entry = entries.at(-1)
+          // A hidden host reports no intersection; the titles keep their state until it returns.
+          if (entry && !disposed && !paused && source.getClientRects().length)
+            compactAt(!entry.isIntersecting)
+        },
+        { root: source === document.scrollingElement ? null : source },
+      )
+    : undefined
   const handle: WebScrollHeader = {
+    get execution() {
+      return timeline &&
+        !disposed &&
+        links.size > 0 &&
+        [...links.values()].every((binding) => binding.timeline?.())
+        ? 'scroll-timeline'
+        : 'scheduler'
+    },
     get geometry() {
       return { ...geometry }
     },
@@ -408,16 +550,19 @@ export function createScrollHeader(
     },
     cancelRefresh,
     cancel() {
+      touch = undefined
       gesture?.cancel()
       cancelRefresh()
     },
     pause() {
       if (disposed || paused) return
       paused = true
+      touch = undefined
       cancelRefresh()
       gesture?.pause()
       host.scheduler.remove(task)
       host.scheduler.remove(measureTask)
+      if (timeline) link()
     },
     play() {
       if (disposed || !paused) return
@@ -438,11 +583,15 @@ export function createScrollHeader(
       host.scheduler.remove(task)
       host.scheduler.remove(measureTask)
       resize.disconnect()
+      intersections?.disconnect()
       events.dispose()
       cleanupResources([
+        ...pulled.splice(0).map((binding) => () => binding.dispose()),
         () => gesture?.dispose(),
         ...restores.reverse(),
         ...bindings.reverse().map((binding) => () => binding.dispose()),
+        ...[...links.values()].map((binding) => () => binding.dispose()),
+        ...linked.map((value) => () => value.dispose()),
         ...values.map((value) => () => value.dispose()),
         () => expandedTitle.restore(),
         () => compactTitle.restore(),
@@ -453,27 +602,78 @@ export function createScrollHeader(
   try {
     source.prepend(spacer)
     spacer.style.height = `${geometry.spacer}px`
-    bindings.push(host.bindLayer(options.header, { y: translate }, layer))
-    if (options.section)
-      bindings.push(host.bindLayer(options.section, { y: translate }, layer))
-    if (options.artwork)
-      bindings.push(host.bindLayer(options.artwork, { y: artwork }, layer))
-    if (options.title)
-      bindings.push(host.bindLayer(options.title, { opacity: title }, layer))
-    if (options.toolbarTitle)
-      bindings.push(host.bindLayer(options.toolbarTitle, { opacity: toolbar }, layer))
+    if (scripted) {
+      const { translate, artwork, title, toolbar } = scripted
+      bindings.push(host.bindLayer(options.header, { y: translate }, layer))
+      if (options.section)
+        bindings.push(host.bindLayer(options.section, { y: translate }, layer))
+      if (options.artwork)
+        bindings.push(host.bindLayer(options.artwork, { y: artwork }, layer))
+      if (options.title)
+        bindings.push(host.bindLayer(options.title, { opacity: title }, layer))
+      if (options.toolbarTitle)
+        bindings.push(host.bindLayer(options.toolbarTitle, { opacity: toolbar }, layer))
+    } else link()
     if (options.onRefresh) {
-      gesture = host.gestures(options.inputSurface ?? source, {
-        pan: { axis: 'y', bounds: { top: 0, bottom: threshold * 1.8 } },
+      const surface = options.inputSurface ?? source
+      const config = {
+        pan: { axis: 'y' as const, bounds: { top: 0, bottom: threshold * 1.8 } },
         scroll: { element: source },
         onEnd() {
           if (gesture!.position.y >= threshold) void handle.refresh()
           else gesture!.settleTo({ y: 0 })
         },
-      })
+      }
+      // Touch scrolls natively on a scroll timeline; mice and pens still drag from script.
+      if (timeline) gesturePointers.set(config, ['mouse', 'pen'])
+      gesture = host.gestures(surface, config)
       restores.push(gesture.y.subscribe(schedule))
+      if (timeline) {
+        restores.push(ownStyle(source, 'overscroll-behavior-y', 'none'))
+        const pulls = gesture
+        const finger = (event: TouchEvent) =>
+          touch && [...event.changedTouches].find((t) => t.identifier === touch!.id)
+        const release = (refresh: boolean) => {
+          const pulling = touch?.anchor !== undefined
+          touch = undefined
+          if (!pulling || paused || request) return
+          if (refresh && pulls.position.y >= threshold) void handle.refresh()
+          else pulls.settleTo({ y: 0 })
+        }
+        events.on(surface, 'touchstart', (event: TouchEvent) => {
+          if (touch) return release(false)
+          if (event.touches.length === 1 && !paused && !request && !inputBlocked(source))
+            touch = { id: event.changedTouches[0]!.identifier }
+        })
+        /**
+         * The pull starts where the content reached its top during the touch, and the
+         * browser scrolls the content again once the finger returns above that point.
+         */
+        events.on(surface, 'touchmove', (event: TouchEvent) => {
+          const point = finger(event)
+          if (!point || paused || request) return
+          if (source.scrollTop > 0.5) {
+            if (touch!.anchor !== undefined) {
+              touch!.anchor = undefined
+              if (pulls.position.y > 0) pulls.settleTo({ y: 0 })
+            }
+            return
+          }
+          touch!.anchor ??= point.clientY - pulls.position.y
+          pulls.jumpTo({
+            y: constrain(point.clientY - touch!.anchor, 0, threshold * 1.8),
+          })
+        })
+        events.on(surface, 'touchend', (event: TouchEvent) => {
+          if (finger(event)) release(true)
+        })
+        events.on(surface, 'touchcancel', (event: TouchEvent) => {
+          if (finger(event)) release(false)
+        })
+      }
     }
-    restores.push(offset.subscribe(schedule), host.onReduced(schedule))
+    if (scripted) restores.push(offset.subscribe(schedule), host.onReduced(schedule))
+    else restores.push(host.onReduced(link))
     const refresh = () => {
       if (!handle.retainUnrendered!()) handle.dispose()
       else if (inputBlocked(source)) handle.cancel()
@@ -485,7 +685,12 @@ export function createScrollHeader(
     events.on(document, 'visibilitychange', () => {
       if (document.hidden) handle.cancel()
     })
-    events.on(source, 'scroll', schedule)
+    if (scripted) events.on(source, 'scroll', schedule)
+    else {
+      place()
+      compactAt(offset.get() >= geometry.focusHandoff * geometry.range)
+      intersections!.observe(sentinel!)
+    }
     rows()
     update()
   } catch (reason) {

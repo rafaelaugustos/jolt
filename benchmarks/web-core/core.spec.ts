@@ -370,9 +370,9 @@ test('names the engine for options outside the core, which then play', async ({
   expect(out.x).toBeCloseTo(30, 1)
 })
 
-test('hands moving elements to the engine when a feature needs it', async ({ page }) => {
+test('hands moving elements to the engine when it attaches', async ({ page }) => {
   const out = await page.evaluate(async () => {
-    const { createWebRuntime, press, targets, read, frame } = window.core
+    const { createWebRuntime, fullEngine, targets, read, frame } = window.core
     const runtime = createWebRuntime(document, { reducedMotion: 'never' })
     const [target] = targets()
     const handle = runtime.animate(
@@ -386,7 +386,7 @@ test('hands moving elements to the engine when a feature needs it', async ({ pag
     await new Promise((resolve) => setTimeout(resolve, 200))
     const before = read(target!).x
     const shown = document.timeline.currentTime as number
-    press(runtime, target!, { scale: 0.95 })
+    fullEngine(runtime)
     const after = read(target!).x
     const elapsed = performance.now() - shown
     await frame()

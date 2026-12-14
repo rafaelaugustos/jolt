@@ -252,8 +252,9 @@ export class ScrollBindings {
           axis: this.axis.axis === 'y' ? 'y' : 'inline',
         }),
       ) as Animation & { rangeStart: string; rangeEnd: string }
-      animation.rangeStart = '0px'
-      animation.rangeEnd = `${this.length}px`
+      // Chrome 133 on Android reads a bare px range in device pixels; calc() keeps CSS px.
+      animation.rangeStart = '0%'
+      animation.rangeEnd = `calc(0% + ${this.length}px)`
       animation.play()
       void animation.finished.catch(() => {})
       this.animations.push(animation)

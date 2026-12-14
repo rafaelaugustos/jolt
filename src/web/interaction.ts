@@ -5,6 +5,8 @@ import { renderedAncestors } from './geometry.js'
 
 export interface OwnedBinding extends WebBinding {
   owns(): boolean
+  /** The browser plays the bound values from a scroll timeline. */
+  timeline?(): boolean
 }
 export interface WebInteraction {
   /** An explicitly retained renderer may pause through temporary DOM removal. */
@@ -33,6 +35,11 @@ export interface HostFeatures extends Pick<
   ): OwnedBinding
 }
 export type Uses<K extends keyof HostFeatures> = Pick<HostFeatures, K>
+/**
+ * Pointer types a library-owned gesture accepts, by its options object. A gesture
+ * that leaves touch out also leaves the surface's `touch-action` to the browser.
+ */
+export const gesturePointers = new WeakMap<object, readonly string[]>()
 export interface InteractionHost extends Pick<
   WebRuntimeMethods,
   'animate' | 'set' | 'stop' | 'refresh' | 'scope'

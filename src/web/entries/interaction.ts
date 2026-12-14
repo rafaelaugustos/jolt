@@ -2,9 +2,28 @@ import type { WebMotion } from '../context.js'
 import { call, use } from '../engine.js'
 import { interaction as interactionInFeature } from '../features/interaction.js'
 import type { MotionDocument } from '../../core/description.js'
-import type { WebInteractionOptions, WebInteractionGraph } from '../interaction-graph.js'
+import type {
+  WebInteractionOptions,
+  WebInteractionGraph,
+  WebInteractionInput,
+} from '../interaction-graph.js'
+import type {
+  InteractionAccessibility,
+  InteractionAccessibilityActions,
+  InteractionAccessibilityOptions,
+  InteractionTargetOptions,
+} from '../../core/interaction-control.js'
 
-export type { WebInteractionOptions, WebInteractionGraph, MotionDocument }
+export type {
+  InteractionAccessibility,
+  InteractionAccessibilityActions,
+  InteractionAccessibilityOptions,
+  InteractionTargetOptions,
+  WebInteractionOptions,
+  WebInteractionGraph,
+  WebInteractionInput,
+  MotionDocument,
+}
 
 /**
  * Run interaction `name` of a motion document on these elements. Pointer input, springs,

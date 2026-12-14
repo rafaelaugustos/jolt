@@ -29,6 +29,14 @@ Hard bounds are the default: tracking and release stay inside the limits. With `
 
 An existing translation is preserved when tracking starts. A new gesture interrupts the selected axes at their current presentation; other properties keep animating. Touching during a release stops that release immediately. If the touch never becomes a pan, the view remains at that position. Configure bounds/snap before creation; options are copied. Dispose and recreate to change them after layout changes.
 
+## Where a drag starts {#drag-start}
+
+The point you grab stays under the finger. On iOS a touch becomes a drag only once UIKit recognizes the pan, a few points into the movement. The distance moved until then is added when the drag starts, so the view catches up with the finger on its first move instead of trailing it. Android and the Web already measure from touch-down, including drags that a [gesture relation](./motion-contracts#gesture-relationships) or the Web's `dragFromPress` admits later. The point at which a touch becomes a drag, release velocity and gesture relations stay as they were.
+
+Up to 0.1.0-rc.27, iOS counted from the point where UIKit recognized the pan, so the view stayed behind the finger by that distance for the whole drag: about 10 pt in a slow drag on an iPhone 17 Pro, more after a fast start.
+
+<Clip name="drag-start-ios-simulator" :width="420" caption="iOS 27 simulator (iPhone 17 Pro), slow XCTest drags at 60 pt/s. The ring marks the finger and the dot the point it grabbed. First counted from pan recognition, as up to 0.1.0-rc.27: the dot trails the finger by 10–12 pt. Then counted from touch-down: 0 pt. Synthesized touches, not a finger on a device." />
+
 ## Driving a motion value
 
 With `value`, the gesture moves a [motion value](./motion-values#dragging) instead of the view, so one sheet can drive the page behind it, a backdrop and anything else bound to that value. The axis is `'x'` or `'y'`, and bounds and snap points are in the value's units:
@@ -108,7 +116,7 @@ Cancellation freezes the current position, even if it is rubberbanded outside bo
 
 ## Platform behavior and scope
 
-Tracking uses NativeScript's synchronous main-thread pan callbacks and JavaScript property writes. iOS uses `UIPanGestureRecognizer` translation/velocity in parent coordinates. Android estimates velocity from a recent window of raw motion-event positions and timestamps, avoiding feedback as the target moves. Release curves are sampled once and played by the existing native keyframe drivers; there is no JavaScript frame loop after release. A busy JavaScript thread can still delay finger tracking and application callbacks. Android main-runtime JavaScript shares the UI thread with View animations: [native release playback can also stall under heavy main-thread work](./android-performance).
+Tracking uses NativeScript's synchronous main-thread pan callbacks and JavaScript property writes. iOS uses `UIPanGestureRecognizer` translation/velocity in parent coordinates, with the translation counted from touch-down ([where a drag starts](#drag-start)). Android estimates velocity from a recent window of raw motion-event positions and timestamps, avoiding feedback as the target moves. Release curves are sampled once and played by the existing native keyframe drivers; there is no JavaScript frame loop after release. A busy JavaScript thread can still delay finger tracking and application callbacks. Android main-runtime JavaScript shares the UI thread with View animations: [native release playback can also stall under heavy main-thread work](./android-performance).
 
 Use an untransformed parent/ancestor chain for matching Android/iOS translation coordinates. This API does not coordinate nested scrolling, perform reorder hit testing, or provide a production bottom sheet. Since **0.1.0-rc.16**, a drag is a [`gestureRelations`](./motion-contracts#gesture-relationships) endpoint, so it can wait for, block or run alongside another controller. Without a relation, NativeScript/OS gesture arbitration still applies: a parent scroll may take over and cancel a drag, and iOS recognizers may run simultaneously. The demo places the vertical panel on a dedicated non-scrolling screen. Use [native gestures](./gestures) for simultaneous recognition and transfer between a panel and its ScrollView.
 

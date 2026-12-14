@@ -63,9 +63,11 @@ let package = Package(
       path: "\(generated)/apple/\(name)AppleCxx",
       cxxSettings: cxxSettings
     ),
+    .target(name: "JoltMotionGraph", path: "graph"),
     .target(
       name: name,
-      dependencies: [.target(name: "\(name)AppleCxx")] + nitroDependencies,
+      dependencies: [.target(name: "\(name)AppleCxx"), .target(name: "JoltMotionGraph")]
+        + nitroDependencies,
       path: ".",
       exclude: excludes(in: ".", keeping: swiftSources),
       sources: swiftSources,

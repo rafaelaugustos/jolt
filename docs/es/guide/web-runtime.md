@@ -51,7 +51,7 @@ motion.dispose()
 
 ## Núcleo y entradas de capacidades {#feature-entries}
 
-`createWebRuntime()` devuelve el núcleo: `animate`, `set`, `stop`, `scope`, `configure`, `definePreset`, `release`, `dispose`, `refresh`, `observeGeometry`, `reducedMotion` y `onReducedMotion`. La misma entrada exporta `sequence(motion, steps)`. El núcleo convierte cada llamada en una descripción portátil del movimiento y la reproduce con WAAPI y easings `linear()`, sin bucle de frames. Una llamada a `animate()` ocupa 9,8 KB gzip, frente a 30,8 KB con el motor completo y 134 KB cuando el runtime incluía todas las capacidades. Cada otra capacidad es una función en su propia entrada, listada en la [referencia de la API](./api#entries), y recibe el runtime o un scope como primer argumento. Cada función también está en su propio módulo, así que una página separada con code splitting que solo llama a `scrollLinked` no carga `drag` ni las demás funciones de gestos, aunque otra página las use. El scope sigue siendo dueño de lo que crea.
+`createWebRuntime()` devuelve el núcleo: `animate`, `set`, `stop`, `scope`, `configure`, `definePreset`, `release`, `dispose`, `refresh`, `observeGeometry`, `reducedMotion` y `onReducedMotion`. La misma entrada exporta `sequence(motion, steps)`. El núcleo convierte cada llamada en una descripción portátil del movimiento y la reproduce con WAAPI y easings `linear()`, sin bucle de frames. Una llamada a `animate()` ocupa 10,1 KB gzip, frente a 30,8 KB con el motor completo y 134 KB cuando el runtime incluía todas las capacidades. Cada otra capacidad es una función en su propia entrada, listada en la [referencia de la API](./api#entries), y recibe el runtime o un scope como primer argumento. Cada función también está en su propio módulo, así que una página separada con code splitting que solo llama a `scrollLinked` no carga `drag` ni las demás funciones de gestos, aunque otra página las use. El scope sigue siendo dueño de lo que crea.
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
@@ -67,11 +67,28 @@ motion.scope((scope) => {
 })
 ```
 
+El feedback de press, los motion values, los bindings y el movimiento ligado al scroll también se ejecutan en el núcleo: `press`, `motionValue`, `springValue`, `bind`, `scrollValue`, `scrollLinked` y `animate()` sobre un motion value no traen el motor completo. Los bindings escriben a través del mismo player, y un binding ligado al scroll se reproduce en una scroll timeline de CSS cuando el navegador la ofrece. Las fixtures de tamaño en `benchmarks/size/fixtures` miden cada uso con `npm run size:check`, en KB gzip. Antes de este cambio, press, valores y scroll traían el motor completo:
+
+| Uso                                                      | Fixture                |   Ahora |   Antes |
+| -------------------------------------------------------- | ---------------------- | ------: | ------: |
+| Una llamada a `animate()`                                | `web-animate`          | 10,1 KB |  9,9 KB |
+| `press(motion, button, { scale: 0.96 })`                 | `web-press`            | 13,3 KB | 40,3 KB |
+| `motionValue`, `springValue` y `bind`                    | `web-values`           | 20,4 KB | 43,1 KB |
+| Una barra de progreso con `scrollLinked`                 | `web-scroll`           | 18,8 KB | 45,6 KB |
+| Una página con code splitting y una barra `scrollLinked` | chunk `scroll-linked`  | 25,0 KB | 47,1 KB |
+| Press, valores y scroll con `usePress`/`useMotion`       | `web-react-features`   | 28,4 KB | 50,3 KB |
+| Lo mismo con `useWebMotion().use()`                      | `web-vue-features`     | 28,9 KB | 50,9 KB |
+| Lo mismo con las actions de Svelte                       | `web-svelte-features`  | 28,3 KB | 50,2 KB |
+| Lo mismo con las directivas de Solid                     | `web-solid-features`   | 28,4 KB | 50,3 KB |
+| Lo mismo con `joltPress` y `joltMotion`                  | `web-angular-features` | 30,6 KB | 51,5 KB |
+
+El propio núcleo creció unos 0,2 KB para reproducir el feedback de press como capa privada y escribir valores ligados.
+
 ### Motor completo {#full-engine}
 
-La primera entrada de capacidad que usa un runtime o uno de sus scopes trae el motor completo, y el runtime continúa en él. Los elementos que ya se mueven siguen desde su valor actual: los springs conservan su velocidad, los tweens desaceleran durante el tiempo que les queda, los bucles empiezan un ciclo nuevo y los delays pendientes conservan lo que falta. Handles, presets, scopes y observadores de geometría se transfieren, así que el código escrito para el núcleo sigue funcionando.
+La primera entrada que necesita el motor completo lo trae, y el runtime continúa en él. `press`, los valores y el movimiento ligado al scroll no lo traen; `playbackProgress`, `scrollHeader`, `timeline`, los gestos, el layout y las demás entradas sí. Los elementos que ya se mueven siguen desde su valor actual: los springs conservan su velocidad, los tweens desaceleran durante el tiempo que les queda, los bucles empiezan un ciclo nuevo y los delays pendientes conservan lo que falta. Handles, presets, scopes y observadores de geometría se transfieren, así que el código escrito para el núcleo sigue funcionando. El feedback de press, los bindings y los enlaces de scroll pasan al motor junto con sus elementos. Los motion values siguen reproduciéndose en el núcleo hasta que el motor instala su reproducción de valores, con `fullEngine()` o con una capacidad que anima valores por sí misma, y luego continúan allí con su velocidad.
 
-El motor también reproduce lo que el núcleo deja fuera: [capas](./layers), trayectorias de movimiento y morphing de paths, gravedad, sombras, radios de esquina elípticos, `repeatDelay`, hápticos y motion values en `animate()`. En el núcleo, estas opciones lanzan un error que nombra `fullEngine()`. Trae el motor tú mismo cuando ninguna otra entrada lo haga:
+El motor también reproduce lo que el núcleo deja fuera: [capas](./layers), trayectorias de movimiento y morphing de paths, gravedad, sombras, radios de esquina elípticos, `repeatDelay` y hápticos en elementos, y gravedad, `repeatDelay`, `easeTrack`, `acceleration` y `restitution` en motion values. En el núcleo, estas opciones lanzan un error que nombra `fullEngine()`, también después de `press()`, valores o enlaces de scroll, que no traen el motor. Trae el motor tú mismo cuando ninguna otra entrada lo haga:
 
 ```ts
 import { fullEngine } from '@rafaelaugusto/jolt/web/engine'
@@ -80,13 +97,13 @@ fullEngine(motion)
 motion.animate(card, { scale: 0.96 }, { layer: 'press', duration: 120 })
 ```
 
-Una página que usa una entrada de capacidad incluye ambos: el núcleo suma unos 7 KB gzip al motor.
+Una página que usa una entrada que necesita el motor incluye ambos: el núcleo suma unos 7 KB gzip al motor. `fullEngine()` también instala la reproducción de valores, así que `@rafaelaugusto/jolt/web/engine` ocupa 33,1 KB, antes 31,6 KB.
 
 ### Actualización {#upgrading}
 
 Cambia cada llamada de método por su función: `motion.reorder(list, options)` pasa a ser `reorder(motion, list, options)`, y `scope.drag(card)` pasa a ser `drag(scope, card)`. Los adaptadores de frameworks conservan `animate`, `press` y sus directivas. El helper `useWebMotion()` de Vue pierde `press`, `animateSize` y `animateLayout`; pasa `motion.scope()` a las funciones: `press(motion.scope(), el, { scale: 0.96 })`.
 
-`motion.sequence(steps)` pasa a ser `sequence(motion, steps)` de `@rafaelaugusto/jolt/web`, y `motion.timeline(steps)` pasa a ser `timeline(motion, steps)` de `@rafaelaugusto/jolt/web/timeline`; pasa un scope de la misma forma. Las llamadas con capas, trayectorias de movimiento, gravedad, sombras o `repeatDelay` necesitan `fullEngine(motion)` antes, salvo que otra entrada de capacidad ya haya traído el motor.
+`motion.sequence(steps)` pasa a ser `sequence(motion, steps)` de `@rafaelaugusto/jolt/web`, y `motion.timeline(steps)` pasa a ser `timeline(motion, steps)` de `@rafaelaugusto/jolt/web/timeline`; pasa un scope de la misma forma. Las llamadas con capas, trayectorias de movimiento, gravedad, sombras o `repeatDelay` necesitan `fullEngine(motion)` antes, salvo que una entrada que necesita el motor ya lo haya traído. `press()`, los valores y los enlaces de scroll ya no lo traen: una página que dependía de ellos para capas o trayectorias llama a `fullEngine(motion)`.
 
 Las compilaciones de producción también eliminan los mensajes de validación y lanzan un [código de error](./errors) corto cuando el bundler define `process.env.NODE_ENV` como `"production"`.
 

@@ -398,20 +398,27 @@ test('the first entrance frame shows before hydration', async ({
     ).frames,
     hydrated: window.hydrated!,
   }))
-  const moving = frames.filter((frame) => frame.opacity > 0 && frame.opacity < 1)
-  const settled = frames.find((frame) => frame.opacity === 1 && Math.abs(frame.y) < 0.01)
+  // Like the adapter tests, check the order of real paints. A busy WebKit
+  // worker can sample just one intermediate frame of the entrance.
+  const moving = frames.find((frame) => frame.opacity > 0 && frame.opacity < 1)
+  const settled = frames.find(
+    (frame) =>
+      moving &&
+      frame.time > moving.time &&
+      frame.opacity === 1 &&
+      Math.abs(frame.y) < 0.01,
+  )
   info.annotations.push({
     type: 'timing',
     description: JSON.stringify({
       firstFrame: frames[0]?.time,
-      firstMoving: moving[0]?.time,
+      firstMoving: moving?.time,
       settled: settled?.time,
       hydrated,
     }),
   })
-  expect(moving.length).toBeGreaterThan(2)
-  expect(moving[0]!.time).toBeLessThan(hydrated)
-  expect(settled!.time).toBeLessThan(hydrated)
+  expect(moving?.time).toBeLessThan(hydrated)
+  expect(settled?.time).toBeLessThan(hydrated)
   expect(hydrated).toBeGreaterThan(2500)
 })
 

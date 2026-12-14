@@ -1,12 +1,12 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { CallSiteOptions } from './calls.js'
-import type { VueMotionOptions } from './vue.js'
+import type { ModuleOptions } from './module.js'
 
-export interface JoltWebpackOptions extends VueMotionOptions, CallSiteOptions {
+export interface JoltWebpackOptions extends Omit<ModuleOptions, 'cssImport'> {
   /**
-   * `web` compiles `v-motion` to CSS and rewrites static `animate()` calls. `nativescript`
+   * `web` compiles declarative motion in Vue, React, Svelte, Solid and Angular components
+   * to CSS and rewrites static `animate()` calls. `nativescript`
    * samples the curves of static presets and calls during the build and registers them
    * at startup. Default `web`.
    */
@@ -16,10 +16,6 @@ export interface JoltWebpackOptions extends VueMotionOptions, CallSiteOptions {
    * context. Default `src` and `app`.
    */
   include?: string[]
-  /** Compile `v-motion` in single-file components to CSS (Web). Default true. */
-  templates?: boolean
-  /** Rewrite `animate()` calls with static arguments (Web). Default true. */
-  callSites?: boolean
 }
 
 interface EntryDescription {
@@ -36,8 +32,9 @@ interface Compiler {
 const here = (file: string) => fileURLToPath(new URL(file, import.meta.url))
 
 /**
- * Resolves static motion during a webpack build. On the Web, `v-motion` becomes CSS and
- * static `animate()` calls skip the core. With `platform: 'nativescript'`, presets and
+ * Resolves static motion during a webpack build. On the Web, `v-motion` and the React,
+ * Svelte, Solid and Angular bindings with literal values become CSS, which the app's own
+ * CSS rules load, and static `animate()` calls skip the core. With `platform: 'nativescript'`, presets and
  * calls with static arguments are sampled now and registered when the app starts.
  *
  * ```js
@@ -65,16 +62,16 @@ export class JoltWebpackPlugin {
     }
     if (options.templates !== false)
       compiler.options.module.rules.push({
-        test: /\.vue$/,
-        enforce: 'pre',
-        use: [{ loader, options: { ...options, kind: 'vue' } }],
-      })
-    if (options.callSites !== false)
-      compiler.options.module.rules.push({
-        test: /\.(?:[cm]?[jt]sx?)$/,
+        test: /\.(?:vue|svelte)$/,
         exclude: /node_modules/,
         enforce: 'pre',
-        use: [{ loader, options: { ...options, kind: 'script' } }],
+        use: [{ loader, options: { ...options, kind: 'component' } }],
       })
+    compiler.options.module.rules.push({
+      test: /\.(?:[cm]?[jt]sx?)$/,
+      exclude: /node_modules/,
+      enforce: 'pre',
+      use: [{ loader, options: { ...options, kind: 'script' } }],
+    })
   }
 }

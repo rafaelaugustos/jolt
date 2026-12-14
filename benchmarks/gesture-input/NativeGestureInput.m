@@ -252,3 +252,22 @@ NSString *JoltPointerPath(NSArray<NSValue *> *points, double interval, double ho
     NSError *error = nil;
     return [record synthesizeWithError:&error] ? nil : error.localizedDescription ?: @"XCTest event synthesis failed";
 }
+
+NSString *JoltPinchTurn(CGPoint center, CGFloat radius, CGFloat scale, CGFloat degrees, double duration) {
+    Class pathClass = NSClassFromString(@"XCPointerEventPath"), recordClass = NSClassFromString(@"XCSynthesizedEventRecord");
+    if (!pathClass || !recordClass) return @"XCTest pointer-path interfaces are unavailable";
+    id first = [[pathClass alloc] initForTouchAtPoint:CGPointMake(center.x - radius, center.y) offset:0];
+    id second = [[pathClass alloc] initForTouchAtPoint:CGPointMake(center.x + radius, center.y) offset:0];
+    for (int index = 1; index <= 40; index++) {
+        double t = index / 40.0, angle = t * degrees * M_PI / 180, r = radius * (1 + (scale - 1) * t);
+        double at = .1 + t * duration;
+        [first moveToPoint:CGPointMake(center.x - cos(angle) * r, center.y - sin(angle) * r) atOffset:at];
+        [second moveToPoint:CGPointMake(center.x + cos(angle) * r, center.y + sin(angle) * r) atOffset:at];
+    }
+    [first liftUpAtOffset:.1 + duration + .3];
+    [second liftUpAtOffset:.1 + duration + .3];
+    id record = [[recordClass alloc] initWithName:@"Jolt pinch and turn" interfaceOrientation:UIInterfaceOrientationPortrait];
+    [record addPointerEventPath:first]; [record addPointerEventPath:second];
+    NSError *error = nil;
+    return [record synthesizeWithError:&error] ? nil : error.localizedDescription ?: @"XCTest event synthesis failed";
+}

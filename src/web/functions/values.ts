@@ -1,12 +1,20 @@
 import type { WebMotion } from '../context.js'
-import { call, use } from '../engine.js'
-import { motionValue as motionValueInMotionValue } from '../features/motion-value.js'
-import { bind as bindInValues } from '../features/values.js'
+import { bindValues } from '../bindings.js'
+import { createMotionValue } from '../motion-values.js'
+import { valueFeature } from '../value-host.js'
+import { createValuePlayer } from '../value-player.js'
 import type { WebMotionValue, WebBindings, WebBinding } from '../value.js'
 
 export function motionValue(motion: WebMotion, initial: number): WebMotionValue
 export function motionValue(motion: WebMotion, ...args: unknown[]) {
-  return use(motion, (runtime) => call(motionValueInMotionValue, runtime, args), true)
+  return valueFeature(
+    motion,
+    (values) => {
+      values.share.valuePlayer ??= createValuePlayer(values)
+      return createMotionValue(values, args[0] as number)
+    },
+    true,
+  )
 }
 
 export function bind(
@@ -15,5 +23,8 @@ export function bind(
   values: WebBindings,
 ): WebBinding
 export function bind(motion: WebMotion, ...args: unknown[]) {
-  return use(motion, (runtime) => call(bindInValues, runtime, args))
+  return valueFeature(motion, (_, host) => {
+    const binding = bindValues(host, args[0] as HTMLElement, args[1] as WebBindings)
+    return { dispose: binding.dispose }
+  })
 }

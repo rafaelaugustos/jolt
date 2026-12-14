@@ -45,6 +45,45 @@ describe('Web feature entries', () => {
     ).toHaveLength(3)
   })
 
+  const engine = /^src\/web\/(runtime|engine|value-system|features\/values)\.ts$/
+  it('keeps the shared framework bindings on the core, including hover and press', async () => {
+    const modules = await bundled("export * from './src/web/frameworks/binding.ts'", true)
+    expect(modules.filter((name) => engine.test(name))).toEqual([])
+  })
+
+  it.each([
+    ['press', 'press', 'press(motion, document.body)'],
+    [
+      'values',
+      'values',
+      'const x = motionValue(motion, 0)\nbind(motion, document.body, { x: springValue(motion, x) })\nmotion.animate(x, 1)',
+    ],
+    [
+      'scroll',
+      'scroll',
+      'scrollValue(motion)\nscrollLinked(motion, document, document.body, { x: [0, 1] }, { range: [0, 1] })',
+    ],
+  ])('runs %s on the core, without the full engine', async (_, entry, code) => {
+    const names = code.match(
+      /\b(press|bind|motionValue|springValue|scrollValue|scrollLinked)\b/g,
+    )
+    const modules = await bundled(
+      `import { createWebRuntime } from './src/web/public.ts'\nimport { ${[...new Set(names)]} } from './src/web/entries/${entry}.ts'\nconst motion = createWebRuntime(document)\n${code}`,
+    )
+    expect(modules.filter((name) => engine.test(name))).toEqual([])
+  })
+
+  it.each(['values', 'spring-value', 'scroll-value', 'scroll-linked'])(
+    'keeps the engine out of every module the core %s function imports',
+    async (name) => {
+      const modules = await bundled(
+        `export * from './src/web/functions/${name}.ts'`,
+        true,
+      )
+      expect(modules.filter((module) => engine.test(module))).toEqual([])
+    },
+  )
+
   it('imports only the types of features into the full engine', async () => {
     const modules = await bundled("export * from './src/web/entries/engine.ts'", true)
     expect(
@@ -70,7 +109,7 @@ describe('Web feature entries', () => {
     const modules = await bundled(
       "import { scrollLinked } from './src/web/entries/scroll.ts'\nscrollLinked(document, document.body, { opacity: [0, 1] })",
     )
-    expect(modules).toContain('src/web/features/scroll-linked.ts')
+    expect(modules).toContain('src/web/scroll-links.ts')
     expect(
       modules.filter((name) => /^src\/web\/(features\/|functions\/)?drag/.test(name)),
     ).toEqual([])

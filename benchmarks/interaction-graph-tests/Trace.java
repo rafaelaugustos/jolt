@@ -27,7 +27,11 @@ public final class Trace {
         while (at < tokens.size()) {
             String command = tokens.get(at++);
             switch (command) {
-                case "c": core.contact(Integer.parseInt(tokens.get(at++)), Integer.parseInt(tokens.get(at++)) != 0); break;
+                case "c": core.contact(Integer.parseInt(tokens.get(at++)), Integer.parseInt(tokens.get(at++)) != 0, Integer.parseInt(tokens.get(at++)) != 0); break;
+                case "l": core.locate(Integer.parseInt(tokens.get(at++)), Double.parseDouble(tokens.get(at++)), Double.parseDouble(tokens.get(at++))); break;
+                case "n": core.pinch(Integer.parseInt(tokens.get(at++)), Double.parseDouble(tokens.get(at++)), Double.parseDouble(tokens.get(at++))); break;
+                case "o": core.rotate(Integer.parseInt(tokens.get(at++)), Double.parseDouble(tokens.get(at++)), Double.parseDouble(tokens.get(at++))); break;
+                case "t": core.to(Integer.parseInt(tokens.get(at++)), Double.parseDouble(tokens.get(at++)), Double.parseDouble(tokens.get(at++)), Integer.parseInt(tokens.get(at++)) != 0); break;
                 case "b": core.begin(Integer.parseInt(tokens.get(at++))); break;
                 case "m": core.move(Integer.parseInt(tokens.get(at++)), Double.parseDouble(tokens.get(at++)), Double.parseDouble(tokens.get(at++)), Double.parseDouble(tokens.get(at++)), Double.parseDouble(tokens.get(at++))); break;
                 case "e": core.end(Integer.parseInt(tokens.get(at++)), Double.parseDouble(tokens.get(at++)), Double.parseDouble(tokens.get(at++)), Integer.parseInt(tokens.get(at++)) != 0); break;

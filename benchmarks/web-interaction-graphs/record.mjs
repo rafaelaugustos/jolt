@@ -26,7 +26,7 @@ try {
   const page = await context.newPage(),
     errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
-  await page.goto('http://127.0.0.1:4343')
+  await page.goto(`http://127.0.0.1:${process.env.JOLT_INTERACTION_GRAPHS_PORT ?? 4343}`)
   await page.waitForFunction(() => !!window.demo)
   await page.waitForTimeout(900)
   const drag = async (selector, dx, dy, steps, hold = 0, at = 0.5) => {

@@ -46,10 +46,11 @@ import {
   type Transition,
 } from '../index.js'
 import type { LayoutExit } from '../core/layout-exit.js'
-import { isDerived } from '../motion-value.js'
+import { isValue } from '../value-hooks.js'
+import { scopeOwnership } from '../scope-ownership.js'
 import { prepareGradient, type GradientValues } from '../gradient.js'
 import { currentKeyboard } from '../keyboard.js'
-import { toView } from '../animate.js'
+import { animate, toView } from '../animate.js'
 import { shape, type Shape, type ShapeOptions } from '../shapes/index.js'
 
 type Host = NSVElement
@@ -78,7 +79,7 @@ export interface TransitionProps {
 }
 
 const animations = new WeakMap<object, PlaybackAnimation>()
-const scopes = new WeakMap<object, MotionScope>()
+const scopes = new WeakMap<object, ReturnType<typeof scopeOwnership>>()
 const removers = new WeakMap<object, () => void>()
 const gradients = new WeakMap<
   object,
@@ -95,7 +96,7 @@ function split<T>(
 
 function same(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true
-  if (isDerived(a) || isDerived(b)) return false
+  if (isValue(a) || isValue(b)) return false
   if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null)
     return false
   if (Array.isArray(a) !== Array.isArray(b)) return false
@@ -110,15 +111,16 @@ function same(a: unknown, b: unknown): boolean {
 
 function play(el: Host, value: AnimateValue) {
   const [animation, options] = split<PresetName | Keyframes>(value)
-  let scope = scopes.get(el)
-  if (!scope) scopes.set(el, (scope = motionScope()))
-  const handle = scope.animate(el, animation, options)
+  let owned = scopes.get(el)
+  if (!owned) scopes.set(el, (owned = scopeOwnership()))
+  const [, startOwned] = owned
+  const handle = startOwned(() => animate(el, animation, options))
   animations.set(el, handle)
   return handle
 }
 
 function cancel(el: Host) {
-  scopes.get(el)?.dispose()
+  scopes.get(el)?.[0].dispose()
   scopes.delete(el)
   animations.delete(el)
 }
@@ -184,7 +186,7 @@ function paint(el: Host, value: GradientValue, animated: boolean) {
     options.center?.y,
     ...options.colors,
     ...(options.stops ?? []),
-  ].some(isDerived)
+  ].some(isValue)
   if (current && current.gradient.type === options.type) {
     const { type, ...values } = options
     const previous = current.release
@@ -268,7 +270,7 @@ const value = {
  * </JoltTransition>
  * ```
  */
-export const JoltTransition = defineComponent({
+export const JoltTransition = /* @__PURE__ */ defineComponent({
   name: 'JoltTransition',
   props: {
     enter: value,
@@ -287,7 +289,7 @@ export const JoltTransition = defineComponent({
 })
 
 /** Keyed direct children; fades entrances, snapshots removals, and moves survivors. */
-export const JoltTransitionGroup = defineComponent({
+export const JoltTransitionGroup = /* @__PURE__ */ defineComponent({
   name: 'JoltTransitionGroup',
   inheritAttrs: false,
   props: {

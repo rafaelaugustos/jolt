@@ -4,7 +4,7 @@ Additions available since **0.1.0-rc.8**, tracked by #327–#333. These APIs use
 
 ## Values and playback progress {#values}
 
-`animate(value, destinationOrKeyframes, transition)` accepts a mutable numeric value from the same context. `null` samples its current channel. Replacement inherits position and velocity; independently named scalar layers add, including for values bound to scale. A finished layer retains its endpoint; stopping that layer removes its contribution. `set(value, number)` clears playback and layers. Whole-value `stop(value)` holds the combined value. Derived and foreign values reject before ownership changes.
+`animate(value, destinationOrKeyframes, transition)` accepts a mutable numeric value from the same context. It plays on the core until the [full engine](./web-runtime#full-engine) installs its value playback; gravity, `repeatDelay`, `easeTrack`, `acceleration` and `restitution` need `fullEngine(motion)`. `null` samples its current channel. Replacement inherits position and velocity; independently named scalar layers add, including for values bound to scale. A finished layer retains its endpoint; stopping that layer removes its contribution. `set(value, number)` clears playback and layers. Whole-value `stop(value)` holds the combined value. Derived and foreign values reject before ownership changes.
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'

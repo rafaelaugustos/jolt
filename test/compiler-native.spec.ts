@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { animate } from '../src/index.js'
+import { animate, createPreset, definePreset, sequence } from '../src/index.js'
 import {
   curveTableUse,
   forgetCurveTables,
@@ -8,8 +8,15 @@ import {
 import * as sampling from '../src/core/sampling.js'
 import { forgetSharedMotions } from '../src/core/track.js'
 import { curveTableModule, nativeCurveTables } from '../src/compiler/native.js'
-import { scriptStaticCalls } from '../src/compiler/scan.js'
+import { scriptPresets, scriptStaticCalls } from '../src/compiler/scan.js'
 import { createView, driver } from './helpers.js'
+
+declare module '../src/presets.js' {
+  interface Presets {
+    compileRise: true
+    compileGlow: true
+  }
+}
 
 const calls = [
   { animation: 'fadeInUp', options: { stagger: 30 } },
@@ -106,7 +113,7 @@ describe('native curve tables', () => {
       { animation: 'fadeIn', options: undefined },
       { animation: { opacity: [0, 1] }, options: { duration: 200 } },
     ])
-    const module = curveTableModule(found.flatMap(nativeCurveTables))
+    const module = curveTableModule(found.flatMap((call) => nativeCurveTables(call)))
     expect(module).toMatch(
       /^import \{ registerCurveTables \} from "@rafaelaugusto\/jolt\/compiled"\n/,
     )
@@ -118,5 +125,50 @@ describe('native curve tables', () => {
   it('rejects malformed tables', () => {
     expect(() => registerCurveTables([['x', 1, 1, [0], [0]]])).toThrow(TypeError)
     expect(() => registerCurveTables('x' as never)).toThrow(TypeError)
+  })
+
+  it('samples sequence steps and presets the app defines', () => {
+    const source = `
+      import { createPreset, definePreset, sequence, timeline } from '@rafaelaugusto/jolt'
+      definePreset('compileRise', createPreset('fadeInUp', { distance: 48, duration: 350 }))
+      definePreset('compileGlow', {
+        keyframes: { opacity: [0.4, 1], scaleX: [0.9, 1] },
+        transition: { type: 'spring', stiffness: 260, damping: 20 },
+      })
+      sequence([
+        [logo, 'popIn'],
+        [title, 'compileRise', { at: '<' }],
+        [badge, { x: [0, 40] }, { duration: 200, at: '<' }],
+      ])
+      timeline([[card, 'compileGlow', { at: 0 }], () => animate(card, preset)])
+    `
+    const found = scriptStaticCalls(source)
+    expect(found).toEqual([
+      { animation: 'popIn' },
+      { animation: 'compileRise', options: {} },
+      { animation: { x: [0, 40] }, options: { duration: 200 } },
+      { animation: 'compileGlow', options: {} },
+    ])
+    const custom = scriptPresets(source)
+    expect([...custom.keys()]).toEqual(['compileRise', 'compileGlow'])
+    const tables = found.flatMap((call) => nativeCurveTables(call, custom))
+    expect(nativeCurveTables({ animation: 'compileRise' })).toEqual([])
+    registerCurveTables(JSON.parse(JSON.stringify(tables)))
+    definePreset('compileRise', createPreset('fadeInUp', { distance: 48, duration: 350 }))
+    definePreset('compileGlow', {
+      keyframes: { opacity: [0.4, 1], scaleX: [0.9, 1] },
+      transition: { type: 'spring', stiffness: 260, damping: 20 },
+    })
+    const sample = vi.spyOn(sampling, 'sampleCurve')
+    driver.played.length = 0
+    sequence([
+      [createView(), 'popIn'],
+      [createView(), 'compileRise', { at: '<' }],
+      [createView(), { x: [0, 40] }, { duration: 200, at: '<' }],
+      [createView(), 'compileGlow', { at: '<' }],
+    ])
+    expect(driver.played.length).toBeGreaterThanOrEqual(tables.length)
+    expect(sample).not.toHaveBeenCalled()
+    expect(curveTableUse.hits).toBeGreaterThanOrEqual(tables.length)
   })
 })

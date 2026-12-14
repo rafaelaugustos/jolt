@@ -28,8 +28,12 @@ swiftui:
   - packages/swiftui/**
   - benchmarks/swiftui-demo/**
   - benchmarks/gesture-input/**
+  - platforms/ios/src/JoltInteractionCore.h
+  - platforms/ios/src/JoltSpringState.h
+  - test/fixtures/descriptions/**
   - scripts/generate-swiftui-definitions.mjs
   - scripts/swift-package.mjs
+  - scripts/sync-interaction-executors.mjs
 
 web:
   - *shared

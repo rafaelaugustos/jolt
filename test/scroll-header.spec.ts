@@ -13,6 +13,7 @@ import {
 } from '../src/scroll-header/index.js'
 import {
   headerGeometry,
+  headerTracks,
   resizedOffset,
   restoredOffset,
 } from '../src/scroll-header/geometry.js'
@@ -185,6 +186,15 @@ describe('scrollHeader geometry and ownership', () => {
     expect(resizedOffset(-20, before, after)).toBe(0)
     expect(restoredOffset(0, before, after, 0, 1)).toBe(0)
     expect(restoredOffset(710, before, before, 4, 3)).toBeCloseTo(629.6)
+  })
+  it('describes the collapse, parallax and fades as clamped maps of the offset', () => {
+    const geometry = headerGeometry(300, 60, 50, 80, 40, 0, [0.1, 0.6], [0.5, 1])
+    expect(headerTracks(geometry)).toEqual({
+      translate: { input: [0, 240], output: [0, -240] },
+      artwork: { input: [0, 240], output: [0, 40] },
+      title: { input: [24, 144], output: [1, 0] },
+      toolbar: { input: [120, 240], output: [0, 1] },
+    })
   })
   it('rejects unusable geometry and fade intervals', () => {
     for (const expanded of [0, 60, NaN, Infinity])

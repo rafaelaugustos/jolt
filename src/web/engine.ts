@@ -1,7 +1,8 @@
 import { playbackSource, registerPlayback } from '../core/playback.js'
 import type { CoreState } from './core.js'
 import { contextOf, type Host, type WebMotion } from './context.js'
-import type { Frame, Segment } from './interpreter/curve.js'
+import type { Frame } from './interpreter/curve.js'
+import { remainder } from './interpreter/remainder.js'
 import type { Run } from './interpreter/player.js'
 import type { WebAnimation } from './public.js'
 import {
@@ -14,7 +15,7 @@ import type { AnimateOptions, Keyframes } from './types.js'
 export function engineOf(host: Host): Runtime {
   if (host.engine) return host.engine
   const core = host.core!
-  const engine = createEngine(core.document, core.settings)
+  const engine = createEngine(core.document, core.settings, core.share)
   for (const [name, preset] of core.presets) engine.definePreset(name, preset)
   host.engine = engine
   handoff(core, engine)
@@ -68,39 +69,6 @@ function combine(animations: readonly WebAnimation[]): WebAnimation {
   }
 }
 
-/** The rest of a segment from `elapsed`, as keyframes and a transition for the engine. */
-function remainder(
-  segment: Segment,
-  curve: Record<string, unknown>,
-  elapsed: number,
-  current: Frame,
-  speed: number,
-  timeScale: number,
-): [Frame[], Record<string, unknown>] {
-  const timing = Object.fromEntries(
-    Object.entries(curve).filter(([key]) => !['delay', 'repeat'].includes(key)),
-  )
-  const repeat = curve.repeat === 'infinite' ? Infinity : curve.repeat
-  if (elapsed < 0)
-    return [
-      [...segment.frames],
-      { ...timing, ...(repeat !== undefined && { repeat }), delay: -elapsed * timeScale },
-    ]
-  if (segment.repeat)
-    return [[...segment.frames], { ...timing, ...(repeat !== undefined && { repeat }) }]
-  const remaining = Math.max(0, segment.duration - elapsed) * timeScale
-  if (segment.spring)
-    return [
-      [current, segment.frames.at(-1)!],
-      { type: 'spring', ...segment.spring, velocity: speed },
-    ]
-  const position = segment.progress(elapsed) * (segment.frames.length - 1)
-  return [
-    [current, ...segment.frames.slice(Math.floor(position) + 1)],
-    { duration: remaining, ease: 'easeOut' },
-  ]
-}
-
 /**
  * Elements still moving on the core move to the engine from their current value
  * and velocity, and each core handle then controls their continuation.
@@ -111,12 +79,12 @@ function handoff(core: CoreState, engine: Runtime) {
   const continued = new Map<Run, WebAnimation[]>()
   const moved = new Set<Run>()
   for (const [element, surface] of [...player.surfaces]) {
-    const values: Record<string, Frame> = {}
-    const moves = new Map<Run, [Keyframes, AnimateOptions]>()
-    for (const [property, channel] of surface.channels) {
-      const { value, speed } = player.valueAt(surface, property, time)
-      values[property] = value
-      for (const live of channel.lives) {
+    const values = new Map<string | undefined, Record<string, Frame>>()
+    const moves = new Map<Run, Map<string | undefined, [Keyframes, AnimateOptions]>>()
+    for (const { property, layer, lives } of surface.channels.values()) {
+      const { value, speed } = player.valueAt(surface, property, time, layer)
+      values.set(layer, { ...values.get(layer), [property]: value })
+      for (const live of lives) {
         moved.add(live.run)
         const elapsed = player.runTime(live.run, time) - live.segment.start
         const [frames, transition] = remainder(
@@ -127,20 +95,27 @@ function handoff(core: CoreState, engine: Runtime) {
           speed,
           settings.timeScale,
         )
-        const [keyframes, options] = moves.get(live.run) ?? [{}, {}]
+        const layers = moves.get(live.run) ?? new Map()
+        const [keyframes, options] = layers.get(layer) ?? [{}, {}]
         Object.assign(keyframes, { [property]: frames })
         Object.assign(options, { [property]: transition })
-        moves.set(live.run, [keyframes, options])
+        moves.set(live.run, layers.set(layer, [keyframes, options]))
       }
     }
     player.release(element, true)
     try {
-      engine.set(element, values as never)
-      for (const [run, [keyframes, options]] of moves) {
-        const animation = engine.animate(element, keyframes, options)
-        if (run.held !== undefined) animation.pause()
-        continued.set(run, [...(continued.get(run) ?? []), animation])
-      }
+      for (const [layer, rest] of values)
+        if (layer === undefined) engine.set(element, rest as never)
+        else engine.play(element, rest as never, { duration: 0 }, layer)
+      for (const [run, layers] of moves)
+        for (const [layer, [keyframes, options]] of layers) {
+          const animation =
+            layer === undefined
+              ? engine.animate(element, keyframes, options)
+              : engine.play(element, keyframes, options, layer, undefined, true)
+          if (run.held !== undefined) animation.pause()
+          continued.set(run, [...(continued.get(run) ?? []), animation])
+        }
     } catch (error) {
       queueMicrotask(() => {
         throw error
@@ -149,6 +124,7 @@ function handoff(core: CoreState, engine: Runtime) {
   }
   for (const lease of core.leases)
     if (lease.target.isConnected) lease.binding = engine.geometryLease(lease.target)
+  for (const move of core.moves ?? []) move(engine)
   for (const run of moved) {
     const animations = continued.get(run) ?? []
     const handle = core.handles.get(run)?.(

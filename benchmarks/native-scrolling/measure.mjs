@@ -14,7 +14,7 @@ const variants = process.env.VARIANTS?.split(',') ?? [
   'motion',
   'gsap',
 ]
-const scenes = process.env.SCENES?.split(',') ?? ['sheet', 'carousel']
+const scenes = process.env.SCENES?.split(',') ?? ['sheet', 'carousel', 'header']
 const kindsOnly = process.env.SCENARIOS?.split(',')
 const blockMs = 2000
 const viewport = { width: 440, height: 680 }
@@ -29,8 +29,9 @@ await new Promise((resolve, reject) => {
 })
 
 /**
- * Panel top from the red sheet, or track offset from the green slide, per frame. WebKit
- * frames are color managed, so the test is on channel differences.
+ * Panel top from the red sheet, track offset from the green slide, or the blue header's
+ * bottom edge, per frame. WebKit frames are color managed, so the test is on channel
+ * differences.
  */
 function position(scene, jpeg) {
   const raw = execFileSync(
@@ -52,6 +53,16 @@ function position(scene, jpeg) {
   )
   const width = viewport.width
   const at = (x, y) => (y * width + x) * 3
+  if (scene === 'header') {
+    let bottom = 0
+    for (let y = 20; y < 660; y++) {
+      const i = at(300, y)
+      if (raw[i + 2] > 170 && raw[i + 2] - raw[i] > 80 && raw[i + 2] - raw[i + 1] > 80)
+        bottom = y - 20 + 1
+      else if (bottom) break
+    }
+    return bottom
+  }
   if (scene === 'sheet') {
     for (let y = 20; y < 660; y++) {
       const i = at(220, y)
@@ -147,10 +158,10 @@ const scenarios = {
     return record(page, scene, async () => {
       const blocked = page.evaluate((ms) => window.bench.blockAfter(120, ms), blockMs)
       await cdp.send('Input.synthesizeScrollGesture', {
-        x: scene === 'sheet' ? 220 : 340,
-        y: scene === 'sheet' ? 545 : 340,
-        xDistance: scene === 'sheet' ? 0 : -260,
-        yDistance: scene === 'sheet' ? -300 : 0,
+        x: scene === 'carousel' ? 340 : 220,
+        y: scene === 'sheet' ? 545 : scene === 'header' ? 500 : 340,
+        xDistance: scene === 'carousel' ? -260 : 0,
+        yDistance: scene === 'carousel' ? 0 : -300,
         speed: 1500,
         gestureSourceType: 'touch',
         preventFling: false,
@@ -160,9 +171,12 @@ const scenarios = {
   },
   async wheel(page, scene) {
     return record(page, scene, async () => {
-      await page.mouse.move(220, scene === 'sheet' ? 545 : 340)
+      await page.mouse.move(220, scene === 'sheet' ? 545 : scene === 'header' ? 500 : 340)
       const blocked = page.evaluate((ms) => window.bench.blockAfter(40, ms), blockMs)
-      await page.mouse.wheel(scene === 'sheet' ? 0 : 160, scene === 'sheet' ? 300 : 0)
+      await page.mouse.wheel(
+        scene === 'carousel' ? 160 : 0,
+        scene === 'carousel' ? 0 : 300,
+      )
       return blocked
     })
   },
@@ -184,7 +198,8 @@ try {
     for (const kind of kinds.filter((kind) => !kindsOnly || kindsOnly.includes(kind)))
       for (const scene of scenes)
         for (const variant of variants) {
-          if (kind === 'wheel' && variant !== 'jolt-scroll') continue
+          if (kind === 'wheel' && variant !== 'jolt-scroll' && scene !== 'header')
+            continue
           for (let run = 0; run < runs; run++) {
             const context = await browser.newContext({
               viewport,

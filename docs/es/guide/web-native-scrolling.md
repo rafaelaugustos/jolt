@@ -1,6 +1,6 @@
 # Desplazamiento nativo en la Web
 
-Disponible desde **0.1.0-rc.24**. Issue [#635](https://github.com/rafaelaugustos/jolt/issues/635), parte de la [hoja de ruta de rendimiento](https://github.com/rafaelaugustos/jolt/issues/628). Los sheets, los carruseles y las filas con deslizar para descartar pueden moverse con el propio desplazamiento del navegador. El navegador los desplaza en su compositor (Chromium) o en su hilo de desplazamiento (Safari y WebKit), con la inercia, los límites de borde, la rueda, el trackpad y el desplazamiento por teclado de la plataforma. Los valores ligados a la posición, como el fundido del backdrop o la escala de una diapositiva, se ejecutan como animaciones guiadas por desplazamiento. JavaScript solo lee el estado cuando el desplazamiento se asienta, así que un hilo principal ocupado no detiene el movimiento.
+Disponible desde **0.1.0-rc.24**. Issue [#635](https://github.com/rafaelaugustos/jolt/issues/635), parte de la [hoja de ruta de rendimiento](https://github.com/rafaelaugustos/jolt/issues/628). Los sheets, los carruseles y las filas con deslizar para descartar pueden moverse con el propio desplazamiento del navegador, y las cabeceras plegables pueden seguirlo. El navegador los desplaza en su compositor (Chromium) o en su hilo de desplazamiento (Safari y WebKit), con la inercia, los límites de borde, la rueda, el trackpad y el desplazamiento por teclado de la plataforma. Los valores ligados a la posición, como el fundido del backdrop o la escala de una diapositiva, se ejecutan como animaciones guiadas por desplazamiento. JavaScript solo lee el estado cuando el desplazamiento se asienta, así que un hilo principal ocupado no detiene el movimiento.
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
@@ -41,11 +41,11 @@ JavaScript se ejecuta cuando el desplazamiento se asienta: en `scrollsnapchange`
 
 ## Bottom sheet {#sheet}
 
-[`bottomSheet()`](./web-platforms#sheet) acepta `execution: 'auto' | 'scroll' | 'gestures'`. El valor por defecto es `'gestures'`, así que los sheets existentes, sus relaciones de gestos y su resorte siguen funcionando. `'auto'` usa el desplazamiento nativo cuando el navegador tiene scroll snapping, `scrollend` y animaciones guiadas por desplazamiento, y el host contiene solo el panel y el backdrop opcional. Si no, mantiene los gestos de puntero. `sheet.execution` informa el resultado: con `'auto'`, `'scroll'` en Chromium y Safari y `'gestures'` en Firefox, que no tiene `ScrollTimeline`. `'scroll'` solo exige scroll snapping y `scrollend`; sin scroll timelines, el backdrop sigue desde el script. `'gestures'` mantiene la implementación de puntero en todos los navegadores.
+[`bottomSheet()`](./web-platforms#sheet) acepta `execution: 'auto' | 'scroll' | 'gestures'`. El valor por defecto es `'gestures'`, así que los sheets existentes, sus relaciones de gestos y su resorte siguen funcionando. `'auto'` usa el desplazamiento nativo cuando el navegador tiene scroll snapping, `scrollend` y animaciones guiadas por desplazamiento, y el host contiene solo el panel y el backdrop opcional. En Safari y los demás navegadores WebKit de iPhone y iPad, también necesita un backdrop (consulta los [límites](#limits)). Si no, mantiene los gestos de puntero. `sheet.execution` informa el resultado: con `'auto'`, `'scroll'` en Chromium y Safari y `'gestures'` en Firefox, que no tiene `ScrollTimeline`. `'scroll'` solo exige scroll snapping y `scrollend`; sin scroll timelines, el backdrop sigue desde el script. `'gestures'` mantiene la implementación de puntero en todos los navegadores.
 
 La API, la geometría de los ajustes, las causas de cambio, las acciones de teclado, la devolución del foco, las áreas seguras, la cobertura del teclado virtual y el ciclo de vida son iguales en ambas ejecuciones. Ambas conservan un sheet creado dentro de un host oculto, como un `<dialog>` cerrado: se mide cuando el host aparece y entra con movimiento si se abre mientras está oculto o cuando el host aparece ([hosts ocultos](./web-platforms#sheet)). Con desplazamiento nativo:
 
-- El host se convierte en el contenedor de desplazamiento mientras el sheet está abierto, con barras ocultas. Deja de recibir la entrada de puntero; el panel y el backdrop siguen recibiéndola. El panel se coloca bajo el host y toma la altura de la parada mayor, así que un contenido limitado por él, como un cuerpo con `overflow: auto`, se desplaza dentro del sheet. Una parada `'content'` sigue midiendo el contenido por su propia altura; un contenido sujeto a la altura del panel no puede avisar de que creció, así que llama a `sheet.remeasure()` después de ese cambio. Al desechar se restauran todos los estilos y atributos.
+- El host se convierte en el contenedor de desplazamiento mientras el sheet está abierto, con barras ocultas. Un host con backdrop recibe la entrada de puntero mientras el sheet está abierto, que el backdrop cubre de todos modos, y la deja pasar mientras el sheet está cerrado. Un host sin backdrop siempre la deja pasar, para que la página alrededor del panel siga siendo usable; el panel sigue recibiéndola. El panel se coloca bajo el host y toma la altura de la parada mayor, así que un contenido limitado por él, como un cuerpo con `overflow: auto`, se desplaza dentro del sheet. Una parada `'content'` sigue midiendo el contenido por su propia altura; un contenido sujeto a la altura del panel no puede avisar de que creció, así que llama a `sheet.remeasure()` después de ese cambio. Al desechar se restauran todos los estilos y atributos.
 - Las curvas de ajuste y de desplazamiento suave del navegador asientan el sheet. `spring` no se usa.
 - `onChange(point, 'drag')` informa la entrada de desplazamiento cuando se asienta, no mientras se mueve el dedo.
 - Un `scrollView` dentro del panel se desplaza primero. Al llegar a su borde, el gesto siguiente mueve el sheet, porque los navegadores mantienen un solo contenedor por gesto. Con gestos de puntero, el resto del mismo contacto pasa al sheet.
@@ -111,29 +111,86 @@ El contenedor recibe `aria-roledescription="carousel"`, la etiqueta opcional y u
 
 ## Cabeceras plegables {#headers}
 
-Fuera de este cambio. [`scrollHeader`](./web-support) mantiene su ejecución por fotogramas. El estiramiento de tirar para actualizar lee el desplazamiento más allá del rango, que una scroll timeline recorta, y sus anclas y la visibilidad del título necesitan script. Mover solo la traslación, el parallax y los fundidos de la cabecera a una scroll timeline es viable y sigue abierto en #635.
+En las versiones posteriores a 0.1.0-rc.27, [`scrollHeader`](./web-gestures#header) reproduce su plegado a partir de la posición de desplazamiento de la lista. La traslación de la portada, el parallax de la ilustración y los fundidos de los títulos grande y compacto pasan a ser efectos de keyframes en una `ScrollTimeline` sobre el rango de plegado. Siguen a la lista mientras el hilo principal está ocupado, y no se ejecuta script por fotograma mientras la lista se desplaza.
+
+```ts
+import { scrollHeader } from '@rafaelaugusto/jolt/web/scroll'
+
+const header = scrollHeader(motion, list, {
+  header: cover,
+  artwork,
+  title,
+  toolbarTitle,
+  section,
+  minimum: 64,
+  items: () => rows.map((row) => ({ key: row.id, target: row.element })),
+  onRefresh: reload,
+})
+header.execution // 'scroll-timeline' en Chromium y Safari, 'scheduler' en Firefox
+```
+
+`execution` acepta `'auto'`, el valor por defecto, o `'scheduler'`. `'auto'` usa una scroll timeline donde el navegador la tiene. `'scheduler'` mantiene la implementación por fotogramas, que lee el desplazamiento en cada scroll y escribe los valores desde script. `header.execution` indica cuál se ejecuta. Las opciones, la geometría, `state`, las anclas, la actualización, el relevo del título y el ciclo de vida son iguales en ambas. En una scroll timeline:
+
+- El título compacto toma el relevo en el mismo desplazamiento. Un `IntersectionObserver` avisa cuando el título grande llega al punto de relevo, así que la visibilidad de los títulos y el traspaso del foco no necesitan script mientras la lista se desplaza.
+- Tirar para actualizar sigue ejecutándose desde script, porque una scroll timeline se detiene en el borde superior. Jolt enlaza el tirón con la cabecera solo mientras está fuera del reposo. El desplazamiento táctil queda en manos del navegador: la lista conserva `touch-action: auto`, y un toque que empieza con la lista arriba del todo y baja tira. Los ratones y los lápices tiran con el reconocedor de gestos, como antes.
+- Con `onRefresh`, la cabecera define `overscroll-behavior-y: none` en la lista, para que ni la página ni el propio tirar para actualizar del navegador se queden con el tirón. Las ruedas y los toques en los bordes de la lista se detienen entonces en la lista en lugar de desplazar la página. Sin `onRefresh`, el encadenamiento del desplazamiento no cambia. Al desechar se restaura el estilo.
+- `pause()` retiene la cabecera donde está mientras la lista sigue desplazándose, y `play()` la devuelve a la posición de desplazamiento.
+- Con movimiento reducido, el parallax se detiene, y el plegado y los fundidos siguen a la lista, como antes.
+- `preserveAnchor()`, `scrollToItem()` y `scrollToTop()` se ejecutan una vez desde script, como antes, y el navegador hace el desplazamiento.
+
+<Clip name="web-native-scrolling-header-chromium" :width="920" caption="Chromium 156 en macOS, a velocidad original, con toque sintetizado por el protocolo de DevTools. Los desplazamientos táctiles pliegan y despliegan la cabecera, un tirón arriba actualiza, y las llamadas desplazan hasta una fila y de vuelta arriba. Después, dos cabeceras se desplazan hacia sus filas siguientes y el hilo principal se bloquea 2 s: la cabecera por fotogramas espera a que termine el bloqueo, y la cabecera en scroll timeline sigue a su lista durante él. No es una grabación de teléfono." />
+
+<Clip name="web-native-scrolling-header-webkit" :width="920" caption="WebKit 27.2, el motor que usa Safari, en macOS a velocidad original. La rueda y el teclado pliegan y despliegan la cabecera, un tirón con el ratón actualiza, y sigue el mismo bloqueo de 2 s: la cabecera en scroll timeline sigue a su lista en el hilo de desplazamiento de WebKit." />
 
 ## Con el hilo principal ocupado {#measurements}
 
-El [benchmark de fotogramas](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/results/2026-12-13-native-scrolling.md) inicia un movimiento, bloquea el hilo principal 2 s y lee los fotogramas pintados con el screencast del navegador. Son tres ejecuciones por fila en un Apple M4 Max con Chromium 156 y WebKit 27.2 sin interfaz; el porcentaje es la parte del movimiento que ocurrió durante el bloqueo.
+El [benchmark de fotogramas](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/results/2026-12-14-native-scrolling.md) inicia un movimiento, bloquea el hilo principal 2 s y lee los fotogramas pintados con el screencast del navegador. Son tres ejecuciones por fila en un Apple M4 Max con Chromium 156 y WebKit 27.2 sin interfaz, y con toques reales en Chrome 133 de un emulador de Android 16 y en Safari de un simulador de iOS 27.0. El porcentaje es la parte del movimiento que ocurrió durante el bloqueo. El control es la implementación actual: gestos de puntero para el sheet y el carrusel, y la cabecera actualizada en cada fotograma (`execution: 'scheduler'`) para la cabecera.
 
-| Movimiento                                | Gestos de puntero (control) | Desplazamiento nativo | Motion 15.0.2 | GSAP 3.15.1 |
-| ----------------------------------------- | --------------------------: | --------------------: | ------------: | ----------: |
-| Llamada al sheet, Chromium                |                          0% |                  100% |          100% |          0% |
-| Llamada al sheet, WebKit                  |                          0% |                  100% |       98–100% |      15–16% |
-| Llamada al carrusel, Chromium             |                        100% |                  100% |          100% |          0% |
-| Llamada al carrusel, WebKit               |                        100% |                  100% |       99–100% |      15–16% |
-| Lanzamiento táctil del sheet, Chromium    |                          6% |                78–80% |          6–9% |        6–7% |
-| Lanzamiento táctil del carrusel, Chromium |                          4% |                85–87% |            4% |          4% |
+| Movimiento                                  | Control | Desplazamiento nativo | Motion 15.0.2 | GSAP 3.15.1 |
+| ------------------------------------------- | ------: | --------------------: | ------------: | ----------: |
+| Llamada al sheet, Chromium                  |      0% |                  100% |        97–98% |          0% |
+| Llamada al sheet, WebKit                    |    0–2% |               98–100% |          100% |       0–18% |
+| Llamada al carrusel, Chromium               |     99% |                  100% |        97–98% |          0% |
+| Llamada al carrusel, WebKit                 |    100% |               98–100% |          100% |       0–19% |
+| Llamada a la cabecera, Chromium             |      0% |                  100% |          100% |          0% |
+| Llamada a la cabecera, WebKit               |      0% |                  100% |       94–100% |          0% |
+| Lanzamiento táctil del sheet, Chromium      |   6–12% |                80–84% |            6% |          6% |
+| Lanzamiento táctil del carrusel, Chromium   |      4% |                89–90% |            4% |        4–6% |
+| Lanzamiento táctil de la cabecera, Chromium |  37–63% |                54–56% |        35–57% |         37% |
+| Toque en el sheet, Chrome en Android        |   0–10% |                15–51% |            0% |          0% |
+| Toque en el carrusel, Chrome en Android     |      0% |                41–64% |            0% |       0–17% |
+| Toque en el sheet, Safari en iOS            |      0% |                 0–66% |            0% |          0% |
+| Toque en el carrusel, Safari en iOS         |      0% |                 1–69% |            0% |          0% |
 
-Todas las ejecuciones con desplazamiento nativo llegaron a su parada antes de que terminara el bloqueo; el resto del recorrido de un lanzamiento táctil ocurrió antes de que empezara. La llamada del carrusel con gestos de puntero usa `animate()`, que el navegador también ejecuta fuera del hilo principal, igual que las llamadas de Motion. Los arrastres con eventos de puntero esperan al hilo principal en todas las bibliotecas. La rueda movió el sheet y el carrusel con desplazamiento nativo durante el bloqueo en ambos navegadores. El toque solo se midió en Chromium, y un toque sintetizado que empieza después del inicio del bloqueo lo espera, incluso en un contenedor de desplazamiento simple; la página del benchmark describe el método, los resultados de Firefox y los límites.
+Todas las ejecuciones con desplazamiento nativo y scroll timeline en Chromium y WebKit llegaron a su parada antes de que terminara el bloqueo; el resto del recorrido de un lanzamiento táctil ocurrió antes de que empezara. En el lanzamiento táctil de la cabecera, la cabecera actualizada en cada fotograma y GSAP se movieron en los dos primeros fotogramas del bloqueo y luego se quedaron quietas unos 1.975 ms mientras la lista seguía desplazándose; la cabecera con scroll timeline y Motion llegaron a la cabecera plegada dentro del bloqueo. La llamada del carrusel con gestos de puntero usa `animate()`, que el navegador también ejecuta fuera del hilo principal, igual que las llamadas de Motion. Los arrastres con eventos de puntero esperan al hilo principal en todas las bibliotecas, también en los teléfonos. La máquina estaba muy cargada (medias de carga entre 700 y 1.010), lo que hace ruidosas las filas de los teléfonos; un 0% allí, con el movimiento parando después del bloqueo, significa que el movimiento lo esperó. La página del benchmark describe el método, los resultados de rueda y de Firefox, las ejecuciones en teléfonos y los límites.
+
+## Toque en teléfonos {#touch}
+
+Playwright no controla navegadores de teléfono, así que `benchmarks/native-scrolling/devices.py check` maneja la fixture de prueba con la entrada táctil del propio sistema operativo: arrastres y toques de XCUITest en Safari de un simulador de iOS, y entrada de `adb` en Chrome de un emulador de Android. Cada paso comprueba el estado que deja su gesto:
+
+- Sheet: un toque lo abre; un arrastre en su lista desplaza la lista y mantiene la parada, y luego la devuelve arriba; un arrastre en el asa expande el sheet; un lanzamiento hacia abajo desde el principio de la lista mueve el sheet hacia abajo; un toque en el backdrop lo cierra. Un sheet sin backdrop usa gestos de puntero en Safari y desplazamiento nativo en Chrome, y un lanzamiento en su asa lo cierra.
+- Carrusel: un deslizamiento lento de más de medio slide avanza uno, un lanzamiento avanza más, un deslizamiento lento hacia atrás retrocede uno, uno más corto vuelve a su slide, y un arrastre vertical lo deja en su sitio.
+- Deslizar para descartar: las filas en reposo son totalmente opacas; los lanzamientos a izquierda y derecha descartan filas; un deslizamiento corto y lento y un arrastre vertical dejan la fila en su sitio.
+- Cabecera: un arrastre lento mueve la portada con la lista, un lanzamiento táctil la pliega en su scroll timeline, los lanzamientos hacia abajo la devuelven arriba sin actualizar, un tirón corto arriba no hace nada y uno más largo actualiza una vez.
+
+| Navegador                                         | Comprobaciones superadas |
+| ------------------------------------------------- | -----------------------: |
+| Safari en un simulador de iOS 27.0, iPhone 17 Pro |                  27 / 27 |
+| Chrome 133 en un emulador de Android 16, Pixel 7  |                  27 / 27 |
+
+<Clip name="web-native-scrolling-touch-ios" caption="Safari en un simulador de iPhone 17 Pro, iOS 27.0, velocidad original, una toma con toques de XCUITest. Un toque abre el sheet; los arrastres lo expanden, desplazan su lista y lo bajan, y un toque en el backdrop lo cierra. Después ambos sheets reciben la misma llamada y el hilo principal se bloquea 2 s: el sheet con desplazamiento nativo se mueve durante el bloqueo. Un carrusel cambia de slide, dos filas se deslizan fuera, la cabecera se pliega, vuelve y se actualiza, y dos cabeceras se desplazan durante un bloqueo. Grabación en el simulador, no en un iPhone físico." />
+
+<Clip name="web-native-scrolling-touch-android" caption="Chrome 133 en un emulador de Pixel 7, Android 16, velocidad original, con entrada táctil de adb y el indicador de toques activado. Las mismas escenas, cada una grabada desde el host del emulador como su propia toma y unidas en orden. Grabación en el emulador, no en un teléfono físico." />
+
+La primera ejecución en Safari mostró que un arrastre en el asa de un sheet desplazaba la página en lugar del sheet. Un sheet con backdrop ahora da la entrada de puntero a su host mientras está abierto, y `'auto'` mantiene los gestos de puntero para un sheet sin backdrop en ese navegador ([límites](#limits)). La primera grabación en Chrome mostró filas de deslizar invisibles, que las comprobaciones habían aprobado: Chrome 133 en Android leía el rango en píxeles de una scroll timeline en píxeles del dispositivo, lo que también plegaba la cabecera demasiado pronto. Jolt ahora escribe esos rangos con `calc()`, que Chrome lee en píxeles CSS, y las comprobaciones cubren la opacidad de las filas y la posición de la portada durante un arrastre lento. Son un simulador y un emulador en un Mac compartido, no teléfonos físicos; la imagen del emulador trae Chrome 133.
 
 ## Límites {#limits}
 
 - El navegador elige las curvas de ajuste y de desplazamiento suave; varían entre motores y difieren de los resortes nativos. Jolt no promete píxeles idénticos.
-- WebKit en Linux (WebKitGTK y WPE, el motor que usa el WebKit de Playwright en Linux) no desplaza el host del sheet con la rueda sobre el panel, porque el host tiene `pointer-events: none`. El tacto, el teclado y las llamadas siguen moviéndolo, y Safari en macOS e iOS lo desplaza. Usa `'gestures'` si te importa un navegador WebKit en Linux.
-- Firefox 157 no tiene `ScrollTimeline`. Con `'auto'`, los sheets mantienen los gestos de puntero, y los efectos del carrusel y del deslizar siguen desde el script mientras Firefox desplaza en su propio hilo.
+- WebKit en Linux (WebKitGTK y WPE, el motor que usa el WebKit de Playwright en Linux) no desplaza el host de un sheet sin backdrop con la rueda sobre el panel, porque ese host mantiene `pointer-events: none`. El tacto, el teclado y las llamadas siguen moviéndolo, y Safari en macOS e iOS lo desplaza. Un sheet con backdrop da la entrada de puntero a su host mientras está abierto, así que la rueda también lo desplaza allí. Usa `'gestures'` en un sheet sin backdrop si te importa un navegador WebKit en Linux.
+- Firefox 157 no tiene `ScrollTimeline`. Con `'auto'`, los sheets mantienen los gestos de puntero, los efectos del carrusel y del deslizar siguen desde el script mientras Firefox desplaza en su propio hilo, y una cabecera plegable sigue a su lista desde script en cada fotograma.
+- Safari y los demás navegadores WebKit de iPhone y iPad no inician un desplazamiento táctil en un contenedor con `pointer-events: none`, ni siquiera desde un hijo que recibe la entrada de puntero. Un sheet con backdrop da la entrada de puntero a su host mientras está abierto, así que su panel desplaza el sheet en esos navegadores. Un sheet sin backdrop mantiene los gestos de puntero con `'auto'` en ellos. Con `'scroll'` y sin backdrop, su panel no lo mueve al tacto allí, mientras que un `scrollView` dentro de él sigue desplazándose y pasa el desplazamiento al llegar a su borde.
 - Solo Chromium tiene `scrollsnapchange`; los demás navegadores informan en `scrollend`.
 - Los navegadores vuelven a ajustar la posición tras cambios de diseño. Jolt inicia el desplazamiento suave de una llamada un fotograma después de cambiar su propia geometría, y el de un sheet que se abre dos fotogramas después de la llamada, cuando el navegador ya mostró un elemento que acaba de recibir el foco. Reanuda uno que se detiene antes de tiempo y devuelve la posición al usuario ante una entrada de puntero, rueda o tecla que mueva el contenedor.
 - WebKit decide el ajuste de la rueda en su hilo de desplazamiento. Jolt lo redirige desde el hilo principal, así que una tarea larga retrasa la corrección. El sheet solo se cierra cuando la propia rueda pasó la mitad del camino hacia la parada cerrada.
-- Los arrastres de ratón y lápiz se ejecutan en el hilo principal.
+- Los arrastres de ratón y lápiz se ejecutan en el hilo principal, igual que tirar para actualizar en una cabecera plegable. El plegado, el parallax y los fundidos de la cabecera no.

@@ -34,6 +34,8 @@ Pause freezes motion; scene suspension preserves manual pause. `cancel` freezes 
 
 <Clip name="swiftui-panel-macos" caption="Native macOS: panel mouse drag, scrolling, text entry and Escape/focus return. No soft-keyboard or trackpad claim." />
 
+For a drag, press or sheet described as data and shared with NativeScript, NitroUI and the Web, use an [interaction graph](./interaction-graphs#swiftui) with `JoltInteractionGraph` and `joltInteraction(_:slot:)`.
+
 ## Realized rows with measured heights
 
 Set `measuresRows: true` to measure content rather than use the compatible fixed `rowHeight` contract. Keep up to 1,000 unique stable string IDs, 1–128 characters. The view realizes every row, enforces at least 44 points for its handle, and clips above 10,000 points; model measurements accept 24–10,000 points, spacing 0–100. This is not a virtualizer. Dynamic Type/text/layout can change measurements without rebuilding the API.

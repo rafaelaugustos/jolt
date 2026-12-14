@@ -7,13 +7,17 @@ import {
   motionBinding,
   type MotionSetup,
   pressBinding,
+  hoverBinding,
+  inViewBinding,
   type AnimateValue,
   type PressValue,
+  type HoverValue,
   type BindingOptions,
 } from '../frameworks/binding.js'
 export type {
   AnimateValue,
   PressValue,
+  HoverValue,
   BindingOptions,
   MotionSetup,
 } from '../frameworks/binding.js'
@@ -58,16 +62,40 @@ function pressDirective(options: BindingOptions) {
   }
 }
 
+function valueDirective<V>(
+  options: BindingOptions,
+  create: (
+    node: HTMLElement,
+    value: V | undefined,
+    options: BindingOptions,
+  ) => { update(value?: V): void; destroy(): void },
+) {
+  requireSolid1Binding('@rafaelaugusto/jolt/web/solid')
+  return (node: HTMLElement, value: Accessor<V | undefined>) => {
+    if (!getOwner()) throw new Error('Motion directives require a Solid owner.')
+    let live: ReturnType<typeof create> | undefined
+    onCleanup(() => live?.destroy())
+    createEffect(() => {
+      if (!live) live = create(node, value(), options)
+      else live.update(value())
+    })
+  }
+}
+
 export function createDirectives(options: BindingOptions = {}) {
   return {
     motion: motionDirective(options),
     animate: animateDirective(options),
     press: pressDirective(options),
+    hover: valueDirective<HoverValue>(options, hoverBinding),
+    inView: valueDirective<AnimateValue>(options, inViewBinding),
   }
 }
 export const motion = /* @__PURE__ */ motionDirective({})
 export const animate = /* @__PURE__ */ animateDirective({})
 export const press = /* @__PURE__ */ pressDirective({})
+export const hover = /* @__PURE__ */ valueDirective<HoverValue>({}, hoverBinding)
+export const inView = /* @__PURE__ */ valueDirective<AnimateValue>({}, inViewBinding)
 
 export type { PresenceOptions } from '../frameworks/binding.js'
 /** Use `show()` with Show and `use:presence` on one retained root. SSR reads only the boolean. */

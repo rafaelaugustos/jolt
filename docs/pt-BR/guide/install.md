@@ -138,6 +138,21 @@ Sem ele, essas opções lançam um erro que cita `fullEngine()`, antes de interr
 
 Uma chamada de `animate()` ocupa 18,5 KB gzip no iOS e 17,2 KB no Android, antes eram 30,2 KB, e o motor completo soma cerca de 9 KB. Os bundlers do NativeScript definem `__ANDROID__`, o que deixa o driver da outra plataforma fora do build. Um bundler que não o define mantém os dois drivers: 21,6 KB.
 
+`press()`, motion values e movimento ligado ao scroll também rodam sem o motor completo. As fixtures de tamanho em `benchmarks/size/fixtures` medem cada uso com `npm run size:check`, em KB gzip para iOS, Android e um build que mantém os dois drivers. Os adaptadores de framework alcançavam o código de todos os recursos pelos seus escopos de motion privados, e o módulo de valores por uma checagem de tipo, então um componente com um único press pagava por tudo:
+
+| Uso                                       | Fixture                |              Agora |              Antes |
+| ----------------------------------------- | ---------------------- | -----------------: | -----------------: |
+| `press(button, { scale: 0.96 })`          | `native-press`         | 20,4 / 19,4 / 23,9 | 20,4 / 19,4 / 23,8 |
+| `motionValue`, `springValue` e `bind`     | `native-values`        | 28,9 / 27,9 / 32,3 | 28,8 / 27,9 / 32,2 |
+| Uma barra de progresso com `scrollLinked` | `native-scroll`        | 33,5 / 32,6 / 37,0 | 33,5 / 32,6 / 36,9 |
+| `v-press` de `@rafaelaugusto/jolt/vue`    | `native-vue-press`     |               24,2 |               59,1 |
+| `useMotionValue` e `useBinding`           | `native-vue-values`    |               32,6 |               61,7 |
+| `useScrollValue` e `useBinding`           | `native-vue-scroll`    |               33,5 |               62,8 |
+| `usePress` de `@rafaelaugusto/jolt/react` | `native-react-press`   |               25,0 |               58,5 |
+| A action `press` do Svelte                | `native-svelte-press`  |               24,9 |               58,3 |
+| A diretiva `press` do Solid               | `native-solid-press`   |               25,0 |               58,5 |
+| `JoltPressDirective`                      | `native-angular-press` |               25,9 |               59,3 |
+
 ### Atualizando {#upgrading}
 
 Apps que usam camadas, `path`, a opção `haptic` ou propriedades de decoração acrescentam as duas linhas acima à inicialização, por exemplo em `app.ts`. Nada mais muda.

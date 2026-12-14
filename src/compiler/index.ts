@@ -10,6 +10,22 @@ export {
   type StateMotion,
 } from './web.js'
 export { compileVueMotion, type VueMotionOptions, type VueMotionResult } from './vue.js'
+export {
+  compileReactMotion,
+  compileSolidMotion,
+  type FrameworkMotionOptions,
+  type FrameworkMotionResult,
+} from './frameworks.js'
+export { compileSvelteMotion } from './svelte.js'
+export { compileAngularMotion } from './angular.js'
+export { compileModule, type ModuleOptions, type ModuleResult } from './module.js'
+export {
+  planElement,
+  type Declaration,
+  type ElementPlan,
+  type ElementMotionOptions,
+  type MotionKind,
+} from './element.js'
 export { nativeCurveTables, curveTableModule } from './native.js'
 export { curveTablesFor, sourceFiles, staticCallsIn } from './sources.js'
 export { compileCallSites, type CallSiteOptions, type CallSiteResult } from './calls.js'

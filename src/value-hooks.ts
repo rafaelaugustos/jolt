@@ -7,6 +7,8 @@ import type { SpringName } from './core/transition.js'
 
 export interface ValueHooks {
   is(target: unknown): target is MotionValue
+  /** The class every motion value and mapping extends. */
+  derived: Function
   animate(
     value: MotionValue,
     animation: number | readonly (number | null)[],
@@ -18,3 +20,9 @@ export interface ValueHooks {
 }
 
 export const valueHooks: { current?: ValueHooks } = {}
+
+/** Whether a value is a Jolt motion value or mapping; none exist until the value module loads. */
+export const isValue = (value: unknown) => {
+  const derived = valueHooks.current?.derived
+  return !!derived && value instanceof derived
+}

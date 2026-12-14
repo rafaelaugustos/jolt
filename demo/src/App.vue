@@ -5,6 +5,7 @@ import Assistant from './assistant/Assistant.vue'
 import Playground from './components/Playground.vue'
 import ImageLab from './components/ImageLab.vue'
 import DragLab from './components/DragLab.vue'
+import DragStartLab from './components/DragStartLab.vue'
 import DragValues from './components/DragValues.vue'
 import PredictionLab from './components/PredictionLab.vue'
 import PredictionSession from './components/PredictionSession.vue'
@@ -40,6 +41,7 @@ const launched = ref(false)
 const playground = ref(false)
 const imageLab = ref(false)
 const dragLab = ref(false)
+const dragStart = ref(false)
 const dragValues = ref(false)
 const predictionLab = ref(false)
 const predictionSession = ref(false)
@@ -79,6 +81,7 @@ onLaunch(() => {
   reportExport.value = launchArgument('report-export') !== undefined
   imageLab.value = launchArgument('image-lab') !== undefined
   dragLab.value = launchArgument('drag-lab') !== undefined
+  dragStart.value = launchArgument('drag-start') !== undefined
   dragValues.value = launchArgument('drag-values') !== undefined
   predictionLab.value = launchArgument('prediction-lab') !== undefined
   predictionSession.value = launchArgument('prediction-session') !== undefined
@@ -198,6 +201,7 @@ defineExpose({ assistant })
       <PlaybackLab v-else-if="launched && playbackLab" @back="backToPlayground" />
       <LayoutLab v-else-if="launched && layoutLab" @back="backToPlayground" />
       <DragLab v-else-if="launched && dragLab" @back="backToPlayground" />
+      <DragStartLab v-else-if="launched && dragStart" />
       <DragValues v-else-if="launched && dragValues" @back="backToPlayground" />
       <PredictionSession v-else-if="launched && predictionSession" />
       <PredictionLab v-else-if="launched && predictionLab" @back="backToPlayground" />

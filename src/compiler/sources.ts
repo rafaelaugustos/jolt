@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { extname, join } from 'node:path'
 import type { CurveTable } from '../core/curve-tables.js'
 import { nativeCurveTables } from './native.js'
-import { scriptStaticCalls } from './scan.js'
+import { scriptPresets, scriptStaticCalls } from './scan.js'
 import { vueStaticCalls } from './vue.js'
 
 const scripts = new Set(['.js', '.mjs', '.cjs', '.ts', '.mts', '.cts', '.jsx', '.tsx'])
@@ -13,6 +13,12 @@ export async function staticCallsIn(file: string, source: string) {
     return [...calls, ...scripts.flatMap(scriptStaticCalls)]
   }
   return scriptStaticCalls(source)
+}
+
+async function presetsIn(file: string, source: string) {
+  if (extname(file) !== '.vue') return scriptPresets(source)
+  const { scripts } = await vueStaticCalls(source, file)
+  return new Map(scripts.flatMap((script) => [...scriptPresets(script)]))
 }
 
 /** Source files under the folders, or the files themselves, skipping dependencies. */
@@ -42,18 +48,32 @@ export function sourceFiles(folders: readonly string[]) {
 /** Every curve table the static motion in these files needs. */
 export async function curveTablesFor(files: readonly string[]) {
   const tables = new Map<string, CurveTable>()
-  for (const file of files) {
-    const source = readFileSync(file, 'utf8')
-    if (
-      !source.includes('animate') &&
-      !source.includes('motion') &&
-      !/\b(enter|leave)=/.test(source)
+  const sources = files
+    .map((file) => ({ file, source: readFileSync(file, 'utf8') }))
+    .filter(
+      ({ source }) =>
+        source.includes('animate') ||
+        source.includes('motion') ||
+        source.includes('sequence') ||
+        source.includes('timeline') ||
+        /\b(enter|leave)=/.test(source),
     )
-      continue
+  const custom = new Map<string, unknown>()
+  const ambiguous = new Set<string>()
+  for (const { file, source } of sources) {
+    if (!source.includes('definePreset')) continue
+    for (const [name, preset] of await presetsIn(file, source)) {
+      const known = custom.get(name)
+      if (known !== undefined && JSON.stringify(known) !== JSON.stringify(preset))
+        ambiguous.add(name)
+      custom.set(name, preset)
+    }
+  }
+  for (const name of ambiguous) custom.delete(name)
+  for (const { file, source } of sources)
     for (const call of await staticCallsIn(file, source))
       try {
-        for (const table of nativeCurveTables(call)) tables.set(table[0], table)
+        for (const table of nativeCurveTables(call, custom)) tables.set(table[0], table)
       } catch {}
-  }
   return [...tables.values()]
 }

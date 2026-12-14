@@ -140,6 +140,8 @@ export function compileScrollPlan(
     Extract<ValueNodeDescription, { kind: 'drag' }>,
   ]
   if (drag.input !== input) unscrollable('the drag value must follow the pan input.')
+  if (drag.start === 'pointer')
+    unscrollable('a value that starts at the pointer needs a gesture executor.')
   if (pan.axis !== undefined && pan.axis !== drag.axis)
     unscrollable('the pan and the drag value must share one axis.')
   for (const [name, node] of values)
@@ -252,18 +254,24 @@ export function compileScrollPlan(
   if (!scrolled)
     unscrollable(`the pan target must follow "${value}" on ${drag.axis} unmapped.`)
   const events: ScrollEvent[] = Object.entries(interaction.events ?? {}).map(
-    ([name, event]) => ({
-      name,
-      crosses: resolve(event.crosses as Amount) as number,
-      direction: event.direction ?? 'any',
-      curve: curveOf(event.value, undefined, `events.${name}`),
-    }),
+    ([name, event]) => {
+      if (!('crosses' in event))
+        unscrollable(
+          `event "${name}" fires on ${event.on}, which needs a gesture executor.`,
+        )
+      return {
+        name,
+        crosses: resolve(event.crosses as Amount) as number,
+        direction: event.direction ?? 'any',
+        curve: curveOf(event.value, undefined, `events.${name}`),
+      }
+    },
   )
   return {
     input,
     target: pan.target,
     ...(pan.handle === undefined ? {} : { handle: pan.handle }),
-    axis: drag.axis,
+    axis: drag.axis!,
     value,
     range,
     initial,

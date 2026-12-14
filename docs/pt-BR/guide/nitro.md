@@ -72,6 +72,10 @@ watchEffect(() => {
 
 :::
 
+## Grafos de interação
+
+`nitroInteraction()` e os hooks `useNitroInteraction` para React e Vue executam um [grafo de interação declarativo](./interaction-graphs#nitro) em views NitroUI. Drags com encaixe, presses, linhas de deslizar para remover e folhas rodam nativamente no iOS e no Android a partir dos mesmos documentos do NativeScript, do SwiftUI e da Web; só os eventos declarados chamam o JavaScript.
+
 ## Kinetic Press
 
 O Kinetic Press é a mesma galeria em dois apps nativos. Na primeira tela, o Jolt monta a marca da editora. Sunsplice separa oito faixas de tinta, Undertow muda a escala de sete colunas e Night Bloom gira as pétalas de uma flor. Dá para pausar a obra, avançar para outra ou abrir as notas para suspender a reprodução. Nas notas, você também pode reduzir o movimento ou rever a abertura.

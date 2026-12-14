@@ -1,11 +1,11 @@
-import { toView } from '../animate.js'
-import { motionScope } from '../motion-scope.js'
+import { animate, toView } from '../animate.js'
+import { scopeOwnership } from '../scope-ownership.js'
 import { press } from '../press.js'
 import type { AnimateOptions, Keyframes, Target } from '../types.js'
 import type { PlaybackAnimation } from '../core/playback.js'
 import type { PresetName } from '../presets.js'
 import type { SpringName } from '../transition.js'
-import { isDerived } from '../motion-value.js'
+import { isValue } from '../value-hooks.js'
 
 export type AnimateValue =
   | PresetName
@@ -21,7 +21,7 @@ const split = <T>(
 
 function same(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true
-  if (isDerived(a) || isDerived(b)) return false
+  if (isValue(a) || isValue(b)) return false
   if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false
   if (Array.isArray(a) !== Array.isArray(b)) return false
   const keys = Object.keys(a)
@@ -38,7 +38,7 @@ function same(a: unknown, b: unknown): boolean {
 /** Shared native ownership; each framework only supplies mount/update/disposal. */
 export function animateBinding(target: Target, initial?: AnimateValue) {
   const view = toView(target),
-    scope = motionScope()
+    [scope, startOwned] = scopeOwnership()
   let value = initial,
     pending = initial !== undefined,
     destroyed = false
@@ -49,7 +49,10 @@ export function animateBinding(target: Target, initial?: AnimateValue) {
     if (value === undefined) {
       scope.reset()
       current = undefined
-    } else current = scope.animate(view, ...split<PresetName | Keyframes>(value))
+    } else {
+      const [animation, options] = split<PresetName | Keyframes>(value)
+      current = startOwned(() => animate(view, animation, options))
+    }
     return current
   }
   const loaded = () => {
@@ -94,7 +97,7 @@ export function animateBinding(target: Target, initial?: AnimateValue) {
 
 export function pressBinding(target: Target, initial?: PressValue) {
   const view = toView(target),
-    scope = motionScope()
+    [scope] = scopeOwnership()
   let destroyed = false,
     release: (() => void) | undefined
   const loaded = () => {

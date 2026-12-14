@@ -13,7 +13,7 @@ import { layout } from '@nativescript/core/utils/layout-helper'
 import { animate } from '../animate.js'
 import { asRoot, bind, motionValue } from '../motion-value.js'
 import { drag, type Drag } from '../drag.js'
-import { motionScope } from '../motion-scope.js'
+import { scopeOwnership } from '../scope-ownership.js'
 import { getDriver, setDriver } from '../driver/index.js'
 import { reducedMotion, timeScale } from '../config.js'
 import { DragInput } from '../drag-input.js'
@@ -199,7 +199,7 @@ export function motionTraceGraph(
     environment?: (event: TraceInput, graph: MotionTraceGraph) => void
   } = {},
 ): MotionTraceGraph {
-  const scope = motionScope()
+  const [scope] = scopeOwnership()
   let disposed = false
   const nodes = new Map<
     string,

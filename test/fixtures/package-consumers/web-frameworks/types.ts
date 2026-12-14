@@ -4,12 +4,17 @@ import {
   usePress,
   useMotion,
   usePresence,
+  useHover,
+  useInView,
   type MotionSetup,
   type AnimateValue,
+  type HoverValue,
 } from '@rafaelaugusto/jolt/web/react'
 import {
   animate,
   press,
+  hover,
+  inView,
   motion,
   createActions,
   createPresence as sveltePresence,
@@ -23,6 +28,8 @@ import {
   JoltPressDirective,
   JoltIfDirective,
   JoltMotionDirective,
+  JoltHoverDirective,
+  JoltInViewDirective,
 } from '@rafaelaugusto/jolt/web/angular'
 import { createWebRuntime, createPreset } from '@rafaelaugusto/jolt/web'
 import { replaySensor } from '@rafaelaugusto/jolt/web/testing'
@@ -38,14 +45,25 @@ function Component() {
   usePress(ref, { scale: 0.95 })
   useMotion(ref, setup)
   const retained = usePresence(ref, true, { enter: ['fadeIn', { duration: 300 }] })
+  useHover(ref, [{ scale: 1.05, y: -2 }, 'snappy'])
+  useInView(ref, ['zoomIn', { delay: 40 }])
   return { run, retained }
 }
+const lift: HoverValue = { y: -4 }
 const action: Action<HTMLElement, AnimateValue | undefined> = animate
 const button = document.createElement('button')
 const runtime = createWebRuntime(document)
 createActions({ runtime }).animate(button, declaration).update('fadeIn')
 createDirectives({ runtime }).animate(button, () => declaration)
 press(button).destroy()
+hover(button, lift).update([{ y: -6 }, { duration: 200 }])
+inView(button, 'fadeInUp').destroy()
+createDirectives({ runtime }).hover(button, () => lift)
+createDirectives({ runtime }).inView(button, () => 'fadeIn')
+const hovered = null as unknown as JoltHoverDirective
+hovered.joltHover = lift
+const entered = null as unknown as JoltInViewDirective
+entered.joltInView = ['zoomIn', 'snappy']
 const directive = null as unknown as JoltAnimateDirective
 directive.joltAnimate = declaration
 directive.joltRuntime = runtime

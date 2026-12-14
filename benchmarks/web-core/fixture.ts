@@ -1,8 +1,15 @@
 import { createWebRuntime, sequence } from '../../src/web/public.js'
 import { fullEngine } from '../../src/web/entries/engine.js'
-import { press } from '../../src/web/entries/press.js'
 import { withTimelineCues } from '../../src/web/entries/timeline.js'
-import { playbackProgress } from '../../src/web/entries/values.js'
+import {
+  bind,
+  motionValue,
+  playbackProgress,
+  springValue,
+} from '../../src/web/entries/values.js'
+import { scrollLinked } from '../../src/web/entries/scroll.js'
+import { press } from '../../src/web/entries/press.js'
+import { engineFor } from '../../src/web/engine.js'
 
 const stage = document.querySelector<HTMLElement>('#stage')!
 
@@ -42,9 +49,14 @@ const core = {
   createWebRuntime,
   sequence,
   fullEngine,
-  press,
   withTimelineCues,
   playbackProgress,
+  motionValue,
+  springValue,
+  bind,
+  scrollLinked,
+  press,
+  engineFor,
   targets,
   read,
   frame,

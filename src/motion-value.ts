@@ -2190,6 +2190,7 @@ export function scrollValue(
 
 valueHooks.current = {
   is: isMotionValue,
+  derived: Derived,
   animate: (value, animation, options) => asRoot(value).animate(animation, options),
   stop: (value, layer) => asRoot(value).stop(layer),
   set: (value, next) => asRoot(value).set(next),

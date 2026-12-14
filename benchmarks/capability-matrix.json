@@ -577,7 +577,12 @@
         "file": "src/compiler/index.ts",
         "exports": [
           "JoltWebpackPlugin",
+          "compileAngularMotion",
           "compileCallSites",
+          "compileModule",
+          "compileReactMotion",
+          "compileSolidMotion",
+          "compileSvelteMotion",
           "compileVueMotion",
           "curveTableModule",
           "curveTablesFor",
@@ -588,6 +593,7 @@
           "jolt",
           "nativeCurveTables",
           "parseLiteral",
+          "planElement",
           "planWebMotion",
           "sourceFiles",
           "staticCallsIn"
@@ -596,7 +602,13 @@
       {
         "entry": "./web/compiled",
         "file": "src/web/compiled.ts",
-        "exports": ["compiledRuntime", "inViewFallback", "play"]
+        "exports": [
+          "compiledRuntime",
+          "inViewFallback",
+          "play",
+          "scrollLinked",
+          "sequence"
+        ]
       },
       {
         "entry": "./web/audio",
@@ -628,14 +640,23 @@
       {
         "entry": "./web/react",
         "file": "src/web/react/index.ts",
-        "exports": ["useAnimate", "useMotion", "usePresence", "usePress"]
+        "exports": [
+          "useAnimate",
+          "useHover",
+          "useInView",
+          "useMotion",
+          "usePresence",
+          "usePress"
+        ]
       },
       {
         "entry": "./web/angular",
         "file": "src/web/angular/index.ts",
         "exports": [
           "JoltAnimateDirective",
+          "JoltHoverDirective",
           "JoltIfDirective",
+          "JoltInViewDirective",
           "JoltMotionDirective",
           "JoltPressDirective"
         ]
@@ -643,12 +664,28 @@
       {
         "entry": "./web/svelte",
         "file": "src/web/svelte/index.ts",
-        "exports": ["animate", "createActions", "createPresence", "motion", "press"]
+        "exports": [
+          "animate",
+          "createActions",
+          "createPresence",
+          "hover",
+          "inView",
+          "motion",
+          "press"
+        ]
       },
       {
         "entry": "./web/solid",
         "file": "src/web/solid/index.ts",
-        "exports": ["animate", "createDirectives", "createPresence", "motion", "press"]
+        "exports": [
+          "animate",
+          "createDirectives",
+          "createPresence",
+          "hover",
+          "inView",
+          "motion",
+          "press"
+        ]
       }
     ],
     "webRuntime": [
@@ -3017,14 +3054,16 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "interaction (web/interaction)",
-      "contract": "Available in 0.1.0-rc.24: declarative interaction graphs from a v1 motion document: pan and press inputs, drags with bounds, rubberband, snap, friction and dismiss release, follow springs, scalar programs and transform/opacity bindings run in one executor; only declared crossing and dismiss events call back. iOS and Android step the graph natively on the live spring clock; Web runs the same executor in the runtime frame loop with Pointer Events. Pinch, rotate and scroll inputs and non-transform bindings are refused; Android pan targets must be a GestureSurface.",
-      "issues": [636],
+      "contract": "Available in 0.1.0-rc.24: declarative interaction graphs from a v1 motion document: pan and press inputs, drags with bounds, rubberband, snap, friction and dismiss release, follow springs, scalar programs and transform/opacity bindings run in one executor; only declared crossing and dismiss events call back. iOS and Android step the graph natively on the live spring clock; Web runs the same executor in the runtime frame loop with Pointer Events. Source after 0.1.0-rc.27 (#671, program format 2): pinch, rotate and pointer inputs, start: 'pointer', release and settle events, app-set targets with to() and velocity continuity, graph inputs as gestureRelations endpoints, Web panFromPress and adjustable accessibility actions. Scroll inputs and non-transform bindings are refused; Android pan, pinch and rotate targets must be a GestureSurface.",
+      "issues": [636, 671],
       "evidence": [
         "src/interaction/index.ts",
         "src/core/interaction-graph.ts",
         "src/core/interaction-core.ts",
         "test/interaction-native.spec.ts",
-        "benchmarks/interaction-graph-tests/test_interaction_core.py"
+        "benchmarks/interaction-graph-tests/test_interaction_core.py",
+        "src/core/interaction-control.ts",
+        "benchmarks/interaction-program.md"
       ]
     },
     {
@@ -4125,12 +4164,13 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "interaction (interaction)",
-      "contract": "Available in 0.1.0-rc.24: declarative interaction graphs from a v1 motion document: pan and press inputs, drags with bounds, rubberband, snap, friction and dismiss release, follow springs, scalar programs and transform/opacity bindings run in one executor; only declared crossing and dismiss events call back. iOS and Android step the graph natively on the live spring clock; Web runs the same executor in the runtime frame loop with Pointer Events. Pinch, rotate and scroll inputs and non-transform bindings are refused; Android pan targets must be a GestureSurface.",
-      "issues": [636],
+      "contract": "Available in 0.1.0-rc.24: declarative interaction graphs from a v1 motion document: pan and press inputs, drags with bounds, rubberband, snap, friction and dismiss release, follow springs, scalar programs and transform/opacity bindings run in one executor; only declared crossing and dismiss events call back. iOS and Android step the graph natively on the live spring clock; Web runs the same executor in the runtime frame loop with Pointer Events. Source after 0.1.0-rc.27 (#671, program format 2): pinch, rotate and pointer inputs, start: 'pointer', release and settle events, app-set targets with to() and velocity continuity, graph inputs as gestureRelations endpoints, Web panFromPress and adjustable accessibility actions. Scroll inputs and non-transform bindings are refused; Android pan, pinch and rotate targets must be a GestureSurface.",
+      "issues": [636, 671],
       "evidence": [
         "src/web/entries/interaction.ts",
         "src/web/interaction-graph.ts",
-        "benchmarks/web-interaction-graphs/graphs.spec.ts"
+        "benchmarks/web-interaction-graphs/graphs.spec.ts",
+        "src/core/interaction-control.ts"
       ]
     },
     {
@@ -4866,6 +4906,30 @@
     },
     {
       "entry": "./web/compiled",
+      "symbol": "scrollLinked",
+      "nativeStatus": "platform-specific",
+      "webStatus": "published",
+      "counterpart": "scrollLinked() on the native scroll view",
+      "contract": "Plays a compiled static scrollLinked() on a ScrollTimeline with pixel ranges, or on the anchor's ViewTimeline with entry-crossing and exit-crossing ranges for element ranges, as the runtime's timeline path does. Browsers without those timelines load the runtime and link the original arguments. Disposing keeps the current pose, as the runtime does.",
+      "issues": [682],
+      "evidence": ["src/web/compiled.ts", "benchmarks/web-compile/scroll.spec.ts"]
+    },
+    {
+      "entry": "./web/compiled",
+      "symbol": "sequence",
+      "nativeStatus": "platform-specific",
+      "webStatus": "published",
+      "counterpart": "sequence() with registered curve tables",
+      "contract": "Plays a compiled static sequence() or timeline() with element.animate(), starting each step when the core would: after the previous step arrives, at an offset from it, together with it or at an absolute time. stop() cancels the steps that have not started and stops the rest.",
+      "issues": [682],
+      "evidence": [
+        "src/web/compiled.ts",
+        "benchmarks/web-compile/sequences.spec.ts",
+        "benchmarks/sequence-tables.ts"
+      ]
+    },
+    {
+      "entry": "./web/compiled",
       "symbol": "compiledRuntime",
       "nativeStatus": "platform-specific",
       "webStatus": "published",
@@ -4883,6 +4947,216 @@
       "contract": "Plays in-view entrances where animation-timeline: view() is missing; loaded with a dynamic import only there.",
       "issues": [633, 634],
       "evidence": ["src/web/compiled.ts", "benchmarks/web-compile/compile.spec.ts"]
+    },
+    {
+      "entry": "./web/react",
+      "symbol": "useHover",
+      "nativeStatus": "browser-only",
+      "webStatus": "published",
+      "counterpart": "./web/react",
+      "contract": "In the source of the next release, not yet published. Web-only adapter binding: hover animates its own layer on (hover: hover) pointers and yields the properties press feedback sets while pressed; in view follows a ViewTimeline from entry 0% to cover 30%, or plays once when an element below the fold scrolls in. The Vite and webpack plugins compile literal values to CSS.",
+      "issues": [682],
+      "evidence": [
+        "src/web/react/index.ts",
+        "src/web/frameworks/binding.ts",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/web-frameworks.md"
+      ]
+    },
+    {
+      "entry": "./web/react",
+      "symbol": "useInView",
+      "nativeStatus": "browser-only",
+      "webStatus": "published",
+      "counterpart": "./web/react",
+      "contract": "In the source of the next release, not yet published. Web-only adapter binding: hover animates its own layer on (hover: hover) pointers and yields the properties press feedback sets while pressed; in view follows a ViewTimeline from entry 0% to cover 30%, or plays once when an element below the fold scrolls in. The Vite and webpack plugins compile literal values to CSS.",
+      "issues": [682],
+      "evidence": [
+        "src/web/react/index.ts",
+        "src/web/frameworks/binding.ts",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/web-frameworks.md"
+      ]
+    },
+    {
+      "entry": "./web/svelte",
+      "symbol": "hover",
+      "nativeStatus": "browser-only",
+      "webStatus": "published",
+      "counterpart": "./web/svelte",
+      "contract": "In the source of the next release, not yet published. Web-only adapter binding: hover animates its own layer on (hover: hover) pointers and yields the properties press feedback sets while pressed; in view follows a ViewTimeline from entry 0% to cover 30%, or plays once when an element below the fold scrolls in. The Vite and webpack plugins compile literal values to CSS.",
+      "issues": [682],
+      "evidence": [
+        "src/web/svelte/index.ts",
+        "src/web/frameworks/binding.ts",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/web-frameworks.md"
+      ]
+    },
+    {
+      "entry": "./web/svelte",
+      "symbol": "inView",
+      "nativeStatus": "browser-only",
+      "webStatus": "published",
+      "counterpart": "./web/svelte",
+      "contract": "In the source of the next release, not yet published. Web-only adapter binding: hover animates its own layer on (hover: hover) pointers and yields the properties press feedback sets while pressed; in view follows a ViewTimeline from entry 0% to cover 30%, or plays once when an element below the fold scrolls in. The Vite and webpack plugins compile literal values to CSS.",
+      "issues": [682],
+      "evidence": [
+        "src/web/svelte/index.ts",
+        "src/web/frameworks/binding.ts",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/web-frameworks.md"
+      ]
+    },
+    {
+      "entry": "./web/solid",
+      "symbol": "hover",
+      "nativeStatus": "browser-only",
+      "webStatus": "published",
+      "counterpart": "./web/solid",
+      "contract": "In the source of the next release, not yet published. Web-only adapter binding: hover animates its own layer on (hover: hover) pointers and yields the properties press feedback sets while pressed; in view follows a ViewTimeline from entry 0% to cover 30%, or plays once when an element below the fold scrolls in. The Vite and webpack plugins compile literal values to CSS.",
+      "issues": [682],
+      "evidence": [
+        "src/web/solid/index.ts",
+        "src/web/frameworks/binding.ts",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/web-frameworks.md"
+      ]
+    },
+    {
+      "entry": "./web/solid",
+      "symbol": "inView",
+      "nativeStatus": "browser-only",
+      "webStatus": "published",
+      "counterpart": "./web/solid",
+      "contract": "In the source of the next release, not yet published. Web-only adapter binding: hover animates its own layer on (hover: hover) pointers and yields the properties press feedback sets while pressed; in view follows a ViewTimeline from entry 0% to cover 30%, or plays once when an element below the fold scrolls in. The Vite and webpack plugins compile literal values to CSS.",
+      "issues": [682],
+      "evidence": [
+        "src/web/solid/index.ts",
+        "src/web/frameworks/binding.ts",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/web-frameworks.md"
+      ]
+    },
+    {
+      "entry": "./web/angular",
+      "symbol": "JoltHoverDirective",
+      "nativeStatus": "browser-only",
+      "webStatus": "published",
+      "counterpart": "./web/angular",
+      "contract": "In the source of the next release, not yet published. Web-only adapter binding: hover animates its own layer on (hover: hover) pointers and yields the properties press feedback sets while pressed; in view follows a ViewTimeline from entry 0% to cover 30%, or plays once when an element below the fold scrolls in. The Vite and webpack plugins compile literal values to CSS.",
+      "issues": [682],
+      "evidence": [
+        "src/web/angular/index.ts",
+        "src/web/frameworks/binding.ts",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/web-frameworks.md"
+      ]
+    },
+    {
+      "entry": "./web/angular",
+      "symbol": "JoltInViewDirective",
+      "nativeStatus": "browser-only",
+      "webStatus": "published",
+      "counterpart": "./web/angular",
+      "contract": "In the source of the next release, not yet published. Web-only adapter binding: hover animates its own layer on (hover: hover) pointers and yields the properties press feedback sets while pressed; in view follows a ViewTimeline from entry 0% to cover 30%, or plays once when an element below the fold scrolls in. The Vite and webpack plugins compile literal values to CSS.",
+      "issues": [682],
+      "evidence": [
+        "src/web/angular/index.ts",
+        "src/web/frameworks/binding.ts",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/web-frameworks.md"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "compileAngularMotion",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "same function",
+      "contract": "In the source of the next release, not yet published. Build-time API (Node): runs in Vite or webpack, not in the app. Compiles the React, Solid, Svelte and Angular bindings with literal values to CSS, as v-motion is.",
+      "issues": [682],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-frameworks.spec.mjs",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/compile.md"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "compileModule",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "same function",
+      "contract": "In the source of the next release, not yet published. Build-time API (Node): runs in Vite or webpack, not in the app. Compiles the React, Solid, Svelte and Angular bindings with literal values to CSS, as v-motion is.",
+      "issues": [682],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-frameworks.spec.mjs",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/compile.md"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "compileReactMotion",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "same function",
+      "contract": "In the source of the next release, not yet published. Build-time API (Node): runs in Vite or webpack, not in the app. Compiles the React, Solid, Svelte and Angular bindings with literal values to CSS, as v-motion is.",
+      "issues": [682],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-frameworks.spec.mjs",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/compile.md"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "compileSolidMotion",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "same function",
+      "contract": "In the source of the next release, not yet published. Build-time API (Node): runs in Vite or webpack, not in the app. Compiles the React, Solid, Svelte and Angular bindings with literal values to CSS, as v-motion is.",
+      "issues": [682],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-frameworks.spec.mjs",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/compile.md"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "compileSvelteMotion",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "same function",
+      "contract": "In the source of the next release, not yet published. Build-time API (Node): runs in Vite or webpack, not in the app. Compiles the React, Solid, Svelte and Angular bindings with literal values to CSS, as v-motion is.",
+      "issues": [682],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-frameworks.spec.mjs",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/compile.md"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "planElement",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "same function",
+      "contract": "In the source of the next release, not yet published. Build-time API (Node): runs in Vite or webpack, not in the app. Compiles the React, Solid, Svelte and Angular bindings with literal values to CSS, as v-motion is.",
+      "issues": [682],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-frameworks.spec.mjs",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/compile.md"
+      ]
     }
   ],
   "contracts": [
@@ -5290,6 +5564,25 @@
         "benchmarks/nitro/PlaybackUITests.swift",
         "benchmarks/web-runtime/runtime.spec.ts",
         "docs/guide/nitro.md"
+      ]
+    },
+    {
+      "id": "interaction-graph-ports",
+      "issues": [636],
+      "status": "local-unpublished",
+      "limit": "SwiftUI (iOS 17+, macOS 14+) compiles v1 interaction documents with a Swift port of compileInteraction, checked against fixtures generated by the TypeScript compiler and executor, and steps them in the C executor of the iOS plugin. NitroUI compiles in JavaScript once and runs the same C executor on iOS and the same Java executor on Android; the executor sources are byte-identical copies kept by scripts/sync-interaction-executors.mjs. Input adapters differ: SwiftUI follows the Web activation rules with SwiftUI drag velocity; NitroUI follows the NativeScript pan sessions. Both run program format 2 and feed pan and press inputs only: they reject pinch, rotate and pointer-start graphs and do not expose app-set targets. NitroUI has no layout callback, reads the system reduced-motion setting on attach, update and play, and on Android takes touches through View.OnTouchListener. Recordings come from simulators, an emulator and this Mac.",
+      "evidence": [
+        "packages/swiftui/Sources/JoltCore/InteractionGraph.swift",
+        "packages/swiftui/Sources/JoltSwiftUI/JoltInteractionGraph.swift",
+        "packages/swiftui/Tests/JoltCoreTests/InteractionGraphTests.swift",
+        "packages/swiftui/Tests/JoltSwiftUITests/InteractionGraphTests.swift",
+        "packages/nitro/src/interaction.ts",
+        "packages/nitro/ios/HybridJoltInteraction.swift",
+        "packages/nitro/android/src/main/java/com/margelo/nitro/joltmotion/HybridJoltInteraction.kt",
+        "test/nitro-interaction.spec.ts",
+        "test/interaction-executor-copies.spec.mjs",
+        "benchmarks/nitro/graphs/GraphsUITests.swift",
+        "docs/guide/interaction-graphs.md"
       ]
     },
     {

@@ -72,10 +72,10 @@ function coreHost(core: CoreState): ScrollSheetHost {
         observers.set(root, observer)
       }
   }
-  core.release = (target) => {
+  core.releases.add((target) => {
     for (const resource of [...(interactions.get(target)?.keys() ?? [])])
       resource.dispose()
-  }
+  })
   return {
     identity: core,
     document,

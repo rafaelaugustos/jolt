@@ -10,8 +10,8 @@ import {
   type OnChanges,
   type OnDestroy,
 } from '@angular/core'
-import { toView } from '../animate.js'
-import { motionScope } from '../motion-scope.js'
+import { animate, toView } from '../animate.js'
+import { scopeOwnership } from '../scope-ownership.js'
 import { getPreset } from '../presets.js'
 import type { PresetName } from '../presets.js'
 import {
@@ -63,7 +63,8 @@ export class JoltIfDirective implements OnChanges, OnDestroy {
   @Input() joltIfLeave: AnimateValue = 'fadeOut'
   private readonly template = inject(TemplateRef<unknown>)
   private readonly container = inject(ViewContainerRef)
-  private readonly scope = motionScope()
+  private readonly owned = scopeOwnership()
+  private readonly scope = this.owned[0]
   private view?: EmbeddedViewRef<unknown>
   private root?: Target
   private epoch = 0
@@ -124,7 +125,9 @@ export class JoltIfDirective implements OnChanges, OnDestroy {
         ]),
       ) as Keyframes
     }
-    return this.scope.animate(this.root!, frames, options ?? preset?.transition)
+    const root = this.root!
+    const [, startOwned] = this.owned
+    return startOwned(() => animate(root, frames, options ?? preset?.transition))
   }
   ngOnDestroy() {
     this.destroyed = true

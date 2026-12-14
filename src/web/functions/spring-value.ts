@@ -1,8 +1,8 @@
 import type { WebMotion } from '../context.js'
-import { call, use } from '../engine.js'
-import { springValue as springValueInSpringValue } from '../features/spring-value.js'
+import { createSpringValue } from '../motion-values.js'
 import type { WebSpringOptions, WebSpringValue } from '../spring-value.js'
 import type { WebReadableValue } from '../value.js'
+import { valueFeature } from '../value-host.js'
 
 export function springValue(
   motion: WebMotion,
@@ -10,5 +10,11 @@ export function springValue(
   options?: WebSpringOptions,
 ): WebSpringValue
 export function springValue(motion: WebMotion, ...args: unknown[]) {
-  return use(motion, (runtime) => call(springValueInSpringValue, runtime, args))
+  return valueFeature(motion, (values) =>
+    createSpringValue(
+      values,
+      args[0] as WebReadableValue,
+      args[1] as WebSpringOptions | undefined,
+    ),
+  )
 }

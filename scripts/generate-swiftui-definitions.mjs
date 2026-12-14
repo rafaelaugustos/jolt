@@ -972,3 +972,417 @@ if (process.argv.includes('--check')) {
   if (readFileSync(svgFile, 'utf8') !== svgData)
     throw Error('Swift SVG fixtures are stale.')
 } else writeFileSync(svgFile, svgData)
+
+// Interaction graphs: the Swift compiler packs the same program as compileInteraction, and the
+// C executor SwiftUI links steps the same frames as the TypeScript one.
+const { compileInteraction } = await import('../dist/core/interaction-graph.js')
+const { InteractionCore } = await import('../dist/core/interaction-core.js')
+const description = (name) =>
+  readFileSync(
+    new URL(`../test/fixtures/descriptions/${name}.json`, import.meta.url),
+    'utf8',
+  )
+const mixed = {
+  version: 1,
+  parameters: { width: 200, lift: null },
+  curves: {
+    lift: { stiffness: 300, damping: 18 },
+    soft: { duration: 700, bounce: -0.3 },
+  },
+  interactions: {
+    panel: {
+      inputs: {
+        drag: { kind: 'pan', target: 'panel', handle: 'grip', axis: 'both' },
+        1: { kind: 'press', target: 'knob' },
+      },
+      values: {
+        tilt: {
+          kind: 'program',
+          inputs: ['x', 'drag.velocityX', 'raised'],
+          program: [
+            { op: 'input', a: 0 },
+            { op: 'input', a: 1 },
+            { op: 'constant', value: 0.05 },
+            { op: 'mul', a: 0, b: 2 },
+            { op: 'map', a: 3, input: [10, -10], output: [-15, 15] },
+            { op: 'velocity', a: 0 },
+            { op: 'clamp', a: 5, b: 2, maximum: 400 },
+            { op: 'sub', a: 4, b: 6 },
+            { op: 'sin', a: 7 },
+            { op: 'input', a: 2 },
+            { op: 'add', a: 8, b: 9 },
+          ],
+        },
+        x: {
+          kind: 'drag',
+          input: 'drag',
+          axis: 'x',
+          initial: 40,
+          bounds: [{ param: 'width', scale: -1 }, { param: 'width' }],
+          rubberband: 0.4,
+          release: {
+            snap: [0],
+            friction: 0.995,
+            spring: 'soft',
+            dismiss: {
+              to: [
+                { param: 'width', scale: -2 },
+                { param: 'width', scale: 2 },
+              ],
+              velocity: 900,
+              event: 'away',
+            },
+          },
+        },
+        y: { kind: 'drag', input: 'drag', axis: 'y', bounds: [-80, 80] },
+        raised: { kind: 'spring', follow: '1.pressed', spring: 'lift' },
+        lifted: {
+          kind: 'spring',
+          follow: 'drag.active',
+          spring: { duration: 300, bounce: 0.5 },
+          initial: { param: 'lift', offset: 1, max: 2 },
+        },
+      },
+      bindings: [
+        { target: 'panel', property: 'x', value: 'x' },
+        { target: 'panel', property: 'y', value: 'y' },
+        {
+          target: 'panel',
+          property: 'scale',
+          value: 'lifted',
+          map: { input: [0, 1], output: [1, 1.08] },
+        },
+        { target: 'panel', property: 'rotate', value: 'tilt' },
+        {
+          target: 'shade',
+          property: 'opacity',
+          value: 'y',
+          map: { input: [-80, 0, 80], output: [0, 1, 0], clamp: false },
+        },
+        { target: 'knob', property: 'rotateX', value: 'raised' },
+      ],
+      events: {
+        left: { value: 'x', crosses: { param: 'width', scale: -0.5 }, direction: 'any' },
+        lifted: { value: 'lifted', crosses: 0.5, direction: 'up' },
+      },
+    },
+  },
+}
+const mixedText = JSON.stringify(mixed)
+const variant = (edit) => {
+  const document = structuredClone(mixed)
+  edit(document, document.interactions.panel)
+  return JSON.stringify(document)
+}
+const compileCases = [
+  ['drag-snap', 'card', { width: 300 }],
+  ['drag-snap', 'card', { width: 120.5 }],
+  ['press', 'button', {}],
+  ['press', 'button', { pressScale: 0.8 }],
+  ['bottom-sheet', 'sheet', { height: 640 }],
+  ['bottom-sheet', 'sheet', { height: 420, backdropOpacity: 0.7 }],
+  ['swipe-dismiss', 'row', { width: 360 }],
+  ['tabs', 'tabs', { width: 320, tabWidth: 80 }],
+  ['cropper', 'cropper', { width: 300, height: 200 }],
+  ['divider', 'compare', { width: 280 }],
+].map(([name, interaction, parameters]) => ({
+  document: description(name),
+  interaction,
+  parameters,
+  timeScale: 1,
+}))
+compileCases.push(
+  { document: mixedText, interaction: 'panel', parameters: { lift: 0.5 }, timeScale: 1 },
+  {
+    document: mixedText,
+    interaction: 'panel',
+    parameters: { lift: 3, width: 90 },
+    timeScale: 2.5,
+  },
+  {
+    document: description('bottom-sheet'),
+    interaction: 'sheet',
+    parameters: { height: 500 },
+    timeScale: 0.5,
+  },
+)
+const rejected = [
+  { document: description('drag-snap'), interaction: 'card', parameters: {} },
+  {
+    document: description('drag-snap'),
+    interaction: 'missing',
+    parameters: { width: 1 },
+  },
+  { document: mixedText, interaction: 'panel', parameters: {} },
+  ...[
+    (d, p) => (p.inputs.wheel = { kind: 'scroll', source: 'panel' }),
+    (d, p) => (p.events.done = { value: 'x', on: 'settle', crosses: 0 }),
+    (d, p) => (p.events.done = { value: 'lifted', on: 'release' }),
+    (d, p) => (p.events.done = { value: 'x', on: 'rest' }),
+    (d, p) => (p.values.x.start = 'finger'),
+    (d, p) => (p.values.raised.spring = { stiffness: 200, ease: 'easeOut' }),
+    (d, p) => (p.values.raised.spring = { type: 'tween', duration: 200 }),
+    (d, p) => (p.values.raised.spring = 'missing'),
+    (d, p) => (p.values.y.bounds = [80, -80]),
+    (d, p) => (p.values.x.release.dismiss = { to: 0, velocity: 1, event: 'away' }),
+    (d, p) => (p.values.x.release.dismiss = { to: 500, event: 'away' }),
+    (d, p) => (p.values.raised.follow = 'tilt') && (p.values.tilt.inputs[2] = 'raised'),
+    (d, p) => (p.values.tilt.inputs = ['x', 'drag.scale', 'raised']),
+    (d, p) => (p.values.tilt.program[3] = { op: 'mul', a: 0, b: 7 }),
+    (d, p) => (p.values.tilt.program[4].input = [0, 0]),
+    (d, p) => (p.values.y.input = '1'),
+    (d, p) => (p.values.y.rubberband = 2),
+    (d, p) => (p.values.y.axis = 'x'),
+    (d, p) => (p.bindings[0].property = 'width'),
+    (d, p) => (p.bindings[0].property = 'backgroundColor'),
+    (d, p) => (p.bindings[4].map.input = [80, 0, -80]),
+    (d, p) => (p.events.left.direction = 'sideways'),
+    (d, p) => (p.events.left.crosses = { param: 'height' }),
+    (d, p) => (p.bindings = []),
+    (d, p) =>
+      (p.values.drag = {
+        kind: 'program',
+        inputs: ['x'],
+        program: [{ op: 'input', a: 0 }],
+      }),
+    (d) => (d.version = 2),
+    (d) => (d.extra = {}),
+    (d) => (d.parameters.width = 'wide'),
+    (d) => (d.curves.smooth = { stiffness: 100 }),
+  ].map((edit) => ({
+    document: variant(edit),
+    interaction: 'panel',
+    parameters: { lift: 0.5 },
+  })),
+]
+for (const item of rejected) {
+  let failed = false
+  try {
+    compileInteraction(JSON.parse(item.document), item.interaction, {
+      parameters: item.parameters,
+      platform: 'ios',
+    })
+  } catch {
+    failed = true
+  }
+  if (!failed) throw Error(`Rejected interaction fixture compiles: ${item.document}`)
+}
+const drag = (steps, { dx = 0, dy = 0, speed = 0, frame = 1 / 60 } = {}) => [
+  'c 0 1 0',
+  'b 0',
+  ...Array.from({ length: steps }, () => [
+    `m 0 ${dx} ${dy} ${dx ? speed : 0} ${dy ? speed : 0}`,
+    `s ${frame}`,
+  ]).flat(),
+]
+const settle = (frames = 240, frame = 1 / 60) => Array(frames).fill(`s ${frame}`)
+const twoFingers = (kind, steps, amount, speed) => [
+  `c ${kind === 'n' ? 1 : 2} 1 0`,
+  `b ${kind === 'n' ? 1 : 2}`,
+  ...Array.from({ length: steps }, () => [
+    `${kind} ${kind === 'n' ? 1 : 2} ${amount} ${speed}`,
+    's 0.016666666666666666',
+  ]).flat(),
+]
+const sessions = [
+  {
+    document: description('drag-snap'),
+    interaction: 'card',
+    parameters: { width: 300 },
+    commands: [
+      ...drag(30, { dx: 6, speed: 360 }),
+      'e 0 900 0 0',
+      ...settle(),
+      ...drag(10, { dx: -12, speed: -720, frame: 1 / 120 }),
+      'e 0 -2400 0 0',
+      ...settle(6),
+      'c 0 1 0',
+      's 0.016666666666666666',
+      'c 0 0 0',
+      ...settle(),
+      ...drag(8, { dx: 20 }),
+      'e 0 1500 0 1',
+      ...settle(),
+      'r 1',
+      ...drag(4, { dx: 50 }),
+      'e 0 0 0 0',
+      ...settle(3),
+    ],
+  },
+  {
+    document: description('press'),
+    interaction: 'button',
+    parameters: {},
+    commands: ['p 0 1', ...settle(12), 'p 0 0', ...settle(4), 'p 0 1', 'x', ...settle()],
+  },
+  {
+    document: description('bottom-sheet'),
+    interaction: 'sheet',
+    parameters: { height: 640 },
+    commands: [
+      ...drag(11, { dy: -30, speed: -1500 }),
+      'e 0 0 -1500 0',
+      ...settle(),
+      ...drag(25, { dy: 22, speed: 900 }),
+      'e 0 0 900 0',
+      ...settle(),
+      ...drag(5, { dy: -40 }),
+      'x',
+      ...settle(),
+    ],
+  },
+  {
+    document: description('swipe-dismiss'),
+    interaction: 'row',
+    parameters: { width: 360 },
+    commands: [
+      ...drag(12, { dx: -4, speed: -240 }),
+      'e 0 -240 0 0',
+      ...settle(),
+      ...drag(8, { dx: 9, speed: 1100, frame: 1 / 120 }),
+      'e 0 1100 0 0',
+      ...settle(),
+    ],
+  },
+  {
+    document: mixedText,
+    interaction: 'panel',
+    parameters: { lift: 0.25 },
+    commands: [
+      'p 1 1',
+      ...drag(14, { dx: -9, speed: -1200 }),
+      'e 0 -1200 0 0',
+      ...settle(30),
+      'p 1 0',
+      ...drag(6, { dy: 30, speed: 500 }),
+      'e 0 0 500 0',
+      ...settle(),
+    ],
+  },
+  {
+    document: description('tabs'),
+    interaction: 'tabs',
+    parameters: { width: 320, tabWidth: 80 },
+    commands: [
+      't 0 -320 NaN 1',
+      ...settle(20),
+      't 0 -640 NaN 1',
+      ...settle(),
+      ...drag(10, { dx: 18, speed: 900 }),
+      'e 0 900 0 0',
+      ...settle(12),
+      ...drag(6, { dx: -10, speed: -300 }),
+      'e 0 -300 0 1',
+      ...settle(),
+      't 0 -960 0 0',
+      ...settle(4),
+    ],
+  },
+  {
+    document: description('cropper'),
+    interaction: 'cropper',
+    parameters: { width: 300, height: 200 },
+    commands: [
+      ...twoFingers('n', 12, 1.06, 2.4),
+      'e 1 0.4 0 0',
+      ...settle(60),
+      ...twoFingers('o', 10, 8, 300),
+      'e 2 300 0 0',
+      ...settle(),
+      ...drag(8, { dx: 12, dy: -6, speed: 400 }),
+      'e 0 400 -200 0',
+      ...settle(),
+      ...twoFingers('n', 6, 0.9, -1.2),
+      'x',
+      ...settle(),
+    ],
+  },
+  {
+    document: description('divider'),
+    interaction: 'compare',
+    parameters: { width: 280 },
+    commands: [
+      'l 0 60 20',
+      'c 0 1 0',
+      ...settle(10),
+      'l 0 64 20',
+      'b 0',
+      'm 0 4 0 120 0',
+      's 0.016666666666666666',
+      'l 0 90 20',
+      'm 0 26 0 600 0',
+      's 0.016666666666666666',
+      'e 0 600 0 0',
+      ...settle(),
+      'l 0 200 20',
+      'c 0 1 0',
+      ...settle(6),
+      'c 0 0 1',
+      ...settle(),
+    ],
+  },
+].map((session) => {
+  const { packed } = compileInteraction(
+    JSON.parse(session.document),
+    session.interaction,
+    {
+      parameters: session.parameters,
+    },
+  )
+  const core = new InteractionCore(packed)
+  const frames = [],
+    events = []
+  const drain = () => {
+    const queued = core.drain()
+    for (let i = 0; i + 1 < queued.length; i += 2)
+      events.push({ frame: core.frames, event: queued[i], value: queued[i + 1] })
+  }
+  for (const command of session.commands) {
+    const [kind, ...rest] = command.split(' ')
+    const n = rest.map(Number)
+    if (kind === 'c') core.contact(n[0], n[1] !== 0, n[2] !== 0)
+    else if (kind === 'l') core.locate(n[0], n[1], n[2])
+    else if (kind === 'n') core.pinch(n[0], n[1], n[2])
+    else if (kind === 'o') core.rotate(n[0], n[1], n[2])
+    else if (kind === 't') core.to(n[0], n[1], n[2], n[3] !== 0)
+    else if (kind === 'b') core.begin(n[0])
+    else if (kind === 'm') core.move(n[0], n[1], n[2], n[3], n[4])
+    else if (kind === 'e') core.end(n[0], n[1], n[2], n[3] !== 0)
+    else if (kind === 'p') core.press(n[0], n[1] !== 0)
+    else if (kind === 'x') core.cancel()
+    else if (kind === 'r') core.setReduced(n[0] !== 0)
+    else if (kind === 's') {
+      const moving = core.step(n[0])
+      if (core.frames % 8 === 0 || moving !== frames.at(-1)?.moving)
+        frames.push({
+          frame: core.frames,
+          moving,
+          values: Array.from({ length: core.nodeCount }, (_, i) => core.value(i)),
+          velocities: Array.from({ length: core.nodeCount }, (_, i) => core.velocity(i)),
+        })
+    }
+    drain()
+  }
+  return { ...session, frames, events }
+})
+const graphFile = new URL(
+  '../packages/swiftui/Tests/JoltCoreTests/Fixtures/interaction-graphs.json',
+  import.meta.url,
+)
+const graphData =
+  JSON.stringify({
+    compiled: compileCases.map((item) => {
+      const compiled = compileInteraction(JSON.parse(item.document), item.interaction, {
+        parameters: item.parameters,
+        platform: 'ios',
+        timeScale: item.timeScale,
+      })
+      return { ...item, compiled }
+    }),
+    rejected,
+    sessions,
+  }) + '\n'
+if (process.argv.includes('--check')) {
+  if (readFileSync(graphFile, 'utf8') !== graphData)
+    throw Error('Swift interaction graph fixtures are stale.')
+} else writeFileSync(graphFile, graphData)

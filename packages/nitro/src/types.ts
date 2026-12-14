@@ -39,3 +39,38 @@ export interface NitroMotion {
   resume(): void
   dispose(): void
 }
+
+/** A portable motion document: the `MotionDocument` of `@rafaelaugusto/jolt`. */
+export interface NitroMotionDocument {
+  readonly version: 1
+  readonly parameters?: Readonly<Record<string, number | null>>
+  readonly curves?: Readonly<Record<string, unknown>>
+  readonly motions?: Readonly<Record<string, unknown>>
+  readonly sequences?: Readonly<Record<string, unknown>>
+  readonly interactions?: Readonly<Record<string, unknown>>
+}
+export interface NitroInteractionOptions {
+  /** Values for the document's parameters, such as measured sizes. */
+  parameters?: Readonly<Record<string, number>>
+  /** Handlers for declared events. They are the only calls the interaction makes into JavaScript. */
+  on?: Readonly<Record<string, (value: number) => void>>
+  /** `user` reads the system setting when the interaction attaches, updates or plays. */
+  reducedMotion?: 'user' | 'always' | 'never'
+}
+export interface NitroInteraction {
+  /** The current value of a named value or `input.channel`, read from the native executor. */
+  value(name: string): number
+  /** Frames the native executor has stepped. */
+  readonly frames: number
+  /** Events delivered to JavaScript. */
+  readonly events: number
+  readonly paused: boolean
+  readonly disposed: boolean
+  /** Resolve the parameters again, keeping each dragged value where it is. */
+  update(parameters: Readonly<Record<string, number>>): void
+  /** End every contact: drags return to their starting stop without velocity. */
+  cancel(): void
+  pause(): void
+  play(): void
+  dispose(): void
+}

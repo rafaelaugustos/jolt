@@ -207,4 +207,181 @@ motion.animate(card, { x: 100 })
       'move.js:3 motion.animate() keeps the core: "x" starts from the element\'s current value.',
     ])
   })
+
+  it('compiles sequences of static steps with their positions and arrivals', () => {
+    const result = compileCallSites(
+      `import { createWebRuntime, sequence } from '@rafaelaugusto/jolt/web'
+const motion = createWebRuntime(document)
+export const intro = (logo, rows, badge) =>
+  sequence(motion, [
+    [logo, 'popIn'],
+    [rows, 'fadeInUp', { stagger: 40, at: '-100' }],
+    [badge, { opacity: [0, 1] }, { duration: 200, at: '<' }],
+    [logo, { scale: [1, 1.1, 1] }, { duration: 300, at: 900 },],
+  ])
+`,
+      'intro.js',
+    )
+    expect(result.warnings).toEqual([])
+    expect(result.compiled).toBe(4)
+    expect(result.code).toContain(
+      'import { play as __joltPlay, compiledRuntime as __joltRuntime, sequence as __joltSequence } from "@rafaelaugusto/jolt/web/compiled"',
+    )
+    expect(result.code).not.toContain("from '@rafaelaugusto/jolt/web'")
+    expect(result.code).toContain(
+      '__joltSequence(motion, [[logo, __joltMotion0], [rows, __joltMotion1, {"offset":-100}], [badge, __joltMotion2, "<"], [logo, __joltMotion3, 900]])',
+    )
+    const motions = [...result.code.matchAll(/const __joltMotion\d+ = (.*)/g)].map(
+      (match) => JSON.parse(match[1]),
+    )
+    for (const motion of motions) {
+      expect(motion.arrival).toHaveLength(2)
+      expect(motion.arrival[0]).toBeGreaterThan(0)
+    }
+    expect(motions[1].stagger).toEqual({ each: 40, from: 'first' })
+    expect(motions[2].arrival).toEqual([200, 200])
+  })
+
+  it('keeps the core for sequences with callbacks or computed steps', () => {
+    for (const step of [
+      '() => motion.animate(card, "fadeIn")',
+      '[card, preset]',
+      'steps',
+    ])
+      expect(
+        compileCallSites(
+          `import { createWebRuntime, sequence } from '@rafaelaugusto/jolt/web'
+const motion = createWebRuntime(document)
+sequence(motion, [[logo, 'popIn'], ${step}])
+`,
+          'steps.js',
+        ),
+        step,
+      ).toBeUndefined()
+    const invalid = compileCallSites(
+      `import { createWebRuntime, sequence } from '@rafaelaugusto/jolt/web'
+const motion = createWebRuntime(document)
+sequence(motion, [[logo, 'popIn', { at: 'soon' }]])
+`,
+      'at.js',
+    )
+    expect(invalid.compiled).toBe(0)
+    expect(invalid.warnings[0]).toMatch(/^at\.js:3 sequence\(motion\) keeps the core: /)
+  })
+
+  it('resolves presets the module defines on the runtime', () => {
+    const result = compileCallSites(
+      `import { createPreset, createWebRuntime } from '@rafaelaugusto/jolt/web'
+const motion = createWebRuntime(document)
+motion.definePreset('rise', createPreset('fadeInUp', { distance: 48, duration: 350 }))
+motion.definePreset('glow', { keyframes: { opacity: [0.4, 1] }, transition: { duration: 250 } })
+export const rise = (card) => motion.animate(card, 'rise')
+export const glow = (card) => motion.animate(card, 'glow', { delay: 50 })
+`,
+      'presets.js',
+    )
+    expect(result.warnings).toEqual([])
+    expect(result.compiled).toBe(2)
+    expect(result.code).not.toContain("@rafaelaugusto/jolt/web'")
+    expect(result.code).not.toContain('createPreset')
+    expect(result.code.match(/void 0/g)).toHaveLength(2)
+    const [rise, glow] = [...result.code.matchAll(/const __joltMotion\d+ = (.*)/g)].map(
+      (match) => JSON.parse(match[1]),
+    )
+    const transform = rise.effects.find((effect) => effect.group === 'transform')
+    expect(transform.duration).toBe(350)
+    expect(transform.keyframes[0].value).toContain('48px')
+    expect(glow.effects).toEqual([
+      expect.objectContaining({ group: 'opacity', delay: 50, duration: 250 }),
+    ])
+  })
+
+  it('keeps the core when a preset is only known at runtime', () => {
+    const result = compileCallSites(
+      `import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+const motion = createWebRuntime(document)
+motion.definePreset('rise', recipe)
+motion.animate(card, 'rise')
+`,
+      'recipe.js',
+    )
+    expect(result.compiled).toBe(0)
+    expect(result.warnings).toEqual([
+      'recipe.js:3 motion.definePreset() keeps the core: The preset is only known at runtime.',
+    ])
+  })
+  it('compiles static scroll-linked motion to scroll and view timelines', () => {
+    const result = compileCallSites(
+      `import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { scrollLinked, scrollValue } from '@rafaelaugusto/jolt/web/scroll'
+const motion = createWebRuntime(document)
+export const header = (card) =>
+  scrollLinked(motion, document, card, { y: [0, -60], opacity: [1, 0.4] }, { range: [0, 400] })
+export const ribbon = (section, ribbon) =>
+  scrollLinked(motion, document, ribbon, { x: [0, -220] }, { range: { element: section, start: 'center end' } })
+export { scrollValue }
+`,
+      'scroll.js',
+    )
+    expect(result.warnings).toEqual([])
+    expect(result.compiled).toBe(2)
+    expect(result.code).toContain(
+      "import { scrollValue } from '@rafaelaugusto/jolt/web/scroll'",
+    )
+    expect(result.code).toContain('scrollLinked as __joltScroll')
+    expect(result.code).toContain(
+      '__joltScroll(motion, document, ribbon, __joltMotion1, { x: [0, -220] }, { range: { element: section',
+    )
+    const [header, ribbon] = [
+      ...result.code.matchAll(/const __joltMotion\d+ = (.*)/g),
+    ].map((match) => JSON.parse(match[1]))
+    expect(header.range).toEqual(['0px', '400px'])
+    expect(header.frames.at(-1)).toEqual({
+      offset: 1,
+      transform: 'translate(0px, -60px) rotate(0deg) scale(1, 1)',
+      opacity: 0.4,
+    })
+    expect(header.reduced.map((frame) => frame.transform)).toEqual([
+      'translate(0px, -60px) rotate(0deg) scale(1, 1)',
+      'translate(0px, -60px) rotate(0deg) scale(1, 1)',
+    ])
+    expect(ribbon).toMatchObject({
+      view: true,
+      range: ['entry-crossing 50%', 'exit-crossing 100%'],
+    })
+  })
+
+  it('keeps the runtime for scroll motion the timelines cannot play the same way', () => {
+    for (const [args, reason] of [
+      [
+        "{ x: [0, 40] }, { range: { element: section, end: 'center center' } }",
+        'Alignments to the middle of the viewport keep the runtime.',
+      ],
+      [
+        "{ x: [0, 40] }, { range: [0, 200], execution: 'scheduler' }",
+        'execution: "scheduler" asks for the scheduler.',
+      ],
+      [
+        '{ scaleX: [0, 1] }, { range: [0, 200] }',
+        'Scales that reach zero stay on the scheduler, as in the runtime.',
+      ],
+      [
+        '{ x: [0, 40] }, { range: [0, height] }',
+        'The scroll options are only known at runtime.',
+      ],
+    ]) {
+      const result = compileCallSites(
+        `import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { scrollLinked } from '@rafaelaugusto/jolt/web/scroll'
+const motion = createWebRuntime(document)
+scrollLinked(motion, document, card, ${args})
+`,
+        'scroll.js',
+      )
+      expect(result.compiled, args).toBe(0)
+      expect(result.warnings).toEqual([
+        `scroll.js:4 scrollLinked(motion) keeps the core: ${reason}`,
+      ])
+    }
+  })
 })

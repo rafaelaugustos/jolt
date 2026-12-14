@@ -15,6 +15,9 @@ import type {
   WebConfig,
 } from './types.js'
 import type { WebBinding } from './value.js'
+import type { WebRuntime as Engine } from './runtime.js'
+import type { ValueShare } from './value-host.js'
+import type { ScrollOps } from './bindings.js'
 
 /** What the full engine takes over when a feature first needs it. */
 export interface CoreState {
@@ -29,9 +32,23 @@ export interface CoreState {
   leases: Set<{ target: HTMLElement; binding?: WebBinding }>
   /** Interactions that run without the engine, released with the runtime. */
   cleanups: Set<() => void>
-  /** Ends the interactions without the engine that `release(target)` reaches. */
-  release?: (target: HTMLElement) => void
+  /** Called with each target that `release()` frees. */
+  releases: Set<(target: HTMLElement) => void>
+  /** Features running on the core move onto the engine once it attaches. */
+  moves?: Set<(engine: Engine) => void>
+  /** Values created on the core, which the engine shares once it attaches. */
+  share?: ValueShare
+  /** How scroll mappings play, once a scroll function ran on the core. */
+  scrollOps?: ScrollOps
   runtime: WebRuntime
+  /** Play on the core, as a private layer when `layer` is set. */
+  play(
+    target: unknown,
+    animation: Keyframes | string,
+    options: AnimateOptions | SpringName | undefined,
+    delay?: number,
+    layer?: string,
+  ): WebAnimation
   assert(): void
   disposed(): boolean
   /** Validate a call the way `animate()` would, without playing it. */
@@ -72,6 +89,8 @@ export function createCoreRuntime(
     handles: new Map(),
     leases: new Set(),
     cleanups: new Set(),
+    releases: new Set(),
+    play,
     assert: () => {
       if (disposed) throw new Error('The Web runtime is disposed.')
     },
@@ -219,6 +238,7 @@ export function createCoreRuntime(
     animation: Keyframes | string,
     options: AnimateOptions | SpringName | undefined,
     delay = 0,
+    layer?: string,
   ): WebAnimation {
     const elements = targets(target)
     const motion = compile(animation, options, presets)
@@ -227,7 +247,7 @@ export function createCoreRuntime(
     const run = player.play(
       elements,
       motion,
-      { delay, slowdown: 1 / state.settings.timeScale, reduced: reduced() },
+      { delay, slowdown: 1 / state.settings.timeScale, reduced: reduced(), layer },
       (completed) => done(completed),
     )
     run.done = done
@@ -273,19 +293,25 @@ export function createCoreRuntime(
       assert()
       if (host.engine) return host.engine.animate(target, animation, options)
       if (isValue(target) || typeof animation === 'number' || Array.isArray(animation))
-        needsEngine('Animating a motion value')
+        return (
+          state.share?.valuePlayer ?? needsEngine('Animating a motion value')
+        ).animateValue(0, target, animation, options)
       return play(target, animation, options)
     },
     set(target: never, values: never) {
       assert()
       if (host.engine) return host.engine.set(target, values)
-      if (isValue(target)) needsEngine('Setting a motion value')
+      if (isValue(target))
+        return (state.share?.valuePlayer ?? needsEngine('Setting a motion value')).set(
+          target,
+          values,
+        )
       return play(target, values as Values, { duration: 0 })
     },
     stop(target: never, properties?: never, options?: { layer?: string }) {
       assert()
       if (host.engine) return host.engine.stop(target, properties, options)
-      if (isValue(target)) return
+      if (isValue(target)) return state.share?.valuePlayer?.stop(target, properties)
       for (const element of targets(target))
         player.stopElement(element, (properties as string[] | undefined)?.flatMap(expand))
     },
@@ -327,7 +353,7 @@ export function createCoreRuntime(
     },
     release(target) {
       player.release(target)
-      state.release?.(target)
+      state.releases.forEach((release) => release(target))
       host.engine?.release(target)
     },
     dispose() {

@@ -1,4 +1,8 @@
-import { type PanGestureEventData, type View } from '@nativescript/core'
+import {
+  type PanGestureEventData,
+  type TouchGestureEventData,
+  type View,
+} from '@nativescript/core'
 import { layout } from '@nativescript/core/utils/layout-helper'
 import { getDriver } from './driver/index.js'
 
@@ -8,21 +12,40 @@ interface Sample {
   time: number
 }
 
-/** Android's raw coordinates avoid feedback from translating the touched view. */
+/**
+ * Android's raw coordinates avoid feedback from translating the touched view. UIKit counts
+ * a pan's translation from where it recognized the pan, so on iOS the distance moved
+ * since touch-down is added back and the grabbed point stays under the finger.
+ */
 export class DragInput {
   private samples: Sample[] = []
   private lastMoved = 0
+  private pressed?: { x: number; y: number }
+  private lead = { x: 0, y: 0 }
   reset() {
     this.samples = []
     this.lastMoved = 0
   }
+  touch(event: TouchGestureEventData, view: View) {
+    if (event.action === 'down')
+      this.pressed = (event.ios?.touches as NSSet<UITouch> | undefined)
+        ?.anyObject()
+        ?.locationInView(parentOf(view))
+  }
   read(event: PanGestureEventData, view: View) {
     const ios = event.ios as UIPanGestureRecognizer | undefined
     const android = event.android?.current as android.view.MotionEvent | undefined
-    const parent = view.parent?.nativeViewProtected ?? view.nativeViewProtected
-    const delta = ios
-      ? ios.translationInView(parent)
-      : { x: event.deltaX, y: event.deltaY }
+    const parent = parentOf(view)
+    let delta = ios ? ios.translationInView(parent) : { x: event.deltaX, y: event.deltaY }
+    if (ios) {
+      if (event.state === 1) {
+        const at = this.pressed && ios.locationInView?.(parent)
+        const x = at ? at.x - delta.x - this.pressed!.x : 0
+        const y = at ? at.y - delta.y - this.pressed!.y : 0
+        this.lead = Number.isFinite(x + y) ? { x, y } : { x: 0, y: 0 }
+      }
+      delta = { x: delta.x + this.lead.x, y: delta.y + this.lead.y }
+    }
     const density = layout.getDisplayDensity()
     const sample: Sample = android
       ? {
@@ -72,4 +95,8 @@ export class DragInput {
         (android ? android.getPointerCount() > 1 : (ios?.numberOfTouches ?? 1) > 1),
     }
   }
+}
+
+function parentOf(view: View) {
+  return view.parent?.nativeViewProtected ?? view.nativeViewProtected
 }
