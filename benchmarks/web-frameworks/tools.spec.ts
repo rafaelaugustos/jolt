@@ -222,6 +222,49 @@ test('replay respects no demand, page visibility and system reduced motion', asy
   })
   expect(lifecycle).toEqual({ hidden: true, visible: true, undemanded: true })
 })
+test('replay resumes when reduced motion reverts before the browser reports it', async ({
+  page,
+}) => {
+  await page.evaluate(() => {
+    const t = (window as any).tools
+    t.source = t.sensor(t.runtime, 'gravity')
+    t.off = t.source.x.subscribe(() => {})
+  })
+  for (let round = 0; round < 5; round++) {
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)))
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const created = await page.evaluate(async () => {
+      const t = (window as any).tools,
+        deadline = performance.now() + 2000
+      while (!t.runtime.reducedMotion() && performance.now() < deadline)
+        await new Promise((done) => setTimeout(done, 1))
+      t.replay?.dispose()
+      t.replay = t.replaySensor(
+        t.source,
+        [
+          { time: 0, values: [1, 0, 0] },
+          { time: 100, values: [2, 0, 0] },
+        ],
+        { manual: true },
+      )
+      return { reduced: t.runtime.reducedMotion(), paused: t.replay.paused }
+    })
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    expect(created).toEqual({ reduced: true, paused: true })
+    await expect
+      .poll(() => page.evaluate(() => (window as any).tools.replay.paused))
+      .toBe(false)
+  }
+  const sample = await page.evaluate(() => {
+    const t = (window as any).tools
+    t.replay.advanceTo(0)
+    const snapshot = t.source.snapshot()
+    t.off()
+    t.source.dispose()
+    return snapshot
+  })
+  expect(sample).toMatchObject({ status: 'active', sampleSource: 'replay', samples: 1 })
+})
 test('synthetic replay preserves denied permission and handles disposal from a status callback', async ({
   page,
 }) => {
