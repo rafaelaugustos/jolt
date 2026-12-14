@@ -851,6 +851,10 @@
       "bytes": 190315,
       "sha256": "a1335f5ccce94a850d9c23b55e068fab0afdde3d647fafbd438eee9fba091c1a"
     },
+    "interaction-graphs-short-pan-chromium.mp4": {
+      "bytes": 74661,
+      "sha256": "8803c8fc2753ba53cd0674342faae0cc9f520ccf898fd73c73ecaced0098f2a3"
+    },
     "interaction-inspector-android.mp4": {
       "bytes": 150345,
       "sha256": "c900cb2a5e6d31156a1d0df8ef86b2091ea100e24137acc5acd9e10456a9e586"

@@ -340,7 +340,9 @@ export function createInteractionGraph(
     if (recognizer.state !== 'possible' || !surface.pointers.size) return
     recognizer.state = 'active'
     recognizer.total = recognizer.kind === 'pinch' ? 1 : 0
-    recognizer.samples = [{ x: recognizer.total, y: 0, time: view.performance.now() }]
+    // Pan samples use client coordinates seeded by pointerdown or rebase.
+    if (recognizer.kind !== 'pan')
+      recognizer.samples = [{ x: recognizer.total, y: 0, time: view.performance.now() }]
     if (surface.pressPath) {
       for (const id of surface.pointers.keys()) {
         capture(surface, id)

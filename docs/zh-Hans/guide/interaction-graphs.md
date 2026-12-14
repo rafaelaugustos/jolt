@@ -177,7 +177,7 @@ const sheet = interaction(
 )
 ```
 
-<Clip name="interaction-graphs-ios" caption="在 iOS 模拟器中通过 XCTest 进行真实触摸输入：一个吸附并在停靠点之间甩动的拖动、一个让按钮缩小的长按、一行滑过删除距离的列表项，以及一个先上拉再向下甩动的面板。计数器达到 760 个原生帧和 3 个 JavaScript 事件，每个已声明事件一次。模拟器录制，并非实体设备性能测量。" />
+<Clip name="interaction-graphs-ios" caption="在 iOS 模拟器中通过 XCTest 进行真实触摸输入：一个吸附并在停靠点之间甩动的拖动、一个让按钮缩小的长按、一行滑过删除距离的列表项，以及一个先上拉再向下甩动的面板。计数器达到 816 个原生帧和 3 个 JavaScript 事件，每个已声明事件一次。模拟器录制，并非实体设备性能测量。" />
 
 <Clip name="interaction-graphs-android" caption="同一演示在 Android 模拟器中运行，输入来自 adb 的系统输入：吸附拖动、长按、滑动删除和面板。计数器最终为 656 个原生帧和 3 个 JavaScript 事件。模拟器录制，并非实体设备性能测量。" />
 
@@ -210,6 +210,8 @@ Pointer Events 以与原生平台相同的激活规则驱动 `pan`、`press`、`
 `pointerX` 和 `pointerY` 通过元素的边界框换算客户端坐标，从而抵消元素及其祖先上的平移和缩放；旋转后的元素给出的是其旋转后边界框中的坐标。绑定是绑定到元素上的 motion value。`pause()`、`play()`、`cancel()` 和 `dispose()` 遵循运行时的[交互生命周期](./web-lifecycle)，销毁运行时也会销毁该图。
 
 <Clip name="interaction-graphs-chromium" caption="Chromium 中的 Web 测试页面，由 Playwright 鼠标输入驱动：吸附拖动、长按、滑动删除和面板，全部来自同一组文档。计数器最终为 708 帧和 3 个事件。浏览器录制；Firefox 和 WebKit 在 CI 中运行同一套测试，但没有录制。" />
+
+<Clip name="interaction-graphs-short-pan-chromium" caption="在 Chromium 中使用 Playwright 鼠标输入。两次都将行向左拖动 72 px，未达到 153.6 px 的距离阈值。停下再松开时，行会回到原位。以 −1640 px/s 的速度甩动时，超过了 800 px/s 的速度阈值，行只被移除一次。演示随后会恢复该行。" />
 
 <Clip name="controlled-graphs-chromium" caption="Chromium 中的 Web 测试页面，由 Playwright 鼠标输入以及用于捏合的两个 DevTools 触摸点驱动：按钮和拖动移动分页器，被拒绝的拖动以弹簧回弹，从“Details”按钮开始的拖动成为 pan，并通过 panFromPress 抑制其点击，圆片作为关联手势让分页器等待，照片放大到 2×、旋转 90° 后复原，分隔条跳到指针下。计数器最终为 1142 帧和 17 个事件。浏览器录制；Firefox 和 WebKit 运行同样的测试，但没有录制。" />
 

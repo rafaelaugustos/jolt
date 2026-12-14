@@ -2,7 +2,7 @@
 
 ## 0.1.0-rc.28 — Grafos controlados e pacotes Web menores {#rc-28}
 
-Controle os destinos das molas pelo app e receba eventos de soltura e repouso. A resposta ao toque, os valores e a animação vinculada à rolagem usam o núcleo Web. Vite e webpack compilam mais integrações, sequências e linhas do tempo de rolagem. No iOS, o arraste passa a contar a distância desde o primeiro toque.
+Controle os destinos das molas pelo app e receba eventos de soltura e repouso. A resposta ao toque, os valores e a animação vinculada à rolagem usam o núcleo Web. Vite e webpack compilam mais integrações, sequências e linhas do tempo de rolagem. No iOS, o arraste passa a contar a distância desde o primeiro toque. Na Web, os grafos de interação agora medem gestos curtos a partir do primeiro contato para preservar a direção do gesto na velocidade de soltura.
 
 [Grafos de interação](./interaction-graphs) · [Movimento compilado](./compile) · [Rolagem na Web](./web-native-scrolling)
 

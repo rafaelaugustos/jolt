@@ -172,7 +172,7 @@ const sheet = interaction(
 )
 ```
 
-<Clip name="interaction-graphs-ios" caption="Real XCTest touch input on an iOS simulator: a drag that snaps and is flicked between stops, a held press that scales the button, a row swiped past its dismiss distance, and a sheet pulled up and flicked down. The counter reached 760 native frames and 3 JavaScript events, one per declared event. Simulator recording, not a physical-device performance measurement." />
+<Clip name="interaction-graphs-ios" caption="Real XCTest touch input on an iOS simulator: a drag that snaps and is flicked between stops, a held press that scales the button, a row swiped past its dismiss distance, and a sheet pulled up and flicked down. The counter reached 816 native frames and 3 JavaScript events, one per declared event. Simulator recording, not a physical-device performance measurement." />
 
 <Clip name="interaction-graphs-android" caption="The same lab on an Android emulator with OS input from adb: snapping drag, held press, swipe-to-dismiss and sheet. The counter ended at 656 native frames and 3 JavaScript events. Emulator recording, not a physical-device performance measurement." />
 
@@ -205,6 +205,8 @@ A pan ignores contacts that start on buttons, links, `[role="button"]` and other
 `pointerX` and `pointerY` map client coordinates through the element's bounding box, which undoes translation and scale on the element and its ancestors; a rotated element reports coordinates in its rotated bounding box. Bindings are motion values bound to the elements. `pause()`, `play()`, `cancel()` and `dispose()` follow the runtime's [interaction lifecycle](./web-lifecycle), and disposing the runtime disposes the graph.
 
 <Clip name="interaction-graphs-chromium" caption="The Web fixture in Chromium, driven by Playwright mouse input: snapping drag, held press, swipe-to-dismiss and sheet, all from the same documents. The counter ended at 708 frames and 3 events. Browser recording; Firefox and WebKit run the same suite in CI without a recording." />
+
+<Clip name="interaction-graphs-short-pan-chromium" caption="Chromium with Playwright mouse input. Both drags move the row 72 px left, below its 153.6 px distance threshold. Releasing at rest brings it back. A flick at −1,640 px/s passes the 800 px/s velocity threshold and dismisses it once. The demo then restores the row." />
 
 <Clip name="controlled-graphs-chromium" caption="The Web fixture in Chromium, driven by Playwright mouse input and two DevTools touch points for the pinch: buttons and drags move the pager, a refused drag springs back, a drag from a Details button pans and its click is suppressed with panFromPress, the chip waits as a related gesture, the photo pinches to 2× and turns 90° and back, and the divider jumps under the pointer. The counter ended at 1142 frames and 17 events. Browser recording; Firefox and WebKit run the same tests without a recording." />
 

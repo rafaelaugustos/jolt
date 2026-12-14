@@ -177,7 +177,7 @@ const sheet = interaction(
 )
 ```
 
-<Clip name="interaction-graphs-ios" caption="Toque real via XCTest em um simulador iOS: um drag que encaixa e é arremessado entre pontos, um press mantido que reduz o botão, uma linha deslizada além da distância de remoção e uma folha puxada para cima e arremessada para baixo. O contador chegou a 760 frames nativos e 3 eventos JavaScript, um por evento declarado. Gravação em simulador, não é medição de desempenho em aparelho físico." />
+<Clip name="interaction-graphs-ios" caption="Toque real via XCTest em um simulador iOS: um drag que encaixa e é arremessado entre pontos, um press mantido que reduz o botão, uma linha deslizada além da distância de remoção e uma folha puxada para cima e arremessada para baixo. O contador chegou a 816 frames nativos e 3 eventos JavaScript, um por evento declarado. Gravação em simulador, não é medição de desempenho em aparelho físico." />
 
 <Clip name="interaction-graphs-android" caption="O mesmo laboratório em um emulador Android com entrada do sistema via adb: drag com encaixe, press mantido, deslizar para remover e folha. O contador terminou em 656 frames nativos e 3 eventos JavaScript. Gravação em emulador, não é medição de desempenho em aparelho físico." />
 
@@ -210,6 +210,8 @@ Um pan ignora contatos que começam em botões, links, `[role="button"]` e outro
 `pointerX` e `pointerY` convertem coordenadas do cliente pela caixa delimitadora do elemento, o que desfaz translação e escala no elemento e em seus ancestrais; um elemento girado informa coordenadas na sua caixa delimitadora girada. Os bindings são motion values vinculados aos elementos. `pause()`, `play()`, `cancel()` e `dispose()` seguem o [ciclo de vida das interações](./web-lifecycle) do runtime, e descartar o runtime descarta o grafo.
 
 <Clip name="interaction-graphs-chromium" caption="A fixture Web no Chromium, conduzida por entrada de mouse do Playwright: drag com encaixe, press mantido, deslizar para remover e folha, todos a partir dos mesmos documentos. O contador terminou em 708 frames e 3 eventos. Gravação em navegador; Firefox e WebKit executam a mesma suíte na CI, sem gravação." />
+
+<Clip name="interaction-graphs-short-pan-chromium" caption="Chromium com entrada de mouse do Playwright. Os dois gestos movem a linha 72 px para a esquerda, abaixo do limite de 153,6 px. Ao soltar em repouso, a linha volta. Um gesto a −1.640 px/s supera o limite de 800 px/s e remove a linha uma única vez. A demonstração então repõe a linha." />
 
 <Clip name="controlled-graphs-chromium" caption="A fixture Web no Chromium, conduzida por entrada de mouse do Playwright e dois pontos de toque do DevTools para o pinch: botões e drags movem o pager, um drag recusado volta com mola, um drag a partir de um botão Details vira pan e o clique é suprimido com panFromPress, o chip espera como gesto relacionado, a foto é aproximada até 2× e girada 90° e de volta, e o divisor salta para baixo do ponteiro. O contador terminou em 1142 frames e 17 eventos. Gravação em navegador; Firefox e WebKit executam os mesmos testes sem gravação." />
 

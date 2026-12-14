@@ -2,7 +2,7 @@
 
 ## 0.1.0-rc.28 — Controlled graphs and smaller Web bundles {#rc-28}
 
-Control spring targets from the app and receive release and settle events. Press, values and scroll-linked playback use the Web core. Vite and webpack compile more framework bindings, sequences and scroll timelines. On iOS, drags now count the distance from touch-down.
+Control spring targets from the app and receive release and settle events. Press, values and scroll-linked playback use the Web core. Vite and webpack compile more framework bindings, sequences and scroll timelines. On iOS, drags now count the distance from touch-down. Web interaction graphs now measure short pans from the initial contact so that release velocity keeps the direction of the gesture.
 
 [Interaction graphs](./interaction-graphs) · [Compiled motion](./compile) · [Web scrolling](./web-native-scrolling)
 

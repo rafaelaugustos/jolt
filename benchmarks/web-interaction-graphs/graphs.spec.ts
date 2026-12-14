@@ -257,6 +257,37 @@ test('keyboard steps the tab indicator as an adjustable control', async ({ page 
     ])
 })
 
+test('a short pan measures release velocity from the contact on both axes', async ({
+  page,
+}) => {
+  const velocity = await page.evaluate(() => {
+    const el = document.querySelector<HTMLElement>('#frame')!
+    el.setPointerCapture = () => {}
+    el.hasPointerCapture = () => false
+    const start = performance.now()
+    const emit = (type: string, x: number, y: number, ms: number) => {
+      const event = new PointerEvent(type, {
+        bubbles: true,
+        pointerId: 1,
+        pointerType: 'touch',
+        isPrimary: true,
+        button: 0,
+        buttons: type === 'pointerup' ? 0 : 1,
+        clientX: x,
+        clientY: y,
+      })
+      Object.defineProperty(event, 'timeStamp', { value: start + ms })
+      el.dispatchEvent(event)
+    }
+    emit('pointerdown', 250, 180, 0)
+    emit('pointermove', 230, 170, 20)
+    emit('pointermove', 210, 160, 40)
+    emit('pointerup', 210, 160, 42)
+    return ['x', 'y'].map((axis) => window.demo.velocity('cropper', axis))
+  })
+  expect(velocity).toEqual([-1000, -500])
+})
+
 test('two contacts pinch and rotate the cropper inside its rules', async ({ page }) => {
   const result = await page.evaluate(async () => {
     const el = document.querySelector<HTMLElement>('#frame')!,

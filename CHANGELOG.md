@@ -4,7 +4,7 @@
 
 ## 0.1.0-rc.28 (2026-12-14)
 
-- Drive interaction graphs from application state, retain velocity when changing spring targets, and receive release and settle events. Program format 2 adds gesture relations, pointer, pinch and rotation inputs, and accessibility actions. Rebuild native apps with matching binaries. SwiftUI supports the pan and press subset (#687, #691).
+- Drive interaction graphs from application state, retain velocity when changing spring targets, and receive release and settle events. Program format 2 adds gesture relations, pointer, pinch and rotation inputs, and accessibility actions. Rebuild native apps with matching binaries. SwiftUI supports the pan and press subset (#687, #691). Web graphs measure short pans from the first contact so that a quick swipe left or up retains its direction (#698).
 - Use Web press, values and scroll-linked motion without loading the full engine. The gzip fixtures measure 13.3, 20.4 and 18.8 KiB respectively. Call `fullEngine(motion)` before using application layers, paths, gravity or other advanced options if your page previously relied on one of those features to attach it. NativeScript adapters also import less code (#694).
 - Compile static React, Solid, Svelte and Angular motion, sequences, presets and scroll-linked animations with Vite or webpack. Dynamic calls and unsupported scroll timelines retain runtime playback (#690, #696, #697).
 - Let a Web header follow browser scrolling while the main thread is busy. Keep controllers through hidden hosts, fix touch in mobile browsers and import just the scrolling or gesture implementation for sheets that use one mode (#684, #685, #688).

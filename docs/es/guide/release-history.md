@@ -2,7 +2,7 @@
 
 ## 0.1.0-rc.28 — Grafos controlados y paquetes Web más pequeños {#rc-28}
 
-Controla los destinos de los resortes desde la aplicación y recibe eventos al soltar y al llegar al reposo. La respuesta a la pulsación, los valores y la animación ligada al desplazamiento usan el núcleo Web. Vite y webpack compilan más integraciones, secuencias y líneas de tiempo de desplazamiento. En iOS, el arrastre mide la distancia desde el primer contacto.
+Controla los destinos de los resortes desde la aplicación y recibe eventos al soltar y al llegar al reposo. La respuesta a la pulsación, los valores y la animación ligada al desplazamiento usan el núcleo Web. Vite y webpack compilan más integraciones, secuencias y líneas de tiempo de desplazamiento. En iOS, el arrastre mide la distancia desde el primer contacto. En la Web, los grafos de interacción ahora miden los arrastres cortos desde el contacto inicial para que la velocidad al soltar conserve la dirección del gesto.
 
 [Grafos de interacción](./interaction-graphs) · [Movimiento compilado](./compile) · [Desplazamiento Web](./web-native-scrolling)
 
