@@ -1,12 +1,14 @@
 import {
-  entranceCss,
-  inViewCss,
-  interactionCss,
-  planWebMotion,
-  stateGroups,
-  type StateMotion,
-} from './web.js'
-import { parseLiteral, staticCall, type Literal, type StaticCall } from './scan.js'
+  applyEdits,
+  entrance,
+  fallbackStatement,
+  planElement,
+  type Declaration,
+  type ElementMotionOptions,
+  type Edit,
+  type MotionKind,
+} from './element.js'
+import { parseLiteral, type Literal, type StaticCall } from './scan.js'
 
 interface Position {
   offset: number
@@ -65,17 +67,7 @@ function walk(node: Node, visit: (node: Node) => void) {
   for (const child of node.children ?? []) walk(child, visit)
 }
 
-export interface VueMotionOptions {
-  /** `animation-range` for `v-motion:inview`. Default `entry 0% cover 30%`. */
-  inViewRange?: string
-  /**
-   * In browsers without view timelines, load the Web core and play `v-motion:inview`
-   * when the element scrolls in. Default true; false leaves those elements still.
-   */
-  runtimeFallback?: boolean
-  /** The module the in-view fallback loads. */
-  fallbackModule?: string
-}
+export type VueMotionOptions = ElementMotionOptions
 
 export interface VueMotionResult {
   code: string
@@ -85,41 +77,7 @@ export interface VueMotionResult {
   warnings: string[]
 }
 
-function entrance(value: Literal | undefined): StaticCall {
-  if (Array.isArray(value)) {
-    const call = staticCall(value[0], value[1])
-    if (call && value.length <= 2) return call
-  } else {
-    const call = staticCall(value)
-    if (call) return call
-  }
-  throw new TypeError('Expected a preset name or keyframes, alone or with options.')
-}
-
-function state(
-  value: Literal | undefined,
-  fallback?: Record<string, Literal>,
-): StateMotion {
-  if (value === undefined && fallback) return { values: fallback }
-  const [values, transition] = Array.isArray(value) ? value : [value]
-  if (
-    !values ||
-    typeof values !== 'object' ||
-    Array.isArray(values) ||
-    (transition !== undefined &&
-      typeof transition !== 'string' &&
-      (typeof transition !== 'object' || Array.isArray(transition)))
-  )
-    throw new TypeError('Expected values, alone or with a transition.')
-  return transition === undefined
-    ? { values: values as Record<string, Literal> }
-    : {
-        values: values as Record<string, Literal>,
-        transition: transition as StateMotion['transition'],
-      }
-}
-
-const kinds = new Set(['enter', 'hover', 'press', 'inview'])
+const kinds = new Set<string>(['enter', 'hover', 'press', 'inview'])
 
 /**
  * Compiles every static `v-motion` in a single-file component to CSS: the directive
@@ -136,7 +94,7 @@ export async function compileVueMotion(
   const { descriptor } = parse(source, { filename })
   const root = descriptor.template?.ast
   if (!root) return undefined
-  const edits: { start: number; end: number; text: string }[] = []
+  const edits: Edit[] = []
   const rules = new Map<string, string>()
   const fallbacks = new Map<string, StaticCall>()
   const warnings: string[] = []
@@ -151,61 +109,29 @@ export async function compileVueMotion(
       warnings.push(`${filename}:${line(directives[0]!)} v-motion needs an element.`)
       return
     }
-    const classes: string[] = []
-    const removed: Prop[] = []
-    let hover: StateMotion | undefined, press: StateMotion | undefined
-    const interactions: Prop[] = []
-    const entrances: { prop: Prop; kind: string; call: StaticCall }[] = []
-    const fail = (prop: Prop, error: unknown) =>
+    const declarations: Declaration<Prop>[] = directives.map((prop) => {
+      const kind = (prop.arg ? prop.arg.content : 'enter') as MotionKind
+      const parsed = prop.exp ? parseLiteral(prop.exp.content) : { value: undefined }
+      const value =
+        prop.arg && !prop.arg.isStatic
+          ? 'The argument is dynamic.'
+          : !kinds.has(kind)
+            ? `Unknown v-motion:${kind}.`
+            : prop.modifiers?.length
+              ? 'v-motion takes no modifiers.'
+              : (parsed ?? 'The value is only known at runtime.')
+      return { kind, value, source: prop }
+    })
+    const plan = planElement(declarations, options)
+    for (const { source: prop, reason } of plan.failures)
       warnings.push(
-        `${filename}:${line(prop)} v-motion${prop.arg ? ':' + prop.arg.content : ''} stays at runtime: ${(error as Error).message}`,
+        `${filename}:${line(prop)} v-motion${prop.arg ? ':' + prop.arg.content : ''} stays at runtime: ${reason}`,
       )
-    for (const prop of directives) {
-      const kind = prop.arg ? prop.arg.content : 'enter'
-      try {
-        if (prop.arg && !prop.arg.isStatic)
-          throw new TypeError('The argument is dynamic.')
-        if (!kinds.has(kind)) throw new TypeError(`Unknown v-motion:${kind}.`)
-        if (prop.modifiers?.length) throw new TypeError('v-motion takes no modifiers.')
-        const parsed = prop.exp ? parseLiteral(prop.exp.content) : { value: undefined }
-        if (!parsed) throw new TypeError('The value is only known at runtime.')
-        if (kind === 'hover') hover = state(parsed.value)
-        else if (kind === 'press') press = state(parsed.value, { scale: 0.96 })
-        else entrances.push({ prop, kind, call: entrance(parsed.value) })
-        if (kind === 'hover' || kind === 'press') interactions.push(prop)
-      } catch (error) {
-        fail(prop, error)
-      }
-    }
-    let released: string[] = []
-    if (interactions.length)
-      try {
-        const rule = interactionCss(hover, press)
-        released = [...stateGroups(hover), ...stateGroups(press)]
-        rules.set(rule.className, rule.css)
-        classes.push(rule.className)
-        removed.push(...interactions)
-      } catch (error) {
-        warnings.push(
-          `${filename}:${line(interactions[0]!)} v-motion hover and press stay at runtime: ${(error as Error).message}`,
-        )
-      }
-    for (const { prop, kind, call } of entrances)
-      try {
-        const plan = planWebMotion(call.animation, call.options)
-        const rule =
-          kind === 'inview'
-            ? inViewCss(plan, options.inViewRange, released)
-            : entranceCss(plan, released)
-        if (kind === 'inview' && options.runtimeFallback !== false)
-          fallbacks.set(rule.className, call)
-        rules.set(rule.className, rule.css)
-        classes.unshift(rule.className)
-        removed.push(prop)
-      } catch (error) {
-        fail(prop, error)
-      }
+    for (const [className, css] of plan.rules) rules.set(className, css)
+    for (const [className, call] of plan.fallbacks) fallbacks.set(className, call)
+    const { classes } = plan
     if (!classes.length) return
+    const removed = [...plan.compiled]
     compiled += removed.length
     const staticClass = (element.props ?? []).find(
       (prop) => prop.type === ATTRIBUTE && prop.name === 'class',
@@ -241,11 +167,8 @@ export async function compileVueMotion(
     return warnings.length ? { code: source, css: '', compiled, warnings } : undefined
   const css = [...rules.values()].join('\n')
   let appended = ''
-  if (fallbacks.size) {
-    const module = JSON.stringify(
-      options.fallbackModule ?? '@rafaelaugusto/jolt/web/compiled',
-    )
-    const statement = `if (typeof CSS == 'object' && !CSS.supports('animation-timeline: view()')) import(${module}).then((jolt) => jolt.inViewFallback(${JSON.stringify(Object.fromEntries(fallbacks))}))\n`
+  const statement = fallbackStatement(fallbacks, options)
+  if (statement) {
     const script = descriptor.script
     if (script) {
       const at = script.loc.start.offset
@@ -255,10 +178,7 @@ export async function compileVueMotion(
       appended += `\n<script${lang ? ` lang="${lang}"` : ''}>\n${statement}</script>\n`
     }
   }
-  let code = source
-  for (const edit of edits.sort((a, b) => b.start - a.start))
-    code = code.slice(0, edit.start) + edit.text + code.slice(edit.end)
-  code += `${appended}\n<style>\n${css}\n</style>\n`
+  const code = `${applyEdits(source, edits)}${appended}\n<style>\n${css}\n</style>\n`
   return { code, css, compiled, warnings }
 }
 
