@@ -24,6 +24,7 @@
     "src/vue.ts",
     "native",
     "ios",
+    "graph",
     "android",
     "nitro.json",
     "Package.swift",

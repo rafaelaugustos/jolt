@@ -3,8 +3,13 @@ import type { View } from 'nitro-ui-renderer/hybrids'
 import { presets } from '../../../src/core/presets.js'
 import { finiteMotion, type NativeChannel } from '../../../src/desktop/finite.js'
 import type { JoltChannel } from '../native/JoltChannel.nitro'
+import type { JoltInteraction } from '../native/JoltInteraction.nitro'
+import { interactionOwner, interactionSlots } from './interaction'
 import type {
   NitroAnimation,
+  NitroInteraction,
+  NitroInteractionOptions,
+  NitroMotionDocument,
   NitroMotion,
   NitroMotionOptions,
   NitroPreset,
@@ -98,4 +103,33 @@ export function nitroMotion(view: View, options?: NitroMotionOptions): NitroMoti
       channels.clear()
     },
   }
+}
+
+/**
+ * Run interaction `name` of a motion document on NitroUI views. Touches, springs, release rules
+ * and view writes execute natively every frame; only the declared events call into JavaScript.
+ *
+ * ```ts
+ * nitroInteraction(document, 'card', { card: view }, { parameters: { width: 320 } })
+ * ```
+ */
+export function nitroInteraction(
+  document: NitroMotionDocument,
+  name: string,
+  views: Readonly<Record<string, View>>,
+  options?: NitroInteractionOptions,
+): NitroInteraction {
+  const Interaction = NitroModules.getHybridClass<new () => JoltInteraction>(
+    'joltmotion.JoltInteraction',
+  )
+  return interactionOwner(() => new Interaction(), document, name, views, options)
+}
+
+/** The slot names interaction `name` needs views for. */
+export function nitroInteractionSlots(
+  document: NitroMotionDocument,
+  name: string,
+  parameters?: Readonly<Record<string, number>>,
+): string[] {
+  return interactionSlots(document, name, parameters)
 }
