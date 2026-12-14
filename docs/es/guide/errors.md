@@ -212,6 +212,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="j4d5gyz">J4D5GYZ</span> | Wait for nonempty row geometry before using the scroll header. |
 | <span id="j4ddjut">J4DDJUT</span> | Rebuild the native app to use reorder(). |
 | <span id="j4drii9">J4DRII9</span> | Replay time must be finite and monotonic. |
+| <span id="j4gpzev">J4GPZEV</span> | Expected a live motion value from this runtime. |
 | <span id="j4gymxd">J4GYMXD</span> | Gradient stops need one value per color. |
 | <span id="j4k4427">J4K4427</span> | animateSize takes a width/height object. |
 | <span id="j4l4wko">J4L4WKO</span> | Layout size must be "scale" or false. |
@@ -965,6 +966,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jmtx27k">JMTX27K</span> | Loader color must be a valid color string. |
 | <span id="jmu1340">JMU1340</span> | Expected a valid execution path and a nonnegative fixed rowHeight. |
 | <span id="jmv1ywd">JMV1YWD</span> | Invalid timeline cue policy or cue budget. |
+| <span id="jmv20zc">JMV20ZC</span> | A value drag requires a motion value and spring release. |
 | <span id="jmx2l0o">JMX2L0O</span> | Seekable scene views must already be loaded. |
 | <span id="jmxilzt">JMXILZT</span> | Interaction options must be an object. |
 | <span id="jmyjmph">JMYJMPH</span> | animateItems needs an array of keyed rows. |

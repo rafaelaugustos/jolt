@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Drive a one-axis Web swipe from a borrowed motion value with `dragValue` from `@rafaelaugusto/jolt/web/value-drag`. Keep the same input and spring when another feature loads the engine. Try the Value drag playground with a mouse or arrow keys.
+
 ## 0.1.0-rc.28 (2026-12-14)
 
 - Drive interaction graphs from application state, retain velocity when changing spring targets, and receive release and settle events. Program format 2 adds gesture relations, pointer, pinch and rotation inputs, and accessibility actions. Rebuild native apps with matching binaries. SwiftUI supports the pan and press subset (#687, #691). Web graphs measure short pans from the first contact so that a quick swipe left or up retains its direction (#698).

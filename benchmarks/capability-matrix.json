@@ -512,6 +512,11 @@
         "exports": ["seekableTimeline", "timeline", "withTimelineCues"]
       },
       {
+        "entry": "./web/value-drag",
+        "file": "src/web/entries/value-drag.ts",
+        "exports": ["dragValue"]
+      },
+      {
         "entry": "./web/values",
         "file": "src/web/entries/values.ts",
         "exports": ["bind", "motionValue", "playbackProgress", "springValue"]
@@ -4117,6 +4122,19 @@
       "contract": "Attaches the full Web engine to a runtime that runs on the core, for layers, motion paths, gravity, shadows and repeatDelay. The native counterpart takes no runtime: it adds layers, motion paths, the haptic option and decorations to animate(). Added in #631.",
       "issues": [631],
       "evidence": ["src/web/entries/engine.ts", "benchmarks/web-core/core.spec.ts"]
+    },
+    {
+      "entry": "./web/value-drag",
+      "symbol": "dragValue",
+      "nativeStatus": "published",
+      "webStatus": "platform-specific",
+      "counterpart": "drag with a borrowed value",
+      "contract": "Web-only packaging for the existing one-axis borrowed-value gesture. The core tracks a single axis with spring release and can transfer ownership to the engine. Use drag for decay or both axes. This entry is unreleased.",
+      "issues": [],
+      "evidence": [
+        "src/web/functions/value-drag.ts",
+        "benchmarks/web-core/value-drag.spec.ts"
+      ]
     },
     {
       "entry": "./web/gestures",

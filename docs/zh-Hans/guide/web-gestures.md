@@ -43,6 +43,20 @@ dragging.cancel()
 
 <Clip name="drag-ios" caption="iOS 模拟器参考：原有边界拖动、阻力与吸附演示。真实原生输入；播放行为未改动。" />
 
+### Web 核心的单轴弹簧拖动
+
+计划在下一版本发布。拖动会改变一个共享数值，单位为 CSS 像素。释放时的弹簧动画遵循减少动态效果偏好。运行时可以在拖动期间加载完整引擎。用 `input.cancel()` 取消当前操作，用 `input.dispose()` 释放控制器，原数值仍由调用方管理。需要惯性或双轴拖动时请选择 `/web/gestures` 中的 `drag`。
+
+```ts
+import { dragValue } from '@rafaelaugusto/jolt/web/value-drag'
+import { bind } from '@rafaelaugusto/jolt/web/values'
+
+bind(scope, card, { x })
+const input = dragValue(scope, card, { axis: 'x', value: x, snap: [0, 160] })
+```
+
+<Clip name="value-drag-web" :width="568" caption="macOS 上的 Chromium。自动化鼠标拖动方块到两端，然后用键盘向右移动并回到中央。" />
+
 ## 组合触点 {#contacts}
 
 平移、双指缩放和旋转可同时识别。增减触点会重新建立测量基准，避免中心跳变。数值可观察，无需框架逐帧渲染；settleTo/jumpTo/updateBounds 与 pause/play/cancel/dispose 控制交互。平移支持轴、threshold、failOffset 和边界，也可按当前姿态计算边界。启用双击时，单击会等待确认。焦点坐标采用视口 CSS 坐标。仅在输入或动画活跃时安排帧。

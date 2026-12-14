@@ -43,6 +43,22 @@ dragging.cancel()
 
 <Clip name="drag-ios" caption="iOS simulator reference: existing bounded drag, rubberband and snap demo, recorded with real native input. Native playback is unchanged." />
 
+### One axis with a spring on the Web core
+
+**In the repository for the next release.** When a drag drives one existing number and springs back or snaps, import only the value driver. It uses the same pointer sampling, admission, prediction and cancellation as a value drag from `/web/gestures`. It needs no full engine. The same input and number survive another feature bringing in the engine.
+
+```ts
+import { dragValue } from '@rafaelaugusto/jolt/web/value-drag'
+import { bind } from '@rafaelaugusto/jolt/web/values'
+
+bind(scope, card, { x })
+const input = dragValue(scope, card, { axis: 'x', value: x, snap: [0, 160] })
+```
+
+<Clip name="value-drag-web" :width="568" caption="Chromium on macOS. An automated mouse drag snaps the tile to either side. The keyboard moves it right and resets it to the center. This recording uses CSS pixels and no touch prediction." />
+
+The element receives pointer events. Bind the value to paint a translation in CSS pixels. Release velocity uses pixels per second. Use a button or keyboard action for the same decision. Reduced motion applies to the release spring. Call `input.cancel()` to interrupt contact, `input.dispose()` to detach input, or dispose the scope to release the whole group. The input borrows its number. For decay, two axes or automatic element translation, use `drag` from `/web/gestures`.
+
 ## Composed contacts {#contacts}
 
 Pan, pinch and rotation recognize together. Adding/removing contacts rebases their measurements without a centroid jump. Values remain observable without framework renders; `settleTo`, `jumpTo`, `updateBounds`, pause/play/cancel/dispose control the interaction. Pan accepts axis, threshold, failOffset and bounds; a bounds function can use the current pose. Single tap waits when double tap is enabled. Gesture focal coordinates are viewport CSS coordinates. Only work with active input or settling schedules frames.

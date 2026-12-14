@@ -244,6 +244,10 @@
       "types": "./dist/web/entries/timeline.d.ts",
       "default": "./dist/web/entries/timeline.js"
     },
+    "./web/value-drag": {
+      "types": "./dist/web/entries/value-drag.d.ts",
+      "default": "./dist/web/entries/value-drag.js"
+    },
     "./web/values": {
       "types": "./dist/web/entries/values.d.ts",
       "default": "./dist/web/entries/values.js"

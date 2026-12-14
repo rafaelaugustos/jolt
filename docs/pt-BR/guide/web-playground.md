@@ -2,12 +2,12 @@
 
 [Abrir o playground](/pt-BR/#playground)
 
-60 experimentos, sete categorias e uma demo ativa por vez. Busque pelo nome ou pela API, escolha, interaja e copie o código principal. O experimento selecionado fica na URL e acompanha a troca de idioma.
+61 experimentos, sete categorias e uma demo ativa por vez. Busque pelo nome ou pela API, escolha, interaja e copie o código principal. O experimento selecionado fica na URL e acompanha a troca de idioma.
 
 ## Explore
 
 - [Movimento e física · 16](/pt-BR/?play=spring#playground): Springs, stagger, keyframes, presets, gravidade, inércia, timelines, sequências, controle de progresso, estados, valores e física de círculos.
-- [Toque e gestos · 8](/pt-BR/?play=gestures#playground): Press, drag/snap, inércia, gestos simultâneos, acompanhamento do ponteiro, zoom de imagem e reordenação.
+- [Toque e gestos · 9](/pt-BR/?play=gestures#playground): Press, drag/snap, inércia, gestos simultâneos, acompanhamento do ponteiro, zoom de imagem e reordenação.
 - [Rolagem e layout · 9](/pt-BR/?play=scroll#playground): Rolagem vertical e horizontal/RTL, entradas no viewport, itens com chave, layout, tamanho automático, layout compartilhado, cabeçalhos e rolagem aninhada.
 - [Efeitos visuais · 14](/pt-BR/?play=gradient#playground): Gradientes lineares/radiais/cônicos, partículas, confete, blur, glass, formas, desenho SVG, imagens líquidas, efeitos de imagem, reveal/conceal, shimmer e loaders.
 - [Texto e símbolos · 3](/pt-BR/?play=text#playground): Animação por palavra/letra, números rolantes e efeitos em símbolos com camadas.
