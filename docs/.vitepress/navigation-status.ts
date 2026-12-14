@@ -20,9 +20,14 @@ const markers: Record<string, Marker> = {
   },
   configure: { status: 'updated', edition: '0.1.0-rc.24', availability: 'published' },
   drag: { status: 'updated', edition: '0.1.0-rc.28', availability: 'published' },
+  'web-playground': {
+    status: 'updated',
+    edition: '0.1.0-rc.29',
+    availability: 'published',
+  },
   'web-gestures': {
     status: 'updated',
-    edition: '0.1.0-rc.28',
+    edition: '0.1.0-rc.29',
     availability: 'published',
   },
   'web-runtime': {
@@ -30,7 +35,7 @@ const markers: Record<string, Marker> = {
     edition: '0.1.0-rc.28',
     availability: 'published',
   },
-  install: { status: 'updated', edition: '0.1.0-rc.28', availability: 'published' },
+  install: { status: 'updated', edition: '0.1.0-rc.29', availability: 'published' },
   'bottom-sheet': {
     status: 'updated',
     edition: '0.1.0-rc.28',

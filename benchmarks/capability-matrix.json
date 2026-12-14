@@ -1,7 +1,7 @@
 {
   "baseline": {
-    "version": "0.1.0-rc.28",
-    "commit": "e48ea8f0bf7b16686111cc92233a4bdd9b108081",
+    "version": "0.1.0-rc.29",
+    "commit": "cbc50263efbfc55235e033cb5024dcaa305749bd",
     "audited": "2026-12-14",
     "scope": "Runtime exports, WebRuntime and native/Web keyframe properties. Type-only exports and nested options still need behavioral conformance; inventory coverage does not prove full parity.",
     "acceptanceScope": "Maintainer selected simulators/emulators only for this delivery on 2026-11-03. The RC.21 AppKit acceptance also used a physical Force Touch trackpad for magnification, rotation and the tactile pulse. RC.22 also covered physical iPhone tilt and Mac trackpad gestures, iOS Simulator VoiceOver, real AppKit and XAML windows, and virtual reorder across Chromium, Firefox and WebKit. RC.23 measured bundle sizes with npm run size:check and stagger startup on a physical iPhone 17 Pro and POCO M3 Pro 5G; its Web and native suites ran in CI. RC.24 measured busy-thread scrolling in Chromium and WebKit, touch prediction on an Android emulator, frame-rate requests on a physical iPhone 17 Pro and interaction graphs on an iOS simulator, an Android emulator and Chromium; RC.28 adds physical Android measurements of frame rate requests and RenderThread paths. Touch prediction was checked on an Android emulator and a physical iPhone. The default prediction setting stays off. The iOS drag fix was recorded in a simulator."
@@ -4127,9 +4127,9 @@
       "entry": "./web/value-drag",
       "symbol": "dragValue",
       "nativeStatus": "published",
-      "webStatus": "platform-specific",
+      "webStatus": "published",
       "counterpart": "drag with a borrowed value",
-      "contract": "Web-only packaging for the existing one-axis borrowed-value gesture. The core tracks a single axis with spring release and can transfer ownership to the engine. Use drag for decay or both axes. This entry is unreleased.",
+      "contract": "Available in 0.1.0-rc.29. Web entry for the existing one-axis borrowed-value gesture. The core tracks a single axis with spring release and can transfer ownership to the engine. Use drag for decay or both axes.",
       "issues": [],
       "evidence": [
         "src/web/functions/value-drag.ts",

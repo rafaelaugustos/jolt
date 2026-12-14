@@ -1,5 +1,11 @@
 # Historial de versiones
 
+## 0.1.0-rc.29 — Arrastre en un eje en el núcleo Web {#rc-29}
+
+Vincula una tarjeta y sus acciones al mismo valor. `dragValue` sigue el puntero en un eje y ajusta la posición con un resorte al soltar. El gesto continúa si otra función carga el motor. Usa `drag` para dos ejes o inercia.
+
+[Gestos en la Web](./web-gestures#drag) · [Playground](./web-playground)
+
 ## 0.1.0-rc.28 — Grafos controlados y paquetes Web más pequeños {#rc-28}
 
 Controla los destinos de los resortes desde la aplicación y recibe eventos al soltar y al llegar al reposo. La respuesta a la pulsación, los valores y la animación ligada al desplazamiento usan el núcleo Web. Vite y webpack compilan más integraciones, secuencias y líneas de tiempo de desplazamiento. En iOS, el arrastre mide la distancia desde el primer contacto. En la Web, los grafos de interacción ahora miden los arrastres cortos desde el contacto inicial para que la velocidad al soltar conserve la dirección del gesto.

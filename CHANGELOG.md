@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0-rc.29 (2026-12-14)
+
 - Drive a one-axis Web swipe from a borrowed motion value with `dragValue` from `@rafaelaugusto/jolt/web/value-drag`. Keep the same input and spring when another feature loads the engine. Try the Value drag playground with a mouse or arrow keys.
 
 ## 0.1.0-rc.28 (2026-12-14)

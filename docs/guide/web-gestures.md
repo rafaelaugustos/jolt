@@ -45,7 +45,7 @@ dragging.cancel()
 
 ### One axis with a spring on the Web core
 
-**In the repository for the next release.** When a drag drives one existing number and springs back or snaps, import only the value driver. It uses the same pointer sampling, admission, prediction and cancellation as a value drag from `/web/gestures`. It needs no full engine. The same input and number survive another feature bringing in the engine.
+**Available since 0.1.0-rc.29.** When a drag drives one existing number and springs back or snaps, import only the value driver. It uses the same pointer sampling, admission, prediction and cancellation as a value drag from `/web/gestures`. It needs no full engine. The same input and number survive another feature bringing in the engine.
 
 ```ts
 import { dragValue } from '@rafaelaugusto/jolt/web/value-drag'

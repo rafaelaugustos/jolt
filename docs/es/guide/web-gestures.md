@@ -45,7 +45,7 @@ dragging.cancel()
 
 ### Un eje con resorte en el núcleo Web
 
-Para la próxima versión. El arrastre mueve un valor numérico compartido. El controlador usa píxeles CSS y respeta la preferencia de movimiento reducido al soltar. El motor completo puede cargarse durante el gesto. Use `input.cancel()` para interrumpirlo y `input.dispose()` para liberar el controlador. El valor conserva su propietario. Para la inercia o dos ejes, use `drag` de `/web/gestures`.
+Disponible desde la versión 0.1.0-rc.29. El arrastre mueve un valor numérico compartido. El controlador usa píxeles CSS y respeta la preferencia de movimiento reducido al soltar. El motor completo puede cargarse durante el gesto. Use `input.cancel()` para interrumpirlo y `input.dispose()` para liberar el controlador. El valor conserva su propietario. Para la inercia o dos ejes, use `drag` de `/web/gestures`.
 
 ```ts
 import { dragValue } from '@rafaelaugusto/jolt/web/value-drag'
