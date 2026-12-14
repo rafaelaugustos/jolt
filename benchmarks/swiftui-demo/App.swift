@@ -58,6 +58,8 @@ import SwiftUI
       GraphicsLab()
     } else if ProcessInfo.processInfo.arguments.contains("--viewport-lab") {
       ViewportLab()
+    } else if ProcessInfo.processInfo.arguments.contains("--interaction-graphs") {
+      InteractionGraphsLab()
     } else if ProcessInfo.processInfo.arguments.contains("--interaction-lab") {
       InteractionLab()
     } else if ProcessInfo.processInfo.arguments.contains("--composition-lab") {
