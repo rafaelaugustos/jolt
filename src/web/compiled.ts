@@ -1,5 +1,6 @@
 import { createWebRuntime } from './public.js'
 import type { WebAnimation, WebRuntime } from './public.js'
+import type { Animation as MotionAnimation } from '../core/playback.js'
 import type { AnimateOptions, Keyframes, SpringName } from './types.js'
 
 type Call = { animation: string | Keyframes; options?: AnimateOptions | SpringName }
@@ -86,6 +87,8 @@ export interface CompiledMotion {
   effects: readonly CompiledEffect[]
   reduced: readonly CompiledEffect[]
   stagger?: { each: number; from: 'first' | 'last' | 'center' | number }
+  /** When one element's motion looks done, with and without reduced motion. */
+  arrival?: readonly [number, number]
 }
 
 export interface CompiledRuntime {
@@ -287,4 +290,109 @@ export function play(
     },
   }
   return handle
+}
+
+/** Where a compiled sequence step starts: absolute, with the previous one, or after it. */
+export type CompiledPosition = number | '<' | { offset: number } | null
+
+export type CompiledStep = readonly [
+  HTMLElement | readonly HTMLElement[],
+  CompiledMotion,
+  CompiledPosition?,
+]
+
+/**
+ * Plays a `sequence()` whose steps the build resolved: each step starts when the core would
+ * start it, from the arrival the build captured, and plays with `play()`.
+ */
+export function sequence(
+  runtime: CompiledRuntime,
+  steps: readonly CompiledStep[],
+): MotionAnimation {
+  const view = runtime.document.defaultView!
+  const timers = new Set<number>()
+  const started: WebAnimation[] = []
+  const launched: (() => void)[][] = steps.map(() => [])
+  const arrivals: Promise<unknown>[] = []
+  const handles: (WebAnimation | undefined)[] = []
+  const due: number[] = []
+  const origin = view.performance.now()
+  let stopped = false,
+    pending = steps.length,
+    scheduled!: () => void
+  const ready = new Promise<void>((resolve) => (scheduled = resolve))
+  const after = (ms: number, callback: () => void) => {
+    if (stopped) return
+    if (ms <= 0) return callback()
+    const id = view.setTimeout(() => {
+      timers.delete(id)
+      if (!stopped) callback()
+    }, ms)
+    timers.add(id)
+  }
+  const launch = (index: number) => {
+    if (stopped || handles[index]) return
+    const [target, motion] = steps[index]!
+    const count = Array.isArray(target) ? target.length : 1
+    const [normal = 0, reduced = 0] = motion.arrival ?? []
+    let lag = 0
+    for (let i = 0; i < count; i++) lag = Math.max(lag, spacing(motion.stagger, i, count))
+    const arrival = (runtime.reducedMotion() ? reduced : normal) + lag
+    const handle = play(runtime, target, motion)
+    handles[index] = handle
+    started.push(handle)
+    arrivals[index] = Promise.race([
+      handle.finished,
+      new Promise<void>((resolve) => after(arrival && arrival + 1, resolve)),
+    ])
+    due[index] = view.performance.now() + arrival
+    if (!--pending) scheduled()
+    for (const callback of launched[index]!) callback()
+  }
+  steps.forEach(([, , position], index) => {
+    const begin = () => launch(index)
+    if (typeof position === 'number')
+      after(position - (view.performance.now() - origin), begin)
+    else if (!index)
+      after(typeof position === 'object' && position ? position.offset : 0, begin)
+    else {
+      const follow = () => {
+        if (position === '<') return begin()
+        const offset = position?.offset ?? 0
+        if (offset >= 0) {
+          void arrivals[index - 1]!.then(() => after(offset, begin))
+          return
+        }
+        let fired = false
+        const fire = () => {
+          if (fired) return
+          fired = true
+          begin()
+        }
+        after(due[index - 1]! + offset - view.performance.now(), fire)
+        void handles[index - 1]!.finished.then(fire)
+      }
+      if (handles[index - 1]) follow()
+      else launched[index - 1]!.push(follow)
+    }
+  })
+  if (!pending) scheduled()
+  let completed = true
+  const finished = ready
+    .then(() => Promise.all(arrivals))
+    .then(() => Promise.all(started.map((handle) => handle.finished)))
+    .then((results) => (completed = !stopped && results.every(Boolean) && completed))
+  return {
+    finished,
+    then: (fulfilled, rejected) => finished.then(fulfilled, rejected),
+    stop() {
+      if (stopped) return
+      stopped = true
+      completed = false
+      for (const id of timers) view.clearTimeout(id)
+      timers.clear()
+      scheduled()
+      for (const handle of started) handle.stop()
+    },
+  }
 }

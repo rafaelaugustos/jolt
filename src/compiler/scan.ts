@@ -384,6 +384,18 @@ export function literalArgument(arg: { text: string } | undefined) {
   return parseLiteral(arg.text.trim())
 }
 
+/** The top-level elements of an array literal's source, or undefined for anything else. */
+export function elementsOf(text: string) {
+  const trimmed = text.trim()
+  if (!trimmed.startsWith('[') || !trimmed.endsWith(']')) return undefined
+  const wrapped = `__jolt(${trimmed.slice(1, -1)})`
+  const call = findCalls(wrapped, new Set(['__jolt'])).find((found) => !found.start)
+  if (!call || call.end !== wrapped.length) return undefined
+  const args = call.args.map((arg) => arg.text.trim())
+  if (args.at(-1) === '') args.pop()
+  return args.some((arg) => !arg) ? undefined : args
+}
+
 const animateNames = new Set(['animate'])
 
 /** `animate()` calls whose animation and options are literals. */
