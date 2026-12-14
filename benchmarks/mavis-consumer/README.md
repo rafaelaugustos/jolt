@@ -46,6 +46,11 @@ services or native components are created: RC.17 plays press layers, the
 engine (getcortexlabs/mavis-ui#507). Drop it once Mavis installs the engine
 itself.
 
+On a self-hosted Mac the iOS job also applies `mavis-reserved-simulator.patch`,
+which makes the pinned probe use the iPad in `MAVIS_IOS_SIMULATOR` instead of
+the first iPad on the Mac. Newer Mavis revisions read that variable themselves,
+so the job skips the patch for them.
+
 To replay a single case from the disposable checkout, build the applicable
 catalog and run, for example,
 `npx playwright test -c jolt.config.mjs --project=chromium -g 'caught sheet resumes after heading'`.
