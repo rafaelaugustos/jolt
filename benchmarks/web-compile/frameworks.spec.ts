@@ -41,17 +41,21 @@ const jolt = (module: string) =>
 function gap(a: Sample[], b: Sample[]) {
   let translate = 0,
     matrix = 0,
-    opacity = 0
+    opacity = 0,
+    where = ''
   a.forEach((sample, index) => {
     const other = b[index]!
     sample.composed.forEach((value, i) => {
       const difference = Math.abs(value - other.composed[i]!)
       if (i === 12 || i === 13 || i === 14) translate = Math.max(translate, difference)
-      else matrix = Math.max(matrix, difference)
+      else if (difference > matrix) {
+        matrix = difference
+        where = `sample ${index}, entry ${i}: ${value} and ${other.composed[i]}`
+      }
     })
     opacity = Math.max(opacity, Math.abs(sample.opacity - other.opacity))
   })
-  return { translate, matrix, opacity }
+  return { translate, matrix, opacity, where }
 }
 
 async function open(page: Page) {
@@ -408,7 +412,7 @@ for (const name of frameworks) {
     }
     const difference = gap(states.compiled!, states.runtime!)
     expect(difference.translate).toBeLessThan(pixels)
-    expect(difference.matrix).toBeLessThan(stops)
+    expect(difference.matrix, difference.where).toBeLessThan(stops)
     expect(difference.opacity).toBeLessThan(stops)
     expect(states.compiled![2]!.composed[0]).toBeCloseTo(0.94, 3)
     expect(states.compiled![1]!.composed[13]).toBeCloseTo(-2, 3)
