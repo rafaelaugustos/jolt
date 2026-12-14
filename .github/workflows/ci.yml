@@ -359,6 +359,8 @@ jobs:
           cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
       - name: Make the Metal compiler available for the SwiftUI image shaders
         run: |
+          # xcrun keeps resolving to the stub after the toolchain is installed until its cache is cleared.
+          if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then xcrun --kill-cache; fi
           if ! xcrun --sdk macosx metal --version >/dev/null 2>&1; then
             if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then
               echo "::error::Install the Metal Toolchain on this Mac once: xcodebuild -downloadComponent MetalToolchain"
