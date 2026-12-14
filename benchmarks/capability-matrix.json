@@ -567,7 +567,12 @@
         "file": "src/compiler/index.ts",
         "exports": [
           "JoltWebpackPlugin",
+          "compileAngularMotion",
           "compileCallSites",
+          "compileModule",
+          "compileReactMotion",
+          "compileSolidMotion",
+          "compileSvelteMotion",
           "compileVueMotion",
           "curveTableModule",
           "curveTablesFor",
@@ -578,6 +583,7 @@
           "jolt",
           "nativeCurveTables",
           "parseLiteral",
+          "planElement",
           "planWebMotion",
           "sourceFiles",
           "staticCallsIn"
@@ -618,14 +624,23 @@
       {
         "entry": "./web/react",
         "file": "src/web/react/index.ts",
-        "exports": ["useAnimate", "useMotion", "usePresence", "usePress"]
+        "exports": [
+          "useAnimate",
+          "useHover",
+          "useInView",
+          "useMotion",
+          "usePresence",
+          "usePress"
+        ]
       },
       {
         "entry": "./web/angular",
         "file": "src/web/angular/index.ts",
         "exports": [
           "JoltAnimateDirective",
+          "JoltHoverDirective",
           "JoltIfDirective",
+          "JoltInViewDirective",
           "JoltMotionDirective",
           "JoltPressDirective"
         ]
@@ -633,12 +648,28 @@
       {
         "entry": "./web/svelte",
         "file": "src/web/svelte/index.ts",
-        "exports": ["animate", "createActions", "createPresence", "motion", "press"]
+        "exports": [
+          "animate",
+          "createActions",
+          "createPresence",
+          "hover",
+          "inView",
+          "motion",
+          "press"
+        ]
       },
       {
         "entry": "./web/solid",
         "file": "src/web/solid/index.ts",
-        "exports": ["animate", "createDirectives", "createPresence", "motion", "press"]
+        "exports": [
+          "animate",
+          "createDirectives",
+          "createPresence",
+          "hover",
+          "inView",
+          "motion",
+          "press"
+        ]
       }
     ],
     "webRuntime": [
@@ -4845,6 +4876,216 @@
       "contract": "Plays in-view entrances where animation-timeline: view() is missing; loaded with a dynamic import only there.",
       "issues": [633, 634],
       "evidence": ["src/web/compiled.ts", "benchmarks/web-compile/compile.spec.ts"]
+    },
+    {
+      "entry": "./web/react",
+      "symbol": "useHover",
+      "nativeStatus": "browser-only",
+      "webStatus": "published",
+      "counterpart": "./web/react",
+      "contract": "In the source of the next release, not yet published. Web-only adapter binding: hover animates its own layer on (hover: hover) pointers and yields the properties press feedback sets while pressed; in view follows a ViewTimeline from entry 0% to cover 30%, or plays once when an element below the fold scrolls in. The Vite and webpack plugins compile literal values to CSS.",
+      "issues": [682],
+      "evidence": [
+        "src/web/react/index.ts",
+        "src/web/frameworks/binding.ts",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/web-frameworks.md"
+      ]
+    },
+    {
+      "entry": "./web/react",
+      "symbol": "useInView",
+      "nativeStatus": "browser-only",
+      "webStatus": "published",
+      "counterpart": "./web/react",
+      "contract": "In the source of the next release, not yet published. Web-only adapter binding: hover animates its own layer on (hover: hover) pointers and yields the properties press feedback sets while pressed; in view follows a ViewTimeline from entry 0% to cover 30%, or plays once when an element below the fold scrolls in. The Vite and webpack plugins compile literal values to CSS.",
+      "issues": [682],
+      "evidence": [
+        "src/web/react/index.ts",
+        "src/web/frameworks/binding.ts",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/web-frameworks.md"
+      ]
+    },
+    {
+      "entry": "./web/svelte",
+      "symbol": "hover",
+      "nativeStatus": "browser-only",
+      "webStatus": "published",
+      "counterpart": "./web/svelte",
+      "contract": "In the source of the next release, not yet published. Web-only adapter binding: hover animates its own layer on (hover: hover) pointers and yields the properties press feedback sets while pressed; in view follows a ViewTimeline from entry 0% to cover 30%, or plays once when an element below the fold scrolls in. The Vite and webpack plugins compile literal values to CSS.",
+      "issues": [682],
+      "evidence": [
+        "src/web/svelte/index.ts",
+        "src/web/frameworks/binding.ts",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/web-frameworks.md"
+      ]
+    },
+    {
+      "entry": "./web/svelte",
+      "symbol": "inView",
+      "nativeStatus": "browser-only",
+      "webStatus": "published",
+      "counterpart": "./web/svelte",
+      "contract": "In the source of the next release, not yet published. Web-only adapter binding: hover animates its own layer on (hover: hover) pointers and yields the properties press feedback sets while pressed; in view follows a ViewTimeline from entry 0% to cover 30%, or plays once when an element below the fold scrolls in. The Vite and webpack plugins compile literal values to CSS.",
+      "issues": [682],
+      "evidence": [
+        "src/web/svelte/index.ts",
+        "src/web/frameworks/binding.ts",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/web-frameworks.md"
+      ]
+    },
+    {
+      "entry": "./web/solid",
+      "symbol": "hover",
+      "nativeStatus": "browser-only",
+      "webStatus": "published",
+      "counterpart": "./web/solid",
+      "contract": "In the source of the next release, not yet published. Web-only adapter binding: hover animates its own layer on (hover: hover) pointers and yields the properties press feedback sets while pressed; in view follows a ViewTimeline from entry 0% to cover 30%, or plays once when an element below the fold scrolls in. The Vite and webpack plugins compile literal values to CSS.",
+      "issues": [682],
+      "evidence": [
+        "src/web/solid/index.ts",
+        "src/web/frameworks/binding.ts",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/web-frameworks.md"
+      ]
+    },
+    {
+      "entry": "./web/solid",
+      "symbol": "inView",
+      "nativeStatus": "browser-only",
+      "webStatus": "published",
+      "counterpart": "./web/solid",
+      "contract": "In the source of the next release, not yet published. Web-only adapter binding: hover animates its own layer on (hover: hover) pointers and yields the properties press feedback sets while pressed; in view follows a ViewTimeline from entry 0% to cover 30%, or plays once when an element below the fold scrolls in. The Vite and webpack plugins compile literal values to CSS.",
+      "issues": [682],
+      "evidence": [
+        "src/web/solid/index.ts",
+        "src/web/frameworks/binding.ts",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/web-frameworks.md"
+      ]
+    },
+    {
+      "entry": "./web/angular",
+      "symbol": "JoltHoverDirective",
+      "nativeStatus": "browser-only",
+      "webStatus": "published",
+      "counterpart": "./web/angular",
+      "contract": "In the source of the next release, not yet published. Web-only adapter binding: hover animates its own layer on (hover: hover) pointers and yields the properties press feedback sets while pressed; in view follows a ViewTimeline from entry 0% to cover 30%, or plays once when an element below the fold scrolls in. The Vite and webpack plugins compile literal values to CSS.",
+      "issues": [682],
+      "evidence": [
+        "src/web/angular/index.ts",
+        "src/web/frameworks/binding.ts",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/web-frameworks.md"
+      ]
+    },
+    {
+      "entry": "./web/angular",
+      "symbol": "JoltInViewDirective",
+      "nativeStatus": "browser-only",
+      "webStatus": "published",
+      "counterpart": "./web/angular",
+      "contract": "In the source of the next release, not yet published. Web-only adapter binding: hover animates its own layer on (hover: hover) pointers and yields the properties press feedback sets while pressed; in view follows a ViewTimeline from entry 0% to cover 30%, or plays once when an element below the fold scrolls in. The Vite and webpack plugins compile literal values to CSS.",
+      "issues": [682],
+      "evidence": [
+        "src/web/angular/index.ts",
+        "src/web/frameworks/binding.ts",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/web-frameworks.md"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "compileAngularMotion",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "same function",
+      "contract": "In the source of the next release, not yet published. Build-time API (Node): runs in Vite or webpack, not in the app. Compiles the React, Solid, Svelte and Angular bindings with literal values to CSS, as v-motion is.",
+      "issues": [682],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-frameworks.spec.mjs",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/compile.md"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "compileModule",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "same function",
+      "contract": "In the source of the next release, not yet published. Build-time API (Node): runs in Vite or webpack, not in the app. Compiles the React, Solid, Svelte and Angular bindings with literal values to CSS, as v-motion is.",
+      "issues": [682],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-frameworks.spec.mjs",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/compile.md"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "compileReactMotion",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "same function",
+      "contract": "In the source of the next release, not yet published. Build-time API (Node): runs in Vite or webpack, not in the app. Compiles the React, Solid, Svelte and Angular bindings with literal values to CSS, as v-motion is.",
+      "issues": [682],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-frameworks.spec.mjs",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/compile.md"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "compileSolidMotion",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "same function",
+      "contract": "In the source of the next release, not yet published. Build-time API (Node): runs in Vite or webpack, not in the app. Compiles the React, Solid, Svelte and Angular bindings with literal values to CSS, as v-motion is.",
+      "issues": [682],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-frameworks.spec.mjs",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/compile.md"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "compileSvelteMotion",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "same function",
+      "contract": "In the source of the next release, not yet published. Build-time API (Node): runs in Vite or webpack, not in the app. Compiles the React, Solid, Svelte and Angular bindings with literal values to CSS, as v-motion is.",
+      "issues": [682],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-frameworks.spec.mjs",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/compile.md"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "planElement",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "same function",
+      "contract": "In the source of the next release, not yet published. Build-time API (Node): runs in Vite or webpack, not in the app. Compiles the React, Solid, Svelte and Angular bindings with literal values to CSS, as v-motion is.",
+      "issues": [682],
+      "evidence": [
+        "src/compiler/index.ts",
+        "test/compiler-frameworks.spec.mjs",
+        "benchmarks/web-compile/frameworks.spec.ts",
+        "docs/guide/compile.md"
+      ]
     }
   ],
   "contracts": [

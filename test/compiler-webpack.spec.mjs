@@ -111,7 +111,11 @@ describe('webpack plugin', () => {
   }, 60000)
 
   it('compiles React hooks and loads their CSS through the app CSS rules', async () => {
-    const { code, warnings } = await compile({ callSites: false }, 'web', './frameworks.js')
+    const { code, warnings } = await compile(
+      { callSites: false },
+      'web',
+      './frameworks.js',
+    )
     expect(warnings).toEqual([])
     expect(code).toMatch(/className: "j[0-9a-z]+"/)
     expect(code).toMatch(/className: "ji[0-9a-z]+"/)
