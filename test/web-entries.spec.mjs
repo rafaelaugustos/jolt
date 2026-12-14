@@ -45,26 +45,39 @@ describe('Web feature entries', () => {
     ).toHaveLength(3)
   })
 
+  const engine = /^src\/web\/(runtime|engine|value-system|features\/values)\.ts$/
   it.each([
-    [
-      'press',
-      "import { press } from './src/web/entries/press.ts'\npress(motion, document.body)",
-    ],
+    ['press', 'press', 'press(motion, document.body)'],
     [
       'values',
-      "import { bind, motionValue, springValue } from './src/web/entries/values.ts'\nconst x = motionValue(motion, 0)\nbind(motion, document.body, { x: springValue(motion, x) })",
+      'values',
+      'const x = motionValue(motion, 0)\nbind(motion, document.body, { x: springValue(motion, x) })\nmotion.animate(x, 1)',
     ],
     [
       'scroll',
-      "import { scrollLinked, scrollValue } from './src/web/entries/scroll.ts'\nscrollValue(motion)\nscrollLinked(motion, document, document.body, { x: [0, 1] }, { range: [0, 1] })",
+      'scroll',
+      'scrollValue(motion)\nscrollLinked(motion, document, document.body, { x: [0, 1] }, { range: [0, 1] })',
     ],
-  ])('runs %s on the core, without the full engine', async (_, code) => {
-    const modules = await bundled(
-      `import { createWebRuntime } from './src/web/public.ts'\nconst motion = createWebRuntime(document)\n${code}`,
+  ])('runs %s on the core, without the full engine', async (_, entry, code) => {
+    const names = code.match(
+      /\b(press|bind|motionValue|springValue|scrollValue|scrollLinked)\b/g,
     )
-    expect(modules).not.toContain('src/web/runtime.ts')
-    expect(modules).not.toContain('src/web/engine.ts')
+    const modules = await bundled(
+      `import { createWebRuntime } from './src/web/public.ts'\nimport { ${[...new Set(names)]} } from './src/web/entries/${entry}.ts'\nconst motion = createWebRuntime(document)\n${code}`,
+    )
+    expect(modules.filter((name) => engine.test(name))).toEqual([])
   })
+
+  it.each(['values', 'spring-value', 'scroll-value', 'scroll-linked'])(
+    'keeps the engine out of every module the core %s function imports',
+    async (name) => {
+      const modules = await bundled(
+        `export * from './src/web/functions/${name}.ts'`,
+        true,
+      )
+      expect(modules.filter((module) => engine.test(module))).toEqual([])
+    },
+  )
 
   it('imports only the types of features into the full engine', async () => {
     const modules = await bundled("export * from './src/web/entries/engine.ts'", true)
@@ -91,7 +104,7 @@ describe('Web feature entries', () => {
     const modules = await bundled(
       "import { scrollLinked } from './src/web/entries/scroll.ts'\nscrollLinked(document, document.body, { opacity: [0, 1] })",
     )
-    expect(modules).toContain('src/web/features/scroll-linked.ts')
+    expect(modules).toContain('src/web/scroll-links.ts')
     expect(
       modules.filter((name) => /^src\/web\/(features\/|functions\/)?drag/.test(name)),
     ).toEqual([])

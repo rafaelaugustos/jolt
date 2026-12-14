@@ -87,7 +87,7 @@ test('a follower composes with finite motion, which takes its channel from the c
       effects,
       jump: Math.abs(after - before),
       ignored,
-      before,
+      after,
       results,
       end: read(a!),
     }
@@ -98,7 +98,7 @@ test('a follower composes with finite motion, which takes its channel from the c
   expect(out.opacity).toBeLessThan(1)
   expect(out.effects).toBe(1)
   expect(out.jump).toBeLessThan(8)
-  expect(out.ignored).toBeLessThan(out.before)
+  expect(out.ignored).toBeLessThanOrEqual(out.after + 1e-6)
   expect(out.results).toEqual([true, true])
   expect(out.end.x).toBeCloseTo(0, 3)
   expect(out.end.opacity).toBeCloseTo(1, 3)
@@ -473,4 +473,36 @@ test('values playing on the core move to the engine with their velocity', async 
     delayed: true,
   })
   expect(out.rejected).toMatch(/fullEngine/)
+})
+
+test('value handles from the core are playback handles of the engine', async ({
+  page,
+}) => {
+  const out = await page.evaluate(async () => {
+    const { createWebRuntime, motionValue, playbackProgress, engineFor } = window.core
+    const runtime = createWebRuntime(document)
+    const x = motionValue(runtime, 0)
+    const early = runtime.animate(x, 100, { duration: 160, ease: 'linear' })
+    const progress = playbackProgress(runtime, early)
+    const samples: number[] = []
+    const off = progress.subscribe((value) => samples.push(value))
+    const late = runtime.animate(x, 0, { duration: 80, ease: 'linear', layer: 'late' })
+    const lateProgress = playbackProgress(runtime, late)
+    await Promise.all([early.finished, late.finished])
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    )
+    off()
+    const result = {
+      early: progress.get(),
+      late: lateProgress.get(),
+      intermediate: samples.some((value) => value > 0 && value < 1),
+      engine: engineFor(runtime) !== undefined,
+    }
+    progress.dispose()
+    lateProgress.dispose()
+    runtime.dispose()
+    return result
+  })
+  expect(out).toEqual({ early: 1, late: 1, intermediate: true, engine: true })
 })

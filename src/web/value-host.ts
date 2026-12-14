@@ -20,6 +20,8 @@ export interface ValueShare {
   scheduler: FrameScheduler
   nodes: WeakMap<object, NumericValue>
   values: Set<NumericValue>
+  /** Handles the engine accepts as its own playback. */
+  playbacks: WeakSet<object>
   /** Plays motion values until the engine installs its own value playback. */
   valuePlayer?: ValuePlayer
 }
@@ -49,6 +51,7 @@ export function shareOf(core: CoreState, host: Host): ValueShare {
     scheduler,
     nodes: new WeakMap<object, NumericValue>(),
     values: new Set<NumericValue>(),
+    playbacks: new WeakSet(),
   })
   const visibility = () => scheduler.hidden(document.hidden)
   visibility()

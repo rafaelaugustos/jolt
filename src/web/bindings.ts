@@ -1,3 +1,4 @@
+import { bindOnEngine, rebuildOnEngine } from './engine-bindings.js'
 import type { Host } from './context.js'
 import type { CoreState } from './core.js'
 import type { Point } from './curve.js'
@@ -73,7 +74,7 @@ const onEngine = (
     )
   },
   path: () => engine.surfaces.get(target)?.path,
-  rebuild: () => engine.rebuild(target),
+  rebuild: () => rebuildOnEngine(engine, target),
   watch() {},
 })
 
@@ -290,7 +291,8 @@ function registryOf(core: CoreState, host: Host): Registry {
         bound.delegate = onEngine(
           engine,
           bound.target,
-          engine.bindValues(
+          bindOnEngine(
+            engine,
             bound.target,
             Object.fromEntries(owned.map(([property, [, handle]]) => [property, handle])),
           ),
@@ -405,7 +407,7 @@ export function bindValues(
     ? onEngine(
         engine,
         target,
-        engine.bindValues(target, values),
+        bindOnEngine(engine, target, values),
         new Set(Object.values(values).map((value) => engine.nodes.get(value)!)),
       )
     : onCore(host.core!, host, target, values)

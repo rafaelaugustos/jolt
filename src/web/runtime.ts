@@ -49,9 +49,8 @@ import { FrameScheduler, type FrameTask } from './scheduler.js'
 
 import { surfaceConflict, type StyleConflict } from './surface-conflict.js'
 import type { ScrollValueNode, NativeScrollBinding, WebScrollLink } from './scroll.js'
-import type { NumericValue, MotionInputNode, WebBinding, WebBindings } from './value.js'
+import type { NumericValue, MotionInputNode, WebBinding } from './value.js'
 import type { ValueShare } from './value-host.js'
-import type { OwnedBinding } from './interaction.js'
 import { cyclesFor, endless, flatten, sampled, span, type Point } from './curve.js'
 import { prepare, type Plan } from './plan.js'
 import { readProperty, resolveProperty } from './style.js'
@@ -887,7 +886,7 @@ export class WebRuntime {
   pendingFrame?: FrameTask
   readonly scheduler: FrameScheduler
   readonly values: Set<NumericValue>
-  readonly playbacks = new WeakSet<MotionAnimation>()
+  readonly playbacks: WeakSet<object>
   readonly paths = new Map<SVGGeometryElement, StrokeSurface>()
   readonly listControllers = new Map<HTMLElement, ListChanges<unknown>>()
   readonly itemAnimations = new Set<WebItemsAnimation>()
@@ -901,6 +900,12 @@ export class WebRuntime {
   readonly valueStates = new Map<MotionInputNode, ValueState>()
   valueOps?: ValueSystem
   valuePlayer?: ValuePlayer
+  /** Ends value bindings; installed with the first one. */
+  unbinding?: (
+    runtime: WebRuntime,
+    surface: Surface,
+    selected: ReadonlyMap<string, LiveEntry>,
+  ) => void
   scrollOps?: ScrollSystem
   readonly valueTask: FrameTask = {
     update: () => {
@@ -944,6 +949,7 @@ export class WebRuntime {
       })
     this.values = shared?.values ?? new Set()
     this.nodes = shared?.nodes ?? new WeakMap()
+    this.playbacks = shared?.playbacks ?? new WeakSet()
     this.valuePlayer = shared?.valuePlayer
     this.timers = new ContextTimers(
       this.view,
@@ -994,87 +1000,9 @@ export class WebRuntime {
     return node as MotionInputNode
   }
 
-  /** Bind values to base channels, or to a private layer's transform and opacity. */
-  bindValues(target: HTMLElement, values: WebBindings, layer?: string): OwnedBinding {
-    this.assert()
-    this.targets(target)
-    if (!values || typeof values !== 'object' || !Object.keys(values).length)
-      throw new TypeError('bind() requires numeric motion values.')
-    const surface = this.surfaces.get(target) ?? new Surface(this, target)
-    const state = clone(surface.state)
-    const added = new Map<string, LiveEntry>()
-    for (const [name, value] of Object.entries(values)) {
-      if (!keyframeProperties.includes(name as KeyframeProperty))
-        throw new TypeError('Unsupported binding property.')
-      const source = this.nodes.get(value)
-      if (!source || source.disposed)
-        throw new TypeError('Bindings require a live value from this runtime.')
-      for (const property of expand(name as KeyframeProperty)) {
-        if (name !== property && values[property]) continue
-        if (name === 'borderRadius' && values[property.slice(0, -1) as KeyframeProperty])
-          continue
-        if (isColor(property) !== (source.kind === 'color'))
-          throw new TypeError(
-            'Color channels require a color mapping; numeric channels require numeric values.',
-          )
-        this.ensureRadius(state, surface, property)
-        if (layer && !isTransform(property))
-          throw new TypeError('Interaction layers require transform or opacity channels.')
-        const key = keyOf(property, layer),
-          entry = { property, source, layer }
-        state.entries.delete(key)
-        state.rest.delete(key)
-        state.bindings.set(key, entry)
-        added.set(key, entry)
-      }
-    }
-    this.transaction(new Map([[surface, state]]), this.now())
-    // Interaction consumers explicitly track changing image, row and header geometry.
-    // Keep that lease active until their private contribution has been removed.
-    const geometry = layer ? surface.observeGeometry() : undefined
-    return {
-      dispose: () => {
-        try {
-          this.unbindValues(surface, added)
-        } finally {
-          geometry?.dispose()
-        }
-      },
-      owns: () =>
-        !surface.disposed &&
-        [...added].every(([key, entry]) => surface.state.bindings.get(key) === entry),
-    }
-  }
-
-  /** Measure a surface again and prepare its playback from the current state. */
-  rebuild(target: HTMLElement) {
-    const surface = this.surfaces.get(target)
-    if (!surface) return
-    surface.refreshGeometry()
-    this.transaction(new Map([[surface, clone(surface.state)]]), this.now())
-  }
-
-  unbindValues(surface: Surface, selected: ReadonlyMap<string, LiveEntry>) {
-    if (surface.disposed) return
-    if (this.unavailable(surface.target)) {
-      this.release(surface.target)
-      return
-    }
-    const state = clone(surface.state)
-    for (const [key, entry] of selected)
-      if (state.bindings.get(key) === entry) {
-        state.bindings.delete(key)
-        if (entry.layer) state.rest.delete(key)
-        else this.rest(state, key, entry.property, entry.source.get())
-      }
-    if (state.bindings.size !== surface.state.bindings.size) {
-      try {
-        this.transaction(new Map([[surface, state]]), this.now())
-      } catch (error) {
-        this.release(surface.target)
-        throw error
-      }
-    }
+  /** The surface of a target, created on first use. */
+  surfaceOf(target: HTMLElement) {
+    return this.surfaces.get(target) ?? new Surface(this, target)
   }
 
   now() {
@@ -1403,7 +1331,7 @@ export class WebRuntime {
     }[] = []
     for (let i = 0; i < targets.length; i++) {
       const element = targets[i]!
-      const surface = this.surfaces.get(element) ?? new Surface(this, element)
+      const surface = this.surfaceOf(element)
       surface.assert()
       const paths = new Map<MotionPath, ReturnType<typeof compilePath>>()
       const tracks = plans[i]!.map((plan) => {
@@ -1700,7 +1628,7 @@ export class WebRuntime {
             this.ownership.claim(surface.target, key)
           if (surface.state.bindings.get(key) !== entry)
             this.diagnosticEvent('claimed', entry.source, surface.target, entry.property)
-          const ending = () => this.unbindValues(surface, new Map([[key, entry]]))
+          const ending = () => this.unbinding?.(this, surface, new Map([[key, entry]]))
           entry.cleanup =
             prepared.get(surface)!.path === 'scroll-timeline'
               ? entry.source.onDispose(ending)
@@ -1882,7 +1810,8 @@ export class WebRuntime {
       throw new TypeError('Unsupported property to stop.')
     for (const surface of this.surfaces.values())
       if (targets.has(surface.target) && options?.layer === undefined)
-        this.unbindValues(
+        this.unbinding?.(
+          this,
           surface,
           new Map(
             [...surface.state.bindings].filter(

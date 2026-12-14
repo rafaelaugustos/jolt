@@ -1,5 +1,5 @@
 import type { WebMotion } from '../context.js'
-import { createScrollLinked } from '../features/scroll-linked.js'
+import { createScrollLinked } from '../scroll-links.js'
 import type {
   WebScrollSource,
   WebScrollKeyframes,

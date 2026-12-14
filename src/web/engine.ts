@@ -1,7 +1,8 @@
 import { playbackSource, registerPlayback } from '../core/playback.js'
 import type { CoreState } from './core.js'
 import { contextOf, type Host, type WebMotion } from './context.js'
-import { remainder, type Frame } from './interpreter/curve.js'
+import type { Frame } from './interpreter/curve.js'
+import { remainder } from './interpreter/remainder.js'
 import type { Run } from './interpreter/player.js'
 import type { WebAnimation } from './public.js'
 import {

@@ -1,6 +1,7 @@
 import type { Track } from '../core/track.js'
 import type { Point } from './curve.js'
 import { type WebRuntime, type ValueState, type ValueEntry, Owner } from './runtime.js'
+import { remainder } from './interpreter/remainder.js'
 import type { SpringName } from './types.js'
 import { type WebValueAnimationOptions, valuePlan, valueTrack } from './value-playback.js'
 import type { MotionInputNode } from './value.js'
@@ -136,7 +137,7 @@ export type ValueSystem = typeof valueSystem
 export function installValues(runtime: WebRuntime) {
   if (runtime.valueOps) return
   runtime.valueOps = valueSystem
-  runtime.valuePlayer?.adopt(runtime)
+  runtime.valuePlayer?.adopt(runtime, remainder)
 }
 
 export function mutable(runtime: WebRuntime, target: object): MotionInputNode {

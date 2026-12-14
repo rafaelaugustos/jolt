@@ -1,8 +1,16 @@
 import { demo } from './demo.js'
-import { createWebRuntime } from '../../src/web/runtime.js'
+import { createWebRuntime as createEngine } from '../../src/web/runtime.js'
+import { installValues } from '../../src/web/value-system.js'
 import { exposeFeatures } from '../web-shared/features.js'
 
 exposeFeatures()
+/** The full engine, as `fullEngine()` installs it, with value playback. */
+function createWebRuntime(...args: Parameters<typeof createEngine>) {
+  const runtime = createEngine(...args)
+  installValues(runtime)
+  return runtime
+}
+
 export const lab = {
   createWebRuntime,
   makePath() {

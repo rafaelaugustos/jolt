@@ -1,3 +1,4 @@
+import { bindOnEngine } from '../engine-bindings.js'
 import type { OwnedBinding } from '../interaction.js'
 import type { WebRuntime } from '../runtime.js'
 import { installValues } from '../value-system.js'
@@ -37,5 +38,5 @@ export function bindInLayer(
   layer?: string,
 ): OwnedBinding {
   installValues(runtime)
-  return runtime.bindValues(target, values, layer)
+  return bindOnEngine(runtime, target, values, layer)
 }

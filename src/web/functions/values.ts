@@ -1,6 +1,6 @@
 import type { WebMotion } from '../context.js'
 import { bindValues } from '../bindings.js'
-import { createMotionValue } from '../features/motion-value.js'
+import { createMotionValue } from '../motion-values.js'
 import { valueFeature } from '../value-host.js'
 import { createValuePlayer } from '../value-player.js'
 import type { WebMotionValue, WebBindings, WebBinding } from '../value.js'

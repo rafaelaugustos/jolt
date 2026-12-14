@@ -1,5 +1,5 @@
 import type { WebMotion } from '../context.js'
-import { createScrollValue } from '../features/scroll-value.js'
+import { createScrollValue } from '../scroll-links.js'
 import type { WebScrollSource, WebScrollValueOptions, WebScrollValue } from '../scroll.js'
 import { valueFeature } from '../value-host.js'
 

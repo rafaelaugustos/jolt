@@ -1,13 +1,9 @@
 import { arrivalOf, setArrival } from '../core/arrival.js'
+import { playbackSource, registerPlayback } from '../core/playback.js'
 import type { CurveDescription } from '../core/description.js'
 import { compile } from './interpreter/compile.js'
-import {
-  isSpring,
-  length,
-  remainder,
-  segment,
-  type Segment,
-} from './interpreter/curve.js'
+import { isSpring, length, segment, type Segment } from './interpreter/curve.js'
+import type { remainder } from './interpreter/remainder.js'
 import type { WebAnimation } from './public.js'
 import type { WebRuntime as Engine } from './runtime.js'
 import type { FrameTask } from './scheduler.js'
@@ -33,7 +29,7 @@ export interface ValuePlayer {
   resetValue(runtime: unknown, node: MotionInputNode, layer?: string): void
   set(target: object, value: unknown): void
   stop(target: object, selected?: unknown): void
-  adopt(engine: Engine): void
+  adopt(engine: Engine, rest: typeof remainder): void
 }
 
 interface Play {
@@ -51,6 +47,7 @@ interface Play {
   settled: boolean
   completed?: boolean
   delegate?: WebAnimation
+  notify?: () => void
   done(completed: boolean): void
   arrived(): void
 }
@@ -224,6 +221,7 @@ export function createValuePlayer(host: ValueHost): ValuePlayer {
     write(state)
     play.arrived()
     play.done(completed)
+    play.notify?.()
   }
 
   function arm(state: State, play: Play) {
@@ -268,6 +266,7 @@ export function createValuePlayer(host: ValueHost): ValuePlayer {
       arm(state, play)
       if (!play.settled) write(state)
       schedule()
+      play.notify?.()
     }
     const handle: WebAnimation = {
       finished,
@@ -319,6 +318,18 @@ export function createValuePlayer(host: ValueHost): ValuePlayer {
         schedule()
       },
     }
+    play.notify = registerPlayback(handle as never, () =>
+      play.delegate
+        ? playbackSource(play.delegate as never).read()
+        : {
+            time: Math.min(time(play), play.end),
+            duration: play.end,
+            paused: handle.paused,
+            ready: true,
+            settled: play.settled,
+            completed: !!play.completed,
+          },
+    )
     return handle
   }
 
@@ -353,6 +364,7 @@ export function createValuePlayer(host: ValueHost): ValuePlayer {
       arrived: () => arrived(),
     }
     const handle = handleOf(state, play, finished)
+    host.share.playbacks.add(handle)
     setArrival(handle, new Promise<void>((resolve) => (arrived = resolve)))
     state.plays.set(key, play)
     write(state)
@@ -380,7 +392,7 @@ export function createValuePlayer(host: ValueHost): ValuePlayer {
         throw new TypeError('Numeric values have named layers, not property keys.')
       reset(node, (selected as { layer?: string } | undefined)?.layer)
     },
-    adopt(engine) {
+    adopt(engine, rest) {
       scheduler.remove(task)
       for (const state of [...states.values()]) {
         const at = now(),
@@ -399,7 +411,7 @@ export function createValuePlayer(host: ValueHost): ValuePlayer {
         for (const play of moving) {
           clearTimeout(play.timer)
           const current = sample(play, at)
-          const [frames, transition] = remainder(
+          const [frames, transition] = rest(
             play.segment,
             play.curve as Record<string, unknown>,
             time(play, at) - play.segment.start,
@@ -415,6 +427,7 @@ export function createValuePlayer(host: ValueHost): ValuePlayer {
           if (play.held !== undefined) animation.pause()
           play.settled = true
           play.delegate = animation
+          playbackSource(animation as never).subscribe(play.notify!)
           void animation.finished.then(play.done)
           void arrivalOf(animation).then(play.arrived)
         }

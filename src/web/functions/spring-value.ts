@@ -1,5 +1,5 @@
 import type { WebMotion } from '../context.js'
-import { createSpringValue } from '../features/spring-value.js'
+import { createSpringValue } from '../motion-values.js'
 import type { WebSpringOptions, WebSpringValue } from '../spring-value.js'
 import type { WebReadableValue } from '../value.js'
 import { valueFeature } from '../value-host.js'
