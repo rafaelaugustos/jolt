@@ -63,6 +63,47 @@ test('an auto sheet runs on native scrolling where scroll timelines exist', asyn
   ).rejects.toThrow(/execution/)
 })
 
+test('an open sheet with a backdrop takes touches on its host', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(!scrollTimelines(browserName), 'The sheet runs on gestures here')
+  const host = () =>
+    page.evaluate(() => getComputedStyle(document.getElementById('stage')!).pointerEvents)
+  await boot(page, 'sheet')
+  expect(await host()).toBe('none')
+  await page.evaluate(() => window.fixture.sheet.open(160))
+  await expect.poll(() => height(page)).toBe(160)
+  expect(await host()).toBe('auto')
+  await page.mouse.click(300, (await page.locator('#stage').boundingBox())!.y + 40)
+  await expect.poll(() => height(page)).toBe(0)
+  expect(await host()).toBe('none')
+  expect(await changes(page)).toContainEqual(['dismiss', 'backdrop'])
+  await page.evaluate(() => window.fixture.sheet.open(160))
+  await expect.poll(() => host()).toBe('auto')
+  await page.evaluate(() => window.fixture.sheet.dispose())
+  expect(
+    await page.evaluate(() => document.getElementById('stage')!.style.pointerEvents),
+  ).toBe('')
+})
+
+test('touch WebKit keeps a sheet without a backdrop on gestures', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(!scrollTimelines(browserName), 'The sheet runs on gestures here')
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5 })
+    Object.assign(window, { ongesturestart: null })
+  })
+  await boot(page, 'sheet')
+  expect(await page.evaluate(() => window.fixture.sheet.execution)).toBe('scroll')
+  await boot(page, 'sheet', { modal: 'content' })
+  expect(await page.evaluate(() => window.fixture.sheet.execution)).toBe('gestures')
+  await boot(page, 'sheet', { modal: 'content', sheet: { execution: 'scroll' } })
+  expect(await page.evaluate(() => window.fixture.sheet.execution)).toBe('scroll')
+})
+
 for (const execution of ['auto', 'gestures'] as const)
   test(`${execution} sheet snaps by keyboard, dismisses once and returns focus`, async ({
     page,

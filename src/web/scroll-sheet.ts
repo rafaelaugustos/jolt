@@ -27,6 +27,15 @@ import {
 } from './scroll-snap.js'
 import { sheetKey, sheetValueText, type sheetSetup } from './sheet-setup.js'
 
+/**
+ * Touch WebKit starts no touch scroll in a scroller that ignores pointer events, even from
+ * a child that takes them. A sheet without a backdrop keeps its host that way so the page
+ * stays usable around the panel, so its panel could not be dragged there.
+ */
+function touchWebKit(view: ScrollRealm) {
+  return 'ongesturestart' in view && view.navigator.maxTouchPoints > 0
+}
+
 /** Native scrolling replaces the gestures only where nothing else lives in the host. */
 export function scrollSheetAvailable(
   panel: HTMLElement,
@@ -36,6 +45,7 @@ export function scrollSheetAvailable(
   return (
     nativeScrollSnap(view) &&
     scrollTimelines(view) &&
+    (options.backdrop !== undefined || !touchWebKit(view)) &&
     [...options.host.children].every(
       (child) => child === panel || child === options.backdrop,
     )
@@ -211,7 +221,10 @@ export function createScrollSheet(
   const spoken = sheetValueText(labels, host.error)
   const display = (height = visible()) => {
     if (ended) return
-    backdropStyles?.set('pointer-events', point === null ? 'none' : 'auto')
+    if (backdropStyles) {
+      backdropStyles.set('pointer-events', point === null ? 'none' : 'auto')
+      hostStyles.set('pointer-events', point === null ? 'none' : 'auto')
+    }
     attr('aria-valuenow', String(Math.round(height)))
     const text = spoken.text(point)
     if (text === undefined) {
