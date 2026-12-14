@@ -29,6 +29,7 @@
     "./web/diagnostics": 33100,
     "./web/effects": 47100,
     "./web/engine": 32400,
+    "./web/gesture-sheet": 47700,
     "./web/gestures": 52300,
     "./web/glass": 35600,
     "./web/haptics": 32800,
@@ -43,6 +44,7 @@
     "./web/reorder": 49800,
     "./web/rig": 35200,
     "./web/scroll": 50800,
+    "./web/scroll-sheet": 13400,
     "./web/scroll-snap": 10500,
     "./web/sensors": 39500,
     "./web/shapes": 38400,
@@ -84,14 +86,16 @@
     "web-preset-stagger": 10200,
     "web-press": 41400,
     "web-react": 11300,
-    "web-scroll": 46700,
+    "web-scroll": 46800,
     "web-sequence": 12200,
-    "web-sheet": 62300,
+    "web-sheet-gestures": 54100,
+    "web-sheet-scroll": 22900,
+    "web-sheet": 62400,
     "web-values": 44100,
     "web-vue": 11800
   },
   "chunks": {
-    "main": 13300,
+    "main": 13400,
     "scroll-linked": 48300,
     "drag": 50100
   }
