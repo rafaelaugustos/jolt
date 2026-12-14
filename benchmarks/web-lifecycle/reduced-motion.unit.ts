@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { createCoreRuntime } from '../src/web/core.js'
-import { platformHost } from '../src/web/features/hosts.js'
-import { WebRuntime } from '../src/web/runtime.js'
+import { createCoreRuntime } from '../../src/web/core.js'
+import { platformHost } from '../../src/web/features/hosts.js'
+import { WebRuntime } from '../../src/web/runtime.js'
 
 function page() {
   const frames = new Map<number, (time: number) => void>()
