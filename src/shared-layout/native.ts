@@ -85,15 +85,17 @@ export function captureNavigationImage(
       !JoltSharedLayoutFlight.captureNavigationImageRadiusMaxPixels
     )
       throw new Error('Rebuild the native app to use sharedNavigation().')
-    const capture = clipped
-      ? JoltSharedLayoutFlight.captureClippedNavigationImageRadiusMaxPixels
-      : JoltSharedLayoutFlight.captureNavigationImageRadiusMaxPixels
-    const flight = capture.call(
-      JoltSharedLayoutFlight,
-      view.nativeViewProtected,
-      radius,
-      budget,
-    )
+    const flight = clipped
+      ? JoltSharedLayoutFlight.captureClippedNavigationImageRadiusMaxPixels(
+          view.nativeViewProtected,
+          radius,
+          budget,
+        )
+      : JoltSharedLayoutFlight.captureNavigationImageRadiusMaxPixels(
+          view.nativeViewProtected,
+          radius,
+          budget,
+        )
     if (!flight) return
     return {
       holdPage: (page, budget) =>

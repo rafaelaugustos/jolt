@@ -58,6 +58,34 @@ JavaScript 在滚动停稳时运行：浏览器支持时使用 `scrollsnapchange
 
 <Clip name="web-native-scrolling-hidden-host-chromium" :width="920" caption="macOS 上的 Chromium 156，Playwright 鼠标点击。左侧为 0.1.0-rc.27 源码，右侧为此版本。dialog 中的原生滚动面板：首次打开；关闭面板后在同一任务中重新打开已关闭的 dialog；随后关闭、关闭面板并重新打开。修复前，第一帧显示打开停靠点，关闭操作会报告一次拖动到打开停靠点再返回，最后的面板重新打开。结尾以 1/8 速度重放首次打开，其余部分为原速。" />
 
+## 最小的面板 {#entries}
+
+`@rafaelaugusto/jolt/web/bottom-sheet` 同时包含两种执行方式，因为 `'auto'` 在创建面板时才做选择。始终只用一种执行方式的面板，可以从只包含该方式的入口导入 `bottomSheet`。函数、选项和控制器都相同；`execution` 可以省略或设为该入口自己的值，其他值会抛出指向 `./web/bottom-sheet` 的 `TypeError`。
+
+| 入口                                    | `execution`                                | 含 `createWebRuntime()` 和一个面板的页面 |
+| --------------------------------------- | ------------------------------------------ | ---------------------------------------: |
+| `@rafaelaugusto/jolt/web/bottom-sheet`  | `'gestures'`（默认）、`'scroll'`、`'auto'` |                             60.8 KB gzip |
+| `@rafaelaugusto/jolt/web/gesture-sheet` | `'gestures'`（默认）                       |                             52.8 KB gzip |
+| `@rafaelaugusto/jolt/web/scroll-sheet`  | `'scroll'`（默认）                         |                             22.3 KB gzip |
+
+```ts
+import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { bottomSheet } from '@rafaelaugusto/jolt/web/scroll-sheet'
+
+const sheet = bottomSheet(createWebRuntime(document), panel, {
+  host,
+  handle,
+  backdrop,
+  snap: [160, '75%'],
+})
+sheet.execution // 'scroll'
+```
+
+- `./web/scroll-sheet` 不加载 Web 引擎和指针识别器。面板运行在 `createWebRuntime()` 返回的核心上，与 `carousel()` 和 `swipeToDismiss()` 相同；把面板换成轮播的同一页面为 17.8 KB。若其他功能已经加载了引擎，新的面板会运行在引擎上，与 `./web/bottom-sheet` 的面板一致。两种情况下，`release(panel)`、所属作用域、移除 panel 或 host 以及运行时的 `dispose()` 都会结束它。与轮播一样，核心上的面板不会出现在 `diagnostics()` 中。与 `execution: 'scroll'` 相同，它需要 scroll snapping 和 `scrollend`，缺少时会抛出错误；`./web/bottom-sheet` 的 `'auto'` 则会回退到手势。没有滚动时间线时（如 Firefox），backdrop 由脚本跟随。
+- `./web/gesture-sheet` 不包含原生滚动面板、scroll snap 辅助代码和滚动计划。手势关系和 `spring` 的行为与 `./web/bottom-sheet` 相同。
+- `'auto'` 仍在 `./web/bottom-sheet` 中。它在 `bottomSheet()` 运行时做出选择，返回的控制器会立即打开、报告 `execution` 并接受手势关系，因此未被选中的执行方式无法在之后再加载，除非把调用改为异步。
+- 没有任何内容被移动。从 `./web/bottom-sheet` 的导入保持原有行为和选项；若只想包含一种执行方式，只需修改导入。已发布的 0.1.0-rc.27 包只有 `./web/bottom-sheet`（[#681](https://github.com/rafaelaugustos/jolt/issues/681)）。
+
 ## 轮播 {#carousel}
 
 `carousel(motion, scroller, options)` 把横向容器变成带吸附的轮播。除非用 `items` 指定，否则其子元素就是幻灯片。请为容器首尾留出空间，例如给第一张和最后一张幻灯片加外边距，让边缘的幻灯片能够到达对齐位置。

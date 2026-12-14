@@ -879,6 +879,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jkk0zjc">JKK0ZJC</span> | Sample x, y or opacity. |
 | <span id="jklw1me">JKLW1ME</span> | Parameter "…" has no value. |
 | <span id="jkmfxs3">JKMFXS3</span> | Audio file is unavailable: … |
+| <span id="jknl3nt">JKNL3NT</span> | This entry runs sheets on pointer gestures; import bottomSheet from @rafaelaugusto/jolt/web/bottom-sheet for 'scroll' or 'auto'. |
 | <span id="jknrp31">JKNRP31</span> | Describe the units of every native property component. |
 | <span id="jkolvbj">JKOLVBJ</span> | Path numbers must be finite and within ±1000000. |
 | <span id="jkryfyq">JKRYFYQ</span> | Accessible value "…" must be a drag value. |
@@ -1393,6 +1394,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jx519iw">JX519IW</span> | Progress requires a finite animation. |
 | <span id="jx533qb">JX533QB</span> | Expected drag options. |
 | <span id="jx60w8d">JX60W8D</span> | Invalid OS/model metadata. |
+| <span id="jx6w38r">JX6W38R</span> | This entry runs sheets on native scrolling; import bottomSheet from @rafaelaugusto/jolt/web/bottom-sheet for 'gestures' or 'auto'. |
 | <span id="jx71bkw">JX71BKW</span> | Gesture options must be an object. |
 | <span id="jx74zx3">JX74ZX3</span> | Replacement must be a detached icon element from the same document. |
 | <span id="jx7lpil">JX7LPIL</span> | Gravity motion must settle within 60 seconds and 512 flights. |

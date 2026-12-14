@@ -20,7 +20,7 @@ export type EffectTransition =
   import('./types.js').Transition | import('./types.js').SpringName
 export type Realm = Window & typeof globalThis
 
-export function effectTarget(target: HTMLElement, host: EffectHost) {
+export function effectTarget(target: HTMLElement, host: Pick<EffectHost, 'document'>) {
   const view = host.document.defaultView as Realm
   if (
     !(target instanceof view.HTMLElement) ||
@@ -100,13 +100,13 @@ export class EffectStyles {
 
 const owners = new WeakMap<
   HTMLElement,
-  Map<string, { host: EffectHost; dispose(): void }>
+  Map<string, { host: Pick<EffectHost, 'identity'>; dispose(): void }>
 >()
 /** One rendering owner per kind, including across otherwise independent runtimes. */
 export function effectOwnership(
   target: HTMLElement,
   kind: string,
-  host: EffectHost,
+  host: Pick<EffectHost, 'identity'>,
   dispose: () => void,
 ) {
   const slots = owners.get(target) ?? new Map()

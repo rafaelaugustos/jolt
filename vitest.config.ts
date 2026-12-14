@@ -16,6 +16,9 @@ export default defineConfig({
       '@nativescript/core/ui/text-base': fileURLToPath(
         new URL('./test/shims/core.ts', import.meta.url),
       ),
+      '@nativescript/core/utils/layout-helper': fileURLToPath(
+        new URL('./test/shims/core.ts', import.meta.url),
+      ),
       '@nativescript/core': fileURLToPath(
         new URL('./test/shims/core.ts', import.meta.url),
       ),

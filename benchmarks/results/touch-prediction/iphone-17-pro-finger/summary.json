@@ -1,0 +1,76 @@
+{
+  "device": {
+    "platform": "ios",
+    "system": "27.3",
+    "model": "iPhone",
+    "maximumFramesPerSecond": 120,
+    "scale": 3,
+    "lowPowerMode": false,
+    "thermalState": 0,
+    "brightness": 0.3499999940395355,
+    "reduceMotion": false
+  },
+  "platform": "ios",
+  "exercises": {
+    "line": {
+      "off": {
+        "passes": 7,
+        "frames": 1270,
+        "distance": {
+          "mean": 7.64,
+          "p50": 3.8,
+          "p95": 24.56,
+          "max": 38.33
+        },
+        "delayMs": {
+          "p50": 21.0,
+          "frames": 454
+        },
+        "aheadShare": 0.002,
+        "startOffset": {
+          "median": 10.14,
+          "from": {
+            "observed": 7
+          }
+        },
+        "turns": {
+          "count": 18,
+          "mean": 0.52,
+          "p50": 0.33,
+          "p95": 1.33,
+          "max": 1.33
+        },
+        "stops": null
+      },
+      "on": {
+        "passes": 6,
+        "frames": 833,
+        "distance": {
+          "mean": 3.04,
+          "p50": 2.99,
+          "p95": 4.65,
+          "max": 6.98
+        },
+        "delayMs": {
+          "p50": 11.0,
+          "frames": 31
+        },
+        "aheadShare": 0.092,
+        "startOffset": {
+          "median": 10.03,
+          "from": {
+            "observed": 6
+          }
+        },
+        "turns": {
+          "count": 6,
+          "mean": 0.33,
+          "p50": 0.33,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "stops": null
+      }
+    }
+  }
+}

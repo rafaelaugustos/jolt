@@ -88,6 +88,24 @@ Before, the `scrollLinked` page also loaded `dist/web/drag.js`. The documentatio
 
 Entries measured whole kept their minified size within 5 bytes. Their gzip moved between −575 and +443 bytes because modules are now bundled in a different order, and their budgets follow the new measurements.
 
+[#681](https://github.com/rafaelaugustos/jolt/issues/681) split the Web bottom sheet by execution. `./web/bottom-sheet` keeps `'gestures'`, `'scroll'` and `'auto'`. `./web/gesture-sheet` and `./web/scroll-sheet` export the same `bottomSheet()` with one execution each, and the native-scrolling sheet runs on the core until another feature attaches the engine. Measured against main `852b4500` with the same setup, in bytes:
+
+| gzip                                                       | `main` | This change |
+| ---------------------------------------------------------- | -----: | ----------: |
+| Page with a sheet from `./web/bottom-sheet` (`web-sheet`)  | 62,281 |      62,301 |
+| Page with a sheet from `./web/gesture-sheet`               |      — |      54,016 |
+| Page with a sheet from `./web/scroll-sheet`                |      — |      22,818 |
+| Page with a carousel from `./web/scroll-snap`, a reference | 18,252 |      18,266 |
+| Page with one `animate()` call (`web-animate`)             | 10,119 |      10,125 |
+| Entry `./web/bottom-sheet`                                 | 55,923 |      55,929 |
+| Entry `./web/gesture-sheet`                                |      — |      47,671 |
+| Entry `./web/scroll-sheet`                                 |      — |      13,324 |
+| Entry `./web/scroll-snap`                                  | 10,467 |      10,467 |
+
+The gesture-only page is 8.1 KB smaller: it leaves out the native-scrolling sheet, the scroll-snap helpers and the scroll plan, and keeps the engine that the recognizers and spring bindings need. The scroll-only page is 63% smaller. Its entry is 2.8 KB more than `./web/scroll-snap` and its page 4.4 KB more than the carousel page, which is the sheet itself: the native-scrolling sheet (9.1 KB minified), keyboard coverage (2.9 KB), option checks shared with the gesture sheet (2.1 KB), snap geometry, and the host that registers it with the core (1.1 KB). The core grows by 6 bytes so that `release(target)` also ends a sheet that runs without the engine. `'auto'` keeps both executions because it chooses while `bottomSheet()` runs and returns a controller that has to work at once; loading the other execution afterwards would make that call asynchronous.
+
+`test/web-entries.spec.mjs` fails when the scroll-only sheet reaches the engine or the recognizers, or the gesture-only sheet reaches the native-scrolling sheet. Both were confirmed by adding such an import.
+
 The same setup applied to other motion libraries, pinned in [`size/references`](./size/references) and measured with `npm ci --prefix benchmarks/size/references && npm run size:references`:
 
 | Library                             | Minified |    gzip |  Brotli |

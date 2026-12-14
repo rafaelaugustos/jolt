@@ -4,14 +4,13 @@ import { createView, driver, flush, state } from './helpers.js'
 
 vi.mock('@nativescript/core', async (importOriginal) => {
   const core = await importOriginal<typeof import('./shims/core.js')>()
+  const layout = { ...core.layout, toDevicePixels: (value: number) => value * 2 }
   return {
     ...core,
     isIOS: false,
     isAndroid: true,
-    Utils: {
-      ...core.Utils,
-      layout: { ...core.Utils.layout, toDevicePixels: (value: number) => value * 2 },
-    },
+    layout,
+    Utils: { ...core.Utils, layout },
   }
 })
 

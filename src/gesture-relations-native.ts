@@ -12,62 +12,71 @@ interface AndroidPeer {
   isDisposed(): boolean
   connect(other: AndroidPeer, kind: string): { dispose(): void }
 }
+const nativeBrand = Symbol('Jolt native gesture endpoint')
+type BrandedEndpoint = { [nativeBrand]?: boolean }
+
+interface EndpointOwner {
+  disposed: boolean
+}
+class NativeEndpoint implements GestureEndpoint {
+  readonly links = new Set<() => void>()
+  constructor(
+    readonly native: UIGestureRecognizer | AndroidPeer,
+    private readonly owner: EndpointOwner,
+  ) {}
+  get disposed() {
+    return this.owner.disposed || (!isIOS && (this.native as AndroidPeer).isDisposed())
+  }
+  get active() {
+    return isIOS
+      ? (this.native as UIGestureRecognizer).numberOfTouches > 0
+      : (this.native as AndroidPeer).isActive()
+  }
+  connect(other: GestureEndpoint, kind: GestureRelationKind) {
+    if (!(other instanceof NativeEndpoint)) {
+      // Endpoints from another copy of this module carry the same brand.
+      if (!(other as BrandedEndpoint)[nativeBrand])
+        throw new TypeError('Gesture runtimes must match.')
+    }
+    const peer = other as NativeEndpoint
+    const link = isIOS
+      ? JoltGestureLink.connectOtherRelation(
+          this.native as UIGestureRecognizer,
+          peer.native as UIGestureRecognizer,
+          kind,
+        )
+      : (this.native as AndroidPeer).connect(peer.native as AndroidPeer, kind)
+    let released = false
+    const release = () => {
+      if (released) return
+      released = true
+      this.links.delete(release)
+      peer.links.delete(release)
+      link.dispose()
+    }
+    this.links.add(release)
+    peer.links.add(release)
+    return release
+  }
+  readonly [nativeBrand] = true
+}
 export function nativeGestureEndpoints(
   resolve: (kind: GestureRecognizerKind) => UIGestureRecognizer | AndroidPeer | null,
 ) {
-  let disposed = false
+  const owner: EndpointOwner = { disposed: false }
   const cache = new Map<GestureRecognizerKind, NativeEndpoint>()
-  class NativeEndpoint implements GestureEndpoint {
-    readonly links = new Set<() => void>()
-    constructor(readonly native: UIGestureRecognizer | AndroidPeer) {}
-    get disposed() {
-      return disposed || (!isIOS && (this.native as AndroidPeer).isDisposed())
-    }
-    get active() {
-      return isIOS
-        ? (this.native as UIGestureRecognizer).numberOfTouches > 0
-        : (this.native as AndroidPeer).isActive()
-    }
-    connect(other: GestureEndpoint, kind: GestureRelationKind) {
-      if (!(other instanceof NativeEndpoint)) {
-        // Each controller owns a factory; the shared brand below validates native endpoints across factories.
-        if (!(other as BrandedEndpoint)[nativeBrand])
-          throw new TypeError('Gesture runtimes must match.')
-      }
-      const peer = other as NativeEndpoint
-      const link = isIOS
-        ? JoltGestureLink.connectOtherRelation(
-            this.native as UIGestureRecognizer,
-            peer.native as UIGestureRecognizer,
-            kind,
-          )
-        : (this.native as AndroidPeer).connect(peer.native as AndroidPeer, kind)
-      let released = false
-      const release = () => {
-        if (released) return
-        released = true
-        this.links.delete(release)
-        peer.links.delete(release)
-        link.dispose()
-      }
-      this.links.add(release)
-      peer.links.add(release)
-      return release
-    }
-    readonly [nativeBrand] = true
-  }
   return {
     endpoint(kind: GestureRecognizerKind = 'pan'): GestureEndpoint {
-      if (disposed) throw new Error('Gesture recognizer was disposed.')
+      if (owner.disposed) throw new Error('Gesture recognizer was disposed.')
       if (!cache.has(kind)) {
         const native = resolve(kind)
         if (!native) throw new TypeError(`This controller does not enable ${kind}.`)
-        cache.set(kind, new NativeEndpoint(native))
+        cache.set(kind, new NativeEndpoint(native, owner))
       }
       return cache.get(kind)!
     },
     dispose() {
-      disposed = true
+      owner.disposed = true
       for (const peer of cache.values()) {
         for (const release of [...peer.links]) release()
         if (isIOS) JoltGestureLink.detach(peer.native as UIGestureRecognizer)
@@ -77,8 +86,6 @@ export function nativeGestureEndpoints(
     },
   }
 }
-const nativeBrand = Symbol('Jolt native gesture endpoint')
-type BrandedEndpoint = { [nativeBrand]?: boolean }
 
 /** Optional entry for an app-owned UIKit recognizer or Android Jolt GesturePeer.
  * Disposing removes Jolt relationships; the application retains native ownership. */

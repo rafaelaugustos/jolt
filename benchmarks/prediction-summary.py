@@ -29,11 +29,11 @@ def load(path):
         scale = data["density"]
         period = 1000 / data["refreshRate"]
         touches = [(t, x / scale, y / scale, phase) for t, x, y, phase, *_ in data["touches"]]
-        frames = [(t + period, x / scale, y / scale) for t, x, y in data["frames"]]
+        frames = [(t + period, x / scale, y / scale) for t, x, y, *_ in data["frames"]]
         platform = "android"
     else:
         touches = [(t * 1000, x, y, phase) for t, x, y, phase, *_ in data["touches"]]
-        frames = [(t * 1000, x, y) for t, _target, x, y in data["frames"]]
+        frames = [(t * 1000, x, y) for t, _target, x, y, *_ in data["frames"]]
         platform = "ios"
     touches.sort(key=lambda sample: sample[0])
     return platform, touches, frames

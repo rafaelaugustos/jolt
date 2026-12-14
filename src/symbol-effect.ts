@@ -172,13 +172,7 @@ class SymbolAnimation implements Animation {
     )
       return this.end(false)
 
-    const factories = {
-      bounce: NSSymbolBounceEffect,
-      pulse: NSSymbolPulseEffect,
-      scale: NSSymbolScaleEffect,
-      variableColor: NSSymbolVariableColorEffect,
-    }
-    this.nativeEffect = factories[effect].effect()
+    this.nativeEffect = nativeSymbolEffect(effect)
     native.addSymbolEffectOptionsAnimatedCompletion(
       this.nativeEffect,
       this.options(),
@@ -223,4 +217,11 @@ class SymbolAnimation implements Animation {
     this.replacement = undefined
     this.resolve(finished)
   }
+}
+
+function nativeSymbolEffect(effect: SymbolEffectName): NSSymbolEffect {
+  if (effect === 'bounce') return NSSymbolBounceEffect.effect()
+  if (effect === 'pulse') return NSSymbolPulseEffect.effect()
+  if (effect === 'scale') return NSSymbolScaleEffect.effect()
+  return NSSymbolVariableColorEffect.effect()
 }
