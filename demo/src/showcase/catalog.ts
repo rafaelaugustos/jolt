@@ -35,6 +35,7 @@ import Tuning from '../components/Tuning.vue'
 import Press from '../components/Press.vue'
 import GestureLab from '../components/GestureLab.vue'
 import InteractionGraphsLab from '../components/InteractionGraphsLab.vue'
+import ControlledGraphsLab from '../components/ControlledGraphsLab.vue'
 import LiveSprings from '../components/LiveSprings.vue'
 import NativeCapabilities from '../components/NativeCapabilities.vue'
 import DragLab from '../components/DragLab.vue'
@@ -350,6 +351,15 @@ export const examples = [
     category: 'Touch',
     description: 'Drag, press, swipe and a sheet, run natively from one document.',
     component: markRaw(InteractionGraphsLab),
+    full: true,
+    ios: false,
+  },
+  {
+    id: 'controlled-graphs',
+    title: 'Controlled graphs',
+    category: 'Touch',
+    description: 'Tabs moved by buttons and drag, a pinch cropper and a pointer divider.',
+    component: markRaw(ControlledGraphsLab),
     full: true,
     ios: false,
   },
