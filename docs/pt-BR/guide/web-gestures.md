@@ -45,7 +45,7 @@ dragging.cancel()
 
 ### Um eixo com mola no núcleo Web
 
-**No repositório para a próxima versão.** Para arrastar um valor numérico existente e voltar ou encaixar com mola, importe só o recurso de arrasto de valor. Ele usa a mesma amostragem, admissão, previsão e cancelamento do arrasto de valor de `/web/gestures`. O motor completo fica fora do pacote inicial. Se outro recurso o carregar, o gesto e o valor continuam ativos.
+**Disponível desde a 0.1.0-rc.29.** Para arrastar um valor numérico existente e voltar ou encaixar com mola, importe só o recurso de arrasto de valor. Ele usa a mesma amostragem, admissão, previsão e cancelamento do arrasto de valor de `/web/gestures`. O motor completo fica fora do pacote inicial. Se outro recurso o carregar, o gesto e o valor continuam ativos.
 
 ```ts
 import { dragValue } from '@rafaelaugusto/jolt/web/value-drag'

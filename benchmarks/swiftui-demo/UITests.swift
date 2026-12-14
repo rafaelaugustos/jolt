@@ -203,8 +203,15 @@ final class SwiftUIAcceptance: XCTestCase {
     Thread.sleep(forTimeInterval: 0.4)
     click(app.buttons["badge-pause"])
     click(app.buttons["badge-border"])
-    click(surface)
-    XCTAssertTrue(wait { self.label(app, "badge-status").contains("taps 1") })
+    #if os(macOS)
+      // The rounded hit region changes with the border. Click its stable center.
+      XCTAssertTrue(wait { self.label(app, "badge-status").contains("Wide border") })
+      surface.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).click()
+    #else
+      click(surface)
+    #endif
+    XCTAssertTrue(
+      wait { self.label(app, "badge-status").contains("taps 1") }, label(app, "badge-status"))
     click(app.buttons["badge-haptic"])
     XCTAssertTrue(wait { self.label(app, "badge-status").contains("unavailable") })
     #if os(macOS)
@@ -591,6 +598,9 @@ final class SwiftUIAcceptance: XCTestCase {
           "Finder state \(finder.state.rawValue), demo state \(app.state.rawValue)",
         ])
       app.activate()
+      // A desktop with other open windows may still have Finder over the demo.
+      XCTAssertTrue(app.wait(for: .runningForeground, timeout: 5))
+      main.click()
       app.descendants(matching: .any)["activity-pointer-area"]
         .coordinate(withNormalizedOffset: .init(dx: 0.1, dy: 0.5)).hover()
       XCTAssertTrue(wait { self.label(app, "activity-pointer").contains("active -0.") })
@@ -671,8 +681,15 @@ final class SwiftUIAcceptance: XCTestCase {
         .withOffset(.init(dx: x + cardWidth / 2, dy: 0))
     }
     // Release between stops and check the graph's midpoint on this screen.
-    at(0).press(
-      forDuration: 0.1, thenDragTo: at(travel * 0.4), withVelocity: .slow, thenHoldForDuration: 0.1)
+    #if os(macOS)
+      // XCTest's slow mouse drag is 250 pt/s. A short hold can still project the
+      // release past the middle stop. Settle here, then fling on the next drag.
+      at(0).press(
+        forDuration: 0.1, thenDragTo: at(travel * 0.4), withVelocity: 90, thenHoldForDuration: 0.6)
+    #else
+      at(0).press(
+        forDuration: 0.1, thenDragTo: at(travel * 0.4), withVelocity: .slow, thenHoldForDuration: 0.1)
+    #endif
     XCTAssertTrue(wait { abs(position() - travel / 2) <= 1 }, "\(position()) of \(travel)")
     Thread.sleep(forTimeInterval: 0.5)
     let middle = position()

@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.1.0-rc.29 — Arrasto em um eixo no núcleo Web {#rc-29}
+
+Vincule o cartão e suas ações ao mesmo valor. `dragValue` acompanha o ponteiro em um eixo e usa uma mola para encaixar o cartão ao soltar. O gesto continua se outro recurso carregar o motor. Para dois eixos ou desaceleração por inércia, use `drag`.
+
+[Gestos na Web](./web-gestures#drag) · [Playground](./web-playground)
+
 ## 0.1.0-rc.28 — Grafos controlados e pacotes Web menores {#rc-28}
 
 Controle os destinos das molas pelo app e receba eventos de soltura e repouso. A resposta ao toque, os valores e a animação vinculada à rolagem usam o núcleo Web. Vite e webpack compilam mais integrações, sequências e linhas do tempo de rolagem. No iOS, o arraste passa a contar a distância desde o primeiro toque. Na Web, os grafos de interação agora medem gestos curtos a partir do primeiro contato para preservar a direção do gesto na velocidade de soltura.

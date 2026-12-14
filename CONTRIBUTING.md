@@ -32,9 +32,11 @@ The four locale-specific local-search indexes exceed Vite's default 500 kB chunk
 
 For a failed hosted build, inspect its final exit status and memory diagnostics. A V8 heap failure, a cgroup OOM kill and CPU quota throttling are different conditions. CPU throttling alone does not mean the build failed. Record the configured build memory/CPU limits as well as the Node version before comparing runs. See [the measured build investigation](benchmarks/docs-build-resources.md).
 
-## iOS jobs on the maintainer's Mac
+## Device and desktop tests on the maintainer’s Mac
 
-The Native CI iOS job, the `swiftui (ios)` case and the iOS job of the Mavis gate run on GitHub's macOS images unless the repository variable `MAC_RUNNER` is `mac`. While it is set, runs from this repository go to self-hosted runners labelled `jolt-mac`; pull requests from forks always stay on hosted runners, and their workflows need a maintainer's approval. The macOS UI case stays hosted because it drives real windows. Each self-hosted runner reserves its own simulators by name in its `.env` file, `JOLT_CI_IPHONE` and `JOLT_CI_IPAD`, so two runners can run jobs side by side, and the jobs shut those simulators down when they finish. Such a runner uses the Mac's own Xcode, Ruby, CocoaPods, `xcodeproj` and Metal Toolchain instead of installing them.
+The Native CI iOS job, the `swiftui (ios)` case and the iOS job of the Mavis gate run on GitHub's macOS images unless the repository variable `MAC_RUNNER` is `mac`. While it is set, runs from this repository go to self-hosted runners labelled `jolt-mac`; pull requests from forks always stay on hosted runners, and their workflows need a maintainer's approval. Each self-hosted runner reserves its own simulators by name in its `.env` file, `JOLT_CI_IPHONE` and `JOLT_CI_IPAD`, so two runners can run jobs side by side, and the jobs shut those simulators down when they finish. Such a runner uses the Mac's own Xcode, Ruby, CocoaPods, `xcodeproj` and Metal Toolchain instead of installing them.
+
+The `swiftui (macos)` PR test controls the unlocked desktop, including the mouse and keyboard. It defaults to a GitHub runner. With the maintainer’s consent, set `MAC_RUNNER` to `mac` and `MAC_UI_PR_HEAD` to the full reviewed commit SHA before pushing that commit to a branch in this repository. Keep the desktop free until the test ends. Clear `MAC_UI_PR_HEAD` afterward, including on failure. Forks, other commits, pushes to main and Swift package publication stay on hosted runners for desktop testing. The local desktop test keeps its XCTest bundle and log under `benchmarks/swiftui-demo/results/` on the runner and skips the artifact upload.
 
 ## NitroUI beta releases
 

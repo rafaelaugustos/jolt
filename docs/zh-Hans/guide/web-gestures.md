@@ -45,7 +45,7 @@ dragging.cancel()
 
 ### Web 核心的单轴弹簧拖动
 
-计划在下一版本发布。拖动会改变一个共享数值，单位为 CSS 像素。释放时的弹簧动画遵循减少动态效果偏好。运行时可以在拖动期间加载完整引擎。用 `input.cancel()` 取消当前操作，用 `input.dispose()` 释放控制器，原数值仍由调用方管理。需要惯性或双轴拖动时请选择 `/web/gestures` 中的 `drag`。
+自 0.1.0-rc.29 起可用。拖动会改变一个共享数值，单位为 CSS 像素。释放时的弹簧动画遵循减少动态效果偏好。运行时可以在拖动期间加载完整引擎。用 `input.cancel()` 取消当前操作，用 `input.dispose()` 释放控制器，原数值仍由调用方管理。需要惯性或双轴拖动时请选择 `/web/gestures` 中的 `drag`。
 
 ```ts
 import { dragValue } from '@rafaelaugusto/jolt/web/value-drag'
