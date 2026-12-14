@@ -649,15 +649,22 @@ final class SwiftUIAcceptance: XCTestCase {
     }
     XCTAssertEqual(position(), 0)
     let track = app.descendants(matching: .any)["graph-track"].firstMatch
-    let at = { (x: Double) in track.coordinate(withNormalizedOffset: .init(dx: 0, dy: 0.5)).withOffset(.init(dx: x + 32, dy: 0)) }
+    let cardWidth = Double(card.frame.width)
+    let travel = Double(track.frame.width) - cardWidth
+    XCTAssertGreaterThan(travel, 0)
+    let at = { (x: Double) in
+      track.coordinate(withNormalizedOffset: .init(dx: 0, dy: 0.5))
+        .withOffset(.init(dx: x + cardWidth / 2, dy: 0))
+    }
+    // Release between stops and check the graph's midpoint on this screen.
     at(0).press(
-      forDuration: 0.1, thenDragTo: at(120), withVelocity: .slow, thenHoldForDuration: 0.1)
-    XCTAssertTrue(wait { position() > 140 && position() < 240 }, "\(position())")
+      forDuration: 0.1, thenDragTo: at(travel * 0.4), withVelocity: .slow, thenHoldForDuration: 0.1)
+    XCTAssertTrue(wait { abs(position() - travel / 2) <= 1 }, "\(position()) of \(travel)")
     Thread.sleep(forTimeInterval: 0.5)
     let middle = position()
     at(middle).press(
-      forDuration: 0.05, thenDragTo: at(middle + 70), withVelocity: .fast, thenHoldForDuration: 0)
-    XCTAssertTrue(wait { position() > middle + 60 }, "\(position())")
+      forDuration: 0.05, thenDragTo: at(travel * 0.8), withVelocity: .fast, thenHoldForDuration: 0)
+    XCTAssertTrue(wait { abs(position() - travel) <= 1 }, "\(position()) of \(travel)")
     let hold = app.descendants(matching: .any)["graph-press"].firstMatch
     hold.press(forDuration: 1.2)
     let row = app.descendants(matching: .any)["graph-row"].firstMatch
