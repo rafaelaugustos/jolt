@@ -90,13 +90,8 @@ def android():
         left, top, right, bottom = box
         return round((left + right) / 2), round((top + bottom) / 2)
 
-    def slow(x, y, dx, dy, steps=12, dwell=0.35):
-        command("shell", "input", "motionevent", "DOWN", x, y)
-        for i in range(1, steps + 1):
-            command("shell", "input", "motionevent", "MOVE", round(x + dx * i / steps),
-                    round(y + dy * i / steps))
-        time.sleep(dwell)
-        command("shell", "input", "motionevent", "UP", round(x + dx), round(y + dy))
+    def slow(x, y, dx, dy, ms=900):
+        command("shell", "input", "swipe", x, y, round(x + dx), round(y + dy), ms)
 
     def flick(x, y, dx, dy, ms=160):
         command("shell", "input", "swipe", x, y, round(x + dx), round(y + dy), ms)
@@ -141,7 +136,7 @@ def android():
         time.sleep(1.4)
         end = center(labels()["Snap"])
         assert abs(end[0] - x - 236 * density) < 4 * density, (end, x)
-        slow(*end, -230 * density, 0)
+        slow(*end, -230 * density, 0, 1300)
         time.sleep(1.2)
         assert abs(center(labels()["Snap"])[0] - x) < 4 * density
         hx, hy = center(found["Hold"])
