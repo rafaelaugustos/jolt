@@ -3007,14 +3007,16 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "interaction (web/interaction)",
-      "contract": "Available in 0.1.0-rc.24: declarative interaction graphs from a v1 motion document: pan and press inputs, drags with bounds, rubberband, snap, friction and dismiss release, follow springs, scalar programs and transform/opacity bindings run in one executor; only declared crossing and dismiss events call back. iOS and Android step the graph natively on the live spring clock; Web runs the same executor in the runtime frame loop with Pointer Events. Pinch, rotate and scroll inputs and non-transform bindings are refused; Android pan targets must be a GestureSurface.",
-      "issues": [636],
+      "contract": "Available in 0.1.0-rc.24: declarative interaction graphs from a v1 motion document: pan and press inputs, drags with bounds, rubberband, snap, friction and dismiss release, follow springs, scalar programs and transform/opacity bindings run in one executor; only declared crossing and dismiss events call back. iOS and Android step the graph natively on the live spring clock; Web runs the same executor in the runtime frame loop with Pointer Events. Source after 0.1.0-rc.27 (#671, program format 2): pinch, rotate and pointer inputs, start: 'pointer', release and settle events, app-set targets with to() and velocity continuity, graph inputs as gestureRelations endpoints, Web panFromPress and adjustable accessibility actions. Scroll inputs and non-transform bindings are refused; Android pan, pinch and rotate targets must be a GestureSurface.",
+      "issues": [636, 671],
       "evidence": [
         "src/interaction/index.ts",
         "src/core/interaction-graph.ts",
         "src/core/interaction-core.ts",
         "test/interaction-native.spec.ts",
-        "benchmarks/interaction-graph-tests/test_interaction_core.py"
+        "benchmarks/interaction-graph-tests/test_interaction_core.py",
+        "src/core/interaction-control.ts",
+        "benchmarks/interaction-program.md"
       ]
     },
     {
@@ -4087,12 +4089,13 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "interaction (interaction)",
-      "contract": "Available in 0.1.0-rc.24: declarative interaction graphs from a v1 motion document: pan and press inputs, drags with bounds, rubberband, snap, friction and dismiss release, follow springs, scalar programs and transform/opacity bindings run in one executor; only declared crossing and dismiss events call back. iOS and Android step the graph natively on the live spring clock; Web runs the same executor in the runtime frame loop with Pointer Events. Pinch, rotate and scroll inputs and non-transform bindings are refused; Android pan targets must be a GestureSurface.",
-      "issues": [636],
+      "contract": "Available in 0.1.0-rc.24: declarative interaction graphs from a v1 motion document: pan and press inputs, drags with bounds, rubberband, snap, friction and dismiss release, follow springs, scalar programs and transform/opacity bindings run in one executor; only declared crossing and dismiss events call back. iOS and Android step the graph natively on the live spring clock; Web runs the same executor in the runtime frame loop with Pointer Events. Source after 0.1.0-rc.27 (#671, program format 2): pinch, rotate and pointer inputs, start: 'pointer', release and settle events, app-set targets with to() and velocity continuity, graph inputs as gestureRelations endpoints, Web panFromPress and adjustable accessibility actions. Scroll inputs and non-transform bindings are refused; Android pan, pinch and rotate targets must be a GestureSurface.",
+      "issues": [636, 671],
       "evidence": [
         "src/web/entries/interaction.ts",
         "src/web/interaction-graph.ts",
-        "benchmarks/web-interaction-graphs/graphs.spec.ts"
+        "benchmarks/web-interaction-graphs/graphs.spec.ts",
+        "src/core/interaction-control.ts"
       ]
     },
     {

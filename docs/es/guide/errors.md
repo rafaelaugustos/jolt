@@ -38,6 +38,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="j0q5qbd">J0Q5QBD</span> | Animating the flex main axis requires flexGrow=0 and flexShrink=0 on that child; siblings can flex. |
 | <span id="j0qmkzc">J0QMKZC</span> | Scroll binding requires finite ranges and x/y axis. |
 | <span id="j0qstne">J0QSTNE</span> | These scroll tracks need supported native properties and rebuilt Jolt classes. |
+| <span id="j0rkw21">J0RKW21</span> | The interaction has … … inputs; relate one with interaction.input(name). |
 | <span id="j0ton9c">J0TON9C</span> | Interrupted presence presets must be built-in or explicit keyframes. |
 | <span id="j0uuei3">J0UUEI3</span> | Item animation is disposed. |
 | <span id="j0w7ida">J0W7IDA</span> | Unknown drop hit-test policy. |
@@ -195,6 +196,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="j43f3u6">J43F3U6</span> | Expected an NSScrollView with a document view. |
 | <span id="j44mki9">J44MKI9</span> | Expected scroll value options. |
 | <span id="j460nwd">J460NWD</span> | Expected a NativeScript view, got …. |
+| <span id="j469e11">J469E11</span> | The interaction program has an unknown input. |
 | <span id="j46a2j3">J46A2J3</span> | Invalid drag axis. |
 | <span id="j48fbd6">J48FBD6</span> | predict must be boolean. |
 | <span id="j48z2uo">J48Z2UO</span> | Snap needs nonempty x/y arrays. |
@@ -245,6 +247,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="j58zoye">J58ZOYE</span> | Expected direct dragging or a spring drag configuration. |
 | <span id="j59a0x7">J59A0X7</span> | Invalid gravity position, acceleration, restitution or velocity. |
 | <span id="j5ac78g">J5AC78G</span> | Scene value tracks require finite numbers. |
+| <span id="j5ays9s">J5AYS9S</span> | "…" is not a drag value of the interaction. |
 | <span id="j5cmwcw">J5CMWCW</span> | Scrolling to a key requires keys() or keyed items(). |
 | <span id="j5g5wzi">J5G5WZI</span> | Roll format must return a string. |
 | <span id="j5gt2sh">J5GT2SH</span> | Mask blend must be 0..128 DIPs. |
@@ -484,6 +487,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jankq5i">JANKQ5I</span> | Resume the Web motion scope before adding work. |
 | <span id="janqskw">JANQSKW</span> | Invalid shape unload policy. |
 | <span id="jans0oj">JANS0OJ</span> | Drag friction must be between zero and one exclusively. |
+| <span id="jant6at">JANT6AT</span> | The interaction has no input "…". |
 | <span id="jaqeloa">JAQELOA</span> | Text grouping must be letter or word. |
 | <span id="jars3qg">JARS3QG</span> | Particles need 1 to 32 valid color strings. |
 | <span id="jasupu3">JASUPU3</span> | … needs … finite component(s) in …..…. |
@@ -492,6 +496,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jatpcer">JATPCER</span> | Invalid CSS length: … |
 | <span id="jau3btj">JAU3BTJ</span> | Property animation exceeds its 262144 sampled-component budget. |
 | <span id="jaunhcb">JAUNHCB</span> | Create blur after native layout. |
+| <span id="jauul80">JAUUL80</span> | A release or settle event needs a drag value. |
 | <span id="jaw1i39">JAW1I39</span> | Identity "…" is already attached. |
 | <span id="jaxfa9q">JAXFA9Q</span> | Blur radius must be within 1..64 DIPs. |
 | <span id="jaxtphr">JAXTPHR</span> | Snap positions must match the drag axis. |
@@ -528,6 +533,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jbgn631">JBGN631</span> | Expected swipe options. |
 | <span id="jbgxqw9">JBGXQW9</span> | Unknown preset parameter "…". |
 | <span id="jbi5c67">JBI5C67</span> | Audio cues require a bundled or absolute local file path. |
+| <span id="jbiedvt">JBIEDVT</span> | panFromPress must be boolean. |
 | <span id="jbjm3vw">JBJM3VW</span> | Exit animations need a NativeScript layout container. |
 | <span id="jbkq1ki">JBKQ1KI</span> | Invalid … options. |
 | <span id="jblb6uh">JBLB6UH</span> | paused must be boolean. |
@@ -555,6 +561,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jc76yn6">JC76YN6</span> | Roll stagger must be a nonnegative finite number. |
 | <span id="jc7d3h2">JC7D3H2</span> | A layer needs a nonempty name. |
 | <span id="jc7n88u">JC7N88U</span> | Invalid navigation geometry or timeout. |
+| <span id="jc8eh2s">JC8EH2S</span> | animated must be boolean. |
 | <span id="jc9lfeu">JC9LFEU</span> | A snap body cannot also have an attachment. |
 | <span id="jcbaync">JCBAYNC</span> | Invalid motion behavior "…". |
 | <span id="jccwi51">JCCWI51</span> | Decay velocity and friction produce an unplayable motion. |
@@ -575,6 +582,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jcn4ner">JCN4NER</span> | Scroll execution needs scroll snapping and scrollend. |
 | <span id="jco8pji">JCO8PJI</span> | A navigation callback is required. |
 | <span id="jcq87nk">JCQ87NK</span> | Rig target already has an owner. |
+| <span id="jcr741j">JCR741J</span> | The interaction has no "…" slot. |
 | <span id="jcshwo1">JCSHWO1</span> | Shape path must start with M or m. |
 | <span id="jcsnikm">JCSNIKM</span> | animateSize cannot observe ownership of …. |
 | <span id="jct9h29">JCT9H29</span> | Numeric scene values do not have view layers. |
@@ -582,6 +590,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jcuk7gh">JCUK7GH</span> | animateSize supports non-wrapping row/column FlexboxLayout parents. |
 | <span id="jcvqlu9">JCVQLU9</span> | The jolt:press: layer namespace is reserved for press feedback. |
 | <span id="jcw9l4e">JCW9L4E</span> | Replacement icons must be decorative elements. |
+| <span id="jczc75w">JCZC75W</span> | A drag value does not match its input. |
 | <span id="jd0h0qu">JD0H0QU</span> | Unable to open the local iOS video source. |
 | <span id="jd13k6r">JD13K6R</span> | Backdrop opacity must be between zero and one. |
 | <span id="jd2gykw">JD2GYKW</span> | Track keyframe budget exceeded. |
@@ -634,6 +643,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="je6bdun">JE6BDUN</span> | Invalid animation color: …. |
 | <span id="je7t8ty">JE7T8TY</span> | Composition sampling budget exceeded. |
 | <span id="je8m3uv">JE8M3UV</span> | Text color animation requires a Label or Button on iOS, or a TextBase on Android. |
+| <span id="je9iygi">JE9IYGI</span> | The interaction was disposed. |
 | <span id="jedfr2r">JEDFR2R</span> | Invalid audio cue options. |
 | <span id="jeebhj4">JEEBHJ4</span> | Bindings require a live value from this runtime. |
 | <span id="jeektl6">JEEKTL6</span> | Surface was disposed. |
@@ -686,6 +696,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jfrz4ty">JFRZ4TY</span> | Invalid size transition type. |
 | <span id="jfsmr9y">JFSMR9Y</span> | diagnostic must be a Core Label. |
 | <span id="jfsnvyn">JFSNVYN</span> | maxKeyframes must be an integer from 2 to 60001. |
+| <span id="jft6m29">JFT6M29</span> | The … slot "…" must be a GestureSurface on Android. |
 | <span id="jfthy57">JFTHY57</span> | Each scene channel has one descriptor; combine its movements into keyframes. |
 | <span id="jfumiev">JFUMIEV</span> | Layout exits need rebuilt Jolt native classes. |
 | <span id="jfuqiqb">JFUQIQB</span> | Invalid guide color. |
@@ -714,8 +725,8 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jgimwgi">JGIMWGI</span> | Expected at least one desktop property. |
 | <span id="jgjttej">JGJTTEJ</span> | Can't animate "…". |
 | <span id="jgl5ii4">JGL5II4</span> | Animated gradients need matching stop counts. |
-| <span id="jgl9sc8">JGL9SC8</span> | Interaction input "…" is a …; executors run pan and press inputs. |
 | <span id="jglbl1h">JGLBL1H</span> | Gesture pan axis must be x, y or both. |
+| <span id="jgm5c3n">JGM5C3N</span> | The activate target must be a finite number. |
 | <span id="jgmpgh9">JGMPGH9</span> | Provide a ScrollView or a scrollHandoff adapter. |
 | <span id="jgo00qy">JGO00QY</span> | A spring is required. |
 | <span id="jgpbxu6">JGPBXU6</span> | Invalid zoom scale range. |
@@ -746,6 +757,8 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jhdxyxb">JHDXYXB</span> | Web properties need a target, namespaced name, units and read/write/encode/decode functions. |
 | <span id="jhfdle4">JHFDLE4</span> | Gradient colors must be CSS colors. |
 | <span id="jhfn4sz">JHFN4SZ</span> | Motion state "…" requires a finite endpoint. |
+| <span id="jhh9qj0">JHH9QJ0</span> | Input "…" is a … input. |
+| <span id="jhjm2dd">JHJM2DD</span> | Name the recognizer kind, or relate interaction.input(name). |
 | <span id="jhjmw5x">JHJMW5X</span> | easeTrack runs one easing over the whole track; pass a single ease. |
 | <span id="jhkme92">JHKME92</span> | Scrubbing requires a finite animation and progress from 0 to 1. |
 | <span id="jhl2xc7">JHL2XC7</span> | Web motion setup must be synchronous. |
@@ -774,6 +787,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jia34mc">JIA34MC</span> | Gesture bounds must be finite and ordered. |
 | <span id="jialy0v">JIALY0V</span> | Shape has been disposed. |
 | <span id="jib2v5c">JIB2V5C</span> | An interaction resolved to a value that is not finite. |
+| <span id="jibrpxb">JIBRPXB</span> | The interaction must be mounted to relate its inputs. |
 | <span id="jicgmiv">JICGMIV</span> | Color channels require a color mapping; numeric channels require numeric values. |
 | <span id="jid5b7x">JID5B7X</span> | A navigation entry requires source/detail callbacks, a route owner and a keyed return target. |
 | <span id="jida3vi">JIDA3VI</span> | to() inputs must all be finite numbers. |
@@ -820,6 +834,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jjmenu1">JJMENU1</span> | Audio cues require a same-origin asset URL or local blob URL. |
 | <span id="jjmhhlu">JJMHHLU</span> | Expected spring options. |
 | <span id="jjna7qx">JJNA7QX</span> | Invalid curve table "…". |
+| <span id="jjnxeb0">JJNXEB0</span> | Interaction input "…" is a scroll; executors run pan, press, pinch and rotate inputs. |
 | <span id="jjpmne1">JJPMNE1</span> | Unknown roll direction. |
 | <span id="jjpz3mb">JJPZ3MB</span> | Snap needs 1–8 distinct points. |
 | <span id="jjqdqba">JJQDQBA</span> | Unknown physics body. |
@@ -866,6 +881,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jkmfxs3">JKMFXS3</span> | Audio file is unavailable: … |
 | <span id="jknrp31">JKNRP31</span> | Describe the units of every native property component. |
 | <span id="jkolvbj">JKOLVBJ</span> | Path numbers must be finite and within ±1000000. |
+| <span id="jkryfyq">JKRYFYQ</span> | Accessible value "…" must be a drag value. |
 | <span id="jkshmgp">JKSHMGP</span> | Unsupported interaction trace version. |
 | <span id="jkw07m5">JKW07M5</span> | A timeline participant must expose pause(), play() and paused; use sequence() for non-playable effects. |
 | <span id="jkwp1gd">JKWP1GD</span> | Spring duration must be positive. |
@@ -922,10 +938,12 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jm4msn4">JM4MSN4</span> | Drawing source exceeds its retained payload budget. |
 | <span id="jm56yke">JM56YKE</span> | Rebuild the native app to run interaction graphs. |
 | <span id="jm5kkr2">JM5KKR2</span> | Batch indices must be nonnegative and unique within each source and destination. |
+| <span id="jm5ppc1">JM5PPC1</span> | actions must name each action with a string. |
 | <span id="jm72q45">JM72Q45</span> | Scroll axis must be "x" or "y". |
 | <span id="jm7svnq">JM7SVNQ</span> | Image origin must contain finite local coordinates. |
 | <span id="jm8fl5h">JM8FL5H</span> | The SVG geometry belongs to another motion context. |
 | <span id="jm9sqex">JM9SQEX</span> | Gesture failure requirements must not contain cycles. |
+| <span id="jmabwj2">JMABWJ2</span> | accessibility must map slots to accessible values. |
 | <span id="jmecmpx">JMECMPX</span> | A timeline step needs a run() factory. |
 | <span id="jmer9qt">JMER9QT</span> | Audio volume must be between 0 and 1. |
 | <span id="jmf76jl">JMF76JL</span> | Blur has been disposed. |
@@ -933,6 +951,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jml5kc9">JML5KC9</span> | Shadow channels require one outer box-shadow with zero spread. Use a separate wrapper for other shadow styles. |
 | <span id="jmo989p">JMO989P</span> | Shared layout needs a nonempty string identity. |
 | <span id="jmo9syx">JMO9SYX</span> | The photo must be ready before declaring gesture relationships. |
+| <span id="jmok5fp">JMOK5FP</span> | to() options must be an object. |
 | <span id="jmpyo79">JMPYO79</span> | Scalar operations need live numeric sources within 32 levels. |
 | <span id="jmqc74r">JMQC74R</span> | Decoration animations require uniform border colors. |
 | <span id="jmr4hb8">JMR4HB8</span> | Adapter inspector is disposed. |
@@ -1095,6 +1114,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jqflg2q">JQFLG2Q</span> | A carousel needs a mounted scroll container in this document. |
 | <span id="jqgx6xf">JQGX6XF</span> | … must be finite and … …. |
 | <span id="jqhkuar">JQHKUAR</span> | Expected a destination element with a window. |
+| <span id="jqi0nsx">JQI0NSX</span> | Accessible value "…" needs two or more finite stops. |
 | <span id="jqijeke">JQIJEKE</span> | Expected a NativeScript Label. |
 | <span id="jqilmi1">JQILMI1</span> | Unknown loader style. |
 | <span id="jqj4swy">JQJ4SWY</span> | Zoom viewport must remain the direct image parent. |
@@ -1106,6 +1126,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jqqktof">JQQKTOF</span> | Invalid iOS audio session policy. |
 | <span id="jqt06iz">JQT06IZ</span> | Expected carousel options. |
 | <span id="jqtj36e">JQTJ36E</span> | Shape unload must be stop or pause. |
+| <span id="jqtnpd8">JQTNPD8</span> | The velocity must be a finite number. |
 | <span id="jqtpbmd">JQTPBMD</span> | Claim the motion surface before refreshing its geometry. |
 | <span id="jqtua93">JQTUA93</span> | useAnimate requires a mounted NativeScript ref. |
 | <span id="jqulig0">JQULIG0</span> | Rebuild the native app to use physics attachments. |
@@ -1226,7 +1247,6 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="ju4p27z">JU4P27Z</span> | Image seed must be an integer between 0 and 65535. |
 | <span id="ju4tusw">JU4TUSW</span> | Invalid spring target or physics. |
 | <span id="ju4unjk">JU4UNJK</span> | Declare supported native platforms. |
-| <span id="ju4ux7y">JU4UX7Y</span> | Two values drag the … axis of "…". |
 | <span id="ju52nww">JU52NWW</span> | Motion inspection requires development: true. |
 | <span id="ju557za">JU557ZA</span> | animateSize … must be finite. |
 | <span id="ju5gsrg">JU5GSRG</span> | This desktop target already has a motion owner. |
@@ -1293,10 +1313,12 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jvhpke3">JVHPKE3</span> | glassInteractive must be boolean. |
 | <span id="jvhtue2">JVHTUE2</span> | commitTimeout must be between 1 and 10000 ms. |
 | <span id="jvjalrl">JVJALRL</span> | List rows must be descendants of the container. |
+| <span id="jvjw3ji">JVJW3JI</span> | The target must be a finite number. |
 | <span id="jvlqajv">JVLQAJV</span> | Unknown snap index. |
 | <span id="jvlrm45">JVLRM45</span> | Value "…" has unordered bounds. |
 | <span id="jvlus92">JVLUS92</span> | Expected an app-owned native recognizer. |
 | <span id="jvlxvsn">JVLXVSN</span> | Provide setSpacerHeight() for list row zero. |
+| <span id="jvmc8vs">JVMC8VS</span> | Each accessible slot needs the name of a drag value. |
 | <span id="jvnlsgd">JVNLSGD</span> | Unknown image effect. |
 | <span id="jvonlh8">JVONLH8</span> | Timeline needs at least one owner. |
 | <span id="jvouev4">JVOUEV4</span> | Collection motion requires a matching native linear or grid layout. |
@@ -1312,7 +1334,6 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jvx6gpy">JVX6GPY</span> | Attachment line color must be #RRGGBB. |
 | <span id="jvxyu1f">JVXYU1F</span> | Scroll axis must be x or y. |
 | <span id="jvyn9j9">JVYN9J9</span> | zoomable() expects a NativeScript Image. |
-| <span id="jvz43ms">JVZ43MS</span> | The pan slot "…" must be a GestureSurface on Android. |
 | <span id="jvz7chj">JVZ7CHJ</span> | A native binding needs a numeric Jolt value. |
 | <span id="jvzsrdk">JVZSRDK</span> | useShape needs an HTMLElement or a component with one root HTMLElement. |
 | <span id="jw04ha1">JW04HA1</span> | Scroll alignment needs two edges: start, center or end. |
@@ -1336,6 +1357,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jwjn89q">JWJN89Q</span> | Viewport threshold must be between 0 and 1. |
 | <span id="jwjz5wl">JWJZ5WL</span> | Web Animations API is required. |
 | <span id="jwksbkh">JWKSBKH</span> | A motion value starts from a finite number, got …. |
+| <span id="jwlvqcb">JWLVQCB</span> | describe must be a function. |
 | <span id="jwm4w7b">JWM4W7B</span> | A spring connects distinct bodies without snap points. |
 | <span id="jwo0fg5">JWO0FG5</span> | Attach a target before playing. |
 | <span id="jwo3ecs">JWO3ECS</span> | Invalid gradient …: …. |
@@ -1392,6 +1414,7 @@ Las compilaciones de desarrollo lanzan el mensaje completo de abajo. Las de prod
 | <span id="jxjns7c">JXJNS7C</span> | State transition delay must be finite and nonnegative. |
 | <span id="jxmsp21">JXMSP21</span> | Modal callbacks must be functions. |
 | <span id="jxn76v9">JXN76V9</span> | Application replaced gradient styles. |
+| <span id="jxnm9n5">JXNM9N5</span> | The interaction has no … input. |
 | <span id="jxouflt">JXOUFLT</span> | Image progress must be between 0 and 1. |
 | <span id="jxpp4dl">JXPP4DL</span> | Item entrances must have finite duration. |
 | <span id="jxpuog3">JXPUOG3</span> | Gradient text is disposed. |
