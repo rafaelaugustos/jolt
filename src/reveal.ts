@@ -563,9 +563,8 @@ class AndroidCircularAnimation implements Animation {
       this.to.radius,
     )
     animator.setDuration(this.duration)
-    animator.setInterpolator(
-      new android.view.animation.PathInterpolator(...timingCurves.easeInOut),
-    )
+    const [x1, y1, x2, y2] = timingCurves.easeInOut
+    animator.setInterpolator(new android.view.animation.PathInterpolator(x1, y1, x2, y2))
     let cancelled = false
     animator.addListener(
       new android.animation.Animator.AnimatorListener({

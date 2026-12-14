@@ -272,7 +272,7 @@ export function interactiveModal(
       if (!view) return false
       update({ interactiveBegan: false, interactiveCancelled: false })
       emit('finishing')
-      view.closeModal(...args)
+      view.closeModal.apply(view, args)
       return true
     },
     cancel() {
