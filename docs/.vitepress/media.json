@@ -2415,6 +2415,14 @@
       "bytes": 268341,
       "sha256": "4a56865fa5a899f5295b9437bf9b367e8ba5b887d8a1c3aeca6383358308873f"
     },
+    "web-native-scrolling-header-chromium.mp4": {
+      "bytes": 318150,
+      "sha256": "b892c2e17b651a2e2a2497f701d532e6755850cb7951add8ba2b79ee713398ec"
+    },
+    "web-native-scrolling-header-webkit.mp4": {
+      "bytes": 238478,
+      "sha256": "1a49bea452ba416b2b06677b7506e9d896cbc6bd520462d8bec711ee8213fde9"
+    },
     "web-native-scrolling-hidden-host-chromium.mp4": {
       "bytes": 334804,
       "sha256": "063c563634072cc9a8e435af86b80b27ea437e1e2aead57bb197ba14eee5d475"
