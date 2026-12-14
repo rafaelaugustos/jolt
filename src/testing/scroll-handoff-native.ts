@@ -1,4 +1,5 @@
-import { isIOS, ScrollView, Utils, type View } from '@nativescript/core'
+import { isIOS, ScrollView, type View } from '@nativescript/core'
+import { layout } from '@nativescript/core/utils/layout-helper'
 import { GestureSurface } from '../gestures/index.js'
 import {
   liveSpringDriver,
@@ -16,6 +17,7 @@ import {
 } from './scroll-handoff.js'
 import type { TraceMotion } from './trace.js'
 import type { ReplayAdapter } from './replay.js'
+import { nativeProbe } from '../native-probe.js'
 
 /** Isolated native contact replay. Uses the production gesture session's consumption code.
  * It holds the sheet at release; free spring settling and OS recognition are separate tests.
@@ -45,7 +47,7 @@ export function nativeScrollHandoffTraceGraph(
       ? typeof JoltGestureSession === 'undefined' ||
         !JoltGestureSession.supportsScrollReplay?.()
       : typeof org === 'undefined' ||
-        !org.rafaelaugusto.jolt.GestureSession.supportsScrollReplay?.()
+        !nativeProbe(() => org.rafaelaugusto.jolt.GestureSession.supportsScrollReplay())
   )
     throw new Error('Rebuild the native app to use scroll handoff replay.')
   if (Math.abs(scroll.scrollableHeight - config.scroll.max) > 1)
@@ -186,7 +188,7 @@ export function nativeScrollHandoffTraceGraph(
       const offset = isIOS
         ? (scroll.nativeViewProtected as UIScrollView).contentOffset.y +
           (scroll.nativeViewProtected as UIScrollView).adjustedContentInset.top
-        : Utils.layout.toDeviceIndependentPixels(
+        : layout.toDeviceIndependentPixels(
             (scroll.nativeViewProtected as android.view.View).getScrollY(),
           )
       return {

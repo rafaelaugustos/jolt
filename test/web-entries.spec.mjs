@@ -76,6 +76,34 @@ describe('Web feature entries', () => {
     ).toEqual([])
   })
 
+  it('keeps the engine and gestures out of a sheet on native scrolling', async () => {
+    const modules = await bundled(
+      "import { createWebRuntime } from './src/web/public.ts'\nimport { bottomSheet } from './src/web/entries/scroll-sheet.ts'\nbottomSheet(createWebRuntime(document), document.body, { host: document.body, handle: document.body, snap: [160] })",
+    )
+    expect(modules).toContain('src/web/scroll-sheet.ts')
+    expect(
+      modules.filter((name) =>
+        /^src\/web\/(runtime|engine|gestures|bottom-sheet|value|features\/gestures)\.ts$/.test(
+          name,
+        ),
+      ),
+    ).toEqual([])
+  })
+
+  it('keeps native scrolling out of a sheet on gestures', async () => {
+    const modules = await bundled(
+      "import { createWebRuntime } from './src/web/public.ts'\nimport { bottomSheet } from './src/web/entries/gesture-sheet.ts'\nbottomSheet(createWebRuntime(document), document.body, { host: document.body, handle: document.body, snap: [160] })",
+    )
+    expect(modules).toContain('src/web/bottom-sheet.ts')
+    expect(
+      modules.filter((name) =>
+        /^src\/(web\/(scroll-sheet|scroll-snap|scroll-sheet-host)|core\/scroll-interaction)\.ts$/.test(
+          name,
+        ),
+      ),
+    ).toEqual([])
+  })
+
   it('exports every entry from the package', () => {
     const manifest = JSON.parse(
       readFileSync(new URL('../package.json', import.meta.url), 'utf8'),

@@ -6,7 +6,8 @@ export {
   type DecorationProperty,
 } from './core/decoration.js'
 import { preserveZeroShadow } from './driver/ios-shadow.js'
-import { Color, Utils, isAndroid, type View } from '@nativescript/core'
+import { Color, isAndroid, type View } from '@nativescript/core'
+import { layout } from '@nativescript/core/utils/layout-helper'
 
 type Shadow = Exclude<View['boxShadow'], string>[number]
 export const radiusKeys = [
@@ -30,12 +31,12 @@ export function dip(value: unknown): number {
   if (typeof value === 'string') {
     const match = /^(-?(?:\d+(?:\.\d*)?|\.\d+))(dip|px)?$/.exec(value.trim())
     if (match)
-      return Number(match[1]) / (match[2] === 'px' ? Utils.layout.getDisplayDensity() : 1)
+      return Number(match[1]) / (match[2] === 'px' ? layout.getDisplayDensity() : 1)
   }
   if (typeof value === 'object' && 'value' in value && 'unit' in value) {
     const length = value as { value: number; unit: string }
     if (Number.isFinite(length.value) && (length.unit === 'dip' || length.unit === 'px'))
-      return length.value / (length.unit === 'px' ? Utils.layout.getDisplayDensity() : 1)
+      return length.value / (length.unit === 'px' ? layout.getDisplayDensity() : 1)
   }
   throw new TypeError('Decoration animations require finite DIP or px lengths.')
 }
@@ -110,13 +111,10 @@ export function readDecoration(view: View, property: DecorationProperty): number
   if (property === 'borderWidth') return dip(view.borderTopWidth)
   if (property === 'elevation')
     return view.nativeViewProtected?.getElevation
-      ? view.nativeViewProtected.getElevation() / Utils.layout.getDisplayDensity()
+      ? view.nativeViewProtected.getElevation() / layout.getDisplayDensity()
       : view.androidElevation || 0
   if (property === 'translationZ')
-    return (
-      view.nativeViewProtected?.getTranslationZ?.() / Utils.layout.getDisplayDensity() ||
-      0
-    )
+    return view.nativeViewProtected?.getTranslationZ?.() / layout.getDisplayDensity() || 0
   const shadow = singleShadow(view)
   if (property === 'shadowOpacity')
     return ((shadow.color?.argb ?? 0xff000000) >>> 24) / 255
@@ -132,9 +130,7 @@ export function writeDecoration(view: View, property: DecorationProperty, raw: n
     if (property === 'borderRadius' || property === 'borderWidth') view[property] = value
     else if (property === 'elevation') view.androidElevation = value
     else if (property === 'translationZ')
-      view.nativeViewProtected?.setTranslationZ?.(
-        value * Utils.layout.getDisplayDensity(),
-      )
+      view.nativeViewProtected?.setTranslationZ?.(value * layout.getDisplayDensity())
     else {
       const shadow = { ...singleShadow(view) }
       if (property === 'shadowOpacity')

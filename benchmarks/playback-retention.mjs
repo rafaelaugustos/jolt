@@ -41,6 +41,7 @@ try {
       ),
       '@nativescript/core/ui/image': resolve(root, 'test/shims/core.ts'),
       '@nativescript/core/ui/text-base': resolve(root, 'test/shims/core.ts'),
+      '@nativescript/core/utils/layout-helper': resolve(root, 'test/shims/core.ts'),
       '@nativescript/core': resolve(root, 'test/shims/core.ts'),
     },
   })

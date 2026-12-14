@@ -144,6 +144,10 @@
       "types": "./dist/web/entries/engine.d.ts",
       "default": "./dist/web/entries/engine.js"
     },
+    "./web/gesture-sheet": {
+      "types": "./dist/web/entries/gesture-sheet.d.ts",
+      "default": "./dist/web/entries/gesture-sheet.js"
+    },
     "./web/gestures": {
       "types": "./dist/web/entries/gestures.d.ts",
       "default": "./dist/web/entries/gestures.js"
@@ -199,6 +203,10 @@
     "./web/scroll": {
       "types": "./dist/web/entries/scroll.d.ts",
       "default": "./dist/web/entries/scroll.js"
+    },
+    "./web/scroll-sheet": {
+      "types": "./dist/web/entries/scroll-sheet.d.ts",
+      "default": "./dist/web/entries/scroll-sheet.js"
     },
     "./web/scroll-snap": {
       "types": "./dist/web/entries/scroll-snap.d.ts",
@@ -393,6 +401,7 @@
     "web:attachment:typecheck": "tsc -p benchmarks/web-attachment/tsconfig.json",
     "web:attachment:test": "playwright test -c benchmarks/web-attachment/playwright.config.mjs",
     "package:nuxt:check": "node scripts/check-nuxt-consumer.mjs",
+    "package:ns-compiled:check": "node scripts/check-ns-compiled.mjs",
     "web:gestures": "node benchmarks/web-gestures/server.mjs",
     "web:gestures:typecheck": "tsc -p benchmarks/web-gestures/tsconfig.json",
     "web:gestures:test": "playwright test -c benchmarks/web-gestures/playwright.config.mjs",
@@ -411,6 +420,7 @@
     "web:native-scroll": "node benchmarks/web-native-scroll/server.mjs",
     "web:native-scroll:typecheck": "tsc -p benchmarks/web-native-scroll/tsconfig.json",
     "web:native-scroll:test": "playwright test -c benchmarks/web-native-scroll/playwright.config.mjs",
+    "web:native-scroll:split:test": "JOLT_SHEET_ENTRIES=split playwright test -c benchmarks/web-native-scroll/playwright.config.mjs",
     "bench:native-scrolling": "node benchmarks/native-scrolling/measure.mjs",
     "web:parity": "node benchmarks/web-parity/server.mjs",
     "web:parity:typecheck": "tsc -p benchmarks/web-parity/tsconfig.json",

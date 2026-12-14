@@ -1,5 +1,6 @@
 import { Application, File, knownFolders, path } from '@nativescript/core'
 import { createAudioCue, type AudioAdapter, type AudioCueOptions } from '../core/audio.js'
+import type { NativeSubclassing } from '../native-subclassing.js'
 export type { AudioCue, AudioPlayback } from '../core/audio.js'
 export interface NativeAudioCueOptions extends AudioCueOptions {
   /** Ambient respects the silent switch. Application leaves the audio session to its owner. */
@@ -51,16 +52,10 @@ const audioCallbacks = new WeakMap<
   NSObject,
   { complete?: () => void; fail?: (error: unknown) => void }
 >()
-let AudioDelegateClass: typeof NSObject | undefined
+let AudioDelegateClass: any
 function audioDelegate() {
   if (!AudioDelegateClass) {
-    const base = NSObject as typeof NSObject & {
-      extend(
-        methods: object,
-        options: { protocols: unknown[]; name: string },
-      ): typeof NSObject
-    }
-    AudioDelegateClass = base.extend(
+    AudioDelegateClass = (NSObject as NativeSubclassing).extend(
       {
         audioPlayerDidFinishPlayingSuccessfully(
           this: NSObject,

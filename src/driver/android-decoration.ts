@@ -1,4 +1,5 @@
-import { Utils, type View } from '@nativescript/core'
+import { type View } from '@nativescript/core'
+import { layout } from '@nativescript/core/utils/layout-helper'
 import {
   isWritingDecoration,
   radiusKeys,
@@ -30,7 +31,7 @@ export function syncAndroidDecoration(view: View) {
 }
 export const presentedAndroidDecoration = (view: View, property: DecorationProperty) => {
   const target = playing.get(view)?.get(property)?.target
-  return target ? target.getValue() / Utils.layout.getDisplayDensity() : undefined
+  return target ? target.getValue() / layout.getDisplayDensity() : undefined
 }
 export function playAndroidDecoration(
   view: View,
@@ -38,7 +39,7 @@ export function playAndroidDecoration(
   onEnd: (finished?: boolean) => void,
 ): Handle {
   const property = track.property as keyof typeof ids
-  const density = Utils.layout.getDisplayDensity()
+  const density = layout.getDisplayDensity()
   const bridge = globalThis as unknown as {
     org: {
       rafaelaugusto: {
