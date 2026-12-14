@@ -129,6 +129,22 @@ El [benchmark de fotogramas](https://github.com/rafaelaugustos/jolt/blob/main/be
 
 Todas las ejecuciones con desplazamiento nativo llegaron a su parada antes de que terminara el bloqueo; el resto del recorrido de un lanzamiento táctil ocurrió antes de que empezara. La llamada del carrusel con gestos de puntero usa `animate()`, que el navegador también ejecuta fuera del hilo principal, igual que las llamadas de Motion. Los arrastres con eventos de puntero esperan al hilo principal en todas las bibliotecas. La rueda movió el sheet y el carrusel con desplazamiento nativo durante el bloqueo en ambos navegadores. El toque solo se midió en Chromium, y un toque sintetizado que empieza después del inicio del bloqueo lo espera, incluso en un contenedor de desplazamiento simple; la página del benchmark describe el método, los resultados de Firefox y los límites.
 
+## Toque en teléfonos {#touch}
+
+Playwright no controla navegadores de teléfono, así que `benchmarks/native-scrolling/devices.py check` maneja la fixture de prueba con la entrada táctil del propio sistema operativo: arrastres y toques de XCUITest en Safari de un simulador de iOS, y entrada de `adb` en Chrome de un emulador de Android. Cada paso comprueba el estado que deja su gesto:
+
+- Sheet: un toque lo abre; un arrastre en su lista desplaza la lista y mantiene la parada, y luego la devuelve arriba; un arrastre en el asa expande el sheet; un lanzamiento hacia abajo desde el principio de la lista mueve el sheet hacia abajo; un toque en el backdrop lo cierra. Un sheet sin backdrop usa gestos de puntero en Safari y desplazamiento nativo en Chrome, y un lanzamiento en su asa lo cierra.
+- Carrusel: un deslizamiento lento de más de medio slide avanza uno, un lanzamiento avanza más, un deslizamiento lento hacia atrás retrocede uno, uno más corto vuelve a su slide, y un arrastre vertical lo deja en su sitio.
+- Deslizar para descartar: los lanzamientos a izquierda y derecha descartan filas; un deslizamiento corto y lento y un arrastre vertical dejan la fila en su sitio.
+- Cabecera: un lanzamiento táctil la pliega en su scroll timeline, los lanzamientos hacia abajo la devuelven arriba sin actualizar, un tirón corto arriba no hace nada y uno más largo actualiza una vez.
+
+| Navegador                                         | Comprobaciones superadas |
+| ------------------------------------------------- | -----------------------: |
+| Safari en un simulador de iOS 27.0, iPhone 17 Pro |                  25 / 25 |
+| Chrome 133 en un emulador de Android 16, Pixel 7  |                  25 / 25 |
+
+La primera ejecución en Safari mostró que un arrastre en el asa de un sheet desplazaba la página en lugar del sheet. Un sheet con backdrop ahora da la entrada de puntero a su host mientras está abierto, y `'auto'` mantiene los gestos de puntero para un sheet sin backdrop en ese navegador ([límites](#limits)). Son un simulador y un emulador en un Mac compartido, no teléfonos físicos; la imagen del emulador trae Chrome 133.
+
 ## Límites {#limits}
 
 - El navegador elige las curvas de ajuste y de desplazamiento suave; varían entre motores y difieren de los resortes nativos. Jolt no promete píxeles idénticos.

@@ -129,6 +129,22 @@ The [frame-timing benchmark](https://github.com/rafaelaugustos/jolt/blob/main/be
 
 Every native-scrolling run had reached its stop before the block ended; the rest of a touch fling's travel happened before the block started. The pointer-gesture carousel's call uses `animate()`, which the browser also runs off the main thread, and so do Motion's calls. Drags with pointer events wait for the main thread in every library. Wheels moved the native-scrolling sheet and carousel during the block in both browsers. Touch was measured in Chromium only, and a synthesized touch that begins after a block has started waits for it, even on a plain scroller; the benchmark page lists the method, the Firefox rows and the limits.
 
+## Touch on phones {#touch}
+
+Playwright cannot drive a phone browser, so `benchmarks/native-scrolling/devices.py check` drives the test fixture with the operating system's own touch input: XCUITest drags and taps in Safari on an iOS simulator, and `adb` input in Chrome on an Android emulator. Each step checks the state its gesture leaves:
+
+- Sheet: a tap opens it; a drag on its list scrolls the list and keeps the stop, then scrolls it back to the top; a drag on the handle expands the sheet; a fling down from the list's top moves the sheet down; a tap on the backdrop dismisses it. A sheet without a backdrop runs on pointer gestures in Safari and on native scrolling in Chrome, and a fling on its handle dismisses it.
+- Carousel: a slow swipe past half a slide moves one slide, a fling moves further, a slow swipe back returns one slide, a shorter one returns to its slide, and a vertical drag leaves it in place.
+- Swipe to dismiss: flings left and right dismiss rows; a short slow swipe and a vertical drag leave a row in place.
+- Header: a touch fling collapses it on its scroll timeline, flings down return it to the top without a refresh, a short pull at the top does nothing and a longer one refreshes once.
+
+| Browser                                        | Checks passed |
+| ---------------------------------------------- | ------------: |
+| Safari on an iOS 27.0 simulator, iPhone 17 Pro |       25 / 25 |
+| Chrome 133 on an Android 16 emulator, Pixel 7  |       25 / 25 |
+
+The first Safari run found that a drag on a sheet's handle scrolled the page instead of the sheet. A sheet with a backdrop now gives its host pointer input while it is open, and `'auto'` keeps pointer gestures for a sheet without a backdrop there ([limits](#limits)). These are a simulator and an emulator on a shared Mac, not physical phones; the emulator image ships Chrome 133.
+
 ## Limits {#limits}
 
 - The browser chooses the snap and smooth-scroll curves; they differ between engines and from native springs. Jolt does not promise identical pixels.

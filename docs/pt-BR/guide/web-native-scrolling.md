@@ -129,6 +129,22 @@ O [benchmark de quadros](https://github.com/rafaelaugustos/jolt/blob/main/benchm
 
 Todas as execuções com rolagem nativa chegaram à parada antes do fim do bloqueio; o restante do percurso de um lançamento por toque aconteceu antes de o bloqueio começar. A chamada do carrossel com gestos de ponteiro usa `animate()`, que o navegador também executa fora da thread principal, assim como as chamadas do Motion. Arrastes com eventos de ponteiro esperam a thread principal em todas as bibliotecas. A roda do mouse moveu o sheet e o carrossel com rolagem nativa durante o bloqueio nos dois navegadores. O toque foi medido apenas no Chromium, e um toque sintetizado que começa depois do início do bloqueio espera por ele, mesmo em um contêiner de rolagem simples; a página do benchmark descreve o método, os resultados do Firefox e os limites.
 
+## Toque em celulares {#touch}
+
+O Playwright não controla navegadores de celular, então `benchmarks/native-scrolling/devices.py check` conduz a fixture de teste com a entrada de toque do próprio sistema operacional: arrastes e toques do XCUITest no Safari de um simulador iOS, e entrada do `adb` no Chrome de um emulador Android. Cada passo confere o estado que o gesto deixa:
+
+- Sheet: um toque o abre; um arraste na lista rola a lista e mantém a parada, depois a rola de volta ao topo; um arraste na alça expande o sheet; um lançamento para baixo a partir do topo da lista move o sheet para baixo; um toque no backdrop o fecha. Um sheet sem backdrop roda com gestos de ponteiro no Safari e com rolagem nativa no Chrome, e um lançamento na alça o fecha.
+- Carrossel: um deslize lento além de meio slide avança um slide, um lançamento avança mais, um deslize lento de volta recua um slide, um mais curto volta ao slide, e um arraste vertical o deixa no lugar.
+- Deslizar para descartar: lançamentos para a esquerda e para a direita descartam linhas; um deslize curto e lento e um arraste vertical deixam a linha no lugar.
+- Cabeçalho: um lançamento por toque o recolhe na scroll timeline, lançamentos para baixo o devolvem ao topo sem atualizar, um puxão curto no topo não faz nada e um mais longo atualiza uma vez.
+
+| Navegador                                      | Verificações aprovadas |
+| ---------------------------------------------- | ---------------------: |
+| Safari em um simulador iOS 27.0, iPhone 17 Pro |                25 / 25 |
+| Chrome 133 em um emulador Android 16, Pixel 7  |                25 / 25 |
+
+A primeira execução no Safari mostrou que um arraste na alça de um sheet rolava a página em vez do sheet. Um sheet com backdrop agora dá entrada de ponteiro ao host enquanto está aberto, e `'auto'` mantém os gestos de ponteiro para um sheet sem backdrop nesse navegador ([limites](#limits)). São um simulador e um emulador em um Mac compartilhado, não celulares físicos; a imagem do emulador traz o Chrome 133.
+
 ## Limites {#limits}
 
 - O navegador escolhe as curvas de ajuste e de rolagem suave; elas variam entre motores e diferem das molas nativas. O Jolt não promete pixels idênticos.
