@@ -1,0 +1,40 @@
+{
+  "sdk": "36",
+  "policies": {
+    "maximum": {
+      "requested": {
+        "Float": "default",
+        "Breathe": "default",
+        "Pulse": "default",
+        "Drift": "default",
+        "Glide": "default",
+        "Spin": "default",
+        "Tint": "default"
+      },
+      "frames": {
+        "frames": 905,
+        "perSecond": 90.5
+      },
+      "displayHz": [90.0, 90.0, 90.0, 90.0, 90.0],
+      "layerVote": ["0.00 Hz FrameRateCompatibility::Default FrameRateCategory::HighHint"]
+    },
+    "motion": {
+      "requested": {
+        "Float": "low",
+        "Breathe": "low",
+        "Pulse": "low",
+        "Drift": "normal",
+        "Glide": "normal",
+        "Spin": "normal",
+        "Tint": "low"
+      },
+      "frames": {
+        "frames": 904,
+        "perSecond": 90.4
+      },
+      "displayHz": [90.0, 90.0, 90.0, 90.0, 90.0],
+      "layerVote": ["0.00 Hz FrameRateCompatibility::Default FrameRateCategory::Normal"]
+    }
+  },
+  "loops": "all"
+}
