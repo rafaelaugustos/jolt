@@ -86,10 +86,10 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 - [`@rafaelaugusto/jolt/web/compiled`](./compile) — `play`、`compiledRuntime`、`inViewFallback`。
 - [`@rafaelaugusto/jolt/web/inspector`](./portable-tools) — `createMotionInspector`、`inspectorPlot`、`inspectorSpring`、`springCode`。
 - [`@rafaelaugusto/jolt/web/testing`](./portable-tools) — `parseTrace`、`recordInteraction`、`replayInteraction`、`replayPlot`、`replaySensor`、`traceRandom`。
-- [`@rafaelaugusto/jolt/web/react`](./web-frameworks) — `useAnimate`、`useMotion`、`usePresence`、`usePress`。
-- [`@rafaelaugusto/jolt/web/angular`](./web-frameworks) — `JoltAnimateDirective`、`JoltIfDirective`、`JoltMotionDirective`、`JoltPressDirective`。
-- [`@rafaelaugusto/jolt/web/svelte`](./web-frameworks) — `animate`、`createActions`、`createPresence`、`motion`、`press`。
-- [`@rafaelaugusto/jolt/web/solid`](./web-frameworks) — `animate`、`createDirectives`、`createPresence`、`motion`、`press`。
+- [`@rafaelaugusto/jolt/web/react`](./web-frameworks) — `useAnimate`、`useHover`、`useInView`、`useMotion`、`usePresence`、`usePress`。
+- [`@rafaelaugusto/jolt/web/angular`](./web-frameworks) — `JoltAnimateDirective`、`JoltHoverDirective`、`JoltIfDirective`、`JoltInViewDirective`、`JoltMotionDirective`、`JoltPressDirective`。
+- [`@rafaelaugusto/jolt/web/svelte`](./web-frameworks) — `animate`、`createActions`、`createPresence`、`hover`、`inView`、`motion`、`press`。
+- [`@rafaelaugusto/jolt/web/solid`](./web-frameworks) — `animate`、`createDirectives`、`createPresence`、`hover`、`inView`、`motion`、`press`。
 
 ## 动画 {#animating}
 

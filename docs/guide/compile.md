@@ -5,6 +5,7 @@ Motion whose values are all literals can be resolved while your app builds. The 
 Available since **0.1.0-rc.24**.
 
 <Clip name="compile-web" caption="A Vue landing page built with the Vite plugin, recorded in Chromium with its JavaScript held back for 2.5 s. Entrances, stagger, hover and press play from CSS while the badge still says the JavaScript is loading; the plans enter on a view timeline while scrolling." />
+<Clip name="compile-web-react" caption="The same landing page in React, built with the Vite plugin and recorded in Chromium with its JavaScript held back for 2.5 s. useAnimate, useHover, usePress and useInView compiled to CSS: the entrances, hover and press play while the badge still says the JavaScript is loading, and the plans enter on a view timeline while scrolling." />
 <Clip name="compile-native-ios" caption="The startup stagger fixture (fadeInUp, 50 and 200 rows) built with the webpack plugin, in the iPhone 17 Pro simulator on iOS 27.0. Every track plays a curve table registered at startup; none was sampled in the app." />
 
 ## Vite
@@ -18,14 +19,14 @@ import { jolt } from '@rafaelaugusto/jolt/vite'
 export default defineConfig({ plugins: [jolt(), vue()] })
 ```
 
-`jolt()` runs before the Vue plugin. It compiles `v-motion` in single-file components and rewrites static `animate()` calls in your scripts. Files under `node_modules` are left alone.
+`jolt()` runs before the framework plugins. It compiles `v-motion` in single-file components, the static bindings of [React, Solid, Svelte and Angular](#react-solid-svelte-and-angular), and rewrites static `animate()` calls in your scripts. Files under `node_modules` are left alone.
 
-| Option            | Default                | Effect                                                                                                                                   |
-| ----------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `templates`       | `true`                 | Compile `v-motion` in `.vue` files.                                                                                                      |
-| `callSites`       | `true`                 | Rewrite static `animate()` calls on a Web runtime.                                                                                       |
-| `inViewRange`     | `'entry 0% cover 30%'` | The `animation-range` of `v-motion:inview`.                                                                                              |
-| `runtimeFallback` | `true`                 | In browsers without view timelines, load the runtime for `v-motion:inview` elements. With `false`, those elements appear without motion. |
+| Option            | Default                | Effect                                                                                                                         |
+| ----------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `templates`       | `true`                 | Compile `v-motion` in `.vue` files and the framework bindings.                                                                 |
+| `callSites`       | `true`                 | Rewrite static `animate()` calls on a Web runtime.                                                                             |
+| `inViewRange`     | `'entry 0% cover 30%'` | The `animation-range` of `v-motion:inview` and the in-view bindings.                                                           |
+| `runtimeFallback` | `true`                 | In browsers without view timelines, load the runtime for in-view elements. With `false`, those elements appear without motion. |
 
 ## Templates
 
@@ -58,6 +59,60 @@ Each directive becomes a class with a hashed name, and the CSS is added to the c
 The keyframes are not reimplemented by the compiler. It runs the Web runtime's own player against a recording document and writes the effects it creates. In Chromium, Firefox and WebKit, compiled CSS and the runtime render the same transform, opacity, color and radius at every sampled time.
 
 Hover and press use the individual `translate`, `scale` and `rotate` properties, so they combine with an entrance on the same element. Pressing wins over hovering. In-view motion follows the scroll position: scrolling back reverses it, as a view timeline does. The runtime fallback plays it once instead.
+
+## React, Solid, Svelte and Angular {#react-solid-svelte-and-angular}
+
+Available in the source of the next release. It is not in a published package yet.
+
+```ts
+// vite.config.ts
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import { jolt } from '@rafaelaugusto/jolt/vite'
+
+export default defineConfig({ plugins: [jolt(), react()] })
+```
+
+The plugin compiles the bindings of the [Web framework adapters](./web-frameworks) whose values are literals. Without the plugin, the same code runs on those bindings, so you can add it to an existing app.
+
+| Adapter | Entrance                 | Hover                  | Press                                     | In view                 |
+| ------- | ------------------------ | ---------------------- | ----------------------------------------- | ----------------------- |
+| React   | `useAnimate(ref, value)` | `useHover(ref, value)` | `usePress(ref)` or `usePress(ref, value)` | `useInView(ref, value)` |
+| Solid   | `use:animate={value}`    | `use:hover={value}`    | `use:press={value}`                       | `use:inView={value}`    |
+| Svelte  | `use:animate={value}`    | `use:hover={value}`    | `use:press` or `use:press={value}`        | `use:inView={value}`    |
+| Angular | `[joltAnimate]="value"`  | `[joltHover]="value"`  | `[joltPress]="value"`                     | `[joltInView]="value"`  |
+
+```tsx
+import { useRef } from 'react'
+import { useAnimate, useHover, usePress } from '@rafaelaugusto/jolt/web/react'
+
+export function Hero() {
+  const title = useRef(null)
+  const cta = useRef(null)
+  useAnimate(title, 'fadeInUp')
+  useHover(cta, { scale: 1.05, y: -2 })
+  usePress(cta, { scale: 0.94 })
+  return (
+    <header>
+      <h1 ref={title}>Launch faster</h1>
+      <button ref={cta} className="cta">
+        Get started
+      </button>
+    </header>
+  )
+}
+```
+
+A compiled binding is removed, its element gets a class, and the adapter import goes away when nothing else in the module uses it. The CSS is the one `v-motion` produces: entrances become `@keyframes`, hover and press become transitions, and in-view motion runs on a view timeline with the same runtime fallback. Vite serves the CSS as a virtual stylesheet. With webpack it is a `.css` request that goes through your CSS rules, such as `css-loader` with `style-loader` or `mini-css-extract-plugin`.
+
+A binding whose value is not a literal stays as written. A literal one that cannot compile stays too, and the build prints a warning with its line and the reason:
+
+- Its motion starts from the element's current value, or it sets press options other than `transition`, such as `haptic`, `disabled` or `loading`.
+- React: the hook has a third argument, its result is used (`const replay = useAnimate(...)`), or the ref is not on exactly one HTML element of the same component. A component element, spread props or a ref passed elsewhere keep the runtime.
+- Solid and Svelte: the element has spread attributes.
+- Angular: the element sets `[joltRuntime]`.
+
+Angular templates compile only where the plugin reads the component source: an inline `template` string in a JIT build that Vite or webpack loads as JavaScript, such as an app that imports `@angular/compiler` at startup. The Angular CLI and `@ngtools/webpack` compile templates ahead of time from the files on disk before any plugin runs, and `templateUrl` points to another file, so those bindings keep the runtime.
 
 ## Static `animate()` calls
 
@@ -99,7 +154,7 @@ module.exports = (env) => {
 
 With `platform: 'nativescript'`, the plugin reads the files in `include` (folders or files relative to the webpack context, default `src` and `app`), finds presets and `animate()` calls with literal arguments, including `v-animate`, `v-motion`, `enter` and `leave` in Vue templates, and samples their curves during the build. A small module that runs before your app registers them. When a track's property, keyframes, curve and starting velocity match a table, it plays the stored keyframes instead of sampling. Anything else samples as before, so the result is the same with or without the plugin. Changing a scanned file rebuilds the tables in watch mode.
 
-On the Web, `new JoltWebpackPlugin()` does what the Vite plugin does, for `vue-loader` and script modules.
+On the Web, `new JoltWebpackPlugin()` does what the Vite plugin does. It adds a pre-loader for Vue and Svelte components and for script modules, so it sees them before the loaders that transform JSX or TypeScript. The webpack tests cover `vue-loader` and JSX modules.
 
 Native tables cover opacity, translation, scale and rotation with numeric keyframes. Colors, relative and path motion, layers and motion that starts from the current value are sampled at runtime. Apps that never register tables do not include the lookup.
 
@@ -110,7 +165,7 @@ Native tables cover opacity, translation, scale and rotation with numeric keyfra
 | `linear()` easing               | Springs in CSS            | The browser ignores the rule's easing and the motion loses its spring shape.                     |
 | Individual transform properties | Hover and press           | Hover and press feedback does not show.                                                          |
 | `animation-composition`         | Entrances with transforms | Entrance transforms replace the element's own transform instead of adding to it.                 |
-| `animation-timeline: view()`    | `v-motion:inview`         | With `runtimeFallback`, the runtime plays the motion once, in time, when the element scrolls in. |
+| `animation-timeline: view()`    | In-view motion            | With `runtimeFallback`, the runtime plays the motion once, in time, when the element scrolls in. |
 
 The browser tests run on the Playwright builds of Chromium 156, Firefox 157 and WebKit 27.2. All three support `linear()` and `animation-composition`; Firefox 157 has no view timelines, so its in-view test covers the fallback.
 
@@ -123,4 +178,15 @@ The browser tests run on the Playwright builds of Chromium 156, Firefox 157 and 
 | Compiled CSS against the runtime       | Under 0.01 px and 0.01% of opacity at every sampled time in all three browsers, with and without reduced motion.                                                                                                                                                              |
 | Native startup sampling                | In the startup fixture on the iPhone 17 Pro simulator (iOS 27.0) and on a Pixel 7 emulator (Android 16, API 36), none of the 100 and 400 `fadeInUp` tracks came from sampling, and two table lookups served the whole run. Built with `--env.noCurveTables`, all of them did. |
 
-Reproduce with `npm run web:compile:test` and `npx vitest run test/compiler-native.spec.ts`.
+The same landing page, built with Vite 8 for React 19, Solid 1.9, Svelte 5 and Angular 22 (JIT), with the plugin and without it. Sizes are gzip, measured from the build output:
+
+| Framework | Initial JavaScript, compiled | Initial JavaScript, runtime | Motion CSS added |
+| --------- | ---------------------------: | --------------------------: | ---------------: |
+| React     |                      69.2 KB |                    111.3 KB |           1.9 KB |
+| Solid     |                       6.6 KB |                     48.7 KB |           1.9 KB |
+| Svelte    |                      15.7 KB |                     57.2 KB |           1.9 KB |
+| Angular   |                     326.9 KB |                    369.9 KB |           1.9 KB |
+
+None of the compiled pages loads Jolt in its initial chunks. Where view timelines are missing, the in-view fallback loads a 10.2 KB chunk. The browser tests check that each heading moves before its JavaScript arrives, and compare the compiled classes with `useAnimate`, `useHover`, `usePress` and `useInView`: entrances, hover, press and in-view motion stay under 0.1 px and 0.001 of opacity and scale apart in Chromium, Firefox and WebKit. The size check measures a React component with four hooks at 1.6 KB gzip compiled, JavaScript and CSS together, and 43.0 KB on the runtime.
+
+Reproduce with `npm run web:compile:test`, `npm run size:check` and `npx vitest run test/compiler-native.spec.ts test/compiler-frameworks.spec.mjs`.

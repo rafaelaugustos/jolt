@@ -5,6 +5,7 @@
 自 **0.1.0-rc.24** 起可用。
 
 <Clip name="compile-web" caption="使用 Vite 插件构建的 Vue 落地页，在 Chromium 中录制，JavaScript 被延迟 2.5 秒。标签仍显示 JavaScript 正在加载时，入场、stagger、悬停和按压已由 CSS 播放；滚动时价格方案通过 view timeline 入场。" />
+<Clip name="compile-web-react" caption="同一个落地页的 React 版本，使用 Vite 插件构建，在 Chromium 中录制，JavaScript 被延迟 2.5 秒。useAnimate、useHover、usePress 和 useInView 被编译为 CSS：标签仍显示 JavaScript 正在加载时，入场、悬停和按压已经播放；滚动时价格方案通过 view timeline 入场。" />
 <Clip name="compile-native-ios" caption="使用 webpack 插件构建的启动 stagger 测试（fadeInUp，50 行和 200 行），运行在 iOS 27.0 的 iPhone 17 Pro 模拟器上。每条 track 都播放启动时注册的曲线表，应用内没有进行任何采样。" />
 
 ## Vite
@@ -18,14 +19,14 @@ import { jolt } from '@rafaelaugusto/jolt/vite'
 export default defineConfig({ plugins: [jolt(), vue()] })
 ```
 
-`jolt()` 在 Vue 插件之前运行。它编译单文件组件中的 `v-motion`，并改写脚本中的静态 `animate()` 调用。`node_modules` 中的文件不会被修改。
+`jolt()` 在各框架插件之前运行。它编译单文件组件中的 `v-motion` 以及 [React、Solid、Svelte 和 Angular](#react-solid-svelte-and-angular) 的静态绑定，并改写脚本中的静态 `animate()` 调用。`node_modules` 中的文件不会被修改。
 
-| 选项              | 默认值                 | 作用                                                                                                                  |
-| ----------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `templates`       | `true`                 | 编译 `.vue` 文件中的 `v-motion`。                                                                                     |
-| `callSites`       | `true`                 | 改写 Web 运行时上的静态 `animate()` 调用。                                                                            |
-| `inViewRange`     | `'entry 0% cover 30%'` | `v-motion:inview` 的 `animation-range`。                                                                              |
-| `runtimeFallback` | `true`                 | 在不支持 view timeline 的浏览器中，为 `v-motion:inview` 元素加载运行时。设为 `false` 时，这些元素直接显示，没有动画。 |
+| 选项              | 默认值                 | 作用                                                                                                        |
+| ----------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `templates`       | `true`                 | 编译 `.vue` 文件中的 `v-motion` 以及各框架的绑定。                                                          |
+| `callSites`       | `true`                 | 改写 Web 运行时上的静态 `animate()` 调用。                                                                  |
+| `inViewRange`     | `'entry 0% cover 30%'` | `v-motion:inview` 和 in-view 绑定的 `animation-range`。                                                     |
+| `runtimeFallback` | `true`                 | 在不支持 view timeline 的浏览器中，为 in-view 元素加载运行时。设为 `false` 时，这些元素直接显示，没有动画。 |
 
 ## 模板
 
@@ -58,6 +59,60 @@ export default defineConfig({ plugins: [jolt(), vue()] })
 编译器不会重新实现关键帧。它让 Web 运行时自己的播放器针对一个记录用的文档运行，并写出播放器创建的效果。在 Chromium、Firefox 和 WebKit 中，编译后的 CSS 与运行时在每个采样时刻渲染出相同的变换、不透明度、颜色和圆角。
 
 悬停和按压使用独立的 `translate`、`scale` 和 `rotate` 属性，因此可以与同一元素上的入场动画叠加。按压优先于悬停。in-view 动画跟随滚动位置：向回滚动时会反向播放，这是 view timeline 的行为。运行时回退只播放一次。
+
+## React、Solid、Svelte 和 Angular {#react-solid-svelte-and-angular}
+
+已包含在下一版本的源码中，尚未发布到 npm 包。
+
+```ts
+// vite.config.ts
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import { jolt } from '@rafaelaugusto/jolt/vite'
+
+export default defineConfig({ plugins: [jolt(), react()] })
+```
+
+插件会编译 [Web 框架适配器](./web-frameworks) 中值为字面量的绑定。不使用插件时，同样的代码由这些绑定在运行时执行，因此可以直接加入现有应用。
+
+| 适配器  | 入场                     | 悬停                   | 按压                                      | 进入视口                |
+| ------- | ------------------------ | ---------------------- | ----------------------------------------- | ----------------------- |
+| React   | `useAnimate(ref, value)` | `useHover(ref, value)` | `usePress(ref)` 或 `usePress(ref, value)` | `useInView(ref, value)` |
+| Solid   | `use:animate={value}`    | `use:hover={value}`    | `use:press={value}`                       | `use:inView={value}`    |
+| Svelte  | `use:animate={value}`    | `use:hover={value}`    | `use:press` 或 `use:press={value}`        | `use:inView={value}`    |
+| Angular | `[joltAnimate]="value"`  | `[joltHover]="value"`  | `[joltPress]="value"`                     | `[joltInView]="value"`  |
+
+```tsx
+import { useRef } from 'react'
+import { useAnimate, useHover, usePress } from '@rafaelaugusto/jolt/web/react'
+
+export function Hero() {
+  const title = useRef(null)
+  const cta = useRef(null)
+  useAnimate(title, 'fadeInUp')
+  useHover(cta, { scale: 1.05, y: -2 })
+  usePress(cta, { scale: 0.94 })
+  return (
+    <header>
+      <h1 ref={title}>更快上线</h1>
+      <button ref={cta} className="cta">
+        开始使用
+      </button>
+    </header>
+  )
+}
+```
+
+编译后的绑定会被移除，对应元素获得一个类名；当模块中没有其他地方使用适配器时，它的 import 也会被删除。生成的 CSS 与 `v-motion` 相同：入场变为 `@keyframes`，悬停和按压变为过渡，进入视口的动画运行在 view timeline 上，并使用同样的运行时回退。Vite 以虚拟样式表提供这段 CSS。使用 webpack 时，它是一个经过你的 CSS 规则处理的 `.css` 请求，例如 `css-loader` 搭配 `style-loader` 或 `mini-css-extract-plugin`。
+
+值不是字面量的绑定保持原样。值为字面量但无法编译的绑定也保持原样，构建会输出带行号和原因的警告：
+
+- 动画从元素的当前值开始，或者按压使用了 `transition` 以外的选项，例如 `haptic`、`disabled` 或 `loading`。
+- React：hook 有第三个参数、使用了它的返回值（`const replay = useAnimate(...)`），或者 ref 没有恰好用在同一组件的一个 HTML 元素上。组件元素、展开的 props 或传递到别处的 ref 会保留运行时。
+- Solid 和 Svelte：元素带有展开的属性。
+- Angular：元素设置了 `[joltRuntime]`。
+
+Angular 模板只有在插件能读取组件源码时才会编译：即由 Vite 或 webpack 作为 JavaScript 加载的 JIT 构建中的内联 `template` 字符串，例如在启动时导入 `@angular/compiler` 的应用。Angular CLI 和 `@ngtools/webpack` 会在任何插件运行之前，从磁盘上的文件预先（AOT）编译模板，而 `templateUrl` 指向另一个文件，因此这些绑定保留运行时。
 
 ## 静态 `animate()` 调用
 
@@ -99,18 +154,18 @@ module.exports = (env) => {
 
 使用 `platform: 'nativescript'` 时，插件读取 `include` 中的文件（相对于 webpack 上下文的文件夹或文件，默认 `src` 和 `app`），找到预设和参数为字面量的 `animate()` 调用（包括 Vue 模板中的 `v-animate`、`v-motion`、`enter` 和 `leave`），并在构建时采样它们的曲线。一个在应用之前运行的小模块会注册这些曲线表。当 track 的属性、关键帧、曲线和初始速度与某张表匹配时，它直接播放存储的关键帧而不再采样。其余情况照常采样，因此有无插件结果相同。在 watch 模式下修改被扫描的文件会重新生成曲线表。
 
-在 Web 上，`new JoltWebpackPlugin()` 为 `vue-loader` 和脚本模块完成与 Vite 插件相同的工作。
+在 Web 上，`new JoltWebpackPlugin()` 完成与 Vite 插件相同的工作。它为 Vue 和 Svelte 组件以及脚本模块添加 pre-loader，因此会在转换 JSX 或 TypeScript 的 loader 之前看到源码。webpack 测试覆盖 `vue-loader` 和 JSX 模块。
 
 原生曲线表覆盖数值关键帧的不透明度、位移、缩放和旋转。颜色、相对运动和路径运动、图层以及从当前值开始的动画仍在运行时采样。从不注册曲线表的应用不会包含查找逻辑。
 
 ## 浏览器支持
 
-| 特性                         | 用于              | 缺少时                                                            |
-| ---------------------------- | ----------------- | ----------------------------------------------------------------- |
-| `linear()` 缓动              | CSS 中的弹簧      | 浏览器忽略该规则的缓动，动画失去弹簧形态。                        |
-| 独立变换属性                 | 悬停和按压        | 悬停和按压反馈不显示。                                            |
-| `animation-composition`      | 带变换的入场      | 入场变换会替换元素自身的变换，而不是叠加。                        |
-| `animation-timeline: view()` | `v-motion:inview` | 启用 `runtimeFallback` 时，元素进入视口后由运行时按时间播放一次。 |
+| 特性                         | 用于           | 缺少时                                                            |
+| ---------------------------- | -------------- | ----------------------------------------------------------------- |
+| `linear()` 缓动              | CSS 中的弹簧   | 浏览器忽略该规则的缓动，动画失去弹簧形态。                        |
+| 独立变换属性                 | 悬停和按压     | 悬停和按压反馈不显示。                                            |
+| `animation-composition`      | 带变换的入场   | 入场变换会替换元素自身的变换，而不是叠加。                        |
+| `animation-timeline: view()` | 进入视口的动画 | 启用 `runtimeFallback` 时，元素进入视口后由运行时按时间播放一次。 |
 
 浏览器测试运行在 Playwright 提供的 Chromium 156、Firefox 157 和 WebKit 27.2 上。三者都支持 `linear()` 和 `animation-composition`；Firefox 157 不支持 view timeline，因此它的 in-view 测试覆盖的是回退路径。
 
@@ -123,4 +178,15 @@ module.exports = (env) => {
 | 编译 CSS 与运行时的差异     | 三个浏览器在每个采样时刻的差异都小于 0.01 px 和 0.01% 不透明度，无论是否启用减弱动画。                                                                                                                                      |
 | 原生启动采样                | 在 iOS 27.0 的 iPhone 17 Pro 模拟器和 Android 16（API 36）的 Pixel 7 模拟器上运行启动测试时，100 条和 400 条 `fadeInUp` track 都不是采样得到的，整个运行只进行了两次查表。使用 `--env.noCurveTables` 构建时，全部来自采样。 |
 
-可通过 `npm run web:compile:test` 和 `npx vitest run test/compiler-native.spec.ts` 复现。
+同一个落地页使用 Vite 8 为 React 19、Solid 1.9、Svelte 5 和 Angular 22（JIT）分别构建，一次使用插件，一次不使用。大小为 gzip 后的值，取自构建输出：
+
+| 框架    | 初始 JavaScript（编译） | 初始 JavaScript（运行时） | 新增动画 CSS |
+| ------- | ----------------------: | ------------------------: | -----------: |
+| React   |                 69.2 KB |                  111.3 KB |       1.9 KB |
+| Solid   |                  6.6 KB |                   48.7 KB |       1.9 KB |
+| Svelte  |                 15.7 KB |                   57.2 KB |       1.9 KB |
+| Angular |                326.9 KB |                  369.9 KB |       1.9 KB |
+
+编译后的页面都不会在初始 chunk 中加载 Jolt。在缺少 view timeline 的浏览器中，in-view 回退会加载一个 10.2 KB 的 chunk。浏览器测试会检查每个标题在 JavaScript 到达之前就开始移动，并将编译后的类与 `useAnimate`、`useHover`、`usePress` 和 `useInView` 对比：在 Chromium、Firefox 和 WebKit 中，入场、悬停、按压和进入视口的动画差异都小于 0.1 px，不透明度和缩放差异小于 0.001。体积检查测得：一个使用四个 hook 的 React 组件编译后（JavaScript 与 CSS 合计）为 1.6 KB gzip，运行时版本为 43.0 KB。
+
+可通过 `npm run web:compile:test`、`npm run size:check` 和 `npx vitest run test/compiler-native.spec.ts test/compiler-frameworks.spec.mjs` 复现。

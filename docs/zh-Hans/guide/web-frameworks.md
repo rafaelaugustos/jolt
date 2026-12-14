@@ -105,6 +105,36 @@ function Card() {
 
 已验证实际 tarball 消费应用：React 19.3.1 Strict Mode、Angular 22.2.4 部分编译库和真实 hydration、Svelte 5.57.3、Solid 1.9.18 客户端/服务端 JSX。TypeScript NodeNext/Bundler 及 Chromium/Firefox/WebKit 覆盖导入、hydration、更新、替换、无障碍和销毁。这不代表 Next、所有旧版框架或所有 Angular 渲染模式均已验证。
 
+## 悬停与进入视口
+
+已包含在下一版本的源码中，尚未发布到 npm 包。
+
+```tsx
+// React
+useHover(ref, { scale: 1.05, y: -2 })
+useInView(ref, ['fadeInUp', { delay: 40 }])
+```
+
+```svelte
+<!-- Svelte；Solid 使用相同的指令名称 -->
+<button use:hover={[{ y: -4 }, 'snappy']} use:press>Jolt</button>
+<section use:inView={'zoomIn'}>方案</section>
+```
+
+```html
+<!-- Angular，需在 imports 中加入 JoltHoverDirective 和 JoltInViewDirective -->
+<button [joltHover]="{ scale: 1.05 }">Jolt</button>
+<section [joltInView]="'zoomIn'">方案</section>
+```
+
+悬停接受值或 `[values, transition]`，默认过渡为 `'snappy'`。只有在设备报告 `(hover: hover)` 时，鼠标或触控笔位于元素上方期间才会应用这些值；触摸永远不会触发。变换和不透明度在独立的图层上动画，因此悬停可以与元素上的入场或其他动画叠加；颜色等其他属性从元素自身的值开始动画并恢复到该值。同一元素上的按压反馈在按下期间接管两者都设置的属性，松开后悬停恢复。
+
+进入视口接受与 `useAnimate` 相同的值。在支持 view timeline 的浏览器中，动画跟随元素从视口的 `entry 0%` 到 `cover 30%`，向回滚动会使其反向。其他浏览器中，当一个最初位于首屏以下的元素滚入时，动画按时间播放一次；已经在屏幕上的元素直接显示最终值。
+
+两者的行为都与[构建插件](./compile#react-solid-svelte-and-angular)为它们生成的 CSS 一致，浏览器测试会对两者进行对比。它们是 Web 绑定：手机没有悬停，NativeScript 列表使用 [`viewportEnter`](./lists#viewport-enter) 实现进入视口的动画。
+
+<Clip name="web-hover-in-view" caption="macOS 上的 Chromium：不使用插件构建的 React 落地页，因此 useAnimate、useHover、usePress 和 useInView 在运行时执行。先在按钮上悬停和按压，然后价格方案随滚动进入视口。与编译时动画指南中的编译版录制是同一个页面。" />
+
 ## 资源所有权与保留退出
 
 使用稳定的同步 setup：React useMotion(ref, setup)、Angular JoltMotionDirective 的 [joltMotion]="setup"、Svelte/Solid 的 use:motion={setup}。参数为 (scope, element, runtime)。通过 scope 方法拥有资源，或返回可销毁资源；scope.add() 注册监听清理。脱离 DOM 会销毁资源图，重新连接时用最新 setup 重建。React 用 useCallback 保持 setup 稳定。借用的 runtime 仍由应用拥有。
