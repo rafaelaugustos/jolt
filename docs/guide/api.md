@@ -43,10 +43,11 @@ Every public entry of the package and what it exports at runtime. Platforms and 
 - [`@rafaelaugusto/jolt/glass`](./glass) — `GlassContainer`, `GlassView`, `supportsLiquidGlass`.
 - [`@rafaelaugusto/jolt/web`](./web-runtime) — `createPreset`, `createWebRuntime`, `cubicBezier`, `drawingLimits`, `gestureRelations`, `listTransferOptions`, `listTransferScroll`, `origamiSpring`, `presets`, `resolveListTarget`, `sequence`, `springs`. The runtime carries the core (`animate`, `set`, `stop`, `scope`, `configure`, `observeGeometry`); every other capability is a function from the entries below that takes the runtime or a scope first. Layers, motion paths, gravity, shadows and `repeatDelay` need the [full engine](./web-runtime#full-engine).
 - [`@rafaelaugusto/jolt/web/blur`](./web-surfaces) — `blur`.
-- [`@rafaelaugusto/jolt/web/bottom-sheet`](./web-platforms) — `bottomSheet`.
+- [`@rafaelaugusto/jolt/web/bottom-sheet`](./web-platforms) — `bottomSheet` with every execution.
 - [`@rafaelaugusto/jolt/web/diagnostics`](./web-interactions) — `diagnostics`.
 - [`@rafaelaugusto/jolt/web/effects`](./web-effects) — `conceal`, `confetti`, `gradient`, `gradientText`, `imageEffect`, `liquid`, `loader`, `particles`, `reveal`, `shimmer`, `symbolEffect`.
 - [`@rafaelaugusto/jolt/web/engine`](./web-runtime#full-engine) — `fullEngine`.
+- [`@rafaelaugusto/jolt/web/gesture-sheet`](./web-native-scrolling#entries) — `bottomSheet`, pointer gestures only.
 - [`@rafaelaugusto/jolt/web/gestures`](./web-gestures) — `drag`, `dropZones`, `gestures`, `pointerFollow`.
 - [`@rafaelaugusto/jolt/web/interaction`](./interaction-graphs#web) — `interaction`.
 - [`@rafaelaugusto/jolt/web/glass`](./web-parity) — `glass`.
@@ -61,6 +62,7 @@ Every public entry of the package and what it exports at runtime. Platforms and 
 - [`@rafaelaugusto/jolt/web/reorder`](./web-gestures) — `reorder`.
 - [`@rafaelaugusto/jolt/web/rig`](./portable-composition) — `rig2d`.
 - [`@rafaelaugusto/jolt/web/scroll`](./web-support) — `scrollHeader`, `scrollLinked`, `scrollValue`, `viewportEnter`.
+- [`@rafaelaugusto/jolt/web/scroll-sheet`](./web-native-scrolling#entries) — `bottomSheet`, native scrolling only, without the engine.
 - [`@rafaelaugusto/jolt/web/scroll-snap`](./web-native-scrolling) — `carousel`, `swipeToDismiss`.
 - [`@rafaelaugusto/jolt/web/sensors`](./web-parity) — `sensor`.
 - [`@rafaelaugusto/jolt/web/shapes`](./portable-foundations) — `drawBatch`, `shape`.

@@ -1,5 +1,6 @@
 import { stopIOSColorText } from './driver/ios-color.js'
-import { Application, Label, Utils, isAndroid, isIOS } from '@nativescript/core'
+import { Application, Label, isAndroid, isIOS } from '@nativescript/core'
+import { layout } from '@nativescript/core/utils/layout-helper'
 import { textProperty, formattedTextProperty } from '@nativescript/core/ui/text-base'
 import { toView } from './animate.js'
 import { reducedMotion, timeScale } from './config.js'
@@ -230,7 +231,7 @@ class TextAnimation implements PausableAnimation {
         Math.round(duration),
         Math.round(stagger),
         Math.round(delay),
-        y * Utils.layout.getDisplayDensity(),
+        y * layout.getDisplayDensity(),
         new org.rafaelaugusto.jolt.TextReveal.Callback({
           onEnd: (finished: boolean) => {
             if (this.reveal !== reveal) return

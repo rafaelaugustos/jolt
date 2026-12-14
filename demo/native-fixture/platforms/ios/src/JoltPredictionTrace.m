@@ -86,7 +86,8 @@
     [self.frames addObject:@[
         @(link.timestamp), @(link.targetTimestamp),
         @([[layer valueForKeyPath:@"transform.translation.x"] doubleValue]),
-        @([[layer valueForKeyPath:@"transform.translation.y"] doubleValue])
+        @([[layer valueForKeyPath:@"transform.translation.y"] doubleValue]),
+        @(CACurrentMediaTime())
     ]];
 }
 - (NSString *)stop {
