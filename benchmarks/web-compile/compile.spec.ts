@@ -403,7 +403,10 @@ test('the first entrance frame shows before hydration', async ({
   const moving = frames.find((frame) => frame.opacity > 0 && frame.opacity < 1)
   const settled = frames.find(
     (frame) =>
-      moving && frame.time > moving.time && frame.opacity === 1 && Math.abs(frame.y) < 0.01,
+      moving &&
+      frame.time > moving.time &&
+      frame.opacity === 1 &&
+      Math.abs(frame.y) < 0.01,
   )
   info.annotations.push({
     type: 'timing',
