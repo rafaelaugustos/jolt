@@ -2,7 +2,7 @@
 
 [#637](https://github.com/rafaelaugustos/jolt/issues/637): a dragged view is drawn one or more frames after the touch that moved it. `drag(view, { predict: true })` draws it where the platform predicts the finger is heading: `UIEvent.predictedTouches(for:)` on iOS, `MotionEventPredictor` from androidx.input on Android 6.0+, `PointerEvent.getPredictedEvents()` on the Web. Events, release velocity and snapping keep the real touch.
 
-No finger-to-card distance with and without prediction has been measured on a physical phone yet, so prediction stays off by default. The Android 15 emulator shows a gain of 1–6 DIP. On a physical iPhone 17 Pro, the synthesized touches the test runner can produce carry no UIKit predictions at all. The physical Android run had to stop when the phone disconnected (see [Not measured](#not-measured)).
+Prediction stays opt-in and off by default (see [Decision](#decision)). The Android 15 emulator shows a gain of 1–6 DIP. On a physical iPhone 17 Pro, the synthesized touches the test runner can produce carry no UIKit predictions at all, and a slow drag by hand got a prediction with about one move event in ten. The finger-to-card distance with a real finger on physical phones was not measured: the maintainer removed it from the issue's acceptance.
 
 | Path, Android 15 emulator, DIP | Mean lag off | Mean lag on | p95 off | p95 on | Overshoot on |
 | ------------------------------ | -----------: | ----------: | ------: | -----: | -----------: |
@@ -55,13 +55,34 @@ UIKit returned no predicted touches for these synthesized events: `predictedTouc
 
 Measuring iOS prediction therefore needs a human finger on the glass, which the session could not provide. The traces are in [iphone-17-pro](./touch-prediction/iphone-17-pro/).
 
+## Physical iPhone 17 Pro with a finger
+
+The guided session (`--prediction-session`, [method](../device-lab.md)) was started on the same iPhone 17 Pro (iOS 27.3, 120 Hz, Release build) and stopped by the maintainer after its first exercise: 12 slow passes by hand along a 240 pt line, at most about 120 pt/s, 6 with prediction off and 6 on in ABBA blocks of three. That is too little to compare the two states, so it is an observation, not a result:
+
+- UIKit returned predicted touches with 1,075 of 10,102 move events (10.6 %; from 0.3 % to 15.7 % per block). The panel reported a touch sample every 4.2 ms, about 1.6 per event. At these speeds, prediction rarely has anything to draw.
+- In both states the card trailed the finger by a constant 10 pt from the start of each drag (median 10.1 pt off, 10.0 pt on), for the reason in the next section.
+
+The session file and its summary are in [iphone-17-pro-finger](./touch-prediction/iphone-17-pro-finger/). The summary counts one more pass with prediction off: the app timed it from the start of the drag and rejected it at 1,486 ms, while from touch-down it lasted 1,571 ms. The raw traces are not committed.
+
+## Where an iOS drag starts
+
+`drag()` on iOS reads `UIPanGestureRecognizer.translation(in:)`, which counts from the point where UIKit recognized the pan, not from where the finger went down. The distance moved before recognition is never applied, so the dragged view stays displaced from the finger by that much for the whole drag, with or without prediction. The traces show it in every pass: 10 pt in the slow passes above and in the session's XCTest run, and 10–34 pt at the end of each path in the [synthesized iPhone run](#physical-iphone-17-pro), where faster paths are recognized further along; that table's lag includes it. Android reads raw touch positions and has no such offset. [`prediction-session-summary.py`](../prediction-session-summary.py) measures it per pass and reports it apart from the lag that prediction can change.
+
+## Decision
+
+Prediction stays opt-in, off by default:
+
+- The only measured gain is the emulator's 1–6 DIP, with up to 5 DIP of overshoot at sharp reversals.
+- On a physical iPhone, synthesized touches carry no predictions and a slow drag by hand got one with about one move event in ten, so turning it on changes little there and nothing in UI tests.
+- Android needs an extra AndroidX dependency for it.
+
+Apps that drag large content fast can measure their own gestures with the guided session and opt in per interaction.
+
 ## Web
 
 Chromium returned predicted events for Playwright mouse input: in a probe, 26 of 31 moves carried a prediction about one move ahead. Playwright 1.64's Firefox and WebKit builds expose `getPredictedEvents()` but returned empty lists, so the element follows the real pointer there. `benchmarks/web-gestures/gestures.spec.ts` checks both a predicting and a non-predicting browser in Chromium, Firefox and WebKit, including the return to a stopped pointer.
 
 ## Not measured
 
-- **iPhone with a real finger**: synthesized touches carry no prediction (above). Repeat the drag by hand in the prediction lab with **Record trace**, prediction off and then on, and summarize the pulled `prediction-*.json`. The runner is built with `ruby benchmarks/docs-ios-ui.rb <dir> benchmarks/prediction-ios.swift`.
-- **Physical Android phone**: a Xiaomi Redmi Note 10 5G (API 36) was attached, received the demo build and disconnected from adb at 06:51 before the first trace. `prediction-android.py <serial> <dir> <jar>` runs the same paths on it, then `prediction-summary.py` summarizes the pulled traces. Injected events on a phone still bypass the digitizer, so a hand-drawn run is also needed there.
-
-Whether prediction becomes the default, and for which gestures, depends on those runs.
+- **Real fingers on physical phones**: removed from #637's acceptance by the maintainer. The guided session in [device-lab.md](../device-lab.md) runs it on an iPhone or an Android phone: four exercises, 12 passes each, prediction off and on in blind ABBA blocks, then a short recording. `prediction-session-summary.py` compares the states.
+- **Fast drags by hand on iOS**: whether UIKit predicts more often at higher speeds than the slow passes above.
