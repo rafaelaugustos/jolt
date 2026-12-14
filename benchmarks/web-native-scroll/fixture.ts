@@ -6,11 +6,14 @@ import {
   type WebCarousel,
   type WebCarouselOptions,
   type WebRuntime,
+  type WebScrollHeader,
+  type WebScrollHeaderOptions,
   type WebSwipeToDismiss,
   type WebSwipeToDismissOptions,
 } from '../../src/web/public.js'
 import { bottomSheet } from '../../src/web/entries/bottom-sheet.js'
 import { carousel, swipeToDismiss } from '../../src/web/entries/scroll-snap.js'
+import { scrollHeader } from '../../src/web/entries/scroll.js'
 
 const el = (id: string) => document.getElementById(id) as HTMLElement
 const stage = el('stage'),
@@ -24,8 +27,11 @@ const colors = [
   '#ffb38a',
   '#d3b5ff',
 ]
-type Mode = 'sheet' | 'carousel' | 'swipe' | 'busy'
+type Mode = 'sheet' | 'carousel' | 'swipe' | 'busy' | 'header' | 'headers'
 type Settings = {
+  header?: Partial<WebScrollHeaderOptions>
+  refresh?: boolean
+  page?: boolean
   sheet?: Partial<WebBottomSheetOptions>
   carousel?: WebCarouselOptions
   swipe?: WebSwipeToDismissOptions
@@ -44,11 +50,23 @@ let runtime: WebRuntime = createWebRuntime(document, { reducedMotion: 'never' })
 let pair: WebBottomSheet[] = []
 let sheet: WebBottomSheet | undefined,
   slides: WebCarousel | undefined,
-  rows: WebSwipeToDismiss[] = []
+  rows: WebSwipeToDismiss[] = [],
+  header: WebScrollHeader | undefined,
+  headers: WebScrollHeader[] = []
+let settle: { resolve(): void; reject(error: unknown): void } | undefined
 let changes: unknown[] = []
 let dialog: HTMLDialogElement | undefined, modal: HTMLDialogElement | undefined
 const errors: string[] = []
 addEventListener('error', (event) => errors.push(event.message))
+/** Frames requested by anything but the script clock, such as the runtime's scheduler. */
+let requests = 0
+const request = window.requestAnimationFrame.bind(window)
+window.requestAnimationFrame = (callback) => {
+  if (!(callback as { clock?: boolean }).clock) {
+    requests++
+  }
+  return request(callback)
+}
 
 function boot(mode: Mode, settings: Settings = {}) {
   runtime.dispose()
@@ -68,9 +86,11 @@ function boot(mode: Mode, settings: Settings = {}) {
   runtime = createWebRuntime(document, {
     reducedMotion: settings.reducedMotion ?? 'never',
   })
-  sheet = slides = undefined
+  sheet = slides = header = settle = undefined
   rows = []
   pair = []
+  headers = []
+  document.body.classList.toggle('page', !!settings.page)
   stage.className = ''
   stage.style.height = settings.stageHeight ?? ''
   stage.style.display = settings.hidden ? 'none' : ''
@@ -81,11 +101,15 @@ function boot(mode: Mode, settings: Settings = {}) {
     carousel: 'Carousel on native scrolling',
     swipe: 'Swipe to dismiss on native scrolling',
     busy: 'The same sheet while the main thread is busy',
+    header: 'Collapsing header on a scroll timeline',
+    headers: 'The same header while the main thread is busy',
   }[mode]
   el('description').textContent =
     mode === 'busy'
       ? 'Left: pointer gestures and a main-thread spring. Right: native scrolling.'
-      : ''
+      : mode === 'headers'
+        ? 'Left: updated from script every frame. Right: a scroll timeline.'
+        : ''
   const lines = (count: number) =>
     Array.from({ length: count }, (_, i) => `<div>Row ${i + 1}</div>`).join('')
   if (mode === 'sheet' && settings.modal) {
@@ -175,6 +199,63 @@ function boot(mode: Mode, settings: Settings = {}) {
     status.textContent = 'Main thread idle'
     el('action').onclick = () => busy()
     el('reverse').onclick = () => pair.forEach((controller) => controller.collapse())
+  } else if (mode === 'header' || mode === 'headers') {
+    const sides = mode === 'header' ? ['one'] : ['scheduler', 'auto']
+    stage.className = mode === 'headers' ? 'busy' : ''
+    stage.innerHTML = sides
+      .map(
+        (side) =>
+          `<div class="feed-host" id="${side}"><div class="feed">${Array.from(
+            { length: 40 },
+            (_, i) =>
+              `<div class="entry" data-key="${i}" tabindex="-1">Album ${i + 1}</div>`,
+          ).join(
+            '',
+          )}</div><header class="cover"><div class="art"></div><h2 class="big" tabindex="-1">Your collection</h2></header><div class="small">Your collection</div><div class="tabs">Albums · Songs</div>${mode === 'headers' ? `<div class="label">${side === 'auto' ? 'Scroll timeline' : 'Script every frame'}</div>` : ''}</div>`,
+      )
+      .join('')
+    const make = (host: HTMLElement, execution?: 'auto' | 'scheduler') => {
+      const feed = host.querySelector<HTMLElement>('.feed')!
+      const q = (name: string) => host.querySelector<HTMLElement>(name)!
+      return scrollHeader(runtime, feed, {
+        header: q('.cover'),
+        artwork: q('.art'),
+        title: q('.big'),
+        toolbarTitle: q('.small'),
+        section: q('.tabs'),
+        minimum: 64,
+        items: () =>
+          [...feed.querySelectorAll<HTMLElement>('.entry')].map((target) => ({
+            key: target.dataset.key!,
+            target,
+          })),
+        ...(settings.refresh
+          ? {
+              onRefresh: () => {
+                changes.push(['refresh'])
+                return new Promise<void>((resolve, reject) => {
+                  settle = { resolve, reject }
+                })
+              },
+              onRefreshError: (error: unknown) => changes.push(['error', String(error)]),
+            }
+          : {}),
+        ...(execution ? { execution } : {}),
+        ...settings.header,
+      })
+    }
+    if (mode === 'header') {
+      header = make(el('one'))
+      status.textContent = `${header.execution} · expanded`
+      el('action').onclick = () => header!.scrollToTop({ behavior: 'smooth' })
+      el('reverse').onclick = () => header!.scrollToItem('12', { behavior: 'smooth' })
+    } else {
+      headers = (['scheduler', 'auto'] as const).map((side) => make(el(side), side))
+      status.textContent = 'Main thread idle'
+      el('action').onclick = () => void busyHeaders()
+      el('reverse').onclick = () =>
+        headers.forEach((controller) => controller.scrollToTop({ behavior: 'smooth' }))
+    }
   } else if (mode === 'carousel') {
     stage.innerHTML =
       '<div id="track">' +
@@ -234,6 +315,12 @@ async function busy(ms = 2000) {
   )
   await blockSoon(ms)
 }
+/** Both headers scroll toward their next rows, then the main thread blocks. */
+async function busyHeaders(ms = 2000) {
+  for (const feed of document.querySelectorAll<HTMLElement>('.feed'))
+    feed.scrollTo({ top: feed.scrollTop > 200 ? 0 : 520, behavior: 'smooth' })
+  await blockSoon(ms)
+}
 /** Blocks shortly after the next touch begins, once the browser has taken the scroll. */
 let touchBlock: Promise<void> | undefined
 function blockOnTouch(ms = 2000) {
@@ -254,11 +341,14 @@ async function blockSoon(ms = 2000) {
 }
 
 const clockStart = performance.now()
-const tick = () => {
-  el('clock').textContent =
-    `Script clock ${((performance.now() - clockStart) / 1000).toFixed(2)} s`
-  requestAnimationFrame(tick)
-}
+const tick = Object.assign(
+  () => {
+    el('clock').textContent =
+      `Script clock ${((performance.now() - clockStart) / 1000).toFixed(2)} s`
+    requestAnimationFrame(tick)
+  },
+  { clock: true },
+)
 requestAnimationFrame(tick)
 
 if (new URL(location.href).searchParams.has('touches'))
@@ -299,6 +389,19 @@ const fixture = {
   get carousel() {
     return slides!
   },
+  get header() {
+    return header!
+  },
+  get headers() {
+    return headers
+  },
+  refreshed(error?: string) {
+    const current = settle
+    settle = undefined
+    if (error) current?.reject(new Error(error))
+    else current?.resolve()
+  },
+  busyHeaders,
   get rows() {
     return rows
   },
@@ -307,6 +410,9 @@ const fixture = {
   },
   get errors() {
     return errors
+  },
+  get requests() {
+    return requests
   },
   get pair() {
     return pair

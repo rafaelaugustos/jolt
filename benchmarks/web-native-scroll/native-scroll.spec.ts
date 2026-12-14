@@ -1201,3 +1201,292 @@ test('swipe dispose restores the row and its parent', async ({ page }) => {
     ]),
   ).toEqual(['', '', 1, '1'])
 })
+
+const headerState = (page: Page, host = '#one') =>
+  page.evaluate((host) => {
+    const root = document.querySelector(host)!
+    const y = (name: string) =>
+      new DOMMatrix(getComputedStyle(root.querySelector(name)!).transform).f
+    const opacity = (name: string) =>
+      Number(getComputedStyle(root.querySelector(name)!).opacity)
+    return {
+      offset: root.querySelector('.feed')!.scrollTop,
+      cover: y('.cover'),
+      tabs: y('.tabs'),
+      art: y('.art'),
+      big: opacity('.big'),
+      small: opacity('.small'),
+    }
+  }, host)
+const expectedHeader = (offset: number, reduced = false) => {
+  const range = 136,
+    progress = Math.min(1, Math.max(0, offset / range)),
+    fade = (p: number, [a, b]: [number, number]) =>
+      Math.min(1, Math.max(0, (p - a) / (b - a)))
+  return {
+    cover: -Math.min(range, offset),
+    art: reduced ? 0 : progress * range * 0.3,
+    big: 1 - fade(progress, [0, 0.7]),
+    small: fade(progress, [0.55, 0.95]),
+  }
+}
+const scrollFeed = async (page: Page, top: number, host = '#one') => {
+  await page.evaluate(
+    ([top, host]) => {
+      document.querySelector<HTMLElement>(`${host} .feed`)!.scrollTop = top as number
+    },
+    [top, host] as const,
+  )
+  await frames(page, 3)
+}
+
+test('a header plays on a scroll timeline where the browser has one', async ({
+  page,
+  browserName,
+}) => {
+  await boot(page, 'header')
+  expect(await page.evaluate(() => window.fixture.header.execution)).toBe(
+    scrollTimelines(browserName) ? 'scroll-timeline' : 'scheduler',
+  )
+  expect(
+    await page.evaluate(() => document.querySelector('.cover')!.getAnimations().length),
+  ).toBe(scrollTimelines(browserName) ? 1 : 0)
+  await boot(page, 'header', { header: { execution: 'scheduler' } })
+  expect(await page.evaluate(() => window.fixture.header.execution)).toBe('scheduler')
+  await expect(
+    page.evaluate(() =>
+      window.fixture.boot('header', { header: { execution: 'compositor' as never } }),
+    ),
+  ).rejects.toThrow(/execution/)
+})
+
+for (const execution of ['auto', 'scheduler'] as const)
+  test(`a ${execution} header places every surface by its offset`, async ({ page }) => {
+    await boot(page, 'header', { header: { execution } })
+    for (const offset of [0, 30, 68, 100, 136, 400, 12, 0]) {
+      await scrollFeed(page, offset)
+      const state = await headerState(page)
+      const expected = expectedHeader(state.offset)
+      expect(state.cover).toBeCloseTo(expected.cover, 0)
+      expect(state.tabs).toBeCloseTo(expected.cover, 0)
+      expect(state.art).toBeCloseTo(expected.art, 0)
+      expect(state.big).toBeCloseTo(expected.big, 2)
+      expect(state.small).toBeCloseTo(expected.small, 2)
+    }
+  })
+
+test('a timeline header runs no script per frame while it scrolls', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(!scrollTimelines(browserName), 'Firefox has no scroll timelines')
+  for (const execution of ['auto', 'scheduler'] as const) {
+    await boot(page, 'header', { header: { execution } })
+    await page.waitForTimeout(300)
+    const frameCount = () => page.evaluate(() => window.fixture.requests)
+    const before = await frameCount()
+    await page.evaluate(
+      () =>
+        new Promise<void>((done) => {
+          const feed = document.querySelector<HTMLElement>('.feed')!
+          let step = 0
+          const next = () => {
+            feed.scrollTop = (++step * 7) % 300
+            if (step < 40) setTimeout(next, 16)
+            else done()
+          }
+          setTimeout(next, 16)
+        }),
+    )
+    await page.waitForTimeout(100)
+    const ran = (await frameCount()) - before
+    if (execution === 'auto') expect(ran).toBe(0)
+    else expect(ran).toBeGreaterThan(20)
+  }
+})
+
+for (const execution of ['auto', 'scheduler'] as const)
+  test(`a ${execution} header follows keyboard scrolling and hands focus to the visible title`, async ({
+    page,
+  }) => {
+    await boot(page, 'header', { header: { execution } })
+    await page.locator('.entry >> nth=2').click()
+    await page.keyboard.press('End')
+    await expect.poll(async () => (await headerState(page)).offset).toBeGreaterThan(2000)
+    expect((await headerState(page)).cover).toBeCloseTo(-136, 0)
+    await expect(page.locator('.small')).toHaveAttribute('aria-hidden', 'false')
+    await expect(page.locator('.big')).toHaveAttribute('inert', '')
+    await page.keyboard.press('Home')
+    await expect.poll(async () => (await headerState(page)).cover).toBeCloseTo(0, 0)
+    await expect(page.locator('.big')).toHaveAttribute('aria-hidden', 'false')
+    await expect(page.locator('.small')).toHaveAttribute('inert', '')
+    await page.locator('.big').focus()
+    await page.evaluate(() => window.fixture.header.scrollToItem('12'))
+    await expect(page.locator('.small')).toBeFocused()
+    await expect(page.locator('.big')).toHaveAttribute('aria-hidden', 'true')
+    await page.evaluate(() => window.fixture.header.scrollToTop())
+    await expect(page.locator('.big')).toBeFocused()
+    await page.evaluate(() => window.fixture.header.dispose())
+    await expect(page.locator('.big')).not.toHaveAttribute('aria-hidden')
+    await expect(page.locator('.small')).not.toHaveAttribute('inert')
+  })
+
+for (const execution of ['auto', 'scheduler'] as const)
+  test(`a ${execution} header holds its artwork under reduced motion and keeps the collapse`, async ({
+    page,
+  }) => {
+    await boot(page, 'header', { header: { execution }, reducedMotion: 'always' })
+    await scrollFeed(page, 136)
+    let state = await headerState(page)
+    expect(state.cover).toBeCloseTo(-136, 0)
+    expect(state.art).toBeCloseTo(0, 0)
+    expect(state.small).toBeCloseTo(1, 2)
+    await page.evaluate(() =>
+      window.fixture.runtime.configure({ reducedMotion: 'never' }),
+    )
+    await expect.poll(async () => (await headerState(page)).art).toBeCloseTo(40.8, 0)
+    await page.evaluate(() =>
+      window.fixture.runtime.configure({ reducedMotion: 'always' }),
+    )
+    await expect.poll(async () => (await headerState(page)).art).toBeCloseTo(0, 0)
+    await page.evaluate(() => window.fixture.header.scrollToTop({ behavior: 'smooth' }))
+    state = await headerState(page)
+    expect(state.offset).toBe(0)
+  })
+
+for (const execution of ['auto', 'scheduler'] as const)
+  test(`a ${execution} header leaves wheel chaining to the page unless it refreshes`, async ({
+    page,
+  }) => {
+    await boot(page, 'header', { header: { execution }, page: true })
+    const feed = (await page.locator('.feed').boundingBox())!
+    await page.mouse.move(feed.x + 100, feed.y + 200)
+    await scrollFeed(page, 10_000)
+    await page.mouse.wheel(0, 400)
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0)
+    await page.evaluate(() => scrollTo(0, 0))
+    await boot(page, 'header', { header: { execution }, page: true, refresh: true })
+    expect(
+      await page.evaluate(
+        () => getComputedStyle(document.querySelector('.feed')!).overscrollBehaviorY,
+      ),
+    ).toBe(execution === 'auto' ? 'none' : 'auto')
+    await page.evaluate(() => window.fixture.header.dispose())
+    expect(
+      await page.evaluate(
+        () => document.querySelector('.feed')!.getAttribute('style') ?? '',
+      ),
+    ).toBe('')
+  })
+
+for (const execution of ['auto', 'scheduler'] as const)
+  test(`a ${execution} header pulls to refresh by mouse and settles after the refresh`, async ({
+    page,
+    browserName,
+  }) => {
+    await boot(page, 'header', { header: { execution }, refresh: true })
+    const feed = (await page.locator('.feed').boundingBox())!
+    const x = feed.x + 120,
+      y = feed.y + 300
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    for (let i = 1; i <= 8; i++) {
+      await page.mouse.move(x, y + i * 8)
+      await page.waitForTimeout(16)
+    }
+    await expect.poll(async () => (await headerState(page)).cover).toBeGreaterThan(30)
+    for (let i = 1; i <= 8; i++) {
+      await page.mouse.move(x, y + 64 + i * 8)
+      await page.waitForTimeout(16)
+    }
+    await page.mouse.up()
+    await expect.poll(() => changes(page)).toEqual([['refresh']])
+    await expect.poll(async () => (await headerState(page)).cover).toBeCloseTo(80, 0)
+    expect(await page.evaluate(() => window.fixture.header.state.refreshing)).toBe(true)
+    await page.evaluate(() => window.fixture.refreshed())
+    await expect
+      .poll(() => page.evaluate(() => Math.abs(window.fixture.header.state.pull)))
+      .toBeLessThan(0.05)
+    await expect.poll(async () => (await headerState(page)).cover).toBeCloseTo(0, 0)
+    await expect
+      .poll(() => page.evaluate(() => window.fixture.header.execution))
+      .toBe(
+        execution === 'auto' && scrollTimelines(browserName)
+          ? 'scroll-timeline'
+          : 'scheduler',
+      )
+    await scrollFeed(page, 100)
+    expect((await headerState(page)).cover).toBeCloseTo(-100, 0)
+  })
+
+test('touch scrolls a refreshing header natively and pulls at the top', async ({
+  page,
+  browserName,
+  context,
+}) => {
+  test.skip(browserName !== 'chromium', 'Touch is driven through the DevTools protocol')
+  test.skip(
+    process.platform === 'linux',
+    'Headless Chromium on Linux ignores synthesized touch scroll gestures, even on a plain scroller',
+  )
+  await boot(page, 'header', { refresh: true })
+  expect(
+    await page.evaluate(
+      () => getComputedStyle(document.querySelector('.feed')!).touchAction,
+    ),
+  ).toBe('auto')
+  const cdp = await context.newCDPSession(page)
+  const feed = (await page.locator('.feed').boundingBox())!
+  const swipe = (yDistance: number, speed = 800) =>
+    cdp.send('Input.synthesizeScrollGesture', {
+      x: feed.x + 120,
+      y: feed.y + (yDistance < 0 ? 330 : 260),
+      yDistance,
+      speed,
+      gestureSourceType: 'touch',
+      preventFling: true,
+    })
+  await swipe(-200)
+  await expect.poll(async () => (await headerState(page)).offset).toBeGreaterThan(150)
+  const state = await headerState(page)
+  expect(state.cover).toBeCloseTo(-136, 0)
+  expect(await changes(page)).toEqual([])
+  await swipe(400)
+  await expect.poll(async () => (await headerState(page)).offset).toBe(0)
+  await expect.poll(() => changes(page)).toEqual([['refresh']])
+  await page.evaluate(() => window.fixture.refreshed())
+  await expect.poll(async () => (await headerState(page)).cover).toBeCloseTo(0, 0)
+  await swipe(40)
+  await page.waitForTimeout(500)
+  expect(await changes(page)).toEqual([['refresh']])
+  expect((await headerState(page)).cover).toBeCloseTo(0, 0)
+})
+
+test('a paused header holds its surfaces and dispose restores them', async ({ page }) => {
+  await boot(page, 'header', { refresh: true })
+  await scrollFeed(page, 60)
+  const held = await headerState(page)
+  await page.evaluate(() => window.fixture.header.pause())
+  await scrollFeed(page, 130)
+  const paused = await headerState(page)
+  expect(paused.cover).toBeCloseTo(held.cover, 0)
+  expect(paused.big).toBeCloseTo(held.big, 2)
+  await page.evaluate(() => window.fixture.header.play())
+  await expect.poll(async () => (await headerState(page)).cover).toBeCloseTo(-130, 0)
+  await page.evaluate(() => window.fixture.header.dispose())
+  await scrollFeed(page, 100)
+  expect(
+    await page.evaluate(() => [
+      document.querySelector('.feed')!.getAttribute('style') ?? '',
+      ...['.cover', '.tabs', '.art', '.big', '.small'].flatMap((name) => {
+        const element = document.querySelector(name)!
+        return [
+          new DOMMatrix(getComputedStyle(element).transform).isIdentity,
+          getComputedStyle(element).opacity,
+          element.getAnimations().length,
+        ]
+      }),
+      document.querySelectorAll('[data-jolt-header-spacer]').length,
+    ]),
+  ).toEqual(['', ...Array.from({ length: 5 }, () => [true, '1', 0]).flat(), 0])
+})
