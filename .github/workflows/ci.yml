@@ -237,6 +237,7 @@ jobs:
               npm run web:effects:test
               npm run web:values:test
               npm run web:native-scroll:test
+              npm run web:native-scroll:split:test
           - shard: 4
             typecheck: |
               npm run web:lifecycle:typecheck

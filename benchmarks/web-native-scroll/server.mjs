@@ -14,6 +14,11 @@ const result = await build({
   target: 'es2022',
   metafile: true,
   write: false,
+  define: {
+    JOLT_SHEET_ENTRIES: JSON.stringify(
+      process.env.JOLT_SHEET_ENTRIES === 'split' ? 'split' : 'full',
+    ),
+  },
 })
 for (const name of Object.keys(result.metafile.inputs))
   assert(
