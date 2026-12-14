@@ -361,12 +361,13 @@ export class Image extends View {
   }
 }
 
+export const layout = {
+  getDisplayDensity: () => 1,
+  toDeviceIndependentPixels: (value: number) => value,
+  toDevicePixels: (value: number) => value,
+}
 export const Utils = {
-  layout: {
-    getDisplayDensity: () => 1,
-    toDeviceIndependentPixels: (value: number) => value,
-    toDevicePixels: (value: number) => value,
-  },
+  layout,
   android: { getApplicationContext: () => ({ getContentResolver: () => 'resolver' }) },
 }
 export const GestureEvents = { gestureAttached: 'gestureAttached' }

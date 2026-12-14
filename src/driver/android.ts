@@ -7,6 +7,7 @@ import { nativePlayback, nativeMarker, playbackClass } from './android-native-pl
 import { isDecorationProperty } from '../core/decoration.js'
 import { decorations, extensions } from '../extensions.js'
 import { Application, Utils, type View } from '@nativescript/core'
+import { layout } from '@nativescript/core/utils/layout-helper'
 import type { NumericProperty } from '../properties.js'
 import type { Driver } from './index.js'
 import { frame } from './frame.js'
@@ -89,7 +90,7 @@ const accessors: Record<
 }
 
 const unit = (property: NumericProperty) =>
-  property === 'x' || property === 'y' ? Utils.layout.getDisplayDensity() : 1
+  property === 'x' || property === 'y' ? layout.getDisplayDensity() : 1
 
 export function createAndroidDriver(): Driver {
   const { View } = android.view
@@ -123,7 +124,7 @@ export function createAndroidDriver(): Driver {
 
       if (track.property === 'rotateX' || track.property === 'rotateY') {
         nativeView.setCameraDistance(
-          (view.perspective || 300) * Utils.layout.getDisplayDensity(),
+          (view.perspective || 300) * layout.getDisplayDensity(),
         )
       }
 
@@ -250,7 +251,7 @@ export function createAndroidDriver(): Driver {
     layoutFrame(view) {
       const native = view.nativeViewProtected as android.view.View | undefined
       if (!native) return undefined
-      const dip = Utils.layout.toDeviceIndependentPixels
+      const dip = layout.toDeviceIndependentPixels
       return {
         x: dip(native.getLeft()),
         y: dip(native.getTop()),

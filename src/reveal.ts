@@ -1,4 +1,5 @@
 import { Application, Utils, isAndroid, isIOS, type View } from '@nativescript/core'
+import { layout } from '@nativescript/core/utils/layout-helper'
 import { toView } from './animate.js'
 import { resolveEasing } from './easing.js'
 import type { Animation } from './engine.js'
@@ -539,14 +540,10 @@ class AndroidCircularAnimation implements Animation {
         ? this.inherited.circle
         : undefined
     const x = Math.round(
-      this.point
-        ? Utils.layout.toDevicePixels(this.point.x)
-        : (inherited?.x ?? width / 2),
+      this.point ? layout.toDevicePixels(this.point.x) : (inherited?.x ?? width / 2),
     )
     const y = Math.round(
-      this.point
-        ? Utils.layout.toDevicePixels(this.point.y)
-        : (inherited?.y ?? height / 2),
+      this.point ? layout.toDevicePixels(this.point.y) : (inherited?.y ?? height / 2),
     )
     const radius =
       Math.hypot(

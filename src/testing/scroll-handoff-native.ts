@@ -1,4 +1,5 @@
-import { isIOS, ScrollView, Utils, type View } from '@nativescript/core'
+import { isIOS, ScrollView, type View } from '@nativescript/core'
+import { layout } from '@nativescript/core/utils/layout-helper'
 import { GestureSurface } from '../gestures/index.js'
 import {
   liveSpringDriver,
@@ -186,7 +187,7 @@ export function nativeScrollHandoffTraceGraph(
       const offset = isIOS
         ? (scroll.nativeViewProtected as UIScrollView).contentOffset.y +
           (scroll.nativeViewProtected as UIScrollView).adjustedContentInset.top
-        : Utils.layout.toDeviceIndependentPixels(
+        : layout.toDeviceIndependentPixels(
             (scroll.nativeViewProtected as android.view.View).getScrollY(),
           )
       return {
