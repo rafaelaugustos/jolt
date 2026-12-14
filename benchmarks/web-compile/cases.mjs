@@ -76,3 +76,30 @@ export const cases = [
     },
   },
 ]
+
+/** Values as the React, Svelte, Solid and Angular bindings take them. */
+export const declarations = [
+  { name: 'entrance preset', kind: 'enter', value: 'fadeInUp' },
+  { name: 'entrance with delay', kind: 'enter', value: ['zoomIn', { delay: 180 }] },
+  {
+    name: 'entrance keyframes and spring',
+    kind: 'enter',
+    value: [{ opacity: [0, 1], x: [-40, 0] }, 'bouncy'],
+  },
+  { name: 'hover', kind: 'hover', value: { scale: 1.05, y: -2 } },
+  { name: 'hover with a spring', kind: 'hover', value: [{ y: -6 }, 'snappy'] },
+  { name: 'hover with a tween', kind: 'hover', value: [{ x: 12 }, { duration: 300 }] },
+  { name: 'press default', kind: 'press', value: undefined },
+  { name: 'press', kind: 'press', value: { scale: 0.94 } },
+  {
+    name: 'press with a transition',
+    kind: 'press',
+    value: [{ scale: 0.9, rotate: 4 }, { transition: 'bouncy' }],
+  },
+  { name: 'in view', kind: 'inview', value: 'zoomIn' },
+  {
+    name: 'in view with keyframes',
+    kind: 'inview',
+    value: [{ opacity: [0, 1], y: [40, 0] }],
+  },
+]

@@ -3,7 +3,8 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { extname, join, normalize } from 'node:path'
 import { build } from 'esbuild'
 import { buildLanding, loadCompiler, root } from './build.mjs'
-import { cases } from './cases.mjs'
+import { cases, declarations } from './cases.mjs'
+import { buildFrameworks } from './frameworks/build.mjs'
 
 const results = join(root, 'benchmarks/web-compile/results')
 const compiler = await loadCompiler(results)
@@ -13,7 +14,32 @@ const compiled = cases.map((entry) => {
   const rule = compiler.entranceCss(plan)
   return { ...entry, plan, className: rule.className, css: rule.css }
 })
-const css = compiled.map((entry) => entry.css).join('\n')
+const elements = declarations.map((entry) => {
+  const plan = compiler.planElement(
+    [{ kind: entry.kind, value: { value: entry.value }, options: 'adapter', source: 0 }],
+    { runtimeFallback: false },
+  )
+  if (plan.failures.length) throw new Error(`${entry.name}: ${plan.failures[0].reason}`)
+  const motion =
+    entry.kind === 'inview'
+      ? compiler.planWebMotion(
+          ...(Array.isArray(entry.value) ? entry.value : [entry.value]),
+        )
+      : undefined
+  const total =
+    motion &&
+    Math.max(...motion.effects.map((effect) => effect.delay + effect.duration), 1)
+  return {
+    ...entry,
+    total,
+    className: plan.classes.join(' '),
+    css: plan.rules.map((r) => r[1]),
+  }
+})
+const css = [
+  ...compiled.map((entry) => entry.css),
+  ...elements.flatMap((entry) => entry.css),
+].join('\n')
 
 const fixture = await build({
   absWorkingDir: root,
@@ -35,7 +61,8 @@ const still = await buildLanding(
     runtimeFallback: false,
   },
 )
-const report = JSON.stringify({ landing, still })
+const frameworks = await buildFrameworks(compiler, join(results, 'frameworks'))
+const report = JSON.stringify({ landing, still, frameworks })
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -48,6 +75,10 @@ const pages = {
   '/fixture.js': [fixture.outputFiles[0].contents, '.js'],
   '/compiled.css': [css, '.css'],
   '/cases.json': [JSON.stringify(compiled.map(({ css: _, ...entry }) => entry)), '.json'],
+  '/declarations.json': [
+    JSON.stringify(elements.map(({ css: _, ...entry }) => entry)),
+    '.json',
+  ],
   '/build.json': [report, '.json'],
 }
 
@@ -57,14 +88,19 @@ const server = createServer((request, response) => {
   let body, type
   if (pages[url.pathname]) [body, type] = pages[url.pathname]
   else {
-    const match = /^\/(landing|landing-still)\/(.*)$/.exec(url.pathname)
-    const file =
-      match && normalize(join(results, match[1], 'client', match[2] || 'index.html'))
-    if (
-      file?.startsWith(join(results, match[1], 'client')) &&
-      existsSync(file) &&
-      statSync(file).isFile()
-    ) {
+    const match = /^\/(landing|landing-still|[a-z]+-(?:compiled|runtime))\/(.*)$/.exec(
+      url.pathname,
+    )
+    const folder =
+      match &&
+      join(
+        results,
+        /-(compiled|runtime)$/.test(match[1]) ? 'frameworks' : '',
+        match[1],
+        'client',
+      )
+    const file = folder && normalize(join(folder, match[2] || 'index.html'))
+    if (file?.startsWith(folder) && existsSync(file) && statSync(file).isFile()) {
       body = readFileSync(file)
       type = extname(file)
     }

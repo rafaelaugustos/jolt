@@ -176,6 +176,35 @@ jobs:
         with:
           name: web-interaction-depth-results
           path: benchmarks/web-interaction-depth/results/
+  web-compile:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      options: --ipc=host --user pwuser
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            benchmarks/web-compile/frameworks/package-lock.json
+      - run: npm ci && npm ci --prefix benchmarks/web-compile/frameworks
+      - run: npm run web:compile:typecheck
+      - name: Warm up the browsers
+        run: node scripts/warm-browsers.mjs
+      - run: npm run web:compile:test
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: web-compile-results
+          path: |
+            benchmarks/web-compile/results/
+            !benchmarks/web-compile/results/frameworks/
   web-composition:
     needs: changes
     if: needs.changes.outputs.web == 'true'

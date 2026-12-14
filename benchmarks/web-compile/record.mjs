@@ -5,7 +5,11 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
+// node record.mjs [output folder] [page] [clip name] [JavaScript delay in ms]
 const out = process.argv[2] ?? join(root, '.local/media')
+const path = process.argv[3] ?? '/landing/'
+const name = process.argv[4] ?? 'compile-web'
+const delay = process.argv[5] ?? '2500'
 const raw = join(root, 'benchmarks/web-compile/results/recording')
 rmSync(raw, { recursive: true, force: true })
 mkdirSync(out, { recursive: true })
@@ -24,12 +28,12 @@ try {
     viewport: { width: 960, height: 640 },
     recordVideo: { dir: raw, size: { width: 960, height: 640 } },
   })
-  // JavaScript arrives 2.5 s late, so the page runs on its server HTML and CSS first.
+  // JavaScript arrives late, so the page runs on its server HTML and CSS first.
   await context.addCookies([
-    { name: 'delay', value: '2500', url: 'http://127.0.0.1:4319' },
+    { name: 'delay', value: delay, url: 'http://127.0.0.1:4319' },
   ])
   const page = await context.newPage()
-  await page.goto('http://127.0.0.1:4319/landing/')
+  await page.goto(`http://127.0.0.1:4319${path}`)
   await page.waitForFunction(() => window.hydrated !== undefined, undefined, {
     timeout: 20000,
   })
@@ -72,6 +76,6 @@ execFileSync('ffmpeg', [
   '-movflags',
   '+faststart',
   '-an',
-  join(out, 'compile-web.mp4'),
+  join(out, `${name}.mp4`),
 ])
-console.log(join(out, 'compile-web.mp4'))
+console.log(join(out, `${name}.mp4`))
