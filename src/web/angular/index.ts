@@ -17,13 +17,17 @@ import {
   motionBinding,
   type MotionSetup,
   pressBinding,
+  hoverBinding,
+  inViewBinding,
   type AnimateValue,
   type PressValue,
+  type HoverValue,
   type BindingOptions,
 } from '../frameworks/binding.js'
 export type {
   AnimateValue,
   PressValue,
+  HoverValue,
   BindingOptions,
   MotionSetup,
 } from '../frameworks/binding.js'
@@ -71,6 +75,58 @@ export class JoltPressDirective implements OnDestroy {
         runtime: this.runtime,
       })
     } else this.binding.update(this.joltPress)
+  })
+  ngOnDestroy() {
+    this.render.destroy()
+    this.binding?.destroy()
+  }
+}
+
+/** Values while a mouse or pen hovers the element, as CSS `:hover` would apply them. */
+@Directive({ selector: '[joltHover]', standalone: true })
+export class JoltHoverDirective implements OnDestroy {
+  @Input() joltHover?: HoverValue
+  @Input() joltRuntime?: WebRuntime
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef)
+  private binding?: ReturnType<typeof hoverBinding>
+  private runtime?: WebRuntime
+  private readonly render = afterEveryRender(() => {
+    if (this.binding && (this.runtime !== this.joltRuntime || this.binding.disposed)) {
+      this.binding.destroy()
+      this.binding = undefined
+    }
+    if (!this.binding) {
+      this.runtime = this.joltRuntime
+      this.binding = hoverBinding(this.element.nativeElement, this.joltHover, {
+        runtime: this.runtime,
+      })
+    } else this.binding.update(this.joltHover)
+  })
+  ngOnDestroy() {
+    this.render.destroy()
+    this.binding?.destroy()
+  }
+}
+
+/** Plays the animation once, when the element first scrolls into view. */
+@Directive({ selector: '[joltInView]', standalone: true })
+export class JoltInViewDirective implements OnDestroy {
+  @Input() joltInView?: AnimateValue
+  @Input() joltRuntime?: WebRuntime
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef)
+  private binding?: ReturnType<typeof inViewBinding>
+  private runtime?: WebRuntime
+  private readonly render = afterEveryRender(() => {
+    if (this.binding && (this.runtime !== this.joltRuntime || this.binding.disposed)) {
+      this.binding.destroy()
+      this.binding = undefined
+    }
+    if (!this.binding) {
+      this.runtime = this.joltRuntime
+      this.binding = inViewBinding(this.element.nativeElement, this.joltInView, {
+        runtime: this.runtime,
+      })
+    } else this.binding.update(this.joltInView)
   })
   ngOnDestroy() {
     this.render.destroy()

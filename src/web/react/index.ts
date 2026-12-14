@@ -7,13 +7,17 @@ import {
   motionBinding,
   type MotionSetup,
   pressBinding,
+  hoverBinding,
+  inViewBinding,
   type AnimateValue,
   type PressValue,
+  type HoverValue,
   type BindingOptions,
 } from '../frameworks/binding.js'
 export type {
   AnimateValue,
   PressValue,
+  HoverValue,
   BindingOptions,
   MotionSetup,
 } from '../frameworks/binding.js'
@@ -109,6 +113,66 @@ export function usePress<T extends HTMLElement>(
     },
     [],
   )
+}
+
+type ValueBinding<V> = {
+  readonly disposed: boolean
+  update(value?: V): void
+  destroy(): void
+}
+
+function useValueBinding<T extends HTMLElement, V>(
+  ref: RefObject<T | null>,
+  value: V | undefined,
+  options: BindingOptions,
+  create: (node: T, value: V | undefined, options: BindingOptions) => ValueBinding<V>,
+) {
+  const state = useRef<
+    { node: T; runtime: BindingOptions['runtime']; binding: ValueBinding<V> } | undefined
+  >(undefined)
+  useEffect(() => {
+    const node = ref.current,
+      old = state.current
+    if (
+      old &&
+      (old.node !== node || old.runtime !== options.runtime || old.binding.disposed)
+    ) {
+      old.binding.destroy()
+      state.current = undefined
+    }
+    if (node && !state.current)
+      state.current = {
+        node,
+        runtime: options.runtime,
+        binding: create(node, value, options),
+      }
+    else state.current?.binding.update(value)
+  })
+  useEffect(
+    () => () => {
+      state.current?.binding.destroy()
+      state.current = undefined
+    },
+    [],
+  )
+}
+
+/** Values while a mouse or pen hovers the element, as CSS `:hover` would apply them. */
+export function useHover<T extends HTMLElement>(
+  ref: RefObject<T | null>,
+  value?: HoverValue,
+  options: BindingOptions = {},
+) {
+  useValueBinding(ref, value, options, hoverBinding)
+}
+
+/** Plays the animation once, when the element first scrolls into view. */
+export function useInView<T extends HTMLElement>(
+  ref: RefObject<T | null>,
+  value?: AnimateValue,
+  options: BindingOptions = {},
+) {
+  useValueBinding(ref, value, options, inViewBinding)
 }
 
 /** Own runtime resources for this committed DOM ref. Memoize setup to preserve the resource graph. */
