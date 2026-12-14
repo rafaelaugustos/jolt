@@ -370,6 +370,10 @@ export const Utils = {
   layout,
   android: { getApplicationContext: () => ({ getContentResolver: () => 'resolver' }) },
 }
+let transitions = 0
+export class Transition {
+  id = ++transitions
+}
 export const GestureEvents = { gestureAttached: 'gestureAttached' }
 export const GestureTypes = {
   tap: 1,
