@@ -1,0 +1,4 @@
+ios: {"platform": "ios", "system": "27.3", "model": "iPhone", "maximumFramesPerSecond": 120, "scale": 3, "lowPowerMode": false, "thermalState": 0, "brightness": 0.3499999940395355, "reduceMotion": false}
+exercise prediction passes frames | distance mean  p95 | delay p50 ms | ahead | turns  overshoot p95  max | start offset | stop overshoot max  frames past max
+line     off             7   1270 |          7.64 24.56 |         21.0 | 0.002 |    18           1.33 1.33 |        10.14 |
+line     on              6    833 |          3.04 4.65 |         11.0 | 0.092 |     6            1.0  1.0 |        10.03 |

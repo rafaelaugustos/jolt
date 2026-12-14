@@ -48,6 +48,33 @@ export interface InteractiveModal {
   dispose(): void
 }
 
+interface ModalMotionHooks {
+  setup(callback: () => void, modal: View): void
+  presented(presented: UIViewController): JoltInteractiveModal | undefined
+  dismissed(): JoltInteractiveModal | undefined
+  interaction(): JoltInteractiveModal | undefined
+}
+
+class ModalMotion extends Transition {
+  private readonly hooks: ModalMotionHooks
+  constructor(hooks: ModalMotionHooks) {
+    super()
+    this.hooks = hooks
+  }
+  override setupInteractiveGesture(callback: () => void, modal: View) {
+    this.hooks.setup(callback, modal)
+  }
+  override iosPresentedController(presented: UIViewController) {
+    return this.hooks.presented(presented)
+  }
+  override iosDismissedController() {
+    return this.hooks.dismissed()
+  }
+  override iosInteractionDismiss() {
+    return this.hooks.interaction()
+  }
+}
+
 /** A full-window iOS modal transition using NativeScript's modal owner/delegate. */
 export function interactiveModal(
   options: InteractiveModalOptions = {},
@@ -183,8 +210,8 @@ export function interactiveModal(
     suspended = false
     if (state !== 'cancelling') unloaded()
   }
-  class ModalMotion extends Transition {
-    override setupInteractiveGesture(callback: () => void, modal: View) {
+  const hooks: ModalMotionHooks = {
+    setup(callback, modal) {
       if (view || state === 'disposed')
         throw new Error('Use a fresh interactiveModal for each presentation.')
       view = modal
@@ -192,8 +219,8 @@ export function interactiveModal(
       view.on('shownModally', arrived)
       view.on('closedModally', closed)
       view.on('unloaded', unloaded)
-    }
-    override iosPresentedController(presented: UIViewController) {
+    },
+    presented(presented) {
       if (native || state === 'disposed' || !view) return undefined
       returning = false
       native = JoltInteractiveModal.attachStiffnessDampingMassShouldBeginOnEvent(
@@ -238,16 +265,16 @@ export function interactiveModal(
       )
       native.preparePresentingReducedTimeScale(true, reducedMotion(), timeScale())
       return native
-    }
-    override iosDismissedController() {
+    },
+    dismissed() {
       if (!native || state === 'disposed') return undefined
       returning = true
       native.preparePresentingReducedTimeScale(false, reducedMotion(), timeScale())
       return native
-    }
-    override iosInteractionDismiss() {
+    },
+    interaction() {
       return native?.interactive ? native : undefined
-    }
+    },
   }
   const control: InteractiveModal = {
     supported,
@@ -272,7 +299,7 @@ export function interactiveModal(
       if (!view) return false
       update({ interactiveBegan: false, interactiveCancelled: false })
       emit('finishing')
-      view.closeModal(...args)
+      view.closeModal.apply(view, args)
       return true
     },
     cancel() {
@@ -293,7 +320,7 @@ export function interactiveModal(
     },
   }
   if (supported) {
-    transition = SharedTransition.custom(new ModalMotion(), {
+    transition = SharedTransition.custom(new ModalMotion(hooks), {
       interactive: { dismiss: {} },
     })
     Application.on(Application.suspendEvent, suspend)

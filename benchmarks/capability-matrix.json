@@ -387,6 +387,11 @@
         "exports": ["fullEngine"]
       },
       {
+        "entry": "./web/gesture-sheet",
+        "file": "src/web/entries/gesture-sheet.ts",
+        "exports": ["bottomSheet"]
+      },
+      {
         "entry": "./web/gestures",
         "file": "src/web/entries/gestures.ts",
         "exports": ["drag", "dropZones", "gestures", "pointerFollow"]
@@ -455,6 +460,11 @@
         "entry": "./web/scroll",
         "file": "src/web/entries/scroll.ts",
         "exports": ["scrollHeader", "scrollLinked", "scrollValue", "viewportEnter"]
+      },
+      {
+        "entry": "./web/scroll-sheet",
+        "file": "src/web/entries/scroll-sheet.ts",
+        "exports": ["bottomSheet"]
       },
       {
         "entry": "./web/scroll-snap",
@@ -3910,6 +3920,34 @@
       "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
       "issues": [631],
       "evidence": ["src/web/entries/bottom-sheet.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./web/gesture-sheet",
+      "symbol": "bottomSheet",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "bottomSheet",
+      "contract": "The sheet from ./web/bottom-sheet with only the pointer-gesture execution (#681): same options and controller, without the native-scrolling sheet. Native sheets have one execution, native recognizers in a native session.",
+      "issues": [681],
+      "evidence": [
+        "src/web/entries/gesture-sheet.ts",
+        "test/web-entries.spec.mjs",
+        "benchmarks/web-native-scroll/sheet-entries.spec.ts"
+      ]
+    },
+    {
+      "entry": "./web/scroll-sheet",
+      "symbol": "bottomSheet",
+      "nativeStatus": "published",
+      "webStatus": "published",
+      "counterpart": "bottomSheet",
+      "contract": "The sheet from ./web/bottom-sheet with only the native-scrolling execution (#681): same options and controller, on the core without the engine or recognizers. Native sheets keep their gesture execution; a native-scrolling native sheet is not part of #681.",
+      "issues": [681],
+      "evidence": [
+        "src/web/entries/scroll-sheet.ts",
+        "test/web-entries.spec.mjs",
+        "benchmarks/web-native-scroll/sheet-entries.spec.ts"
+      ]
     },
     {
       "entry": "./web/diagnostics",

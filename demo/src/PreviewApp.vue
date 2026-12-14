@@ -36,6 +36,7 @@ onLaunch(() => {
     'drag-start',
     'drag-values',
     'prediction-lab',
+    'prediction-session',
     'frame-rate-lab',
     'layout-lab',
     'playback-lab',

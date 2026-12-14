@@ -1,11 +1,11 @@
 import {
-  Utils,
   isAndroid,
   isIOS,
   type Image,
   type ImageSource,
   type ScrollView,
 } from '@nativescript/core'
+import { layout } from '@nativescript/core/utils/layout-helper'
 
 import type {
   ImageEffectParameter,
@@ -177,7 +177,7 @@ export function createImageRenderer(
     }
   }
   if (isAndroid && android.os.Build.VERSION.SDK_INT >= 33) {
-    const density = Utils.layout.getDisplayDensity()
+    const density = layout.getDisplayDensity()
     const background = image.nativeViewProtected.getBackground()
     // NativeScript draws bitmap pixels itself: ImageView.getImageMatrix() does
     // not describe its stretch, EXIF rotation or inner border clipping.

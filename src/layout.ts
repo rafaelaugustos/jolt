@@ -248,10 +248,9 @@ export function animateLayout(
       // Replacements start before old handles stop so the engine can transfer velocity.
       for (const old of previous) old.stop()
       void Promise.all(owned.map(({ handle }) => arrivalOf(handle))).then(arrive)
-      void Promise.all([
-        ...owned.map(({ handle }) => handle.finished),
-        ...exitAnimations.map((handle) => handle.finished),
-      ]).then(
+      const finished = owned.map(({ handle }) => handle.finished)
+      for (const handle of exitAnimations) finished.push(handle.finished)
+      void Promise.all(finished).then(
         (results) => complete(results.every(Boolean)),
         (error) => {
           restore()

@@ -1,6 +1,7 @@
 import { nativeGestureEndpoints } from './gesture-relations-native.js'
 import type { GestureEndpoint, GestureRecognizerKind } from './core/gesture-relations.js'
-import { Utils, isIOS, type Image, type View } from '@nativescript/core'
+import { isIOS, type Image, type View } from '@nativescript/core'
+import { layout } from '@nativescript/core/utils/layout-helper'
 
 export interface ZoomSnapshot {
   x: number
@@ -85,7 +86,7 @@ export function createZoomDriver(
       },
     }
   }
-  const density = Utils.layout.getDisplayDensity()
+  const density = layout.getDisplayDensity()
   const source = image.imageSource!
   const angle = Math.abs((source.rotationAngle ?? 0) % 180)
   const swapped = angle > 45 && angle < 135

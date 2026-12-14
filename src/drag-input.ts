@@ -1,9 +1,9 @@
 import {
-  Utils,
   type PanGestureEventData,
   type TouchGestureEventData,
   type View,
 } from '@nativescript/core'
+import { layout } from '@nativescript/core/utils/layout-helper'
 import { getDriver } from './driver/index.js'
 
 interface Sample {
@@ -46,7 +46,7 @@ export class DragInput {
       }
       delta = { x: delta.x + this.lead.x, y: delta.y + this.lead.y }
     }
-    const density = Utils.layout.getDisplayDensity()
+    const density = layout.getDisplayDensity()
     const sample: Sample = android
       ? {
           x: android.getRawX() / density,

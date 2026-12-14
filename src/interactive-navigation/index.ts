@@ -62,6 +62,40 @@ export interface InteractiveNavigation {
   dispose(): void
 }
 
+interface PageMotionHooks {
+  setup(callback: () => void): void
+  navigated(
+    current: Transition,
+    nav: UINavigationController,
+    operation: number,
+    from: UIViewController,
+    to: UIViewController,
+  ): JoltInteractiveNavigation | undefined
+  interaction(): JoltInteractiveNavigation | undefined
+}
+
+class PageMotion extends Transition {
+  private readonly hooks: PageMotionHooks
+  constructor(hooks: PageMotionHooks) {
+    super()
+    this.hooks = hooks
+  }
+  override setupInteractiveGesture(callback: () => void) {
+    this.hooks.setup(callback)
+  }
+  override iosNavigatedController(
+    nav: UINavigationController,
+    operation: number,
+    from: UIViewController,
+    to: UIViewController,
+  ) {
+    return this.hooks.navigated(this, nav, operation, from, to)
+  }
+  override iosInteractionDismiss() {
+    return this.hooks.interaction()
+  }
+}
+
 /** Interactive iOS page navigation using Core's existing UINavigationController delegate. */
 export function interactiveNavigation(
   frame: Frame,
@@ -260,16 +294,11 @@ export function interactiveNavigation(
     const event = args as NavigationData
     if (!page && !event.isBack) candidate = event.entry?.resolvedPage
   }
-  class PageMotion extends Transition {
-    override setupInteractiveGesture(callback: () => void) {
+  const hooks: PageMotionHooks = {
+    setup(callback) {
       start = callback
-    }
-    override iosNavigatedController(
-      nav: UINavigationController,
-      operation: number,
-      from: UIViewController,
-      to: UIViewController,
-    ) {
+    },
+    navigated(current, nav, operation, from, to) {
       if (state === 'disposed' || nav !== frame.ios.controller) return undefined
       if (operation === 1) {
         // An entry owns one transition. Reusing its instance never steals another page.
@@ -320,8 +349,8 @@ export function interactiveNavigation(
             }
             if (event === 2) {
               transitioning = true
-              frame.transitionId = this.id
-              SharedTransition.updateState(this.id, {
+              frame.transitionId = current.id
+              SharedTransition.updateState(current.id, {
                 interactiveBegan: true,
                 interactiveCancelled: false,
               })
@@ -348,7 +377,7 @@ export function interactiveNavigation(
                 focusReturnTarget(toPage, focus)
               }
               transitioning = false
-              SharedTransition.updateState(this.id, {
+              SharedTransition.updateState(current.id, {
                 interactiveBegan: false,
                 interactiveCancelled: event === 6,
               })
@@ -370,10 +399,10 @@ export function interactiveNavigation(
         timeScale(),
       )
       return native
-    }
-    override iosInteractionDismiss() {
+    },
+    interaction() {
       return native?.interactive ? native : undefined
-    }
+    },
   }
   const control: InteractiveNavigation = {
     supported,
@@ -417,7 +446,7 @@ export function interactiveNavigation(
   if (supported) {
     if (!frame.isLoaded || !frame.ios?.controller)
       throw new Error('Create interactiveNavigation after the Frame is loaded.')
-    transition = SharedTransition.custom(new PageMotion(), {
+    transition = SharedTransition.custom(new PageMotion(hooks), {
       interactive: { dismiss: {} },
     })
     frame.on('navigatingTo', entering)

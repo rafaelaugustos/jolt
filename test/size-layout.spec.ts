@@ -4,18 +4,18 @@ import { FlexboxLayout, StackLayout, View, unsetValue } from '@nativescript/core
 
 vi.mock('@nativescript/core', async (original) => {
   const core = await original<typeof import('./shims/core.js')>()
+  const layout = {
+    toDeviceIndependentPixels: (n: number) => n,
+    EXACTLY: 1,
+    makeMeasureSpec: (size: number) => size,
+  }
   return {
     ...core,
     unsetValue: Symbol.for('size-test-unset'),
     StackLayout: class extends core.View {},
     GridLayout: class extends core.View {},
-    Utils: {
-      layout: {
-        toDeviceIndependentPixels: (n: number) => n,
-        EXACTLY: 1,
-        makeMeasureSpec: (size: number) => size,
-      },
-    },
+    layout,
+    Utils: { layout },
   }
 })
 

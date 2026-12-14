@@ -4,10 +4,10 @@ import {
   GridLayout,
   ScrollView,
   Trace,
-  Utils,
   View,
   isAndroid,
 } from '@nativescript/core'
+import { layout } from '@nativescript/core/utils/layout-helper'
 import { bind, type SpringValueOptions } from '../motion-value.js'
 import { GestureSurface, gestures, type Gestures } from '../gestures/index.js'
 import { handoffSource, type ScrollHandoffSource } from '../scroll-handoff.js'
@@ -473,8 +473,7 @@ export function bottomSheet(
     if (panel.marginTop !== margin) panel.marginTop = margin
     if (extended !== next.extension) {
       const base =
-        Utils.layout.toDeviceIndependentPixels(panel.effectivePaddingBottom ?? 0) -
-        extended
+        layout.toDeviceIndependentPixels(panel.effectivePaddingBottom ?? 0) - extended
       panel.paddingBottom = base + next.extension
       extended = next.extension
     }
