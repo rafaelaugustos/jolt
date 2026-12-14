@@ -6,10 +6,12 @@ final class InteractionGraphTests: XCTestCase {
   private struct Fixtures: Decodable {
     struct Mapping: Decodable { let input: [Double], output: [Double], clamp: Bool }
     struct Binding: Decodable { let slot: Int, property: String, node: Int, map: Mapping? }
-    struct Input: Decodable { let kind: String, slot: Int, axis: String }
+    struct Input: Decodable { let name: String, kind: String, slot: Int, axis: String }
+    struct Drag: Decodable { let input: Int, min: Double, max: Double, stops: [Double] }
     struct Compiled: Decodable {
       let packed: [Double], slots: [String], inputs: [Input], bindings: [Binding]
       let events: [String], values: [String: Int], initials: [String: Int]
+      let drags: [String: Drag]
     }
     struct Case: Decodable {
       let document: String, interaction: String, parameters: [String: Double]
@@ -38,7 +40,7 @@ final class InteractionGraphTests: XCTestCase {
 
   func testSwiftCompilerPacksTheTypeScriptProgram() throws {
     let cases = try fixtures().compiled
-    XCTAssertEqual(cases.count, 10)
+    XCTAssertEqual(cases.count, 13)
     for item in cases {
       let expected = item.compiled!
       let label = "\(item.interaction) \(item.parameters)"
@@ -54,6 +56,12 @@ final class InteractionGraphTests: XCTestCase {
         compiled.initials, Dictionary(uniqueKeysWithValues: expected.initials.map { (Int($0)!, $1) }),
         label)
       XCTAssertEqual(compiled.inputs.map(\.kind.rawValue), expected.inputs.map(\.kind), label)
+      XCTAssertEqual(compiled.inputs.map(\.name), expected.inputs.map(\.name), label)
+      XCTAssertEqual(
+        compiled.drags,
+        Dictionary(uniqueKeysWithValues: expected.drags.map {
+          (Int($0)!, JoltGraphDrag(input: $1.input, min: $1.min, max: $1.max, stops: $1.stops))
+        }), label)
       XCTAssertEqual(compiled.inputs.map(\.slot), expected.inputs.map(\.slot), label)
       XCTAssertEqual(compiled.inputs.map(\.axis.rawValue), expected.inputs.map(\.axis), label)
       XCTAssertEqual(compiled.bindings.count, expected.bindings.count, label)
@@ -85,7 +93,7 @@ final class InteractionGraphTests: XCTestCase {
 
   func testCExecutorStepsTheTypeScriptFrames() throws {
     let sessions = try fixtures().sessions
-    XCTAssertEqual(sessions.count, 5)
+    XCTAssertEqual(sessions.count, 8)
     for session in sessions {
       let compiled = try JoltCompiledInteraction(
         JoltMotionDocument(json: session.document), interaction: session.interaction,
@@ -99,7 +107,12 @@ final class InteractionGraphTests: XCTestCase {
         let parts = command.split(separator: " ")
         let n = parts.dropFirst().map { Double($0)! }
         switch parts[0] {
-        case "c": executor.contact(Int(n[0]), down: n[1] != 0)
+        case "c": executor.contact(Int(n[0]), down: n[1] != 0, cancelled: n[2] != 0)
+        case "l": executor.locate(Int(n[0]), x: n[1], y: n[2])
+        case "n": executor.pinch(Int(n[0]), factor: n[1], velocity: n[2])
+        case "o": executor.rotate(Int(n[0]), degrees: n[1], velocity: n[2])
+        case "t":
+          executor.to(Int(n[0]), target: n[1], velocity: n[2].isNaN ? nil : n[2], animated: n[3] != 0)
         case "b": executor.begin(Int(n[0]))
         case "m": executor.move(Int(n[0]), dx: n[1], dy: n[2], vx: n[3], vy: n[4])
         case "e": executor.end(Int(n[0]), vx: n[1], vy: n[2], cancelled: n[3] != 0)

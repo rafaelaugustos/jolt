@@ -21,7 +21,11 @@ public final class JoltInteractionExecutor {
   }
   deinit { JoltExecutorFree(handle) }
 
-  public func contact(_ input: Int, down: Bool) { JoltExecutorContact(handle, Int32(input), down ? 1 : 0) }
+  /// Where the contact is on a pan's view, in its own units from the top-left corner.
+  public func locate(_ input: Int, x: Double, y: Double) { JoltExecutorLocate(handle, Int32(input), x, y) }
+  public func contact(_ input: Int, down: Bool, cancelled: Bool = false) {
+    JoltExecutorContact(handle, Int32(input), down ? 1 : 0, cancelled ? 1 : 0)
+  }
   public func begin(_ input: Int) { JoltExecutorBegin(handle, Int32(input)) }
   public func move(_ input: Int, dx: Double, dy: Double, vx: Double, vy: Double) {
     JoltExecutorMove(handle, Int32(input), dx, dy, vx, vy)
@@ -30,6 +34,19 @@ public final class JoltInteractionExecutor {
     JoltExecutorEnd(handle, Int32(input), vx, vy, cancelled ? 1 : 0)
   }
   public func press(_ input: Int, down: Bool) { JoltExecutorPress(handle, Int32(input), down ? 1 : 0) }
+  public func pinch(_ input: Int, factor: Double, velocity: Double) {
+    JoltExecutorPinch(handle, Int32(input), factor, velocity)
+  }
+  public func rotate(_ input: Int, degrees: Double, velocity: Double) {
+    JoltExecutorRotate(handle, Int32(input), degrees, velocity)
+  }
+  /// Moves a drag value to `target` within its bounds with its own spring. A `nil` velocity keeps
+  /// the current one; `animated` false jumps. Returns false for a node that is not a drag value.
+  @discardableResult public func to(
+    _ node: Int, target: Double, velocity: Double? = nil, animated: Bool = true
+  ) -> Bool {
+    JoltExecutorTo(handle, Int32(node), target, velocity ?? .nan, animated ? 1 : 0) != 0
+  }
   /// Ends every contact: drags return to the stop nearest where they started, without velocity.
   public func cancel() { JoltExecutorCancel(handle) }
   public func setReduced(_ reduced: Bool) { JoltExecutorSetReduced(handle, reduced ? 1 : 0) }

@@ -196,6 +196,40 @@ describe('nitroInteraction()', () => {
         },
       ),
     ).toThrow(/declares no "settled" event/)
+    const photo = {
+      version: 1,
+      interactions: {
+        photo: {
+          inputs: { zoom: { kind: 'pinch', target: 'photo' } },
+          values: { scale: { kind: 'drag', input: 'zoom', bounds: [1, 4] } },
+          bindings: [{ target: 'photo', property: 'scale', value: 'scale' }],
+        },
+      },
+    }
+    expect(() =>
+      interactionOwner(create, doc(photo), 'photo', { photo: 'photo' }, {}),
+    ).toThrow(/runs pan and press inputs; "zoom" is a pinch/)
+    const split = {
+      version: 1,
+      interactions: {
+        split: {
+          inputs: { pan: { kind: 'pan', target: 'frame', axis: 'x' } },
+          values: {
+            x: {
+              kind: 'drag',
+              input: 'pan',
+              axis: 'x',
+              start: 'pointer',
+              bounds: [0, 300],
+            },
+          },
+          bindings: [{ target: 'frame', property: 'x', value: 'x' }],
+        },
+      },
+    }
+    expect(() =>
+      interactionOwner(create, doc(split), 'split', { frame: 'frame' }, {}),
+    ).toThrow(/start at the pointer/)
     expect(created.every((native) => native.disposed)).toBe(true)
   })
 

@@ -236,6 +236,8 @@ struct Track: View {
 
 `JoltInteractionGraph` 在 Swift 中编译文档，并在共享的 `JoltClock` 上用 iOS 插件的 C 执行器步进打包后的程序，支持 iOS 17+ 和 macOS 14+。对每个槽位的视图应用 `joltInteraction(_:slot:)`：它的绑定成为该视图的变换和不透明度，以该槽位为目标的 `pan` 或 `press` 从它接收触摸。与 Web 相同，平移沿轴移动 8 点后激活，在交叉轴上超过 12 点则失败；松手速度取自 SwiftUI 的拖动速度。槽位消失、被禁用或离开活动窗口时会取消其接触。图遵循“减弱动态效果”、`joltReducedMotion` 和时钟的时间缩放。`update(parameters:)`、`cancel()`、`pause()`、`play()`、`suspend()`、`resume()`、`dispose()`、`frames` 和 `events` 的行为与其他平台一致，`on:` 中传入的处理函数是唯一调用应用代码的地方。
 
+`JoltInteractionGraph` 只接入平移和长按输入；包含捏合或旋转输入、或从指针位置开始的拖动值的图会被拒绝，SwiftUI 中也尚未提供由应用设置的目标。松手和静止事件与其他事件一样通过 `on:` 传入。
+
 Swift 编译器是 TypeScript 编译器的移植版本。`npm run swiftui:check` 保持由 TypeScript 编译器和执行器生成的测试夹具为最新，`swift test` 用它们比对编译后的程序、被拒绝的文档以及完整的执行器轨迹。
 
 <Clip name="swiftui-graphs-ios" caption="iPhone 17 Pro 模拟器（iOS 27.0）上的原生 SwiftUI，由 XCTest 触摸驱动：吸附并被甩到末端的拖动、长按、滑动删除的行，以及先上拉再下甩的面板。计数器最终为 383 个执行器帧和 3 个 Swift 事件。模拟器录屏，并非真机性能测量。" />
@@ -280,7 +282,7 @@ const graph = useNitroInteraction(
 
 `nitroInteraction(document, name, views, options)` 在 JavaScript 中编译一次文档，并把程序交给 `JoltInteraction` 原生模块。iOS 在 display link 上用 C 执行器运行，Android 在 Choreographer 上用 Java 执行器运行，与 NativeScript 插件使用同一份源码。输入遵循 NativeScript 的平移会话：按下即接触，沿轴移动 8 点或 dp 后激活，在交叉轴上超过 12 则失败；松手时 iOS 使用最后一次移动的速度，Android 使用 `VelocityTracker`。绑定在 iOS 上写入图层变换和不透明度，在 Android 上写入 View 的平移（dp）、缩放、旋转和 alpha。每个槽位的视图都挂载后，hooks 才会连接，任一视图离开时即销毁；新的 `parameters` 会更新正在运行的图，并让每个已拖动的值保持原位。`nitroInteractionSlots()` 列出图所需的槽位。
 
-NitroUI 没有布局回调，因此请根据你自己的布局值传入测量尺寸。`user` 减弱动态效果设置会在图连接、更新或恢复播放时读取。在 Android 上，槽位通过 `View.OnTouchListener` 接收触摸：消费了触摸的子视图会保留它；非容器视图若被 NitroUI 手势识别器替换了该监听器，也同样如此。
+NitroUI 同样只接入平移和长按输入，会拒绝包含捏合、旋转或从指针开始的图；松手和静止事件通过 `on` 传入。NitroUI 没有布局回调，因此请根据你自己的布局值传入测量尺寸。`user` 减弱动态效果设置会在图连接、更新或恢复播放时读取。在 Android 上，槽位通过 `View.OnTouchListener` 接收触摸：消费了触摸的子视图会保留它；非容器视图若被 NitroUI 手势识别器替换了该监听器，也同样如此。
 
 <Clip name="nitro-graphs-react-ios" caption="iPhone 17 Pro 模拟器（iOS 27.0）上的 NitroUI React，由 XCTest 触摸驱动：同一组文档实现的吸附拖动、长按、滑动删除和面板。计数器最终为 802 个原生帧和 3 个 JavaScript 事件。模拟器录屏。" />
 

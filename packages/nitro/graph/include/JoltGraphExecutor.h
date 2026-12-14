@@ -22,11 +22,16 @@ int JoltExecutorInputKind(const JoltExecutor *executor, int input);
 int JoltExecutorInputAxis(const JoltExecutor *executor, int input);
 int JoltExecutorNodeCount(const JoltExecutor *executor);
 
-void JoltExecutorContact(JoltExecutor *executor, int input, int down);
+void JoltExecutorLocate(JoltExecutor *executor, int input, double x, double y);
+void JoltExecutorContact(JoltExecutor *executor, int input, int down, int cancelled);
 void JoltExecutorBegin(JoltExecutor *executor, int input);
 void JoltExecutorMove(JoltExecutor *executor, int input, double dx, double dy, double vx, double vy);
 void JoltExecutorEnd(JoltExecutor *executor, int input, double vx, double vy, int cancelled);
+void JoltExecutorPinch(JoltExecutor *executor, int input, double factor, double velocity);
+void JoltExecutorRotate(JoltExecutor *executor, int input, double degrees, double velocity);
 void JoltExecutorPress(JoltExecutor *executor, int input, int down);
+/* App-set target for a drag node; velocity NaN keeps the current one. Returns 0 for other nodes. */
+int JoltExecutorTo(JoltExecutor *executor, int node, double target, double velocity, int animated);
 void JoltExecutorCancel(JoltExecutor *executor);
 void JoltExecutorSetReduced(JoltExecutor *executor, int reduced);
 

@@ -1082,6 +1082,9 @@ const compileCases = [
   ['bottom-sheet', 'sheet', { height: 640 }],
   ['bottom-sheet', 'sheet', { height: 420, backdropOpacity: 0.7 }],
   ['swipe-dismiss', 'row', { width: 360 }],
+  ['tabs', 'tabs', { width: 320, tabWidth: 80 }],
+  ['cropper', 'cropper', { width: 300, height: 200 }],
+  ['divider', 'compare', { width: 280 }],
 ].map(([name, interaction, parameters]) => ({
   document: description(name),
   interaction,
@@ -1112,7 +1115,11 @@ const rejected = [
   },
   { document: mixedText, interaction: 'panel', parameters: {} },
   ...[
-    (d, p) => (p.inputs.pinch = { kind: 'pinch', target: 'panel' }),
+    (d, p) => (p.inputs.wheel = { kind: 'scroll', source: 'panel' }),
+    (d, p) => (p.events.done = { value: 'x', on: 'settle', crosses: 0 }),
+    (d, p) => (p.events.done = { value: 'lifted', on: 'release' }),
+    (d, p) => (p.events.done = { value: 'x', on: 'rest' }),
+    (d, p) => (p.values.x.start = 'finger'),
     (d, p) => (p.values.raised.spring = { stiffness: 200, ease: 'easeOut' }),
     (d, p) => (p.values.raised.spring = { type: 'tween', duration: 200 }),
     (d, p) => (p.values.raised.spring = 'missing'),
@@ -1161,7 +1168,7 @@ for (const item of rejected) {
   if (!failed) throw Error(`Rejected interaction fixture compiles: ${item.document}`)
 }
 const drag = (steps, { dx = 0, dy = 0, speed = 0, frame = 1 / 60 } = {}) => [
-  'c 0 1',
+  'c 0 1 0',
   'b 0',
   ...Array.from({ length: steps }, () => [
     `m 0 ${dx} ${dy} ${dx ? speed : 0} ${dy ? speed : 0}`,
@@ -1169,6 +1176,14 @@ const drag = (steps, { dx = 0, dy = 0, speed = 0, frame = 1 / 60 } = {}) => [
   ]).flat(),
 ]
 const settle = (frames = 240, frame = 1 / 60) => Array(frames).fill(`s ${frame}`)
+const twoFingers = (kind, steps, amount, speed) => [
+  `c ${kind === 'n' ? 1 : 2} 1 0`,
+  `b ${kind === 'n' ? 1 : 2}`,
+  ...Array.from({ length: steps }, () => [
+    `${kind} ${kind === 'n' ? 1 : 2} ${amount} ${speed}`,
+    's 0.016666666666666666',
+  ]).flat(),
+]
 const sessions = [
   {
     document: description('drag-snap'),
@@ -1181,9 +1196,9 @@ const sessions = [
       ...drag(10, { dx: -12, speed: -720, frame: 1 / 120 }),
       'e 0 -2400 0 0',
       ...settle(6),
-      'c 0 1',
+      'c 0 1 0',
       's 0.016666666666666666',
-      'c 0 0',
+      'c 0 0 0',
       ...settle(),
       ...drag(8, { dx: 20 }),
       'e 0 1500 0 1',
@@ -1244,6 +1259,68 @@ const sessions = [
       ...settle(),
     ],
   },
+  {
+    document: description('tabs'),
+    interaction: 'tabs',
+    parameters: { width: 320, tabWidth: 80 },
+    commands: [
+      't 0 -320 NaN 1',
+      ...settle(20),
+      't 0 -640 NaN 1',
+      ...settle(),
+      ...drag(10, { dx: 18, speed: 900 }),
+      'e 0 900 0 0',
+      ...settle(12),
+      ...drag(6, { dx: -10, speed: -300 }),
+      'e 0 -300 0 1',
+      ...settle(),
+      't 0 -960 0 0',
+      ...settle(4),
+    ],
+  },
+  {
+    document: description('cropper'),
+    interaction: 'cropper',
+    parameters: { width: 300, height: 200 },
+    commands: [
+      ...twoFingers('n', 12, 1.06, 2.4),
+      'e 1 0.4 0 0',
+      ...settle(60),
+      ...twoFingers('o', 10, 8, 300),
+      'e 2 300 0 0',
+      ...settle(),
+      ...drag(8, { dx: 12, dy: -6, speed: 400 }),
+      'e 0 400 -200 0',
+      ...settle(),
+      ...twoFingers('n', 6, 0.9, -1.2),
+      'x',
+      ...settle(),
+    ],
+  },
+  {
+    document: description('divider'),
+    interaction: 'compare',
+    parameters: { width: 280 },
+    commands: [
+      'l 0 60 20',
+      'c 0 1 0',
+      ...settle(10),
+      'l 0 64 20',
+      'b 0',
+      'm 0 4 0 120 0',
+      's 0.016666666666666666',
+      'l 0 90 20',
+      'm 0 26 0 600 0',
+      's 0.016666666666666666',
+      'e 0 600 0 0',
+      ...settle(),
+      'l 0 200 20',
+      'c 0 1 0',
+      ...settle(6),
+      'c 0 0 1',
+      ...settle(),
+    ],
+  },
 ].map((session) => {
   const { packed } = compileInteraction(
     JSON.parse(session.document),
@@ -1263,7 +1340,11 @@ const sessions = [
   for (const command of session.commands) {
     const [kind, ...rest] = command.split(' ')
     const n = rest.map(Number)
-    if (kind === 'c') core.contact(n[0], n[1] !== 0)
+    if (kind === 'c') core.contact(n[0], n[1] !== 0, n[2] !== 0)
+    else if (kind === 'l') core.locate(n[0], n[1], n[2])
+    else if (kind === 'n') core.pinch(n[0], n[1], n[2])
+    else if (kind === 'o') core.rotate(n[0], n[1], n[2])
+    else if (kind === 't') core.to(n[0], n[1], n[2], n[3] !== 0)
     else if (kind === 'b') core.begin(n[0])
     else if (kind === 'm') core.move(n[0], n[1], n[2], n[3], n[4])
     else if (kind === 'e') core.end(n[0], n[1], n[2], n[3] !== 0)

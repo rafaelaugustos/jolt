@@ -167,7 +167,7 @@ class HybridJoltInteraction : HybridJoltInteractionSpec(), AutoCloseable {
       tracker?.recycle()
       tracker = null
       if (!active) {
-        if (had) contact(input, false)
+        if (had) contact(input, false, cancelled || rejected)
         return
       }
       active = false
@@ -281,10 +281,10 @@ class HybridJoltInteraction : HybridJoltInteractionSpec(), AutoCloseable {
 
   private fun native(view: HybridViewSpec): View = (view as NativeView).nativeState.view
 
-  private fun contact(input: Int, down: Boolean) {
+  private fun contact(input: Int, down: Boolean, cancelled: Boolean = false) {
     val core = core ?: return
     if (!live) return
-    core.contact(input, down)
+    core.contact(input, down, cancelled)
     changed()
   }
 

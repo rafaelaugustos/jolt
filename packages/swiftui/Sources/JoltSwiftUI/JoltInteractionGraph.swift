@@ -47,6 +47,7 @@ public typealias JoltInteractionError = JoltCore.JoltInteractionError
   ) throws {
     let compiled = try JoltCompiledInteraction(
       document, interaction: name, parameters: parameters, timeScale: clock.timeScale)
+    try compiled.requirePanAndPress("JoltInteractionGraph")
     for event in handlers.keys where !compiled.events.contains(event) {
       throw JoltInteractionError.unsupported("The interaction declares no \"\(event)\" event.")
     }
@@ -153,7 +154,7 @@ public typealias JoltInteractionError = JoltCore.JoltInteractionError
       if axis != .both && across > 12 && along < 8 {
         contact.failed = true
         pans[input] = contact
-        executor.contact(input, down: false)
+        executor.contact(input, down: false, cancelled: true)
         changed()
         return
       }

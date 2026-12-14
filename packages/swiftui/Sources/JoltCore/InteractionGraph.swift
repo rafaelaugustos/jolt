@@ -58,7 +58,8 @@ public struct JoltGraphBinding: Sendable, Equatable {
 }
 
 public struct JoltGraphInput: Sendable, Equatable {
-  public enum Kind: String, Sendable { case pan, press }
+  public let name: String
+  public enum Kind: String, Sendable { case pan, press, pinch, rotate }
   public enum Axis: String, Sendable { case x, y, both }
   public let kind: Kind
   /// The slot that receives touches: the pan handle, or the target.
@@ -68,7 +69,7 @@ public struct JoltGraphInput: Sendable, Equatable {
 
 /// A graph ready to execute: `packed` is the program every executor reads.
 public struct JoltCompiledInteraction: Sendable, Equatable {
-  public static let format = 1.0
+  public static let format = 2.0
   public static let limit = 1e9
   public let packed: [Double]
   public let slots: [String]
@@ -78,6 +79,8 @@ public struct JoltCompiledInteraction: Sendable, Equatable {
   public let values: [String: Int]
   /// Where each drag value's starting position sits in `packed`, by node index.
   public let initials: [Int: Int]
+  /// Every drag value, by node index. Only these accept app-set targets.
+  public let drags: [Int: JoltGraphDrag]
 
   /// Resolve interaction `name` of a document into the executor program, as
   /// `compileInteraction` does in TypeScript.
@@ -89,7 +92,7 @@ public struct JoltCompiledInteraction: Sendable, Equatable {
   }
   init(
     packed: [Double], slots: [String], inputs: [JoltGraphInput], bindings: [JoltGraphBinding],
-    events: [String], values: [String: Int], initials: [Int: Int]
+    events: [String], values: [String: Int], initials: [Int: Int], drags: [Int: JoltGraphDrag]
   ) {
     self.packed = packed
     self.slots = slots
@@ -98,7 +101,32 @@ public struct JoltCompiledInteraction: Sendable, Equatable {
     self.events = events
     self.values = values
     self.initials = initials
+    self.drags = drags
   }
+}
+
+extension JoltCompiledInteraction {
+  /// Throws when the graph needs input an adapter that runs only pan and press does not feed:
+  /// pinch and rotate inputs, or a drag value that starts at the pointer.
+  public func requirePanAndPress(_ adapter: String) throws {
+    if let input = inputs.first(where: { $0.kind == .pinch || $0.kind == .rotate }) {
+      throw JoltInteractionError.unsupported(
+        "\(adapter) runs pan and press inputs; \"\(input.name)\" is a \(input.kind.rawValue).")
+    }
+    if drags.keys.contains(where: { packed[initials[$0]! - 1] == 1 }) {
+      throw JoltInteractionError.unsupported(
+        "\(adapter) does not run drag values that start at the pointer.")
+    }
+  }
+}
+
+/// What an adapter needs to know about a drag value to move it or describe it.
+public struct JoltGraphDrag: Sendable, Equatable {
+  public let input: Int
+  public let min: Double
+  public let max: Double
+  /// The resolved `release.snap` stops, in declaration order.
+  public let stops: [Double]
 }
 
 private let springNames: [String: (duration: Double, bounce: Double)] = [
@@ -106,8 +134,11 @@ private let springNames: [String: (duration: Double, bounce: Double)] = [
 ]
 private let defaultFriction = 0.998
 private let channelCodes: [String: Double] = [
-  "x": 0, "y": 1, "velocityX": 2, "velocityY": 3, "active": 4, "pressed": 5,
+  "x": 0, "y": 1, "velocityX": 2, "velocityY": 3, "active": 4, "pressed": 5, "pointerX": 6,
+  "pointerY": 7, "scale": 8, "velocity": 9, "rotation": 10,
 ]
+private let inputCodes: [String: Double] = ["pan": 0, "press": 1, "pinch": 2, "rotate": 3]
+private let dragAxes: [String: Double] = ["x": 0, "y": 1, "pinch": 2, "rotate": 3]
 private let operationCodes: [String: Double] = [
   "input": 0, "constant": 1, "map": 2, "add": 3, "sub": 4, "mul": 5, "div": 6, "min": 7,
   "max": 8, "clamp": 9, "abs": 10, "sin": 11, "cos": 12, "velocity": 13,
@@ -116,7 +147,8 @@ private let graphProperties = [
   "x", "y", "scale", "scaleX", "scaleY", "rotate", "rotateX", "rotateY", "opacity",
 ]
 private let inputChannels: [String: [String]] = [
-  "pan": ["x", "y", "velocityX", "velocityY", "active"], "press": ["pressed"],
+  "pan": ["x", "y", "velocityX", "velocityY", "active", "pointerX", "pointerY"],
+  "press": ["pressed"],
   "pinch": ["scale", "velocity", "active"], "rotate": ["rotation", "velocity", "active"],
   "scroll": ["offset", "velocity"],
 ]
@@ -242,16 +274,16 @@ private struct GraphCompiler {
     for key in inputNames {
       let input = inputObject[key]!
       let kind = input["kind"]?.string ?? ""
-      guard kind == "pan" || kind == "press" else {
+      guard kind != "scroll" else {
         throw JoltInteractionError.unsupported(
-          "Interaction input \"\(key)\" is a \(kind); executors run pan and press inputs.")
+          "Interaction input \"\(key)\" is a scroll; executors run pan, press, pinch and rotate inputs.")
       }
       let target = input["target"]!.string!
       if kind == "pan" { _ = slot(target) }
       let receiver = slot(kind == "pan" ? (input["handle"]?.string ?? target) : target)
       inputs.append(
         .init(
-          kind: kind == "pan" ? .pan : .press, slot: receiver,
+          name: key, kind: JoltGraphInput.Kind(rawValue: kind)!, slot: receiver,
           axis: kind == "pan" ? JoltGraphInput.Axis(rawValue: input["axis"]?.string ?? "both")! : .both))
     }
 
@@ -293,7 +325,9 @@ private struct GraphCompiler {
     for ref in channelsUsed {
       let parts = ref.split(separator: ".", omittingEmptySubsequences: false).map(String.init)
       let at = inputNames.firstIndex(of: parts[0])
-      guard let at, parts.count > 1, let code = channelCodes[parts[1]] else {
+      guard let at, parts.count > 1, let code = channelCodes[parts[1]],
+        inputChannels[inputs[at].kind.rawValue]?.contains(parts[1]) == true
+      else {
         throw JoltInteractionError.unsupported("Interaction channel \"\(ref)\" is not executed.")
       }
       nodes += [0, Double(at), code]
@@ -302,14 +336,20 @@ private struct GraphCompiler {
     }
     var draggedAxes = Set<String>()
     var initials: [Int: Int] = [:]
+    var drags: [Int: JoltGraphDrag] = [:]
     for key in order {
       let node = values[key]!
       switch node["kind"]?.string {
       case "drag":
-        let input = node["input"]!.string!, axis = node["axis"]!.string!
+        let input = node["input"]!.string!
         let at = inputNames.firstIndex(of: input)!
+        let kind = inputs[at].kind
+        let axis = node["axis"]?.string ?? "undefined"
         guard draggedAxes.insert("\(input).\(axis)").inserted else {
-          throw JoltInteractionError.unsupported("Two values drag the \(axis) axis of \"\(input)\".")
+          throw JoltInteractionError.unsupported(
+            kind == .pan
+              ? "Two values drag the \(axis) axis of \"\(input)\"."
+              : "Two values follow the \(kind.rawValue) \"\(input)\".")
         }
         let bounds =
           node["bounds"]?.array?.compactMap(\.number)
@@ -318,15 +358,19 @@ private struct GraphCompiler {
         guard low <= high else {
           throw JoltInteractionError.unsupported("Value \"\(key)\" has unordered bounds.")
         }
-        let initial = Swift.min(high, Swift.max(low, node["initial"]?.number ?? 0))
+        let initial = Swift.min(
+          high, Swift.max(low, node["initial"]?.number ?? (kind == .pinch ? 1 : 0)))
         let release = node["release"]?.object
         let spring = try physics(release?["spring"], "smooth", curves: curves)
         let friction = release?["friction"]?.number ?? defaultFriction
         let projection = release != nil ? 1 / (1000 * -Foundation.log(friction)) : 0
         let snaps = release?["snap"]?.array?.compactMap(\.number) ?? []
-        initials[count] = nodes.count + 3
+        initials[count] = nodes.count + 4
+        drags[count] = JoltGraphDrag(input: at, min: low, max: high, stops: snaps)
         nodes += [
-          1, Double(at), axis == "x" ? 0 : 1, initial, low, high, node["rubberband"]?.number ?? 0,
+          1, Double(at), kind == .pan ? dragAxes[axis]! : dragAxes[kind.rawValue]!,
+          node["start"]?.string == "pointer" ? 1 : 0, initial, low, high,
+          node["rubberband"]?.number ?? 0,
           spring.stiffness, spring.damping, spring.mass, projection, Double(snaps.count),
         ]
         nodes += snaps
@@ -390,8 +434,15 @@ private struct GraphCompiler {
       count += 1
     }
 
-    var crossings: [Double] = []
+    var crossings: [Double] = [], motions: [Double] = []
+    var crossingCount = 0, motionCount = 0
     for (key, item) in eventObject.entries {
+      if let on = item["on"]?.string {
+        motions += [event(key), Double(index[item["value"]!.string!]!), on == "release" ? 0 : 1]
+        motionCount += 1
+        continue
+      }
+      crossingCount += 1
       let direction = item["direction"]?.string
       crossings += [
         event(key), Double(index[item["value"]!.string!]!), item["crosses"]!.number!,
@@ -422,19 +473,19 @@ private struct GraphCompiler {
 
     var packed: [Double] = [
       JoltCompiledInteraction.format, Double(inputs.count), Double(count),
-      Double(eventObject.keys.count), Double(events.count),
+      Double(crossingCount), Double(events.count), Double(motionCount),
     ]
     for input in inputs {
-      packed += [input.kind == .pan ? 0 : 1, input.axis == .x ? 0 : input.axis == .y ? 1 : 2]
+      packed += [inputCodes[input.kind.rawValue]!, input.axis == .x ? 0 : input.axis == .y ? 1 : 2]
     }
-    packed += nodes + crossings
+    packed += nodes + crossings + motions
     guard packed.allSatisfy(\.isFinite) else {
       throw JoltInteractionError.unsupported("An interaction resolved to a value that is not finite.")
     }
-    let header = 5 + inputs.count * 2
+    let header = 6 + inputs.count * 2
     return .init(
       packed: packed, slots: slots, inputs: inputs, bindings: bindings, events: events,
-      values: index, initials: initials.mapValues { $0 + header })
+      values: index, initials: initials.mapValues { $0 + header }, drags: drags)
   }
 }
 
@@ -590,11 +641,23 @@ private final class DocumentCheck {
       if node.has("initial") { amount("\(at).initial", node["initial"]) }
       switch node["kind"]?.string {
       case "drag":
-        if node["input"]?.string.flatMap({ inputs[$0]?["kind"]?.string }) != "pan" {
-          fail("\(at).input", "Must name a pan input.")
+        let source = node["input"]?.string.flatMap({ inputs[$0]?["kind"]?.string })
+        let axis = node["axis"]
+        if source == nil || !["pan", "pinch", "rotate"].contains(source!) {
+          fail("\(at).input", "Must name a pan, pinch or rotate input.")
+          if axis != nil && axis?.string != "x" && axis?.string != "y" {
+            fail("\(at).axis", "Must be x or y.")
+          }
+        } else if source == "pan" {
+          if axis?.string != "x" && axis?.string != "y" { fail("\(at).axis", "Must be x or y.") }
+        } else {
+          if axis != nil { fail("\(at).axis", "A \(source!) input has no axis.") }
+          if node["start"]?.string == "pointer" {
+            fail("\(at).start", "Only a pan can start at the pointer.")
+          }
         }
-        if node["axis"]?.string != "x" && node["axis"]?.string != "y" {
-          fail("\(at).axis", "Must be x or y.")
+        if let start = node["start"], start.string != "value" && start.string != "pointer" {
+          fail("\(at).start", "Must be value or pointer.")
         }
         if node.has("bounds") {
           if let bounds = node["bounds"]?.array, bounds.count == 2 {
@@ -663,6 +726,7 @@ private final class DocumentCheck {
     }
     if let events = interaction["events"] {
       guard let events = events.object else { return fail("\(path).events", "Must be an object.") }
+      var motions = Set<String>()
       for (name, event) in events.entries {
         let at = "\(path).events.\(name)"
         guard event.object != nil else {
@@ -670,6 +734,22 @@ private final class DocumentCheck {
           continue
         }
         _ = reference("\(at).value", event["value"])
+        if event.object!.has("on") {
+          let on = event["on"]?.string
+          if on != "release" && on != "settle" { fail("\(at).on", "Must be release or settle.") }
+          if event.object!.has("crosses") || event.object!.has("direction") {
+            fail(at, "A release or settle event takes no crossing.")
+          }
+          let name = event["value"]?.string
+          if name.flatMap({ values[$0]?["kind"]?.string }) != "drag" {
+            fail("\(at).value", "Release and settle events need a drag value.")
+          }
+          let key = "\(name ?? "undefined") \(on ?? "undefined")"
+          if !motions.insert(key).inserted {
+            fail(at, "\"\(name ?? "undefined")\" already has a \(on ?? "undefined") event.")
+          }
+          continue
+        }
         amount("\(at).crosses", event["crosses"])
         if let direction = event["direction"], !["up", "down", "any"].contains(direction.string ?? "") {
           fail("\(at).direction", "Must be up, down or any.")

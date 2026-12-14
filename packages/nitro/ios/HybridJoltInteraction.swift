@@ -125,7 +125,7 @@ private final class GraphPan: UIGestureRecognizer, UIGestureRecognizerDelegate {
     let had = contact
     contact = false
     if !active {
-      if had { owner?.contact(input, down: false) }
+      if had { owner?.contact(input, down: false, cancelled: cancelled) }
       return
     }
     active = false
@@ -279,9 +279,9 @@ final class HybridJoltInteraction: HybridJoltInteractionSpec {
     present()
   }
 
-  func contact(_ input: Int32, down: Bool) {
+  func contact(_ input: Int32, down: Bool, cancelled: Bool = false) {
     guard live, let core else { return }
-    JoltExecutorContact(core, input, down ? 1 : 0)
+    JoltExecutorContact(core, input, down ? 1 : 0, cancelled ? 1 : 0)
     changed()
   }
   func begin(_ input: Int32) {

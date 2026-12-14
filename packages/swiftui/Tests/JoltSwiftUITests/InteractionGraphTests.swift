@@ -247,4 +247,34 @@ import XCTest
         document("swipe-dismiss"), interaction: "row", parameters: ["width": 1], clock: clock,
         on: ["gone": { _ in }]))
   }
+
+  @MainActor func testRejectsInputItDoesNotFeed() throws {
+    let pinch: JoltJSON = [
+      "version": 1,
+      "interactions": [
+        "photo": [
+          "inputs": ["zoom": ["kind": "pinch", "target": "photo"]],
+          "values": ["scale": ["kind": "drag", "input": "zoom", "bounds": [1, 4]]],
+          "bindings": [["target": "photo", "property": "scale", "value": "scale"]],
+        ]
+      ],
+    ]
+    let pointer: JoltJSON = [
+      "version": 1,
+      "interactions": [
+        "split": [
+          "inputs": ["pan": ["kind": "pan", "target": "frame", "axis": "x"]],
+          "values": [
+            "x": ["kind": "drag", "input": "pan", "axis": "x", "start": "pointer", "bounds": [0, 300]]
+          ],
+          "bindings": [["target": "frame", "property": "x", "value": "x"]],
+        ]
+      ],
+    ]
+    let clock = JoltClock()
+    XCTAssertThrowsError(
+      try JoltInteractionGraph(JoltMotionDocument(pinch), interaction: "photo", clock: clock))
+    XCTAssertThrowsError(
+      try JoltInteractionGraph(JoltMotionDocument(pointer), interaction: "split", clock: clock))
+  }
 }

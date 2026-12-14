@@ -38,6 +38,20 @@ export function interactionSlots(
   return compileInteraction(document as MotionDocument, name, { parameters }).slots
 }
 
+function panAndPress(compiled: CompiledInteraction) {
+  const input = compiled.inputs.find(
+    (item) => item.kind === 'pinch' || item.kind === 'rotate',
+  )
+  if (input)
+    throw new TypeError(
+      `NitroUI runs pan and press inputs; "${input.name}" is a ${input.kind}.`,
+    )
+  for (const node of Object.keys(compiled.drags))
+    if (compiled.packed[compiled.initials[Number(node)]! - 1] === 1)
+      throw new TypeError('NitroUI does not run drag values that start at the pointer.')
+  return compiled
+}
+
 /**
  * Compiles interaction `name` once in JavaScript and hands the program to a native executor.
  * Updates recompile and reattach, keeping each dragged value where it is.
@@ -60,7 +74,9 @@ export function interactionOwner<View>(
   const platform = native.platform() === 'android' ? 'android' : 'ios'
   let parameters = { ...options.parameters }
   const compile = () =>
-    compileInteraction(document as MotionDocument, name, { parameters, platform })
+    panAndPress(
+      compileInteraction(document as MotionDocument, name, { parameters, platform }),
+    )
   let compiled: CompiledInteraction
   try {
     compiled = compile()

@@ -27,7 +27,10 @@ int JoltExecutorInputAxis(const JoltExecutor *executor, int input) {
 }
 int JoltExecutorNodeCount(const JoltExecutor *executor) { return executor->graph->nodeCount; }
 
-void JoltExecutorContact(JoltExecutor *executor, int input, int down) { JoltGraphContact(executor->graph, input, down); }
+void JoltExecutorLocate(JoltExecutor *executor, int input, double x, double y) { JoltGraphLocate(executor->graph, input, x, y); }
+void JoltExecutorContact(JoltExecutor *executor, int input, int down, int cancelled) {
+    JoltGraphContact(executor->graph, input, down, cancelled);
+}
 void JoltExecutorBegin(JoltExecutor *executor, int input) { JoltGraphBegin(executor->graph, input); }
 void JoltExecutorMove(JoltExecutor *executor, int input, double dx, double dy, double vx, double vy) {
     JoltGraphMove(executor->graph, input, dx, dy, vx, vy);
@@ -35,7 +38,16 @@ void JoltExecutorMove(JoltExecutor *executor, int input, double dx, double dy, d
 void JoltExecutorEnd(JoltExecutor *executor, int input, double vx, double vy, int cancelled) {
     JoltGraphEnd(executor->graph, input, vx, vy, cancelled);
 }
+void JoltExecutorPinch(JoltExecutor *executor, int input, double factor, double velocity) {
+    JoltGraphPinch(executor->graph, input, factor, velocity);
+}
+void JoltExecutorRotate(JoltExecutor *executor, int input, double degrees, double velocity) {
+    JoltGraphRotate(executor->graph, input, degrees, velocity);
+}
 void JoltExecutorPress(JoltExecutor *executor, int input, int down) { JoltGraphPress(executor->graph, input, down); }
+int JoltExecutorTo(JoltExecutor *executor, int node, double target, double velocity, int animated) {
+    return JoltGraphTo(executor->graph, node, target, velocity, animated);
+}
 void JoltExecutorCancel(JoltExecutor *executor) { JoltGraphCancel(executor->graph); }
 void JoltExecutorSetReduced(JoltExecutor *executor, int reduced) { executor->graph->reduced = reduced != 0; }
 
