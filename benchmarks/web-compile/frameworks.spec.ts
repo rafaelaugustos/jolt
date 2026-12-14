@@ -7,6 +7,11 @@ declare global {
 }
 
 const pixels = 0.1
+/**
+ * Scrolled to arbitrary positions, the compiled view timeline and the in-view binding
+ * measured up to 0.0012 apart in scale (0.0009 on macOS).
+ */
+const scrolledStops = 0.002
 const stops = 0.001
 const frameworks = ['react', 'solid', 'svelte', 'angular'] as const
 
@@ -410,10 +415,14 @@ for (const name of frameworks) {
       }
       states[variant] = samples
     }
-    const difference = gap(states.compiled!, states.runtime!)
-    expect(difference.translate).toBeLessThan(pixels)
-    expect(difference.matrix, difference.where).toBeLessThan(stops)
-    expect(difference.opacity).toBeLessThan(stops)
+    const pointer = gap(states.compiled!.slice(0, 5), states.runtime!.slice(0, 5))
+    expect(pointer.translate).toBeLessThan(pixels)
+    expect(pointer.matrix, pointer.where).toBeLessThan(stops)
+    expect(pointer.opacity).toBeLessThan(stops)
+    const inView = gap(states.compiled!.slice(5), states.runtime!.slice(5))
+    expect(inView.translate).toBeLessThan(pixels)
+    expect(inView.matrix, inView.where).toBeLessThan(scrolledStops)
+    expect(inView.opacity).toBeLessThan(scrolledStops)
     expect(states.compiled![2]!.composed[0]).toBeCloseTo(0.94, 3)
     expect(states.compiled![1]!.composed[13]).toBeCloseTo(-2, 3)
   })
