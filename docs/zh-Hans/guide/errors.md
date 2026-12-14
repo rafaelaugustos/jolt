@@ -23,6 +23,7 @@
 | <span id="j0btw61">J0BTW61</span> | Drop acceptance must be a synchronous function. |
 | <span id="j0d6zki">J0D6ZKI</span> | Invalid keyframes for …. |
 | <span id="j0dqfze">J0DQFZE</span> | stop must be normal or always. |
+| <span id="j0emaub">J0EMAUB</span> | Header execution must be 'auto' or 'scheduler'. |
 | <span id="j0grmsn">J0GRMSN</span> | Invalid reduced-motion policy. |
 | <span id="j0grx4l">J0GRX4L</span> | Scene offsets must be nonnegative milliseconds. |
 | <span id="j0hg248">J0HG248</span> | A surface with 3D rotation does not have a 2D FLIP inverse. |
