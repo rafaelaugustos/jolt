@@ -1,6 +1,6 @@
 # Web 原生滚动
 
-自 **0.1.0-rc.24** 起可用。 Issue [#635](https://github.com/rafaelaugustos/jolt/issues/635)，属于[性能路线图](https://github.com/rafaelaugustos/jolt/issues/628)。底部面板、轮播和滑动删除的行可以交给浏览器自身的滚动来移动。浏览器在合成器（Chromium）或滚动线程（Safari 与 WebKit）上滚动它们，并使用平台的惯性、边界、滚轮、触控板和键盘滚动。与位置绑定的值，例如 backdrop 的淡入淡出或幻灯片的缩放，以滚动驱动动画运行。JavaScript 只在滚动停稳时读取状态，因此主线程繁忙不会让运动停下。
+自 **0.1.0-rc.24** 起可用。 Issue [#635](https://github.com/rafaelaugustos/jolt/issues/635)，属于[性能路线图](https://github.com/rafaelaugustos/jolt/issues/628)。底部面板、轮播和滑动删除的行可以交给浏览器自身的滚动来移动，折叠标题栏也可以跟随这种滚动。浏览器在合成器（Chromium）或滚动线程（Safari 与 WebKit）上滚动它们，并使用平台的惯性、边界、滚轮、触控板和键盘滚动。与位置绑定的值，例如 backdrop 的淡入淡出或幻灯片的缩放，以滚动驱动动画运行。JavaScript 只在滚动停稳时读取状态，因此主线程繁忙不会让运动停下。
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
@@ -41,11 +41,11 @@ JavaScript 在滚动停稳时运行：浏览器支持时使用 `scrollsnapchange
 
 ## 底部面板 {#sheet}
 
-[`bottomSheet()`](./web-platforms#sheet) 接受 `execution: 'auto' | 'scroll' | 'gestures'`。默认值为 `'gestures'`，因此现有面板及其手势关系和弹簧保持不变。`'auto'` 在浏览器支持 scroll snapping、`scrollend` 和滚动驱动动画，并且 host 只包含 panel 与可选 backdrop 时使用原生滚动，否则保留指针手势。`sheet.execution` 报告实际结果：在 `'auto'` 下，Chromium 和 Safari 中为 `'scroll'`，没有 `ScrollTimeline` 的 Firefox 中为 `'gestures'`。`'scroll'` 只要求 scroll snapping 和 `scrollend`；没有滚动时间线时，backdrop 由脚本跟随。`'gestures'` 在所有浏览器中保留指针实现。
+[`bottomSheet()`](./web-platforms#sheet) 接受 `execution: 'auto' | 'scroll' | 'gestures'`。默认值为 `'gestures'`，因此现有面板及其手势关系和弹簧保持不变。`'auto'` 在浏览器支持 scroll snapping、`scrollend` 和滚动驱动动画，并且 host 只包含 panel 与可选 backdrop 时使用原生滚动；在 iPhone 和 iPad 上的 Safari 及其他 WebKit 浏览器中，还需要 backdrop（见[限制](#limits)）。否则保留指针手势。`sheet.execution` 报告实际结果：在 `'auto'` 下，Chromium 和 Safari 中为 `'scroll'`，没有 `ScrollTimeline` 的 Firefox 中为 `'gestures'`。`'scroll'` 只要求 scroll snapping 和 `scrollend`；没有滚动时间线时，backdrop 由脚本跟随。`'gestures'` 在所有浏览器中保留指针实现。
 
 两种执行方式的 API、停靠几何、变更原因、键盘操作、焦点返回、安全区域、虚拟键盘遮挡和生命周期都相同。两者都会保留在隐藏的 host（例如关闭的 `<dialog>`）中创建的面板：host 出现时面板完成测量；若在隐藏期间或 host 出现时打开，则带着动画进入（见[隐藏的 host](./web-platforms#sheet)）。使用原生滚动时：
 
-- 面板打开期间，host 成为隐藏滚动条的滚动容器。它不再接收指针输入，panel 和 backdrop 仍然接收。panel 放在 host 下方，高度等于最大的停靠点，因此受其约束的内容（例如带 `overflow: auto` 的正文）会在面板内滚动。`'content'` 停靠点仍按内容自身的高度测量；被限制在面板高度内的内容无法报告自身变高，因此在这类变化后调用 `sheet.remeasure()`。销毁时恢复所有样式和属性。
+- 面板打开期间，host 成为隐藏滚动条的滚动容器。有 backdrop 的 host 在面板打开期间接收指针输入（反正 backdrop 已覆盖这片区域），面板关闭时则让输入穿过。没有 backdrop 的 host 始终让输入穿过，使面板周围的页面保持可用；panel 仍然接收输入。panel 放在 host 下方，高度等于最大的停靠点，因此受其约束的内容（例如带 `overflow: auto` 的正文）会在面板内滚动。`'content'` 停靠点仍按内容自身的高度测量；被限制在面板高度内的内容无法报告自身变高，因此在这类变化后调用 `sheet.remeasure()`。销毁时恢复所有样式和属性。
 - 由浏览器的吸附曲线和平滑滚动曲线让面板停稳，不使用 `spring`。
 - `onChange(point, 'drag')` 在滚动停稳时报告滚动输入，而不是在手指移动期间。
 - panel 内的 `scrollView` 先滚动。到达边缘后，下一次手势才移动面板，因为浏览器在一次手势中只使用一个滚动容器。指针手势则会把同一次接触的剩余部分交给面板。
@@ -83,7 +83,36 @@ JavaScript 在滚动停稳时运行：浏览器支持时使用 `scrollsnapchange
 
 ## 折叠标题栏 {#headers}
 
-不在本次变更范围内。[`scrollHeader`](./web-support) 保持逐帧执行。它的下拉刷新拉伸读取超出滚动范围的距离，而滚动时间线会截断这部分；锚点和标题可见性也需要脚本。只把标题栏的位移、视差和淡入淡出迁移到滚动时间线是可行的，仍在 #635 中跟进。
+在 0.1.0-rc.27 之后的版本中，[`scrollHeader`](./web-gestures#header) 根据列表的滚动位置播放折叠。封面的位移、插图的视差以及大标题和紧凑标题的淡入淡出，都成为覆盖折叠范围的 `ScrollTimeline` 上的关键帧效果。主线程繁忙时它们仍跟随列表，列表滚动期间也不会逐帧运行脚本。
+
+```ts
+import { scrollHeader } from '@rafaelaugusto/jolt/web/scroll'
+
+const header = scrollHeader(motion, list, {
+  header: cover,
+  artwork,
+  title,
+  toolbarTitle,
+  section,
+  minimum: 64,
+  items: () => rows.map((row) => ({ key: row.id, target: row.element })),
+  onRefresh: reload,
+})
+header.execution // Chromium 和 Safari 中为 'scroll-timeline'，Firefox 中为 'scheduler'
+```
+
+`execution` 接受 `'auto'`（默认）或 `'scheduler'`。`'auto'` 在浏览器支持滚动时间线时使用它。`'scheduler'` 保留逐帧实现：每次滚动读取偏移，并由脚本写入各个值。`header.execution` 报告实际运行的是哪一种。两种方式的选项、几何、`state`、锚点、刷新、标题交接和生命周期都相同。使用滚动时间线时：
+
+- 紧凑标题在相同偏移处接管。`IntersectionObserver` 会在大标题到达交接点时通知，因此列表滚动期间，标题可见性和焦点交接都不需要脚本。
+- 下拉刷新仍由脚本运行，因为滚动时间线停在顶部边界。Jolt 只在下拉离开静止位置时才把它绑定到标题栏。触摸滚动仍交给浏览器：列表保持 `touch-action: auto`，在列表位于顶部时开始并向下移动的触摸会触发下拉。鼠标和触控笔照旧通过手势识别器下拉。
+- 设置 `onRefresh` 时，标题栏会在列表上设置 `overscroll-behavior-y: none`，避免页面和浏览器自带的下拉刷新抢走下拉。此时，在列表边缘的滚轮和触摸会停在列表上，而不会滚动页面。没有 `onRefresh` 时，滚动链不变。销毁时恢复该样式。
+- `pause()` 让标题栏停在原处，列表继续滚动；`play()` 让它回到滚动位置。
+- 减少动态效果时，视差停止，折叠和淡入淡出照旧跟随列表。
+- `preserveAnchor()`、`scrollToItem()` 和 `scrollToTop()` 照旧由脚本运行一次，滚动由浏览器完成。
+
+<Clip name="web-native-scrolling-header-chromium" :width="920" caption="macOS 上的 Chromium 156，原速，触摸通过 DevTools 协议合成。触摸滚动折叠并展开标题栏，在顶部下拉触发刷新，调用滚动到某一行再回到顶部。随后两个标题栏各自滚向下一行，主线程被阻塞 2 秒：逐帧标题栏等待阻塞结束，滚动时间线标题栏在阻塞期间继续跟随列表。不是手机录制。" />
+
+<Clip name="web-native-scrolling-header-webkit" :width="920" caption="macOS 上的 WebKit 27.2（Safari 使用的引擎），原速。滚轮和键盘滚动折叠并展开标题栏，鼠标下拉触发刷新，随后是同样的 2 秒阻塞：滚动时间线标题栏在 WebKit 的滚动线程上继续跟随列表。" />
 
 ## 主线程繁忙时 {#measurements}
 

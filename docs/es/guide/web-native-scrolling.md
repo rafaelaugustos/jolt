@@ -1,6 +1,6 @@
 # Desplazamiento nativo en la Web
 
-Disponible desde **0.1.0-rc.24**. Issue [#635](https://github.com/rafaelaugustos/jolt/issues/635), parte de la [hoja de ruta de rendimiento](https://github.com/rafaelaugustos/jolt/issues/628). Los sheets, los carruseles y las filas con deslizar para descartar pueden moverse con el propio desplazamiento del navegador. El navegador los desplaza en su compositor (Chromium) o en su hilo de desplazamiento (Safari y WebKit), con la inercia, los límites de borde, la rueda, el trackpad y el desplazamiento por teclado de la plataforma. Los valores ligados a la posición, como el fundido del backdrop o la escala de una diapositiva, se ejecutan como animaciones guiadas por desplazamiento. JavaScript solo lee el estado cuando el desplazamiento se asienta, así que un hilo principal ocupado no detiene el movimiento.
+Disponible desde **0.1.0-rc.24**. Issue [#635](https://github.com/rafaelaugustos/jolt/issues/635), parte de la [hoja de ruta de rendimiento](https://github.com/rafaelaugustos/jolt/issues/628). Los sheets, los carruseles y las filas con deslizar para descartar pueden moverse con el propio desplazamiento del navegador, y las cabeceras plegables pueden seguirlo. El navegador los desplaza en su compositor (Chromium) o en su hilo de desplazamiento (Safari y WebKit), con la inercia, los límites de borde, la rueda, el trackpad y el desplazamiento por teclado de la plataforma. Los valores ligados a la posición, como el fundido del backdrop o la escala de una diapositiva, se ejecutan como animaciones guiadas por desplazamiento. JavaScript solo lee el estado cuando el desplazamiento se asienta, así que un hilo principal ocupado no detiene el movimiento.
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
@@ -41,11 +41,11 @@ JavaScript se ejecuta cuando el desplazamiento se asienta: en `scrollsnapchange`
 
 ## Bottom sheet {#sheet}
 
-[`bottomSheet()`](./web-platforms#sheet) acepta `execution: 'auto' | 'scroll' | 'gestures'`. El valor por defecto es `'gestures'`, así que los sheets existentes, sus relaciones de gestos y su resorte siguen funcionando. `'auto'` usa el desplazamiento nativo cuando el navegador tiene scroll snapping, `scrollend` y animaciones guiadas por desplazamiento, y el host contiene solo el panel y el backdrop opcional. Si no, mantiene los gestos de puntero. `sheet.execution` informa el resultado: con `'auto'`, `'scroll'` en Chromium y Safari y `'gestures'` en Firefox, que no tiene `ScrollTimeline`. `'scroll'` solo exige scroll snapping y `scrollend`; sin scroll timelines, el backdrop sigue desde el script. `'gestures'` mantiene la implementación de puntero en todos los navegadores.
+[`bottomSheet()`](./web-platforms#sheet) acepta `execution: 'auto' | 'scroll' | 'gestures'`. El valor por defecto es `'gestures'`, así que los sheets existentes, sus relaciones de gestos y su resorte siguen funcionando. `'auto'` usa el desplazamiento nativo cuando el navegador tiene scroll snapping, `scrollend` y animaciones guiadas por desplazamiento, y el host contiene solo el panel y el backdrop opcional. En Safari y los demás navegadores WebKit de iPhone y iPad, también necesita un backdrop (consulta los [límites](#limits)). Si no, mantiene los gestos de puntero. `sheet.execution` informa el resultado: con `'auto'`, `'scroll'` en Chromium y Safari y `'gestures'` en Firefox, que no tiene `ScrollTimeline`. `'scroll'` solo exige scroll snapping y `scrollend`; sin scroll timelines, el backdrop sigue desde el script. `'gestures'` mantiene la implementación de puntero en todos los navegadores.
 
 La API, la geometría de los ajustes, las causas de cambio, las acciones de teclado, la devolución del foco, las áreas seguras, la cobertura del teclado virtual y el ciclo de vida son iguales en ambas ejecuciones. Ambas conservan un sheet creado dentro de un host oculto, como un `<dialog>` cerrado: se mide cuando el host aparece y entra con movimiento si se abre mientras está oculto o cuando el host aparece ([hosts ocultos](./web-platforms#sheet)). Con desplazamiento nativo:
 
-- El host se convierte en el contenedor de desplazamiento mientras el sheet está abierto, con barras ocultas. Deja de recibir la entrada de puntero; el panel y el backdrop siguen recibiéndola. El panel se coloca bajo el host y toma la altura de la parada mayor, así que un contenido limitado por él, como un cuerpo con `overflow: auto`, se desplaza dentro del sheet. Una parada `'content'` sigue midiendo el contenido por su propia altura; un contenido sujeto a la altura del panel no puede avisar de que creció, así que llama a `sheet.remeasure()` después de ese cambio. Al desechar se restauran todos los estilos y atributos.
+- El host se convierte en el contenedor de desplazamiento mientras el sheet está abierto, con barras ocultas. Un host con backdrop recibe la entrada de puntero mientras el sheet está abierto, que el backdrop cubre de todos modos, y la deja pasar mientras el sheet está cerrado. Un host sin backdrop siempre la deja pasar, para que la página alrededor del panel siga siendo usable; el panel sigue recibiéndola. El panel se coloca bajo el host y toma la altura de la parada mayor, así que un contenido limitado por él, como un cuerpo con `overflow: auto`, se desplaza dentro del sheet. Una parada `'content'` sigue midiendo el contenido por su propia altura; un contenido sujeto a la altura del panel no puede avisar de que creció, así que llama a `sheet.remeasure()` después de ese cambio. Al desechar se restauran todos los estilos y atributos.
 - Las curvas de ajuste y de desplazamiento suave del navegador asientan el sheet. `spring` no se usa.
 - `onChange(point, 'drag')` informa la entrada de desplazamiento cuando se asienta, no mientras se mueve el dedo.
 - Un `scrollView` dentro del panel se desplaza primero. Al llegar a su borde, el gesto siguiente mueve el sheet, porque los navegadores mantienen un solo contenedor por gesto. Con gestos de puntero, el resto del mismo contacto pasa al sheet.
@@ -83,7 +83,36 @@ El contenedor recibe `aria-roledescription="carousel"`, la etiqueta opcional y u
 
 ## Cabeceras plegables {#headers}
 
-Fuera de este cambio. [`scrollHeader`](./web-support) mantiene su ejecución por fotogramas. El estiramiento de tirar para actualizar lee el desplazamiento más allá del rango, que una scroll timeline recorta, y sus anclas y la visibilidad del título necesitan script. Mover solo la traslación, el parallax y los fundidos de la cabecera a una scroll timeline es viable y sigue abierto en #635.
+En las versiones posteriores a 0.1.0-rc.27, [`scrollHeader`](./web-gestures#header) reproduce su plegado a partir de la posición de desplazamiento de la lista. La traslación de la portada, el parallax de la ilustración y los fundidos de los títulos grande y compacto pasan a ser efectos de keyframes en una `ScrollTimeline` sobre el rango de plegado. Siguen a la lista mientras el hilo principal está ocupado, y no se ejecuta script por fotograma mientras la lista se desplaza.
+
+```ts
+import { scrollHeader } from '@rafaelaugusto/jolt/web/scroll'
+
+const header = scrollHeader(motion, list, {
+  header: cover,
+  artwork,
+  title,
+  toolbarTitle,
+  section,
+  minimum: 64,
+  items: () => rows.map((row) => ({ key: row.id, target: row.element })),
+  onRefresh: reload,
+})
+header.execution // 'scroll-timeline' en Chromium y Safari, 'scheduler' en Firefox
+```
+
+`execution` acepta `'auto'`, el valor por defecto, o `'scheduler'`. `'auto'` usa una scroll timeline donde el navegador la tiene. `'scheduler'` mantiene la implementación por fotogramas, que lee el desplazamiento en cada scroll y escribe los valores desde script. `header.execution` indica cuál se ejecuta. Las opciones, la geometría, `state`, las anclas, la actualización, el relevo del título y el ciclo de vida son iguales en ambas. En una scroll timeline:
+
+- El título compacto toma el relevo en el mismo desplazamiento. Un `IntersectionObserver` avisa cuando el título grande llega al punto de relevo, así que la visibilidad de los títulos y el traspaso del foco no necesitan script mientras la lista se desplaza.
+- Tirar para actualizar sigue ejecutándose desde script, porque una scroll timeline se detiene en el borde superior. Jolt enlaza el tirón con la cabecera solo mientras está fuera del reposo. El desplazamiento táctil queda en manos del navegador: la lista conserva `touch-action: auto`, y un toque que empieza con la lista arriba del todo y baja tira. Los ratones y los lápices tiran con el reconocedor de gestos, como antes.
+- Con `onRefresh`, la cabecera define `overscroll-behavior-y: none` en la lista, para que ni la página ni el propio tirar para actualizar del navegador se queden con el tirón. Las ruedas y los toques en los bordes de la lista se detienen entonces en la lista en lugar de desplazar la página. Sin `onRefresh`, el encadenamiento del desplazamiento no cambia. Al desechar se restaura el estilo.
+- `pause()` retiene la cabecera donde está mientras la lista sigue desplazándose, y `play()` la devuelve a la posición de desplazamiento.
+- Con movimiento reducido, el parallax se detiene, y el plegado y los fundidos siguen a la lista, como antes.
+- `preserveAnchor()`, `scrollToItem()` y `scrollToTop()` se ejecutan una vez desde script, como antes, y el navegador hace el desplazamiento.
+
+<Clip name="web-native-scrolling-header-chromium" :width="920" caption="Chromium 156 en macOS, a velocidad original, con toque sintetizado por el protocolo de DevTools. Los desplazamientos táctiles pliegan y despliegan la cabecera, un tirón arriba actualiza, y las llamadas desplazan hasta una fila y de vuelta arriba. Después, dos cabeceras se desplazan hacia sus filas siguientes y el hilo principal se bloquea 2 s: la cabecera por fotogramas espera a que termine el bloqueo, y la cabecera en scroll timeline sigue a su lista durante él. No es una grabación de teléfono." />
+
+<Clip name="web-native-scrolling-header-webkit" :width="920" caption="WebKit 27.2, el motor que usa Safari, en macOS a velocidad original. La rueda y el teclado pliegan y despliegan la cabecera, un tirón con el ratón actualiza, y sigue el mismo bloqueo de 2 s: la cabecera en scroll timeline sigue a su lista en el hilo de desplazamiento de WebKit." />
 
 ## Con el hilo principal ocupado {#measurements}
 

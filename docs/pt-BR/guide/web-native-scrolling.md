@@ -1,6 +1,6 @@
 # Rolagem nativa na Web
 
-Disponível desde a **0.1.0-rc.24**. Issue [#635](https://github.com/rafaelaugustos/jolt/issues/635), parte do [roteiro de desempenho](https://github.com/rafaelaugustos/jolt/issues/628). Sheets, carrosséis e linhas com deslizar para descartar podem se mover pela própria rolagem do navegador. O navegador os rola no compositor (Chromium) ou na thread de rolagem (Safari e WebKit), com a inércia, os limites de borda, a roda do mouse, o trackpad e a rolagem por teclado da plataforma. Valores ligados à posição, como o esmaecimento do backdrop ou a escala de um slide, rodam como animações guiadas por rolagem. O JavaScript só lê o estado quando a rolagem assenta, então uma thread principal ocupada não interrompe o movimento.
+Disponível desde a **0.1.0-rc.24**. Issue [#635](https://github.com/rafaelaugustos/jolt/issues/635), parte do [roteiro de desempenho](https://github.com/rafaelaugustos/jolt/issues/628). Sheets, carrosséis e linhas com deslizar para descartar podem se mover pela própria rolagem do navegador, e cabeçalhos recolhíveis podem acompanhá-la. O navegador os rola no compositor (Chromium) ou na thread de rolagem (Safari e WebKit), com a inércia, os limites de borda, a roda do mouse, o trackpad e a rolagem por teclado da plataforma. Valores ligados à posição, como o esmaecimento do backdrop ou a escala de um slide, rodam como animações guiadas por rolagem. O JavaScript só lê o estado quando a rolagem assenta, então uma thread principal ocupada não interrompe o movimento.
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
@@ -41,11 +41,11 @@ O JavaScript roda quando a rolagem assenta: em `scrollsnapchange` quando o naveg
 
 ## Bottom sheet {#sheet}
 
-[`bottomSheet()`](./web-platforms#sheet) aceita `execution: 'auto' | 'scroll' | 'gestures'`. O padrão é `'gestures'`, então sheets existentes, suas relações de gestos e sua mola continuam funcionando. `'auto'` usa a rolagem nativa quando o navegador oferece scroll snapping, `scrollend` e animações guiadas por rolagem, e o host contém apenas o painel e o backdrop opcional. Caso contrário, mantém os gestos de ponteiro. `sheet.execution` informa o resultado: com `'auto'`, `'scroll'` no Chromium e no Safari e `'gestures'` no Firefox, que não tem `ScrollTimeline`. `'scroll'` exige apenas scroll snapping e `scrollend`; sem scroll timelines, o backdrop acompanha pelo script. `'gestures'` mantém a implementação por ponteiro em todos os navegadores.
+[`bottomSheet()`](./web-platforms#sheet) aceita `execution: 'auto' | 'scroll' | 'gestures'`. O padrão é `'gestures'`, então sheets existentes, suas relações de gestos e sua mola continuam funcionando. `'auto'` usa a rolagem nativa quando o navegador oferece scroll snapping, `scrollend` e animações guiadas por rolagem, e o host contém apenas o painel e o backdrop opcional. No Safari e nos outros navegadores WebKit de iPhone e iPad, também precisa de um backdrop (veja os [limites](#limits)). Caso contrário, mantém os gestos de ponteiro. `sheet.execution` informa o resultado: com `'auto'`, `'scroll'` no Chromium e no Safari e `'gestures'` no Firefox, que não tem `ScrollTimeline`. `'scroll'` exige apenas scroll snapping e `scrollend`; sem scroll timelines, o backdrop acompanha pelo script. `'gestures'` mantém a implementação por ponteiro em todos os navegadores.
 
 A API, a geometria dos ajustes, as causas de mudança, as ações de teclado, o retorno de foco, as áreas seguras, a cobertura do teclado virtual e o ciclo de vida são os mesmos nas duas execuções. As duas mantêm um sheet criado dentro de um host oculto, como um `<dialog>` fechado: ele se mede quando o host aparece e entra com movimento se abrir enquanto oculto ou quando o host aparece ([hosts ocultos](./web-platforms#sheet)). Com a rolagem nativa:
 
-- O host vira o contêiner de rolagem enquanto o sheet está aberto, com barras de rolagem ocultas. Ele deixa de receber entrada de ponteiro; o painel e o backdrop continuam recebendo. O painel fica abaixo do host e assume a altura da maior parada, então um conteúdo limitado por ele, como um corpo com `overflow: auto`, rola dentro do sheet. Uma parada `'content'` continua medindo o conteúdo pela própria altura; um conteúdo preso à altura do painel não consegue avisar que cresceu, então chame `sheet.remeasure()` depois dessa mudança. O descarte restaura todos os estilos e atributos.
+- O host vira o contêiner de rolagem enquanto o sheet está aberto, com barras de rolagem ocultas. Um host com backdrop recebe a entrada de ponteiro enquanto o sheet está aberto, que o backdrop cobre de qualquer forma, e a deixa passar enquanto o sheet está fechado. Um host sem backdrop sempre a deixa passar, para que a página ao redor do painel continue utilizável; o painel continua recebendo. O painel fica abaixo do host e assume a altura da maior parada, então um conteúdo limitado por ele, como um corpo com `overflow: auto`, rola dentro do sheet. Uma parada `'content'` continua medindo o conteúdo pela própria altura; um conteúdo preso à altura do painel não consegue avisar que cresceu, então chame `sheet.remeasure()` depois dessa mudança. O descarte restaura todos os estilos e atributos.
 - As curvas de ajuste e de rolagem suave do navegador assentam o sheet. `spring` não é usado.
 - `onChange(point, 'drag')` informa a entrada de rolagem quando ela assenta, não enquanto o dedo se move.
 - Um `scrollView` dentro do painel rola primeiro. Quando chega à borda, o gesto seguinte move o sheet, porque os navegadores mantêm um único contêiner por gesto. Com gestos de ponteiro, o restante do mesmo contato passa para o sheet.
@@ -83,7 +83,36 @@ O contêiner recebe `aria-roledescription="carousel"`, o rótulo opcional e uma 
 
 ## Cabeçalhos recolhíveis {#headers}
 
-Fora desta mudança. [`scrollHeader`](./web-support) mantém a execução por quadros. O esticamento do puxar para atualizar lê a rolagem além do limite, que uma scroll timeline corta, e as âncoras e a visibilidade do título precisam de script. Mover só a translação, o parallax e os esmaecimentos do cabeçalho para uma scroll timeline é viável e continua em aberto na #635.
+Nas versões posteriores à 0.1.0-rc.27, o [`scrollHeader`](./web-gestures#header) reproduz o recolhimento a partir da posição de rolagem da lista. A translação da capa, o parallax da arte e os esmaecimentos dos títulos grande e compacto viram efeitos de keyframes em uma `ScrollTimeline` sobre a faixa de recolhimento. Eles continuam acompanhando a lista enquanto a thread principal está ocupada, e nenhum script roda por quadro enquanto a lista rola.
+
+```ts
+import { scrollHeader } from '@rafaelaugusto/jolt/web/scroll'
+
+const header = scrollHeader(motion, list, {
+  header: cover,
+  artwork,
+  title,
+  toolbarTitle,
+  section,
+  minimum: 64,
+  items: () => rows.map((row) => ({ key: row.id, target: row.element })),
+  onRefresh: reload,
+})
+header.execution // 'scroll-timeline' no Chromium e no Safari, 'scheduler' no Firefox
+```
+
+`execution` aceita `'auto'`, o padrão, ou `'scheduler'`. `'auto'` usa uma scroll timeline onde o navegador oferece uma. `'scheduler'` mantém a implementação por quadros, que lê o deslocamento a cada rolagem e escreve os valores por script. `header.execution` informa qual delas roda. Opções, geometria, `state`, âncoras, atualização, troca de título e ciclo de vida são os mesmos nas duas. Em uma scroll timeline:
+
+- O título compacto assume no mesmo deslocamento. Um `IntersectionObserver` avisa quando o título grande chega ao ponto de troca, então a visibilidade dos títulos e a passagem do foco não precisam de script enquanto a lista rola.
+- O puxar para atualizar continua rodando por script, porque uma scroll timeline para na borda superior. O Jolt liga o puxão ao cabeçalho só enquanto ele está fora do repouso. A rolagem por toque fica com o navegador: a lista mantém `touch-action: auto`, e um toque que começa com a lista no topo e desce puxa. Mouses e canetas puxam com o reconhecedor de gestos, como antes.
+- Com `onRefresh`, o cabeçalho define `overscroll-behavior-y: none` na lista, para que a página e o próprio puxar para atualizar do navegador não tomem o puxão. Rodas e toques nas bordas da lista então param na lista em vez de rolar a página. Sem `onRefresh`, o encadeamento de rolagem não muda. O descarte restaura o estilo.
+- `pause()` segura o cabeçalho onde está enquanto a lista continua rolando, e `play()` o devolve à posição de rolagem.
+- Com movimento reduzido, o parallax para, e o recolhimento e os esmaecimentos continuam acompanhando a lista, como antes.
+- `preserveAnchor()`, `scrollToItem()` e `scrollToTop()` rodam uma vez por script, como antes, e o navegador faz a rolagem.
+
+<Clip name="web-native-scrolling-header-chromium" :width="920" caption="Chromium 156 no macOS, velocidade original, com toque sintetizado pelo protocolo do DevTools. Rolagens por toque recolhem e expandem o cabeçalho, um puxão no topo atualiza, e chamadas rolam até uma linha e de volta ao topo. Depois, dois cabeçalhos rolam em direção às próximas linhas e a thread principal fica bloqueada por 2 s: o cabeçalho por quadros espera o fim do bloqueio, e o cabeçalho em scroll timeline acompanha a lista durante ele. Não é uma gravação de celular." />
+
+<Clip name="web-native-scrolling-header-webkit" :width="920" caption="WebKit 27.2, o motor que o Safari usa, no macOS em velocidade original. Rolagens por roda e teclado recolhem e expandem o cabeçalho, um puxão com o mouse atualiza, e o mesmo bloqueio de 2 s vem em seguida: o cabeçalho em scroll timeline acompanha a lista na thread de rolagem do WebKit." />
 
 ## Com a thread principal ocupada {#measurements}
 

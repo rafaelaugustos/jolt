@@ -1,6 +1,6 @@
 # Native scrolling on the Web
 
-Available since **0.1.0-rc.24**. Issue [#635](https://github.com/rafaelaugustos/jolt/issues/635), part of the [performance roadmap](https://github.com/rafaelaugustos/jolt/issues/628). Sheets, carousels and swipe-to-dismiss rows can move by the browser's own scrolling. The browser scrolls them on its compositor (Chromium) or scrolling thread (Safari and WebKit), with the platform's inertia, edge limits, wheel, trackpad and keyboard scrolling. Values tied to the position, such as a backdrop fade or a slide's scale, run as scroll-driven animations. JavaScript reads state only when a scroll settles, so a busy main thread does not stop the motion.
+Available since **0.1.0-rc.24**. Issue [#635](https://github.com/rafaelaugustos/jolt/issues/635), part of the [performance roadmap](https://github.com/rafaelaugustos/jolt/issues/628). Sheets, carousels and swipe-to-dismiss rows can move by the browser's own scrolling, and collapsing headers can follow it. The browser scrolls them on its compositor (Chromium) or scrolling thread (Safari and WebKit), with the platform's inertia, edge limits, wheel, trackpad and keyboard scrolling. Values tied to the position, such as a backdrop fade or a slide's scale, run as scroll-driven animations. JavaScript reads state only when a scroll settles, so a busy main thread does not stop the motion.
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
@@ -41,11 +41,11 @@ JavaScript runs when a scroll settles: on `scrollsnapchange` where the browser h
 
 ## Bottom sheet {#sheet}
 
-[`bottomSheet()`](./web-platforms#sheet) takes `execution: 'auto' | 'scroll' | 'gestures'`. The default is `'gestures'`, so existing sheets, their gesture relations and their spring keep working. `'auto'` uses native scrolling when the browser has scroll snapping, `scrollend` and scroll-driven animations, and the host contains only the panel and the optional backdrop. Otherwise it keeps pointer gestures. `sheet.execution` reports the result: under `'auto'`, `'scroll'` in Chromium and Safari and `'gestures'` in Firefox, which has no `ScrollTimeline`. `'scroll'` requires only scroll snapping and `scrollend`; without scroll timelines the backdrop follows from script. `'gestures'` keeps the pointer implementation everywhere.
+[`bottomSheet()`](./web-platforms#sheet) takes `execution: 'auto' | 'scroll' | 'gestures'`. The default is `'gestures'`, so existing sheets, their gesture relations and their spring keep working. `'auto'` uses native scrolling when the browser has scroll snapping, `scrollend` and scroll-driven animations, and the host contains only the panel and the optional backdrop. In Safari and other WebKit browsers on iPhone and iPad, it also needs a backdrop (see [limits](#limits)). Otherwise it keeps pointer gestures. `sheet.execution` reports the result: under `'auto'`, `'scroll'` in Chromium and Safari and `'gestures'` in Firefox, which has no `ScrollTimeline`. `'scroll'` requires only scroll snapping and `scrollend`; without scroll timelines the backdrop follows from script. `'gestures'` keeps the pointer implementation everywhere.
 
 The API, snap geometry, change causes, keyboard actions, focus return, safe areas, keyboard coverage and lifecycle are the same in both executions. Both keep a sheet created inside a hidden host, such as a closed `<dialog>`: it measures itself when the host appears and enters with motion if it opens while hidden or as the host appears ([hidden hosts](./web-platforms#sheet)). On native scrolling:
 
-- The host becomes the scroll container while the sheet is open, with hidden scrollbars. It stops receiving pointer input; the panel and backdrop still do. The panel is positioned below the host and takes the height of the largest stop, so content bounded by it, such as a body with `overflow: auto`, scrolls inside the sheet. A `'content'` stop still measures the content at its own height; content held to the panel's height cannot report that it grew, so call `sheet.remeasure()` after such a change. Disposal restores every style and attribute.
+- The host becomes the scroll container while the sheet is open, with hidden scrollbars. A host with a backdrop receives pointer input while the sheet is open, which the backdrop covers anyway, and lets it through while the sheet is closed. A host without one always lets it through, so the page around the panel stays usable; the panel still receives it. The panel is positioned below the host and takes the height of the largest stop, so content bounded by it, such as a body with `overflow: auto`, scrolls inside the sheet. A `'content'` stop still measures the content at its own height; content held to the panel's height cannot report that it grew, so call `sheet.remeasure()` after such a change. Disposal restores every style and attribute.
 - The browser's snap and smooth-scroll curves settle the sheet. `spring` is not used.
 - `onChange(point, 'drag')` reports scrolling input when the scroll settles, not while the finger moves.
 - A `scrollView` inside the panel scrolls first. Once it reaches its edge, the next gesture moves the sheet, because browsers keep one scroller per gesture. Pointer gestures hand the rest of the same contact to the sheet.
@@ -83,7 +83,36 @@ The container gets `aria-roledescription="carousel"`, the optional label and a t
 
 ## Collapsing headers {#headers}
 
-Not part of this change. [`scrollHeader`](./web-support) keeps its frame-driven execution. Its pull-to-refresh stretch reads overscroll beyond the scroll range, which a scroll timeline clamps, and its anchors and title visibility need script. Moving only the header translation, parallax and fades to a scroll timeline is feasible and remains open on #635.
+In releases after 0.1.0-rc.27, [`scrollHeader`](./web-gestures#header) plays its collapse from the list's scroll position. The cover's translation, the artwork's parallax and the fades of the large and compact titles become keyframe effects on a `ScrollTimeline` over the collapse range. They keep following the list while the main thread is busy, and no script runs per frame while the list scrolls.
+
+```ts
+import { scrollHeader } from '@rafaelaugusto/jolt/web/scroll'
+
+const header = scrollHeader(motion, list, {
+  header: cover,
+  artwork,
+  title,
+  toolbarTitle,
+  section,
+  minimum: 64,
+  items: () => rows.map((row) => ({ key: row.id, target: row.element })),
+  onRefresh: reload,
+})
+header.execution // 'scroll-timeline' in Chromium and Safari, 'scheduler' in Firefox
+```
+
+`execution` takes `'auto'`, the default, or `'scheduler'`. `'auto'` uses a scroll timeline where the browser has one. `'scheduler'` keeps the per-frame implementation, which reads the offset on every scroll and writes the values from script. `header.execution` reports which one runs. Options, geometry, `state`, anchors, refresh, title handoff and lifecycle are the same in both. On a scroll timeline:
+
+- The compact title takes over at the same offset. An `IntersectionObserver` reports when the large title reaches the handoff point, so the title visibility and focus handoff need no script while the list scrolls.
+- Pull-to-refresh still runs from script, because a scroll timeline stops at the top edge. Jolt binds the pull to the header only while it is away from rest. Touch scrolling stays with the browser: the list keeps `touch-action: auto`, and a touch that starts with the list at its top and moves down pulls. Mice and pens pull with the gesture recognizer, as before.
+- With `onRefresh`, the header sets `overscroll-behavior-y: none` on the list, so the page and the browser's own pull-to-refresh do not take the pull. Wheels and touches at the list's edges then stop at the list instead of scrolling the page. Without `onRefresh`, scroll chaining is unchanged. Disposal restores the style.
+- `pause()` holds the header where it is while the list keeps scrolling, and `play()` returns it to the scroll position.
+- Under reduced motion the parallax stops, while the collapse and fades still follow the list, as before.
+- `preserveAnchor()`, `scrollToItem()` and `scrollToTop()` run once from script, as before, and the browser does the scrolling.
+
+<Clip name="web-native-scrolling-header-chromium" :width="920" caption="Chromium 156 on macOS, original speed, with touch synthesized through the DevTools protocol. Touch scrolls collapse and expand the header, a pull at the top refreshes, and calls scroll to a row and back to the top. Then two headers scroll toward their next rows and the main thread is blocked for 2 s: the per-frame header waits for the block to end, and the scroll-timeline header follows its list through it. Not a phone recording." />
+
+<Clip name="web-native-scrolling-header-webkit" :width="920" caption="WebKit 27.2, the engine Safari uses, on macOS at original speed. Wheel and keyboard scrolling collapse and expand the header, a mouse pull refreshes, and the same 2 s block follows: the scroll-timeline header keeps up with its list on WebKit's scrolling thread." />
 
 ## Under a busy main thread {#measurements}
 
