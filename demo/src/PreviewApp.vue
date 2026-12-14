@@ -33,6 +33,7 @@ onLaunch(() => {
     'autoplay',
     'image-lab',
     'drag-lab',
+    'drag-start',
     'drag-values',
     'prediction-lab',
     'frame-rate-lab',

@@ -3357,6 +3357,21 @@ final class DocsTests: XCTestCase {
         }
     }
 
+    /// Record `before` with a demo built without the touch-down lead, then `after` with it.
+    func testDragStartBefore() throws { try dragStart("before", "Before: from pan recognition") }
+    func testDragStartAfter() throws { try dragStart("after", "After: from touch-down") }
+    func dragStart(_ name: String, _ label: String) throws {
+        launch(["--drag-start=" + label], "Drag start card")
+        let card = app.descendants(matching: .any)["Drag start card"].firstMatch
+        let center = card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        try record("drag-start-" + name + "-ios") {
+            for offset in [CGVector(dx: 100, dy: 0), CGVector(dx: -90, dy: -130)] {
+                center.press(forDuration: 0.3, thenDragTo: center.withOffset(offset), withVelocity: XCUIGestureVelocity(60), thenHoldForDuration: 1)
+                Thread.sleep(forTimeInterval: 1.5)
+            }
+        }
+    }
+
     func testShaderTextureLifecycle() throws {
         launch(["--recipe=shader-textures"], "Spring merge")
         tap("Spring merge", wait: 1.4); tap("Reverse", wait: 1.3); tap("Snapshot", wait: 0.2)
