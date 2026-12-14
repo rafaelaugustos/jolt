@@ -558,7 +558,7 @@ def clip(device, out):
     def header(page):
         feed = rect(page, '.feed')
         page.drag((feed['cx'], feed['y'] + feed['h'] - 40),
-                  (feed['cx'], feed['y'] + feed['h'] - 120), 400, hold=0.3)
+                  (feed['cx'], feed['y'] + feed['h'] - 100), 150, hold=0.6)
         page.settle(1)
         page.drag((feed['cx'], feed['y'] + feed['h'] - 40), (feed['cx'], feed['y'] + 80), 1500)
         collapsed = page.until(lambda state: state['header']['offset'] > 136)
@@ -728,7 +728,7 @@ def check(device, out):
                state['header']['execution'] == 'scroll-timeline')
         feed = rect(page, '.feed')
         page.drag((feed['cx'], feed['y'] + feed['h'] - 40),
-                  (feed['cx'], feed['y'] + feed['h'] - 120), 400, hold=0.3)
+                  (feed['cx'], feed['y'] + feed['h'] - 100), 150, hold=0.6)
         state = expect_until(page, 'a slow drag moves the cover with the list',
                              lambda state: 20 < state['header']['offset'] < 136
                              and abs(state['header']['cover'] + state['header']['offset']) <= 2)
