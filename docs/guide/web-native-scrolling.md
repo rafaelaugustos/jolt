@@ -116,18 +116,25 @@ header.execution // 'scroll-timeline' in Chromium and Safari, 'scheduler' in Fir
 
 ## Under a busy main thread {#measurements}
 
-The [frame-timing benchmark](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/results/2026-12-13-native-scrolling.md) starts a move, then holds the main thread for 2 s, and reads the painted frames from the browser's screencast. Three runs per row on an Apple M4 Max with headless Chromium 156 and WebKit 27.2; the share is the part of the whole move that happened during the block.
+The [frame-timing benchmark](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/results/2026-12-14-native-scrolling.md) starts a move, then holds the main thread for 2 s, and reads the painted frames from the browser's screencast. Three runs per row on an Apple M4 Max with headless Chromium 156 and WebKit 27.2, and with real touch in Chrome 133 on an Android 16 emulator and Safari on an iOS 27.0 simulator. The share is the part of the whole move that happened during the block. The control is the current implementation: pointer gestures for the sheet and carousel, and the per-frame header (`execution: 'scheduler'`) for the header.
 
-| Move                           | Pointer gestures (control) | Native scrolling | Motion 15.0.2 | GSAP 3.15.1 |
-| ------------------------------ | -------------------------: | ---------------: | ------------: | ----------: |
-| Sheet call, Chromium           |                         0% |             100% |          100% |          0% |
-| Sheet call, WebKit             |                         0% |             100% |       98–100% |      15–16% |
-| Carousel call, Chromium        |                       100% |             100% |          100% |          0% |
-| Carousel call, WebKit          |                       100% |             100% |       99–100% |      15–16% |
-| Sheet touch fling, Chromium    |                         6% |           78–80% |          6–9% |        6–7% |
-| Carousel touch fling, Chromium |                         4% |           85–87% |            4% |          4% |
+| Move                              | Control | Native scrolling | Motion 15.0.2 | GSAP 3.15.1 |
+| --------------------------------- | ------: | ---------------: | ------------: | ----------: |
+| Sheet call, Chromium              |      0% |             100% |        97–98% |          0% |
+| Sheet call, WebKit                |    0–2% |          98–100% |          100% |       0–18% |
+| Carousel call, Chromium           |     99% |             100% |        97–98% |          0% |
+| Carousel call, WebKit             |    100% |          98–100% |          100% |       0–19% |
+| Header call, Chromium             |      0% |             100% |          100% |          0% |
+| Header call, WebKit               |      0% |             100% |       94–100% |          0% |
+| Sheet touch fling, Chromium       |   6–12% |           80–84% |            6% |          6% |
+| Carousel touch fling, Chromium    |      4% |           89–90% |            4% |        4–6% |
+| Header touch fling, Chromium      |  37–63% |           54–56% |        35–57% |         37% |
+| Sheet touch, Chrome on Android    |   0–10% |           15–51% |            0% |          0% |
+| Carousel touch, Chrome on Android |      0% |           41–64% |            0% |       0–17% |
+| Sheet touch, Safari on iOS        |      0% |            0–66% |            0% |          0% |
+| Carousel touch, Safari on iOS     |      0% |            1–69% |            0% |          0% |
 
-Every native-scrolling run had reached its stop before the block ended; the rest of a touch fling's travel happened before the block started. The pointer-gesture carousel's call uses `animate()`, which the browser also runs off the main thread, and so do Motion's calls. Drags with pointer events wait for the main thread in every library. Wheels moved the native-scrolling sheet and carousel during the block in both browsers. Touch was measured in Chromium only, and a synthesized touch that begins after a block has started waits for it, even on a plain scroller; the benchmark page lists the method, the Firefox rows and the limits.
+Every native-scrolling and scroll-timeline run in Chromium and WebKit had reached its stop before the block ended; the rest of a touch fling's travel happened before the block started. In the header touch fling, the per-frame header and GSAP moved in the block's first two frames and then stood still for about 1,975 ms while the list kept scrolling; the scroll-timeline header and Motion reached the collapsed header inside the block. The pointer-gesture carousel's call uses `animate()`, which the browser also runs off the main thread, and so do Motion's calls. Drags with pointer events wait for the main thread in every library, on the phones too. The machine was heavily loaded (load averages of 700–1,010), which makes the phone rows noisy; a share of 0% there with the move resting after the block means the move waited for it. The benchmark page lists the method, the wheel and Firefox rows, the phone runs and the limits.
 
 ## Touch on phones {#touch}
 

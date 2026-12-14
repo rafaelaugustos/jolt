@@ -116,18 +116,25 @@ header.execution // 'scroll-timeline' en Chromium y Safari, 'scheduler' en Firef
 
 ## Con el hilo principal ocupado {#measurements}
 
-El [benchmark de fotogramas](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/results/2026-12-13-native-scrolling.md) inicia un movimiento, bloquea el hilo principal 2 s y lee los fotogramas pintados con el screencast del navegador. Son tres ejecuciones por fila en un Apple M4 Max con Chromium 156 y WebKit 27.2 sin interfaz; el porcentaje es la parte del movimiento que ocurrió durante el bloqueo.
+El [benchmark de fotogramas](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/results/2026-12-14-native-scrolling.md) inicia un movimiento, bloquea el hilo principal 2 s y lee los fotogramas pintados con el screencast del navegador. Son tres ejecuciones por fila en un Apple M4 Max con Chromium 156 y WebKit 27.2 sin interfaz, y con toques reales en Chrome 133 de un emulador de Android 16 y en Safari de un simulador de iOS 27.0. El porcentaje es la parte del movimiento que ocurrió durante el bloqueo. El control es la implementación actual: gestos de puntero para el sheet y el carrusel, y la cabecera actualizada en cada fotograma (`execution: 'scheduler'`) para la cabecera.
 
-| Movimiento                                | Gestos de puntero (control) | Desplazamiento nativo | Motion 15.0.2 | GSAP 3.15.1 |
-| ----------------------------------------- | --------------------------: | --------------------: | ------------: | ----------: |
-| Llamada al sheet, Chromium                |                          0% |                  100% |          100% |          0% |
-| Llamada al sheet, WebKit                  |                          0% |                  100% |       98–100% |      15–16% |
-| Llamada al carrusel, Chromium             |                        100% |                  100% |          100% |          0% |
-| Llamada al carrusel, WebKit               |                        100% |                  100% |       99–100% |      15–16% |
-| Lanzamiento táctil del sheet, Chromium    |                          6% |                78–80% |          6–9% |        6–7% |
-| Lanzamiento táctil del carrusel, Chromium |                          4% |                85–87% |            4% |          4% |
+| Movimiento                                  | Control | Desplazamiento nativo | Motion 15.0.2 | GSAP 3.15.1 |
+| ------------------------------------------- | ------: | --------------------: | ------------: | ----------: |
+| Llamada al sheet, Chromium                  |      0% |                  100% |        97–98% |          0% |
+| Llamada al sheet, WebKit                    |    0–2% |               98–100% |          100% |       0–18% |
+| Llamada al carrusel, Chromium               |     99% |                  100% |        97–98% |          0% |
+| Llamada al carrusel, WebKit                 |    100% |               98–100% |          100% |       0–19% |
+| Llamada a la cabecera, Chromium             |      0% |                  100% |          100% |          0% |
+| Llamada a la cabecera, WebKit               |      0% |                  100% |       94–100% |          0% |
+| Lanzamiento táctil del sheet, Chromium      |   6–12% |                80–84% |            6% |          6% |
+| Lanzamiento táctil del carrusel, Chromium   |      4% |                89–90% |            4% |        4–6% |
+| Lanzamiento táctil de la cabecera, Chromium |  37–63% |                54–56% |        35–57% |         37% |
+| Toque en el sheet, Chrome en Android        |   0–10% |                15–51% |            0% |          0% |
+| Toque en el carrusel, Chrome en Android     |      0% |                41–64% |            0% |       0–17% |
+| Toque en el sheet, Safari en iOS            |      0% |                 0–66% |            0% |          0% |
+| Toque en el carrusel, Safari en iOS         |      0% |                 1–69% |            0% |          0% |
 
-Todas las ejecuciones con desplazamiento nativo llegaron a su parada antes de que terminara el bloqueo; el resto del recorrido de un lanzamiento táctil ocurrió antes de que empezara. La llamada del carrusel con gestos de puntero usa `animate()`, que el navegador también ejecuta fuera del hilo principal, igual que las llamadas de Motion. Los arrastres con eventos de puntero esperan al hilo principal en todas las bibliotecas. La rueda movió el sheet y el carrusel con desplazamiento nativo durante el bloqueo en ambos navegadores. El toque solo se midió en Chromium, y un toque sintetizado que empieza después del inicio del bloqueo lo espera, incluso en un contenedor de desplazamiento simple; la página del benchmark describe el método, los resultados de Firefox y los límites.
+Todas las ejecuciones con desplazamiento nativo y scroll timeline en Chromium y WebKit llegaron a su parada antes de que terminara el bloqueo; el resto del recorrido de un lanzamiento táctil ocurrió antes de que empezara. En el lanzamiento táctil de la cabecera, la cabecera actualizada en cada fotograma y GSAP se movieron en los dos primeros fotogramas del bloqueo y luego se quedaron quietas unos 1.975 ms mientras la lista seguía desplazándose; la cabecera con scroll timeline y Motion llegaron a la cabecera plegada dentro del bloqueo. La llamada del carrusel con gestos de puntero usa `animate()`, que el navegador también ejecuta fuera del hilo principal, igual que las llamadas de Motion. Los arrastres con eventos de puntero esperan al hilo principal en todas las bibliotecas, también en los teléfonos. La máquina estaba muy cargada (medias de carga entre 700 y 1.010), lo que hace ruidosas las filas de los teléfonos; un 0% allí, con el movimiento parando después del bloqueo, significa que el movimiento lo esperó. La página del benchmark describe el método, los resultados de rueda y de Firefox, las ejecuciones en teléfonos y los límites.
 
 ## Toque en teléfonos {#touch}
 

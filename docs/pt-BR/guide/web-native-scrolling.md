@@ -116,18 +116,25 @@ header.execution // 'scroll-timeline' no Chromium e no Safari, 'scheduler' no Fi
 
 ## Com a thread principal ocupada {#measurements}
 
-O [benchmark de quadros](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/results/2026-12-13-native-scrolling.md) inicia um movimento, bloqueia a thread principal por 2 s e lê os quadros pintados pelo screencast do navegador. São três execuções por linha em um Apple M4 Max com Chromium 156 e WebKit 27.2 sem interface; a porcentagem é a parte do movimento que aconteceu durante o bloqueio.
+O [benchmark de quadros](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/results/2026-12-14-native-scrolling.md) inicia um movimento, bloqueia a thread principal por 2 s e lê os quadros pintados pelo screencast do navegador. São três execuções por linha em um Apple M4 Max com Chromium 156 e WebKit 27.2 sem interface, e com toque real no Chrome 133 de um emulador Android 16 e no Safari de um simulador iOS 27.0. A porcentagem é a parte do movimento que aconteceu durante o bloqueio. O controle é a implementação atual: gestos de ponteiro para o sheet e o carrossel, e o cabeçalho atualizado a cada quadro (`execution: 'scheduler'`) para o cabeçalho.
 
-| Movimento                                   | Gestos de ponteiro (controle) | Rolagem nativa | Motion 15.0.2 | GSAP 3.15.1 |
-| ------------------------------------------- | ----------------------------: | -------------: | ------------: | ----------: |
-| Chamada no sheet, Chromium                  |                            0% |           100% |          100% |          0% |
-| Chamada no sheet, WebKit                    |                            0% |           100% |       98–100% |      15–16% |
-| Chamada no carrossel, Chromium              |                          100% |           100% |          100% |          0% |
-| Chamada no carrossel, WebKit                |                          100% |           100% |       99–100% |      15–16% |
-| Lançamento por toque no sheet, Chromium     |                            6% |         78–80% |          6–9% |        6–7% |
-| Lançamento por toque no carrossel, Chromium |                            4% |         85–87% |            4% |          4% |
+| Movimento                                   | Controle | Rolagem nativa | Motion 15.0.2 | GSAP 3.15.1 |
+| ------------------------------------------- | -------: | -------------: | ------------: | ----------: |
+| Chamada no sheet, Chromium                  |       0% |           100% |        97–98% |          0% |
+| Chamada no sheet, WebKit                    |     0–2% |        98–100% |          100% |       0–18% |
+| Chamada no carrossel, Chromium              |      99% |           100% |        97–98% |          0% |
+| Chamada no carrossel, WebKit                |     100% |        98–100% |          100% |       0–19% |
+| Chamada no cabeçalho, Chromium              |       0% |           100% |          100% |          0% |
+| Chamada no cabeçalho, WebKit                |       0% |           100% |       94–100% |          0% |
+| Lançamento por toque no sheet, Chromium     |    6–12% |         80–84% |            6% |          6% |
+| Lançamento por toque no carrossel, Chromium |       4% |         89–90% |            4% |        4–6% |
+| Lançamento por toque no cabeçalho, Chromium |   37–63% |         54–56% |        35–57% |         37% |
+| Toque no sheet, Chrome no Android           |    0–10% |         15–51% |            0% |          0% |
+| Toque no carrossel, Chrome no Android       |       0% |         41–64% |            0% |       0–17% |
+| Toque no sheet, Safari no iOS               |       0% |          0–66% |            0% |          0% |
+| Toque no carrossel, Safari no iOS           |       0% |          1–69% |            0% |          0% |
 
-Todas as execuções com rolagem nativa chegaram à parada antes do fim do bloqueio; o restante do percurso de um lançamento por toque aconteceu antes de o bloqueio começar. A chamada do carrossel com gestos de ponteiro usa `animate()`, que o navegador também executa fora da thread principal, assim como as chamadas do Motion. Arrastes com eventos de ponteiro esperam a thread principal em todas as bibliotecas. A roda do mouse moveu o sheet e o carrossel com rolagem nativa durante o bloqueio nos dois navegadores. O toque foi medido apenas no Chromium, e um toque sintetizado que começa depois do início do bloqueio espera por ele, mesmo em um contêiner de rolagem simples; a página do benchmark descreve o método, os resultados do Firefox e os limites.
+Todas as execuções com rolagem nativa e scroll timeline no Chromium e no WebKit chegaram à parada antes do fim do bloqueio; o restante do percurso de um lançamento por toque aconteceu antes de o bloqueio começar. No lançamento por toque do cabeçalho, o cabeçalho atualizado a cada quadro e o GSAP se moveram nos dois primeiros quadros do bloqueio e depois ficaram parados por cerca de 1.975 ms enquanto a lista continuava rolando; o cabeçalho com scroll timeline e o Motion chegaram ao cabeçalho recolhido dentro do bloqueio. A chamada do carrossel com gestos de ponteiro usa `animate()`, que o navegador também executa fora da thread principal, assim como as chamadas do Motion. Arrastes com eventos de ponteiro esperam a thread principal em todas as bibliotecas, também nos celulares. A máquina estava muito carregada (médias de carga entre 700 e 1.010), o que deixa as linhas dos celulares ruidosas; 0% ali, com o movimento parando depois do bloqueio, significa que o movimento esperou por ele. A página do benchmark descreve o método, os resultados de roda e do Firefox, as execuções nos celulares e os limites.
 
 ## Toque em celulares {#touch}
 
