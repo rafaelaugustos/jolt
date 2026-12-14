@@ -2319,6 +2319,10 @@
       "bytes": 62457,
       "sha256": "ffd2f375c9e7692ac8d168b0f4989962f544ff08e42fdb37c3875b4e6d26cb48"
     },
+    "web-hidden-host-controllers-chromium.mp4": {
+      "bytes": 193664,
+      "sha256": "c1ac226a44eab236b2e59b897b9617b786c9f5c95196c2a0226f6820f237b359"
+    },
     "web-image-surfaces-chromium.mp4": {
       "bytes": 240855,
       "sha256": "be0a58e90e3146989e5b985f2dcc143695aa54b52eee4bcd25c64d3e4c47d868"
@@ -2410,6 +2414,10 @@
     "web-native-scrolling-chromium.mp4": {
       "bytes": 268341,
       "sha256": "4a56865fa5a899f5295b9437bf9b367e8ba5b887d8a1c3aeca6383358308873f"
+    },
+    "web-native-scrolling-hidden-host-chromium.mp4": {
+      "bytes": 334804,
+      "sha256": "063c563634072cc9a8e435af86b80b27ea437e1e2aead57bb197ba14eee5d475"
     },
     "web-native-scrolling-webkit.mp4": {
       "bytes": 242191,

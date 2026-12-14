@@ -89,6 +89,8 @@ bind(scope, panel, { y: gesture.y })
 
 Use a centered image box in its direct viewport parent, normally `width:100%; height:100%; object-fit:contain`. The image receives its own transform contribution. Focal pinch, bounded pan, double tap, wheel zoom, keyboard +/−/0/arrows and Escape share the same controller. Browser page zoom remains available through its own shortcuts. Read `ready`, `error` and `state`; source loading, resize, pause and disposal belong to the controller. Optional backdrop/chrome opacity uses independent contributions. Dismissal is a guarded intent: the app/router decides navigation; obsolete cancel/complete calls return false.
 
+A photo in a hidden host, such as a closed `<dialog>` or a `display: none` tab, keeps its controller, pose and backdrop/chrome contributions. While the viewport has no size, `ready` is false, `zoomTo()` and `reset()` do nothing and an animation in progress stops where it is; the controller measures again once the viewport has a size. A photo created in a closed dialog sets itself up when the dialog opens. Removing the image or the viewport still disposes it. The published 0.1.0-rc.27 package disposes it at the next document change after its host hides ([#662](https://github.com/rafaelaugustos/jolt/issues/662)).
+
 ```ts
 const photo = zoomable(scope, image, {
   viewport,
@@ -118,6 +120,8 @@ photo.reset()
 ## Header, anchors and refresh {#header}
 
 Declare the cover, optional artwork/titles/pinned section and the actual scrolling container. Jolt owns a removable content spacer and motion contributions. The minimum height can be measured dynamically. `preserveAnchor` records a keyed visible row around synchronous or asynchronous renderer changes; a removed row falls back to its surviving position. `scrollToItem`, `scrollToTop`, remeasure and controls use the same source. Expanded/compact title visibility and focus handoff avoid two simultaneously reachable titles. Refresh is optional: one active promise, pull threshold, cancellation and retry/error. `commit` checks the request before invoking a change and before restoring its anchor. An asynchronous change must check `cancelled` before any writes it performs after awaiting. Cancellation resolves the refresh result immediately.
+
+A header in a hidden host, such as a closed `<dialog>` or a `display: none` tab, keeps its bindings and last geometry, and follows its scroll source again when the host appears. Its input is unavailable while hidden, so the next document change cancels a pull or refresh in progress. A header created in a hidden host needs an explicit `expanded`, because the cover has no measured height there. Removing the source or a surface still disposes it. The published 0.1.0-rc.27 package releases the header's bindings at the next document change after its host hides, so it stops following the scroll without being disposed ([#662](https://github.com/rafaelaugustos/jolt/issues/662)).
 
 ```ts
 const header = scrollHeader(scope, scroller, {

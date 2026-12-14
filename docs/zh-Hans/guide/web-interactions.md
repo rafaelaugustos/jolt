@@ -17,7 +17,9 @@ dialog.addEventListener('close', () => open.dispose(), { once: true })
 
 普通非模态后代若受祖先缩放、旋转或 zoom 影响，仍需坐标适配；不能将屏幕位移直接当作本地距离。Jolt 在修改 touch-action 或绑定输入前拒绝不支持的拖动空间。模态内部变换根节点仍影响几何。拖动表面的静态 transform 基线需为恒等。使用真正的 top layer modal/popover 或未变换的输入表面；z-index 不能替代此边界。
 
-关闭 dialog 会释放已无渲染框的表面。关闭后立即取消/释放是安全的，重新打开时重建输入绑定。[底部面板](./web-platforms#sheet)例外：dialog 关闭期间会保留其 panel。Jolt 不替代选择、焦点恢复、Escape、内容滚动或应用导航；失败也保留宿主行为。FLIP 和指针区域几何采用相同边界。
+关闭 dialog 会释放已无渲染框的表面。关闭后立即取消/释放是安全的，重新打开时重建输入绑定。部分控制器在 dialog 关闭或 `display: none` 容器将其隐藏期间会保留自己的表面，就像隐藏的原生视图保留其控制器一样，并在重新出现后继续工作：[底部面板](./web-platforms#sheet)、[键盘跟随](./web-platforms#keyboard)、[圆形物理](./web-platforms#physics)、[交互式路由返回](./web-parity#navigation)、[照片缩放](./web-gestures#zoom)和[滚动标题](./web-gestures#header)。移除其目标，或用 `display` 隐藏目标本身，仍会销毁它们。Jolt 不替代选择、焦点恢复、Escape、内容滚动或应用导航；失败也保留宿主行为。FLIP 和指针区域几何采用相同边界。
+
+<Clip name="web-hidden-host-controllers-chromium" :width="920" caption="macOS 上的 Chromium 156，原速，Playwright 鼠标点击与滚轮。左侧为 0.1.0-rc.27 源码，右侧为此版本。滚动页头和物理世界在打开的 dialog 中创建，随后 dialog 被关闭并重新打开。修复前，重新打开后的页头不再跟随滚动并同时显示两个标题，物理世界已被销毁：圆形回到布局位置且不响应推动。修复后，两者都继续工作。" />
 
 <Clip name="web-lifecycle-overlay-chromium" :width="900" caption="macOS arm64 上的 Chromium：真实点击在平移/旋转 card 内打开类似 Select 的模态框、拖动面板、选择 Porto、重开并用 Escape 关闭。演示 Jolt 边界，并非 Mavis 组件录制。" />
 <Clip name="bottom-sheet-ios" caption="现有英文 NativeScript 演示，iOS 26 模拟器：真实拖动/滚动衔接、内容增长、键盘和关闭。原生参考，不是浏览器几何修复。" />

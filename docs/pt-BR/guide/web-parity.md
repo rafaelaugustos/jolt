@@ -107,6 +107,8 @@ console.log(surface.snapshot().backend)
 
 `interactiveNavigation()` usa o motor de gestos existente e uma camada própria de translação. Por padrão, o gesto horizontal começa nos primeiros 32 pixels CSS da borda; o vertical usa toda a superfície. Posição e velocidade ao soltar escolhem cancelar ou sair. Uma mola parte da pose e velocidade atuais; após a saída, `commit` chama o roteador uma vez. Retornar `false`, rejeitar ou atingir o timeout traz a superfície de volta. `cancel()` reverte a saída em andamento; `back()` atende botão e teclado. O roteador precisa respeitar o sinal de cancelamento e resolver após confirmar a rota. O Jolt não desfaz uma rota já alterada, não intercepta o histórico, não implementa o retorno preditivo do sistema e não administra o foco da rota automaticamente. O descarte remove a contribuição visual e os listeners próprios.
 
+Uma página em um host oculto, como um `<dialog>` fechado ou uma aba com `display: none`, mantém seu controlador, como um Frame nativo oculto. A entrada fica indisponível enquanto oculta; uma saída ou um retorno em andamento termina onde ia terminar, então `commit` ainda roda uma vez. Remover a página ainda descarta o controlador. O pacote publicado 0.1.0-rc.27 o descarta na mudança seguinte do documento depois que o host se oculta ([#662](https://github.com/rafaelaugustos/jolt/issues/662)).
+
 ```ts
 const backGesture = interactiveNavigation(scope, page, {
   axis: 'x',

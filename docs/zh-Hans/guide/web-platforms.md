@@ -6,6 +6,8 @@
 
 `onKeyboard(scope, callback)` 与 `followKeyboard(scope, composer, { offset: 12 })` 返回可调用的清理函数，同时提供 `pause/play`、`dispose` 和 `snapshot()`。状态包含可见性、矩形、以 CSS 像素计的布局视口底部覆盖高度、后端与精度。VirtualKeyboard 使用浏览器报告的矩形；备用 VisualViewport 只在可编辑元素聚焦、没有缩放且视口减少超过 80 px 时估算。浏览器工具栏、实体键盘和浮动键盘会限制估算精度。浮动键盘可以可见但底部覆盖为零；没有几何数据时精度为 `unavailable`。
 
+host 被隐藏（例如关闭的 `<dialog>` 或 `display: none` 的标签页）时，跟随会保留其位移与绑定，并在目标重新拥有盒子时重新测量；这与隐藏的原生视图在卸载前持续跟随一致。移除目标，或用 `display` 隐藏目标本身，仍会销毁跟随。已发布的 0.1.0-rc.27 包会在 host 隐藏后的下一次文档变化时销毁跟随（[#662](https://github.com/rafaelaugustos/jolt/issues/662)）。
+
 浏览器不提供原生键盘动画曲线，因此 duration 始终为零。Jolt 不修改全局 `overlaysContent`，也不重复扣除已缩小的视口。跟随使用独立位移层；目标应与坐标轴对齐，祖先不带变换。`offset` 为非负间距。
 
 <Clip name="web-keyboard-platforms-chromium" :width="900" caption="macOS 上的 Chromium，英文界面：真实聚焦和输入报告桌面几何。这里不会打开软件键盘，不作为移动键盘跟随演示。" />
@@ -19,7 +21,7 @@
 
 `execution` 决定面板的移动方式。默认的 `'gestures'` 由脚本跟随指针。`'auto'` 在 host 只包含 panel 和 backdrop 时，于 Chromium 和 Safari 中使用浏览器的[原生滚动](./web-native-scrolling#sheet)，在 Firefox 以及包含其他子元素的 host 中保留指针手势；`'scroll'` 则要求原生滚动。`sheet.execution` 报告实际选择。手势关系和 `spring` 需要指针手势。下文的按住与松开行为及其视频使用指针手势。该选项自 **0.1.0-rc.24** 起可用。
 
-两种执行方式都会保留 host 处于隐藏状态的面板，例如在关闭的 `<dialog>` 或 `display: none` 容器中创建的面板。面板在 host 出现时完成测量；在隐藏期间或 host 出现时打开的面板会带着动画进入。使用指针手势时，host 隐藏期间的调用会立即生效，因此 `onDismiss` 不会等待 host 出现；打开的面板在 host 隐藏后再次出现时保持原来的停靠点。请隐藏 host 或其祖先元素，而不是 panel 本身。移除 panel 或 host 仍会销毁面板，隐藏 host 中的其他动画表面仍会被[释放](./web-interactions#overlays)。在 0.1.0-rc.25 之前，隐藏 host 中使用指针手势的面板会在文档下一次变化时被销毁（[#655](https://github.com/rafaelaugustos/jolt/issues/655)）。
+两种执行方式都会保留 host 处于隐藏状态的面板，例如在关闭的 `<dialog>` 或 `display: none` 容器中创建的面板。面板在 host 出现时完成测量；在隐藏期间或 host 出现时打开的面板会带着动画进入。两种执行方式下，host 隐藏期间的调用都会立即生效，因此 `onDismiss` 不会等待 host 出现；打开的面板在 host 隐藏后再次出现时保持原来的停靠点。使用[原生滚动](./web-native-scrolling#sheet)时，host 出现后的第一帧就已显示该位置。请隐藏 host 或其祖先元素，而不是 panel 本身。移除 panel 或 host 仍会销毁面板。隐藏 host 中的其他动画表面会被[释放](./web-interactions#overlays)，除非其控制器保留它们。在 0.1.0-rc.25 之前，隐藏 host 中使用指针手势的面板会在文档下一次变化时被销毁（[#655](https://github.com/rafaelaugustos/jolt/issues/655)）。
 
 面板返回吸附位置时，按住可以让它停在当前位置，松开后继续归位。在此期间双击子图像可以放大照片。移动超过拖动阈值时，面板从当前显示位置开始跟随指针。
 
@@ -58,7 +60,7 @@
 
 TypeScript 内核与真实 C/iOS、Java/Android 内核比较 52 个场景。固定积分频率为 240 Hz，每渲染帧最多补偿 24 步；超出时间记录在 `snapshot().droppedMs`。Web 物理在主线程执行，不承诺原生性能。支持直接拖动、指针弹簧、固定 attachment 或 1–8 个 snap 点；attachment 与 snap 互斥。最多 32 条物体间弹簧，每个物体最多连接四条，弹簧端点不能使用 snap。
 
-`impulse`、`attach`、`spring`、`snapTo`、`reset`、`pause/play` 和 `snapshot` 控制物理世界。可选线条仅为装饰。弹簧拖动释放时保留已积分的物体动量；取消释放指针所有权。尺寸变化按比例调整位置并清零速度，边界无效时暂停至恢复。减少动态效果默认暂停，可显式设置 `'continue'`。静止世界不请求帧。dispose 释放线条、输入、绑定与所控制的定位样式。
+`impulse`、`attach`、`spring`、`snapTo`、`reset`、`pause/play` 和 `snapshot` 控制物理世界。可选线条仅为装饰。弹簧拖动释放时保留已积分的物体动量；取消释放指针所有权。尺寸变化按比例调整位置并清零速度，边界无效时暂停至恢复。host 被隐藏（例如关闭的 `<dialog>` 或 `display: none` 的标签页）时，物理世界、物体及其绑定都会保留：世界像边界无效时一样暂停，host 恢复尺寸后从相同位置继续。请在有尺寸的 host 中创建世界；隐藏的 host 没有边界，因此创建会抛出错误，与原生一致。移除 host 或某个物体仍会销毁世界。已发布的 0.1.0-rc.27 包会在 host 隐藏后的下一次文档变化时销毁世界（[#662](https://github.com/rafaelaugustos/jolt/issues/662)）。减少动态效果默认暂停，可显式设置 `'continue'`。静止世界不请求帧。dispose 释放线条、输入、绑定与所控制的定位样式。
 
 <Clip name="web-physics-platforms-chromium" :width="900" caption="macOS 上的 Chromium，英文界面：真实点击、键盘和手势展示 Web 行为，原始速度；不代表实体设备性能。" />
 <Clip name="circle-physics-ios" caption="iOS 模拟器，英文原生演示：已复核的现有参考视频，真实交互和动画，原始速度；不是实体设备录制。" />

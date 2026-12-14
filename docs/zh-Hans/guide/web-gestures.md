@@ -89,6 +89,8 @@ bind(scope, panel, { y: gesture.y })
 
 图片盒应在直接视口父元素内居中，通常使用 `width:100%; height:100%; object-fit:contain`。图片拥有独立 transform 贡献。焦点缩放、有界平移、双击、滚轮以及 +/−/0/方向键和 Escape 共享控制器；页面缩放快捷键仍由浏览器处理。ready/error/state 描述加载、几何与状态。可选 backdrop/chrome 使用独立透明度贡献。关闭是受保护的意图：应用决定导航，过时的 cancel/complete 返回 false。
 
+隐藏 host（例如关闭的 `<dialog>` 或 `display: none` 的标签页）中的照片会保留控制器、姿态以及 backdrop/chrome 贡献。视口没有尺寸时，`ready` 为 false，`zoomTo()` 和 `reset()` 不起作用，进行中的动画停在当前位置；视口恢复尺寸后控制器会重新测量。在关闭的 dialog 中创建的照片会在 dialog 打开时完成设置。移除图片或视口仍会销毁它。已发布的 0.1.0-rc.27 包会在 host 隐藏后的下一次文档变化时销毁它（[#662](https://github.com/rafaelaugustos/jolt/issues/662)）。
+
 ```ts
 const photo = zoomable(scope, image, {
   viewport,
@@ -118,6 +120,8 @@ photo.reset()
 ## 页头、锚点与刷新 {#header}
 
 声明封面、可选图片/标题/固定分区及真实滚动容器。Jolt 管理可移除占位和动画贡献，最小高度可动态测量。preserveAnchor 在同步或异步渲染变更前记录可见行的键；行被移除时使用存续位置。scrollToItem/scrollToTop/remeasure 与控制接口使用同一滚动源。展开与紧凑标题协调可见性和焦点。可选刷新具有单一活动 promise、阈值、取消与失败重试。commit 在调用变更和恢复锚点前检查请求；异步变更在 await 后写入前也应检查 cancelled。取消会立即结束刷新结果。
+
+隐藏 host（例如关闭的 `<dialog>` 或 `display: none` 的标签页）中的页头会保留绑定和最后的几何，并在 host 出现后继续跟随滚动源。隐藏期间输入不可用，因此下一次文档变化会取消进行中的下拉或刷新。在隐藏 host 中创建页头需要显式提供 `expanded`，因为那里的封面没有可测量的高度。移除滚动源或某个表面仍会销毁它。已发布的 0.1.0-rc.27 包会在 host 隐藏后的下一次文档变化时释放页头的绑定，使其不再跟随滚动但也未被销毁（[#662](https://github.com/rafaelaugustos/jolt/issues/662)）。
 
 ```ts
 const header = scrollHeader(scope, scroller, {
