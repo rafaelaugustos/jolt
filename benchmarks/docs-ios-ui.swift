@@ -489,6 +489,69 @@ final class DocsTests: XCTestCase {
             Thread.sleep(forTimeInterval: 1.6)
         }
     }
+    func testControlledGraphs() throws {
+        languageLaunch("en", "controlled-counters", ["--showcase-example=controlled-graphs"])
+        func frame(_ id: String) -> CGRect {
+            let element = app.descendants(matching: .any)[id].firstMatch
+            XCTAssertTrue(element.waitForExistence(timeout: 20), app.debugDescription)
+            return element.frame
+        }
+        func at(_ id: String, _ fx: CGFloat = 0.5, _ fy: CGFloat = 0.5) -> CGPoint {
+            let box = frame(id)
+            return CGPoint(x: box.minX + box.width * fx, y: box.minY + box.height * fy)
+        }
+        func status() -> String { app.staticTexts["controlled-status"].label }
+        let width = frame("controlled-pager").width
+        try record("controlled-graphs-ios") {
+            tap("controlled-next", wait: 1.0)
+            tap("controlled-next", wait: 1.2)
+            XCTAssertEqual(status(), "July")
+            XCTAssertNil(JoltScrollContact(at("controlled-pager", 0.8, 0.3), CGPoint(x: -width * 0.6, y: 0), .zero, 0.2))
+            Thread.sleep(forTimeInterval: 1.2)
+            XCTAssertEqual(status(), "August")
+            tap("controlled-previous", wait: 1.2)
+            tap("controlled-reject", wait: 0.6)
+            XCTAssertNil(JoltScrollContact(at("controlled-pager", 0.8, 0.3), CGPoint(x: -width * 0.6, y: 0), .zero, 0.2))
+            Thread.sleep(forTimeInterval: 1.4)
+            XCTAssertEqual(status(), "Kept July")
+            tap("controlled-reject", wait: 0.6)
+            XCTAssertNil(JoltScrollContact(at("controlled-details-July"), CGPoint(x: -width * 0.6, y: 0), .zero, 0.2))
+            Thread.sleep(forTimeInterval: 1.2)
+            XCTAssertEqual(status(), "August")
+            tap("controlled-details-August", wait: 1.0)
+            XCTAssertEqual(status(), "Opened August")
+            XCTAssertNil(JoltScrollContact(at("controlled-chip"), CGPoint(x: 0, y: 46), .zero, 0.2))
+            Thread.sleep(forTimeInterval: 1.0)
+            XCTAssertEqual(status(), "Opened August")
+            XCTAssertNil(JoltPinchTurn(at("controlled-frame"), 40, 2, 80, 1.2))
+            Thread.sleep(forTimeInterval: 1.6)
+            XCTAssertNil(JoltScrollContact(at("controlled-frame", 0.3, 0.4), CGPoint(x: 70, y: 30), .zero, 0.3))
+            Thread.sleep(forTimeInterval: 1.2)
+            XCTAssertNil(JoltPinchTurn(at("controlled-frame"), 80, 0.5, -80, 1.2))
+            Thread.sleep(forTimeInterval: 1.6)
+            XCTAssertNil(JoltNativeTap(at("controlled-compare", 0.25)))
+            Thread.sleep(forTimeInterval: 1.0)
+            XCTAssertNil(JoltScrollContact(at("controlled-compare", 0.3), CGPoint(x: width * 0.45, y: 0), .zero, 0.3))
+            Thread.sleep(forTimeInterval: 1.2)
+        }
+        print("JOLT_CONTROLLED", app.staticTexts["controlled-counters"].label, "|", status())
+    }
+    func testControlledGraphsAccessibility() throws {
+        languageLaunch("en", "controlled-counters", ["--showcase-example=controlled-graphs"])
+        let tabs = app.descendants(matching: .any)["controlled-tabs"].firstMatch
+        XCTAssertTrue(tabs.waitForExistence(timeout: 20), app.debugDescription)
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertEqual(tabs.label, "Month")
+        XCTAssertEqual(tabs.value as? String, "May")
+        XCTAssertTrue(app.buttons["controlled-details-May"].exists, app.debugDescription)
+        tap("controlled-next", wait: 1.6)
+        XCTAssertEqual(tabs.value as? String, "June")
+        let pager = app.descendants(matching: .any)["controlled-pager"].firstMatch.frame
+        XCTAssertNil(JoltScrollContact(CGPoint(x: pager.minX + pager.width * 0.85, y: pager.minY + pager.height * 0.3), CGPoint(x: -pager.width * 0.6, y: 0), .zero, 0.2))
+        Thread.sleep(forTimeInterval: 1.6)
+        XCTAssertEqual(tabs.value as? String, "July")
+        print("JOLT_CONTROLLED_A11Y", tabs.value as? String ?? "", "|", app.staticTexts["controlled-status"].label, "|", app.staticTexts["controlled-counters"].label)
+    }
     func testBottomSheetSafeArea() throws {
         launch(["--bottom-sheet", "--sheet-safe-area"], "Open stays")
         try record("bottom-sheet-safe-area-ios") {
@@ -3354,6 +3417,21 @@ final class DocsTests: XCTestCase {
             tap("Snapshot", wait: 0.3)
             tap("Remove video", wait: 1)
             tap("Stop", wait: 0.6)
+        }
+    }
+
+    /// Record `before` with a demo built without the touch-down lead, then `after` with it.
+    func testDragStartBefore() throws { try dragStart("before", "Before: from pan recognition") }
+    func testDragStartAfter() throws { try dragStart("after", "After: from touch-down") }
+    func dragStart(_ name: String, _ label: String) throws {
+        launch(["--drag-start=" + label], "Drag start card")
+        let card = app.descendants(matching: .any)["Drag start card"].firstMatch
+        let center = card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        try record("drag-start-" + name + "-ios") {
+            for offset in [CGVector(dx: 100, dy: 0), CGVector(dx: -90, dy: -130)] {
+                center.press(forDuration: 0.3, thenDragTo: center.withOffset(offset), withVelocity: XCUIGestureVelocity(60), thenHoldForDuration: 1)
+                Thread.sleep(forTimeInterval: 1.5)
+            }
         }
     }
 

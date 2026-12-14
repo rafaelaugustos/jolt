@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "parameters": { "width": null, "height": null },
+  "interactions": {
+    "cropper": {
+      "inputs": {
+        "pan": { "kind": "pan", "target": "frame", "axis": "both" },
+        "pinch": { "kind": "pinch", "target": "frame" },
+        "turn": { "kind": "rotate", "target": "frame" }
+      },
+      "values": {
+        "x": {
+          "kind": "drag",
+          "input": "pan",
+          "axis": "x",
+          "bounds": [
+            { "param": "width", "scale": -0.5 },
+            { "param": "width", "scale": 0.5 }
+          ],
+          "rubberband": 0.4,
+          "release": { "spring": "smooth" }
+        },
+        "y": {
+          "kind": "drag",
+          "input": "pan",
+          "axis": "y",
+          "bounds": [
+            { "param": "height", "scale": -0.5 },
+            { "param": "height", "scale": 0.5 }
+          ],
+          "rubberband": 0.4,
+          "release": { "spring": "smooth" }
+        },
+        "scale": {
+          "kind": "drag",
+          "input": "pinch",
+          "bounds": [1, 4],
+          "rubberband": 0.3,
+          "release": { "spring": "smooth" }
+        },
+        "angle": {
+          "kind": "drag",
+          "input": "turn",
+          "release": { "snap": [-180, -90, 0, 90, 180], "spring": "smooth" }
+        },
+        "touching": { "kind": "spring", "follow": "pan.active", "spring": "snappy" },
+        "dotX": {
+          "kind": "program",
+          "inputs": ["pan.pointerX"],
+          "program": [
+            { "op": "input", "a": 0 },
+            { "op": "constant", "value": -10 },
+            { "op": "add", "a": 0, "b": 1 }
+          ]
+        },
+        "dotY": {
+          "kind": "program",
+          "inputs": ["pan.pointerY"],
+          "program": [
+            { "op": "input", "a": 0 },
+            { "op": "constant", "value": -10 },
+            { "op": "add", "a": 0, "b": 1 }
+          ]
+        }
+      },
+      "bindings": [
+        { "target": "photo", "property": "x", "value": "x" },
+        { "target": "photo", "property": "y", "value": "y" },
+        { "target": "photo", "property": "scale", "value": "scale" },
+        { "target": "photo", "property": "rotate", "value": "angle" },
+        { "target": "dot", "property": "x", "value": "dotX" },
+        { "target": "dot", "property": "y", "value": "dotY" },
+        { "target": "dot", "property": "opacity", "value": "touching" }
+      ],
+      "events": {
+        "zoomed": { "value": "scale", "on": "settle" },
+        "turned": { "value": "angle", "on": "release" }
+      }
+    }
+  }
+}

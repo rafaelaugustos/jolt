@@ -27,6 +27,8 @@ export interface WebPlan {
   /** The same motion under `prefers-reduced-motion: reduce`. */
   reduced: CapturedEffect[]
   stagger?: StaggerSpacing
+  /** When one element's motion looks done, with and without reduced motion. */
+  arrival?: [number, number]
 }
 
 const builtins = new Map<string, Preset>(Object.entries(presets) as [string, Preset][])
@@ -75,11 +77,12 @@ function recorder() {
 export function describeWebMotion(
   animation: string | Record<string, Literal>,
   options?: Record<string, Literal> | string,
+  custom?: ReadonlyMap<string, Preset>,
 ): MotionDescription {
   const motion = compile(
     animation as Keyframes | string,
     options as AnimateOptions | SpringName | undefined,
-    builtins,
+    custom ? new Map([...builtins, ...custom]) : builtins,
   )
   for (const [property, value] of Object.entries(motion.keyframes)) {
     const frames = Array.isArray(value) ? [...value] : [null, value]
@@ -100,6 +103,7 @@ const identity =
 export function captureEffects(
   motion: MotionDescription,
   reduced = false,
+  timing?: { arrival: number },
 ): CapturedEffect[] {
   const { element, document, recorded, style } = recorder()
   const player = createPlayer(document)
@@ -107,12 +111,13 @@ export function captureEffects(
   // Under reduced motion a transform that waits holds its first frame until it jumps, so
   // every effect starts a millisecond late to be recorded rather than written at once.
   const lead = reduced ? 1 : 0
-  player.play(
+  const run = player.play(
     [element as unknown as HTMLElement],
     single,
     { reduced, delay: lead },
     () => {},
   )
+  if (timing) timing.arrival = Math.max(0, run.arrival - lead)
   const effects: CapturedEffect[] = recorded.map(({ keyframes, options }) => {
     const group = Object.keys(keyframes[0]!).find(
       (key) => key !== 'offset' && key !== 'easing',
@@ -155,12 +160,16 @@ export function captureEffects(
 export function planWebMotion(
   animation: string | Record<string, Literal>,
   options?: Record<string, Literal> | string,
+  extra: { presets?: ReadonlyMap<string, Preset>; arrival?: boolean } = {},
 ): WebPlan {
-  const motion = describeWebMotion(animation, options)
+  const motion = describeWebMotion(animation, options, extra.presets)
+  const normal = { arrival: 0 }
+  const reduced = { arrival: 0 }
   const plan: WebPlan = {
-    effects: captureEffects(motion),
-    reduced: captureEffects(motion, true),
+    effects: captureEffects(motion, false, normal),
+    reduced: captureEffects(motion, true, reduced),
   }
+  if (extra.arrival) plan.arrival = [normal.arrival, reduced.arrival]
   const stagger = motion.stagger as
     number | { each: number; from?: StaggerSpacing['from'] }
   if (stagger !== undefined)

@@ -121,6 +121,8 @@ photo.reset()
 
 声明封面、可选图片/标题/固定分区及真实滚动容器。Jolt 管理可移除占位和动画贡献，最小高度可动态测量。preserveAnchor 在同步或异步渲染变更前记录可见行的键；行被移除时使用存续位置。scrollToItem/scrollToTop/remeasure 与控制接口使用同一滚动源。展开与紧凑标题协调可见性和焦点。可选刷新具有单一活动 promise、阈值、取消与失败重试。commit 在调用变更和恢复锚点前检查请求；异步变更在 await 后写入前也应检查 cancelled。取消会立即结束刷新结果。
 
+在 0.1.0-rc.27 之后的版本中，只要浏览器支持滚动时间线，折叠、视差和标题淡入淡出就在滚动时间线上运行，因此主线程繁忙时仍跟随列表。`execution: 'scheduler'` 保留逐帧实现，`header.execution` 报告 `'scroll-timeline'` 或 `'scheduler'`。设置 `onRefresh` 时，列表会获得 `overscroll-behavior-y: none`。参见[原生滚动](./web-native-scrolling#headers)。
+
 隐藏 host（例如关闭的 `<dialog>` 或 `display: none` 的标签页）中的页头会保留绑定和最后的几何，并在 host 出现后继续跟随滚动源。隐藏期间输入不可用，因此下一次文档变化会取消进行中的下拉或刷新。在隐藏 host 中创建页头需要显式提供 `expanded`，因为那里的封面没有可测量的高度。移除滚动源或某个表面仍会销毁它。已发布的 0.1.0-rc.27 包会在 host 隐藏后的下一次文档变化时释放页头的绑定，使其不再跟随滚动但也未被销毁（[#662](https://github.com/rafaelaugustos/jolt/issues/662)）。
 
 ```ts

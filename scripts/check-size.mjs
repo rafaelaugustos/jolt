@@ -29,6 +29,7 @@ const external = [
   '@angular/*',
   'nativescript-vue',
   'react',
+  'react/*',
   'react-dom',
   'rxjs',
   'solid-js',
@@ -41,7 +42,14 @@ const external = [
 const self = {
   name: 'jolt-exports',
   setup(build) {
-    build.onResolve({ filter: /^@rafaelaugusto\/jolt(\/.*)?$/ }, ({ path }) => {
+    // A chunk loaded later, such as a fallback, is not part of the initial size.
+    build.onResolve({ filter: /^\./ }, ({ path, kind, importer }) =>
+      kind === 'dynamic-import' && importer.startsWith(join(root, 'dist'))
+        ? { path, external: true }
+        : undefined,
+    )
+    build.onResolve({ filter: /^@rafaelaugusto\/jolt(\/.*)?$/ }, ({ path, kind }) => {
+      if (kind === 'dynamic-import') return { path, external: true }
       const key = '.' + path.slice('@rafaelaugusto/jolt'.length)
       const target = manifest.exports[key]?.default
       if (!target) return { errors: [{ text: `${path} is not a package export` }] }
@@ -50,9 +58,16 @@ const self = {
   },
 }
 
-async function measure(contents, resolveDir, plugins = [self], platform = {}) {
+async function measure(
+  contents,
+  resolveDir,
+  plugins = [self],
+  platform = {},
+  loader = 'js',
+) {
   const result = await build({
-    stdin: { contents, resolveDir, loader: 'js' },
+    stdin: { contents, resolveDir, loader },
+    jsx: 'automatic',
     bundle: true,
     write: false,
     minify: true,
@@ -144,9 +159,13 @@ function entries() {
 
 function scenarios(directory) {
   return readdirSync(directory)
-    .filter((file) => file.endsWith('.js'))
+    .filter((file) => /\.jsx?$/.test(file))
     .sort()
-    .map((file) => ({ name: file.slice(0, -3), path: join(directory, file) }))
+    .map((file) => ({
+      name: file.replace(/\.jsx?$/, ''),
+      path: join(directory, file),
+      loader: file.endsWith('.jsx') ? 'jsx' : 'js',
+    }))
 }
 
 async function collect() {
@@ -158,13 +177,14 @@ async function collect() {
       `export * from ${JSON.stringify(entry.path)}`,
       root,
     )
-  const { compileCallSites } = await import(join(root, 'dist/compiler/calls.js'))
+  const { compileModule } = await import(join(root, 'dist/compiler/module.js'))
   for (const fixture of scenarios(fixtures))
     results.fixtures[fixture.name] = await measure(
-      compiled(fixture, compileCallSites),
+      await compiled(fixture, compileModule),
       fixtures,
       [self],
       platformOf(fixture.name),
+      fixture.loader,
     )
   const { sizes, leaks } = await chunks()
   results.chunks = sizes
@@ -172,13 +192,17 @@ async function collect() {
   return results
 }
 
-// A web-compiled fixture is measured as the Jolt build plugins leave it.
-function compiled(fixture, compileCallSites) {
+// A web-compiled fixture is measured as the Jolt build plugins leave it, with the CSS
+// they generate counted as part of its size.
+async function compiled(fixture, compileModule) {
   const source = readFileSync(fixture.path, 'utf8')
   if (!fixture.name.startsWith('web-compiled-')) return source
-  const result = compileCallSites(source, fixture.path)
-  if (!result?.compiled) throw new Error(`${fixture.name} has no compiled calls.`)
-  return result.code
+  const result = await compileModule(source, fixture.path, { cssImport: () => '' })
+  if (!result?.compiled) throw new Error(`${fixture.name} has no compiled motion.`)
+  if (result.warnings.length) throw new Error(result.warnings.join('\n'))
+  return result.css
+    ? `${result.code}\nexport const css = ${JSON.stringify(result.css)}\n`
+    : result.code
 }
 
 // NativeScript bundlers define __ANDROID__; a fixture named for a platform is measured as its build.

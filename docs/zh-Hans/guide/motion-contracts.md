@@ -6,7 +6,7 @@
 
 在控制器挂载且空闲时、接触开始前创建 `gestureRelations()`。`waitFor` 让 `gesture` 等待 `other` 失败；`simultaneous` 允许两者同时识别；`block` 在阻止方仍处于可能状态时允许目标开始，但在阻止方识别成功时取消目标。被阻止的接触不能重新启动。因此，轮播开始移动时可以取消 press 反馈。
 
-`gestures`、`drag`、`zoomable`、`bottomSheet`、`reorder` 及 `press` 返回的函数提供端点。默认类型为 `pan`，但 `reorder` 为 `longPress`，`press` 为 `tap`。通过 `kind`/`otherKind` 选择已启用的 `pan`、`pinch`、`rotate`、`tap` 或 `longPress`。sheet 协调其内部 pan；zoomable 协调 pan/pinch/tap。当 `dismiss:false` 且照片处于最小缩放比例时，其 pan 失败，让正在等待的 sheet 移动。
+`gestures`、`drag`、`zoomable`、`bottomSheet`、`reorder`、`press` 返回的函数，以及[交互图](./interaction-graphs#relations)或其 `input(name)` 提供端点。默认类型为 `pan`，但 `reorder` 为 `longPress`，`press` 为 `tap`。通过 `kind`/`otherKind` 选择已启用的 `pan`、`pinch`、`rotate`、`tap` 或 `longPress`。sheet 协调其内部 pan；zoomable 协调 pan/pinch/tap。当 `dismiss:false` 且照片处于最小缩放比例时，其 pan 失败，让正在等待的 sheet 移动。
 
 ```ts
 import { gestureRelations } from '@rafaelaugusto/jolt/web'

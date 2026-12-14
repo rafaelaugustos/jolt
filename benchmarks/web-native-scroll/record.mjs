@@ -10,8 +10,10 @@ import { resolve } from 'node:path'
 const output = resolve(process.argv[2] ?? 'benchmarks/web-native-scroll/captures')
 const only = process.argv.slice(3)
 mkdirSync(output, { recursive: true })
+const port = Number(process.env.JOLT_NATIVE_SCROLL_PORT ?? 4331)
 const server = spawn(process.execPath, ['benchmarks/web-native-scroll/server.mjs'], {
   stdio: ['ignore', 'pipe', 'inherit'],
+  env: { ...process.env, JOLT_NATIVE_SCROLL_PORT: String(port) },
 })
 const size = { width: 920, height: 680 }
 const records = []
@@ -27,7 +29,7 @@ async function capture(name, type, touch, first, script) {
   const page = await context.newPage(),
     errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
-  await page.goto(`http://127.0.0.1:4331/${touch ? '?touches' : ''}`)
+  await page.goto(`http://127.0.0.1:${port}/${touch ? '?touches' : ''}`)
   await page.evaluate(() => window.ready)
   const cdp = touch ? await context.newCDPSession(page) : undefined
   const center = async (selector) => {
@@ -67,8 +69,12 @@ async function capture(name, type, touch, first, script) {
     await page.mouse.move(at.x + (from.x ?? 0), at.y + (from.y ?? 0))
     await page.mouse.wheel(dx, dy)
   }
-  const boot = (mode) => page.evaluate((mode) => window.fixture.boot(mode), mode)
-  await boot(first)
+  const boot = (mode, settings = {}) =>
+    page.evaluate(
+      ([mode, settings]) => window.fixture.boot(mode, settings),
+      [mode, settings],
+    )
+  await boot(...[first].flat())
   await page.waitForTimeout(500)
   const trim = (Date.now() - opened) / 1000 - 0.3
   await script({ page, swipe, tap, drag, wheel, boot })
@@ -201,6 +207,61 @@ const scenes = {
       await page.waitForTimeout(1500)
       await page.evaluate(() => window.fixture.busy())
       await page.waitForTimeout(1200)
+    },
+  ],
+  'web-native-scrolling-header-chromium': [
+    chromium,
+    true,
+    ['header', { refresh: true }],
+    async ({ page, swipe, tap, boot }) => {
+      await swipe('.feed', 0, -150, 500)
+      await page.waitForTimeout(900)
+      await swipe('.feed', 0, -600, 1600, true)
+      await page.waitForTimeout(1500)
+      await swipe('.feed', 0, 900, 2400, true)
+      await page.waitForTimeout(1500)
+      await swipe('.feed', 0, 140, 500, false, { y: 160 })
+      await page.waitForTimeout(1300)
+      await page.evaluate(() => window.fixture.refreshed())
+      await page.waitForTimeout(1100)
+      await tap('#reverse')
+      await page.waitForTimeout(1500)
+      await tap('#action')
+      await page.waitForTimeout(1300)
+      await boot('headers')
+      await page.waitForTimeout(1000)
+      await tap('#action')
+      await page.waitForTimeout(3400)
+      await tap('#action')
+      await page.waitForTimeout(3400)
+    },
+  ],
+  'web-native-scrolling-header-webkit': [
+    webkit,
+    false,
+    ['header', { refresh: true }],
+    async ({ page, drag, wheel, boot }) => {
+      await wheel('.feed', 0, 120, { y: 200 })
+      await page.waitForTimeout(1000)
+      await wheel('.feed', 0, 500, { y: 200 })
+      await page.waitForTimeout(1200)
+      await page.locator('.entry >> nth=3').click()
+      await page.keyboard.press('Home')
+      await page.waitForTimeout(1400)
+      await drag('.feed', 0, 140, { y: 200 })
+      await page.waitForTimeout(1300)
+      await page.evaluate(() => window.fixture.refreshed())
+      await page.waitForTimeout(1100)
+      await page.locator('#reverse').click()
+      await page.waitForTimeout(1500)
+      await page.locator('#action').click()
+      await page.waitForTimeout(1300)
+      await boot('headers')
+      await page.waitForTimeout(1000)
+      await page.locator('#action').click()
+      await page.waitForTimeout(3400)
+      await page.locator('#action').click()
+      await page.waitForTimeout(3400)
     },
   ],
 }

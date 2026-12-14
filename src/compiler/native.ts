@@ -79,7 +79,10 @@ function normalize(options: unknown): Normalized {
  * speed, as tables the app registers at startup. Calls that depend on the current value,
  * a layer, a path or a color are left to the runtime.
  */
-export function nativeCurveTables(call: StaticCall): CurveTable[] {
+export function nativeCurveTables(
+  call: StaticCall,
+  custom?: ReadonlyMap<string, unknown>,
+): CurveTable[] {
   const { animation, options } = call
   const user = normalize(options)
   let keyframes: Record<string, unknown>
@@ -87,11 +90,12 @@ export function nativeCurveTables(call: StaticCall): CurveTable[] {
   let overrides: Record<string, Transition>
   let relative = user.relative
   if (typeof animation === 'string') {
-    if (!Object.hasOwn(presets, animation)) return []
-    const preset = presets[animation as keyof typeof presets] as {
-      keyframes: Record<string, unknown>
-      transition?: Record<string, unknown>
-    }
+    const preset = (
+      Object.hasOwn(presets, animation)
+        ? presets[animation as keyof typeof presets]
+        : custom?.get(animation)
+    ) as { keyframes: Record<string, unknown>; transition?: Record<string, unknown> }
+    if (!preset || typeof preset.keyframes !== 'object' || !preset.keyframes) return []
     const own = normalize(preset.transition)
     keyframes = preset.keyframes
     base = mergeTransitions(own.base, user.base)

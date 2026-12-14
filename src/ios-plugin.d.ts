@@ -168,6 +168,15 @@ declare class JoltInteractionGraph extends NSObject {
   readonly frames: number
   readonly events: number
   value(node: number): number
+  velocity(node: number): number
+  toTargetVelocityAnimated(
+    node: number,
+    target: number,
+    velocity: number,
+    animated: boolean,
+  ): boolean
+  recognizer(input: number): UIGestureRecognizer | null
+  replaceBindings(packed: string, bindings: string): void
   setReduced(reduced: boolean): void
   setEnabled(enabled: boolean): void
   cancel(): void

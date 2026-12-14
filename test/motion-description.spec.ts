@@ -308,7 +308,7 @@ describe('validation', () => {
     }
     expect(issues(graph)).toEqual([
       'interactions.loop.values.b.program: A scalar graph must be acyclic and reference existing inputs.',
-      'interactions.loop.values.c.input: Must name a pan input.',
+      'interactions.loop.values.c.input: Must name a pan, pinch or rotate input.',
       'interactions.loop.values.c.axis: Must be x or y.',
       'interactions.loop.values.a: Depends on itself.',
       'interactions.loop.bindings.0.value: Unknown value or input channel "pan.z".',

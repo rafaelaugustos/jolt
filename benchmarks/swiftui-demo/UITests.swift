@@ -636,6 +636,59 @@ final class SwiftUIAcceptance: XCTestCase {
     #endif
     return app
   }
+  @MainActor func testInteractionGraphs() {
+    let app = lab("--interaction-graphs")
+    let card = app.descendants(matching: .any)["graph-card"].firstMatch
+    XCTAssertTrue(card.waitForExistence(timeout: 10))
+    Thread.sleep(forTimeInterval: 0.6)
+    cue("start")
+    let position = {
+      let text = self.label(app, "graph-card-position")
+      guard let start = text.range(of: "Card at ") else { return -1.0 }
+      return Double(text[start.upperBound...].prefix { $0 == "-" || $0.isNumber }) ?? -1
+    }
+    XCTAssertEqual(position(), 0)
+    let track = app.descendants(matching: .any)["graph-track"].firstMatch
+    let cardWidth = Double(card.frame.width)
+    let travel = Double(track.frame.width) - cardWidth
+    XCTAssertGreaterThan(travel, 0)
+    let at = { (x: Double) in
+      track.coordinate(withNormalizedOffset: .init(dx: 0, dy: 0.5))
+        .withOffset(.init(dx: x + cardWidth / 2, dy: 0))
+    }
+    // Release between stops and check the graph's midpoint on this screen.
+    at(0).press(
+      forDuration: 0.1, thenDragTo: at(travel * 0.4), withVelocity: .slow, thenHoldForDuration: 0.1)
+    XCTAssertTrue(wait { abs(position() - travel / 2) <= 1 }, "\(position()) of \(travel)")
+    Thread.sleep(forTimeInterval: 0.5)
+    let middle = position()
+    at(middle).press(
+      forDuration: 0.05, thenDragTo: at(travel * 0.8), withVelocity: .fast, thenHoldForDuration: 0)
+    XCTAssertTrue(wait { abs(position() - travel) <= 1 }, "\(position()) of \(travel)")
+    let hold = app.descendants(matching: .any)["graph-press"].firstMatch
+    hold.press(forDuration: 1.2)
+    let row = app.descendants(matching: .any)["graph-row"].firstMatch
+    let swipe = row.coordinate(withNormalizedOffset: .init(dx: 0.3, dy: 0.5))
+    swipe.press(
+      forDuration: 0.05, thenDragTo: swipe.withOffset(.init(dx: 220, dy: 0)), withVelocity: .fast,
+      thenHoldForDuration: 0)
+    XCTAssertTrue(wait { self.label(app, "graph-status").contains("Row dismissed right") })
+    let stage = app.descendants(matching: .any)["graph-stage"].firstMatch
+    let handle = { (y: Double) in stage.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0)).withOffset(.init(dx: 0, dy: y + 15)) }
+    handle(144).press(
+      forDuration: 0.1, thenDragTo: handle(-6), withVelocity: .fast, thenHoldForDuration: 0)
+    XCTAssertTrue(wait { self.label(app, "graph-status").contains("Sheet expanded") })
+    Thread.sleep(forTimeInterval: 0.6)
+    handle(0).press(
+      forDuration: 0.05, thenDragTo: handle(240), withVelocity: .fast, thenHoldForDuration: 0)
+    XCTAssertTrue(wait { self.label(app, "graph-status").contains("Sheet dismissed") })
+    Thread.sleep(forTimeInterval: 0.8)
+    let counter = label(app, "graph-counter")
+    XCTAssertTrue(counter.contains("Swift events: 3"), counter)
+    let frames = Int(counter.components(separatedBy: "Native frames: ").last?.prefix { $0.isNumber } ?? "") ?? 0
+    XCTAssertGreaterThan(frames, 100, counter)
+    cue("stop")
+  }
   @MainActor func testInteractionExpansion() {
     let app = lab("--interaction-lab")
     let card = app.buttons["presence-card"]

@@ -29,6 +29,14 @@ Snap 接受每个启用轴的数组，或 `{ x: [...], y: [...] }`。点必须�
 
 跟踪开始时将保留现有翻译。新手势会中断所选轴的当前呈现；其他属性保持动画状态。释放期间触摸会立即停止释放。如果触摸永远不会变成平移，则视图将保持在该位置。创建前配置bounds/snap；选项被复制。布局更改后进行处置并重新创建以更改它们。
 
+## 拖动从哪里开始 {#drag-start}
+
+你抓住的点会一直留在手指下方。在 iOS 上，触摸要等 UIKit 识别出平移手势后才会成为拖动，这时手指已经移动了几个点。拖动开始时会补上此前移动的距离，因此视图在第一次移动时就追上手指，而不是一直落后。Android 和 Web 本来就从按下时开始计算，包括由[手势关系](./motion-contracts#gesture-relationships)或 Web 的 `dragFromPress` 稍后才接受的拖动。触摸何时成为拖动、释放速度和手势关系都不变。
+
+在 0.1.0-rc.27 及之前，iOS 从 UIKit 识别出平移手势的位置开始计算，因此整个拖动过程中视图都落后手指这段距离：在 iPhone 17 Pro 上慢速拖动时约 10 pt，快速起手时更多。
+
+<Clip name="drag-start-ios-simulator" :width="420" caption="iOS 27 模拟器（iPhone 17 Pro），XCTest 以 60 pt/s 慢速拖动。圆环标出手指，圆点标出抓住的位置。先按 0.1.0-rc.27 及之前的方式从平移识别处计算：圆点落后手指 10–12 pt。再从按下时计算：0 pt。这是合成触摸，不是真机上的手指。" />
+
 ## 驱动动画值 {#driving-a-motion-value}
 
 使用 `value`，手势会移动 [动画值](./motion-values#dragging) 而不是视图，因此一张纸可以驱动其后面的页面、背景以及绑定到该值的任何其他内容。轴为 `'x'` 或 `'y'`，边界和捕捉点采用值的单位：
@@ -108,7 +116,7 @@ motion.dispose() // remove listeners and cancel owned release
 
 ## 平台行为和范围 {#platform-behavior-and-scope}
 
-跟踪使用 NativeScript 的同步主线程平移回调和 JavaScript 属性写入。 iOS 在父坐标中使用 `UIPanGestureRecognizer` 平移/速度。 Android 根据最近的原始运动事件位置和时间戳窗口估计速度，避免目标移动时的反馈。释放曲线采样一次并由现有的本地关键帧驱动程序播放；释放后没有JavaScript帧循环。繁忙的 JavaScript 线程仍然会延迟手指跟踪和应用程序回调。 Android 主运行时 JavaScript 与视图动画 [原生发布播放在繁重的主线程工作下也会停止](./android-performance) 共享 UI 线程。
+跟踪使用 NativeScript 的同步主线程平移回调和 JavaScript 属性写入。 iOS 在父坐标中使用 `UIPanGestureRecognizer` 平移/速度，平移从按下时开始计算（见[拖动从哪里开始](#drag-start)）。 Android 根据最近的原始运动事件位置和时间戳窗口估计速度，避免目标移动时的反馈。释放曲线采样一次并由现有的本地关键帧驱动程序播放；释放后没有JavaScript帧循环。繁忙的 JavaScript 线程仍然会延迟手指跟踪和应用程序回调。 Android 主运行时 JavaScript 与视图动画 [原生发布播放在繁重的主线程工作下也会停止](./android-performance) 共享 UI 线程。
 
 使用未变换的父/祖先链来匹配 Android/iOS 平移坐标。此 API 不协调嵌套滚动、不执行重新排序命中测试，也不提供生产级底部面板。自 **0.1.0-rc.16** 起，拖动是 [`gestureRelations`](./motion-contracts#gesture-relationships) 的端点，可以等待、阻止另一个控制器或与其同时进行。没有关系时，NativeScript/OS 手势仲裁仍然适用：父滚动可以接管并取消拖动，并且 iOS 识别器可以同时运行。该演示将垂直面板放置在专用的非滚动屏幕上。使用 [原生手势](./gestures) 在面板与其 ScrollView 之间进行同步识别和传输。
 

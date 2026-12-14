@@ -105,6 +105,36 @@ function Card() {
 
 Consumidores de tarball validados: React 19.3.1 com Strict Mode, Angular 22.2.4 com biblioteca parcialmente compilada e hidratação real, Svelte 5.57.3 e Solid 1.9.18 com JSX cliente/servidor. TypeScript NodeNext/Bundler e Chromium/Firefox/WebKit verificam imports, hidratação, atualização, substituição, acessibilidade e destruição. Isso não comprova Next, todas as versões antigas ou todos os modos de renderização Angular.
 
+## Hover e in view
+
+Disponível no código-fonte da próxima versão. Ainda não está em um pacote publicado.
+
+```tsx
+// React
+useHover(ref, { scale: 1.05, y: -2 })
+useInView(ref, ['fadeInUp', { delay: 40 }])
+```
+
+```svelte
+<!-- Svelte; o Solid usa os mesmos nomes de diretiva -->
+<button use:hover={[{ y: -4 }, 'snappy']} use:press>Jolt</button>
+<section use:inView={'zoomIn'}>Planos</section>
+```
+
+```html
+<!-- Angular, com JoltHoverDirective e JoltInViewDirective em imports -->
+<button [joltHover]="{ scale: 1.05 }">Jolt</button>
+<section [joltInView]="'zoomIn'">Planos</section>
+```
+
+Hover recebe valores, ou `[values, transition]`, com `'snappy'` por padrão. Ele os aplica enquanto um mouse ou caneta está sobre o elemento, só onde o dispositivo informa `(hover: hover)`; toques nunca o disparam. Transforms e opacidade animam em uma layer própria, então o hover combina com uma entrada ou outra animação no elemento; cores e outras propriedades animam a partir do valor do próprio elemento e voltam a ele. O feedback de press no mesmo elemento assume as propriedades que os dois definem enquanto ele está pressionado, e o hover volta ao soltar.
+
+In view recebe o mesmo que `useAnimate`. Onde o navegador tem view timelines, o movimento acompanha o elemento de `entry 0%` até `cover 30%` do viewport, e voltar o scroll o inverte. Nos outros, ele toca uma vez, no tempo, quando um elemento que começou abaixo da dobra entra; um elemento já na tela mostra os valores finais.
+
+Os dois se comportam como o CSS que os [plugins de build](./compile#react-solid-svelte-and-angular) geram para eles, e os testes de navegador comparam os dois. São bindings Web: celulares não têm hover, e listas NativeScript usam [`viewportEnter`](./lists#viewport-enter) para movimento in-view.
+
+<Clip name="web-hover-in-view" caption="Chromium no macOS: a landing page React compilada sem o plugin, então useAnimate, useHover, usePress e useInView rodam no runtime. Hover e press no botão, depois os planos acompanham o scroll até entrar. É a mesma página da gravação compilada no guia de movimento compilado." />
+
 ## Recursos próprios e presença retida
 
 Use um setup síncrono e estável: useMotion(ref, setup) no React; [joltMotion]="setup" com JoltMotionDirective no Angular; use:motion={setup} no Svelte/Solid. Recebe (scope, element, runtime). Adote recursos pelos métodos do scope ou retorne um recurso descartável; registre limpeza de listeners em scope.add(). Desanexar destrói o grafo; reconectar recria o setup atual. Memorize setup no React com useCallback. Runtimes emprestados continuam pertencendo ao app.

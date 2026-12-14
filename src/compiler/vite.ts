@@ -1,22 +1,20 @@
-import { compileCallSites, type CallSiteOptions } from './calls.js'
-import { compileVueMotion, type VueMotionOptions } from './vue.js'
+import { compileModule, type ModuleOptions } from './module.js'
+import { hash } from './web.js'
 
-export interface JoltPluginOptions extends VueMotionOptions, CallSiteOptions {
-  /** Compile `v-motion` in single-file components to CSS. Default true. */
-  templates?: boolean
-  /** Rewrite `animate()` calls with static arguments. Default true. */
-  callSites?: boolean
-}
+export type JoltPluginOptions = Omit<ModuleOptions, 'cssImport'>
 
 interface TransformContext {
   warn(message: string): void
 }
 
-const script = /\.(?:[cm]?[jt]sx?)$/
+const prefix = 'virtual:jolt/'
+const resolved = '/__jolt/'
+const compiled = /\.(?:vue|svelte|[cm]?[jt]sx?)$/
 
 /**
- * Resolves static motion during a Vite build: `v-motion` in Vue components becomes CSS,
- * and `animate()` calls with static arguments play their embedded curves without the core.
+ * Resolves static motion during a Vite build: `v-motion` in Vue components, the React,
+ * Svelte, Solid and Angular bindings with literal values become CSS, and `animate()`
+ * calls with static arguments play their embedded curves without the core.
  *
  * ```ts
  * import { jolt } from '@rafaelaugusto/jolt/vite'
@@ -24,25 +22,33 @@ const script = /\.(?:[cm]?[jt]sx?)$/
  * ```
  */
 export function jolt(options: JoltPluginOptions = {}) {
+  const styles = new Map<string, string>()
+  const cssImport = (css: string) => {
+    const name = `${hash(css)}.css`
+    styles.set(name, css)
+    return `import ${JSON.stringify(prefix + name)}`
+  }
   return {
     name: 'jolt:compile',
     enforce: 'pre' as const,
+    resolveId(id: string) {
+      if (id.startsWith(prefix)) return resolved + id.slice(prefix.length)
+      if (id.startsWith(resolved) && styles.has(id.slice(resolved.length))) return id
+      return null
+    },
+    load(id: string) {
+      return id.startsWith(resolved)
+        ? (styles.get(id.slice(resolved.length)) ?? null)
+        : null
+    },
     async transform(this: TransformContext, code: string, id: string) {
       const [file = id, query] = id.split('?', 2)
-      if (query !== undefined || file.includes('/node_modules/')) return null
-      if (file.endsWith('.vue') && options.templates !== false) {
-        const result = await compileVueMotion(code, file, options)
-        if (!result) return null
-        for (const warning of result.warnings) this.warn(warning)
-        return result.code === code ? null : { code: result.code, map: null }
-      }
-      if (script.test(file) && options.callSites !== false) {
-        const result = compileCallSites(code, file, options)
-        if (!result) return null
-        for (const warning of result.warnings) this.warn(warning)
-        return { code: result.code, map: null }
-      }
-      return null
+      if (query !== undefined || file.includes('/node_modules/') || !compiled.test(file))
+        return null
+      const result = await compileModule(code, file, { ...options, cssImport })
+      if (!result) return null
+      for (const warning of result.warnings) this.warn(warning)
+      return result.code === code ? null : { code: result.code, map: null }
     },
   }
 }

@@ -13,6 +13,11 @@ on:
       - 'scripts/publish-nitro.mjs'
       - 'src/core/**'
       - 'src/desktop/finite.ts'
+      - 'demo/src/interaction-graphs.ts'
+      - 'platforms/ios/src/JoltInteractionCore.h'
+      - 'platforms/ios/src/JoltSpringState.h'
+      - 'platforms/android/java/org/rafaelaugusto/jolt/InteractionCore.java'
+      - 'platforms/android/java/org/rafaelaugusto/jolt/SpringState.java'
       - 'package*.json'
 
 permissions:
@@ -37,7 +42,7 @@ jobs:
       - name: Generate native bindings, check types and compile both Hermes bundles
         run: |
           for host in react vue; do
-            for example in relay kinetic-press; do
+            for example in relay kinetic-press graphs; do
               app="$RUNNER_TEMP/nitro-$host-$example"
               node benchmarks/nitro/prepare.mjs "$host" "$app" "$RUNNER_TEMP"/rafaelaugusto-jolt-nitro-*.tgz "$example"
               ./node_modules/.bin/tsc -p "$app/tsconfig.json"

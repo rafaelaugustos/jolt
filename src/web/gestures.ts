@@ -6,6 +6,7 @@ import { finite } from './value.js'
 import { assertDragSpace } from './geometry.js'
 import {
   cleanupResources,
+  gesturePointers,
   inputBlocked,
   inputChild,
   inputEvents,
@@ -198,7 +199,9 @@ export function createGestures(
       : axis === 'x'
         ? 'pan-y'
         : 'pan-x'
-  const restoreTouch = ownStyle(target, 'touch-action', touch)
+  const kinds = gesturePointers.get(options)
+  const restoreTouch =
+    kinds && !kinds.includes('touch') ? () => {} : ownStyle(target, 'touch-action', touch)
   const restoreSelect = ownStyle(target, 'user-select', 'none')
   const pointers = new Map<number, { x: number; y: number }>()
   const captures = new Map<number, () => void>()
@@ -446,6 +449,7 @@ export function createGestures(
         !allowed() ||
         e.defaultPrevented ||
         e.button !== 0 ||
+        (kinds && !kinds.includes(e.pointerType)) ||
         inputChild(e, target) ||
         pointers.has(e.pointerId)
       )

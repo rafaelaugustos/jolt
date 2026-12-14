@@ -7,13 +7,17 @@ import {
   motionBinding,
   type MotionSetup,
   pressBinding,
+  hoverBinding,
+  inViewBinding,
   type AnimateValue,
   type PressValue,
+  type HoverValue,
   type BindingOptions,
 } from '../frameworks/binding.js'
 export type {
   AnimateValue,
   PressValue,
+  HoverValue,
   BindingOptions,
   MotionSetup,
 } from '../frameworks/binding.js'
@@ -25,6 +29,12 @@ export function animate(node: HTMLElement, value?: AnimateValue) {
 export function press(node: HTMLElement, value?: PressValue) {
   return pressBinding(node, value)
 }
+export function hover(node: HTMLElement, value?: HoverValue) {
+  return hoverBinding(node, value)
+}
+export function inView(node: HTMLElement, value?: AnimateValue) {
+  return inViewBinding(node, value)
+}
 /** Create actions borrowing an application-owned runtime. */
 export function createActions(options: BindingOptions) {
   return {
@@ -33,6 +43,9 @@ export function createActions(options: BindingOptions) {
     animate: (node: HTMLElement, value?: AnimateValue) =>
       animateBinding(node, value, options),
     press: (node: HTMLElement, value?: PressValue) => pressBinding(node, value, options),
+    hover: (node: HTMLElement, value?: HoverValue) => hoverBinding(node, value, options),
+    inView: (node: HTMLElement, value?: AnimateValue) =>
+      inViewBinding(node, value, options),
   }
 }
 

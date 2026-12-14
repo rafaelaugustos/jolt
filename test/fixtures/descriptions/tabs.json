@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "parameters": { "width": null, "tabWidth": null },
+  "interactions": {
+    "tabs": {
+      "inputs": { "swipe": { "kind": "pan", "target": "pager", "axis": "x" } },
+      "values": {
+        "x": {
+          "kind": "drag",
+          "input": "swipe",
+          "axis": "x",
+          "bounds": [{ "param": "width", "scale": -3 }, 0],
+          "rubberband": 0.35,
+          "release": {
+            "snap": [
+              0,
+              { "param": "width", "scale": -1 },
+              { "param": "width", "scale": -2 },
+              { "param": "width", "scale": -3 }
+            ],
+            "friction": 0.995,
+            "spring": "snappy"
+          }
+        }
+      },
+      "bindings": [
+        { "target": "track", "property": "x", "value": "x" },
+        {
+          "target": "indicator",
+          "property": "x",
+          "value": "x",
+          "map": {
+            "input": [{ "param": "width", "scale": -3 }, 0],
+            "output": [{ "param": "tabWidth", "scale": 3 }, 0],
+            "clamp": false
+          }
+        }
+      ],
+      "events": {
+        "change": { "value": "x", "on": "release" },
+        "settle": { "value": "x", "on": "settle" }
+      }
+    }
+  }
+}

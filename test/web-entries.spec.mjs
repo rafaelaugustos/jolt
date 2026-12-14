@@ -46,6 +46,11 @@ describe('Web feature entries', () => {
   })
 
   const engine = /^src\/web\/(runtime|engine|value-system|features\/values)\.ts$/
+  it('keeps the shared framework bindings on the core, including hover and press', async () => {
+    const modules = await bundled("export * from './src/web/frameworks/binding.ts'", true)
+    expect(modules.filter((name) => engine.test(name))).toEqual([])
+  })
+
   it.each([
     ['press', 'press', 'press(motion, document.body)'],
     [

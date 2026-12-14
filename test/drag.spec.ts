@@ -1,4 +1,8 @@
-import { Application, type PanGestureEventData } from '@nativescript/core'
+import {
+  Application,
+  type PanGestureEventData,
+  type TouchGestureEventData,
+} from '@nativescript/core'
 import { describe, expect, it, vi } from 'vitest'
 import { animate, configure, drag, motionScope, type DragRelease } from '../src/index.js'
 import { DragInput } from '../src/drag-input.js'
@@ -485,6 +489,85 @@ describe('native pan input', () => {
       cancelled: false,
     })
     expect(velocityInView).toHaveBeenCalledWith(view.parent.nativeViewProtected)
+  })
+  it('counts an iOS drag from touch-down, keeping native velocity', () => {
+    const view = createView()
+    view.parent = createView()
+    const parent = view.parent.nativeViewProtected
+    const input = new DragInput()
+    const down = (x: number, y: number) =>
+      ({
+        action: 'down',
+        ios: {
+          touches: {
+            anyObject: () => ({
+              locationInView: (target: unknown) =>
+                target === parent ? { x, y } : { x: NaN, y: NaN },
+            }),
+          },
+        },
+      }) as unknown as TouchGestureEventData
+    const event = (state: number, moved: number, recognized: number) =>
+      ({
+        state,
+        ios: {
+          translationInView: () => ({ x: moved, y: moved / 2 }),
+          locationInView: () => ({ x: 100 + recognized + moved, y: 50 + moved / 2 }),
+          velocityInView: () => ({ x: 640, y: 320 }),
+          numberOfTouches: state === 3 ? 0 : 1,
+        },
+      }) as unknown as PanGestureEventData
+    input.touch(down(100, 50), view)
+    expect(input.read(event(1, 0, 12), view)).toMatchObject({ x: 12, y: 0 })
+    expect(input.read(event(2, 30, 12), view)).toMatchObject({
+      x: 42,
+      y: 15,
+      velocityX: 640,
+      velocityY: 320,
+    })
+    expect(input.read(event(3, 50, 12), view)).toMatchObject({ x: 62, velocityX: 640 })
+    input.touch(down(NaN, 50), view)
+    input.reset()
+    expect(input.read(event(1, 0, 12), view)).toMatchObject({ x: 0, y: 0 })
+  })
+  it('places the grabbed point under the finger from the start of an iOS drag', () => {
+    const view = createView()
+    view.parent = createView()
+    const released = vi.fn(),
+      started = vi.fn()
+    const controller = drag(view, {
+      axis: 'x',
+      bounds: { left: 0, right: 300 },
+      snap: [0, 300],
+      onStart: started,
+      onRelease: released,
+    })
+    const ios = (moved: number) => ({
+      translationInView: () => ({ x: moved, y: 0 }),
+      locationInView: () => ({ x: 110 + moved, y: 40 }),
+      velocityInView: () => ({ x: 900, y: 0 }),
+      numberOfTouches: 1,
+    })
+    view.notify({
+      eventName: 'touch',
+      object: view,
+      action: 'down',
+      ios: {
+        touches: { anyObject: () => ({ locationInView: () => ({ x: 100, y: 40 }) }) },
+      },
+    } as unknown as TouchGestureEventData)
+    pan(view, 1, 0, 0, { ios: ios(0) })
+    expect(started.mock.calls[0]![0]).toMatchObject({ x: 0, velocityX: 0 })
+    expect(view.translateX).toBe(10)
+    pan(view, 2, 0, 0, { ios: ios(40) })
+    expect(view.translateX).toBe(50)
+    pan(view, 3, 0, 0, { ios: { ...ios(60), numberOfTouches: 0 } })
+    expect(released.mock.calls[0]![0]).toMatchObject({
+      x: 70,
+      velocityX: 900,
+      target: { x: 300 },
+    })
+    controller.dispose()
   })
   it('samples Android raw positions, including release timestamps and cancellation', () => {
     const input = new DragInput(),

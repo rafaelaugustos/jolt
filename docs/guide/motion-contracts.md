@@ -6,7 +6,7 @@
 
 Create `gestureRelations()` after mounting idle controllers and before contact. `gesture` waits for `other` with `waitFor`; `simultaneous` permits both; `block` lets the target begin while the blocker is still possible, then cancels the target if the blocker recognizes. A blocked contact cannot restart. This makes block useful for cancelling press feedback when a carousel starts moving.
 
-`gestures`, `drag`, `zoomable`, `bottomSheet`, `reorder` and the function returned by `press` expose endpoints. The default kind is `pan`, except `reorder` (`longPress`) and `press` (`tap`). Use `kind`/`otherKind` to select an enabled `pan`, `pinch`, `rotate`, `tap` or `longPress`. A sheet coordinates its internal pan; a zoomable coordinates its pan/pinch/tap. With `dismiss:false`, a photo at minimum scale fails its pan so a waiting sheet can move.
+`gestures`, `drag`, `zoomable`, `bottomSheet`, `reorder`, the function returned by `press` and an [interaction graph](./interaction-graphs#relations) or its `input(name)` expose endpoints. The default kind is `pan`, except `reorder` (`longPress`) and `press` (`tap`). Use `kind`/`otherKind` to select an enabled `pan`, `pinch`, `rotate`, `tap` or `longPress`. A sheet coordinates its internal pan; a zoomable coordinates its pan/pinch/tap. With `dismiss:false`, a photo at minimum scale fails its pan so a waiting sheet can move.
 
 ```ts
 import { gestureRelations } from '@rafaelaugusto/jolt/web'

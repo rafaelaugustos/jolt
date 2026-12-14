@@ -1,0 +1,771 @@
+{
+  "date": "2026-12-14T01:08:27-0300",
+  "device": "iOS simulator 27.0",
+  "results": [
+    {
+      "check": "the sheet runs on native scrolling",
+      "ok": true,
+      "state": {
+        "status": "scroll \u00b7 closed",
+        "changes": [],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "sheet": {
+          "execution": "scroll",
+          "height": 0,
+          "snap": null
+        },
+        "list": 0,
+        "rows": [],
+        "fades": [],
+        "rects": {
+          "#action": [[24, 113, 69, 41]],
+          "#handle": [[40, 589, 322, 60]],
+          "#list": [[40, 672, 322, 210]],
+          "#track": [],
+          ".row": [],
+          ".feed": []
+        },
+        "id": "1797221217.210"
+      }
+    },
+    {
+      "check": "a tap on Open opens the sheet at 160",
+      "ok": true,
+      "state": {
+        "status": "scroll \u00b7 160 \u00b7 program",
+        "changes": [["change", 160, "program"]],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "sheet": {
+          "execution": "scroll",
+          "height": 160,
+          "snap": 160
+        },
+        "list": 0,
+        "rows": [],
+        "fades": [],
+        "rects": {
+          "#action": [[24, 113, 69, 41]],
+          "#handle": [[40, 429, 322, 60]],
+          "#list": [[40, 512, 322, 210]],
+          "#track": [],
+          ".row": [],
+          ".feed": []
+        },
+        "id": "1797221217.210"
+      }
+    },
+    {
+      "check": "a drag on the list scrolls the list and keeps the stop",
+      "ok": true,
+      "state": {
+        "status": "scroll \u00b7 160 \u00b7 program",
+        "changes": [["change", 160, "program"]],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "sheet": {
+          "execution": "scroll",
+          "height": 160,
+          "snap": 160
+        },
+        "list": 321,
+        "rows": [],
+        "fades": [],
+        "rects": {
+          "#action": [[24, 113, 69, 41]],
+          "#handle": [[40, 429, 322, 60]],
+          "#list": [[40, 512, 322, 210]],
+          "#track": [],
+          ".row": [],
+          ".feed": []
+        },
+        "id": "1797221217.210"
+      }
+    },
+    {
+      "check": "a drag down scrolls the list back to its top",
+      "ok": true,
+      "state": {
+        "status": "scroll \u00b7 160 \u00b7 program",
+        "changes": [["change", 160, "program"]],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "sheet": {
+          "execution": "scroll",
+          "height": 160,
+          "snap": 160
+        },
+        "list": 0,
+        "rows": [],
+        "fades": [],
+        "rects": {
+          "#action": [[24, 113, 69, 41]],
+          "#handle": [[40, 429, 322, 60]],
+          "#list": [[40, 512, 322, 210]],
+          "#track": [],
+          ".row": [],
+          ".feed": []
+        },
+        "id": "1797221217.210"
+      }
+    },
+    {
+      "check": "a drag up on the handle expands the sheet to 75%",
+      "ok": true,
+      "state": {
+        "status": "scroll \u00b7 75% \u00b7 drag",
+        "changes": [
+          ["change", 160, "program"],
+          ["change", "75%", "drag"]
+        ],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "sheet": {
+          "execution": "scroll",
+          "height": 315,
+          "snap": "75%"
+        },
+        "list": 0,
+        "rows": [],
+        "fades": [],
+        "rects": {
+          "#action": [[24, 113, 69, 41]],
+          "#handle": [[40, 274, 322, 60]],
+          "#list": [[40, 357, 322, 210]],
+          "#track": [],
+          ".row": [],
+          ".feed": []
+        },
+        "id": "1797221217.210"
+      }
+    },
+    {
+      "check": "a fling down from the list top moves the sheet down",
+      "ok": true,
+      "state": {
+        "status": "scroll \u00b7 closed \u00b7 drag",
+        "changes": [
+          ["change", 160, "program"],
+          ["change", "75%", "drag"],
+          ["change", null, "drag"],
+          ["dismiss", "drag"]
+        ],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "sheet": {
+          "execution": "scroll",
+          "height": 0,
+          "snap": null
+        },
+        "list": 0,
+        "rows": [],
+        "fades": [],
+        "rects": {
+          "#action": [[24, 113, 69, 41]],
+          "#handle": [[40, 589, 322, 60]],
+          "#list": [[40, 672, 322, 210]],
+          "#track": [],
+          ".row": [],
+          ".feed": []
+        },
+        "id": "1797221217.210"
+      }
+    },
+    {
+      "check": "a tap on the backdrop dismisses the sheet",
+      "ok": true,
+      "state": {
+        "status": "scroll \u00b7 closed \u00b7 backdrop",
+        "changes": [
+          ["change", 160, "program"],
+          ["change", "75%", "drag"],
+          ["change", null, "drag"],
+          ["dismiss", "drag"],
+          ["change", 160, "program"],
+          ["change", null, "backdrop"],
+          ["dismiss", "backdrop"]
+        ],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "sheet": {
+          "execution": "scroll",
+          "height": 0,
+          "snap": null
+        },
+        "list": 0,
+        "rows": [],
+        "fades": [],
+        "rects": {
+          "#action": [[24, 113, 69, 41]],
+          "#handle": [[40, 589, 322, 60]],
+          "#list": [[40, 672, 322, 210]],
+          "#track": [],
+          ".row": [],
+          ".feed": []
+        },
+        "id": "1797221217.210"
+      }
+    },
+    {
+      "check": "a sheet without a backdrop runs on gestures",
+      "ok": true,
+      "state": {
+        "status": "",
+        "changes": [["change", "content", "program"]],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "sheet": {
+          "execution": "gestures",
+          "height": 690,
+          "snap": "content"
+        },
+        "rows": [],
+        "fades": [],
+        "rects": {
+          "#action": [[24, 113, 69, 41]],
+          "#handle": [[24, 48, 354, 60]],
+          "#list": [],
+          "#track": [],
+          ".row": [],
+          ".feed": []
+        },
+        "id": "1797221241.073"
+      }
+    },
+    {
+      "check": "a fling down on its handle dismisses it",
+      "ok": true,
+      "state": {
+        "status": "",
+        "changes": [
+          ["change", "content", "program"],
+          ["change", null, "drag"],
+          ["dismiss", "drag"]
+        ],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "sheet": {
+          "execution": "gestures",
+          "height": 0,
+          "snap": null
+        },
+        "rows": [],
+        "fades": [],
+        "rects": {
+          "#action": [[24, 113, 69, 41]],
+          "#handle": [[24, 738, 354, 60]],
+          "#list": [],
+          "#track": [],
+          ".row": [],
+          ".feed": []
+        },
+        "id": "1797221241.073"
+      }
+    },
+    {
+      "check": "the carousel runs on a scroll timeline",
+      "ok": true,
+      "state": {
+        "status": "scroll-timeline \u00b7 slide 1",
+        "changes": [],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "carousel": {
+          "execution": "scroll-timeline",
+          "index": 0
+        },
+        "rows": [],
+        "fades": [],
+        "rects": {
+          "#action": [[24, 76, 69, 41]],
+          "#handle": [],
+          "#list": [],
+          "#track": [[24, 131, 354, 420]],
+          ".row": [],
+          ".feed": []
+        },
+        "id": "1797221248.471"
+      }
+    },
+    {
+      "check": "a slow swipe past half a slide moves one slide",
+      "ok": true,
+      "state": {
+        "status": "scroll-timeline \u00b7 slide 2 \u00b7 drag",
+        "changes": [["change", 1, "drag"]],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "carousel": {
+          "execution": "scroll-timeline",
+          "index": 1
+        },
+        "rows": [],
+        "fades": [],
+        "rects": {
+          "#action": [[24, 76, 69, 41]],
+          "#handle": [],
+          "#list": [],
+          "#track": [[24, 131, 354, 420]],
+          ".row": [],
+          ".feed": []
+        },
+        "id": "1797221248.471"
+      }
+    },
+    {
+      "check": "a fling moves at least one more slide",
+      "ok": true,
+      "state": {
+        "status": "scroll-timeline \u00b7 slide 4 \u00b7 drag",
+        "changes": [
+          ["change", 1, "drag"],
+          ["change", 3, "drag"]
+        ],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "carousel": {
+          "execution": "scroll-timeline",
+          "index": 3
+        },
+        "rows": [],
+        "fades": [],
+        "rects": {
+          "#action": [[24, 76, 69, 41]],
+          "#handle": [],
+          "#list": [],
+          "#track": [[24, 131, 354, 420]],
+          ".row": [],
+          ".feed": []
+        },
+        "id": "1797221248.471"
+      }
+    },
+    {
+      "check": "a slow swipe back moves one slide back",
+      "ok": true,
+      "state": {
+        "status": "scroll-timeline \u00b7 slide 3 \u00b7 drag",
+        "changes": [
+          ["change", 1, "drag"],
+          ["change", 3, "drag"],
+          ["change", 2, "drag"]
+        ],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "carousel": {
+          "execution": "scroll-timeline",
+          "index": 2
+        },
+        "rows": [],
+        "fades": [],
+        "rects": {
+          "#action": [[24, 76, 69, 41]],
+          "#handle": [],
+          "#list": [],
+          "#track": [[24, 131, 354, 420]],
+          ".row": [],
+          ".feed": []
+        },
+        "id": "1797221248.471"
+      }
+    },
+    {
+      "check": "a slow swipe short of half a slide returns",
+      "ok": true,
+      "state": {
+        "status": "scroll-timeline \u00b7 slide 3 \u00b7 drag",
+        "changes": [
+          ["change", 1, "drag"],
+          ["change", 3, "drag"],
+          ["change", 2, "drag"]
+        ],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "carousel": {
+          "execution": "scroll-timeline",
+          "index": 2
+        },
+        "rows": [],
+        "fades": [],
+        "rects": {
+          "#action": [[24, 76, 69, 41]],
+          "#handle": [],
+          "#list": [],
+          "#track": [[24, 131, 354, 420]],
+          ".row": [],
+          ".feed": []
+        },
+        "id": "1797221248.471"
+      }
+    },
+    {
+      "check": "a vertical drag leaves the slide in place",
+      "ok": true,
+      "state": {
+        "status": "scroll-timeline \u00b7 slide 3 \u00b7 drag",
+        "changes": [
+          ["change", 1, "drag"],
+          ["change", 3, "drag"],
+          ["change", 2, "drag"]
+        ],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "carousel": {
+          "execution": "scroll-timeline",
+          "index": 2
+        },
+        "rows": [],
+        "fades": [],
+        "rects": {
+          "#action": [[24, 76, 69, 41]],
+          "#handle": [],
+          "#list": [],
+          "#track": [[24, 131, 354, 420]],
+          ".row": [],
+          ".feed": []
+        },
+        "id": "1797221248.471"
+      }
+    },
+    {
+      "check": "swipe rows run on a scroll timeline",
+      "ok": true,
+      "state": {
+        "status": "scroll-timeline \u00b7 swipe a row",
+        "changes": [],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "rows": [null, null, null, null],
+        "fades": [1, 1, 1, 1],
+        "rects": {
+          "#action": [[24, 113, 69, 41]],
+          "#handle": [],
+          "#list": [],
+          "#track": [],
+          ".row": [
+            [46, 191, 310, 62],
+            [46, 265, 310, 62],
+            [46, 339, 310, 62],
+            [46, 413, 310, 62]
+          ],
+          ".feed": []
+        },
+        "id": "1797221268.832"
+      }
+    },
+    {
+      "check": "rows at rest are fully opaque",
+      "ok": true,
+      "state": {
+        "status": "scroll-timeline \u00b7 swipe a row",
+        "changes": [],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "rows": [null, null, null, null],
+        "fades": [1, 1, 1, 1],
+        "rects": {
+          "#action": [[24, 113, 69, 41]],
+          "#handle": [],
+          "#list": [],
+          "#track": [],
+          ".row": [
+            [46, 191, 310, 62],
+            [46, 265, 310, 62],
+            [46, 339, 310, 62],
+            [46, 413, 310, 62]
+          ],
+          ".feed": []
+        },
+        "id": "1797221268.832"
+      }
+    },
+    {
+      "check": "a fling left dismisses the first row",
+      "ok": true,
+      "state": {
+        "status": "Row 1 left to the left",
+        "changes": [["dismiss", 0, "left"]],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "rows": ["left", null, null, null],
+        "fades": [0, 1, 1, 1],
+        "rects": {
+          "#action": [[24, 113, 69, 41]],
+          "#handle": [],
+          "#list": [],
+          "#track": [],
+          ".row": [
+            [-264, 191, 310, 62],
+            [46, 265, 310, 62],
+            [46, 339, 310, 62],
+            [46, 413, 310, 62]
+          ],
+          ".feed": []
+        },
+        "id": "1797221268.832"
+      }
+    },
+    {
+      "check": "a fling right dismisses the second row",
+      "ok": true,
+      "state": {
+        "status": "Row 2 left to the right",
+        "changes": [
+          ["dismiss", 0, "left"],
+          ["dismiss", 1, "right"]
+        ],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "rows": ["left", "right", null, null],
+        "fades": [0, 0, 1, 1],
+        "rects": {
+          "#action": [[24, 113, 69, 41]],
+          "#handle": [],
+          "#list": [],
+          "#track": [],
+          ".row": [
+            [-264, 191, 310, 62],
+            [356, 265, 310, 62],
+            [46, 339, 310, 62],
+            [46, 413, 310, 62]
+          ],
+          ".feed": []
+        },
+        "id": "1797221268.832"
+      }
+    },
+    {
+      "check": "a short slow swipe returns the third row",
+      "ok": true,
+      "state": {
+        "status": "Row 2 left to the right",
+        "changes": [
+          ["dismiss", 0, "left"],
+          ["dismiss", 1, "right"]
+        ],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "rows": ["left", "right", null, null],
+        "fades": [0, 0, 1, 1],
+        "rects": {
+          "#action": [[24, 113, 69, 41]],
+          "#handle": [],
+          "#list": [],
+          "#track": [],
+          ".row": [
+            [-264, 191, 310, 62],
+            [356, 265, 310, 62],
+            [46, 339, 310, 62],
+            [46, 413, 310, 62]
+          ],
+          ".feed": []
+        },
+        "id": "1797221268.832"
+      }
+    },
+    {
+      "check": "a vertical drag leaves the third row in place",
+      "ok": true,
+      "state": {
+        "status": "Row 2 left to the right",
+        "changes": [
+          ["dismiss", 0, "left"],
+          ["dismiss", 1, "right"]
+        ],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "rows": ["left", "right", null, null],
+        "fades": [0, 0, 1, 1],
+        "rects": {
+          "#action": [[24, 113, 69, 41]],
+          "#handle": [],
+          "#list": [],
+          "#track": [],
+          ".row": [
+            [-264, 191, 310, 62],
+            [356, 265, 310, 62],
+            [46, 339, 310, 62],
+            [46, 413, 310, 62]
+          ],
+          ".feed": []
+        },
+        "id": "1797221268.832"
+      }
+    },
+    {
+      "check": "the header runs on a scroll timeline",
+      "ok": true,
+      "state": {
+        "status": "scroll-timeline \u00b7 expanded",
+        "changes": [],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "rows": [],
+        "fades": [],
+        "rects": {
+          "#action": [[24, 113, 69, 41]],
+          "#handle": [],
+          "#list": [],
+          "#track": [],
+          ".row": [],
+          ".feed": [[24, 169, 354, 420]]
+        },
+        "header": {
+          "execution": "scroll-timeline",
+          "offset": 0,
+          "progress": 0,
+          "pull": 0,
+          "refreshing": false,
+          "cover": 0
+        },
+        "id": "1797221285.874"
+      }
+    },
+    {
+      "check": "a slow drag moves the cover with the list",
+      "ok": true,
+      "state": {
+        "status": "scroll-timeline \u00b7 expanded",
+        "changes": [],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "rows": [],
+        "fades": [],
+        "rects": {
+          "#action": [[24, 113, 69, 41]],
+          "#handle": [],
+          "#list": [],
+          "#track": [],
+          ".row": [],
+          ".feed": [[24, 169, 354, 420]]
+        },
+        "header": {
+          "execution": "scroll-timeline",
+          "offset": 50,
+          "progress": 0.36764705882352944,
+          "pull": 0,
+          "refreshing": false,
+          "cover": -50
+        },
+        "id": "1797221285.874"
+      }
+    },
+    {
+      "check": "a touch fling scrolls the list and collapses the header",
+      "ok": true,
+      "state": {
+        "status": "scroll-timeline \u00b7 expanded",
+        "changes": [],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "rows": [],
+        "fades": [],
+        "rects": {
+          "#action": [[24, 113, 69, 41]],
+          "#handle": [],
+          "#list": [],
+          "#track": [],
+          ".row": [],
+          ".feed": [[24, 169, 354, 420]]
+        },
+        "header": {
+          "execution": "scroll-timeline",
+          "offset": 1030,
+          "progress": 1,
+          "pull": 0,
+          "refreshing": false,
+          "cover": -136
+        },
+        "id": "1797221285.874"
+      }
+    },
+    {
+      "check": "flings down return to the top without a refresh",
+      "ok": true,
+      "state": {
+        "status": "scroll-timeline \u00b7 expanded",
+        "changes": [],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "rows": [],
+        "fades": [],
+        "rects": {
+          "#action": [[24, 113, 69, 41]],
+          "#handle": [],
+          "#list": [],
+          "#track": [],
+          ".row": [],
+          ".feed": [[24, 169, 354, 420]]
+        },
+        "header": {
+          "execution": "scroll-timeline",
+          "offset": 0,
+          "progress": 0,
+          "pull": 0,
+          "refreshing": false,
+          "cover": 0
+        },
+        "id": "1797221285.874"
+      }
+    },
+    {
+      "check": "a short pull at the top does not refresh",
+      "ok": true,
+      "state": {
+        "status": "scroll-timeline \u00b7 expanded",
+        "changes": [],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "rows": [],
+        "fades": [],
+        "rects": {
+          "#action": [[24, 113, 69, 41]],
+          "#handle": [],
+          "#list": [],
+          "#track": [],
+          ".row": [],
+          ".feed": [[24, 169, 354, 420]]
+        },
+        "header": {
+          "execution": "scroll-timeline",
+          "offset": 0,
+          "progress": 0,
+          "pull": 0,
+          "refreshing": false,
+          "cover": 0
+        },
+        "id": "1797221285.874"
+      }
+    },
+    {
+      "check": "a long pull at the top refreshes once",
+      "ok": true,
+      "state": {
+        "status": "scroll-timeline \u00b7 expanded",
+        "changes": [["refresh"]],
+        "dpr": 3,
+        "viewport": [402, 714],
+        "rows": [],
+        "fades": [],
+        "rects": {
+          "#action": [[24, 113, 69, 41]],
+          "#handle": [],
+          "#list": [],
+          "#track": [],
+          ".row": [],
+          ".feed": [[24, 169, 354, 420]]
+        },
+        "header": {
+          "execution": "scheduler",
+          "offset": 0,
+          "progress": 0,
+          "pull": 80,
+          "refreshing": true,
+          "cover": 80
+        },
+        "id": "1797221285.874"
+      }
+    }
+  ]
+}

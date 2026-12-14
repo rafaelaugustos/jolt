@@ -248,6 +248,69 @@
         background: #adc2d6;
         margin: 0 auto 8px;
       }
+      .feed-host {
+        position: relative;
+        height: 100%;
+        overflow: hidden;
+        border-radius: 18px;
+        background: #192a3b;
+      }
+      .feed {
+        height: 100%;
+        overflow: auto;
+      }
+      .entry {
+        height: 64px;
+        padding: 20px 24px;
+        border-bottom: 1px solid #ffffff14;
+        outline-offset: -4px;
+      }
+      .cover {
+        position: absolute;
+        inset: 0 0 auto;
+        height: 200px;
+        overflow: hidden;
+        pointer-events: none;
+        background: #6050ae;
+      }
+      .art {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, #f6a96b, #8d5bd6 55%, #3b7bd8);
+      }
+      .big {
+        position: absolute;
+        left: 24px;
+        bottom: 18px;
+        margin: 0;
+        font-size: 30px;
+      }
+      .small {
+        position: absolute;
+        top: 20px;
+        left: 24px;
+        font-weight: 600;
+      }
+      .tabs {
+        position: absolute;
+        inset: 200px 0 auto;
+        height: 44px;
+        padding: 10px 24px;
+        background: #22364b;
+        pointer-events: none;
+      }
+      .feed-host .label {
+        position: absolute;
+        right: 14px;
+        bottom: 12px;
+        padding: 4px 10px;
+        border-radius: 8px;
+        background: #000a;
+        font-weight: 600;
+      }
+      body.page {
+        height: 2400px;
+      }
       #clock {
         font-variant-numeric: tabular-nums;
       }

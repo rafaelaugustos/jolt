@@ -36,19 +36,24 @@ beforeAll(async () => {
 }, 60000)
 afterAll(() => rmSync(out, { recursive: true, force: true }))
 
-function compile(options, target = 'web') {
+function compile(options, target = 'web', entry = './main.js') {
   return new Promise((resolve, reject) => {
     const compiler = webpack({
       context: fixture,
       mode: 'none',
       target,
-      entry: { main: './main.js' },
+      entry: { main: entry },
       output: {
         path: join(out, 'bundle'),
         filename: 'main.cjs',
         library: { type: 'commonjs2' },
       },
-      externals: { vue: 'commonjs vue' },
+      externals: {
+        vue: 'commonjs vue',
+        react: 'commonjs react',
+        'react/jsx-runtime': 'commonjs react/jsx-runtime',
+        '@rafaelaugusto/jolt/web/react': 'commonjs @rafaelaugusto/jolt/web/react',
+      },
       // The fixture lives in this package, which marks its modules free of side effects.
       optimization: { sideEffects: false },
       resolve: {
@@ -60,6 +65,7 @@ function compile(options, target = 'web') {
       module: {
         rules: [
           { test: /\.vue$/, loader: require.resolve('vue-loader') },
+          { test: /\.jsx$/, use: [join(fixture, 'jsx-loader.cjs')] },
           { test: /\.css$/, use: [join(fixture, 'css-loader.cjs')] },
         ],
       },
@@ -102,5 +108,21 @@ describe('webpack plugin', () => {
     expect(code).toContain('@keyframes')
     expect(code).toMatch(/\.ji[0-9a-z]+\.ji[0-9a-z]+:active/)
     expect(code).not.toContain('v-motion')
+  }, 60000)
+
+  it('compiles React hooks and loads their CSS through the app CSS rules', async () => {
+    const { code, warnings } = await compile(
+      { callSites: false },
+      'web',
+      './frameworks.js',
+    )
+    expect(warnings).toEqual([])
+    expect(code).toMatch(/className: "j[0-9a-z]+"/)
+    expect(code).toMatch(/className: "ji[0-9a-z]+"/)
+    expect(code).toContain('@keyframes')
+    expect(code).toMatch(/\.ji[0-9a-z]+\.ji[0-9a-z]+:active/)
+    expect(code).not.toContain('useAnimate')
+    expect(code).not.toContain('usePress')
+    expect(code).not.toContain('@rafaelaugusto/jolt/web/react')
   }, 60000)
 })

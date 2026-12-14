@@ -29,6 +29,14 @@ Por padrão, os limites são rígidos durante o gesto e a soltura. Com `rubberba
 
 O gesto começa na translação atual e interrompe somente os eixos habilitados, preservando a posição visível. Outras propriedades continuam animando. Tocar durante a soltura interrompe essa animação imediatamente; se o toque não virar pan, a posição fica congelada. As opções são copiadas. Para atualizar limites após uma mudança de layout, descarte e recrie o controller.
 
+## Onde o arraste começa {#drag-start}
+
+O ponto que você agarra fica sob o dedo. No iOS, um toque só vira arraste quando o UIKit reconhece o pan, alguns pontos depois do início do movimento. A distância percorrida até lá é somada quando o arraste começa, então a view alcança o dedo no primeiro movimento em vez de ficar para trás. Android e Web já medem a partir do toque inicial, inclusive em arrastes que uma [relação de gestos](./motion-contracts#gesture-relationships) ou o `dragFromPress` da Web admitem depois. O momento em que um toque vira arraste, a velocidade de soltura e as relações de gestos não mudam.
+
+Até a 0.1.0-rc.27, o iOS contava a partir do ponto em que o UIKit reconheceu o pan, então a view ficava atrás do dedo por essa distância durante todo o arraste: cerca de 10 pt num arraste lento em um iPhone 17 Pro, mais depois de um início rápido.
+
+<Clip name="drag-start-ios-simulator" :width="420" caption="Simulador iOS 27 (iPhone 17 Pro), arrastes lentos do XCTest a 60 pt/s. O anel marca o dedo e o ponto marca onde ele agarrou. Primeiro contando a partir do reconhecimento do pan, como até a 0.1.0-rc.27: o ponto fica 10–12 pt atrás do dedo. Depois contando a partir do toque inicial: 0 pt. Toques sintetizados, não um dedo em um aparelho." />
+
 ## Controlando um valor de movimento
 
 Com `value`, o gesto move um [valor de movimento](./motion-values#arrastando) em vez da view, então um sheet pode controlar a página atrás dele, um fundo e o que mais estiver ligado a esse valor. O eixo é `'x'` ou `'y'`, e limites e pontos de encaixe ficam nas unidades do valor:
@@ -107,7 +115,7 @@ Cancelar congela a posição, inclusive fora dos limites durante rubberband. Nã
 
 ## Plataformas e escopo
 
-O acompanhamento usa eventos síncronos de pan do NativeScript na main thread e escrita de propriedades via JavaScript. No iOS, translação e velocidade vêm do `UIPanGestureRecognizer` nas coordenadas do pai. No Android, a velocidade é estimada por uma janela recente de posições brutas e timestamps dos eventos, evitando realimentação quando a view se move. A soltura é calculada uma vez e executada pelos drivers nativos, sem loop JavaScript por frame. JavaScript ocupado ainda pode atrasar o acompanhamento e os callbacks. No Android, JavaScript e animações de View compartilham a UI thread: [a soltura nativa também pode travar com trabalho pesado nessa thread](./android-performance).
+O acompanhamento usa eventos síncronos de pan do NativeScript na main thread e escrita de propriedades via JavaScript. No iOS, translação e velocidade vêm do `UIPanGestureRecognizer` nas coordenadas do pai, com a translação contada a partir do toque inicial ([onde o arraste começa](#drag-start)). No Android, a velocidade é estimada por uma janela recente de posições brutas e timestamps dos eventos, evitando realimentação quando a view se move. A soltura é calculada uma vez e executada pelos drivers nativos, sem loop JavaScript por frame. JavaScript ocupado ainda pode atrasar o acompanhamento e os callbacks. No Android, JavaScript e animações de View compartilham a UI thread: [a soltura nativa também pode travar com trabalho pesado nessa thread](./android-performance).
 
 Use pai e ancestrais sem transformações para coordenadas equivalentes entre Android e iOS. Esta API não coordena scroll aninhado, reordenação ou um bottom sheet completo. Desde a **0.1.0-rc.16**, um drag é um endpoint de [`gestureRelations`](./motion-contracts#gesture-relationships) e pode esperar, bloquear ou atuar junto com outro controlador. Sem uma relação, a arbitragem do NativeScript/SO continua valendo: o scroll pai pode cancelar o drag e reconhecedores iOS podem atuar simultaneamente. A demo usa uma tela sem scroll para o painel vertical. Use [gestos nativos](./gestures) para reconhecimento simultâneo e transferência entre um painel e seu ScrollView.
 

@@ -142,15 +142,15 @@ Una llamada a `animate()` ocupa 18,5 KB gzip en iOS y 17,2 KB en Android, antes 
 
 | Uso                                       | Fixture                |              Ahora |              Antes |
 | ----------------------------------------- | ---------------------- | -----------------: | -----------------: |
-| `press(button, { scale: 0.96 })`          | `native-press`         | 20,4 / 19,4 / 23,8 | 20,4 / 19,4 / 23,8 |
+| `press(button, { scale: 0.96 })`          | `native-press`         | 20,4 / 19,4 / 23,9 | 20,4 / 19,4 / 23,8 |
 | `motionValue`, `springValue` y `bind`     | `native-values`        | 28,9 / 27,9 / 32,3 | 28,8 / 27,9 / 32,2 |
-| Una barra de progreso con `scrollLinked`  | `native-scroll`        | 33,5 / 32,6 / 36,9 | 33,5 / 32,6 / 36,9 |
-| `v-press` de `@rafaelaugusto/jolt/vue`    | `native-vue-press`     |               24,1 |               59,1 |
+| Una barra de progreso con `scrollLinked`  | `native-scroll`        | 33,5 / 32,6 / 37,0 | 33,5 / 32,6 / 36,9 |
+| `v-press` de `@rafaelaugusto/jolt/vue`    | `native-vue-press`     |               24,2 |               59,1 |
 | `useMotionValue` y `useBinding`           | `native-vue-values`    |               32,6 |               61,7 |
 | `useScrollValue` y `useBinding`           | `native-vue-scroll`    |               33,5 |               62,8 |
 | `usePress` de `@rafaelaugusto/jolt/react` | `native-react-press`   |               25,0 |               58,5 |
-| La action `press` de Svelte               | `native-svelte-press`  |               24,8 |               58,3 |
-| La directiva `press` de Solid             | `native-solid-press`   |               24,9 |               58,5 |
+| La action `press` de Svelte               | `native-svelte-press`  |               24,9 |               58,3 |
+| La directiva `press` de Solid             | `native-solid-press`   |               25,0 |               58,5 |
 | `JoltPressDirective`                      | `native-angular-press` |               25,9 |               59,3 |
 
 ### Actualización {#upgrading}

@@ -19,7 +19,11 @@ for (let at = 0; at < tokens.length;) {
   const command = tokens[at++]
   const int = () => Number.parseInt(tokens[at++])
   const num = () => Number(tokens[at++])
-  if (command === 'c') core.contact(int(), int() !== 0)
+  if (command === 'c') core.contact(int(), int() !== 0, int() !== 0)
+  else if (command === 'l') core.locate(int(), num(), num())
+  else if (command === 'n') core.pinch(int(), num(), num())
+  else if (command === 'o') core.rotate(int(), num(), num())
+  else if (command === 't') core.to(int(), num(), num(), int() !== 0)
   else if (command === 'b') core.begin(int())
   else if (command === 'm') core.move(int(), num(), num(), num(), num())
   else if (command === 'e') core.end(int(), num(), num(), int() !== 0)

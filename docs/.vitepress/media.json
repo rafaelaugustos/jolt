@@ -279,6 +279,26 @@
       "bytes": 124024,
       "sha256": "a0f25d7351b82678f02b7f34d1bc759b3bcecec43e63db810349a1462ea9a460"
     },
+    "compile-native-sequence-android.mp4": {
+      "bytes": 223495,
+      "sha256": "c2e9fbeec277ab4439607f875de70c8d4451d2cbef618864965b93ccdb8247f2"
+    },
+    "compile-native-sequence-ios.mp4": {
+      "bytes": 322982,
+      "sha256": "77df07ec54e29d656c564eee5386bab8694e6fde950a28645c4a57a535d6f976"
+    },
+    "compile-web-react.mp4": {
+      "bytes": 347757,
+      "sha256": "83b91a5ba945ae42e4fbd2ea272bd93cdaaec10abefa9bf36cbc8b5f14032d48"
+    },
+    "compile-web-scroll.mp4": {
+      "bytes": 164341,
+      "sha256": "e8fdc0dd8e840209240d4d589994b0097348e67cb82376a6631a81dbdd45e6fd"
+    },
+    "compile-web-sequence.mp4": {
+      "bytes": 224498,
+      "sha256": "22bed83d16a17e4d8985ca67a833cfd4b9f3c2ccfc9f6ab6bd4b8dc298ca8ff9"
+    },
     "compile-web.mp4": {
       "bytes": 324372,
       "sha256": "cd4b89540e7d90a106615ebc1154c32130b7eb77e0b8c22e1e2a744b66a237b7"
@@ -330,6 +350,18 @@
     "configure-frame-rate-ios.mp4": {
       "bytes": 339768,
       "sha256": "6258015fb1d8a99ba2c028e2e829e8f6f90313cdc94a6590ecfab45112855e93"
+    },
+    "controlled-graphs-android.mp4": {
+      "bytes": 391871,
+      "sha256": "1cd3abdb9e3b5ffcd3292623418c0b4c713c1fa16648489b0795087420efbeb8"
+    },
+    "controlled-graphs-chromium.mp4": {
+      "bytes": 208866,
+      "sha256": "24c54bb030874d7192b2f4ecaa3d9325f9c56d1f10e8e2f36548f8ae3f2ed10c"
+    },
+    "controlled-graphs-ios.mp4": {
+      "bytes": 308462,
+      "sha256": "b4ad59615b808e524745e37a804c572a0f0e7194cc77664e995b7f6bbd55a1bf"
     },
     "controlled-playback-android.mp4": {
       "bytes": 178075,
@@ -470,6 +502,10 @@
     "drag-preemption-web.mp4": {
       "bytes": 97040,
       "sha256": "6a8a9ef680a5e7593315d2e627e5a987520ff86b561ebe0e00d45051cd76c707"
+    },
+    "drag-start-ios-simulator.mp4": {
+      "bytes": 121547,
+      "sha256": "b7fdb1fa9e8183e1bed767dc63a786b5b8ae5defb3609db355e736e1ac54e8e5"
     },
     "drag-values-android.mp4": {
       "bytes": 193148,
@@ -1215,6 +1251,14 @@
       "bytes": 87084,
       "sha256": "9d74dbd22f35523e5fc7849bbae2760d620100a97ab31ff0e676e60b1b36ce38"
     },
+    "nitro-graphs-react-android.mp4": {
+      "bytes": 350356,
+      "sha256": "1e26ddd6df0e2ea50fa83518124cac0b11ad5dcd70f33b3525148f709294ee15"
+    },
+    "nitro-graphs-react-ios.mp4": {
+      "bytes": 250371,
+      "sha256": "7bfc6dc10ec46ce8cbbd1f4f85eb4e0c46f41748722ddbed4627de610e6e7f59"
+    },
     "nitro-kinetic-press-comparison.mp4": {
       "bytes": 2845489,
       "sha256": "2bc359ab79fd8d0a71890c16abd8cb700843763b8ca121bf2663e6f281315577"
@@ -1935,6 +1979,14 @@
       "bytes": 98712,
       "sha256": "db5301c47d66959ab23705861f548169b823d1a39aa742bc1a7797f7b50d1b64"
     },
+    "swiftui-graphs-ios.mp4": {
+      "bytes": 121686,
+      "sha256": "89d646939f640bedffd7ef5aab9c7bdb72fe792f098b0b61a78b7a8decdf2de0"
+    },
+    "swiftui-graphs-macos.mp4": {
+      "bytes": 168409,
+      "sha256": "602c4e62b7ecc3e78ceebef0ad25231a6d711452787877f02be9a9b9d4c4223d"
+    },
     "swiftui-image-ios.mp4": {
       "bytes": 1080230,
       "sha256": "c0f2fa873762d2e6b7a0fb836c754b82b5aa8f28c50112f1b4b6670f0c512b9c"
@@ -2323,6 +2375,10 @@
       "bytes": 193664,
       "sha256": "c1ac226a44eab236b2e59b897b9617b786c9f5c95196c2a0226f6820f237b359"
     },
+    "web-hover-in-view.mp4": {
+      "bytes": 329920,
+      "sha256": "f01b84385506604818f169bb7c3a6dcd864ae3093f07b04376390be7041deec2"
+    },
     "web-image-surfaces-chromium.mp4": {
       "bytes": 240855,
       "sha256": "be0a58e90e3146989e5b985f2dcc143695aa54b52eee4bcd25c64d3e4c47d868"
@@ -2415,9 +2471,25 @@
       "bytes": 268341,
       "sha256": "4a56865fa5a899f5295b9437bf9b367e8ba5b887d8a1c3aeca6383358308873f"
     },
+    "web-native-scrolling-header-chromium.mp4": {
+      "bytes": 318150,
+      "sha256": "b892c2e17b651a2e2a2497f701d532e6755850cb7951add8ba2b79ee713398ec"
+    },
+    "web-native-scrolling-header-webkit.mp4": {
+      "bytes": 238478,
+      "sha256": "1a49bea452ba416b2b06677b7506e9d896cbc6bd520462d8bec711ee8213fde9"
+    },
     "web-native-scrolling-hidden-host-chromium.mp4": {
       "bytes": 334804,
       "sha256": "063c563634072cc9a8e435af86b80b27ea437e1e2aead57bb197ba14eee5d475"
+    },
+    "web-native-scrolling-touch-android.mp4": {
+      "bytes": 652665,
+      "sha256": "ebc70bb2e6be73b21ceba77ccf11419a37e866a2740d8240d3d63c4e04232380"
+    },
+    "web-native-scrolling-touch-ios.mp4": {
+      "bytes": 766124,
+      "sha256": "fcbfc200ed823fa2168887a659e5dc22cf5ff000f21fc359d467e7bd4ff72631"
     },
     "web-native-scrolling-webkit.mp4": {
       "bytes": 242191,

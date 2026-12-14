@@ -74,6 +74,7 @@ export function bindOnEngine(
     owns: () =>
       !surface.disposed &&
       [...added].every(([key, entry]) => surface.state.bindings.get(key) === entry),
+    timeline: () => !surface.disposed && surface.path === 'scroll-timeline',
   }
 }
 

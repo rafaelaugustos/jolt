@@ -34,6 +34,8 @@ Pausa manual sobrevive à suspensão da cena. `cancel` congela a posição; remo
 
 <Clip name="swiftui-panel-macos" caption="macOS nativo: mouse, scroll, digitação, Escape e retorno de foco. Sem promessa de teclado virtual ou trackpad." />
 
+Para um drag, press ou folha descrito como dados e compartilhado com NativeScript, NitroUI e a Web, use um [grafo de interação](./interaction-graphs#swiftui) com `JoltInteractionGraph` e `joltInteraction(_:slot:)`.
+
 ## Linhas realizadas com alturas medidas
 
 Use `measuresRows: true`; o contrato antigo de `rowHeight` fixo continua disponível. São até 1.000 IDs únicos de 1–128 caracteres. Todas as linhas são realizadas: não há virtualização. A view reserva pelo menos 44 pontos para a alça e limita a 10.000; medidas do modelo aceitam 24–10.000 pontos e espaçamento 0–100. Texto, Dynamic Type e layout atualizam as medidas.

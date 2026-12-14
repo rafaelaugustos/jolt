@@ -23,7 +23,7 @@ export async function loadCompiler(out) {
     platform: 'node',
     format: 'esm',
     target: 'node22',
-    external: ['vue', 'vue/*', '@vue/*'],
+    external: ['vue', 'vue/*', '@vue/*', 'svelte', 'svelte/*'],
     outfile: file,
     logLevel: 'silent',
   })

@@ -142,15 +142,15 @@ One `animate()` call bundles to 18.5 KB gzip on iOS and 17.2 KB on Android, down
 
 | Usage                                       | Fixture                | Now                | Before             |
 | ------------------------------------------- | ---------------------- | ------------------ | ------------------ |
-| `press(button, { scale: 0.96 })`            | `native-press`         | 20.4 / 19.4 / 23.8 | 20.4 / 19.4 / 23.8 |
+| `press(button, { scale: 0.96 })`            | `native-press`         | 20.4 / 19.4 / 23.9 | 20.4 / 19.4 / 23.8 |
 | `motionValue`, `springValue` and `bind`     | `native-values`        | 28.9 / 27.9 / 32.3 | 28.8 / 27.9 / 32.2 |
-| One `scrollLinked` progress bar             | `native-scroll`        | 33.5 / 32.6 / 36.9 | 33.5 / 32.6 / 36.9 |
-| `v-press` from `@rafaelaugusto/jolt/vue`    | `native-vue-press`     | 24.1               | 59.1               |
+| One `scrollLinked` progress bar             | `native-scroll`        | 33.5 / 32.6 / 37.0 | 33.5 / 32.6 / 36.9 |
+| `v-press` from `@rafaelaugusto/jolt/vue`    | `native-vue-press`     | 24.2               | 59.1               |
 | `useMotionValue` and `useBinding`           | `native-vue-values`    | 32.6               | 61.7               |
 | `useScrollValue` and `useBinding`           | `native-vue-scroll`    | 33.5               | 62.8               |
 | `usePress` from `@rafaelaugusto/jolt/react` | `native-react-press`   | 25.0               | 58.5               |
-| The Svelte `press` action                   | `native-svelte-press`  | 24.8               | 58.3               |
-| The Solid `press` directive                 | `native-solid-press`   | 24.9               | 58.5               |
+| The Svelte `press` action                   | `native-svelte-press`  | 24.9               | 58.3               |
+| The Solid `press` directive                 | `native-solid-press`   | 25.0               | 58.5               |
 | `JoltPressDirective`                        | `native-angular-press` | 25.9               | 59.3               |
 
 ### Upgrading {#upgrading}

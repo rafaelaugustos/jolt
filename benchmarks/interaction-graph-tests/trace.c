@@ -19,10 +19,14 @@ int main(void) {
     if (!graph) { printf("invalid\n"); return 1; }
     char command[2];
     while (scanf("%1s", command) == 1) {
-        int input, flag;
+        int input, flag, other;
         double dx, dy, vx, vy, seconds;
         switch (command[0]) {
-            case 'c': if (scanf("%d %d", &input, &flag) != 2) return 1; JoltGraphContact(graph, input, flag); break;
+            case 'c': if (scanf("%d %d %d", &input, &flag, &other) != 3) return 1; JoltGraphContact(graph, input, flag, other); break;
+            case 'l': if (scanf("%d %lf %lf", &input, &dx, &dy) != 3) return 1; JoltGraphLocate(graph, input, dx, dy); break;
+            case 'n': if (scanf("%d %lf %lf", &input, &dx, &vx) != 3) return 1; JoltGraphPinch(graph, input, dx, vx); break;
+            case 'o': if (scanf("%d %lf %lf", &input, &dx, &vx) != 3) return 1; JoltGraphRotate(graph, input, dx, vx); break;
+            case 't': if (scanf("%d %lf %lf %d", &input, &dx, &vx, &flag) != 4) return 1; JoltGraphTo(graph, input, dx, vx, flag); break;
             case 'b': if (scanf("%d", &input) != 1) return 1; JoltGraphBegin(graph, input); break;
             case 'm': if (scanf("%d %lf %lf %lf %lf", &input, &dx, &dy, &vx, &vy) != 5) return 1; JoltGraphMove(graph, input, dx, dy, vx, vy); break;
             case 'e': if (scanf("%d %lf %lf %d", &input, &vx, &vy, &flag) != 4) return 1; JoltGraphEnd(graph, input, vx, vy, flag); break;

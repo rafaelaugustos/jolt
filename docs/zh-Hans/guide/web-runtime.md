@@ -75,12 +75,12 @@ motion.scope((scope) => {
 | `press(motion, button, { scale: 0.96 })`         | `web-press`            | 13.3 KB | 40.3 KB |
 | `motionValue`、`springValue` 和 `bind`           | `web-values`           | 20.4 KB | 43.1 KB |
 | 一个 `scrollLinked` 进度条                       | `web-scroll`           | 18.8 KB | 45.6 KB |
-| 代码分割页面中的一个 `scrollLinked` 进度条       | `scroll-linked` chunk  | 24.9 KB | 47.1 KB |
-| 通过 `usePress`/`useMotion` 使用按压、数值和滚动 | `web-react-features`   | 28.3 KB | 50.3 KB |
+| 代码分割页面中的一个 `scrollLinked` 进度条       | `scroll-linked` chunk  | 25.0 KB | 47.1 KB |
+| 通过 `usePress`/`useMotion` 使用按压、数值和滚动 | `web-react-features`   | 28.4 KB | 50.3 KB |
 | 通过 `useWebMotion().use()` 使用相同功能         | `web-vue-features`     | 28.9 KB | 50.9 KB |
-| 通过 Svelte action 使用相同功能                  | `web-svelte-features`  | 28.2 KB | 50.2 KB |
+| 通过 Svelte action 使用相同功能                  | `web-svelte-features`  | 28.3 KB | 50.2 KB |
 | 通过 Solid 指令使用相同功能                      | `web-solid-features`   | 28.4 KB | 50.3 KB |
-| 通过 `joltPress` 和 `joltMotion` 使用相同功能    | `web-angular-features` | 29.6 KB | 51.5 KB |
+| 通过 `joltPress` 和 `joltMotion` 使用相同功能    | `web-angular-features` | 30.6 KB | 51.5 KB |
 
 核心本身增加了约 0.2 KB，用于把按压反馈作为私有图层播放，并写入绑定的数值。
 

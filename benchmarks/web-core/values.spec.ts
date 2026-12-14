@@ -433,9 +433,21 @@ test('values playing on the core move to the engine with their velocity', async 
       damping: 14,
     })
     await wait(120)
-    const before = { value: x.get(), velocity: x.getVelocity() }
-    fullEngine(runtime)
-    const after = { value: x.get(), velocity: x.getVelocity() }
+    // Compare both players at the same instant. At spring speed even a few
+    // milliseconds spent attaching the engine can move the value by two units.
+    const clock = performance.now
+    const instant = performance.now()
+    const sample = () => ({ value: x.get(), velocity: x.getVelocity() })
+    const [before, after] = (() => {
+      performance.now = () => instant
+      try {
+        const current = sample()
+        fullEngine(runtime)
+        return [current, sample()] as const
+      } finally {
+        performance.now = clock
+      }
+    })()
     const completed = await spring.finished
     const end = x.get()
     runtime.stop(x, { layer: 'offset' })

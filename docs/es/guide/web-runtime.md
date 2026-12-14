@@ -75,12 +75,12 @@ El feedback de press, los motion values, los bindings y el movimiento ligado al 
 | `press(motion, button, { scale: 0.96 })`                 | `web-press`            | 13,3 KB | 40,3 KB |
 | `motionValue`, `springValue` y `bind`                    | `web-values`           | 20,4 KB | 43,1 KB |
 | Una barra de progreso con `scrollLinked`                 | `web-scroll`           | 18,8 KB | 45,6 KB |
-| Una página con code splitting y una barra `scrollLinked` | chunk `scroll-linked`  | 24,9 KB | 47,1 KB |
-| Press, valores y scroll con `usePress`/`useMotion`       | `web-react-features`   | 28,3 KB | 50,3 KB |
+| Una página con code splitting y una barra `scrollLinked` | chunk `scroll-linked`  | 25,0 KB | 47,1 KB |
+| Press, valores y scroll con `usePress`/`useMotion`       | `web-react-features`   | 28,4 KB | 50,3 KB |
 | Lo mismo con `useWebMotion().use()`                      | `web-vue-features`     | 28,9 KB | 50,9 KB |
-| Lo mismo con las actions de Svelte                       | `web-svelte-features`  | 28,2 KB | 50,2 KB |
+| Lo mismo con las actions de Svelte                       | `web-svelte-features`  | 28,3 KB | 50,2 KB |
 | Lo mismo con las directivas de Solid                     | `web-solid-features`   | 28,4 KB | 50,3 KB |
-| Lo mismo con `joltPress` y `joltMotion`                  | `web-angular-features` | 29,6 KB | 51,5 KB |
+| Lo mismo con `joltPress` y `joltMotion`                  | `web-angular-features` | 30,6 KB | 51,5 KB |
 
 El propio núcleo creció unos 0,2 KB para reproducir el feedback de press como capa privada y escribir valores ligados.
 

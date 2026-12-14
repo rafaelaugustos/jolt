@@ -95,7 +95,7 @@ export type InputDescription =
   | { kind: 'scroll'; source: string; axis?: 'x' | 'y' }
 
 export const inputChannels = {
-  pan: ['x', 'y', 'velocityX', 'velocityY', 'active'],
+  pan: ['x', 'y', 'velocityX', 'velocityY', 'active', 'pointerX', 'pointerY'],
   press: ['pressed'],
   pinch: ['scale', 'velocity', 'active'],
   rotate: ['rotation', 'velocity', 'active'],
@@ -126,8 +126,15 @@ export interface ReleaseDescription {
 export type ValueNodeDescription =
   | {
       kind: 'drag'
+      /** A pan, pinch or rotate input. A pinch multiplies the value; a rotate adds degrees. */
       input: string
-      axis: 'x' | 'y'
+      /** The pan axis the value follows; pinch and rotate inputs have none. */
+      axis?: 'x' | 'y'
+      /**
+       * `pointer` moves the value to where a contact lands on the pan view along `axis`,
+       * then follows the pointer from there. The default keeps the value and adds movement.
+       */
+      start?: 'value' | 'pointer'
       initial?: Amount
       bounds?: readonly [Amount, Amount]
       rubberband?: Amount
@@ -153,11 +160,14 @@ export interface BindingDescription {
   map?: MappingDescription
 }
 
-export interface EventDescription {
-  value: ValueRef
-  crosses: Amount
-  direction?: 'up' | 'down' | 'any'
-}
+/**
+ * A crossing fires whenever a value passes an amount. `release` fires once when a contact lets
+ * go of a drag value, with the stop it springs to; `settle` fires once when the value comes to
+ * rest after a release, an app-set target or a cancel, with where it rests.
+ */
+export type EventDescription =
+  | { value: ValueRef; crosses: Amount; direction?: 'up' | 'down' | 'any' }
+  | { value: ValueRef; on: 'release' | 'settle' }
 
 /** Inputs drive values, values drive view properties; only declared events reach the app. */
 export interface InteractionDescription {
@@ -539,10 +549,28 @@ class Validation {
         const input = isRecord(inputs[node.input as string])
           ? inputs[node.input as string]
           : undefined
-        if (!isRecord(input) || input.kind !== 'pan')
-          this.fail(`${at}.input`, 'Must name a pan input.')
-        if (node.axis !== 'x' && node.axis !== 'y')
-          this.fail(`${at}.axis`, 'Must be x or y.')
+        if (
+          !isRecord(input) ||
+          !['pan', 'pinch', 'rotate'].includes(input.kind as string)
+        ) {
+          this.fail(`${at}.input`, 'Must name a pan, pinch or rotate input.')
+          if (node.axis !== undefined && node.axis !== 'x' && node.axis !== 'y')
+            this.fail(`${at}.axis`, 'Must be x or y.')
+        } else if (input.kind === 'pan') {
+          if (node.axis !== 'x' && node.axis !== 'y')
+            this.fail(`${at}.axis`, 'Must be x or y.')
+        } else {
+          if (node.axis !== undefined)
+            this.fail(`${at}.axis`, `A ${input.kind} input has no axis.`)
+          if (node.start === 'pointer')
+            this.fail(`${at}.start`, 'Only a pan can start at the pointer.')
+        }
+        if (
+          node.start !== undefined &&
+          node.start !== 'value' &&
+          node.start !== 'pointer'
+        )
+          this.fail(`${at}.start`, 'Must be value or pointer.')
         if (node.bounds !== undefined) {
           if (!Array.isArray(node.bounds) || node.bounds.length !== 2)
             this.fail(`${at}.bounds`, 'Must be [min, max].')
@@ -604,6 +632,7 @@ class Validation {
     if (interaction.events !== undefined) {
       if (!isRecord(interaction.events))
         return this.fail(`${path}.events`, 'Must be an object.')
+      const motions = new Set<string>()
       for (const [name, event] of Object.entries(interaction.events)) {
         const at = `${path}.events.${name}`
         if (!isRecord(event)) {
@@ -611,6 +640,23 @@ class Validation {
           continue
         }
         reference(`${at}.value`, event.value)
+        if (event.on !== undefined) {
+          if (event.on !== 'release' && event.on !== 'settle')
+            this.fail(`${at}.on`, 'Must be release or settle.')
+          if (event.crosses !== undefined || event.direction !== undefined)
+            this.fail(at, 'A release or settle event takes no crossing.')
+          const node = values[event.value as string]
+          if (!isRecord(node) || node.kind !== 'drag')
+            this.fail(`${at}.value`, 'Release and settle events need a drag value.')
+          const key = `${String(event.value)} ${String(event.on)}`
+          if (motions.has(key))
+            this.fail(
+              at,
+              `"${String(event.value)}" already has a ${String(event.on)} event.`,
+            )
+          motions.add(key)
+          continue
+        }
         this.amount(`${at}.crosses`, event.crosses)
         if (
           event.direction !== undefined &&

@@ -142,15 +142,15 @@ animate(card, { borderRadius: 24 }, { haptic: 'light' })
 
 | 用法                                           | Fixture                |               现在 |               之前 |
 | ---------------------------------------------- | ---------------------- | -----------------: | -----------------: |
-| `press(button, { scale: 0.96 })`               | `native-press`         | 20.4 / 19.4 / 23.8 | 20.4 / 19.4 / 23.8 |
+| `press(button, { scale: 0.96 })`               | `native-press`         | 20.4 / 19.4 / 23.9 | 20.4 / 19.4 / 23.8 |
 | `motionValue`、`springValue` 和 `bind`         | `native-values`        | 28.9 / 27.9 / 32.3 | 28.8 / 27.9 / 32.2 |
-| 一个 `scrollLinked` 进度条                     | `native-scroll`        | 33.5 / 32.6 / 36.9 | 33.5 / 32.6 / 36.9 |
-| 来自 `@rafaelaugusto/jolt/vue` 的 `v-press`    | `native-vue-press`     |               24.1 |               59.1 |
+| 一个 `scrollLinked` 进度条                     | `native-scroll`        | 33.5 / 32.6 / 37.0 | 33.5 / 32.6 / 36.9 |
+| 来自 `@rafaelaugusto/jolt/vue` 的 `v-press`    | `native-vue-press`     |               24.2 |               59.1 |
 | `useMotionValue` 和 `useBinding`               | `native-vue-values`    |               32.6 |               61.7 |
 | `useScrollValue` 和 `useBinding`               | `native-vue-scroll`    |               33.5 |               62.8 |
 | 来自 `@rafaelaugusto/jolt/react` 的 `usePress` | `native-react-press`   |               25.0 |               58.5 |
-| Svelte 的 `press` action                       | `native-svelte-press`  |               24.8 |               58.3 |
-| Solid 的 `press` 指令                          | `native-solid-press`   |               24.9 |               58.5 |
+| Svelte 的 `press` action                       | `native-svelte-press`  |               24.9 |               58.3 |
+| Solid 的 `press` 指令                          | `native-solid-press`   |               25.0 |               58.5 |
 | `JoltPressDirective`                           | `native-angular-press` |               25.9 |               59.3 |
 
 ### 升级 {#upgrading}
