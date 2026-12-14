@@ -166,6 +166,41 @@ export const intro = (logo: HTMLElement, rows: HTMLElement[], badge: HTMLElement
 
 仍保留核心的情况：函数形式的步骤、运行时才知道的步骤或位置、在其他模块中定义的预设，以及 `timeline()`，因为它的 pause 和 play 控制整个场景。
 
+## 滚动联动动画 {#scroll-linked}
+
+已包含在下一版本的源码中，尚未发布到 npm 包。
+
+<Clip name="compile-web-scroll" caption="同样的 scrollLinked() 调用分别通过 Web 运行时（蓝色）和构建插件编译后（橙色）运行，在 macOS 上的 Chromium 中用真实的鼠标滚轮录制：像素范围、关键帧时间、两个锚点范围和一个滚动容器。" />
+
+```ts
+import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { scrollLinked } from '@rafaelaugusto/jolt/web/scroll'
+
+const motion = createWebRuntime(document)
+export const link = (header: HTMLElement, section: HTMLElement, ribbon: HTMLElement) => [
+  scrollLinked(
+    motion,
+    document,
+    header,
+    { y: [0, -60], opacity: [1, 0.4] },
+    { range: [0, 400] },
+  ),
+  scrollLinked(
+    motion,
+    document,
+    ribbon,
+    { x: [0, -220] },
+    { range: { element: section } },
+  ),
+]
+```
+
+来自 `@rafaelaugusto/jolt/web/scroll` 的 `scrollLinked(motion, source, target, keyframes, options)` 调用，在关键帧和选项都是字面量时，算作插件可以编译的用法。滚动源、目标以及元素范围的锚点仍是运行时的值。构建会组合出运行时放在滚动时间线上的关键帧（包括减少动态效果时的版本），编译后的调用在像素范围相同的 `ScrollTimeline` 上播放它们，这是 `animation-timeline: scroll()` 的脚本形式。元素范围则在锚点的视图时间线上播放，这是 `animation-timeline: view()` 的脚本形式：对齐到视口末端的位置变成 `entry-crossing` 偏移，对齐到视口起点的位置变成 `exit-crossing` 偏移，因此默认的 `start end` 到 `end start` 对应 `entry-crossing 0%` 到 `exit-crossing 100%`。浏览器会自行跟踪布局变化，所以 `refresh()` 无需重新测量。
+
+没有滚动时间线或视图时间线的浏览器（包括 Firefox）会在单独的 chunk 中加载运行时，并用原始参数建立联动：动画相同，由运行时的调度器播放。联动对象像运行时的一样报告 `execution`，释放它时会保留当前姿态，与运行时一致。
+
+仍保留运行时的情况：只能在运行时得知的关键帧或选项；`execution: 'scheduler'`；对齐到视口中间的位置，因为视图时间线范围无法针对任意锚点和视口尺寸定位它；以及缩放到零的情况，运行时会把它留在调度器上，因为 WebKit 的滚动时间线无法插值。编译后的联动不会接管目标：它不检查目标的样式，不与同一元素上的运行时动画协调，也不会在目标或锚点离开文档时自行释放。请像释放运行时的联动一样释放它。
+
 ## webpack 与 NativeScript
 
 ```js
@@ -190,12 +225,13 @@ module.exports = (env) => {
 
 ## 浏览器支持
 
-| 特性                         | 用于           | 缺少时                                                            |
-| ---------------------------- | -------------- | ----------------------------------------------------------------- |
-| `linear()` 缓动              | CSS 中的弹簧   | 浏览器忽略该规则的缓动，动画失去弹簧形态。                        |
-| 独立变换属性                 | 悬停和按压     | 悬停和按压反馈不显示。                                            |
-| `animation-composition`      | 带变换的入场   | 入场变换会替换元素自身的变换，而不是叠加。                        |
-| `animation-timeline: view()` | 进入视口的动画 | 启用 `runtimeFallback` 时，元素进入视口后由运行时按时间播放一次。 |
+| 特性                               | 用于                      | 缺少时                                                            |
+| ---------------------------------- | ------------------------- | ----------------------------------------------------------------- |
+| `linear()` 缓动                    | CSS 中的弹簧              | 浏览器忽略该规则的缓动，动画失去弹簧形态。                        |
+| 独立变换属性                       | 悬停和按压                | 悬停和按压反馈不显示。                                            |
+| `animation-composition`            | 带变换的入场              | 入场变换会替换元素自身的变换，而不是叠加。                        |
+| `animation-timeline: view()`       | 进入视口的动画            | 启用 `runtimeFallback` 时，元素进入视口后由运行时按时间播放一次。 |
+| `ScrollTimeline` 和 `ViewTimeline` | 编译后的 `scrollLinked()` | 运行时在单独的 chunk 中加载，并联动同样的动画。                   |
 
 浏览器测试运行在 Playwright 提供的 Chromium 156、Firefox 157 和 WebKit 27.2 上。三者都支持 `linear()` 和 `animation-composition`；Firefox 157 不支持 view timeline，因此它的 in-view 测试覆盖的是回退路径。
 
@@ -220,5 +256,7 @@ module.exports = (env) => {
 编译后的页面都不会在初始 chunk 中加载 Jolt。在缺少 view timeline 的浏览器中，in-view 回退会加载一个 10.2 KB 的 chunk。浏览器测试会检查每个标题在 JavaScript 到达之前就开始移动，并将编译后的类与 `useAnimate`、`useHover`、`usePress` 和 `useInView` 对比：在 Chromium、Firefox 和 WebKit 中，入场、悬停、按压和进入视口的动画差异都小于 0.1 px，不透明度和缩放差异小于 0.001。体积检查测得：一个使用四个 hook 的 React 组件编译后（JavaScript 与 CSS 合计）为 1.6 KB gzip，运行时版本为 43.0 KB。
 
 序列与自定义预设：体积检查测得，两步的 `sequence()` 编译后为 2.4 KB gzip，在核心上为 11.8 KB；一个定义并播放两个预设的模块分别为 2.0 KB 和 10.5 KB。在 Chromium、Firefox 和 WebKit 中，五个编译后的序列每一步的开始时间与核心相差不超过 14 ms（两侧都由计时器驱动，机器的平均负载在 450 到 1,000 之间），每一步的效果与核心相差不超过 0.009 px、缩放 0.0002 和不透明度 0.0003，无论是否启用减少动态效果。在 iPhone 17 Pro 模拟器（iOS 27.0）和 Pixel 7 模拟器（Android 16）上的序列测试应用中，全部 16 个 track 都从曲线表播放，没有一个在应用中采样。移除曲线表后，应用采样了同样的 16 个 track，其关键帧值与曲线表的差异小于 1.2e-16。
+
+滚动联动动画：体积检查测得，一个包含像素范围和锚点范围两个联动的模块编译后为 0.9 KB gzip，通过运行时为 45.6 KB；回退 chunk 为 45.6 KB。在 Chromium、Firefox 和 WebKit 中，五个编译后的联动（像素范围、关键帧时间、两个锚点范围和一个滚动容器）在 11 个滚动位置上与运行时的差异小于 0.00002 px，缩放和不透明度没有差异，无论是否启用减少动态效果，释放后也一致。Chromium 和 WebKit 在时间线上播放，Firefox 通过回退播放。
 
 可通过 `npm run web:compile:test`、`npm run size:check` 和 `npx vitest run test/compiler-native.spec.ts test/compiler-frameworks.spec.mjs test/compiler-web.spec.mjs` 复现。

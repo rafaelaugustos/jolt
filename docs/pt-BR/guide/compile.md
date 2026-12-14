@@ -166,6 +166,41 @@ No NativeScript, o plugin de webpack amostra os mesmos passos em tabelas de curv
 
 O que mantém o núcleo para o runtime: um passo que é uma função, um passo ou posição conhecido só em tempo de execução, um preset definido em outro módulo e `timeline()`, cujo pause e play controlam a cena inteira.
 
+## Movimento ligado à rolagem {#scroll-linked}
+
+Disponível no código-fonte da próxima versão. Ainda não está em um pacote publicado.
+
+<Clip name="compile-web-scroll" caption="As mesmas chamadas de scrollLinked() pelo runtime Web (azul) e compiladas pelos plugins de build (laranja), gravadas no Chromium no macOS com rolagem real da roda do mouse: um intervalo em pixels, tempos de keyframes, dois intervalos de âncora e um contêiner com rolagem." />
+
+```ts
+import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { scrollLinked } from '@rafaelaugusto/jolt/web/scroll'
+
+const motion = createWebRuntime(document)
+export const link = (header: HTMLElement, section: HTMLElement, ribbon: HTMLElement) => [
+  scrollLinked(
+    motion,
+    document,
+    header,
+    { y: [0, -60], opacity: [1, 0.4] },
+    { range: [0, 400] },
+  ),
+  scrollLinked(
+    motion,
+    document,
+    ribbon,
+    { x: [0, -220] },
+    { range: { element: section } },
+  ),
+]
+```
+
+Uma chamada `scrollLinked(motion, source, target, keyframes, options)` de `@rafaelaugusto/jolt/web/scroll` conta como um uso que o plugin pode compilar quando seus keyframes e opções são literais. A origem, o alvo e a âncora de um intervalo de elemento continuam valores de runtime. O build compõe os keyframes que o runtime coloca na sua scroll timeline, com e sem movimento reduzido, e a chamada compilada os toca em uma `ScrollTimeline` com o mesmo intervalo em pixels, a forma em script de `animation-timeline: scroll()`. Um intervalo de elemento toca na view timeline da âncora, a forma em script de `animation-timeline: view()`: um alinhamento ao fim do viewport vira um deslocamento `entry-crossing` e um ao início vira `exit-crossing`, então o padrão `start end` a `end start` vai de `entry-crossing 0%` a `exit-crossing 100%`. O navegador acompanha as mudanças de layout sozinho, então `refresh()` não tem nada a medir de novo.
+
+Navegadores sem scroll ou view timelines, entre eles o Firefox, carregam o runtime em um chunk separado e ligam os argumentos originais: o movimento é o mesmo, tocado pelo scheduler do runtime. O link informa `execution` como o do runtime, e descartá-lo mantém a pose atual, como o runtime faz.
+
+O que mantém o runtime: keyframes ou opções conhecidos só em runtime, `execution: 'scheduler'`, alinhamentos ao meio do viewport, que um intervalo de view timeline não consegue posicionar para qualquer tamanho de âncora e de viewport, e escalas que chegam a zero, que o runtime mantém no scheduler porque a scroll timeline do WebKit não consegue interpolá-las. Um link compilado não reivindica o alvo: não verifica os estilos do alvo, não se coordena com movimento de runtime no mesmo elemento e não se libera quando o alvo ou a âncora saem do documento. Descarte-o como faria com o link do runtime.
+
 ## webpack e NativeScript
 
 ```js
@@ -190,12 +225,13 @@ As tabelas nativas cobrem opacidade, translação, escala e rotação com keyfra
 
 ## Suporte dos navegadores
 
-| Recurso                               | Necessário para         | Sem ele                                                                                       |
-| ------------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------- |
-| Easing `linear()`                     | Springs em CSS          | O navegador ignora o easing da regra e o movimento perde a forma de spring.                   |
-| Propriedades individuais de transform | Hover e press           | O feedback de hover e press não aparece.                                                      |
-| `animation-composition`               | Entradas com transforms | Os transforms da entrada substituem o transform do próprio elemento em vez de somar a ele.    |
-| `animation-timeline: view()`          | Movimento in-view       | Com `runtimeFallback`, o runtime toca o movimento uma vez, no tempo, quando o elemento entra. |
+| Recurso                               | Necessário para            | Sem ele                                                                                       |
+| ------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------- |
+| Easing `linear()`                     | Springs em CSS             | O navegador ignora o easing da regra e o movimento perde a forma de spring.                   |
+| Propriedades individuais de transform | Hover e press              | O feedback de hover e press não aparece.                                                      |
+| `animation-composition`               | Entradas com transforms    | Os transforms da entrada substituem o transform do próprio elemento em vez de somar a ele.    |
+| `animation-timeline: view()`          | Movimento in-view          | Com `runtimeFallback`, o runtime toca o movimento uma vez, no tempo, quando o elemento entra. |
+| `ScrollTimeline` e `ViewTimeline`     | `scrollLinked()` compilado | O runtime carrega em um chunk separado e liga o mesmo movimento.                              |
 
 Os testes de navegador rodam nos builds do Playwright do Chromium 156, Firefox 157 e WebKit 27.2. Os três suportam `linear()` e `animation-composition`; o Firefox 157 não tem view timelines, então o teste in-view dele cobre o fallback.
 
@@ -220,5 +256,7 @@ A mesma landing page, compilada com o Vite 8 para React 19, Solid 1.9, Svelte 5 
 Nenhuma das páginas compiladas carrega o Jolt nos chunks iniciais. Onde faltam view timelines, o fallback in-view carrega um chunk de 10,2 KB. Os testes de navegador verificam que cada título se move antes de o JavaScript chegar e comparam as classes compiladas com `useAnimate`, `useHover`, `usePress` e `useInView`: entradas, hover, press e movimento in-view ficam a menos de 0,1 px e 0,001 de opacidade e escala de distância no Chromium, Firefox e WebKit. A verificação de tamanho mede um componente React com quatro hooks em 1,6 KB gzip compilado, JavaScript e CSS juntos, e 43,0 KB no runtime.
 
 Sequências e presets definidos: a verificação de tamanho mede uma `sequence()` de dois passos em 2,4 KB gzip compilada e 11,8 KB no núcleo, e um módulo que define dois presets e os toca em 2,0 KB e 10,5 KB. No Chromium, Firefox e WebKit, cinco sequências compiladas iniciaram cada passo a até 14 ms do núcleo, ambos movidos por timers em uma máquina com load average entre 450 e 1.000, e os efeitos de cada passo ficaram a até 0,009 px, 0,0002 de escala e 0,0003 de opacidade dos do núcleo, com e sem movimento reduzido. Na fixture de sequência no simulador do iPhone 17 Pro (iOS 27.0) e em um emulador Pixel 7 (Android 16), as 16 tracks tocaram a partir de tabelas de curva e nenhuma foi amostrada no app. Sem as tabelas, o app amostrou as mesmas 16 tracks, e seus valores de keyframe coincidiram com as tabelas a menos de 1,2e-16.
+
+Movimento ligado à rolagem: a verificação de tamanho mede um módulo com dois links, um intervalo em pixels e um de âncora, em 0,9 KB gzip compilado e 45,6 KB pelo runtime; o chunk de fallback tem 45,6 KB. No Chromium, Firefox e WebKit, cinco links compilados (um intervalo em pixels, tempos de keyframes, dois intervalos de âncora e um contêiner com rolagem) coincidiram com o runtime em 11 posições de rolagem a menos de 0,00002 px, sem diferença de escala ou opacidade, com e sem movimento reduzido e depois do descarte. Chromium e WebKit os tocaram em timelines, o Firefox pelo fallback.
 
 Reproduza com `npm run web:compile:test`, `npm run size:check` e `npx vitest run test/compiler-native.spec.ts test/compiler-frameworks.spec.mjs test/compiler-web.spec.mjs`.
