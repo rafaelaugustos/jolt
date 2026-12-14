@@ -7,7 +7,15 @@ import {
   type Page,
   type View,
 } from '@nativescript/core'
-import { find, radius, supportedImage } from './targets.js'
+import {
+  assertBudget,
+  assertNavigate,
+  assertTag,
+  assertVelocity,
+  find,
+  radius,
+  supportedImage,
+} from './targets.js'
 import { reducedMotion, onReducedMotion } from '../config.js'
 import { getDriver } from '../driver/index.js'
 import { capture, captureNavigationImage, type Flight } from '../shared-layout/native.js'
@@ -93,8 +101,7 @@ export function sharedNavigation(
   for (const [key, value] of Object.entries({ navigationTimeout, layoutTimeout }))
     if (!Number.isFinite(value) || value <= 0 || value > 10_000)
       throw new RangeError(`${key} must be positive and at most 10000 ms.`)
-  if (!Number.isSafeInteger(budget) || budget <= 0 || budget > 32_000_000)
-    throw new RangeError('maxSnapshotPixels must be a positive integer at most 32000000.')
+  assertBudget(budget)
   let state: SharedNavigation['state'] = 'idle'
   let cancel: ((reason: string) => void) | undefined
   const suspend = () => cancel?.('suspended')
@@ -107,30 +114,17 @@ export function sharedNavigation(
       return state
     },
     navigate(request) {
-      if (typeof request.tag !== 'string' || !request.tag.trim())
-        throw new TypeError('A nonempty sharedTransitionTag is required.')
-      if (typeof request.navigate !== 'function')
-        throw new TypeError('A navigation callback is required.')
+      assertTag(request.tag)
+      assertNavigate(request.navigate)
       validateReturnTarget(request.returnTarget)
-      if (
-        request.velocity &&
-        (!Number.isFinite(request.velocity.x) || !Number.isFinite(request.velocity.y))
-      )
-        throw new RangeError('Navigation velocity must contain finite x and y values.')
+      assertVelocity(request.velocity)
       for (const key of ['holdSource', 'allowClippedSource'] as const)
         if (request[key] !== undefined && typeof request[key] !== 'boolean')
           throw new TypeError(`${key} must be boolean.`)
       if (request.onCaptured !== undefined && typeof request.onCaptured !== 'function')
         throw new TypeError('onCaptured must be a function.')
       const requestedBudget = request.maxSnapshotPixels ?? budget
-      if (
-        !Number.isSafeInteger(requestedBudget) ||
-        requestedBudget <= 0 ||
-        requestedBudget > 32_000_000
-      )
-        throw new RangeError(
-          'maxSnapshotPixels must be a positive integer at most 32000000.',
-        )
+      assertBudget(requestedBudget)
       const flightBudget = Math.min(budget, requestedBudget)
       const transition = timing(request.transition ?? defaultTiming)
       if (state !== 'idle')
@@ -159,25 +153,13 @@ export function sharedNavigation(
       let timer: ReturnType<typeof setTimeout> | undefined
       let destination: Page | undefined
       let unavailable: string | undefined
-      let stagedPage: Page | undefined
       let stagedTarget: View | undefined
-      let stagedLoaded: (() => void) | undefined
       let detachStaging: (() => void) | undefined
-      const disarmStaging = () => {
-        const page = stagedPage
-        stagedPage = undefined
-        detachStaging?.()
-        detachStaging = undefined
-        if (page) {
-          if (stagedLoaded) page.off('loaded', stagedLoaded)
-          page.off('unloaded', stagedUnloaded)
-        }
-        stagedLoaded = undefined
-        stagedTarget = undefined
-      }
-      const releaseStaged = () => {
-        disarmStaging()
-        flight?.releaseTargets?.()
+      const disarmStaging = (release?: unknown) => {
+        const stop = detachStaging
+        detachStaging = stagedTarget = undefined
+        stop?.()
+        if (release) flight?.releaseTargets?.()
       }
       const sourcePage = frame.currentPage
       const finish = (
@@ -197,7 +179,7 @@ export function sharedNavigation(
         ) {
           fallbackRunning = true
           targetScope.abort()
-          releaseStaged()
+          disarmStaging(true)
           detach?.()
           detach = undefined
           if (timer !== undefined) clearTimeout(timer)
@@ -228,12 +210,10 @@ export function sharedNavigation(
             } catch {}
           focusReturnTarget(destination, target)
         }
-        settle({
-          status,
-          navigated,
-          ...(reason ? { reason } : {}),
-          ...(error !== undefined ? { error } : {}),
-        })
+        const result: SharedNavigationResult = { status, navigated }
+        if (reason) result.reason = reason
+        if (error !== undefined) result.error = error
+        settle(result)
       }
       const bound = (
         milliseconds: number,
@@ -244,8 +224,13 @@ export function sharedNavigation(
         timer = setTimeout(() => finish(status, reason), milliseconds)
       }
       const targetUnloaded = () => finish('cancelled', 'target-unloaded')
-      const stagedUnloaded = () => {
-        if (!ended) finish('cancelled', 'target-unloaded')
+      const fail = (reason: string) => finish('unavailable', reason)
+      const guard = (fn: () => void) => {
+        try {
+          fn()
+        } catch (error) {
+          finish('failed', 'preparation-failed', error)
+        }
       }
       const navigating = (event: NavigationData) => {
         if (navigationStarted) finish('cancelled', 'navigation-interrupted')
@@ -260,40 +245,32 @@ export function sharedNavigation(
           page === sourcePage
         )
           return
-        stagedPage = page
+        let detachLayout: (() => void) | undefined
         const arm = () => {
-          if (stagedPage !== page || ended) return
-          try {
-            detachStaging = driver.afterLayout!(page, () => {
-              detachStaging = undefined
-              if (stagedPage !== page || ended) return
-              try {
-                const targets = find(page, request.tag, true)
-                const target = targets.length === 1 ? targets[0] : undefined
-                if (stagedTarget && stagedTarget !== target) flight?.releaseTargets?.()
-                stagedTarget = target
-                if (target) flight?.hideTarget?.(target)
-              } catch (error) {
-                finish('failed', 'preparation-failed', error)
-                return
-              }
-              arm()
-            })
-          } catch (error) {
-            finish('failed', 'preparation-failed', error)
-          }
+          page.off('loaded', arm)
+          guard(() => {
+            detachLayout = driver.afterLayout!(page, stage)
+          })
         }
-        const loaded = () => {
-          page.off('loaded', loaded)
-          stagedLoaded = undefined
-          arm()
+        const stage = () => {
+          detachLayout = undefined
+          if (!detachStaging) return
+          guard(() => {
+            const targets = find(page, request.tag, true)
+            const target = targets.length === 1 ? targets[0] : undefined
+            if (stagedTarget && stagedTarget !== target) flight?.releaseTargets?.()
+            if ((stagedTarget = target)) flight?.hideTarget?.(target)
+            arm()
+          })
         }
-        page.on('unloaded', stagedUnloaded)
+        detachStaging = () => {
+          detachLayout?.()
+          page.off('loaded', arm)
+          page.off('unloaded', targetUnloaded)
+        }
+        page.on('unloaded', targetUnloaded)
         if (page.isLoaded) arm()
-        else {
-          stagedLoaded = loaded
-          page.on('loaded', loaded)
-        }
+        else page.on('loaded', arm)
       }
       const sources = find(sourcePage, request.tag, true)
       const source = sources[0]
@@ -338,49 +315,28 @@ export function sharedNavigation(
             )
             if (ended || targetScope.signal.aborted) return
             resolvedTarget = result.view
-            if (result.reason) {
-              finish('unavailable', result.reason)
-              return
-            }
-            if (unavailable || !flight) {
-              finish('unavailable', unavailable ?? 'unsupported-source')
-              return
-            }
+            if (result.reason) return fail(result.reason)
+            if (unavailable || !flight) return fail(unavailable ?? 'unsupported-source')
           }
-          try {
+          guard(() => {
             const driver = getDriver()
-            if (!driver.afterLayout) {
-              finish('unavailable', 'unsupported-layout')
-              return
-            }
-            detach = driver.afterLayout(destination, () => {
+            if (!driver.afterLayout) return fail('unsupported-layout')
+            detach = driver.afterLayout(destination!, () => {
               if (ended || !flight) return
-              try {
+              guard(() => {
                 const targets = find(destination, request.tag, true)
-                if (targets.length !== 1) {
-                  finish(
-                    'unavailable',
-                    targets.length ? 'duplicate-target' : 'missing-target',
-                  )
-                  return
-                }
+                if (targets.length !== 1)
+                  return fail(targets.length ? 'duplicate-target' : 'missing-target')
                 const target = targets[0]!
-                if (request.returnTarget && target !== resolvedTarget) {
-                  finish('unavailable', 'stale-target')
-                  return
-                }
+                if (request.returnTarget && target !== resolvedTarget)
+                  return fail('stale-target')
                 if (
                   image &&
                   (!supportedImage(target) ||
                     (imageSrc !== target.src && imageSource !== target.imageSource))
-                ) {
-                  finish('unavailable', 'unsupported-image')
-                  return
-                }
-                if (!image && target instanceof Image) {
-                  finish('unavailable', 'content-mismatch')
-                  return
-                }
+                )
+                  return fail('unsupported-image')
+                if (!image && target instanceof Image) return fail('content-mismatch')
                 const identityChanged = () =>
                   finish('cancelled', 'target-identity-changed')
                 const identityEvents = [
@@ -394,20 +350,16 @@ export function sharedNavigation(
                   for (const event of identityEvents) target.off(event, identityChanged)
                 }
                 // A recycled row must be visible again before the final target takes ownership.
-                if (stagedTarget && stagedTarget !== target) flight.releaseTargets?.()
-                disarmStaging()
-                const geometry = flight.prepare(
+                disarmStaging(stagedTarget && stagedTarget !== target)
+                const geometry = flight!.prepare(
                   target,
                   image,
                   radius(target),
                   flightBudget,
                 )
-                if (!geometry) {
-                  finish('unavailable', 'unsupported-target')
-                  return
-                }
+                if (!geometry) return fail('unsupported-target')
                 const json = tracks(
-                  flight,
+                  flight!,
                   JSON.parse(geometry) as number[],
                   transition,
                   request.velocity,
@@ -419,20 +371,16 @@ export function sharedNavigation(
                 )
                 state = 'running'
                 bound(duration + 500, 'cancelled', 'playback-timeout')
-                flight.play(json, (completed) =>
+                flight!.play(json, (completed) =>
                   finish(
                     completed ? 'completed' : 'cancelled',
                     completed ? undefined : 'geometry-changed',
                   ),
                 )
-              } catch (error) {
-                finish('failed', 'preparation-failed', error)
-              }
+              })
             })
-            destination.requestLayout()
-          } catch (error) {
-            finish('failed', 'preparation-failed', error)
-          }
+            destination!.requestLayout()
+          })
         })
       }
       cancel = (reason) => finish('cancelled', reason)
@@ -445,11 +393,15 @@ export function sharedNavigation(
         else if (image && !supportedImage(source!)) unavailable = 'unsupported-image'
         else {
           try {
+            const r = radius(source!)
             flight = image
-              ? request.allowClippedSource
-                ? captureNavigationImage(source!, radius(source!), flightBudget, true)
-                : captureNavigationImage(source!, radius(source!), flightBudget)
-              : capture(source!, false, radius(source!), flightBudget)
+              ? captureNavigationImage(
+                  source!,
+                  r,
+                  flightBudget,
+                  request.allowClippedSource,
+                )
+              : capture(source!, false, r, flightBudget)
             if (!flight) unavailable = 'unsupported-source'
             else if (
               request.holdSource &&
@@ -472,7 +424,7 @@ export function sharedNavigation(
           void Promise.resolve(result).then(
             () => {
               if (!ended && !navigated && frame.currentPage === sourcePage)
-                finish('unavailable', 'route-unchanged')
+                fail('route-unchanged')
             },
             (error) => finish('failed', 'navigation-failed', error),
           )

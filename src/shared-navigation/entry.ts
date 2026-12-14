@@ -18,7 +18,15 @@ import { predictiveBack, type PredictiveBack } from '../predictive-back/index.js
 import { nativeBackSessions } from '../predictive-back/presentation.js'
 import { springs, type Spring } from '../transition.js'
 import { timing } from '../shared-layout/timing.js'
-import { find, radius, supportedImage } from './targets.js'
+import {
+  assertBudget,
+  assertNavigate,
+  assertTag,
+  assertVelocity,
+  find,
+  radius,
+  supportedImage,
+} from './targets.js'
 import { validateReturnTarget, type SharedReturnTarget } from './return-target.js'
 import { navigationScopes } from './scope.js'
 import {
@@ -80,8 +88,7 @@ export function sharedNavigationEntry(
   frame: Frame,
   options: SharedNavigationEntryOptions,
 ): SharedNavigationEntry {
-  if (!options || typeof options.tag !== 'string' || !options.tag.trim())
-    throw new TypeError('A nonempty sharedTransitionTag is required.')
+  assertTag(options?.tag)
   validateReturnTarget(options.returnTarget)
   if (options.canBegin !== undefined && typeof options.canBegin !== 'function')
     throw new TypeError('canBegin must be a function.')
@@ -105,8 +112,7 @@ export function sharedNavigationEntry(
   const transition = timing({ ...(input ?? springs.smooth), type: 'spring' })
   const budget = options.maxSnapshotPixels ?? 8_000_000,
     timeout = options.navigationTimeout ?? 5000
-  if (!Number.isSafeInteger(budget) || budget <= 0 || budget > 32_000_000)
-    throw new RangeError('maxSnapshotPixels must be a positive integer at most 32000000.')
+  assertBudget(budget)
   if (!Number.isFinite(timeout) || timeout <= 0 || timeout > 10_000)
     throw new RangeError('navigationTimeout must be positive and at most 10000 ms.')
   if (!frame.isLoaded || !frame.currentPage)
@@ -116,7 +122,7 @@ export function sharedNavigationEntry(
   let page: Page | undefined,
     state: SharedNavigationEntry['state'] = 'ready'
   let shared: SharedNavigationEntryEvent['shared']
-  let ios: InteractiveNavigation | undefined, android: PredictiveBack | undefined
+  let ios: InteractiveNavigation | undefined, back: PredictiveBack | undefined
   let scene: org.rafaelaugusto.jolt.SharedNavigationScene | undefined
   let flight: SharedNavigationAnimation | undefined
   let forwardOwner: ReturnType<typeof sharedNavigation> | undefined,
@@ -148,14 +154,21 @@ export function sharedNavigationEntry(
   const unavailable = (reason: string) => {
     shared = { status: 'unavailable', reason }
   }
+  const finishBack = (completed: boolean) => {
+    backInFlight = false
+    if (timer !== undefined) clearTimeout(timer)
+    timer = undefined
+    if (state === 'disposed') return
+    emit('idle', { outcome: completed ? 'completed' : 'cancelled' })
+    if (completed) control.dispose()
+  }
   function completeOpen(result: SharedNavigationResult) {
     if (!opening || state === 'disposed') return
     opening = false
     if (timer !== undefined) clearTimeout(timer)
     timer = undefined
     if (ownedForward) forwardOwner?.dispose()
-    forwardOwner = undefined
-    flight = undefined
+    forwardOwner = flight = undefined
     const resolve = finishOpen
     finishOpen = undefined
     if (result.navigated) {
@@ -184,10 +197,10 @@ export function sharedNavigationEntry(
       state === 'disposed' ||
       !page?.isLoaded ||
       frame.currentPage !== page ||
-      (android?.supported && android.state !== 'disposed')
+      (back?.supported && back.state !== 'disposed')
     )
       return
-    android?.dispose()
+    back?.dispose()
     const targets = find(page, options.tag),
       target = targets[0]
     const sources = find(sourcePage, options.tag),
@@ -212,7 +225,7 @@ export function sharedNavigationEntry(
       scene.dispose()
       scene = undefined
     }
-    android = predictiveBack(
+    back = predictiveBack(
       page,
       options.returnTarget ? { scale: [1, 0.96], y: [0, 24] } : { opacity: [1, 1] },
       {
@@ -233,46 +246,38 @@ export function sharedNavigationEntry(
         onState(event) {
           if (state === 'disposed') return
           if (handingOff) return
-          if ((event.state === 'tracking' || event.state === 'finishing') && scene) {
-            const current = find(sourcePage, options.tag)
-            if (
-              current.length !== 1 ||
-              current[0] !== originalSource ||
-              sourceStamp(current[0]!, sourcePage) !== originalStamp
-            ) {
-              scene.dispose()
-              scene = undefined
-              unavailable('source-invalidated')
-            }
-          }
           if (event.state === 'tracking' || event.state === 'finishing') {
+            if (scene) {
+              const current = find(sourcePage, options.tag)
+              if (
+                current.length !== 1 ||
+                current[0] !== originalSource ||
+                sourceStamp(current[0]!, sourcePage) !== originalStamp
+              ) {
+                scene.dispose()
+                scene = undefined
+                unavailable('source-invalidated')
+              }
+            }
             if (reducedMotion()) unavailable('reduced-motion')
             else if (scene)
-              shared = scene.isAnimating()
-                ? { status: 'ready' }
-                : { status: 'unavailable', reason: scene.getFailureReason() }
+              if (scene.isAnimating()) shared = { status: 'ready' }
+              else unavailable(scene.getFailureReason())
           }
           if (event.state === 'disposed') {
-            android = undefined
+            back = undefined
             return
           }
-          emit(
-            event.state,
-            event.outcome
-              ? {
-                  outcome: event.outcome,
-                  ...(event.release ? { release: event.release } : {}),
-                }
-              : event.release
-                ? { release: event.release }
-                : {},
-          )
+          const extra: Partial<SharedNavigationEntryEvent> = {}
+          if (event.outcome) extra.outcome = event.outcome
+          if (event.release) extra.release = event.release
+          emit(event.state, extra)
           if (event.outcome === 'completed') control.dispose()
         },
       },
     )
-    if (scene) nativeBackSessions.get(android)?.setSharedScene(scene)
-    if (!android.supported) unavailable('unsupported-platform')
+    if (scene) nativeBackSessions.get(back)?.setSharedScene(scene)
+    if (!back.supported) unavailable('unsupported-platform')
   }
   async function resolvedBack(handoff?: {
     velocity?: Readonly<{ x: number; y: number }>
@@ -289,7 +294,8 @@ export function sharedNavigationEntry(
     // Preserve a caller-owned Frame controller; only release the controller created here.
     try {
       const operation = owner.navigate({
-        ...(handoff ? { allowClippedSource: true, velocity: handoff.velocity } : {}),
+        allowClippedSource: !!handoff,
+        velocity: handoff?.velocity,
         tag: options.tag,
         returnTarget: options.returnTarget,
         holdSource: true,
@@ -324,9 +330,7 @@ export function sharedNavigationEntry(
           state !== 'disposed' &&
           !backInFlight &&
           !opening &&
-          ios?.state !== 'animating' &&
-          ios?.state !== 'finishing' &&
-          ios?.state !== 'dragging'
+          !['animating', 'finishing', 'dragging'].includes(ios?.state as string)
         )
           control.dispose()
       })
@@ -337,8 +341,7 @@ export function sharedNavigationEntry(
       return state
     },
     open(navigate) {
-      if (typeof navigate !== 'function')
-        throw new TypeError('A navigation callback is required.')
+      assertNavigate(navigate)
       if (used || state !== 'ready')
         return Promise.resolve({
           status: 'unavailable',
@@ -369,6 +372,15 @@ export function sharedNavigationEntry(
         })
         control.dispose()
       }, timeout)
+      const failOpen = (error: unknown) => {
+        completeOpen({
+          status: 'failed',
+          reason: 'navigation-failed',
+          navigated: frame.currentPage !== sourcePage,
+          error,
+        })
+        control.dispose()
+      }
       try {
         if (isIOS) {
           ios = interactiveNavigation(frame, {
@@ -376,7 +388,7 @@ export function sharedNavigationEntry(
             shared: {
               tag: options.tag,
               maxSnapshotPixels: budget,
-              ...(options.returnTarget ? { returnTarget: options.returnTarget } : {}),
+              returnTarget: options.returnTarget,
             },
             canBegin: () => !backInFlight && (options.canBegin?.() ?? true),
             onState(event) {
@@ -390,14 +402,7 @@ export function sharedNavigationEntry(
                     navigated: frame.currentPage !== sourcePage,
                     ...(shared?.reason ? { reason: shared.reason } : {}),
                   })
-                else {
-                  backInFlight = false
-                  if (timer !== undefined) clearTimeout(timer)
-                  timer = undefined
-                  const completed = frame.currentPage !== page
-                  emit('idle', { outcome: completed ? 'completed' : 'cancelled' })
-                  if (completed) control.dispose()
-                }
+                else finishBack(frame.currentPage !== page)
               } else if (event.state === 'disposed') {
                 if (!opening && frame.currentPage !== page) control.dispose()
               } else
@@ -409,7 +414,7 @@ export function sharedNavigationEntry(
                     : event.state === 'dragging'
                       ? 'tracking'
                       : event.state,
-                  { ...(event.release ? { release: event.release } : {}) },
+                  event.release ? { release: event.release } : {},
                 )
             },
           })
@@ -417,28 +422,17 @@ export function sharedNavigationEntry(
             ios.supported ? { transition: ios.transition } : { animated: false },
           )
           if (result && typeof (result as PromiseLike<unknown>).then === 'function')
-            Promise.resolve(result).then(
-              () => {
-                if (opening && (ios?.state === 'ready' || !ios?.supported))
-                  completeOpen({
-                    status: 'unavailable',
-                    reason:
-                      frame.currentPage === sourcePage
-                        ? 'route-unchanged'
-                        : 'unsupported-platform',
-                    navigated: frame.currentPage !== sourcePage,
-                  })
-              },
-              (error) => {
+            Promise.resolve(result).then(() => {
+              if (opening && (ios?.state === 'ready' || !ios?.supported))
                 completeOpen({
-                  status: 'failed',
-                  reason: 'navigation-failed',
+                  status: 'unavailable',
+                  reason:
+                    frame.currentPage === sourcePage
+                      ? 'route-unchanged'
+                      : 'unsupported-platform',
                   navigated: frame.currentPage !== sourcePage,
-                  error,
                 })
-                control.dispose()
-              },
-            )
+            }, failOpen)
         } else {
           const matches = find(sourcePage, options.tag, true),
             source = matches[0]
@@ -448,7 +442,12 @@ export function sharedNavigationEntry(
           else if (source instanceof Image && !supportedImage(source))
             unavailable('unsupported-image')
           else if (options.returnTarget) unavailable('target-resolved-on-return')
-          else if (isAndroid && androidVersionSupported()) {
+          else if (
+            isAndroid &&
+            typeof org !== 'undefined' &&
+            !!org.rafaelaugusto?.jolt?.SharedNavigationScene &&
+            android.os.Build.VERSION.SDK_INT >= 34
+          ) {
             try {
               scene =
                 org.rafaelaugusto.jolt.SharedNavigationScene.capture(
@@ -480,13 +479,7 @@ export function sharedNavigationEntry(
           flight.finished.then((result) => completeOpen(result))
         }
       } catch (error) {
-        completeOpen({
-          status: 'failed',
-          reason: 'navigation-failed',
-          navigated: frame.currentPage !== sourcePage,
-          error,
-        })
-        control.dispose()
+        failOpen(error)
       }
       return promise
     },
@@ -497,8 +490,8 @@ export function sharedNavigationEntry(
         return
       }
       if (state !== 'idle' && state !== 'cancelling') return
-      if (android && android.state !== 'disposed') {
-        android.back()
+      if (back && back.state !== 'disposed') {
+        back.back()
         return
       }
       backInFlight = true
@@ -526,31 +519,13 @@ export function sharedNavigationEntry(
               ['animating', 'finishing', 'cancelling', 'dragging'].includes(ios.state)
             )
               return
-            backInFlight = false
-            if (timer !== undefined) clearTimeout(timer)
-            timer = undefined
-            if (state === 'disposed') return
-            if (result === false || frame.currentPage === page)
-              emit('idle', { outcome: 'cancelled' })
-            else {
-              emit('idle', { outcome: 'completed' })
-              control.dispose()
-            }
+            finishBack(result !== false && frame.currentPage !== page)
           },
-          () => {
-            backInFlight = false
-            if (timer !== undefined) clearTimeout(timer)
-            timer = undefined
-            if (state !== 'disposed') emit('idle', { outcome: 'cancelled' })
-          },
+          () => finishBack(false),
         )
     },
     async returnToSource(handoff = {}) {
-      if (
-        handoff.velocity &&
-        (!Number.isFinite(handoff.velocity.x) || !Number.isFinite(handoff.velocity.y))
-      )
-        throw new RangeError('Navigation velocity must contain finite x and y values.')
+      assertVelocity(handoff.velocity)
       if (state !== 'idle' || backInFlight || opening || frame.currentPage !== page)
         return {
           status: 'unavailable',
@@ -586,13 +561,11 @@ export function sharedNavigationEntry(
     },
     cancel() {
       queuedBack = false
-      if (opening) {
-        flight?.cancel()
-        control.dispose()
-      } else {
-        flight?.cancel()
+      flight?.cancel()
+      if (opening) control.dispose()
+      else {
         ios?.cancel()
-        android?.cancel()
+        back?.cancel()
       }
     },
     dispose() {
@@ -606,18 +579,13 @@ export function sharedNavigationEntry(
         reason: 'disposed',
         navigated: frame.currentPage !== sourcePage,
       })
-      finishOpen = undefined
       opening = false
       flight?.cancel()
-      flight = undefined
       if (ownedForward) forwardOwner?.dispose()
-      forwardOwner = undefined
-      android?.dispose()
-      android = undefined
+      back?.dispose()
       scene?.dispose()
-      scene = undefined
       ios?.dispose()
-      ios = undefined
+      finishOpen = flight = forwardOwner = back = scene = ios = undefined
       frame.off('navigatedTo', arrived)
       frame.off('unloaded', suspend)
       page?.off('loaded', scheduleBind)
@@ -633,45 +601,13 @@ export function sharedNavigationEntry(
   Application.on(Application.suspendEvent, suspend)
   return control
 }
-function androidVersionSupported() {
-  return (
-    typeof org !== 'undefined' &&
-    !!org.rafaelaugusto?.jolt?.SharedNavigationScene &&
-    android.os.Build.VERSION.SDK_INT >= 34
-  )
-}
-
 // Reject a changed static source before the first visual frame, including layout writes
 // waiting for the covered page to be realized. Dynamic return targets resolve separately.
 function sourceStamp(view: View, page: Page): string {
-  const keys = [
-    'width',
-    'height',
-    'minWidth',
-    'minHeight',
-    'marginTop',
-    'marginRight',
-    'marginBottom',
-    'marginLeft',
-    'paddingTop',
-    'paddingRight',
-    'paddingBottom',
-    'paddingLeft',
-    'horizontalAlignment',
-    'verticalAlignment',
-    'translateX',
-    'translateY',
-    'scaleX',
-    'scaleY',
-    'rotate',
-    'opacity',
-    'borderRadius',
-    'backgroundColor',
-    'color',
-    'fontSize',
-    'fontFamily',
-    'fontWeight',
-  ]
+  const keys =
+    'width,height,minWidth,minHeight,marginTop,marginRight,marginBottom,marginLeft,paddingTop,paddingRight,paddingBottom,paddingLeft,horizontalAlignment,verticalAlignment,translateX,translateY,scaleX,scaleY,rotate,opacity,borderRadius,backgroundColor,color,fontSize,fontFamily,fontWeight'.split(
+      ',',
+    )
   const rows: unknown[] = []
   const geometry = (v: View) =>
     keys.map((key) => String((v as unknown as Record<string, unknown>)[key] ?? ''))
@@ -679,16 +615,13 @@ function sourceStamp(view: View, page: Page): string {
     rows.push(geometry(p))
     if (p === page) break
   }
-  function visit(v: View) {
+  const visit = (v: View) => {
     rows.push([
       geometry(v),
       String((v as unknown as { text?: unknown }).text ?? ''),
       v instanceof Image ? [String(v.src), v.stretch] : [],
     ])
-    v.eachChildView((child) => {
-      visit(child)
-      return true
-    })
+    v.eachChildView((child) => (visit(child), true))
   }
   visit(view)
   return JSON.stringify(rows)

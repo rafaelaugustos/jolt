@@ -19,61 +19,64 @@ export function capture(
   radius: number,
   budget: number,
 ): Flight | undefined {
-  if (isIOS) {
-    if (typeof JoltSharedLayoutFlight === 'undefined')
-      throw new Error('Rebuild the native app to use sharedLayout().')
-    const flight = JoltSharedLayoutFlight.captureImageRadiusMaxPixels(
-      view.nativeViewProtected,
-      image,
-      radius,
-      budget,
-    )
-    if (!flight) return
-    return {
-      prepareExit: () => flight.prepareExit(),
-      holdPage: (page, budget) =>
-        flight.holdPageMaxPixels(page.nativeViewProtected, budget),
-      fade: (duration, done) => flight.fadeOnEnd(duration, done),
-      pixels: () => flight.pixels(),
-      state: () => flight.state(),
-      prepare: (target, image, radius, budget) =>
-        flight.prepareImageRadiusMaxPixels(
-          target.nativeViewProtected,
-          image,
-          radius,
-          budget,
-        ),
-      freeze: (budget) => flight.freeze(budget),
-      play: (json, done) => flight.playOnEnd(json, done),
-      dispose: () => flight.dispose(),
-    }
-  }
-  const Native = org.rafaelaugusto.jolt.SharedLayoutFlight
+  const Native = isIOS
+    ? typeof JoltSharedLayoutFlight === 'undefined'
+      ? undefined
+      : JoltSharedLayoutFlight
+    : org.rafaelaugusto.jolt.SharedLayoutFlight
   if (!Native) throw new Error('Rebuild the native app to use sharedLayout().')
-  const flight = Native.capture(view.nativeViewProtected, image, radius, budget)
+  const flight = isIOS
+    ? (Native as typeof JoltSharedLayoutFlight).captureImageRadiusMaxPixels(
+        view.nativeViewProtected,
+        image,
+        radius,
+        budget,
+      )
+    : (Native as typeof org.rafaelaugusto.jolt.SharedLayoutFlight).capture(
+        view.nativeViewProtected,
+        image,
+        radius,
+        budget,
+      )
   if (!flight) return
-  return {
+  const ios = isIOS ? (flight as JoltSharedLayoutFlight) : undefined
+  const android = isIOS
+    ? undefined
+    : (flight as org.rafaelaugusto.jolt.SharedLayoutFlight)
+  const A = Native as typeof org.rafaelaugusto.jolt.SharedLayoutFlight
+  const handle: Flight = {
     prepareExit: () => flight.prepareExit(),
-    hideTarget: (target) => flight.hideTarget(target.nativeViewProtected),
-    releaseTargets: () => flight.releaseTargets(),
-    holdPage: (page, budget) => flight.holdPage(page.nativeViewProtected, budget),
+    holdPage: (page, budget) =>
+      ios
+        ? ios.holdPageMaxPixels(page.nativeViewProtected, budget)
+        : android!.holdPage(page.nativeViewProtected, budget),
     fade: (duration, done) =>
-      flight.fade(
-        duration,
-        new org.rafaelaugusto.jolt.SharedLayoutFlight.Listener({ onEnd: done }),
-      ),
+      ios
+        ? ios.fadeOnEnd(duration, done)
+        : android!.fade(duration, new A.Listener({ onEnd: done })),
     pixels: () => flight.pixels(),
     state: () => flight.state(),
     prepare: (target, image, radius, budget) =>
-      flight.prepare(target.nativeViewProtected, image, radius, budget),
+      ios
+        ? ios.prepareImageRadiusMaxPixels(
+            target.nativeViewProtected,
+            image,
+            radius,
+            budget,
+          )
+        : android!.prepare(target.nativeViewProtected, image, radius, budget),
     freeze: (budget) => flight.freeze(budget),
     play: (json, done) =>
-      flight.play(
-        json,
-        new org.rafaelaugusto.jolt.SharedLayoutFlight.Listener({ onEnd: done }),
-      ),
+      ios
+        ? ios.playOnEnd(json, done)
+        : android!.play(json, new A.Listener({ onEnd: done })),
     dispose: () => flight.dispose(),
   }
+  if (android) {
+    handle.hideTarget = (target) => android.hideTarget(target.nativeViewProtected)
+    handle.releaseTargets = () => android.releaseTargets()
+  }
+  return handle
 }
 
 /** Static decoded Image content; native crop coordinates animate with the moving clip. */
@@ -83,65 +86,64 @@ export function captureNavigationImage(
   budget: number,
   clipped = false,
 ): Flight | undefined {
+  const Native = isIOS
+    ? typeof JoltSharedLayoutFlight === 'undefined'
+      ? undefined
+      : JoltSharedLayoutFlight
+    : org.rafaelaugusto.jolt.SharedLayoutFlight
+  let flight: JoltSharedLayoutFlight | org.rafaelaugusto.jolt.SharedLayoutFlight | null
   if (isIOS) {
-    if (
-      typeof JoltSharedLayoutFlight === 'undefined' ||
-      !JoltSharedLayoutFlight.captureNavigationImageRadiusMaxPixels
-    )
+    const IOS = Native as typeof JoltSharedLayoutFlight | undefined
+    if (!IOS?.captureNavigationImageRadiusMaxPixels)
       throw new Error('Rebuild the native app to use sharedNavigation().')
-    const capture = clipped
-      ? JoltSharedLayoutFlight.captureClippedNavigationImageRadiusMaxPixels
-      : JoltSharedLayoutFlight.captureNavigationImageRadiusMaxPixels
-    const flight = capture.call(
-      JoltSharedLayoutFlight,
-      view.nativeViewProtected,
-      radius,
-      budget,
-    )
-    if (!flight) return
-    return {
-      holdPage: (page, budget) =>
-        flight.holdPageMaxPixels(page.nativeViewProtected, budget),
-      fade: (duration, done) => flight.fadeOnEnd(duration, done),
-      pixels: () => flight.pixels(),
-      state: () => flight.state(),
-      prepare: (target, _image, radius, budget) =>
-        flight.prepareNavigationImageRadiusMaxPixels(
-          target.nativeViewProtected,
-          radius,
-          budget,
-        ),
-      freeze: () => false,
-      play: (json, done) => flight.playOnEnd(json, done),
-      dispose: () => flight.dispose(),
-    }
+    flight = (
+      clipped
+        ? IOS.captureClippedNavigationImageRadiusMaxPixels
+        : IOS.captureNavigationImageRadiusMaxPixels
+    ).call(IOS, view.nativeViewProtected, radius, budget)
+  } else {
+    const A = Native as typeof org.rafaelaugusto.jolt.SharedLayoutFlight | undefined
+    if (!A?.captureNavigationImage)
+      throw new Error('Rebuild the native app to use sharedNavigation().')
+    flight = clipped
+      ? A.captureClippedNavigationImage(view.nativeViewProtected, radius, budget)
+      : A.captureNavigationImage(view.nativeViewProtected, radius, budget)
   }
-  const Native = org.rafaelaugusto.jolt.SharedLayoutFlight
-  if (!Native?.captureNavigationImage)
-    throw new Error('Rebuild the native app to use sharedNavigation().')
-  const flight = clipped
-    ? Native.captureClippedNavigationImage(view.nativeViewProtected, radius, budget)
-    : Native.captureNavigationImage(view.nativeViewProtected, radius, budget)
   if (!flight) return
-  return {
-    hideTarget: (target) => flight.hideTarget(target.nativeViewProtected),
-    releaseTargets: () => flight.releaseTargets(),
-    holdPage: (page, budget) => flight.holdPage(page.nativeViewProtected, budget),
+  const ios = isIOS ? (flight as JoltSharedLayoutFlight) : undefined
+  const android = isIOS
+    ? undefined
+    : (flight as org.rafaelaugusto.jolt.SharedLayoutFlight)
+  const A = Native as typeof org.rafaelaugusto.jolt.SharedLayoutFlight
+  const handle: Flight = {
+    holdPage: (page, budget) =>
+      ios
+        ? ios.holdPageMaxPixels(page.nativeViewProtected, budget)
+        : android!.holdPage(page.nativeViewProtected, budget),
     fade: (duration, done) =>
-      flight.fade(
-        duration,
-        new org.rafaelaugusto.jolt.SharedLayoutFlight.Listener({ onEnd: done }),
-      ),
+      ios
+        ? ios.fadeOnEnd(duration, done)
+        : android!.fade(duration, new A.Listener({ onEnd: done })),
     pixels: () => flight.pixels(),
     state: () => flight.state(),
     prepare: (target, _image, radius, budget) =>
-      flight.prepareNavigationImage(target.nativeViewProtected, radius, budget),
+      ios
+        ? ios.prepareNavigationImageRadiusMaxPixels(
+            target.nativeViewProtected,
+            radius,
+            budget,
+          )
+        : android!.prepareNavigationImage(target.nativeViewProtected, radius, budget),
     freeze: () => false,
     play: (json, done) =>
-      flight.play(
-        json,
-        new org.rafaelaugusto.jolt.SharedLayoutFlight.Listener({ onEnd: done }),
-      ),
+      ios
+        ? ios.playOnEnd(json, done)
+        : android!.play(json, new A.Listener({ onEnd: done })),
     dispose: () => flight.dispose(),
   }
+  if (android) {
+    handle.hideTarget = (target) => android.hideTarget(target.nativeViewProtected)
+    handle.releaseTargets = () => android.releaseTargets()
+  }
+  return handle
 }
