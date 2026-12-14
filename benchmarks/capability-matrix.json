@@ -592,7 +592,13 @@
       {
         "entry": "./web/compiled",
         "file": "src/web/compiled.ts",
-        "exports": ["compiledRuntime", "inViewFallback", "play", "sequence"]
+        "exports": [
+          "compiledRuntime",
+          "inViewFallback",
+          "play",
+          "scrollLinked",
+          "sequence"
+        ]
       },
       {
         "entry": "./web/audio",
@@ -4856,6 +4862,16 @@
       "contract": "Plays a compiled static animate() call with element.animate(): finished resolves true on completion and false when interrupted by another compiled call. A compiled call that interrupts a moving spring does not carry its velocity, and compiled and core calls on one element do not coordinate.",
       "issues": [633, 634],
       "evidence": ["src/web/compiled.ts", "benchmarks/web-compile/compile.spec.ts"]
+    },
+    {
+      "entry": "./web/compiled",
+      "symbol": "scrollLinked",
+      "nativeStatus": "platform-specific",
+      "webStatus": "published",
+      "counterpart": "scrollLinked() on the native scroll view",
+      "contract": "Plays a compiled static scrollLinked() on a ScrollTimeline with pixel ranges, or on the anchor's ViewTimeline with entry-crossing and exit-crossing ranges for element ranges, as the runtime's timeline path does. Browsers without those timelines load the runtime and link the original arguments. Disposing keeps the current pose, as the runtime does.",
+      "issues": [682],
+      "evidence": ["src/web/compiled.ts", "benchmarks/web-compile/scroll.spec.ts"]
     },
     {
       "entry": "./web/compiled",
