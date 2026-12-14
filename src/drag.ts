@@ -434,6 +434,7 @@ class DragController implements AnchoredDrag {
     if (event.action === 'down') {
       this.cancel()
       this.blocked = false
+      this.input.touch(event, this.view)
     } else if (event.action === 'cancel') this.cancel()
   }
   private pan = (data: EventData) => {
