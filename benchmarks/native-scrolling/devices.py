@@ -312,7 +312,8 @@ def frames(path, crop):
         '-of', 'csv=p=0', str(path)], text=True).split() if line and line != 'N/A']
     raw = subprocess.check_output([
         'ffmpeg', '-v', 'error', '-i', str(path), '-fps_mode', 'passthrough', '-vf',
-        f'crop={width}:{height}:{x}:{y}', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'])
+        f'format=rgb24,crop={width}:{height}:{x}:{y}', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
+        '-'])
     size = width * height * 3
     count = min(len(times), len(raw) // size)
     return [(times[i], raw[i * size:(i + 1) * size], width, height) for i in range(count)]
@@ -427,6 +428,10 @@ def measure(device, out):
     variants = os.environ.get('VARIANTS', 'jolt-gestures,jolt-scroll,motion,gsap').split(',')
     inputs = os.environ.get('INPUTS', 'touch,call').split(',')
     load = {'start': os.getloadavg()}
+    extension = 'mp4'
+    if device.name == 'android' and device.serial.startswith('emulator-'):
+        device.host = True
+        extension = 'webm'
     try:
         for kind in inputs:
             for scene in scenes:
@@ -438,7 +443,7 @@ def measure(device, out):
                             'delay': 120, 'run': id})
                         page = Page(device, server, f'http://127.0.0.1:{BENCH_PORT}/?{query}',
                                     guess_marker(device), id)
-                        clip = out / f'{device.name}-{kind}-{scene}-{variant}-{run}.mp4'
+                        clip = out / f'{device.name}-{kind}-{scene}-{variant}-{run}.{extension}'
                         device.record(clip)
                         time.sleep(0.4)
                         if kind == 'touch':
