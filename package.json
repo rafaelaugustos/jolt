@@ -144,6 +144,10 @@
       "types": "./dist/web/entries/engine.d.ts",
       "default": "./dist/web/entries/engine.js"
     },
+    "./web/gesture-sheet": {
+      "types": "./dist/web/entries/gesture-sheet.d.ts",
+      "default": "./dist/web/entries/gesture-sheet.js"
+    },
     "./web/gestures": {
       "types": "./dist/web/entries/gestures.d.ts",
       "default": "./dist/web/entries/gestures.js"
@@ -199,6 +203,10 @@
     "./web/scroll": {
       "types": "./dist/web/entries/scroll.d.ts",
       "default": "./dist/web/entries/scroll.js"
+    },
+    "./web/scroll-sheet": {
+      "types": "./dist/web/entries/scroll-sheet.d.ts",
+      "default": "./dist/web/entries/scroll-sheet.js"
     },
     "./web/scroll-snap": {
       "types": "./dist/web/entries/scroll-snap.d.ts",
