@@ -14,6 +14,7 @@ public final class SharedLayoutFlight extends View implements Choreographer.Fram
     private final ViewGroup root;
     private final float density;
     private final Map<View,Integer> hidden = new WeakHashMap<>();
+    private final Set<View> staged = Collections.newSetFromMap(new WeakHashMap<View,Boolean>());
     private static final PorterDuffXfermode ADD = new PorterDuffXfermode(PorterDuff.Mode.ADD);
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private Bitmap source, target, pageBitmap;
@@ -95,6 +96,24 @@ public final class SharedLayoutFlight extends View implements Choreographer.Fram
         if (!hidden.containsKey(view)) hidden.put(view,view.getVisibility());
         view.setVisibility(INVISIBLE);
     }
+    /** Stage the target invisible before its first paint; only this flight may later present it. */
+    public boolean hideTarget(View view) {
+        if (disposed || view == null || view.getRootView()!=root || !view.isAttachedToWindow()) return false;
+        if (hidden.containsKey(view)) {
+            if (!staged.contains(view) || (view.getVisibility()!=VISIBLE && view.getVisibility()!=INVISIBLE)) return false;
+            view.setVisibility(INVISIBLE); return true;
+        }
+        if (view.getVisibility()!=VISIBLE) return false;
+        hide(view); staged.add(view); return true;
+    }
+    /** Reveal staged targets for a fallback presentation; the captured source stays hidden. */
+    public void releaseTargets() {
+        for (View view : new ArrayList<>(staged)) {
+            staged.remove(view);
+            Integer original = hidden.remove(view);
+            if (original != null && view.getVisibility()==INVISIBLE) view.setVisibility(original);
+        }
+    }
     public static SharedLayoutFlight capture(View view, boolean image, double radius, double maxPixels) {
         if (!(view.getRootView() instanceof ViewGroup)) return null;
         SharedLayoutFlight f=new SharedLayoutFlight(view);
@@ -138,11 +157,13 @@ public final class SharedLayoutFlight extends View implements Choreographer.Fram
         f.hide(view); f.root.getOverlay().add(f); active++; return f;
     }
     public String prepareNavigationImage(View view, double radius, double maxPixels) {
-        if(disposed || !navigationImage || view.getVisibility()!=VISIBLE)return null;
-        double[] geometry=navigationGeometry(view,radius); if(geometry==null)return null;
+        if(disposed || !navigationImage) return null;
+        boolean owned = view.getVisibility()==INVISIBLE && staged.contains(view);
+        if(view.getVisibility()!=VISIBLE && !owned) return null;
+        double[] geometry=navigationGeometry(view,radius); if(geometry==null) return null;
         Bitmap image=((BitmapDrawable)((ImageView)view).getDrawable()).getBitmap();
-        if((long)image.getWidth()*image.getHeight()+pixels()>maxPixels || Math.abs((double)image.getWidth()/image.getHeight()-(double)source.getWidth()/source.getHeight())>.001)return null;
-        target=image; destination=view; destinationFrame=geometry(view); hide(view);
+        if((long)image.getWidth()*image.getHeight()+pixels()>maxPixels || Math.abs((double)image.getWidth()/image.getHeight()-(double)source.getWidth()/source.getHeight())>.001) return null;
+        target=image; destination=view; destinationFrame=geometry(view); staged.remove(view); hide(view);
         try { return new JSONArray(geometry).toString(); } catch(JSONException error) { throw new IllegalStateException(error); }
     }
 
@@ -165,12 +186,12 @@ public final class SharedLayoutFlight extends View implements Choreographer.Fram
         catch (JSONException error) { throw new IllegalStateException(error); }
     }
     public String prepare(View view, boolean image, double radius, double maxPixels) {
-        if (disposed || (view.getVisibility()!=VISIBLE && !hidden.containsKey(view))) return null;
+        if (disposed || (view.getVisibility()!=VISIBLE && !(view.getVisibility()==INVISIBLE && hidden.containsKey(view)))) return null;
         RectF rect=geometry(view);
         if (!visibleBounds(view,rect)) return null;
         Bitmap bitmap=snapshot(view,(long)(maxPixels-pixels())); if(bitmap==null) return null;
         if(target!=null) target.recycle(); target=bitmap; targetWidth=rect.width(); targetHeight=rect.height(); targetImage=image;
-        destination=view; destinationFrame=rect; hide(view);
+        destination=view; destinationFrame=rect; staged.remove(view); hide(view);
         try { return new JSONArray(new double[]{rect.left/density,rect.top/density,rect.width()/density,rect.height()/density,radius*rect.width()/view.getWidth()}).toString(); } catch(JSONException error) { throw new IllegalStateException(error); }
     }
     static final class Anchor {
@@ -285,7 +306,7 @@ public final class SharedLayoutFlight extends View implements Choreographer.Fram
     }
     @Override protected void onDraw(Canvas canvas) { render(canvas); }
     public void dispose() {
-        if(disposed)return; disposed=true; running=false; listener=null;
+        if(disposed)return; disposed=true; running=false; listener=null; staged.clear();
         Choreographer.getInstance().removeFrameCallback(this); root.getOverlay().remove(this); active--;
         for(Map.Entry<View,Integer> entry:hidden.entrySet()) if(entry.getKey().getVisibility()==INVISIBLE)entry.getKey().setVisibility(entry.getValue()); hidden.clear();
         if(!navigationImage) { if(source!=null)source.recycle(); if(target!=null && !borrowedTarget)target.recycle(); } source=null;target=null;destination=null;if(pageBitmap!=null)pageBitmap.recycle();pageBitmap=null;

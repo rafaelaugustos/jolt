@@ -22,6 +22,8 @@ class Flight {
     })
   pixels = () => 20_000
   prepare = vi.fn((): string | null => JSON.stringify([30, 40, 220, 300, 24]))
+  hideTarget = vi.fn(() => true)
+  releaseTargets = vi.fn()
   holdPage = vi.fn(() => true)
   fade = vi.fn((_duration: number, done: (finished: boolean) => void) => done(true))
   freeze = () => false
@@ -426,5 +428,71 @@ describe('shared navigation route and overlay ownership', () => {
     expect(capture).not.toHaveBeenCalled()
     flight.done(true)
     expect((await op.finished).status).toBe('completed')
+  })
+  it('stages the destination target invisible before navigatedTo and cleans up on completion', async () => {
+    const f = fixture()
+    f.to.isLoaded = false
+    const op = f.control.navigate({
+      tag: 'photo',
+      navigate: () => {
+        f.frame.notify({ eventName: 'navigatingTo', entry: { resolvedPage: f.to } })
+        f.to.isLoaded = true
+        f.to.notify({ eventName: 'loaded' })
+      },
+    })
+    driver.layout()
+    expect(flight.hideTarget).toHaveBeenCalledWith(f.target)
+    expect(flight.prepare).not.toHaveBeenCalled()
+    f.frame.currentPage = f.to
+    f.frame.notify({ eventName: 'navigatedTo' })
+    await f.layout()
+    expect(flight.prepare).toHaveBeenCalledWith(f.target, false, 0, 8_000_000)
+    expect(flight.releaseTargets).not.toHaveBeenCalled()
+    flight.done(true)
+    expect((await op.finished).status).toBe('completed')
+    expect(f.to.listenerCount('loaded')).toBe(0)
+    expect(f.to.listenerCount('unloaded')).toBe(0)
+  })
+  it('re-arms staging for late-created targets and releases a replaced target before prepare', async () => {
+    const f = fixture()
+    f.to.children = []
+    const op = f.control.navigate({
+      tag: 'photo',
+      navigate: () => {
+        f.frame.notify({ eventName: 'navigatingTo', entry: { resolvedPage: f.to } })
+      },
+    })
+    driver.layout()
+    expect(flight.hideTarget).not.toHaveBeenCalled()
+    f.to.children = [f.target]
+    driver.layout()
+    expect(flight.hideTarget).toHaveBeenCalledWith(f.target)
+    const replacement = tagged()
+    f.to.children = [replacement]
+    f.frame.currentPage = f.to
+    f.frame.notify({ eventName: 'navigatedTo' })
+    await f.layout()
+    expect(flight.releaseTargets).toHaveBeenCalledTimes(1)
+    expect(flight.prepare).toHaveBeenCalledWith(replacement, false, 0, 8_000_000)
+    flight.done(true)
+    expect((await op.finished).status).toBe('completed')
+  })
+  it('releases staged targets on return fallback fade and disarms on cancel', async () => {
+    const f = fixture()
+    const op = f.control.navigate({
+      tag: 'photo',
+      returnTarget: { key: '42', resolve: () => undefined },
+      navigate: () => {
+        f.frame.notify({ eventName: 'navigatingTo', entry: { resolvedPage: f.to } })
+      },
+    })
+    driver.layout()
+    expect(flight.hideTarget).toHaveBeenCalledWith(f.target)
+    f.frame.currentPage = f.to
+    f.frame.notify({ eventName: 'navigatedTo' })
+    await f.layout()
+    expect(flight.releaseTargets).toHaveBeenCalledTimes(1)
+    expect(flight.fade).toHaveBeenCalledTimes(1)
+    expect((await op.finished).status).toBe('unavailable')
   })
 })
