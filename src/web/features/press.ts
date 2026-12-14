@@ -1,19 +1,14 @@
 import { resolveHaptic } from '../../core/haptic.js'
 import type { Host } from '../context.js'
-import type { CoreState } from '../core.js'
+import { inputRegistry } from '../input-registry.js'
 import { requestHaptic } from '../haptics.js'
 import { type WebPressOptions, validatePressState, createPress } from '../press.js'
 import type { WebRuntime } from '../runtime.js'
 import type { Values } from '../types.js'
 
-type Binding = ReturnType<typeof createPress>
-
-/** Feedback that runs on the core, until a feature brings in the engine. */
-interface Registry {
-  bindings: Map<HTMLElement, Binding>
-  add(target: HTMLElement, binding: Binding): void
-}
-const registries = new WeakMap<CoreState, Registry>()
+const registryOf = /* @__PURE__ */ inputRegistry<ReturnType<typeof createPress>>(
+  (engine, element, entry) => engine.presses.set(element, entry),
+)
 let layers = 0
 
 /**
@@ -69,7 +64,7 @@ export function pressOn(
     () => {
       if (host.engine) removeLayer(host.engine, target, layer)
       else {
-        registryOf(core).bindings.delete(target)
+        registryOf(core).delete(target)
         if (!target.isConnected || target.ownerDocument !== core.document)
           core.runtime.release(target)
         else core.play(target, neutral, { duration: 0 }, 0, layer)
@@ -107,79 +102,6 @@ function removeLayer(runtime: WebRuntime, target: HTMLElement, layer: string) {
     runtime.transaction(new Map([[surface, state]]), runtime.now())
   }
   runtime.presses.delete(target)
-}
-
-/**
- * The core's feedback bindings, with an observer of their roots: detached targets
- * lose their input and blocking ancestors cancel feedback, as on the engine. The
- * bindings move to the engine when it attaches.
- */
-function registryOf(core: CoreState): Registry {
-  let registry = registries.get(core)
-  if (registry) return registry
-  const bindings = new Map<HTMLElement, Binding>()
-  const view = core.document.defaultView!
-  const observed = new Set<Node>()
-  const observer = new view.MutationObserver(() => {
-    for (const [element, entry] of [...bindings])
-      if (!element.isConnected || element.ownerDocument !== core.document) {
-        bindings.delete(element)
-        entry.detach()
-      } else entry.refresh()
-    observe()
-  })
-  const observe = () => {
-    const roots = new Set<Node>()
-    for (const element of bindings.keys()) roots.add(element.getRootNode())
-    if (roots.size) roots.add(core.document)
-    if (roots.size === observed.size && [...roots].every((root) => observed.has(root)))
-      return
-    observer.disconnect()
-    observed.clear()
-    for (const root of roots) {
-      observed.add(root)
-      observer.observe(root, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: [
-          'disabled',
-          'aria-disabled',
-          'aria-busy',
-          'inert',
-          'open',
-          'hidden',
-        ],
-      })
-    }
-  }
-  const detach = (element: HTMLElement) => {
-    bindings.get(element)?.detach()
-    bindings.delete(element)
-    observe()
-  }
-  const end = () => {
-    for (const element of [...bindings.keys()]) detach(element)
-  }
-  core.cleanups.add(end)
-  core.releases.add(detach)
-  ;(core.moves ??= new Set()).add((engine) => {
-    for (const [element, entry] of bindings) engine.presses.set(element, entry)
-    bindings.clear()
-    observe()
-    core.cleanups.delete(end)
-    core.releases.delete(detach)
-    engine.observe()
-  })
-  registry = {
-    bindings,
-    add(target, binding) {
-      bindings.set(target, binding)
-      observe()
-    },
-  }
-  registries.set(core, registry)
-  return registry
 }
 
 /** Press feedback on the engine. */

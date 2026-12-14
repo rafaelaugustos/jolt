@@ -48,6 +48,7 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 - [`@rafaelaugusto/jolt/web/effects`](./web-effects) — `conceal`、`confetti`、`gradient`、`gradientText`、`imageEffect`、`liquid`、`loader`、`particles`、`reveal`、`shimmer`、`symbolEffect`。
 - [`@rafaelaugusto/jolt/web/engine`](./web-runtime#full-engine) — `fullEngine`。
 - [`@rafaelaugusto/jolt/web/gesture-sheet`](./web-native-scrolling#entries) — `bottomSheet`，仅指针手势。
+- [`@rafaelaugusto/jolt/web/value-drag`](./web-gestures) — `dragValue`。
 - [`@rafaelaugusto/jolt/web/gestures`](./web-gestures) — `drag`、`dropZones`、`gestures`、`pointerFollow`。
 - [`@rafaelaugusto/jolt/web/interaction`](./interaction-graphs#web) — `interaction`。
 - [`@rafaelaugusto/jolt/web/glass`](./web-parity) — `glass`。

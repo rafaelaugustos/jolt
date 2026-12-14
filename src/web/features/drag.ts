@@ -1,3 +1,4 @@
+import { attachValueDrag } from '../value-drag.js'
 import { createTrack } from '../../core/track.js'
 import { resolveTransition } from '../../core/transition.js'
 import { sampled } from '../curve.js'
@@ -142,75 +143,40 @@ export function dragValue(
 ) {
   const source = mutable(runtime, config.value!)
   const axis = config.axis as 'x' | 'y'
-  assertDragSpace(target, true)
-  let owns = false
-  const cancelled = () => {
-    owns = false
-    drag.handle.cancel()
-  }
-  const cleanup = () => {
-    owns = false
-    source.releaseWriter(cancelled)
-  }
-  const read = () => ({
-    x: axis === 'x' ? source.get() : 0,
-    y: axis === 'y' ? source.get() : 0,
-  })
-  const drag = createDrag(target, config, {
-    scheduler: runtime.scheduler,
-    error: runtime.report,
-    read,
-    validate: () => {
-      assertDragSpace(target, true)
-      mutable(runtime, config.value!)
-    },
-    begin: () => {
-      source.claimWriter(cancelled)
-      owns = true
-    },
-    owns: () => owns && !source.disposed,
-    write: (point, speed) => source.writeSample(point[axis], speed[axis]),
-    cancel: cleanup,
-    release: (point, velocity) => {
-      cleanup()
-      if (config.release !== 'decay')
-        return playValueTrack(
-          runtime,
-          source,
-          createTrack(
-            axis,
-            [source.get(), point[axis]],
-            resolveTransition(
-              { type: 'spring', ...config.spring, velocity: velocity[axis] },
+  const drag = attachValueDrag(
+    target,
+    config,
+    source,
+    runtime.scheduler,
+    runtime.report,
+    (point, velocity) => {
+      const speed = velocity[axis]
+      const decay = config.release === 'decay'
+      const track = createTrack(
+        axis,
+        [source.get(), decay ? source.get() : point[axis]],
+        decay
+          ? {
+              curve: dragCurve(config, axis, speed),
+              delay: 0,
+              repeat: 0,
+              reverse: false,
+            }
+          : resolveTransition(
+              { type: 'spring', ...config.spring, velocity: speed },
               axis,
               2,
             ),
-            velocity[axis],
-            { timeScale: runtime.settings.timeScale, reducedMotion: runtime.reduced() },
-          ),
-        )
-      const track = createTrack(
-        axis,
-        [source.get(), source.get()],
-        {
-          curve: dragCurve(config, axis, velocity[axis]),
-          delay: 0,
-          repeat: 0,
-          reverse: false,
-        },
-        velocity[axis],
+        speed,
         { timeScale: runtime.settings.timeScale, reducedMotion: runtime.reduced() },
       )
       return playValueTrack(runtime, source, track)
     },
-    dispose: () => {
-      cleanup()
-      unlisten()
+    () => {
       runtime.drags.delete(target)
       runtime.observe()
     },
-  })
-  const unlisten = source.onDispose(() => drag.handle.dispose())
+  )
   runtime.drags.set(target, drag)
   runtime.observe()
   return drag.handle

@@ -42,6 +42,12 @@ export async function exercisePlaygroundInput(page) {
   await page.mouse.up()
   await expect.poll(async () => Math.abs(await pose(tile, 'm41'))).toBeLessThan(2)
 
+  await selectExperiment(page, 'value-drag')
+  await drag(page, tile, 155, 0)
+  await expect.poll(() => pose(tile, 'm41')).toBeGreaterThan(40)
+  await tile.press('ArrowLeft')
+  await expect.poll(() => pose(tile, 'm41')).toBeLessThan(-40)
+
   await selectExperiment(page, 'gestures')
   await drag(page, tile, 65, 35)
   await expect.poll(() => pose(tile, 'm41')).toBeGreaterThan(35)

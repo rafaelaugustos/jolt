@@ -8,6 +8,7 @@ import {
   springValue,
 } from '../../src/web/entries/values.js'
 import { scrollLinked } from '../../src/web/entries/scroll.js'
+import { dragValue } from '../../src/web/entries/value-drag.js'
 import { press } from '../../src/web/entries/press.js'
 import { engineFor } from '../../src/web/engine.js'
 
@@ -56,6 +57,7 @@ const core = {
   bind,
   scrollLinked,
   press,
+  dragValue,
   engineFor,
   targets,
   read,

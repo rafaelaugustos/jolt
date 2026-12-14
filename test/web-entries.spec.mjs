@@ -84,6 +84,16 @@ describe('Web feature entries', () => {
     },
   )
 
+  it('keeps one-axis value drag and spring release on the core', async () => {
+    const modules = await bundled(`import { createWebRuntime } from './src/web/public.ts'
+      import { motionValue } from './src/web/entries/values.ts'
+      import { dragValue } from './src/web/entries/value-drag.ts'
+      const motion = createWebRuntime(document)
+      dragValue(motion, document.body, { value: motionValue(motion, 0), axis: 'x' })`)
+    expect(modules.filter((name) => engine.test(name))).toEqual([])
+    expect(modules).toContain('src/web/drag.ts')
+  })
+
   it('imports only the types of features into the full engine', async () => {
     const modules = await bundled("export * from './src/web/entries/engine.ts'", true)
     expect(

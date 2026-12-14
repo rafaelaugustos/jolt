@@ -43,6 +43,20 @@ dragging.cancel()
 
 <Clip name="drag-ios" caption="Referencia del simulador iOS: drag nativo existente con límites, resistencia y snap. Entrada nativa real; reproducción conservada." />
 
+### Un eje con resorte en el núcleo Web
+
+Para la próxima versión. El arrastre mueve un valor numérico compartido. El controlador usa píxeles CSS y respeta la preferencia de movimiento reducido al soltar. El motor completo puede cargarse durante el gesto. Use `input.cancel()` para interrumpirlo y `input.dispose()` para liberar el controlador. El valor conserva su propietario. Para la inercia o dos ejes, use `drag` de `/web/gestures`.
+
+```ts
+import { dragValue } from '@rafaelaugusto/jolt/web/value-drag'
+import { bind } from '@rafaelaugusto/jolt/web/values'
+
+bind(scope, card, { x })
+const input = dragValue(scope, card, { axis: 'x', value: x, snap: [0, 160] })
+```
+
+<Clip name="value-drag-web" :width="568" caption="Chromium en macOS. Un ratón automatizado lleva el bloque a cada extremo. El teclado lo mueve a la derecha y al centro." />
+
 ## Contactos compuestos {#contacts}
 
 Pan, pinch y rotación se reconocen juntos. Añadir o retirar contactos reajusta las medidas sin saltos del centroide. Los valores se observan sin renders del framework; settleTo/jumpTo/updateBounds y pause/play/cancel/dispose controlan la interacción. Pan acepta eje, threshold, failOffset y límites, incluso una función de la posición. Un tap espera cuando hay doble tap. El foco usa coordenadas CSS de la viewport. Solo se programan frames con entrada o movimiento activo.

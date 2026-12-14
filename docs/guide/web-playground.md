@@ -2,12 +2,12 @@
 
 [Open the playground](/#playground)
 
-60 experiments, seven categories, one live demo at a time. Search by name or API, choose a demo, interact with it, and copy its core code. The selected experiment stays in the URL and survives language switching.
+61 experiments, seven categories, one live demo at a time. Search by name or API, choose a demo, interact with it, and copy its core code. The selected experiment stays in the URL and survives language switching.
 
 ## Explore
 
 - [Motion & physics · 16](/?play=spring#playground): Springs, stagger, keyframes, presets, gravity, decay, timelines, sequences, seeking, states, values and circle physics.
-- [Touch & gestures · 8](/?play=gestures#playground): Press, drag/snap, inertia, simultaneous gestures, pointer following, image zoom and reorder.
+- [Touch & gestures · 9](/?play=gestures#playground): Press, drag/snap, inertia, simultaneous gestures, pointer following, image zoom and reorder.
 - [Scroll & layout · 9](/?play=scroll#playground): Vertical and horizontal/RTL scroll, viewport entrances, keyed items, layout, automatic size, shared layout, collapsing headers and nested scrolling.
 - [Visual effects · 14](/?play=gradient#playground): Linear/radial/conic gradients, particles, confetti, blur, glass, shapes, SVG drawing, liquid images, image effects, reveal/conceal, shimmer and loaders.
 - [Type & symbols · 3](/?play=text#playground): Word/letter animation, rolling numbers and layered symbol effects.

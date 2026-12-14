@@ -43,6 +43,22 @@ dragging.cancel()
 
 <Clip name="drag-ios" caption="Referência no simulador iOS: demo nativa existente de drag com limites, rubberband e snap, com input real. Playback nativo preservado." />
 
+### Um eixo com mola no núcleo Web
+
+**No repositório para a próxima versão.** Para arrastar um valor numérico existente e voltar ou encaixar com mola, importe só o recurso de arrasto de valor. Ele usa a mesma amostragem, admissão, previsão e cancelamento do arrasto de valor de `/web/gestures`. O motor completo fica fora do pacote inicial. Se outro recurso o carregar, o gesto e o valor continuam ativos.
+
+```ts
+import { dragValue } from '@rafaelaugusto/jolt/web/value-drag'
+import { bind } from '@rafaelaugusto/jolt/web/values'
+
+bind(scope, card, { x })
+const input = dragValue(scope, card, { axis: 'x', value: x, snap: [0, 160] })
+```
+
+<Clip name="value-drag-web" :width="568" caption="Chromium no macOS. O arrasto automatizado com mouse encaixa o bloco nos dois lados. O teclado o leva à direita e de volta ao centro. A gravação usa pixels CSS e não ativa a previsão de toque." />
+
+O elemento recebe os eventos de ponteiro. Vincule o valor para deslocá-lo em pixels CSS. A velocidade de soltura usa pixels por segundo. Ofereça um botão ou uma ação de teclado equivalente. A mola respeita a preferência por movimento reduzido. Use `input.cancel()` para interromper o contato, `input.dispose()` para remover a entrada ou descarte o escopo inteiro. O valor continua pertencendo ao chamador. Para inércia, dois eixos ou translação automática, use `drag` de `/web/gestures`.
+
 ## Composição de contatos {#contacts}
 
 Pan, pinch e rotação reconhecem juntos. Adicionar ou remover um contato refaz a referência sem saltar o centroide. Os valores podem ser observados sem renders do framework; `settleTo`, `jumpTo`, `updateBounds`, pause/play/cancel/dispose controlam a interação. Pan aceita eixo, threshold, failOffset e limites, inclusive uma função da posição atual. O toque simples espera quando existe toque duplo. O ponto focal usa coordenadas CSS da viewport. Só há frames enquanto existe input ou movimento ativo.

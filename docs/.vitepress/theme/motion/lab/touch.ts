@@ -14,7 +14,8 @@ import {
   gestures,
   pointerFollow,
 } from '../../../../../src/web/entries/gestures.js'
-import { bind } from '../../../../../src/web/entries/values.js'
+import { dragValue } from '../../../../../src/web/entries/value-drag.js'
+import { bind, motionValue } from '../../../../../src/web/entries/values.js'
 import { zoomable } from '../../../../../src/web/entries/zoom.js'
 import { reorder as webReorder } from '../../../../../src/web/entries/reorder.js'
 import { interaction } from '../../../../../src/web/entries/interaction.js'
@@ -125,6 +126,45 @@ export const touchExperiments: Experiment[] = [
       }
     },
   })),
+  {
+    id: 'value-drag',
+    family: 'touch',
+    title: ['Value drag', 'Arrasto de valor', 'Arrastre de valor', '数值拖动'],
+    hint: [
+      'Drag the tile to a stop or use the arrow keys.',
+      'Arraste o bloco até uma parada ou use as setas.',
+      'Arrastra el bloque hasta un punto o usa las flechas.',
+      '拖动方块到停靠点，或使用方向键。',
+    ],
+    guide: 'web-gestures#drag',
+    apis: ['dragValue', 'motionValue', 'bind', 'animate'],
+    runLabel: resetWords,
+    manual: true,
+    code: `const x = motionValue(scope, 0)\nbind(scope, card, { x })\ndragValue(scope, card, {\n  axis: 'x', value: x, snap: [-100, 0, 100],\n  bounds: { left: -100, right: 100 }\n})`,
+    mount(ctx) {
+      const card = tile(ctx, '↔')
+      card.classList.add('draggable')
+      const d = travel(ctx)
+      const x = motionValue(ctx.scope, 0)
+      bind(ctx.scope, card, { x })
+      dragValue(ctx.scope, card, {
+        value: x,
+        axis: 'x',
+        bounds: { left: -d, right: d },
+        snap: [-d, 0, d],
+      })
+      const move = (to: number) => ctx.scope.animate(x, to, 'snappy')
+      card.onkeydown = (event) => {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+        event.preventDefault()
+        move(event.key === 'ArrowRight' ? d : -d)
+      }
+      card.onclick = (event) => {
+        if (!event.detail) move(0)
+      }
+      return { run: () => move(0) }
+    },
+  },
   {
     id: 'interaction-graph',
     family: 'touch',
