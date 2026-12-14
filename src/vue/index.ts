@@ -270,7 +270,7 @@ const value = {
  * </JoltTransition>
  * ```
  */
-export const JoltTransition = defineComponent({
+export const JoltTransition = /* @__PURE__ */ defineComponent({
   name: 'JoltTransition',
   props: {
     enter: value,
@@ -289,7 +289,7 @@ export const JoltTransition = defineComponent({
 })
 
 /** Keyed direct children; fades entrances, snapshots removals, and moves survivors. */
-export const JoltTransitionGroup = defineComponent({
+export const JoltTransitionGroup = /* @__PURE__ */ defineComponent({
   name: 'JoltTransitionGroup',
   inheritAttrs: false,
   props: {
