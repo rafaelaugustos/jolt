@@ -34,12 +34,33 @@ try {
   ])
   const page = await context.newPage()
   await page.goto(`http://127.0.0.1:4319${path}`)
-  await page.waitForFunction(() => window.hydrated !== undefined, undefined, {
-    timeout: 20000,
-  })
+  await page.waitForFunction(
+    () => window.hydrated !== undefined || window.ready,
+    undefined,
+    {
+      timeout: 20000,
+    },
+  )
   await page.waitForTimeout(800)
   if (path === '/sequence/') await page.waitForTimeout(9000)
-  else {
+  else if (path === '/scroll/') {
+    await page.mouse.move(20, 400)
+    for (let step = 0; step < 64; step++) {
+      await page.mouse.wheel(0, 16)
+      await page.waitForTimeout(60)
+    }
+    const scroller = await page.locator('.runtime.scroller').boundingBox()
+    await page.mouse.move(scroller.x + 40, scroller.y + 60, { steps: 8 })
+    for (let step = 0; step < 30; step++) {
+      await page.mouse.wheel(0, 12)
+      await page.waitForTimeout(50)
+    }
+    await page.mouse.move(20, 400, { steps: 8 })
+    for (let step = 0; step < 48; step++) {
+      await page.mouse.wheel(0, -16)
+      await page.waitForTimeout(60)
+    }
+  } else {
     const button = page.locator('button.primary')
     const box = await button.boundingBox()
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 })

@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { extname, join, normalize } from 'node:path'
 import { build } from 'esbuild'
 import { buildLanding, loadCompiler, root } from './build.mjs'
-import { cases, declarations, sequences } from './cases.mjs'
+import { cases, declarations, scrolls, sequences } from './cases.mjs'
 import { buildFrameworks } from './frameworks/build.mjs'
 
 const results = join(root, 'benchmarks/web-compile/results')
@@ -119,6 +119,72 @@ const sequenceBundle = await build({
   ],
 })
 
+const scrollFolder = join(results, 'scrolls')
+mkdirSync(scrollFolder, { recursive: true })
+const scrollModules = scrolls.map((entry, index) => {
+  const { range, start, end, ...rest } = entry.options
+  const options =
+    range === 'anchor'
+      ? `{ ${Object.entries(rest)
+          .map(([key, value]) => `${key}: ${literal(value)}, `)
+          .join(
+            '',
+          )}range: { element: anchor${start ? `, start: ${literal(start)}` : ''}${end ? `, end: ${literal(end)}` : ''} } }`
+      : literal(entry.options)
+  const source = [
+    `import { createWebRuntime } from '@rafaelaugusto/jolt/web'`,
+    `import { scrollLinked } from '@rafaelaugusto/jolt/web/scroll'`,
+    `const motion = createWebRuntime(document)`,
+    `export const link = (source, target, anchor) => scrollLinked(motion, source, target, ${literal(entry.frames)}, ${options})`,
+  ].join('\n')
+  const result = compiler.compileCallSites(source, `${entry.name}.js`)
+  if (!result?.compiled || result.warnings.length)
+    throw new Error(`${entry.name}: ${result?.warnings.join('\n') ?? 'nothing compiled'}`)
+  writeFileSync(join(scrollFolder, `${index}-runtime.js`), source)
+  writeFileSync(join(scrollFolder, `${index}-compiled.js`), result.code)
+  return { name: entry.name, compiled: result.code }
+})
+writeFileSync(
+  join(scrollFolder, 'index.js'),
+  [
+    ...scrolls.flatMap((_, index) => [
+      `import { link as runtime${index} } from './${index}-runtime.js'`,
+      `import { link as compiled${index} } from './${index}-compiled.js'`,
+    ]),
+    `window.scrollLinks = [${scrolls.map((_, index) => `{ runtime: runtime${index}, compiled: compiled${index} }`).join(', ')}]`,
+  ].join('\n'),
+)
+const scrollBundle = await build({
+  absWorkingDir: root,
+  entryPoints: [join(scrollFolder, 'index.js')],
+  bundle: true,
+  format: 'esm',
+  platform: 'browser',
+  target: 'es2022',
+  write: false,
+  logLevel: 'silent',
+  plugins: [
+    {
+      name: 'jolt',
+      setup(build) {
+        build.onResolve(
+          { filter: /^@rafaelaugusto\/jolt\/web(\/compiled|\/scroll)?$/ },
+          (args) => ({
+            path: join(
+              root,
+              args.path.endsWith('/compiled')
+                ? 'src/web/compiled.ts'
+                : args.path.endsWith('/scroll')
+                  ? 'src/web/entries/scroll.ts'
+                  : 'src/web/public.ts',
+            ),
+          }),
+        )
+      },
+    },
+  ],
+})
+
 const landing = await buildLanding(compiler, join(results, 'landing'), '/landing/')
 const still = await buildLanding(
   compiler,
@@ -142,6 +208,14 @@ const pages = {
   '/sequence/': [readFileSync(new URL('./sequence.html', import.meta.url)), '.html'],
   '/fixture.js': [fixture.outputFiles[0].contents, '.js'],
   '/sequences.js': [sequenceBundle.outputFiles[0].contents, '.js'],
+  '/scroll/': [readFileSync(new URL('./scroll.html', import.meta.url)), '.html'],
+  '/scrolls.js': [scrollBundle.outputFiles[0].contents, '.js'],
+  '/scrolls.json': [
+    JSON.stringify(
+      scrolls.map((entry, index) => ({ ...entry, ...scrollModules[index] })),
+    ),
+    '.json',
+  ],
   '/sequences.json': [
     JSON.stringify(
       sequences.map((entry, index) => ({ ...entry, ...sequenceModules[index] })),

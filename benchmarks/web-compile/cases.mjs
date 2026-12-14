@@ -162,3 +162,36 @@ export const sequences = [
     ],
   },
 ]
+
+/**
+ * Static `scrollLinked()` calls. `range: 'anchor'` links to the cell's anchor with the
+ * given alignments; `source: 'scroller'` scrolls the cell's own container.
+ */
+export const scrolls = [
+  {
+    name: 'pixel range on the page',
+    frames: { y: [0, -60], scale: [1, 0.9], opacity: [1, 0.4] },
+    options: { range: [100, 500] },
+  },
+  {
+    name: 'times and three keyframes',
+    frames: { x: [0, 80, 40], rotate: [0, 10, 0], opacity: [0.2, 1, 0.6] },
+    options: { range: [0, 800], times: [0, 0.25, 1] },
+  },
+  {
+    name: 'anchor entering and leaving',
+    frames: { x: [0, -120], opacity: [0, 1] },
+    options: { range: 'anchor' },
+  },
+  {
+    name: 'anchor alignments',
+    frames: { scaleX: [0.6, 1], y: [40, 0] },
+    options: { range: 'anchor', start: 'center end', end: 'start start' },
+  },
+  {
+    name: 'scrolling container',
+    frames: { x: [0, 100], opacity: [1, 0.3] },
+    options: { range: [0, 300] },
+    source: 'scroller',
+  },
+]

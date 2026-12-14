@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Compiled scroll-linked motion</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px 40px 1400px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font:
+        15px/1.4 system-ui,
+        sans-serif;
+    }
+    header {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      position: sticky;
+      top: 0;
+      padding: 12px 0;
+      background: #0f172a;
+      z-index: 1;
+    }
+    h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+    header p {
+      margin: 0;
+      color: #94a3b8;
+    }
+    .row {
+      margin: 0 0 56px;
+    }
+    .row:nth-of-type(3) {
+      margin-top: 520px;
+    }
+    .name {
+      margin: 0 0 10px;
+      color: #94a3b8;
+    }
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+    .cell {
+      height: 110px;
+    }
+    .scroller {
+      height: 150px;
+      overflow: auto;
+      border: 1px solid #243349;
+      border-radius: 12px;
+    }
+    .scroller .anchor {
+      padding: 16px 16px 460px;
+    }
+    .target {
+      width: 220px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: #2563eb;
+      font-weight: 600;
+    }
+    .compiled .target {
+      background: #f59e0b;
+      color: #111827;
+    }
+  </style>
+  <header>
+    <div>
+      <h2>Runtime</h2>
+      <p>scrollLinked() through the Web runtime</p>
+    </div>
+    <div>
+      <h2>Compiled</h2>
+      <p>The same calls on scroll and view timelines</p>
+    </div>
+  </header>
+  <main></main>
+  <script type="module">
+    const cases = await (await fetch('/scrolls.json')).json()
+    await import('/scrolls.js')
+    const main = document.querySelector('main')
+    const rows = cases.map((entry) => {
+      const row = document.createElement('section')
+      row.className = 'row'
+      const name = document.createElement('p')
+      name.className = 'name'
+      name.textContent = entry.name
+      const pair = document.createElement('div')
+      pair.className = 'pair'
+      const cells = ['runtime', 'compiled'].map((variant) => {
+        const cell = document.createElement('div')
+        cell.className = `cell ${variant}${entry.source === 'scroller' ? ' scroller' : ''}`
+        const anchor = document.createElement('div')
+        anchor.className = 'anchor'
+        const target = document.createElement('div')
+        target.className = 'target'
+        target.textContent = variant === 'runtime' ? 'Runtime' : 'Compiled'
+        anchor.append(target)
+        cell.append(anchor)
+        pair.append(cell)
+        return { cell, anchor, target }
+      })
+      row.append(name, pair)
+      main.append(row)
+      return cells
+    })
+    for (const cells of rows) {
+      const [a, b] = cells.map(({ cell }) => cell)
+      if (!a.classList.contains('scroller')) continue
+      a.addEventListener('scroll', () => (b.scrollTop = a.scrollTop))
+      b.addEventListener('scroll', () => (a.scrollTop = b.scrollTop))
+    }
+    window.links = cases.map((entry, index) =>
+      Object.fromEntries(
+        ['runtime', 'compiled'].map((variant, side) => {
+          const { cell, anchor, target } = rows[index][side]
+          const source = entry.source === 'scroller' ? cell : document
+          return [variant, window.scrollLinks[index][variant](source, target, anchor)]
+        }),
+      ),
+    )
+    window.ready = true
+  </script>
+</html>
