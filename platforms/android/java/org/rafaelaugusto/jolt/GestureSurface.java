@@ -9,23 +9,33 @@ import androidx.core.view.ViewCompat;
 
 /** A GridLayout dispatch boundary; it does not replace NativeScript's touch listener. */
 public final class GestureSurface extends org.nativescript.widgets.GridLayout implements NestedScrollingParent3 {
+    /** Sees every touch before and after the children, and may take the stream from them once active. */
+    interface Owner {
+        void before(MotionEvent event);
+        void after(MotionEvent event);
+        boolean intercepts();
+        void cancel();
+    }
+    private Owner owner;
     private GestureSession session;
     private final NestedScrollingParentHelper nested = new NestedScrollingParentHelper(this);
     public GestureSurface(Context context) { super(context); }
-    public void setSession(GestureSession value) { session = value; }
-    public boolean hasSession() { return session != null; }
+    public void setSession(GestureSession value) { session = value; owner = value; }
+    void setOwner(Owner value) { owner = value; session = value instanceof GestureSession ? (GestureSession) value : null; }
+    Owner getOwner() { return owner; }
+    public boolean hasSession() { return owner != null; }
     @Override public boolean dispatchTouchEvent(MotionEvent event) {
-        GestureSession current = session;
+        Owner current = owner;
         if (current != null) current.before(event);
         boolean handled = super.dispatchTouchEvent(event);
         if (current != null) current.after(event);
         return handled || current != null;
     }
     @Override public boolean onInterceptTouchEvent(MotionEvent event) {
-        return session != null && session.intercepts() || super.onInterceptTouchEvent(event);
+        return owner != null && owner.intercepts() || super.onInterceptTouchEvent(event);
     }
     @Override public boolean onTouchEvent(MotionEvent event) {
-        return session != null || super.onTouchEvent(event);
+        return owner != null || super.onTouchEvent(event);
     }
     @Override public boolean onStartNestedScroll(View child, View target, int axes, int type) {
         return session != null && type == ViewCompat.TYPE_TOUCH && (axes & session.scrollAxis()) != 0 && session.accepts(target);
@@ -53,7 +63,7 @@ public final class GestureSurface extends org.nativescript.widgets.GridLayout im
     @Override public void onNestedScroll(View target, int dx, int dy, int rx, int ry) { onNestedScroll(target, dx, dy, rx, ry, ViewCompat.TYPE_TOUCH); }
     @Override public void onNestedScroll(View target, int dx, int dy, int rx, int ry, int type) { onNestedScroll(target, dx, dy, rx, ry, type, new int[2]); }
     @Override protected void onDetachedFromWindow() {
-        if (session != null) session.cancel();
+        if (owner != null) owner.cancel();
         super.onDetachedFromWindow();
     }
 }

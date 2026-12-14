@@ -4,7 +4,9 @@
 NS_ASSUME_NONNULL_BEGIN
 /** Receives the pan natively instead of moving the four live values; used by interaction graphs. */
 @protocol JoltGestureDriver <NSObject>
-- (void)gestureContact:(BOOL)down;
+/** The centroid of the contact in the surface's own coordinates, before contact and every movement. */
+- (void)gestureLocatedX:(double)x y:(double)y;
+- (void)gestureContact:(BOOL)down cancelled:(BOOL)cancelled;
 - (void)gestureBegan;
 - (void)gestureMovedX:(double)dx y:(double)dy velocityX:(double)velocityX velocityY:(double)velocityY;
 - (void)gestureEndedVelocityX:(double)velocityX velocityY:(double)velocityY cancelled:(BOOL)cancelled;

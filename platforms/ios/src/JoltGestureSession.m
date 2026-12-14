@@ -29,6 +29,7 @@ static double clamp(double value, double minimum, double maximum) { return MAX(m
 @property(nonatomic) BOOL enabled, disposed, contactEvents, contact, fromScroll, adjusting, ending, replayOnly, horizontal, panelOwnsVelocity;
 @property(nonatomic, copy) void (^onState)(NSInteger, double, double);
 - (void)touchStarted:(UITouch *)touch;
+- (void)located;
 - (void)finish:(BOOL)cancelled;
 - (void)applyScroll;
 - (NSArray<JoltLiveSpring *> *)nodes;
@@ -50,6 +51,7 @@ static double clamp(double value, double minimum, double maximum) { return MAX(m
     BOOL first = !self.contacts.count;
     [self.contacts unionSet:touches]; [self rebase];
     if (self.state == UIGestureRecognizerStatePossible) self.origin = self.previous;
+    [self.owner located];
     if (first) { self.origin = self.previous; [self.owner touchStarted:touches.anyObject]; }
 }
 - (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
@@ -57,16 +59,21 @@ static double clamp(double value, double minimum, double maximum) { return MAX(m
     self.delta = CGPointMake(point.x - self.previous.x, point.y - self.previous.y);
     self.velocity = CGPointMake(self.delta.x / dt, self.delta.y / dt);
     self.previous = point; self.previousTime = now;
+    [self.owner located];
     if (self.state == UIGestureRecognizerStatePossible) {
         double dx = fabs(point.x - self.origin.x), dy = fabs(point.y - self.origin.y);
-        if ((self.axis == 1 && dy > self.failOffset) || (self.axis == 2 && dx > self.failOffset)) { self.state = UIGestureRecognizerStateFailed; return; }
+        if ((self.axis == 1 && dy > self.failOffset) || (self.axis == 2 && dx > self.failOffset)) {
+            self.state = UIGestureRecognizerStateFailed;
+            if (self.owner.driver) [self.owner finish:YES];
+            return;
+        }
         double distance = self.axis == 1 ? dx : self.axis == 2 ? dy : hypot(dx, dy);
         if (self.axis && distance >= self.threshold) self.state = UIGestureRecognizerStateBegan;
     } else if (self.state == UIGestureRecognizerStateBegan || self.state == UIGestureRecognizerStateChanged) self.state = UIGestureRecognizerStateChanged;
 }
 - (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
     [self.contacts minusSet:touches];
-    if (self.contacts.count) [self rebase];
+    if (self.contacts.count) { [self rebase]; [self.owner located]; }
     else {
         if (CACurrentMediaTime() - self.previousTime > .08) self.velocity = CGPointZero;
         self.owner.velocityX = (self.axis & 1) ? self.velocity.x : 0; self.owner.velocityY = (self.axis & 2) ? self.velocity.y : 0;
@@ -151,8 +158,14 @@ static double clamp(double value, double minimum, double maximum) { return MAX(m
     self.panelOwnsVelocity=NO;
     self.velocityX = self.velocityY = 0;
     for (JoltLiveSpring *node in self.nodes) [node releaseInput:node.position velocity:0];
-    [self.driver gestureContact:YES];
+    [self.driver gestureContact:YES cancelled:NO];
     if (self.contactEvents) [self emit:6];
+}
+- (void)located {
+    if (!self.driver || self.disposed || !self.enabled || !self.pan.contacts.count) return;
+    CGPoint point = CGPointZero;
+    for (UITouch *touch in self.pan.contacts) { CGPoint p = [touch locationInView:self.surface]; point.x += p.x; point.y += p.y; }
+    [self.driver gestureLocatedX:point.x / self.pan.contacts.count y:point.y / self.pan.contacts.count];
 }
 - (void)emit:(NSInteger)state { if (!self.disposed && self.onState) self.onState(state, self.velocityX, self.velocityY); }
 - (void)begin {
@@ -253,7 +266,7 @@ static double clamp(double value, double minimum, double maximum) { return MAX(m
     BOOL hadContact = self.contact;
     self.contact = NO;
     if (!self.active) {
-        if (hadContact) [self.driver gestureContact:NO];
+        if (hadContact) [self.driver gestureContact:NO cancelled:cancelled];
         if (hadContact && self.contactEvents) [self emit:7];
         return;
     }

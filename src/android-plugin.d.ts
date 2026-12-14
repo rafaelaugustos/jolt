@@ -317,6 +317,10 @@ declare namespace org.rafaelaugusto.jolt {
     getFrames(): number
     getEvents(): number
     value(node: number): number
+    velocity(node: number): number
+    to(node: number, target: number, velocity: number, animated: boolean): boolean
+    recognizer(input: number): GesturePeer | null
+    replace(packed: string, bindings: string): void
     setReduced(value: boolean): void
     setEnabled(value: boolean): void
     cancel(): void
