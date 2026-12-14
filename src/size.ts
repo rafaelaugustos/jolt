@@ -76,9 +76,10 @@ export function animateSize(
     throw new RangeError('animateSize needs a finite curve with finite samples.')
   const previous = owners.get(view)
   const driver = getDriver()
-  const layout = sizeLayout(view, axes, previous?.axes, () => {
+  const layout = sizeLayout(view, axes, previous?.axes, (): SizePixels => {
     const frame = driver.layoutFrame?.(view)
-    return frame ? { width: frame.width, height: frame.height } : view.getActualSize()
+    if (frame) return { width: frame.width, height: frame.height }
+    return view.getActualSize()
   })
   // Release the previous overlay only after every caller-supplied input was validated.
   const start = layout.read()

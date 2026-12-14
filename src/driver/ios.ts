@@ -9,6 +9,7 @@ import { playIOSColor, presentedIOSColor } from './ios-color.js'
 import { after, type Driver } from './index.js'
 import { hasInteractionSurface } from '../interaction-surface.js'
 import { retainInteractiveLayout } from './ios-layout.js'
+import { restoreOwnProperty } from '../own-property.js'
 import { frame } from './frame.js'
 import { applyFrameRate, trackHertz } from './ios-frame-rate.js'
 import type { Track } from '../track.js'
@@ -326,11 +327,10 @@ export function createIOSDriver(): Driver {
       const detach = () => {
         active = false
         if (view.layout !== wrapper) return
-        if (descriptor) Object.defineProperty(view, 'layout', descriptor)
-        else delete (view as Partial<View>).layout
+        restoreOwnProperty(view, 'layout', descriptor)
       }
-      const wrapper: View['layout'] = function (this: View, ...args) {
-        original.apply(this, args)
+      const wrapper: View['layout'] = (left, top, right, bottom, setFrame) => {
+        original.call(view, left, top, right, bottom, setFrame)
         if (active) {
           detach()
           callback()
