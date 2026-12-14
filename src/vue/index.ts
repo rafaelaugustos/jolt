@@ -47,9 +47,10 @@ import {
 } from '../index.js'
 import type { LayoutExit } from '../core/layout-exit.js'
 import { isDerived } from '../motion-value.js'
+import { scopeOwnership } from '../scope-ownership.js'
 import { prepareGradient, type GradientValues } from '../gradient.js'
 import { currentKeyboard } from '../keyboard.js'
-import { toView } from '../animate.js'
+import { animate, toView } from '../animate.js'
 import { shape, type Shape, type ShapeOptions } from '../shapes/index.js'
 
 type Host = NSVElement
@@ -78,7 +79,7 @@ export interface TransitionProps {
 }
 
 const animations = new WeakMap<object, PlaybackAnimation>()
-const scopes = new WeakMap<object, MotionScope>()
+const scopes = new WeakMap<object, ReturnType<typeof scopeOwnership>>()
 const removers = new WeakMap<object, () => void>()
 const gradients = new WeakMap<
   object,
@@ -110,15 +111,16 @@ function same(a: unknown, b: unknown): boolean {
 
 function play(el: Host, value: AnimateValue) {
   const [animation, options] = split<PresetName | Keyframes>(value)
-  let scope = scopes.get(el)
-  if (!scope) scopes.set(el, (scope = motionScope()))
-  const handle = scope.animate(el, animation, options)
+  let owned = scopes.get(el)
+  if (!owned) scopes.set(el, (owned = scopeOwnership()))
+  const [, startOwned] = owned
+  const handle = startOwned(() => animate(el, animation, options))
   animations.set(el, handle)
   return handle
 }
 
 function cancel(el: Host) {
-  scopes.get(el)?.dispose()
+  scopes.get(el)?.[0].dispose()
   scopes.delete(el)
   animations.delete(el)
 }

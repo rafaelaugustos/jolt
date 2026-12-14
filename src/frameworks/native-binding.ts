@@ -1,5 +1,5 @@
-import { toView } from '../animate.js'
-import { motionScope } from '../motion-scope.js'
+import { animate, toView } from '../animate.js'
+import { scopeOwnership } from '../scope-ownership.js'
 import { press } from '../press.js'
 import type { AnimateOptions, Keyframes, Target } from '../types.js'
 import type { PlaybackAnimation } from '../core/playback.js'
@@ -38,7 +38,7 @@ function same(a: unknown, b: unknown): boolean {
 /** Shared native ownership; each framework only supplies mount/update/disposal. */
 export function animateBinding(target: Target, initial?: AnimateValue) {
   const view = toView(target),
-    scope = motionScope()
+    [scope, startOwned] = scopeOwnership()
   let value = initial,
     pending = initial !== undefined,
     destroyed = false
@@ -49,7 +49,10 @@ export function animateBinding(target: Target, initial?: AnimateValue) {
     if (value === undefined) {
       scope.reset()
       current = undefined
-    } else current = scope.animate(view, ...split<PresetName | Keyframes>(value))
+    } else {
+      const [animation, options] = split<PresetName | Keyframes>(value)
+      current = startOwned(() => animate(view, animation, options))
+    }
     return current
   }
   const loaded = () => {
@@ -94,7 +97,7 @@ export function animateBinding(target: Target, initial?: AnimateValue) {
 
 export function pressBinding(target: Target, initial?: PressValue) {
   const view = toView(target),
-    scope = motionScope()
+    [scope] = scopeOwnership()
   let destroyed = false,
     release: (() => void) | undefined
   const loaded = () => {
