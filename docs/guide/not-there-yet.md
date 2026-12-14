@@ -36,7 +36,7 @@ RC.12 adds [pointer presence, coordinated properties, renderer activity and boun
 
 Physical pointer-accessory acceptance and the iPhone silent switch remain open. #415 now uses approved emulator measurements of inspector overhead; the old phone remains historical compatibility evidence. Latency/PSS (#405, #406) remains technical debt. These results do not establish performance superiority or playback through blocked application JavaScript.
 
-**Current release: 0.1.0-rc.26.** Includes [native framework adapters](./frameworks), [additional sensor sources](./device-sensors#vector-sources), [mobile keyboard fixes](./mobile-web), [element-relative Web scroll ranges](./web-support#element-range), [native shader inputs and local iOS video textures](./image-effects), and [Android playback improvements](./android-performance). [Install matching packages](./install) and rebuild native applications.
+**Current release: 0.1.0-rc.27.** Includes [native framework adapters](./frameworks), [additional sensor sources](./device-sensors#vector-sources), [mobile keyboard fixes](./mobile-web), [element-relative Web scroll ranges](./web-support#element-range), [native shader inputs and local iOS video textures](./image-effects), and [Android playback improvements](./android-performance). [Install matching packages](./install) and rebuild native applications.
 
 **New in RC.10:** [Web gradients, loading and text](./web-effects), [particles, blur, shapes and image effects](./web-surfaces), [keyboard, sheets, navigation, physics and icons](./web-platforms), [gravity, haptics, sensors, glass and keyed gallery return](./web-parity), plus native [Core ScrollView headers](./scroll-header#retained-scrollview) and [mounted-row reorder](./reorder#retained-rows). Rebuild native apps. Mavis adoption remains separate.
 
@@ -48,7 +48,7 @@ Physical pointer-accessory acceptance and the iPhone silent switch remain open. 
 
 **Since RC.7:** [colors, borders, continuous paint, real size, FLIP and seekable scenes](./web-visual) extend this runtime. Full parity is tracked in [#236](https://github.com/rafaelaugustos/jolt/issues/236).
 
-**This guide covers 0.1.0-rc.26.** Native features retain their documented platform limits while stable-release validation continues. Since 0.1.0-rc.19 the Web entries are no longer experimental and follow the same release-candidate status as the native entries; publication does not complete Mavis integration or establish native/Web parity for every API.
+**This guide covers 0.1.0-rc.27.** Native features retain their documented platform limits while stable-release validation continues. Since 0.1.0-rc.19 the Web entries are no longer experimental and follow the same release-candidate status as the native entries; publication does not complete Mavis integration or establish native/Web parity for every API.
 
 RC.6 includes [continuous Web motion](./web-dynamic), with values, followers and drag/snap, plus [numeric mappings, geometry refresh and vertical scroll](./web-support).
 

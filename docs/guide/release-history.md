@@ -1,5 +1,11 @@
 # Release history
 
+## 0.1.0-rc.27 — Sheets in WebKit {#rc-27}
+
+A sheet on native scrolling stays stable in WebKit: content that shrinks no longer raises a ResizeObserver loop error, a quick release right after a window resize no longer reads as a fling that dismisses the sheet, and a row revealed as the sheet opens stays in view. In WebKit, a press on an interaction graph's pan surface no longer starts a native drag after an earlier drag left a text selection. Found by Mavis UI's browser tests in WebKit.
+
+[Native scrolling](./web-native-scrolling#sheet)
+
 ## 0.1.0-rc.26 — Sheet release after a resize {#rc-26}
 
 A sheet on native scrolling measures itself before a mouse drag releases, so a window resize just before the release no longer leaves it almost closed. Found by Mavis UI's full-screen sheet test on Linux Chromium; 0.1.0-rc.24 and 0.1.0-rc.25 behave the same way.

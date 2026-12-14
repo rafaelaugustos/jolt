@@ -30,7 +30,7 @@ const markers: Record<string, Marker> = {
     edition: '0.1.0-rc.23',
     availability: 'published',
   },
-  install: { status: 'updated', edition: '0.1.0-rc.26', availability: 'published' },
+  install: { status: 'updated', edition: '0.1.0-rc.27', availability: 'published' },
   'bottom-sheet': {
     status: 'updated',
     edition: '0.1.0-rc.20',
@@ -44,7 +44,7 @@ const markers: Record<string, Marker> = {
   },
   'web-native-scrolling': {
     status: 'updated',
-    edition: '0.1.0-rc.26',
+    edition: '0.1.0-rc.27',
     availability: 'published',
   },
   'web-platforms': {

@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.1.0-rc.27 — Sheets no WebKit {#rc-27}
+
+Um sheet na rolagem nativa fica estável no WebKit: um conteúdo que encolhe não gera mais um erro de loop do ResizeObserver, soltar o arraste logo depois de redimensionar a janela não é mais lido como um lançamento que dispensa o sheet, e uma linha revelada quando o sheet abre continua visível. No WebKit, tocar na superfície de pan de um interaction graph não inicia mais um arraste nativo depois que um arraste anterior deixou texto selecionado. Encontrado pelos testes de navegador da Mavis UI no WebKit.
+
+[Rolagem nativa](./web-native-scrolling#sheet)
+
 ## 0.1.0-rc.26 — Sheet solto depois de um redimensionamento {#rc-26}
 
 Um sheet na rolagem nativa se mede antes de um arraste com o mouse ser solto, então redimensionar a janela logo antes de soltar não o deixa mais quase fechado. Encontrado pelo teste do sheet em tela cheia da Mavis UI no Chromium do Linux; a 0.1.0-rc.24 e a 0.1.0-rc.25 se comportam da mesma forma.

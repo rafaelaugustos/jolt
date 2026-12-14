@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.1.0-rc.27 (2026-12-13)
+
+- Keep native-scrolling sheets stable in WebKit through resizes and reveals (#672). Content that shrinks no longer raises a ResizeObserver loop error: a change in the host still remeasures at once, while a change only in the content remeasures on the next frame. A mouse release right after a resize takes its velocity only from the movement after the change, so the sheet no longer reads the shift as a fling and dismisses itself. A `'content'` stop already held at the full height skips its unbounded measurement, and the `scrollView` keeps its scroll position when the measurement runs, so a row revealed as the sheet opens stays in view. Found by Mavis UI's browser tests in WebKit.
+- Keep a dragged interaction graph from starting a native drag (#670). In WebKit, a text selection left by an earlier drag could make the next press on a pan surface start a native drag, after which the page received no further moves or the release. Pan inputs now cancel `dragstart` while they hold a contact, as `gestures()` targets already do.
+
 ## 0.1.0-rc.26 (2026-12-13)
 
 - Measure a native-scrolling sheet before a mouse drag releases. A resize the ResizeObserver had not reported yet left the release choosing a stop from the old geometry after the browser had clamped the scroll position, so the sheet settled almost closed; a shifted drag also keeps the position the pointer meant (#668).
