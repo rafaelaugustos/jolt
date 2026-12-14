@@ -27,5 +27,6 @@ Include native and Web acceptance evidence in the owning issue and delivery plan
 Turn the maintainer's Mac runner on before pushing a Jolt PR or publishing a release, and turn it off as soon as that PR's checks or the release finish. This is a standing user requirement.
 
 - On: `~/actions-runner/runner.sh on jolt`. Off: `~/actions-runner/runner.sh off jolt`. Check: `~/actions-runner/runner.sh status jolt`.
-- Only the macOS jobs move to the Mac (Native CI iOS, `swiftui (ios)` and the Mavis gate's iOS job); the rest stays on GitHub-hosted runners, and pull requests from forks never use it.
+- Only the macOS jobs move to the Mac (Native CI iOS, `swiftui (ios)` and the Mavis gate's iOS job); other jobs stay hosted by default. Forks never use it.
+- The desktop UI test controls real windows. Only with explicit permission to use the screen, set `MAC_UI_PR_HEAD` to the full reviewed PR commit SHA before pushing it. Clear that variable when the test ends or is abandoned. See `CONTRIBUTING.md`.
 - Turn it off even when a run fails or is abandoned; don't leave it on between tasks.

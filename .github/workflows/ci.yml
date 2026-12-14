@@ -372,10 +372,16 @@ jobs:
     needs: changes
     if: needs.changes.outputs.swiftui == 'true'
     # iOS and macOS UI cases run side by side; the package checks run with macOS.
-    # MAC_RUNNER=mac sends same-repository iOS runs to the maintainer's Mac; macOS UI tests
-    # would take over its screen, so they and forks stay hosted.
+    # Desktop interactions control the foreground session. Only the reviewed PR
+    # head can opt in. A new commit, a fork or a push to main stays hosted.
     name: swiftui (${{ matrix.platform }})
-    runs-on: ${{ matrix.platform == 'ios' && vars.MAC_RUNNER == 'mac' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","jolt-mac"]') || 'macos-15' }}
+    runs-on: >-
+      ${{ vars.MAC_RUNNER == 'mac' &&
+          (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
+          (matrix.platform == 'ios' ||
+            (matrix.platform == 'macos' && github.event_name == 'pull_request' &&
+             vars.MAC_UI_PR_HEAD != '' && vars.MAC_UI_PR_HEAD == github.event.pull_request.head.sha)) &&
+          fromJSON('["self-hosted","jolt-mac"]') || 'macos-15' }}
     timeout-minutes: 35
     strategy:
       fail-fast: false
@@ -415,9 +421,16 @@ jobs:
       - name: Interact with the standalone ${{ matrix.platform }} app through the generated package
         env:
           JOLT_SWIFT_PACKAGE: ${{ runner.temp }}/jolt-swift
-        run: python3 benchmarks/swiftui-demo/ci.py ${{ matrix.platform }}
+        run: |
+          if [ "$RUNNER_ENVIRONMENT" = self-hosted ] && [ "${{ matrix.platform }}" = macos ]; then
+            # Keep desktop diagnostics and XCTest captures on the maintainer's Mac.
+            mkdir -p benchmarks/swiftui-demo/results
+            python3 benchmarks/swiftui-demo/ci.py macos > benchmarks/swiftui-demo/results/macos-ui.log 2>&1
+          else
+            python3 benchmarks/swiftui-demo/ci.py ${{ matrix.platform }}
+          fi
       - uses: actions/upload-artifact@v7
-        if: always()
+        if: always() && (runner.environment == 'github-hosted' || matrix.platform == 'ios')
         with:
           name: swiftui-native-interaction-${{ matrix.platform }}
           path: benchmarks/swiftui-demo/results/
