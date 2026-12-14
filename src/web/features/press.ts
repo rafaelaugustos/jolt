@@ -27,7 +27,8 @@ export function pressOn(
     engine.assert()
     engine.targets(target)
   } else core.assert()
-  if ((engine ? engine.presses : registryOf(core).bindings).has(target))
+  const registry = engine ? undefined : registryOf(core)
+  if ((engine?.presses ?? registry!.bindings).has(target))
     throw new Error('The surface already has press feedback.')
   validatePressState(options)
   resolveHaptic(options.haptic)
@@ -64,7 +65,7 @@ export function pressOn(
     () => {
       if (host.engine) removeLayer(host.engine, target, layer)
       else {
-        registryOf(core).delete(target)
+        registry!.set(target, null)
         if (!target.isConnected || target.ownerDocument !== core.document)
           core.runtime.release(target)
         else core.play(target, neutral, { duration: 0 }, 0, layer)
@@ -81,7 +82,7 @@ export function pressOn(
     },
   )
   if (engine) engine.presses.set(target, binding)
-  else registryOf(core).add(target, binding)
+  else registry!.set(target, binding)
   return binding.handle
 }
 

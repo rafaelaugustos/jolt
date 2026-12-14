@@ -392,11 +392,6 @@
         "exports": ["bottomSheet"]
       },
       {
-        "entry": "./web/value-drag",
-        "file": "src/web/entries/value-drag.ts",
-        "exports": ["dragValue"]
-      },
-      {
         "entry": "./web/gestures",
         "file": "src/web/entries/gestures.ts",
         "exports": ["drag", "dropZones", "gestures", "pointerFollow"]
@@ -515,6 +510,11 @@
         "entry": "./web/timeline",
         "file": "src/web/entries/timeline.ts",
         "exports": ["seekableTimeline", "timeline", "withTimelineCues"]
+      },
+      {
+        "entry": "./web/value-drag",
+        "file": "src/web/entries/value-drag.ts",
+        "exports": ["dragValue"]
       },
       {
         "entry": "./web/values",

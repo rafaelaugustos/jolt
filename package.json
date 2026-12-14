@@ -148,10 +148,6 @@
       "types": "./dist/web/entries/gesture-sheet.d.ts",
       "default": "./dist/web/entries/gesture-sheet.js"
     },
-    "./web/value-drag": {
-      "types": "./dist/web/entries/value-drag.d.ts",
-      "default": "./dist/web/entries/value-drag.js"
-    },
     "./web/gestures": {
       "types": "./dist/web/entries/gestures.d.ts",
       "default": "./dist/web/entries/gestures.js"
@@ -247,6 +243,10 @@
     "./web/timeline": {
       "types": "./dist/web/entries/timeline.d.ts",
       "default": "./dist/web/entries/timeline.js"
+    },
+    "./web/value-drag": {
+      "types": "./dist/web/entries/value-drag.d.ts",
+      "default": "./dist/web/entries/value-drag.js"
     },
     "./web/values": {
       "types": "./dist/web/entries/values.d.ts",

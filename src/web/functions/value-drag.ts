@@ -54,13 +54,13 @@ export function dragValue(
         if (host.engine) {
           host.engine.drags.delete(target)
           host.engine.observe()
-        } else registry!.delete(target)
+        } else registry!.set(target, null)
       },
     )
     if (engine) {
       engine.drags.set(target, input)
       engine.observe()
-    } else registry!.add(target, input)
+    } else registry!.set(target, input)
     return input.handle
   })
 }

@@ -36,6 +36,7 @@ import {
   drag as webDrag,
   gestures,
 } from '@rafaelaugusto/jolt/web/gestures'
+import { dragValue } from '@rafaelaugusto/jolt/web/value-drag'
 import {
   withTimelineCues,
   seekableTimeline,
@@ -389,6 +390,10 @@ interactionButton.onclick = async () => {
   document.body.append(region)
   try {
     const value = motionValue(owner, 0)
+    const single = dragValue(owner, region, { axis: 'x', value })
+    single.pause()
+    single.play()
+    single.dispose()
     const drag = webDrag(owner, region, {
       axis: 'x',
       value,

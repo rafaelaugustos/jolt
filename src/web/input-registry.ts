@@ -3,8 +3,7 @@ import type { WebRuntime } from './runtime.js'
 
 interface Registry<Binding> {
   bindings: Map<HTMLElement, Binding>
-  add(target: HTMLElement, binding: Binding): void
-  delete(target: HTMLElement): void
+  set(target: HTMLElement, binding: Binding | null): void
 }
 
 /**
@@ -20,9 +19,8 @@ export function inputRegistry<Binding extends { detach(): void; refresh(): void 
     let registry = registries.get(core)
     if (registry) return registry
     const bindings = new Map<HTMLElement, Binding>()
-    const view = core.document.defaultView!
     let observed = new Set<Node>()
-    const observer = new view.MutationObserver(() => {
+    const observer = new core.document.defaultView!.MutationObserver(() => {
       for (const [element, entry] of [...bindings])
         if (!element.isConnected || element.ownerDocument !== core.document) {
           bindings.delete(element)
@@ -60,7 +58,7 @@ export function inputRegistry<Binding extends { detach(): void; refresh(): void 
       observe()
     }
     const end = () => {
-      for (const element of [...bindings.keys()]) detach(element)
+      for (const element of bindings.keys()) detach(element)
     }
     core.cleanups.add(end)
     core.releases.add(detach)
@@ -74,12 +72,9 @@ export function inputRegistry<Binding extends { detach(): void; refresh(): void 
     })
     registry = {
       bindings,
-      delete(target) {
-        bindings.delete(target)
-        observe()
-      },
-      add(target, binding) {
-        bindings.set(target, binding)
+      set(target, binding) {
+        if (binding) bindings.set(target, binding)
+        else bindings.delete(target)
         observe()
       },
     }
