@@ -135,15 +135,19 @@ Playwright no controla navegadores de teléfono, así que `benchmarks/native-scr
 
 - Sheet: un toque lo abre; un arrastre en su lista desplaza la lista y mantiene la parada, y luego la devuelve arriba; un arrastre en el asa expande el sheet; un lanzamiento hacia abajo desde el principio de la lista mueve el sheet hacia abajo; un toque en el backdrop lo cierra. Un sheet sin backdrop usa gestos de puntero en Safari y desplazamiento nativo en Chrome, y un lanzamiento en su asa lo cierra.
 - Carrusel: un deslizamiento lento de más de medio slide avanza uno, un lanzamiento avanza más, un deslizamiento lento hacia atrás retrocede uno, uno más corto vuelve a su slide, y un arrastre vertical lo deja en su sitio.
-- Deslizar para descartar: los lanzamientos a izquierda y derecha descartan filas; un deslizamiento corto y lento y un arrastre vertical dejan la fila en su sitio.
-- Cabecera: un lanzamiento táctil la pliega en su scroll timeline, los lanzamientos hacia abajo la devuelven arriba sin actualizar, un tirón corto arriba no hace nada y uno más largo actualiza una vez.
+- Deslizar para descartar: las filas en reposo son totalmente opacas; los lanzamientos a izquierda y derecha descartan filas; un deslizamiento corto y lento y un arrastre vertical dejan la fila en su sitio.
+- Cabecera: un arrastre lento mueve la portada con la lista, un lanzamiento táctil la pliega en su scroll timeline, los lanzamientos hacia abajo la devuelven arriba sin actualizar, un tirón corto arriba no hace nada y uno más largo actualiza una vez.
 
 | Navegador                                         | Comprobaciones superadas |
 | ------------------------------------------------- | -----------------------: |
-| Safari en un simulador de iOS 27.0, iPhone 17 Pro |                  25 / 25 |
-| Chrome 133 en un emulador de Android 16, Pixel 7  |                  25 / 25 |
+| Safari en un simulador de iOS 27.0, iPhone 17 Pro |                  27 / 27 |
+| Chrome 133 en un emulador de Android 16, Pixel 7  |                  27 / 27 |
 
-La primera ejecución en Safari mostró que un arrastre en el asa de un sheet desplazaba la página en lugar del sheet. Un sheet con backdrop ahora da la entrada de puntero a su host mientras está abierto, y `'auto'` mantiene los gestos de puntero para un sheet sin backdrop en ese navegador ([límites](#limits)). Son un simulador y un emulador en un Mac compartido, no teléfonos físicos; la imagen del emulador trae Chrome 133.
+<Clip name="web-native-scrolling-touch-ios" caption="Safari en un simulador de iPhone 17 Pro, iOS 27.0, velocidad original, una toma con toques de XCUITest. Un toque abre el sheet; los arrastres lo expanden, desplazan su lista y lo bajan, y un toque en el backdrop lo cierra. Después ambos sheets reciben la misma llamada y el hilo principal se bloquea 2 s: el sheet con desplazamiento nativo se mueve durante el bloqueo. Un carrusel cambia de slide, dos filas se deslizan fuera, la cabecera se pliega, vuelve y se actualiza, y dos cabeceras se desplazan durante un bloqueo. Grabación en el simulador, no en un iPhone físico." />
+
+<Clip name="web-native-scrolling-touch-android" caption="Chrome 133 en un emulador de Pixel 7, Android 16, velocidad original, con entrada táctil de adb y el indicador de toques activado. Las mismas escenas, cada una grabada desde el host del emulador como su propia toma y unidas en orden. Grabación en el emulador, no en un teléfono físico." />
+
+La primera ejecución en Safari mostró que un arrastre en el asa de un sheet desplazaba la página en lugar del sheet. Un sheet con backdrop ahora da la entrada de puntero a su host mientras está abierto, y `'auto'` mantiene los gestos de puntero para un sheet sin backdrop en ese navegador ([límites](#limits)). La primera grabación en Chrome mostró filas de deslizar invisibles, que las comprobaciones habían aprobado: Chrome 133 en Android leía el rango en píxeles de una scroll timeline en píxeles del dispositivo, lo que también plegaba la cabecera demasiado pronto. Jolt ahora escribe esos rangos con `calc()`, que Chrome lee en píxeles CSS, y las comprobaciones cubren la opacidad de las filas y la posición de la portada durante un arrastre lento. Son un simulador y un emulador en un Mac compartido, no teléfonos físicos; la imagen del emulador trae Chrome 133.
 
 ## Límites {#limits}
 

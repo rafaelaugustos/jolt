@@ -135,15 +135,19 @@ O Playwright não controla navegadores de celular, então `benchmarks/native-scr
 
 - Sheet: um toque o abre; um arraste na lista rola a lista e mantém a parada, depois a rola de volta ao topo; um arraste na alça expande o sheet; um lançamento para baixo a partir do topo da lista move o sheet para baixo; um toque no backdrop o fecha. Um sheet sem backdrop roda com gestos de ponteiro no Safari e com rolagem nativa no Chrome, e um lançamento na alça o fecha.
 - Carrossel: um deslize lento além de meio slide avança um slide, um lançamento avança mais, um deslize lento de volta recua um slide, um mais curto volta ao slide, e um arraste vertical o deixa no lugar.
-- Deslizar para descartar: lançamentos para a esquerda e para a direita descartam linhas; um deslize curto e lento e um arraste vertical deixam a linha no lugar.
-- Cabeçalho: um lançamento por toque o recolhe na scroll timeline, lançamentos para baixo o devolvem ao topo sem atualizar, um puxão curto no topo não faz nada e um mais longo atualiza uma vez.
+- Deslizar para descartar: linhas em repouso ficam totalmente opacas; lançamentos para a esquerda e para a direita descartam linhas; um deslize curto e lento e um arraste vertical deixam a linha no lugar.
+- Cabeçalho: um arraste lento move a capa junto com a lista, um lançamento por toque o recolhe na scroll timeline, lançamentos para baixo o devolvem ao topo sem atualizar, um puxão curto no topo não faz nada e um mais longo atualiza uma vez.
 
 | Navegador                                      | Verificações aprovadas |
 | ---------------------------------------------- | ---------------------: |
-| Safari em um simulador iOS 27.0, iPhone 17 Pro |                25 / 25 |
-| Chrome 133 em um emulador Android 16, Pixel 7  |                25 / 25 |
+| Safari em um simulador iOS 27.0, iPhone 17 Pro |                27 / 27 |
+| Chrome 133 em um emulador Android 16, Pixel 7  |                27 / 27 |
 
-A primeira execução no Safari mostrou que um arraste na alça de um sheet rolava a página em vez do sheet. Um sheet com backdrop agora dá entrada de ponteiro ao host enquanto está aberto, e `'auto'` mantém os gestos de ponteiro para um sheet sem backdrop nesse navegador ([limites](#limits)). São um simulador e um emulador em um Mac compartilhado, não celulares físicos; a imagem do emulador traz o Chrome 133.
+<Clip name="web-native-scrolling-touch-ios" caption="Safari em um simulador de iPhone 17 Pro, iOS 27.0, velocidade original, uma tomada com toque do XCUITest. Um toque abre o sheet; arrastes o expandem, rolam a lista e o puxam para baixo, e um toque no backdrop o fecha. Depois os dois sheets recebem a mesma chamada e a thread principal fica bloqueada por 2 s: o sheet com rolagem nativa se move durante o bloqueio. Um carrossel troca de slide, duas linhas são deslizadas para fora, o cabeçalho recolhe, volta e atualiza, e dois cabeçalhos rolam durante um bloqueio. Gravação no simulador, não em um iPhone físico." />
+
+<Clip name="web-native-scrolling-touch-android" caption="Chrome 133 em um emulador de Pixel 7, Android 16, velocidade original, com entrada de toque do adb e o indicador de toque ligado. As mesmas cenas, cada uma gravada pelo host do emulador como uma tomada própria e unidas em ordem. Gravação no emulador, não em um celular físico." />
+
+A primeira execução no Safari mostrou que um arraste na alça de um sheet rolava a página em vez do sheet. Um sheet com backdrop agora dá entrada de ponteiro ao host enquanto está aberto, e `'auto'` mantém os gestos de ponteiro para um sheet sem backdrop nesse navegador ([limites](#limits)). A primeira gravação no Chrome mostrou linhas de deslizar invisíveis, que as verificações tinham aprovado: o Chrome 133 no Android lia o intervalo em pixels de uma scroll timeline em pixels do dispositivo, o que também recolhia o cabeçalho cedo demais. O Jolt agora escreve esses intervalos com `calc()`, que o Chrome lê em pixels CSS, e as verificações cobrem a opacidade das linhas e a posição da capa durante um arraste lento. São um simulador e um emulador em um Mac compartilhado, não celulares físicos; a imagem do emulador traz o Chrome 133.
 
 ## Limites {#limits}
 
