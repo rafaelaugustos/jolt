@@ -17,11 +17,16 @@ import type { ScalarInstruction } from './scalar-program.js'
 import { springPhysics, type SpringPhysics } from './spring.js'
 import { springs, type SpringName } from './transition.js'
 
-/** Wire format of a compiled interaction. Bump when the packed layout changes. */
-export const interactionFormat = 1
+/**
+ * Wire format of a compiled interaction. Bump when the packed layout changes; every executor
+ * rejects a program whose format it does not know. `benchmarks/interaction-program.md`
+ * describes the layout.
+ */
+export const interactionFormat = 2
 /** Stands in for an open bound; the same limit native gestures use. */
 export const interactionLimit = 1e9
 
+const inputCodes = { pan: 0, press: 1, pinch: 2, rotate: 3 } as const
 const channelCodes = {
   x: 0,
   y: 1,
@@ -29,7 +34,13 @@ const channelCodes = {
   velocityY: 3,
   active: 4,
   pressed: 5,
+  pointerX: 6,
+  pointerY: 7,
+  scale: 8,
+  velocity: 9,
+  rotation: 10,
 } as const
+const dragAxes = { x: 0, y: 1, pinch: 2, rotate: 3 } as const
 const operationCodes = {
   input: 0,
   constant: 1,
@@ -72,11 +83,21 @@ export interface GraphBinding {
   node: number
   map: GraphMapping | null
 }
+export type GraphInputKind = keyof typeof inputCodes
 export interface GraphInput {
-  kind: 'pan' | 'press'
+  name: string
+  kind: GraphInputKind
   /** The slot that receives touches: the pan handle, or the target. */
   slot: number
   axis: 'x' | 'y' | 'both'
+}
+/** What an adapter needs to know about a drag value to move it or describe it. */
+export interface GraphDrag {
+  input: number
+  min: number
+  max: number
+  /** The resolved `release.snap` stops, in declaration order. */
+  stops: number[]
 }
 
 /**
@@ -94,6 +115,8 @@ export interface CompiledInteraction {
   values: Record<string, number>
   /** Where each drag value's starting position sits in `packed`, by node index. */
   initials: Record<number, number>
+  /** Every drag value, by node index. Only these accept app-set targets. */
+  drags: Record<number, GraphDrag>
 }
 
 export interface CompileOptions {
@@ -128,8 +151,8 @@ function increasing(map: { input: number[]; output: number[]; clamp: boolean }) 
 
 /**
  * Resolve an interaction of a validated document into the executor program. Throws when the
- * graph uses something the executors do not run yet (pinch, rotate and scroll inputs, color
- * bindings) instead of silently dropping it.
+ * graph uses something the executors do not run (scroll inputs, color and layout bindings)
+ * instead of silently dropping it.
  */
 export function compileInteraction(
   document: MotionDocument,
@@ -201,12 +224,13 @@ export function compileInteraction(
   const inputNames = Object.keys(graph.inputs)
   const inputs: GraphInput[] = inputNames.map((key) => {
     const input = graph.inputs[key] as Resolved<InputDescription>
-    if (input.kind !== 'pan' && input.kind !== 'press')
+    if (input.kind === 'scroll')
       throw new TypeError(
-        `Interaction input "${key}" is a ${input.kind}; executors run pan and press inputs.`,
+        `Interaction input "${key}" is a scroll; executors run pan, press, pinch and rotate inputs.`,
       )
     if (input.kind === 'pan') slot(input.target)
     return {
+      name: key,
       kind: input.kind,
       slot: slot(input.kind === 'pan' ? (input.handle ?? input.target) : input.target),
       axis: input.kind === 'pan' ? (input.axis ?? 'both') : 'both',
@@ -246,40 +270,56 @@ export function compileInteraction(
   const packedNodes: number[] = []
   let count = 0
   for (const ref of channelsUsed) {
-    const [input, channel] = ref.split('.') as [string, keyof typeof inputChannels.pan]
+    const [input, channel] = ref.split('.') as [string, string]
     const at = inputNames.indexOf(input)
+    const kind = inputs[at]?.kind
     const code = channelCodes[channel as keyof typeof channelCodes]
-    if (at < 0 || code === undefined)
+    if (
+      kind === undefined ||
+      code === undefined ||
+      !(inputChannels[kind] as readonly string[]).includes(channel)
+    )
       throw new TypeError(`Interaction channel "${ref}" is not executed.`)
     packedNodes.push(0, at, code)
     index[ref] = count++
   }
   const draggedAxes = new Set<string>()
   const initials: Record<number, number> = {}
+  const drags: Record<number, GraphDrag> = {}
   for (const key of order) {
     const node = values[key] as ResolvedNode
     if (node.kind === 'drag') {
       const at = inputNames.indexOf(node.input)
+      const kind = inputs[at]!.kind as 'pan' | 'pinch' | 'rotate'
       const axis = `${node.input}.${node.axis}`
       if (draggedAxes.has(axis))
-        throw new TypeError(`Two values drag the ${node.axis} axis of "${node.input}".`)
+        throw new TypeError(
+          kind === 'pan'
+            ? `Two values drag the ${node.axis} axis of "${node.input}".`
+            : `Two values follow the ${kind} "${node.input}".`,
+        )
       draggedAxes.add(axis)
       const [min, max] = (node.bounds ?? [-interactionLimit, interactionLimit]) as [
         number,
         number,
       ]
       if (!(min <= max)) throw new RangeError(`Value "${key}" has unordered bounds.`)
-      const initial = Math.min(max, Math.max(min, node.initial ?? 0))
+      const initial = Math.min(
+        max,
+        Math.max(min, node.initial ?? (kind === 'pinch' ? 1 : 0)),
+      )
       const release = node.release as ResolvedRelease | undefined
       const spring = physics(release?.spring, 'smooth')
       const friction = release?.friction ?? DEFAULT_FRICTION
       const projection = release ? 1 / (1000 * -Math.log(friction)) : 0
       const snaps = [...(release?.snap ?? [])]
-      initials[count] = packedNodes.length + 3
+      initials[count] = packedNodes.length + 4
+      drags[count] = { input: at, min, max, stops: [...snaps] }
       packedNodes.push(
         1,
         at,
-        node.axis === 'x' ? 0 : 1,
+        kind === 'pan' ? dragAxes[node.axis!] : dragAxes[kind],
+        node.start === 'pointer' ? 1 : 0,
         initial,
         min,
         max,
@@ -365,8 +405,15 @@ export function compileInteraction(
   }
 
   const crossings: number[] = []
-  let crossingCount = 0
+  const motions: number[] = []
+  let crossingCount = 0,
+    motionCount = 0
   for (const [key, item] of Object.entries(graph.events ?? {})) {
+    if ('on' in item) {
+      motions.push(event(key), index[item.value]!, item.on === 'release' ? 0 : 1)
+      motionCount++
+      continue
+    }
     crossings.push(
       event(key),
       index[item.value]!,
@@ -405,16 +452,18 @@ export function compileInteraction(
     count,
     crossingCount,
     events.length,
+    motionCount,
     ...inputs.flatMap((input) => [
-      input.kind === 'pan' ? 0 : 1,
+      inputCodes[input.kind],
       input.axis === 'x' ? 0 : input.axis === 'y' ? 1 : 2,
     ]),
     ...packedNodes,
     ...crossings,
+    ...motions,
   ]
   if (!packed.every(Number.isFinite))
     throw new RangeError('An interaction resolved to a value that is not finite.')
-  const header = 5 + inputs.length * 2
+  const header = 6 + inputs.length * 2
   for (const node of Object.keys(initials)) initials[Number(node)]! += header
-  return { packed, slots, inputs, bindings, events, values: index, initials }
+  return { packed, slots, inputs, bindings, events, values: index, initials, drags }
 }

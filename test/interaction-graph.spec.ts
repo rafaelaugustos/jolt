@@ -6,6 +6,9 @@ import bottomSheet from './fixtures/descriptions/bottom-sheet.json'
 import dragSnap from './fixtures/descriptions/drag-snap.json'
 import press from './fixtures/descriptions/press.json'
 import swipeDismiss from './fixtures/descriptions/swipe-dismiss.json'
+import tabs from './fixtures/descriptions/tabs.json'
+import cropper from './fixtures/descriptions/cropper.json'
+import divider from './fixtures/descriptions/divider.json'
 
 const frame = 1 / 60
 const doc = (value: unknown) => value as MotionDocument
@@ -64,7 +67,7 @@ describe('compileInteraction', () => {
       parameters: { height: 600 },
     })
     expect(sheet.slots).toEqual(['panel', 'handle', 'backdrop'])
-    expect(sheet.inputs).toEqual([{ kind: 'pan', slot: 1, axis: 'y' }])
+    expect(sheet.inputs).toEqual([{ name: 'drag', kind: 'pan', slot: 1, axis: 'y' }])
     expect(sheet.events).toEqual(['dismiss', 'expanded'])
     expect(sheet.bindings.map(({ slot, property }) => [slot, property])).toEqual([
       [0, 'y'],
@@ -96,9 +99,9 @@ describe('compileInteraction', () => {
       version: 1,
       interactions: {
         zoom: {
-          inputs: { pinch: { kind: 'pinch', target: 'photo' } },
+          inputs: { wheel: { kind: 'scroll', source: 'list' } },
           values: {},
-          bindings: [{ target: 'photo', property: 'scale', value: 'pinch.scale' }],
+          bindings: [{ target: 'photo', property: 'scale', value: 'wheel.offset' }],
         },
         tint: {
           inputs: { touch: { kind: 'press', target: 'button' } },
@@ -108,7 +111,7 @@ describe('compileInteraction', () => {
         },
       },
     } as unknown as MotionDocument
-    expect(() => compileInteraction(document, 'zoom')).toThrow(/pinch/)
+    expect(() => compileInteraction(document, 'zoom')).toThrow(/scroll/)
     expect(() => compileInteraction(document, 'tint')).toThrow(/transforms and opacity/)
     expect(() => compileInteraction(document, 'missing')).toThrow(/no interaction/)
     expect(() => compileInteraction(doc(dragSnap), 'card', { parameters: {} })).toThrow(
@@ -291,11 +294,203 @@ describe('InteractionCore', () => {
     expect(core.value(x)).toBe(150)
   })
 
+  const pager = () => {
+    const compiled = compileInteraction(doc(tabs), 'tabs', {
+      parameters: { width: 300, tabWidth: 80 },
+    })
+    return { core: new InteractionCore(compiled.packed), compiled, x: compiled.values.x! }
+  }
+
+  it('compiles release and settle events apart from crossings, and pinch and rotate inputs', () => {
+    const { compiled } = pager()
+    expect(compiled.packed.slice(0, 6)).toEqual([2, 1, 1, 0, 2, 2])
+    expect(compiled.packed.slice(-6)).toEqual([0, 0, 0, 1, 0, 1])
+    expect(compiled.drags).toEqual({
+      0: { input: 0, min: -900, max: 0, stops: [0, -300, -600, -900] },
+    })
+    const crop = compileInteraction(doc(cropper), 'cropper', {
+      parameters: { width: 300, height: 400 },
+    })
+    expect(crop.inputs.map(({ name, kind }) => [name, kind])).toEqual([
+      ['pan', 'pan'],
+      ['pinch', 'pinch'],
+      ['turn', 'rotate'],
+    ])
+    expect(crop.packed.slice(6, 12)).toEqual([0, 2, 2, 2, 3, 2])
+    const scale = crop.values.scale!
+    expect(crop.packed[crop.initials[scale]!]).toBe(1)
+    const broken = (values: unknown, events?: unknown) =>
+      compileInteraction(
+        doc({
+          version: 1,
+          interactions: {
+            g: {
+              inputs: {
+                pan: { kind: 'pan', target: 'a' },
+                pinch: { kind: 'pinch', target: 'a' },
+              },
+              values,
+              bindings: [{ target: 'a', property: 'x', value: 'v' }],
+              events,
+            },
+          },
+        }),
+        'g',
+      )
+    expect(() => broken({ v: { kind: 'drag', input: 'pan' } })).toThrow(/axis/)
+    expect(() => broken({ v: { kind: 'drag', input: 'pinch', axis: 'x' } })).toThrow()
+    expect(() =>
+      broken({ v: { kind: 'drag', input: 'pinch', start: 'pointer' } }),
+    ).toThrow()
+    expect(() =>
+      broken(
+        { v: { kind: 'drag', input: 'pan', axis: 'x' } },
+        { e: { value: 'pan.x', on: 'settle' } },
+      ),
+    ).toThrow(/drag value/)
+    expect(() =>
+      broken(
+        { v: { kind: 'drag', input: 'pan', axis: 'x' } },
+        { e: { value: 'v', on: 'settle', crosses: 3 } },
+      ),
+    ).toThrow(/crossing/)
+    expect(() =>
+      broken(
+        { v: { kind: 'drag', input: 'pan', axis: 'x' } },
+        { a: { value: 'v', on: 'settle' }, b: { value: 'v', on: 'settle' } },
+      ),
+    ).toThrow(/already has a settle event/)
+  })
+
+  it('reports the chosen stop once at release and once more where it settles', () => {
+    const { core, x } = pager()
+    const during = drag(
+      core,
+      0,
+      Array.from({ length: 10 }, () => [-20, 0] as [number, number]),
+      -700,
+    )
+    expect(during).toEqual([])
+    core.end(0, -700, 0, false)
+    expect(core.drain()).toEqual([0, -300])
+    const { events } = run(core)
+    expect(events).toEqual([[1, -300]])
+    expect(core.value(x)).toBe(-300)
+    core.cancel()
+    expect(run(core).events).toEqual([])
+  })
+
+  it('moves to an app-set target with the value spring and settles once', () => {
+    const { core, x } = pager()
+    expect(core.to(x, -600)).toBe(true)
+    expect(core.drain()).toEqual([])
+    const { events, frames } = run(core)
+    expect(frames).toBeGreaterThan(10)
+    expect(events).toEqual([[1, -600]])
+    expect(core.to(x, 5000)).toBe(true)
+    run(core)
+    expect(core.value(x)).toBe(0)
+    core.to(x, -900, Number.NaN, false)
+    expect(core.value(x)).toBe(-900)
+    expect(core.velocity(x)).toBe(0)
+    expect(core.to(5, 0)).toBe(false)
+    expect(core.to(x, Number.POSITIVE_INFINITY)).toBe(false)
+  })
+
+  it('keeps velocity when a target interrupts a moving spring', () => {
+    const { core, x } = pager()
+    core.to(x, -900)
+    for (let i = 0; i < 5; i++) core.step(frame)
+    const position = core.value(x),
+      speed = core.velocity(x)
+    expect(speed).toBeLessThan(-1000)
+    core.to(x, 0)
+    expect(core.value(x)).toBe(position)
+    expect(core.velocity(x)).toBe(speed)
+    core.step(frame)
+    expect(core.value(x)).toBeLessThan(position)
+    core.to(x, -300, 0)
+    expect(core.velocity(x)).toBe(0)
+  })
+
+  it('takes a held value away from the finger without ending the contact', () => {
+    const { core, x } = pager()
+    drag(core, 0, [[-40, 0]])
+    core.to(x, -600)
+    core.move(0, -40, 0, 0, 0)
+    expect(core.value(x)).toBe(-40)
+    const { events } = run(core, 30)
+    expect(events).toEqual([])
+    core.end(0, 0, 0, false)
+    expect(core.drain()).toEqual([])
+    expect(run(core).events).toEqual([[1, -600]])
+  })
+
+  it('follows a pinch multiplicatively and a rotation additively', () => {
+    const compiled = compileInteraction(doc(cropper), 'cropper', {
+      parameters: { width: 300, height: 400 },
+    })
+    const core = new InteractionCore(compiled.packed)
+    const scale = compiled.values.scale!,
+      angle = compiled.values.angle!
+    expect(core.value(scale)).toBe(1)
+    expect(core.value(compiled.values['pinch.scale'] ?? scale)).toBe(1)
+    core.begin(1)
+    core.begin(2)
+    for (let i = 0; i < 10; i++) {
+      core.pinch(1, 1.1, 2)
+      core.rotate(2, 5, 300)
+      core.step(frame)
+    }
+    expect(core.value(scale)).toBeCloseTo(1.1 ** 10)
+    expect(core.value(angle)).toBe(50)
+    core.end(1, 0, 0, false)
+    core.end(2, 300, 0, false)
+    const { events } = run(core)
+    expect(core.value(scale)).toBeCloseTo(1.1 ** 10)
+    expect(core.value(angle)).toBe(180)
+    expect(events).toEqual([
+      [1, 180],
+      [0, expect.closeTo(1.1 ** 10)],
+    ])
+  })
+
+  it('starts a value at the pointer, follows it and returns it on cancel', () => {
+    const compiled = compileInteraction(doc(divider), 'compare', {
+      parameters: { width: 300 },
+    })
+    const core = new InteractionCore(compiled.packed)
+    const split = compiled.values.split!
+    expect(core.value(split)).toBe(150)
+    core.locate(0, 40, 12)
+    core.contact(0, true)
+    expect(core.value(split)).toBe(40)
+    core.contact(0, false)
+    expect(core.drain()).toEqual([0, 40])
+    expect(run(core).events).toEqual([[1, 40]])
+    core.locate(0, 220, 12)
+    core.contact(0, true)
+    core.locate(0, 240, 12)
+    core.begin(0)
+    core.locate(0, 260, 12)
+    core.move(0, 20, 0, 0, 0)
+    expect(core.value(split)).toBe(260)
+    core.end(0, 0, 0, true)
+    expect(run(core).events).toEqual([[1, 40]])
+    expect(core.value(split)).toBe(40)
+    core.locate(0, 90, 12)
+    core.contact(0, true)
+    core.contact(0, false, true)
+    expect(core.drain()).toEqual([])
+    run(core)
+    expect(core.value(split)).toBe(40)
+  })
+
   it('rejects malformed programs', () => {
     const { packed } = compileInteraction(doc(dragSnap), 'card', {
       parameters: { width: 300 },
     })
-    expect(() => new InteractionCore([2, ...packed.slice(1)])).toThrow(/format/)
+    expect(() => new InteractionCore([1, ...packed.slice(1)])).toThrow(/format/)
     expect(() => new InteractionCore(packed.slice(0, -1))).toThrow(/truncated/)
     expect(() => new InteractionCore([...packed, 0])).toThrow(/extra/)
     expect(() => new InteractionCore(packed.map((n) => (n === 300 ? NaN : n)))).toThrow(
