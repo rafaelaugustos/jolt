@@ -133,8 +133,9 @@ Every native-scrolling run had reached its stop before the block ended; the rest
 
 - The browser chooses the snap and smooth-scroll curves; they differ between engines and from native springs. Jolt does not promise identical pixels.
 - WebKit on Linux (WebKitGTK and WPE, the engine Playwright's Linux WebKit uses) doesn't scroll the sheet host from a wheel over the panel, because the host has `pointer-events: none`. Touch, keyboard and calls still move it, and Safari on macOS and iOS scrolls it. Use `'gestures'` if a Linux WebKit browser matters to you.
-- Firefox 157 has no `ScrollTimeline`. Sheets keep pointer gestures under `'auto'`, and carousel and swipe effects follow from script while Firefox still scrolls on its own thread.
+- Firefox 157 has no `ScrollTimeline`. Sheets keep pointer gestures under `'auto'`, carousel and swipe effects follow from script while Firefox still scrolls on its own thread, and a collapsing header follows its list from script every frame.
+- Safari and the other WebKit browsers on iPhone and iPad start no touch scroll in a scroller with `pointer-events: none`, even from a child that takes pointer input. A sheet with a backdrop gives its host pointer input while it is open, so its panel scrolls the sheet there. A sheet without a backdrop keeps pointer gestures under `'auto'` in those browsers. With `'scroll'` and no backdrop, its panel does not move it by touch there, while a `scrollView` inside it still scrolls and hands off at its edge.
 - Only Chromium has `scrollsnapchange`; other browsers report on `scrollend`.
 - Browsers re-snap after layout changes. Jolt starts a call's smooth scroll a frame after its own geometry changes, and an opening sheet's two frames after the call, once the browser has revealed an element that just received focus. It resumes a scroll that stops short and hands the position back on pointer, wheel or key input that moves the scroller.
 - WebKit decides a wheel's snap on its scrolling thread. Jolt redirects it from the main thread, so a long task delays the correction. The sheet closes only when the wheel itself went past the halfway point to the closed stop.
-- Mouse and pen drags run on the main thread.
+- Mouse and pen drags run on the main thread, and so does a collapsing header's pull-to-refresh. The header's collapse, parallax and fades do not.

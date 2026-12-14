@@ -133,8 +133,9 @@ header.execution // Chromium 和 Safari 中为 'scroll-timeline'，Firefox 中�
 
 - 吸附和平滑滚动曲线由浏览器决定，不同引擎之间不同，也不同于原生弹簧。Jolt 不承诺像素一致。
 - Linux 上的 WebKit（WebKitGTK 和 WPE，也是 Playwright 在 Linux 上使用的 WebKit）不会在面板上滚动滚轮时滚动面板的 host，因为 host 设置了 `pointer-events: none`。触摸、键盘和调用仍能移动面板，macOS 和 iOS 上的 Safari 也能正常滚动。如果 Linux 上的 WebKit 浏览器对你很重要，请使用 `'gestures'`。
-- Firefox 157 没有 `ScrollTimeline`。在 `'auto'` 下，面板保留指针手势；轮播和滑动删除的效果由脚本跟随，而 Firefox 仍在自己的线程上滚动。
+- Firefox 157 没有 `ScrollTimeline`。在 `'auto'` 下，面板保留指针手势；轮播和滑动删除的效果由脚本跟随，而 Firefox 仍在自己的线程上滚动；折叠标题栏每帧由脚本跟随列表。
+- iPhone 和 iPad 上的 Safari 及其他 WebKit 浏览器不会在 `pointer-events: none` 的滚动容器中开始触摸滚动，即使触摸从接收指针输入的子元素开始也是如此。有 backdrop 的面板在打开期间让 host 接收指针输入，因此在这些浏览器中拖动 panel 会滚动面板。没有 backdrop 的面板在这些浏览器中于 `'auto'` 下保留指针手势。使用 `'scroll'` 且没有 backdrop 时，在这些浏览器中触摸 panel 无法移动面板，但其中的 `scrollView` 仍会滚动，并在到达边缘时交出滚动。
 - 只有 Chromium 提供 `scrollsnapchange`，其他浏览器在 `scrollend` 时报告。
 - 布局变化后浏览器会重新吸附。Jolt 在自身几何变化一帧之后才开始调用的平滑滚动；正在打开的面板则在调用两帧之后、浏览器显示刚获得焦点的元素之后才开始。它会恢复中途停下的滚动，并在移动了滚动容器的指针、滚轮或按键输入时把位置交还给用户。
 - WebKit 在其滚动线程上决定滚轮的吸附。Jolt 在主线程上将其改向，因此长任务会推迟这一修正。只有当滚轮本身越过到关闭位置的一半时，面板才会关闭。
-- 鼠标和触控笔拖动在主线程上运行。
+- 鼠标和触控笔拖动在主线程上运行，折叠标题栏的下拉刷新也是如此；标题栏的折叠、视差和淡入淡出则不是。
