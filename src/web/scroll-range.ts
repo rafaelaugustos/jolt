@@ -13,7 +13,7 @@ export interface WebElementScrollRange {
 }
 
 const edges = { start: 0, center: 0.5, end: 1 }
-function alignment(value: string) {
+export function alignment(value: string) {
   if (typeof value !== 'string') throw new TypeError('Scroll alignments must be strings.')
   const parts = value.split(' ')
   if (parts.length !== 2 || parts.some((part) => !Object.hasOwn(edges, part)))
