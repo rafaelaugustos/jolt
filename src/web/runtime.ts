@@ -839,6 +839,7 @@ export class WebRuntime {
   readonly propertyResources = new Set<{ dispose(): void }>()
   readonly viewportEntrances = new Set<WebViewportEntrance>()
   readonly preferenceListeners = new Set<() => void>()
+  readonly preferenceTask: FrameTask = { update: () => this.preferenceChanged() }
   readonly view: Realm
   readonly maxKeyframes: number
   /** Whether the browser parses CSS `linear()` easing, for springs as two keyframes. */
@@ -955,7 +956,7 @@ export class WebRuntime {
     )
       throw new RangeError('maxKeyframes must be an integer from 2 to 60001.')
     this.preference = this.view.matchMedia('(prefers-reduced-motion: reduce)')
-    this.reported = this.reduced()
+    this.reported = this.effective()
     this.preference.addEventListener('change', this.preferenceChanged)
     this.document.addEventListener('visibilitychange', this.visibility)
     this.visibility()
@@ -981,11 +982,16 @@ export class WebRuntime {
   assert() {
     if (this.disposed) throw new Error('The Web runtime is disposed.')
   }
-  reduced() {
+  effective() {
     return (
       this.settings.reducedMotion === 'always' ||
       (this.settings.reducedMotion === 'user' && this.preference.matches)
     )
+  }
+  reduced() {
+    const reduced = this.effective()
+    if (reduced !== this.reported) this.scheduler.add(this.preferenceTask)
+    return reduced
   }
   reducedMotion() {
     this.assert()
@@ -1817,12 +1823,14 @@ export class WebRuntime {
 
   preferenceChanged = () => {
     if (this.disposed) return
-    const reduced = this.reduced()
+    this.scheduler.remove(this.preferenceTask)
+    const reduced = this.effective()
     const changed = reduced !== this.reported
     this.reported = reduced
-    // A resource can attach after MediaQueryList.matches changes but before its
-    // queued change event. Reconcile it even when rapid changes end at the last
-    // reported preference; otherwise a newly paused sensor can remain paused.
+    // Resources can read MediaQueryList.matches before its change event, and a
+    // change reverted before the next rendering update may dispatch no event at
+    // all (Firefox). reduced() then schedules this pass for the next frame, and
+    // listeners run even when the preference ends at the last reported value.
     for (const listener of [...this.preferenceListeners]) listener()
     if (!changed) return
     if (reduced) this.diagnosticEvent('reduced-motion')
