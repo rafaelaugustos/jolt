@@ -73,6 +73,36 @@
       .slide.mark {
         background: #0f0;
       }
+      #marker,
+      #go {
+        display: none;
+      }
+      body.device #stage {
+        left: 0;
+        top: 0;
+      }
+      body.device #marker {
+        display: block;
+        position: absolute;
+        left: 0;
+        top: 650px;
+        width: 160px;
+        height: 48px;
+        background: #000;
+      }
+      body.device #go {
+        display: block;
+        position: absolute;
+        left: 200px;
+        top: 650px;
+        width: 160px;
+        height: 48px;
+        font: inherit;
+        color: #fff;
+        background: #333;
+        border: 0;
+        border-radius: 8px;
+      }
       #feed {
         position: absolute;
         inset: 0;
@@ -110,6 +140,8 @@
   </head>
   <body>
     <div id="stage"></div>
+    <div id="marker"></div>
+    <button id="go">Go</button>
     <script type="module" src="/page.js"></script>
   </body>
 </html>

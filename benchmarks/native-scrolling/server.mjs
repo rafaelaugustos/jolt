@@ -21,8 +21,24 @@ const result = await build({
 })
 const page = readFileSync(new URL('./index.html', import.meta.url))
 const port = Number(process.env.JOLT_NATIVE_SCROLLING_PORT ?? 4332)
+/** Device runs post page state here; the driver reads and clears it. */
+const reports = []
 const server = createServer((request, response) => {
   const pathname = new URL(request.url, 'http://localhost').pathname
+  if (pathname === '/report') {
+    if (request.method === 'POST') {
+      let body = ''
+      request.on('data', (chunk) => (body += chunk))
+      request.on('end', () => {
+        reports.push(JSON.parse(body))
+        response.writeHead(204).end()
+      })
+    } else {
+      response.setHeader('Content-Type', 'application/json')
+      response.end(JSON.stringify(reports.splice(0)))
+    }
+    return
+  }
   if (pathname !== '/' && pathname !== '/page.js') {
     response.writeHead(404).end()
     return

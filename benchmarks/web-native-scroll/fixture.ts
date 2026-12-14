@@ -53,7 +53,13 @@ let sheet: WebBottomSheet | undefined,
   rows: WebSwipeToDismiss[] = [],
   header: WebScrollHeader | undefined,
   headers: WebScrollHeader[] = []
-let settle: { resolve(): void; reject(error: unknown): void } | undefined
+let settle:
+  | {
+      resolve(): void
+      reject(error: unknown): void
+      timer?: ReturnType<typeof setTimeout>
+    }
+  | undefined
 let changes: unknown[] = []
 let dialog: HTMLDialogElement | undefined, modal: HTMLDialogElement | undefined
 const errors: string[] = []
@@ -369,6 +375,65 @@ if (new URL(location.href).searchParams.has('touches'))
       { passive: true },
     )
 
+/** On devices, the driver reads touches and state from the server instead of a debugger. */
+const reportId = new URL(location.href).searchParams.get('report')
+if (reportId) {
+  const post = (body: object) =>
+    void fetch('/report', {
+      method: 'POST',
+      body: JSON.stringify({ ...body, id: reportId }),
+    }).catch(() => {})
+  document.addEventListener(
+    'touchstart',
+    (event) => {
+      const touch = event.changedTouches[0]!
+      post({ touch: [touch.clientX, touch.clientY] })
+    },
+    { passive: true, capture: true },
+  )
+  let last = ''
+  setInterval(() => {
+    const state = JSON.stringify({
+      status: status.textContent,
+      changes,
+      dpr: devicePixelRatio,
+      viewport: [innerWidth, innerHeight],
+      sheet: sheet && {
+        execution: sheet.execution,
+        height: Math.round(sheet.visibleHeight),
+        snap: sheet.snapPoint,
+      },
+      list: document.getElementById('list')?.scrollTop,
+      carousel: slides && { execution: slides.execution, index: slides.index },
+      rows: rows.map((row) => row.dismissed),
+      rects: Object.fromEntries(
+        ['#action', '#handle', '#list', '#track', '.row', '.feed'].map((selector) => [
+          selector,
+          [...document.querySelectorAll(selector)].map((target) => {
+            const { x, y, width, height } = target.getBoundingClientRect()
+            return [x, y, width, height].map(Math.round)
+          }),
+        ]),
+      ),
+      header: header && {
+        execution: header.execution,
+        ...header.state,
+        error: undefined,
+        cover: new DOMMatrix(
+          getComputedStyle(document.querySelector('.cover')!).transform,
+        ).f,
+      },
+    })
+    if (state !== last) post(JSON.parse((last = state)) as object)
+  }, 200)
+  /** Recordings finish each refresh after a moment, as a fetch would. */
+  if (new URL(location.href).searchParams.has('complete'))
+    setInterval(() => {
+      if (settle && !settle.timer)
+        settle.timer = setTimeout(() => fixture.refreshed(), 1200)
+    }, 100)
+}
+
 const fixture = {
   boot,
   block,
@@ -425,5 +490,10 @@ declare global {
   }
 }
 window.fixture = fixture
-boot((new URL(location.href).searchParams.get('mode') as Mode | null) ?? 'sheet')
+const query = new URL(location.href).searchParams
+boot(
+  (query.get('mode') as Mode | null) ?? 'sheet',
+  JSON.parse(query.get('settings') ?? '{}') as Settings,
+)
+if (query.has('open')) sheet?.open()
 window.ready = Promise.resolve()

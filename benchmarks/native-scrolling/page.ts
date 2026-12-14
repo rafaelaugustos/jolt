@@ -295,6 +295,7 @@ function header(variant: Variant) {
   })
 }
 
+const blockMs = 2000
 /** Busy main thread, as one long task would hold it. */
 function block(ms: number) {
   const end = performance.now() + ms
@@ -344,3 +345,56 @@ declare global {
   }
 }
 window.bench = bench
+
+/**
+ * Devices: the first touch calibrates, then either the next touch or a tap on Go starts
+ * the block. The marker turns white in the frame before the block and black after it,
+ * so a screen recording shows the block window.
+ */
+const params = new URL(location.href).searchParams
+if (params.has('device')) {
+  document.body.classList.add('device')
+  const post = (body: object) =>
+    void fetch('/report', {
+      method: 'POST',
+      body: JSON.stringify({ ...body, id: params.get('run') }),
+    }).catch(() => {})
+  const marker = document.getElementById('marker')!,
+    start = document.getElementById('go')!
+  const ms = Number(params.get('ms') ?? blockMs),
+    delay = Number(params.get('delay') ?? 120)
+  const marked = () =>
+    new Promise<void>((done) => {
+      marker.style.background = '#fff'
+      requestAnimationFrame(() =>
+        setTimeout(() => {
+          const from = now()
+          block(ms)
+          const to = now()
+          marker.style.background = '#000'
+          post({ block: [from, to] })
+          done()
+        }),
+      )
+    })
+  bench.setup(params.get('scene') as Scene, params.get('variant') as Variant)
+  let touches = 0
+  document.addEventListener(
+    'touchstart',
+    (event) => {
+      const touch = event.changedTouches[0]!
+      post({
+        touch: [touch.clientX, touch.clientY],
+        dpr: devicePixelRatio,
+        execution: stage.dataset.execution,
+      })
+      if (++touches === 2 && params.get('input') === 'touch')
+        setTimeout(() => void marked(), delay)
+    },
+    { passive: true, capture: true },
+  )
+  start.addEventListener('click', () => {
+    go()
+    requestAnimationFrame(() => requestAnimationFrame(() => void marked()))
+  })
+}
