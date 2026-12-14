@@ -279,9 +279,21 @@
       "bytes": 124024,
       "sha256": "a0f25d7351b82678f02b7f34d1bc759b3bcecec43e63db810349a1462ea9a460"
     },
+    "compile-native-sequence-android.mp4": {
+      "bytes": 223495,
+      "sha256": "c2e9fbeec277ab4439607f875de70c8d4451d2cbef618864965b93ccdb8247f2"
+    },
+    "compile-native-sequence-ios.mp4": {
+      "bytes": 322982,
+      "sha256": "77df07ec54e29d656c564eee5386bab8694e6fde950a28645c4a57a535d6f976"
+    },
     "compile-web-react.mp4": {
       "bytes": 347757,
       "sha256": "83b91a5ba945ae42e4fbd2ea272bd93cdaaec10abefa9bf36cbc8b5f14032d48"
+    },
+    "compile-web-sequence.mp4": {
+      "bytes": 224498,
+      "sha256": "22bed83d16a17e4d8985ca67a833cfd4b9f3c2ccfc9f6ab6bd4b8dc298ca8ff9"
     },
     "compile-web.mp4": {
       "bytes": 324372,

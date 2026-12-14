@@ -38,19 +38,22 @@ try {
     timeout: 20000,
   })
   await page.waitForTimeout(800)
-  const button = page.locator('button.primary')
-  const box = await button.boundingBox()
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 })
-  await page.waitForTimeout(700)
-  await page.mouse.down()
-  await page.waitForTimeout(600)
-  await page.mouse.up()
-  await page.waitForTimeout(500)
-  await page.mouse.move(box.x - 200, box.y + 160, { steps: 12 })
-  await page.waitForTimeout(600)
-  for (let step = 0; step < 40; step++) {
-    await page.mouse.wheel(0, 45)
-    await page.waitForTimeout(40)
+  if (path === '/sequence/') await page.waitForTimeout(9000)
+  else {
+    const button = page.locator('button.primary')
+    const box = await button.boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 })
+    await page.waitForTimeout(700)
+    await page.mouse.down()
+    await page.waitForTimeout(600)
+    await page.mouse.up()
+    await page.waitForTimeout(500)
+    await page.mouse.move(box.x - 200, box.y + 160, { steps: 12 })
+    await page.waitForTimeout(600)
+    for (let step = 0; step < 40; step++) {
+      await page.mouse.wheel(0, 45)
+      await page.waitForTimeout(40)
+    }
   }
   await page.waitForTimeout(1200)
   await context.close()

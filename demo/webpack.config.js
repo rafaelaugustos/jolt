@@ -58,6 +58,7 @@ module.exports = (env) => {
           include: [
             resolve(__dirname, 'src'),
             resolve(__dirname, '../benchmarks/stagger-startup.ts'),
+            resolve(__dirname, '../benchmarks/sequence-tables.ts'),
           ],
         },
       ])
@@ -141,7 +142,8 @@ module.exports = (env) => {
       env.dragChecks ||
       env.interactionChecks ||
       env.interactionLifecycle ||
-      env.layoutChecks
+      env.layoutChecks ||
+      env.sequenceTables
     ) {
       if (
         env.hmr ||
@@ -160,6 +162,7 @@ module.exports = (env) => {
           env.interactionChecks,
           env.interactionLifecycle,
           env.layoutChecks,
+          env.sequenceTables,
         ].filter(Boolean).length !== 1
       ) {
         throw new Error(
@@ -174,25 +177,27 @@ module.exports = (env) => {
         .add(
           resolve(
             __dirname,
-            env.bindingBenchmark
-              ? '../benchmarks/binding-budgets.ts'
-              : env.layoutChecks
-                ? '../benchmarks/layout-lifecycle.ts'
-                : env.interactionLifecycle
-                  ? '../benchmarks/interaction-lifecycle.ts'
-                  : env.interactionChecks
-                    ? '../benchmarks/interaction-probe.ts'
-                    : env.dragChecks
-                      ? '../benchmarks/drag-lifecycle.ts'
-                      : env.motionChecks
-                        ? '../benchmarks/motion-lifecycle.ts'
-                        : env.busyBenchmark
-                          ? '../benchmarks/android-busy.ts'
-                          : env.renderThreadBenchmark
-                            ? '../benchmarks/android-renderthread.ts'
-                            : env.fadeBenchmark
-                              ? '../benchmarks/android-fade.ts'
-                              : '../benchmarks/stagger-startup.ts',
+            env.sequenceTables
+              ? '../benchmarks/sequence-tables.ts'
+              : env.bindingBenchmark
+                ? '../benchmarks/binding-budgets.ts'
+                : env.layoutChecks
+                  ? '../benchmarks/layout-lifecycle.ts'
+                  : env.interactionLifecycle
+                    ? '../benchmarks/interaction-lifecycle.ts'
+                    : env.interactionChecks
+                      ? '../benchmarks/interaction-probe.ts'
+                      : env.dragChecks
+                        ? '../benchmarks/drag-lifecycle.ts'
+                        : env.motionChecks
+                          ? '../benchmarks/motion-lifecycle.ts'
+                          : env.busyBenchmark
+                            ? '../benchmarks/android-busy.ts'
+                            : env.renderThreadBenchmark
+                              ? '../benchmarks/android-renderthread.ts'
+                              : env.fadeBenchmark
+                                ? '../benchmarks/android-fade.ts'
+                                : '../benchmarks/stagger-startup.ts',
           ),
         )
       if (env.android) {

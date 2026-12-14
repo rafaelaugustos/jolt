@@ -103,3 +103,62 @@ export const declarations = [
     value: [{ opacity: [0, 1], y: [40, 0] }],
   },
 ]
+
+/**
+ * `sequence()` calls, each step a target index, an animation and options with `at`. A
+ * target with a count of more than one is an array of elements.
+ */
+export const sequences = [
+  {
+    name: 'steps in order',
+    targets: [1, 1, 1],
+    steps: [
+      [0, 'popIn'],
+      [1, 'fadeInUp'],
+      [2, { opacity: [0, 1], x: [-24, 0] }, { duration: 300 }],
+    ],
+  },
+  {
+    name: 'overlap, together and stagger',
+    targets: [1, 3, 1],
+    steps: [
+      [0, 'zoomIn'],
+      [1, 'fadeInUp', { stagger: 40, at: '-150' }],
+      [2, { opacity: [0, 1] }, { duration: 200, at: '<' }],
+    ],
+  },
+  {
+    name: 'gaps and absolute times',
+    targets: [1, 1, 1],
+    steps: [
+      [0, { x: [0, 60] }, { duration: 250, ease: 'easeOut' }],
+      [1, 'fadeIn', { at: '+120' }],
+      [2, 'popIn', { at: 600 }],
+      [0, { x: [60, 0] }, { duration: 200, at: 1100 }],
+    ],
+  },
+  {
+    name: 'springs arrive before they settle',
+    targets: [1, 1, 2],
+    steps: [
+      [0, { y: [30, 0], opacity: [0, 1] }, 'bouncy'],
+      [1, { scale: [0.6, 1] }, { stiffness: 200, damping: 12, at: '+0' }],
+      [2, 'fadeInLeft', { stagger: { each: 60, from: 'last' }, at: '-80' }],
+    ],
+  },
+  {
+    name: 'defined presets',
+    presets: {
+      rise: ['createPreset', 'fadeInUp', { distance: 48, duration: 350 }],
+      glow: {
+        keyframes: { opacity: [0.4, 1], scale: [0.9, 1] },
+        transition: { type: 'spring', stiffness: 260, damping: 20 },
+      },
+    },
+    targets: [1, 1],
+    steps: [
+      [0, 'rise'],
+      [1, 'glow', { at: '-200' }],
+    ],
+  },
+]

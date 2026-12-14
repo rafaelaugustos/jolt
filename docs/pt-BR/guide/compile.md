@@ -134,7 +134,37 @@ Limites das chamadas compiladas:
 
 - Uma chamada compilada que interrompe uma spring em movimento começa dos próprios keyframes sem a velocidade recebida, enquanto o runtime repassa a velocidade. Mantenha o runtime para movimento interrompido no meio.
 - Chamadas compiladas e chamadas do runtime não se coordenam no mesmo elemento. Não anime um elemento pelos dois.
-- Repetições infinitas, valores relativos, valores que começam do atual, `layer` e presets próprios ficam com o runtime.
+- Repetições infinitas, valores relativos, valores que começam do atual, `layer` e presets definidos em outro módulo ou a partir de valores conhecidos só em tempo de execução ficam com o runtime.
+
+## Sequências e presets definidos {#sequences-and-defined-presets}
+
+Disponível no código-fonte da próxima versão. Ainda não está em um pacote publicado.
+
+<Clip name="compile-web-sequence" caption="Duas chamadas de sequence() compiladas pelos plugins de build (à esquerda) e as mesmas chamadas no núcleo Web (à direita), gravadas no Chromium no macOS. Sobreposição, um passo com stagger, um passo que começa junto com o anterior e presets que o módulo define com createPreset() começam juntos dos dois lados." />
+
+```ts
+import { createPreset, createWebRuntime, sequence } from '@rafaelaugusto/jolt/web'
+
+const motion = createWebRuntime(document)
+motion.definePreset('rise', createPreset('fadeInUp', { distance: 48, duration: 350 }))
+export const intro = (logo: HTMLElement, rows: HTMLElement[], badge: HTMLElement) =>
+  sequence(motion, [
+    [logo, 'popIn'],
+    [rows, 'rise', { stagger: 40, at: '-150' }],
+    [badge, { opacity: [0, 1] }, { duration: 200, at: '<' }],
+  ])
+```
+
+Uma chamada `sequence(motion, steps)` conta como um uso que o plugin consegue compilar quando `steps` é um array de tuplas `[target, animation, options]` com animações e opções literais, incluindo `at`. O build captura os efeitos de cada passo e o momento em que o movimento parece concluído, a chegada que uma sequência espera. Uma sequência compilada inicia cada passo por timers, como o núcleo faz: passos sem posição e deslocamentos positivos depois da chegada do passo anterior, deslocamentos negativos antes dela, `'<'` junto com o passo anterior e números a partir do início da sequência. Passos posteriores mantêm a aparência atual até começarem, como no núcleo. `finished` resolve quando todos os passos começaram, chegaram e terminaram, e `stop()` para os passos iniciados e cancela os demais.
+
+`motion.definePreset(name, preset)` com um preset literal, ou com `createPreset()` e argumentos literais, é resolvido durante o build: a definição sai do módulo e as chamadas que usam o preset tocam os efeitos dele. Um nome definido duas vezes mantém o runtime.
+
+No NativeScript, o plugin de webpack amostra os mesmos passos em tabelas de curva:
+
+<Clip name="compile-native-sequence-ios" caption="Uma sequence() com presets nativos e definidos, um passo com stagger e uma posição absoluta, gerada com o plugin de webpack, no simulador do iPhone 17 Pro com iOS 27.0. A linha de status conta as tracks tocadas a partir das tabelas de curva registradas na inicialização e as amostradas no app." />
+<Clip name="compile-native-sequence-android" caption="A mesma fixture em um emulador Pixel 7 (Android 16, API 36): toda track da sequência toca a partir de uma tabela de curva." />
+
+O que mantém o núcleo para o runtime: um passo que é uma função, um passo ou posição conhecido só em tempo de execução, um preset definido em outro módulo e `timeline()`, cujo pause e play controlam a cena inteira.
 
 ## webpack e NativeScript
 
@@ -152,7 +182,7 @@ module.exports = (env) => {
 }
 ```
 
-Com `platform: 'nativescript'`, o plugin lê os arquivos em `include` (pastas ou arquivos relativos ao contexto do webpack, por padrão `src` e `app`), encontra presets e chamadas de `animate()` com argumentos literais, incluindo `v-animate`, `v-motion`, `enter` e `leave` em templates Vue, e amostra suas curvas durante o build. Um pequeno módulo que roda antes do app as registra. Quando a propriedade, os keyframes, a curva e a velocidade inicial de uma track batem com uma tabela, ela toca os keyframes guardados em vez de amostrar. O resto é amostrado como antes, então o resultado é o mesmo com ou sem o plugin. Alterar um arquivo lido reconstrói as tabelas no modo watch.
+Com `platform: 'nativescript'`, o plugin lê os arquivos em `include` (pastas ou arquivos relativos ao contexto do webpack, por padrão `src` e `app`), encontra presets e chamadas de `animate()` com argumentos literais, incluindo `v-animate`, `v-motion`, `enter` e `leave` em templates Vue, e amostra suas curvas durante o build. Os passos de `sequence([...])` e `timeline([...])` com animações e opções literais são amostrados da mesma forma, sem o `at`, assim como os presets que o app define com `definePreset(name, preset)` a partir de um literal ou de `createPreset()` com argumentos literais (próxima versão). Um pequeno módulo que roda antes do app as registra. Quando a propriedade, os keyframes, a curva e a velocidade inicial de uma track batem com uma tabela, ela toca os keyframes guardados em vez de amostrar. O resto é amostrado como antes, então o resultado é o mesmo com ou sem o plugin. Alterar um arquivo lido reconstrói as tabelas no modo watch.
 
 Na Web, `new JoltWebpackPlugin()` faz o que o plugin do Vite faz. Ele adiciona um pre-loader para componentes Vue e Svelte e para módulos de script, então os vê antes dos loaders que transformam JSX ou TypeScript. Os testes do webpack cobrem `vue-loader` e módulos JSX.
 
@@ -189,4 +219,6 @@ A mesma landing page, compilada com o Vite 8 para React 19, Solid 1.9, Svelte 5 
 
 Nenhuma das páginas compiladas carrega o Jolt nos chunks iniciais. Onde faltam view timelines, o fallback in-view carrega um chunk de 10,2 KB. Os testes de navegador verificam que cada título se move antes de o JavaScript chegar e comparam as classes compiladas com `useAnimate`, `useHover`, `usePress` e `useInView`: entradas, hover, press e movimento in-view ficam a menos de 0,1 px e 0,001 de opacidade e escala de distância no Chromium, Firefox e WebKit. A verificação de tamanho mede um componente React com quatro hooks em 1,6 KB gzip compilado, JavaScript e CSS juntos, e 43,0 KB no runtime.
 
-Reproduza com `npm run web:compile:test`, `npm run size:check` e `npx vitest run test/compiler-native.spec.ts test/compiler-frameworks.spec.mjs`.
+Sequências e presets definidos: a verificação de tamanho mede uma `sequence()` de dois passos em 2,4 KB gzip compilada e 11,8 KB no núcleo, e um módulo que define dois presets e os toca em 2,0 KB e 10,5 KB. No Chromium, Firefox e WebKit, cinco sequências compiladas iniciaram cada passo a até 14 ms do núcleo, ambos movidos por timers em uma máquina com load average entre 450 e 1.000, e os efeitos de cada passo ficaram a até 0,009 px, 0,0002 de escala e 0,0003 de opacidade dos do núcleo, com e sem movimento reduzido. Na fixture de sequência no simulador do iPhone 17 Pro (iOS 27.0) e em um emulador Pixel 7 (Android 16), as 16 tracks tocaram a partir de tabelas de curva e nenhuma foi amostrada no app. Sem as tabelas, o app amostrou as mesmas 16 tracks, e seus valores de keyframe coincidiram com as tabelas a menos de 1,2e-16.
+
+Reproduza com `npm run web:compile:test`, `npm run size:check` e `npx vitest run test/compiler-native.spec.ts test/compiler-frameworks.spec.mjs test/compiler-web.spec.mjs`.

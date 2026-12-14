@@ -1,9 +1,9 @@
 import { createServer } from 'node:http'
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { extname, join, normalize } from 'node:path'
 import { build } from 'esbuild'
 import { buildLanding, loadCompiler, root } from './build.mjs'
-import { cases, declarations } from './cases.mjs'
+import { cases, declarations, sequences } from './cases.mjs'
 import { buildFrameworks } from './frameworks/build.mjs'
 
 const results = join(root, 'benchmarks/web-compile/results')
@@ -52,6 +52,73 @@ const fixture = await build({
   logLevel: 'silent',
 })
 
+const sequenceFolder = join(results, 'sequences')
+mkdirSync(sequenceFolder, { recursive: true })
+const literal = (value) => JSON.stringify(value)
+const sequenceModules = sequences.map((entry, index) => {
+  const presets = Object.entries(entry.presets ?? {}).map(([name, preset]) =>
+    Array.isArray(preset)
+      ? `motion.definePreset(${literal(name)}, createPreset(${preset.slice(1).map(literal).join(', ')}))`
+      : `motion.definePreset(${literal(name)}, ${literal(preset)})`,
+  )
+  const steps = entry.steps.map(
+    ([target, ...rest]) => `[t[${target}], ${rest.map(literal).join(', ')}]`,
+  )
+  const source = [
+    `import { createPreset, createWebRuntime, sequence } from '@rafaelaugusto/jolt/web'`,
+    `const motion = createWebRuntime(document)`,
+    ...presets,
+    `export const run = (t) => sequence(motion, [${steps.join(', ')}])`,
+  ].join('\n')
+  const result = compiler.compileCallSites(source, `${entry.name}.js`)
+  if (!result?.compiled || result.warnings.length)
+    throw new Error(`${entry.name}: ${result?.warnings.join('\n') ?? 'nothing compiled'}`)
+  writeFileSync(
+    join(sequenceFolder, `${index}-runtime.js`),
+    `${source}\nexport { motion }\n`,
+  )
+  writeFileSync(join(sequenceFolder, `${index}-compiled.js`), result.code)
+  return { name: entry.name, compiled: result.code }
+})
+writeFileSync(
+  join(sequenceFolder, 'index.js'),
+  [
+    ...sequences.flatMap((_, index) => [
+      `import { run as runtime${index}, motion as motion${index} } from './${index}-runtime.js'`,
+      `import { run as compiled${index} } from './${index}-compiled.js'`,
+    ]),
+    `window.sequences = [${sequences.map((_, index) => `{ runtime: runtime${index}, compiled: compiled${index}, motion: motion${index} }`).join(', ')}]`,
+  ].join('\n'),
+)
+const sequenceBundle = await build({
+  absWorkingDir: root,
+  entryPoints: [join(sequenceFolder, 'index.js')],
+  bundle: true,
+  format: 'esm',
+  platform: 'browser',
+  target: 'es2022',
+  write: false,
+  logLevel: 'silent',
+  plugins: [
+    {
+      name: 'jolt',
+      setup(build) {
+        build.onResolve(
+          { filter: /^@rafaelaugusto\/jolt\/web(\/compiled)?$/ },
+          (args) => ({
+            path: join(
+              root,
+              args.path.endsWith('/compiled')
+                ? 'src/web/compiled.ts'
+                : 'src/web/public.ts',
+            ),
+          }),
+        )
+      },
+    },
+  ],
+})
+
 const landing = await buildLanding(compiler, join(results, 'landing'), '/landing/')
 const still = await buildLanding(
   compiler,
@@ -72,7 +139,15 @@ const types = {
 }
 const pages = {
   '/': [readFileSync(new URL('./index.html', import.meta.url)), '.html'],
+  '/sequence/': [readFileSync(new URL('./sequence.html', import.meta.url)), '.html'],
   '/fixture.js': [fixture.outputFiles[0].contents, '.js'],
+  '/sequences.js': [sequenceBundle.outputFiles[0].contents, '.js'],
+  '/sequences.json': [
+    JSON.stringify(
+      sequences.map((entry, index) => ({ ...entry, ...sequenceModules[index] })),
+    ),
+    '.json',
+  ],
   '/compiled.css': [css, '.css'],
   '/cases.json': [JSON.stringify(compiled.map(({ css: _, ...entry }) => entry)), '.json'],
   '/declarations.json': [

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Compiled sequences</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 28px 40px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font:
+        15px/1.4 system-ui,
+        sans-serif;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+    }
+    h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+    }
+    p {
+      margin: 0 0 18px;
+      color: #94a3b8;
+    }
+    .logo,
+    .row,
+    .badge,
+    .title,
+    .card {
+      border-radius: 10px;
+      margin-bottom: 10px;
+      padding: 10px 14px;
+      width: fit-content;
+    }
+    .logo {
+      background: #2563eb;
+      font-weight: 700;
+      font-size: 20px;
+    }
+    .row {
+      background: #243349;
+      width: 240px;
+    }
+    .badge {
+      background: #16a34a;
+      font-size: 13px;
+    }
+    .title {
+      font-size: 20px;
+      font-weight: 600;
+      padding-left: 0;
+    }
+    .card {
+      background: #f59e0b;
+      color: #111827;
+      width: 240px;
+    }
+  </style>
+  <main>
+    <section>
+      <h2>Compiled</h2>
+      <p>Steps the build resolved, played with element.animate()</p>
+      <div id="compiled"></div>
+    </section>
+    <section>
+      <h2>Jolt core</h2>
+      <p>The same sequence() calls on createWebRuntime()</p>
+      <div id="runtime"></div>
+    </section>
+  </main>
+  <script type="module" src="/sequences.js"></script>
+  <script type="module">
+    const element = (parent, className, text) => {
+      const node = document.createElement('div')
+      node.className = className
+      node.textContent = text
+      parent.append(node)
+      return node
+    }
+    const build = (root) => {
+      root.replaceChildren()
+      return {
+        logo: element(root, 'logo', 'Jolt'),
+        rows: ['Presets', 'Overlap', 'Stagger'].map((text) => element(root, 'row', text)),
+        badge: element(root, 'badge', 'Played together'),
+        title: element(root, 'title', 'Defined presets'),
+        card: element(root, 'card', 'createPreset()'),
+      }
+    }
+    const play = async () => {
+      const [, overlap, , , presets] = window.sequences
+      const sides = ['compiled', 'runtime'].map((side) => [
+        side,
+        build(document.getElementById(side)),
+      ])
+      const first = sides.map(([side, v]) => overlap[side]([v.logo, v.rows, v.badge]))
+      await Promise.all(first.map((handle) => handle.finished))
+      const second = sides.map(([side, v]) => presets[side]([v.title, v.card]))
+      await Promise.all(second.map((handle) => handle.finished))
+    }
+    window.hydrated = performance.now()
+    for (;;) {
+      await play()
+      await new Promise((resolve) => setTimeout(resolve, 1200))
+    }
+  </script>
+</html>

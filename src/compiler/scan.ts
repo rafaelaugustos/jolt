@@ -1,3 +1,4 @@
+import { createPreset } from '../core/preset-recipe.js'
 export type Literal =
   | string
   | number
@@ -384,9 +385,27 @@ export function literalArgument(arg: { text: string } | undefined) {
   return parseLiteral(arg.text.trim())
 }
 
-const animateNames = new Set(['animate'])
+/** The top-level elements of an array literal's source, or undefined for anything else. */
+export function elementsOf(text: string) {
+  const trimmed = text.trim()
+  if (!trimmed.startsWith('[') || !trimmed.endsWith(']')) return undefined
+  const wrapped = `__jolt(${trimmed.slice(1, -1)})`
+  const call = findCalls(wrapped, new Set(['__jolt'])).find((found) => !found.start)
+  if (!call || call.end !== wrapped.length) return undefined
+  const args = call.args.map((arg) => arg.text.trim())
+  if (args.at(-1) === '') args.pop()
+  return args.some((arg) => !arg) ? undefined : args
+}
 
-/** `animate()` calls whose animation and options are literals. */
+const animateNames = new Set(['animate'])
+const sequenceNames = new Set(['sequence', 'timeline'])
+const presetNames = new Set(['definePreset'])
+const recipeNames = new Set(['createPreset'])
+
+/**
+ * `animate()` calls whose animation and options are literals, and the steps of
+ * `sequence([...])` and `timeline([...])` that are, without their `at`.
+ */
 export function scriptStaticCalls(source: string): StaticCall[] {
   const calls: StaticCall[] = []
   for (const call of findCalls(source, animateNames)) {
@@ -397,5 +416,58 @@ export function scriptStaticCalls(source: string): StaticCall[] {
     const found = staticCall(animation.value, options.value ?? undefined)
     if (found) calls.push(found)
   }
+  for (const call of findCalls(source, sequenceNames)) {
+    if (call.args.length !== 1) continue
+    for (const step of elementsOf(call.args[0]!.text) ?? []) {
+      const args = elementsOf(step)
+      if (!args || args.length < 2 || args.length > 3) continue
+      const animation = literalArgument({ text: args[1]! })
+      const options = literalArgument(
+        args[2] === undefined ? undefined : { text: args[2] },
+      )
+      if (!animation || !options) continue
+      let settings = options.value ?? undefined
+      if (isRecord(settings)) {
+        const { at: _, ...rest } = settings
+        settings = rest
+      }
+      const found = staticCall(animation.value, settings)
+      if (found) calls.push(found)
+    }
+  }
   return calls
+}
+
+/**
+ * `definePreset(name, preset)` calls whose name is a string and whose preset is a literal
+ * or `createPreset()` with literal arguments.
+ */
+export function scriptPresets(source: string) {
+  const found = new Map<string, Record<string, Literal>>()
+  for (const call of findCalls(source, presetNames)) {
+    if (call.args.length !== 2) continue
+    const name = literalArgument(call.args[0])?.value
+    if (typeof name !== 'string') continue
+    const text = call.args[1]!.text.trim()
+    const literal = parseLiteral(text)
+    if (literal && isRecord(literal.value)) {
+      found.set(name, literal.value as Record<string, Literal>)
+      continue
+    }
+    const recipe = findCalls(text, recipeNames).find((inner) => !inner.start)
+    if (!recipe || recipe.end !== text.length || recipe.callee.object !== undefined)
+      continue
+    const args = recipe.args.map((arg) => literalArgument(arg))
+    if (args.length < 1 || args.length > 2 || args.some((arg) => !arg)) continue
+    try {
+      found.set(
+        name,
+        createPreset(
+          args[0]!.value as never,
+          (args[1]?.value ?? undefined) as never,
+        ) as unknown as Record<string, Literal>,
+      )
+    } catch {}
+  }
+  return found
 }
