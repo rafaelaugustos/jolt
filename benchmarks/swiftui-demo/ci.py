@@ -19,7 +19,9 @@ def read(*args):
 
 # runner-images/configure-system.sh enables Reduce Motion. Control only the disposable
 # CI runner's preference for full-motion interaction; unit tests inject both policies.
-if os.environ.get('CI') == 'true':
+# A self-hosted Mac keeps its owner's preference.
+self_hosted = os.environ.get('RUNNER_ENVIRONMENT') == 'self-hosted'
+if os.environ.get('CI') == 'true' and not self_hosted:
     run('defaults','write','com.apple.universalaccess','reduceMotion','-bool','false')
 platforms = sys.argv[1:] or ['ios', 'macos']
 if not set(platforms) <= {'ios', 'macos'}:
@@ -33,13 +35,19 @@ if 'ios' in platforms:
     runtime = max(runtimes, key=lambda r: tuple(map(int,r['version'].split('.'))))
     devices = [d for d in read('xcrun','simctl','list','devicetypes','--json')['devicetypes'] if d['name'].startswith('iPhone') and d['name'].endswith(' Pro')]
     device = devices[-1]
-    identifier = subprocess.check_output(['xcrun','simctl','create','Jolt-SwiftUI-CI-'+uuid.uuid4().hex[:8],device['identifier'],runtime['identifier']],text=True).strip()
+    # A self-hosted runner reuses the iPhone its .env reserves; a hosted one creates a disposable one.
+    reserved = os.environ['JOLT_CI_IPHONE'] if self_hosted else None
+    if reserved:
+        identifier = next(d['udid'] for group in read('xcrun','simctl','list','devices','available','--json')['devices'].values() for d in group if d['name'] == reserved)
+    else:
+        identifier = subprocess.check_output(['xcrun','simctl','create','Jolt-SwiftUI-CI-'+uuid.uuid4().hex[:8],device['identifier'],runtime['identifier']],text=True).strip()
     try:
-        run('xcrun','simctl','boot',identifier)
+        subprocess.run(['xcrun','simctl','boot',identifier],check=not reserved)
         run('xcrun','simctl','bootstatus',identifier,'-b')
         run('xcodebuild','-project',project,'-scheme','JoltSwiftUIDemo','-destination','platform=iOS Simulator,id='+identifier,'-parallel-testing-enabled','NO','-resultBundlePath',str(RESULTS/'ios.xcresult'),'test','CODE_SIGNING_ALLOWED=NO')
     finally:
         subprocess.run(['xcrun','simctl','shutdown',identifier],check=False)
-        subprocess.run(['xcrun','simctl','delete',identifier],check=False)
+        if not reserved:
+            subprocess.run(['xcrun','simctl','delete',identifier],check=False)
 if 'macos' in platforms:
     run('xcodebuild','-project',project,'-scheme','JoltSwiftUIMac','-destination','platform=macOS','-parallel-testing-enabled','NO','-resultBundlePath',str(RESULTS/'macos.xcresult'),'test','CODE_SIGN_IDENTITY=-','CODE_SIGNING_ALLOWED=YES')

@@ -342,8 +342,10 @@ jobs:
     needs: changes
     if: needs.changes.outputs.swiftui == 'true'
     # iOS and macOS UI cases run side by side; the package checks run with macOS.
+    # MAC_RUNNER=mac sends same-repository iOS runs to the maintainer's Mac; macOS UI tests
+    # would take over its screen, so they and forks stay hosted.
     name: swiftui (${{ matrix.platform }})
-    runs-on: macos-15
+    runs-on: ${{ matrix.platform == 'ios' && vars.MAC_RUNNER == 'mac' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","jolt-mac"]') || 'macos-15' }}
     timeout-minutes: 35
     strategy:
       fail-fast: false
@@ -354,10 +356,14 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
       - name: Make the Metal compiler available for the SwiftUI image shaders
         run: |
           if ! xcrun --sdk macosx metal --version >/dev/null 2>&1; then
+            if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then
+              echo "::error::Install the Metal Toolchain on this Mac once: xcodebuild -downloadComponent MetalToolchain"
+              exit 1
+            fi
             xcodebuild -downloadComponent MetalToolchain
           fi
       - if: matrix.platform == 'macos'
@@ -373,6 +379,7 @@ jobs:
           JOLT_SWIFT_PACKAGE: ${{ runner.temp }}/jolt-swift
         run: benchmarks/swiftui-demo/cli/run.sh
       - run: gem install xcodeproj --no-document --user-install
+        if: runner.environment == 'github-hosted'
       - name: Interact with the standalone ${{ matrix.platform }} app through the generated package
         env:
           JOLT_SWIFT_PACKAGE: ${{ runner.temp }}/jolt-swift

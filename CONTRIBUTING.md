@@ -30,6 +30,10 @@ The four locale-specific local-search indexes exceed Vite's default 500 kB chunk
 
 For a failed hosted build, inspect its final exit status and memory diagnostics. A V8 heap failure, a cgroup OOM kill and CPU quota throttling are different conditions. CPU throttling alone does not mean the build failed. Record the configured build memory/CPU limits as well as the Node version before comparing runs. See [the measured build investigation](benchmarks/docs-build-resources.md).
 
+## iOS jobs on the maintainer's Mac
+
+The Native CI iOS job, the `swiftui (ios)` case and the iOS job of the Mavis gate run on GitHub's macOS images unless the repository variable `MAC_RUNNER` is `mac`. While it is set, runs from this repository go to self-hosted runners labelled `jolt-mac`; pull requests from forks always stay on hosted runners, and their workflows need a maintainer's approval. The macOS UI case stays hosted because it drives real windows. Each self-hosted runner reserves its own simulators by name in its `.env` file, `JOLT_CI_IPHONE` and `JOLT_CI_IPAD`, so two runners can run jobs side by side, and the jobs shut those simulators down when they finish. Such a runner uses the Mac's own Xcode, Ruby, CocoaPods, `xcodeproj` and Metal Toolchain instead of installing them.
+
 ## NitroUI beta releases
 
 The NitroUI package has its own version in `packages/nitro/package.json`. Prepare its archive with `npm pack ./packages/nitro --pack-destination /tmp` after the root install. Attach the tested archive to a GitHub prerelease draft named `nitro-v<VERSION>`. The [NitroUI consumer workflow](.github/workflows/nitro-consumers.yml) builds both renderers, compares the attached bytes with its tested archive and publishes that exact file under the npm `beta` dist-tag when the prerelease is published. Core Jolt and the Swift package use the existing `v<VERSION>` release workflow.
