@@ -11,7 +11,7 @@ if (!serial || !outputArgument)
     'Usage: node benchmarks/android-renderthread.mjs DEVICE OUTPUT_DIRECTORY [APK]',
   )
 const output = resolve(outputArgument)
-const pkg = 'org.nativescript.jolt.benchmark'
+const pkg = process.env.JOLT_APP_ID ?? 'org.nativescript.jolt.benchmark'
 const adb = (...args) =>
   execFileSync('adb', ['-s', serial, ...args], {
     encoding: 'utf8',
