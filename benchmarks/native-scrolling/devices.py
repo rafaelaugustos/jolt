@@ -146,6 +146,8 @@ class Android:
         for port in (FIXTURE_PORT, BENCH_PORT):
             self.adb('reverse', f'tcp:{port}', f'tcp:{port}')
         self.recorder = None
+        # The emulator records its display from the host, which keeps up under load.
+        self.host = False
 
     def adb(self, *args, **kwargs):
         return subprocess.run([self.adb_path, '-s', self.serial, *args], check=True,
@@ -180,6 +182,12 @@ class Android:
 
     def record(self, path):
         self.recording = path
+        if self.host:
+            path.unlink(missing_ok=True)
+            self.adb('emu', 'screenrecord', 'start', '--fps', '30', str(path))
+            self.recorder = 'host'
+            time.sleep(0.5)
+            return
         self.adb('shell', 'rm', '-f', '/sdcard/jolt-native-scrolling.mp4')
         self.recorder = subprocess.Popen(
             [self.adb_path, '-s', self.serial, 'shell', 'screenrecord', '--bit-rate', '12000000',
@@ -191,6 +199,17 @@ class Android:
         time.sleep(0.8)
 
     def stop(self):
+        if self.host:
+            self.adb('emu', 'screenrecord', 'stop')
+            self.recorder = None
+            size, end = -1, time.time() + 30
+            while time.time() < end:
+                time.sleep(1)
+                current = self.recording.stat().st_size if self.recording.exists() else 0
+                if current and current == size:
+                    return self.recording
+                size = current
+            raise RuntimeError('The emulator recording never finished.')
         self.adb('shell', 'pkill', '-INT', 'screenrecord')
         self.recorder.wait(timeout=30)
         self.recorder = None
@@ -472,19 +491,25 @@ def rect(page, selector, index=0):
 
 
 def clip(device, out):
-    """The fixture under real touch at original speed, for the guides."""
+    """The fixture under real touch at original speed, for the guides.
+
+    Each scene is its own take, retried when its gestures do not reach the state they
+    show, since a loaded machine can turn a drag into a long press. The takes are joined
+    in order without changing their speed.
+    """
     server = Server('benchmarks/web-native-scroll/server.mjs', FIXTURE_PORT,
                     'JOLT_NATIVE_SCROLL_PORT')
-    recording = out / f'{device.name}-clip.{"mov" if device.name == "ios" else "mp4"}'
-    try:
-        device.record(recording)
-        page = open_fixture(device, server, 'sheet', touches=1)
+    extension = 'mov' if device.name == 'ios' else 'webm'
+    if device.name == 'android':
+        device.host = True
+
+    def sheet(page):
         action = rect(page, '#action')
         page.tap(action['cx'], action['cy'])
-        page.settle(1)
+        page.until(lambda state: abs(state['sheet']['height'] - 160) <= 1)
         handle = rect(page, '#handle')
         page.drag((handle['cx'], handle['cy']), (handle['cx'], handle['cy'] - 220), 900)
-        page.settle(1)
+        page.until(lambda state: abs(state['sheet']['height'] - 315) <= 1)
         listing = rect(page, '#list')
         page.drag((listing['cx'], listing['y'] + 160), (listing['cx'], listing['y'] + 20), 600)
         page.settle(1.2)
@@ -493,41 +518,51 @@ def clip(device, out):
         page.drag((listing['cx'], listing['y'] + 20), (listing['cx'], listing['y'] + 300), 2000)
         page.settle(1.5)
         page.tap(action['cx'], action['cy'])
-        page.settle(1)
+        page.until(lambda state: abs(state['sheet']['height'] - 160) <= 1)
         handle = rect(page, '#handle')
         page.tap(handle['cx'], handle['y'] - 80)
-        page.settle(1.2)
+        state = page.until(lambda state: ['dismiss', 'backdrop'] in state['changes'])
+        return ['change', '75%', 'drag'] in state['changes'] \
+            and ['dismiss', 'backdrop'] in state['changes']
 
-        page = open_fixture(device, server, 'busy', touches=1)
+    def busy(page):
         action = rect(page, '#action')
         for _ in range(2):
             page.tap(action['cx'], action['cy'])
             page.settle(3.4)
+        return True
 
-        page = open_fixture(device, server, 'carousel', touches=1)
+    def carousel(page):
         track = rect(page, '#track')
         page.drag((track['cx'] + 95, track['cy']), (track['cx'] - 95, track['cy']), 300, hold=0.2)
-        page.settle(1)
+        first = page.until(lambda state: state['carousel']['index'] == 1)['carousel']['index']
         page.drag((track['cx'] + 120, track['cy']), (track['cx'] - 120, track['cy']), 2500)
-        page.settle(1.5)
+        reached = page.until(lambda state: state['carousel']['index'] >= 2, 4)
+        reached = reached['carousel']['index']
         page.drag((track['cx'] - 120, track['cy']), (track['cx'] + 120, track['cy']), 2500)
-        page.settle(1.5)
+        back = page.until(lambda state: state['carousel']['index'] < reached, 4)
+        return first == 1 and reached >= 2 and back['carousel']['index'] < reached
 
-        page = open_fixture(device, server, 'swipe', touches=1)
+    def swipe(page):
         row = rect(page, '.row', 0)
         page.drag((row['cx'] + 60, row['cy']), (row['x'] - 40, row['cy']), 1500)
-        page.settle(1.2)
+        page.until(lambda state: state['rows'][0] == 'left')
         row = rect(page, '.row', 1)
         page.drag((row['cx'] - 60, row['cy']), (row['x'] + row['w'] + 40, row['cy']), 1500)
-        page.settle(1.2)
+        page.until(lambda state: state['rows'][1] == 'right')
         row = rect(page, '.row', 2)
         page.drag((row['cx'], row['cy']), (row['cx'] - 50, row['cy']), 200, hold=0.3)
-        page.settle(1.2)
+        state = page.settle(1.2)
+        return state['rows'][:3] == ['left', 'right', None]
 
-        page = open_fixture(device, server, 'header', {'refresh': True}, touches=1, complete=1)
+    def header(page):
         feed = rect(page, '.feed')
+        page.drag((feed['cx'], feed['y'] + feed['h'] - 40),
+                  (feed['cx'], feed['y'] + feed['h'] - 120), 400, hold=0.3)
+        page.settle(1)
         page.drag((feed['cx'], feed['y'] + feed['h'] - 40), (feed['cx'], feed['y'] + 80), 1500)
-        page.settle(1.5)
+        collapsed = page.until(lambda state: state['header']['offset'] > 136)
+        collapsed = collapsed['header']['offset'] > 136
         for _ in range(4):
             if page.state['header']['offset'] == 0:
                 break
@@ -535,17 +570,43 @@ def clip(device, out):
                       3000)
             page.settle(1.2)
         page.drag((feed['cx'], feed['y'] + 240), (feed['cx'], feed['y'] + 420), 300, hold=0.3)
+        state = page.until(lambda state: ['refresh'] in state['changes'])
         page.settle(2.2)
+        return collapsed and state['changes'].count(['refresh']) == 1
 
-        page = open_fixture(device, server, 'headers', touches=1)
-        action = rect(page, '#action')
-        for _ in range(2):
-            page.tap(action['cx'], action['cy'])
-            page.settle(3.4)
+    scenes = [('sheet', None, {}, sheet), ('busy', None, {}, busy),
+              ('carousel', None, {}, carousel), ('swipe', None, {}, swipe),
+              ('header', {'refresh': True}, {'complete': 1}, header),
+              ('headers', None, {}, busy)]
+    takes = []
+    try:
+        for mode, settings, extra, act in scenes:
+            for attempt in range(4):
+                page = open_fixture(device, server, mode, settings, touches=1, **extra)
+                take = out / f'{device.name}-{mode}.{extension}'
+                device.record(take)
+                time.sleep(0.6)
+                try:
+                    shown = act(page)
+                finally:
+                    time.sleep(0.6)
+                    device.stop()
+                print(f'{mode} take {attempt + 1}: {"kept" if shown else "retried"}',
+                      flush=True)
+                if shown:
+                    takes.append(take)
+                    break
+            else:
+                raise RuntimeError(f'The {mode} scene never reached its states.')
     finally:
         if device.recorder:
             device.stop()
         server.close()
+    listing = out / 'takes.txt'
+    listing.write_text(''.join(f"file '{take}'\n" for take in takes))
+    recording = out / f'{device.name}-clip.{extension}'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i',
+                    str(listing), '-c', 'copy', str(recording)], check=True)
     return recording
 
 
@@ -642,6 +703,7 @@ def check(device, out):
         page = visit('swipe')
         state = page.state
         expect('swipe rows run on a scroll timeline', state, 'scroll-timeline' in state['status'])
+        expect('rows at rest are fully opaque', state, all(fade == 1 for fade in state['fades']))
         row = rect(page, '.row', 0)
         page.drag((row['cx'] + 60, row['cy']), (row['x'] - 40, row['cy']), 1500)
         state = expect_until(page, 'a fling left dismisses the first row',
@@ -665,6 +727,11 @@ def check(device, out):
         expect('the header runs on a scroll timeline', state,
                state['header']['execution'] == 'scroll-timeline')
         feed = rect(page, '.feed')
+        page.drag((feed['cx'], feed['y'] + feed['h'] - 40),
+                  (feed['cx'], feed['y'] + feed['h'] - 120), 400, hold=0.3)
+        state = expect_until(page, 'a slow drag moves the cover with the list',
+                             lambda state: 20 < state['header']['offset'] < 136
+                             and abs(state['header']['cover'] + state['header']['offset']) <= 2)
         page.drag((feed['cx'], feed['y'] + feed['h'] - 40), (feed['cx'], feed['y'] + 80), 1500)
         state = expect_until(page, 'a touch fling scrolls the list and collapses the header',
                              lambda state: state['header']['offset'] > 136

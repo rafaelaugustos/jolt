@@ -406,6 +406,9 @@ if (reportId) {
       list: document.getElementById('list')?.scrollTop,
       carousel: slides && { execution: slides.execution, index: slides.index },
       rows: rows.map((row) => row.dismissed),
+      fades: [...document.querySelectorAll('.row')].map(
+        (row) => +getComputedStyle(row).opacity,
+      ),
       rects: Object.fromEntries(
         ['#action', '#handle', '#list', '#track', '.row', '.feed'].map((selector) => [
           selector,
