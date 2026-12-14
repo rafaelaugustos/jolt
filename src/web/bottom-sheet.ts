@@ -16,8 +16,7 @@ import {
 import { createKeyboardSubscription } from './keyboard.js'
 import type { PlatformHost } from './platform-host.js'
 import type { WebGestures } from './gestures.js'
-import { createScrollSheet, scrollSheetAvailable } from './scroll-sheet.js'
-import { sheetKey, sheetSetup, sheetValueText } from './sheet-setup.js'
+import { sheetKey, sheetValueText, type sheetSetup } from './sheet-setup.js'
 
 export type WebSheetSnap = SheetSnap
 /** `back` is Escape on the handle; browsers expose no system back gesture to a page. */
@@ -73,17 +72,12 @@ export interface WebBottomSheet extends WebInteraction {
   remeasure(): void
 }
 
-export function createBottomSheet(
+export function createGestureSheet(
   panel: HTMLElement,
   options: WebBottomSheetOptions,
   host: PlatformHost & Uses<'bindLayer' | 'gestures' | 'motionValue'>,
+  setup: ReturnType<typeof sheetSetup>,
 ): WebBottomSheet {
-  const setup = sheetSetup(panel, options, host)
-  if (
-    options.execution === 'scroll' ||
-    (options.execution === 'auto' && scrollSheetAvailable(panel, options, setup.view))
-  )
-    return createScrollSheet(panel, options, host, setup)
   const { view, snaps, opacity, safeTop, safeBottom, labels } = setup
   const styles = new EffectStyles(panel),
     attributes = new Map<string, () => void>(),

@@ -58,6 +58,34 @@ The API, snap geometry, change causes, keyboard actions, focus return, safe area
 
 <Clip name="web-native-scrolling-hidden-host-chromium" :width="920" caption="Chromium 156 on macOS, Playwright mouse clicks. Left: the 0.1.0-rc.27 source; right: this release. A native-scrolling sheet in a dialog: the first open, a dismissal followed by reopening the closed dialog in the same task, then close, dismiss and reopen. Before, the first frame shows the open stop, the dismissal reports a drag to the open stop and back, and the last sheet comes back open. The end repeats the first open at 1/8 speed; the rest plays at original speed." />
 
+## Smallest sheet {#entries}
+
+`@rafaelaugusto/jolt/web/bottom-sheet` ships both executions, because `'auto'` chooses one when the sheet is created. A sheet that always uses one execution can import `bottomSheet` from an entry that carries only that one. The function, its options and its controller are the same; `execution` can be left out or set to the entry's own value, and any other value throws a `TypeError` that names `./web/bottom-sheet`.
+
+| Entry                                   | `execution`                                  | Page with `createWebRuntime()` and one sheet |
+| --------------------------------------- | -------------------------------------------- | -------------------------------------------: |
+| `@rafaelaugusto/jolt/web/bottom-sheet`  | `'gestures'` (default), `'scroll'`, `'auto'` |                                 60.8 KB gzip |
+| `@rafaelaugusto/jolt/web/gesture-sheet` | `'gestures'` (default)                       |                                 52.8 KB gzip |
+| `@rafaelaugusto/jolt/web/scroll-sheet`  | `'scroll'` (default)                         |                                 22.3 KB gzip |
+
+```ts
+import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { bottomSheet } from '@rafaelaugusto/jolt/web/scroll-sheet'
+
+const sheet = bottomSheet(createWebRuntime(document), panel, {
+  host,
+  handle,
+  backdrop,
+  snap: [160, '75%'],
+})
+sheet.execution // 'scroll'
+```
+
+- `./web/scroll-sheet` doesn't load the Web engine or the pointer recognizers. Its sheet runs on the core that `createWebRuntime()` returns, like `carousel()` and `swipeToDismiss()`; the same page with a carousel instead of the sheet is 17.8 KB. Once another feature has loaded the engine, a new sheet runs on the engine, as one from `./web/bottom-sheet` does. Either way `release(panel)`, its scope, removing the panel or the host, and `dispose()` of the runtime end it. Like a carousel, a sheet on the core doesn't appear in `diagnostics()`. Like `execution: 'scroll'`, it needs scroll snapping and `scrollend` and throws without them; `'auto'` from `./web/bottom-sheet` falls back to gestures instead. Without scroll timelines, as in Firefox, the backdrop follows from script.
+- `./web/gesture-sheet` leaves out the native-scrolling sheet, the scroll-snap helpers and the scroll plan. Gesture relations and `spring` work as they do with `./web/bottom-sheet`.
+- `'auto'` stays in `./web/bottom-sheet`. It chooses while `bottomSheet()` runs, and the controller it returns opens, reports `execution` and takes gesture relations straight away, so the execution it didn't choose can't be fetched later without making the call asynchronous.
+- Nothing moved. Imports of `./web/bottom-sheet` keep their behaviour and options; to ship one execution, change only the import. The published 0.1.0-rc.27 package has only `./web/bottom-sheet` ([#681](https://github.com/rafaelaugustos/jolt/issues/681)).
+
 ## Carousel {#carousel}
 
 `carousel(motion, scroller, options)` turns a horizontal container into a snapping carousel. Its element children are the slides unless `items` names them. Give the container leading and trailing space, such as a margin on the first and last slide, so the edge slides can reach their alignment.
