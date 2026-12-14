@@ -171,6 +171,16 @@ final class PredictionTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Done, thank you"].waitForExistence(timeout: 20), app.debugDescription)
     }
 
+    /// A short power run (`--power-run`) to check the lab's schedule and its saved file.
+    func testFrameRatePowerRunFlow() throws {
+        app.launchArguments = ["--frame-rate-lab", "--power-run", "--settle-seconds=2", "--block-seconds=3"]
+        app.launch()
+        let start = app.buttons["Start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 20), app.debugDescription)
+        start.tap()
+        XCTAssertTrue(app.buttons["Finished"].waitForExistence(timeout: 90), app.debugDescription)
+    }
+
     func testFrameRateCapture() throws {
         app.launchArguments = ["--frame-rate-lab", "--frame-rate=maximum", "--capture=frame-rate-ios"]
         app.launch()
