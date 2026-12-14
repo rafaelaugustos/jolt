@@ -92,19 +92,29 @@ export function createCoreRuntime(
   const host: Host = { core: state }
   const presets = new Map<string, Preset>(Object.entries(builtins) as [string, Preset][])
   const query = view.matchMedia('(prefers-reduced-motion: reduce)')
-  const listeners = new Set<(reduced: boolean) => void>()
+  const listeners = new Map<(reduced: boolean) => void, boolean>()
   const owners = new WeakMap<WebMotionResource, object>()
   const scopes = new Set<WebMotionScope>()
   let disposed = false
-  const reduced = () =>
+  const effective = () =>
     state.settings.reducedMotion === 'always' ||
     (state.settings.reducedMotion === 'user' && query.matches)
-  let previous = reduced()
+  let reported = effective(),
+    frame = 0
+  const reduced = () => {
+    const value = effective()
+    if (value !== reported && !frame) frame = view.requestAnimationFrame(changed)
+    return value
+  }
   const changed = () => {
-    const next = reduced()
-    if (next === previous) return
-    previous = next
-    for (const listener of [...listeners]) listener(next)
+    view.cancelAnimationFrame(frame)
+    frame = 0
+    const next = (reported = effective())
+    for (const [listener] of [...listeners])
+      if (listeners.get(listener) === !next) {
+        listeners.set(listener, next)
+        listener(next)
+      }
   }
   query.addEventListener('change', changed)
   const assert = state.assert
@@ -237,7 +247,7 @@ export function createCoreRuntime(
       assert()
       if (typeof listener !== 'function')
         throw new TypeError('Expected a reduced-motion listener.')
-      listeners.add(listener)
+      listeners.set(listener, reduced())
       return () => listeners.delete(listener)
     },
     scope(setup) {
@@ -325,6 +335,7 @@ export function createCoreRuntime(
       host.engine?.dispose()
       disposed = true
       listeners.clear()
+      view.cancelAnimationFrame(frame)
       query.removeEventListener('change', changed)
     },
   } as WebRuntime
