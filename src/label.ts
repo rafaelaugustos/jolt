@@ -1,7 +1,8 @@
 import type { Label } from '@nativescript/core'
+import type { NativeSubclassing } from './native-subclassing.js'
 
 const callbacks = new WeakMap<NSObject, (finished: boolean) => void>()
-let Delegate: typeof NSObject | undefined
+let Delegate: any
 const styleEvents = [
   'fontInternalChange',
   'colorChange',
@@ -47,13 +48,7 @@ export function completion(
   callback: (finished: boolean) => void,
 ): NSObject & CAAnimationDelegate {
   if (!Delegate) {
-    const base = NSObject as typeof NSObject & {
-      extend(
-        methods: object,
-        options: { protocols: unknown[]; name: string },
-      ): typeof NSObject
-    }
-    Delegate = base.extend(
+    Delegate = (NSObject as NativeSubclassing).extend(
       {
         animationDidStopFinished(
           this: NSObject,

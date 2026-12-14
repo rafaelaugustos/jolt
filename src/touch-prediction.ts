@@ -1,10 +1,10 @@
 import {
   isIOS,
-  Utils,
   type PanGestureEventData,
   type TouchGestureEventData,
   type View,
 } from '@nativescript/core'
+import { layout } from '@nativescript/core/utils/layout-helper'
 
 export interface TouchPrediction {
   /** Feeds a contact event; Android needs the down before any move. */
@@ -56,7 +56,7 @@ export function touchPrediction(view: View): TouchPrediction {
   const prediction = new org.rafaelaugusto.jolt.TouchPrediction(
     native as android.view.View,
   )
-  const density = Utils.layout.getDisplayDensity()
+  const density = layout.getDisplayDensity()
   return {
     touch(event) {
       const motion = event.android as android.view.MotionEvent | undefined

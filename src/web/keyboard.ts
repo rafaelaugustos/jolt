@@ -1,7 +1,7 @@
 import type { Uses, HostFeatures } from './interaction.js'
 import { effectOptions, effectOwnership, effectTarget } from './effect.js'
 import { bounded } from './surface-effect.js'
-import type { PlatformHost } from './platform-host.js'
+import type { PlatformHost, ScrollSheetHost } from './platform-host.js'
 
 export interface WebKeyboardState {
   readonly visible: boolean
@@ -31,8 +31,9 @@ interface VirtualKeyboard extends EventTarget {
   readonly boundingRect: DOMRectReadOnly
   readonly overlaysContent?: boolean
 }
+type KeyboardHost = Pick<ScrollSheetHost, 'identity' | 'document' | 'error' | 'register'>
 const sources = new WeakMap<object, KeyboardSource>()
-function source(host: PlatformHost & Uses<'bindLayer' | 'motionValue'>) {
+function source(host: KeyboardHost) {
   let entry = sources.get(host.identity)
   if (!entry) {
     entry = new KeyboardSource(host)
@@ -53,7 +54,7 @@ class KeyboardSource {
   private value: WebKeyboardState
   private restingHeight = 0
   private restingWidth = 0
-  constructor(readonly host: PlatformHost & Uses<'bindLayer' | 'motionValue'>) {
+  constructor(readonly host: KeyboardHost) {
     this.value = this.measure()
   }
   private measure(): WebKeyboardState {
@@ -170,7 +171,7 @@ class KeyboardSource {
 
 export function createKeyboardSubscription(
   callback: (state: WebKeyboardState) => void,
-  host: PlatformHost & Uses<'bindLayer' | 'motionValue'>,
+  host: KeyboardHost,
 ): WebKeyboardSubscription {
   if (typeof callback !== 'function') throw new TypeError('onKeyboard needs a callback.')
   const keyboard = source(host)

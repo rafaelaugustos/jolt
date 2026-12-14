@@ -1,10 +1,10 @@
 import {
   isIOS,
-  Utils,
   type ScrollView,
   type EventData,
   type TouchGestureEventData,
 } from '@nativescript/core'
+import { layout } from '@nativescript/core/utils/layout-helper'
 import { handoffIds, type HandoffIds } from './scroll-handoff.js'
 import type { TraceRecorder } from './trace.js'
 
@@ -44,7 +44,7 @@ export function observeScrollHandoffInputs(
           )
             continue
           positions.push(
-            Utils.layout.toDeviceIndependentPixels(
+            layout.toDeviceIndependentPixels(
               native.getRawY() - native.getY() + native.getY(i),
             ),
           )

@@ -1,4 +1,5 @@
-import { Application, Color, Utils, type View } from '@nativescript/core'
+import { Application, Color, type View } from '@nativescript/core'
+import { layout } from '@nativescript/core/utils/layout-helper'
 import { onReducedMotion, reducedMotion } from '../config.js'
 import type { EffectSource } from '../effect-handle.js'
 import type { ParticleSettings } from '../particles.js'
@@ -52,7 +53,7 @@ export function androidParticles(
     if (emitter) {
       emitter.refresh(
         (typeof view.borderRadius === 'number' ? view.borderRadius : 0) *
-          Utils.layout.getDisplayDensity(),
+          layout.getDisplayDensity(),
       )
       return
     }
@@ -88,7 +89,7 @@ export function androidParticles(
     live.set(view, active)
     emitter.refresh(
       (typeof view.borderRadius === 'number' ? view.borderRadius : 0) *
-        Utils.layout.getDisplayDensity(),
+        layout.getDisplayDensity(),
     )
     emitter.start()
     if (held) emitter?.pause()

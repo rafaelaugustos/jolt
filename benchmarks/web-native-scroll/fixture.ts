@@ -9,8 +9,28 @@ import {
   type WebSwipeToDismiss,
   type WebSwipeToDismissOptions,
 } from '../../src/web/public.js'
-import { bottomSheet } from '../../src/web/entries/bottom-sheet.js'
+import { bottomSheet as fullSheet } from '../../src/web/entries/bottom-sheet.js'
+import { bottomSheet as gestureSheet } from '../../src/web/entries/gesture-sheet.js'
+import { bottomSheet as scrollSheet } from '../../src/web/entries/scroll-sheet.js'
 import { carousel, swipeToDismiss } from '../../src/web/entries/scroll-snap.js'
+import { scrollSheetAvailable } from '../../src/web/scroll-sheet.js'
+import { contextOf } from '../../src/web/context.js'
+import { engineFor } from '../../src/web/engine.js'
+
+declare const JOLT_SHEET_ENTRIES: 'full' | 'split'
+/** With split entries, each execution comes from its own entry, and `auto` chooses between them. */
+const bottomSheet: typeof fullSheet =
+  JOLT_SHEET_ENTRIES === 'split'
+    ? (motion, panel, options) =>
+        options.execution === 'scroll' ||
+        (options.execution === 'auto' &&
+          scrollSheetAvailable(panel, options, window as never))
+          ? scrollSheet(motion, panel, { ...options, execution: 'scroll' })
+          : gestureSheet(motion, panel, {
+              ...options,
+              execution: options.execution === 'auto' ? 'gestures' : options.execution,
+            } as Parameters<typeof gestureSheet>[2])
+    : fullSheet
 
 const el = (id: string) => document.getElementById(id) as HTMLElement
 const stage = el('stage'),
@@ -281,6 +301,12 @@ if (new URL(location.href).searchParams.has('touches'))
 
 const fixture = {
   boot,
+  entries: JOLT_SHEET_ENTRIES,
+  fullSheet,
+  gestureSheet,
+  scrollSheet,
+  engineAttached: () => !!contextOf(runtime).host.engine,
+  attachEngine: () => void engineFor(runtime),
   block,
   blockSoon,
   blockOnTouch,

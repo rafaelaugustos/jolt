@@ -58,6 +58,34 @@ La API, la geometría de los ajustes, las causas de cambio, las acciones de tecl
 
 <Clip name="web-native-scrolling-hidden-host-chromium" :width="920" caption="Chromium 156 en macOS, clics de ratón mediante Playwright. A la izquierda, el código de 0.1.0-rc.27; a la derecha, esta versión. Un sheet con desplazamiento nativo en un dialog: la primera apertura, un cierre seguido de reabrir el dialog cerrado en la misma tarea y después cerrar, descartar y reabrir. Antes, el primer frame muestra la parada abierta, el cierre informa un arrastre hasta la parada abierta y de vuelta, y el último sheet vuelve abierto. El final repite la primera apertura a 1/8 de velocidad; el resto se reproduce a velocidad original." />
 
+## Sheet más pequeño {#entries}
+
+`@rafaelaugusto/jolt/web/bottom-sheet` incluye las dos ejecuciones, porque `'auto'` elige una al crear el sheet. Un sheet que siempre usa la misma ejecución puede importar `bottomSheet` desde una entrada que solo incluye esa. La función, sus opciones y su controlador son los mismos; `execution` puede omitirse o tomar el valor de la propia entrada, y cualquier otro valor lanza un `TypeError` que indica `./web/bottom-sheet`.
+
+| Entrada                                 | `execution`                                      | Página con `createWebRuntime()` y un sheet |
+| --------------------------------------- | ------------------------------------------------ | -----------------------------------------: |
+| `@rafaelaugusto/jolt/web/bottom-sheet`  | `'gestures'` (por defecto), `'scroll'`, `'auto'` |                               60.8 KB gzip |
+| `@rafaelaugusto/jolt/web/gesture-sheet` | `'gestures'` (por defecto)                       |                               52.8 KB gzip |
+| `@rafaelaugusto/jolt/web/scroll-sheet`  | `'scroll'` (por defecto)                         |                               22.3 KB gzip |
+
+```ts
+import { createWebRuntime } from '@rafaelaugusto/jolt/web'
+import { bottomSheet } from '@rafaelaugusto/jolt/web/scroll-sheet'
+
+const sheet = bottomSheet(createWebRuntime(document), panel, {
+  host,
+  handle,
+  backdrop,
+  snap: [160, '75%'],
+})
+sheet.execution // 'scroll'
+```
+
+- `./web/scroll-sheet` no carga el motor Web ni los reconocedores de puntero. El sheet se ejecuta en el núcleo que devuelve `createWebRuntime()`, como `carousel()` y `swipeToDismiss()`; la misma página con un carrusel en lugar del sheet ocupa 17.8 KB. Cuando otra función ya cargó el motor, un sheet nuevo se ejecuta en el motor, como uno de `./web/bottom-sheet`. En ambos casos lo terminan `release(panel)`, su ámbito, quitar el panel o el host y `dispose()` del runtime. Como un carrusel, un sheet en el núcleo no aparece en `diagnostics()`. Como `execution: 'scroll'`, necesita scroll snapping y `scrollend` y lanza un error sin ellos; `'auto'` de `./web/bottom-sheet` vuelve a los gestos. Sin scroll timelines, como en Firefox, el backdrop sigue desde el script.
+- `./web/gesture-sheet` deja fuera el sheet con desplazamiento nativo, los auxiliares de scroll snap y el plan de desplazamiento. Las relaciones de gestos y `spring` funcionan como con `./web/bottom-sheet`.
+- `'auto'` sigue en `./web/bottom-sheet`. Elige mientras se ejecuta `bottomSheet()`, y el controlador que devuelve abre, informa `execution` y acepta relaciones de gestos al instante, así que la ejecución no elegida no puede cargarse después sin volver asíncrona la llamada.
+- Nada cambió de lugar. Los imports de `./web/bottom-sheet` conservan su comportamiento y sus opciones; para incluir una sola ejecución, cambia solo el import. El paquete publicado 0.1.0-rc.27 solo tiene `./web/bottom-sheet` ([#681](https://github.com/rafaelaugustos/jolt/issues/681)).
+
 ## Carrusel {#carousel}
 
 `carousel(motion, scroller, options)` convierte un contenedor horizontal en un carrusel con ajuste. Sus elementos hijos son las diapositivas, salvo que `items` las indique. Deje espacio al inicio y al final del contenedor, como un margen en la primera y la última diapositiva, para que las diapositivas de los bordes alcancen su alineación.

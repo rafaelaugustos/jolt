@@ -29,6 +29,8 @@ export interface CoreState {
   leases: Set<{ target: HTMLElement; binding?: WebBinding }>
   /** Interactions that run without the engine, released with the runtime. */
   cleanups: Set<() => void>
+  /** Ends the interactions without the engine that `release(target)` reaches. */
+  release?: (target: HTMLElement) => void
   runtime: WebRuntime
   assert(): void
   disposed(): boolean
@@ -325,6 +327,7 @@ export function createCoreRuntime(
     },
     release(target) {
       player.release(target)
+      state.release?.(target)
       host.engine?.release(target)
     },
     dispose() {

@@ -2,10 +2,10 @@ import {
   FlexboxLayout,
   GridLayout,
   StackLayout,
-  Utils,
   View,
   unsetValue,
 } from '@nativescript/core'
+import { layout } from '@nativescript/core/utils/layout-helper'
 
 export type SizeAxis = 'width' | 'height'
 export type SizeValue = number | 'auto'
@@ -122,7 +122,6 @@ export function sizeLayout(
       cached[3]! > cached[1]!
         ? { left: cached[0]!, top: cached[1]!, right: cached[2]!, bottom: cached[3]! }
         : node._getCurrentLayoutBounds()
-    const layout = Utils.layout
     return {
       bounds,
       width:
@@ -155,7 +154,7 @@ export function sizeLayout(
       try {
         write(destination)
         measure()
-        const dip = Utils.layout.toDeviceIndependentPixels
+        const dip = layout.toDeviceIndependentPixels
         return {
           width: dip(view.getMeasuredWidth()),
           height: dip(view.getMeasuredHeight()),
@@ -239,7 +238,7 @@ function bounded(view: View, axis: SizeAxis, value: SizeValue): SizeValue {
   if (value === 'auto') return value
   const minimum = axis === 'width' ? view.minWidth : view.minHeight
   const maximum = axis === 'width' ? view.maxWidth : view.maxHeight
-  const dip = Utils.layout.toDeviceIndependentPixels
+  const dip = layout.toDeviceIndependentPixels
   const min =
     typeof minimum === 'number'
       ? minimum
