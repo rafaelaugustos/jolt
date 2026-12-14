@@ -1,0 +1,22 @@
+{
+  "name": "jolt-ns-compiled-consumer",
+  "version": "1.0.0",
+  "private": true,
+  "main": "app/app.ts",
+  "nativescript": {
+    "compiler": {
+      "flavor": "core"
+    }
+  },
+  "dependencies": {
+    "@nativescript/core": "9.2.0-next.9"
+  },
+  "devDependencies": {
+    "@nativescript/template-blank": "9.1.1",
+    "@nativescript/types-android": "9.1.1",
+    "@nativescript/types-ios": "9.1.3",
+    "@nativescript/webpack": "5.0.43",
+    "@nstudio/nativescript-compiler": "9.2.0-alpha.48",
+    "typescript": "5.9.3"
+  }
+}

@@ -24,7 +24,7 @@ export function androidPlayback(
   let held: number | undefined
   animator.addListener(
     new android.animation.Animator.AnimatorListener({
-      onAnimationStart() {
+      onAnimationStart(animation: android.animation.Animator) {
         if (!suppressed && !stopped) {
           started = true
           if (!acquired) {
@@ -33,11 +33,11 @@ export function androidPlayback(
           }
         }
       },
-      onAnimationRepeat() {},
-      onAnimationCancel() {
+      onAnimationRepeat(animation: android.animation.Animator) {},
+      onAnimationCancel(animation: android.animation.Animator) {
         if (!suppressed && !stopped) onRelease?.()
       },
-      onAnimationEnd() {
+      onAnimationEnd(animation: android.animation.Animator) {
         if (suppressed || stopped || held !== undefined) return
         stopped = true
         onRelease?.()

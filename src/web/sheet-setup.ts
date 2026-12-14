@@ -31,7 +31,7 @@ const optionNames = [
 export function sheetSetup(
   panel: HTMLElement,
   options: WebBottomSheetOptions,
-  host: EffectHost,
+  host: Pick<EffectHost, 'document'>,
 ) {
   const view = effectTarget(panel, host)
   effectOptions(options, optionNames)

@@ -14,11 +14,7 @@ export function onKeyboard(
   callback: (state: WebKeyboardState) => void,
 ) {
   runtime.assert()
-  return createKeyboardSubscription(callback, {
-    ...platformHost(runtime),
-    bindLayer: bindInLayer.bind(undefined, runtime),
-    motionValue: motionValue.bind(undefined, runtime),
-  })
+  return createKeyboardSubscription(callback, platformHost(runtime))
 }
 
 export function followKeyboard(

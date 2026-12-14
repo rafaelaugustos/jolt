@@ -2,7 +2,7 @@ import { renderActivity } from './render-activity.js'
 import { pointerFollow } from './pointer.js'
 import { animate, decay } from './animate.js'
 import { press } from './press.js'
-import { drag } from './drag.js'
+import { drag, type DragOptions, type DragValueOptions } from './drag.js'
 import { dropZones } from './drop-zones.js'
 import { gradient } from './gradient.js'
 import { haptic, hapticBackend } from './haptics.js'
@@ -18,7 +18,8 @@ import {
   type MotionStates,
   type MotionStatesOptions,
 } from './motion-states.js'
-import type { Target } from './types.js'
+import type { PresetName } from './presets.js'
+import type { AnimateOptions, Keyframes, Target } from './types.js'
 import {
   scopeOwnership,
   type MotionResource,
@@ -62,7 +63,8 @@ export function motionScope(): MotionScope {
     renderActivity: (adapter) => scope.resource(() => renderActivity(adapter)),
     pointerFollow: (target, options) =>
       scope.resource(() => pointerFollow(target, options)),
-    viewportEnter: (...args) => scope.resource(() => viewportEnter(...args)),
+    viewportEnter: (targets, animation, options) =>
+      scope.resource(() => viewportEnter(targets, animation, options)),
     haptic(style, options) {
       assertAlive()
       return scope.suspended
@@ -80,8 +82,11 @@ export function motionScope(): MotionScope {
           : animateLayout(container, changeOrOptions),
       )
     },
-    animate: ((...args: Parameters<typeof animate>) =>
-      startOwned(() => animate(...args))) as typeof animate,
+    animate: ((
+      target: Target | readonly Target[],
+      animation: Keyframes | PresetName,
+      options?: AnimateOptions | SpringName,
+    ) => startOwned(() => animate(target, animation, options))) as typeof animate,
     animateSize(
       target: Target,
       dimensions: SizeDimensions,
@@ -94,23 +99,23 @@ export function motionScope(): MotionScope {
           : animateSize(target, dimensions, changeOrOptions),
       )
     },
-    decay(...args) {
-      return startOwned(() => decay(...args))
+    decay(target, velocity, options) {
+      return startOwned(() => decay(target, velocity, options))
     },
-    timeline(...args) {
-      return startOwned(() => timeline(...args))
+    timeline(steps) {
+      return startOwned(() => timeline(steps))
     },
-    sequence(...args) {
-      return startOwned(() => sequence(...args))
+    sequence(steps) {
+      return startOwned(() => sequence(steps))
     },
-    press(...args) {
-      return scope.use(() => press(...args))
+    press(target, pressed, options) {
+      return scope.use(() => press(target, pressed, options))
     },
-    drag(...args) {
-      return startOwned(() => drag(...args))
+    drag(target: Target, options?: DragOptions | DragValueOptions) {
+      return startOwned(() => drag(target, options as DragOptions))
     },
-    dropZones(...args) {
-      return startOwned(() => dropZones(...args))
+    dropZones(target, options) {
+      return startOwned(() => dropZones(target, options))
     },
     gradient(target, options) {
       assertActive()

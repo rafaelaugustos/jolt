@@ -1,4 +1,5 @@
-import { Application, Label, Utils, isAndroid, isIOS } from '@nativescript/core'
+import { Application, Label, isAndroid, isIOS } from '@nativescript/core'
+import { layout } from '@nativescript/core/utils/layout-helper'
 import { toView } from './animate.js'
 import type { PausableAnimation } from './core/playback.js'
 import { holdLayer, releaseLayer } from './effect-handle.js'
@@ -453,7 +454,7 @@ class RollAnimation implements PausableAnimation {
     if (!changes.length) return this.end(true)
     if (changes.length > MAX_POSITIONS) return this.end(false)
     this.started = true
-    const density = Utils.layout.getDisplayDensity()
+    const density = layout.getDisplayDensity()
     const shift = native.getLineHeight()
     const spring = springTrack(shift / density, this.options)
     const fade = fadeTrack(this.options)

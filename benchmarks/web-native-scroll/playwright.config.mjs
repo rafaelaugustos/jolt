@@ -1,15 +1,19 @@
 import { defineConfig } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
 
+// JOLT_SHEET_ENTRIES=split runs the sheets from the single-execution entries.
+const results =
+  process.env.JOLT_SHEET_ENTRIES === 'split' ? './results/split' : './results'
+
 export default defineConfig({
   testDir: '.',
   testMatch: '*.spec.ts',
-  outputDir: './results',
+  outputDir: results,
   timeout: 30000,
   fullyParallel: true,
   workers: 3,
   retries: 0,
-  reporter: [['list'], ['json', { outputFile: './results/report.json' }]],
+  reporter: [['list'], ['json', { outputFile: `${results}/report.json` }]],
   use: {
     baseURL: 'http://127.0.0.1:4331',
     viewport: { width: 920, height: 740 },

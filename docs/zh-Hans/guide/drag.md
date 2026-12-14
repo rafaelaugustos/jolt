@@ -64,7 +64,7 @@ dependencies {
 
 <Clip name="drag-prediction-android-emulator" :width="420" caption="60 Hz 的 Android 15（API 35）模拟器：注入的之字形、圆形、快速和中速路径，先关闭预测，再开启。描边标出最后一次真实触摸。原始速度；不是实体设备证据。" />
 
-在该模拟器上，每 8 ms 注入一次触摸，预测使绘制的卡片更接近手指：400 DIP/s 时约 2 DIP，圆形路径约 6 DIP，之字形约 2 DIP，1000 和 2000 DIP/s 的直线约 1–2 DIP。之字形转向时最多冲过 5 DIP。没有 40 ms 回退时，卡片会在停下的手指前方最多 21 DIP 停留约 200 ms；加入后最多两帧。目前尚未在实体手机上测量，真实触摸屏的报告方式也不同，因此开启预测前请用自己的内容测量。轨迹和方法见[基准测试结果](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/results/2026-12-13-touch-prediction.md)。
+在该模拟器上，每 8 ms 注入一次触摸，预测使绘制的卡片更接近手指：400 DIP/s 时约 2 DIP，圆形路径约 6 DIP，之字形约 2 DIP，1000 和 2000 DIP/s 的直线约 1–2 DIP。之字形转向时最多冲过 5 DIP。没有 40 ms 回退时，卡片会在停下的手指前方最多 21 DIP 停留约 200 ms；加入后最多两帧。这些收益来自模拟器，因此预测默认保持关闭。在实体 iPhone 17 Pro 上，手动慢速拖动时 UIKit 大约每十个移动事件只附带一次预测，XCTest 的触摸则完全没有，所以 `predict: true` 在那里作用不大，而急转时仍可能冲过手指。真实触摸屏各不相同，因此开启预测前请用自己的内容测量。轨迹和方法见[基准测试结果](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/results/2026-12-13-touch-prediction.md)。
 
 ## 事件 {#events}
 

@@ -11,7 +11,8 @@ import java.util.Locale;
 
 /**
  * Demo-only measurement. Records every real touch sample the window receives, with its
- * timestamp in screen pixels, and the card's translation on every frame callback.
+ * timestamp in screen pixels, and the card's translation on every frame callback with the
+ * frame time and the time the callback ran.
  */
 public final class PredictionTrace implements Choreographer.FrameCallback {
     private final Window window;
@@ -66,8 +67,8 @@ public final class PredictionTrace implements Choreographer.FrameCallback {
     public void doFrame(long frameTimeNanos) {
         if (!running) return;
         if (frameCount++ > 0) frames.append(',');
-        frames.append(String.format(Locale.ROOT, "[%.3f,%.2f,%.2f]", frameTimeNanos / 1e6,
-            card.getTranslationX(), card.getTranslationY()));
+        frames.append(String.format(Locale.ROOT, "[%.3f,%.2f,%.2f,%.3f]", frameTimeNanos / 1e6,
+            card.getTranslationX(), card.getTranslationY(), System.nanoTime() / 1e6));
         Choreographer.getInstance().postFrameCallback(this);
     }
 

@@ -59,6 +59,8 @@ import { reorder as webReorder } from '@rafaelaugusto/jolt/web/reorder'
 import { animateText, rollTo } from '@rafaelaugusto/jolt/web/text'
 import { onKeyboard, followKeyboard } from '@rafaelaugusto/jolt/web/keyboard'
 import { bottomSheet } from '@rafaelaugusto/jolt/web/bottom-sheet'
+import { bottomSheet as gestureSheet } from '@rafaelaugusto/jolt/web/gesture-sheet'
+import { bottomSheet as scrollSheet } from '@rafaelaugusto/jolt/web/scroll-sheet'
 import { interactiveModal } from '@rafaelaugusto/jolt/web/interactive-navigation'
 import { sharedNavigation } from '@rafaelaugusto/jolt/web/shared-navigation'
 import { glass } from '@rafaelaugusto/jolt/web/glass'
@@ -529,11 +531,24 @@ export function platformContracts(
     snap: [160, '75%'],
     execution: 'gestures',
   })
+  const gestureOnly: 'gestures' = gestureSheet(scope, panel, {
+    host: root,
+    handle,
+    snap: [160],
+  }).execution
+  const scrollOnly: 'scroll' = scrollSheet(scope, panel, {
+    host: root,
+    handle,
+    snap: [160],
+    execution: 'scroll',
+  }).execution
   const slides = carousel(scope, root, { align: 'start', effect: { scale: [0.9, 1] } })
   const row = swipeToDismiss(scope, handle, { direction: 'left' })
   const pressed = interaction(scope, pressDocument, 'button', { button: handle })
   void [
     sheet.execution,
+    gestureOnly,
+    scrollOnly,
     slides.index,
     row.dismissed,
     pressed.value('pressed'),
