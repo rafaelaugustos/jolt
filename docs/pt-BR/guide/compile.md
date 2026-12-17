@@ -201,6 +201,18 @@ Navegadores sem scroll ou view timelines, entre eles o Firefox, carregam o runti
 
 O que mantém o runtime: keyframes ou opções conhecidos só em runtime, `execution: 'scheduler'`, alinhamentos ao meio do viewport, que um intervalo de view timeline não consegue posicionar para qualquer tamanho de âncora e de viewport, e escalas que chegam a zero, que o runtime mantém no scheduler porque a scroll timeline do WebKit não consegue interpolá-las. Um link compilado não reivindica o alvo: não verifica os estilos do alvo, não se coordena com movimento de runtime no mesmo elemento e não se libera quando o alvo ou a âncora saem do documento. Descarte-o como faria com o link do runtime.
 
+## Grafos de interação estáticos {#compiled-graphs}
+
+Instale `@babel/parser@^7.24.0` como dependência de desenvolvimento. Em módulos JS e TS, Vite e webpack compilam chamadas da função `interaction` importada por nome de `@rafaelaugusto/jolt/web/interaction`. No iOS e no Android, use webpack com `platform: 'nativescript'` e `@rafaelaugusto/jolt/interaction`. Use um documento literal na chamada ou numa `const` local declarada antes no módulo, um nome literal e parâmetros numéricos fixos. Os plugins compartilham cada programa distinto dentro do módulo. Continue chamando `interaction()` no app. O executor cuida dos gestos, das molas, do movimento reduzido, do cancelamento e do descarte.
+
+Documentos importados ou alterados, parâmetros medidos, opções de acessibilidade que adicionam eventos e controles que podem sair do módulo ou chamar `update()` mantêm o construtor em tempo de execução. Sem o parser ou com `callSites: false`, as chamadas ficam intactas. Outra chamada dinâmica pode trazer o construtor para o mesmo bundle.
+
+No exemplo de arrasto, a compilação reduziu o JS Web de 35,2 para 28,7 KiB gzip e o do NativeScript de 22,9 para 15,2 KiB. As tabelas de sequências nativas acrescentaram cerca de 1 KiB gzip e evitaram a amostragem das curvas na inicialização.
+
+<Clip name="compile-graphs-chromium" caption="Chromium no macOS. Arrasto, encaixe, mudança de destino e pressão com o grafo montado em execução à esquerda e o compilado à direita." />
+<Clip name="compile-graphs-ios" caption="Simulador de iOS. O programa compilado pelo webpack acima e o grafo montado no app abaixo seguem cinco destinos definidos pelo app." />
+<Clip name="compile-graphs-android" caption="Emulador Android 16. Os dois grafos chegam aos mesmos cinco destinos programáticos sem eventos JS." />
+
 ## webpack e NativeScript
 
 ```js

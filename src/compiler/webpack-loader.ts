@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url'
+import { compileGraphs } from './graphs.js'
 import { compileModule, type ModuleResult } from './module.js'
 import { curveTableModule } from './native.js'
 import { curveTablesFor, sourceFiles } from './sources.js'
@@ -10,7 +11,7 @@ interface LoaderContext {
   resourceQuery: string
   async(): (error: Error | null, code?: string) => void
   getOptions(): JoltWebpackOptions & {
-    kind?: 'component' | 'script'
+    kind?: 'component' | 'script' | 'graphs'
     tables?: string[]
     css?: string
   }
@@ -44,7 +45,7 @@ export default function joltLoader(this: LoaderContext, source: string) {
   }
   const compile = () => {
     // vue-loader reads the component again for each of its blocks.
-    const key = `${file}\0${source}`
+    const key = `${file}\0${JSON.stringify(options)}\0${source}`
     return (
       compiled.get(key) ??
       remember(key, compileModule(source, file, { ...options, cssImport }))
@@ -63,6 +64,11 @@ export default function joltLoader(this: LoaderContext, source: string) {
       const css = styles.get(style)
       if (css === undefined) throw new Error(`${file} no longer compiles to this CSS.`)
       return css
+    }
+    if (kind === 'graphs') {
+      const result = compileGraphs(source, file, 'nativescript')
+      result?.warnings.forEach(warn)
+      return result?.code ?? source
     }
     const block = kind === 'component' && /[?&]type=/.test(this.resourceQuery)
     const result = await compile()

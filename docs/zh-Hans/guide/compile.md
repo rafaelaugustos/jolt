@@ -201,6 +201,18 @@ export const link = (header: HTMLElement, section: HTMLElement, ribbon: HTMLElem
 
 仍保留运行时的情况：只能在运行时得知的关键帧或选项；`execution: 'scheduler'`；对齐到视口中间的位置，因为视图时间线范围无法针对任意锚点和视口尺寸定位它；以及缩放到零的情况，运行时会把它留在调度器上，因为 WebKit 的滚动时间线无法插值。编译后的联动不会接管目标：它不检查目标的样式，不与同一元素上的运行时动画协调，也不会在目标或锚点离开文档时自行释放。请像释放运行时的联动一样释放它。
 
+## 静态交互图 {#compiled-graphs}
+
+将 `@babel/parser@^7.24.0` 安装为开发依赖。在 JS 和 TS 模块中，Vite 和 webpack 可编译从 `@rafaelaugusto/jolt/web/interaction` 具名导入的 `interaction` 调用。在 iOS 和 Android 上使用 webpack、`platform: 'nativescript'` 和 `@rafaelaugusto/jolt/interaction`。请使用内联的文档字面量或在模块内提前声明的 `const` 文档、字面量图名和固定的数值参数。插件会在模块内复用相同的程序。应用仍调用 `interaction()`。执行器处理输入、弹簧、减少动态效果、取消和资源释放。
+
+导入或修改的文档、测量所得的参数、会添加事件的辅助功能选项以及可能传出或调用 `update()` 的句柄都会保留运行时构建器。未安装解析器或设置 `callSites: false` 时，调用保持不变。其他动态调用仍可能将构建器引入同一个包。
+
+在拖动示例中，编译使 Web JS 的 gzip 大小从 35.2 降至 28.7 KiB，NativeScript JS 从 22.9 降至 15.2 KiB。原生序列的曲线表增加了约 1 KiB gzip，省去了启动时的曲线采样。
+
+<Clip name="compile-graphs-chromium" caption="macOS 上的 Chromium。左侧为运行时构建的图，右侧为编译的图，依次演示拖动、吸附、更改目标和按压。" />
+<Clip name="compile-graphs-ios" caption="iOS 模拟器。上方为 webpack 编译的程序，下方为运行时构建的图，两者均以弹簧动画移动到应用指定的五个目标。" />
+<Clip name="compile-graphs-android" caption="Android 16 模拟器。两个图依次停在程序指定的相同五个目标上，均未触发 JS 事件。" />
+
 ## webpack 与 NativeScript
 
 ```js

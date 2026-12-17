@@ -2,9 +2,12 @@ import { createServer } from 'node:http'
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { extname, join, normalize } from 'node:path'
 import { build } from 'esbuild'
+import { gzipSync } from 'node:zlib'
 import { buildLanding, loadCompiler, root } from './build.mjs'
 import { cases, declarations, scrolls, sequences } from './cases.mjs'
 import { buildFrameworks } from './frameworks/build.mjs'
+import dragSnap from '../../test/fixtures/descriptions/drag-snap.json' with { type: 'json' }
+import press from '../../test/fixtures/descriptions/press.json' with { type: 'json' }
 
 const results = join(root, 'benchmarks/web-compile/results')
 const compiler = await loadCompiler(results)
@@ -185,6 +188,79 @@ const scrollBundle = await build({
   ],
 })
 
+const cardMotion = {
+  ...dragSnap,
+  interactions: {
+    card: {
+      ...dragSnap.interactions.card,
+      events: { settled: { value: 'x', on: 'settle' } },
+    },
+  },
+}
+const graphSource = [
+  `import { createWebRuntime } from '@rafaelaugusto/jolt/web'`,
+  `import { interaction } from '@rafaelaugusto/jolt/web/interaction'`,
+  `const cardMotion = ${JSON.stringify(cardMotion, null, 2)}`,
+  `const pressMotion = ${JSON.stringify(press, null, 2)}`,
+  `const motion = createWebRuntime(document, { reducedMotion: 'never' })`,
+  `export function mount(card, button, settled) {`,
+  `  const graph = interaction(motion, cardMotion, 'card', { card }, { parameters: { width: 360 }, on: { settled } })`,
+  `  const pressed = interaction(motion, pressMotion, 'button', { button }, { parameters: { pressScale: 0.9 } })`,
+  `  return {`,
+  `    to: (name, target, options) => graph.to(name, target, options),`,
+  `    value: (name) => graph.value(name),`,
+  `    scale: () => pressed.value('pressed'),`,
+  `  }`,
+  `}`,
+].join('\n')
+const graphCompiled = await compiler.compileModule(graphSource, 'graph.js')
+if (graphCompiled?.compiled !== 2 || graphCompiled.warnings.length)
+  throw new Error(`graph.js: ${graphCompiled?.warnings.join('\n') ?? 'nothing compiled'}`)
+const graphBundles = {}
+for (const [kind, contents] of [
+  ['runtime', graphSource],
+  ['compiled', graphCompiled.code],
+]) {
+  const bundle = await build({
+    absWorkingDir: root,
+    stdin: { contents, resolveDir: root, loader: 'js' },
+    bundle: true,
+    format: 'esm',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    metafile: true,
+    write: false,
+    logLevel: 'silent',
+    plugins: [
+      {
+        name: 'jolt',
+        setup(build) {
+          build.onResolve(
+            { filter: /^@rafaelaugusto\/jolt\/web(\/interaction)?$/ },
+            (args) => ({
+              path: join(
+                root,
+                args.path.endsWith('/interaction')
+                  ? 'src/web/entries/interaction.ts'
+                  : 'src/web/public.ts',
+              ),
+            }),
+          )
+        },
+      },
+    ],
+  })
+  const output = Object.values(bundle.metafile.outputs)[0]
+  graphBundles[kind] = {
+    contents: bundle.outputFiles[0].contents,
+    bytes: gzipSync(bundle.outputFiles[0].contents, { level: 9 }).length,
+    modules: Object.fromEntries(
+      Object.entries(output.inputs).map(([file, input]) => [file, input.bytesInOutput]),
+    ),
+  }
+}
+
 const landing = await buildLanding(compiler, join(results, 'landing'), '/landing/')
 const still = await buildLanding(
   compiler,
@@ -209,6 +285,23 @@ const pages = {
   '/fixture.js': [fixture.outputFiles[0].contents, '.js'],
   '/sequences.js': [sequenceBundle.outputFiles[0].contents, '.js'],
   '/scroll/': [readFileSync(new URL('./scroll.html', import.meta.url)), '.html'],
+  '/graph/': [readFileSync(new URL('./graph.html', import.meta.url)), '.html'],
+  '/graph-runtime.js': [graphBundles.runtime.contents, '.js'],
+  '/graph-compiled.js': [graphBundles.compiled.contents, '.js'],
+  '/graphs.json': [
+    JSON.stringify({
+      code: graphCompiled.code,
+      runtime: {
+        bytes: graphBundles.runtime.bytes,
+        modules: graphBundles.runtime.modules,
+      },
+      compiled: {
+        bytes: graphBundles.compiled.bytes,
+        modules: graphBundles.compiled.modules,
+      },
+    }),
+    '.json',
+  ],
   '/scrolls.js': [scrollBundle.outputFiles[0].contents, '.js'],
   '/scrolls.json': [
     JSON.stringify(

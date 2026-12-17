@@ -75,6 +75,10 @@ module.exports = (env) => {
       // Jolt from this repository: run `npm run dev` at the root
       .set('@rafaelaugusto/jolt/sensors$', resolve(__dirname, '../dist/sensors/index.js'))
       .set('@rafaelaugusto/jolt$', resolve(__dirname, '../dist/index.js'))
+      .set(
+        '@rafaelaugusto/jolt/interaction$',
+        resolve(__dirname, '../dist/interaction/index.js'),
+      )
       .set('@rafaelaugusto/jolt/engine$', resolve(__dirname, '../dist/full-engine.js'))
       .set(
         '@rafaelaugusto/jolt/gestures$',
@@ -143,6 +147,8 @@ module.exports = (env) => {
       env.interactionChecks ||
       env.interactionLifecycle ||
       env.layoutChecks ||
+      env.graphPrograms ||
+      env.loaderBusy ||
       env.sequenceTables
     ) {
       if (
@@ -162,6 +168,8 @@ module.exports = (env) => {
           env.interactionChecks,
           env.interactionLifecycle,
           env.layoutChecks,
+          env.graphPrograms,
+          env.loaderBusy,
           env.sequenceTables,
         ].filter(Boolean).length !== 1
       ) {
@@ -177,27 +185,31 @@ module.exports = (env) => {
         .add(
           resolve(
             __dirname,
-            env.sequenceTables
-              ? '../benchmarks/sequence-tables.ts'
-              : env.bindingBenchmark
-                ? '../benchmarks/binding-budgets.ts'
-                : env.layoutChecks
-                  ? '../benchmarks/layout-lifecycle.ts'
-                  : env.interactionLifecycle
-                    ? '../benchmarks/interaction-lifecycle.ts'
-                    : env.interactionChecks
-                      ? '../benchmarks/interaction-probe.ts'
-                      : env.dragChecks
-                        ? '../benchmarks/drag-lifecycle.ts'
-                        : env.motionChecks
-                          ? '../benchmarks/motion-lifecycle.ts'
-                          : env.busyBenchmark
-                            ? '../benchmarks/android-busy.ts'
-                            : env.renderThreadBenchmark
-                              ? '../benchmarks/android-renderthread.ts'
-                              : env.fadeBenchmark
-                                ? '../benchmarks/android-fade.ts'
-                                : '../benchmarks/stagger-startup.ts',
+            env.graphPrograms
+              ? '../benchmarks/graph-programs.ts'
+              : env.loaderBusy
+                ? '../benchmarks/loader-busy.ts'
+                : env.sequenceTables
+                  ? '../benchmarks/sequence-tables.ts'
+                  : env.bindingBenchmark
+                    ? '../benchmarks/binding-budgets.ts'
+                    : env.layoutChecks
+                      ? '../benchmarks/layout-lifecycle.ts'
+                      : env.interactionLifecycle
+                        ? '../benchmarks/interaction-lifecycle.ts'
+                        : env.interactionChecks
+                          ? '../benchmarks/interaction-probe.ts'
+                          : env.dragChecks
+                            ? '../benchmarks/drag-lifecycle.ts'
+                            : env.motionChecks
+                              ? '../benchmarks/motion-lifecycle.ts'
+                              : env.busyBenchmark
+                                ? '../benchmarks/android-busy.ts'
+                                : env.renderThreadBenchmark
+                                  ? '../benchmarks/android-renderthread.ts'
+                                  : env.fadeBenchmark
+                                    ? '../benchmarks/android-fade.ts'
+                                    : '../benchmarks/stagger-startup.ts',
           ),
         )
       if (env.android) {

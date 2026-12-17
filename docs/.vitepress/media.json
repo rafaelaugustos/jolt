@@ -275,6 +275,18 @@
       "bytes": 2147511,
       "sha256": "b767041728b905eeacb8ea7c019a3dc29bed71fb359bcc3ecc803d39f712fbbe"
     },
+    "compile-graphs-android.mp4": {
+      "bytes": 137081,
+      "sha256": "66afbc1960939446411fedd5508815be40b41bcdbc976d2b5509ec2fd964db55"
+    },
+    "compile-graphs-chromium.mp4": {
+      "bytes": 96448,
+      "sha256": "a1448f79871db3ced19995d41a4270b133fa0a1d27c03ef1e1551b328b9c4aca"
+    },
+    "compile-graphs-ios.mp4": {
+      "bytes": 66495,
+      "sha256": "a07074d35c6999b1795dc2f3b0509390410a6ecdf37fbcd7139e02b6ee740270"
+    },
     "compile-native-ios.mp4": {
       "bytes": 124024,
       "sha256": "a0f25d7351b82678f02b7f34d1bc759b3bcecec43e63db810349a1462ea9a460"
@@ -1106,6 +1118,10 @@
     "live-springs-ios.mp4": {
       "bytes": 168401,
       "sha256": "5dc08d5354aaa031d1937766213d0ab7e4ae27fcb9a18ecdc9391a632ac5ab4a"
+    },
+    "loader-busy-emulator.mp4": {
+      "bytes": 538025,
+      "sha256": "92082ae05c5f5cc2eb678ff243f12023b8bf0b818b1cdc3fac50a81a44ac8f9f"
     },
     "loaders-android.mp4": {
       "bytes": 87271,

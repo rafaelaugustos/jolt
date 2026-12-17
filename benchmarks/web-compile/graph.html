@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interaction graphs packed at build time</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 32px 40px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font:
+        15px/1.4 system-ui,
+        sans-serif;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+    h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+    }
+    p {
+      margin: 0 0 20px;
+      color: #94a3b8;
+    }
+    .track {
+      position: relative;
+      width: 400px;
+      height: 96px;
+      margin-bottom: 28px;
+      border-radius: 18px;
+      background: repeating-linear-gradient(90deg, #1e293b 0 178px, #334155 178px 180px);
+    }
+    .card {
+      position: absolute;
+      top: 8px;
+      left: 0;
+      width: 40px;
+      height: 80px;
+      border-radius: 14px;
+      background: #38bdf8;
+      touch-action: none;
+      cursor: grab;
+    }
+    .compiled .card {
+      background: #f59e0b;
+    }
+    button {
+      width: 180px;
+      height: 56px;
+      border: 0;
+      border-radius: 14px;
+      background: #334155;
+      color: inherit;
+      font: inherit;
+    }
+    .settled {
+      margin-top: 18px;
+      min-height: 1.4em;
+      color: #cbd5e1;
+    }
+  </style>
+  <main>
+    <section class="runtime">
+      <h2>interaction()</h2>
+      <p>Validated and packed in the browser</p>
+      <div class="track"><div class="card"></div></div>
+      <button>Press</button>
+      <div class="settled"></div>
+    </section>
+    <section class="compiled">
+      <h2>Packed by the build</h2>
+      <p>Executor and program only</p>
+      <div class="track"><div class="card"></div></div>
+      <button>Press</button>
+      <div class="settled"></div>
+    </section>
+  </main>
+  <script type="module">
+    const delay = Number(/(?:^|; )delay=(\d+)/.exec(document.cookie)?.[1] ?? 0)
+    if (delay) await new Promise((resolve) => setTimeout(resolve, delay))
+    const [runtime, compiled] = await Promise.all([
+      import('/graph-runtime.js'),
+      import('/graph-compiled.js'),
+    ])
+    window.graphs = {}
+    for (const [kind, module] of [
+      ['runtime', runtime],
+      ['compiled', compiled],
+    ]) {
+      const section = document.querySelector(`.${kind}`)
+      const settled = section.querySelector('.settled')
+      const log = []
+      window.graphs[kind] = {
+        log,
+        ...module.mount(
+          section.querySelector('.card'),
+          section.querySelector('button'),
+          (x) => {
+            log.push(x)
+            settled.textContent = `Settled at ${Math.round(x)} px`
+          },
+        ),
+      }
+    }
+    window.ready = true
+  </script>
+</html>

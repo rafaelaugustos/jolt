@@ -178,9 +178,20 @@ async function collect() {
       root,
     )
   const { compileModule } = await import(join(root, 'dist/compiler/module.js'))
-  for (const fixture of scenarios(fixtures))
+  const { compileGraphs } = await import(join(root, 'dist/compiler/graphs.js'))
+  const samples = scenarios(fixtures)
+  for (const fixture of samples.filter(({ name }) =>
+    ['native-interaction-graph', 'web-interaction-graph', 'native-sequence'].includes(
+      name,
+    ),
+  )) {
+    samples.push({ ...fixture, name: fixture.name.replace('-', '-compiled-') })
+  }
+  for (const fixture of samples.sort((a, b) =>
+    a.name + '.' + a.loader < b.name + '.' + b.loader ? -1 : 1,
+  ))
     results.fixtures[fixture.name] = await measure(
-      await compiled(fixture, compileModule),
+      await compiled(fixture, compileModule, compileGraphs),
       fixtures,
       [self],
       platformOf(fixture.name),
@@ -193,9 +204,24 @@ async function collect() {
 }
 
 // A web-compiled fixture is measured as the Jolt build plugins leave it, with the CSS
-// they generate counted as part of its size.
-async function compiled(fixture, compileModule) {
+// they generate counted as part of its size. A native-compiled fixture is measured as the
+// NativeScript webpack plugin leaves it.
+async function compiled(fixture, compileModule, compileGraphs) {
   const source = readFileSync(fixture.path, 'utf8')
+  if (fixture.name === 'native-compiled-sequence') {
+    const { curveTablesFor, curveTableModule } = await import(
+      join(root, 'dist/compiler/index.js')
+    )
+    const tables = await curveTablesFor([fixture.path])
+    if (!tables.length) throw new Error('No sequence curves registered.')
+    return curveTableModule(tables) + source
+  }
+  if (fixture.name.startsWith('native-compiled-')) {
+    const result = compileGraphs(source, fixture.path, 'nativescript')
+    if (!result?.compiled) throw new Error(`${fixture.name} has no compiled motion.`)
+    if (result.warnings.length) throw new Error(result.warnings.join('\n'))
+    return result.code
+  }
   if (!fixture.name.startsWith('web-compiled-')) return source
   const result = await compileModule(source, fixture.path, { cssImport: () => '' })
   if (!result?.compiled) throw new Error(`${fixture.name} has no compiled motion.`)

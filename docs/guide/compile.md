@@ -201,6 +201,18 @@ Browsers without scroll or view timelines, Firefox among them, load the runtime 
 
 What keeps the runtime: keyframes or options only known at runtime, `execution: 'scheduler'`, alignments to the middle of the viewport, which a view timeline range cannot place for every anchor and viewport size, and scales that reach zero, which the runtime keeps on its scheduler because WebKit's scroll timeline cannot interpolate them. A compiled link does not claim its target: it does not check the target's styles, does not coordinate with runtime motion on the same element, and does not release itself when the target or the anchor leaves the document. Dispose it as you would the runtime's link.
 
+## Static interaction graphs {#compiled-graphs}
+
+Install `@babel/parser@^7.24.0` as a dev dependency. In JS and TS modules, Vite and webpack can pack named `interaction` calls from `@rafaelaugusto/jolt/web/interaction`. On iOS and Android, use webpack with `platform: 'nativescript'` and `@rafaelaugusto/jolt/interaction`. Use a literal document inline or in a preceding module-local `const`, a literal graph name and fixed numeric parameters. The plugins share each distinct program within the module. Keep calling `interaction()` in the app. The executor still handles input, springs, reduced motion, cancellation and disposal.
+
+Imports of documents, mutations, measured parameters, accessibility options that add events, and handles that could escape or call `update()` keep the builder. Missing parser support or `callSites: false` leaves these calls intact. A dynamic call elsewhere can still bring the builder into the same bundle.
+
+In the drag fixture, packing took Web JS from 35.2 to 28.7 KiB gzip and NativeScript JS from 22.9 to 15.2 KiB. Native sequence tables trade about 1 KiB of extra gzip for skipping curve sampling at startup.
+
+<Clip name="compile-graphs-chromium" caption="Chromium on macOS. Drag, settle, retarget and press on the runtime (left) and packed graphs (right)." />
+<Clip name="compile-graphs-ios" caption="iOS simulator. The webpack program above and the runtime graph below follow five spring targets set by the app." />
+<Clip name="compile-graphs-android" caption="Android 16 emulator. Both paths settle at the same five targets with zero JS events. The test uses programmatic targets." />
+
 ## webpack and NativeScript
 
 ```js

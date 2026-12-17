@@ -1,3 +1,4 @@
+import { interaction } from '../../src/web/entries/interaction.js'
 import { createWebRuntime, sequence } from '../../src/web/public.js'
 import { fullEngine } from '../../src/web/entries/engine.js'
 import { withTimelineCues } from '../../src/web/entries/timeline.js'
@@ -58,6 +59,7 @@ const core = {
   scrollLinked,
   press,
   dragValue,
+  interaction,
   engineFor,
   targets,
   read,

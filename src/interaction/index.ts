@@ -26,6 +26,7 @@ import {
   type CompiledInteraction,
   type GraphInputKind,
 } from '../core/interaction-graph.js'
+import { scaledProgram, type PackedGraph } from '../core/interaction-program.js'
 import { sheetActions } from '../bottom-sheet/native.js'
 import { onReducedMotion, reducedMotion, timeScale } from '../config.js'
 import { retainInteractiveLayout } from '../driver/ios-layout.js'
@@ -38,6 +39,7 @@ export type {
   InteractionAccessibilityOptions,
   InteractionTargetOptions,
   MotionDocument,
+  PackedGraph,
 }
 
 export interface InteractionOptions {
@@ -87,7 +89,6 @@ type NativeRecognizer = UIGestureRecognizer | org.rafaelaugusto.jolt.GesturePeer
 
 interface NativeGraph {
   readonly frames: number
-  readonly events: number
   value(node: number): number
   velocity(node: number): number
   to(node: number, target: number, velocity: number, animated: boolean): boolean
@@ -114,33 +115,32 @@ const bindingList = (compiled: CompiledInteraction) =>
 function attachNative(
   compiled: CompiledInteraction,
   packed: number[],
-  views: Readonly<Record<string, View>>,
+  views: readonly View[],
   reduced: boolean,
   onEvent: (event: number, value: number) => void,
 ): NativeGraph {
-  const native = (slot: number) => views[compiled.slots[slot]!]!.nativeViewProtected
+  const native = (slot: number) => views[slot]!.nativeViewProtected
   const inputs = compiled.inputs.map((input) => native(input.slot))
   const bound = compiled.bindings.map((binding) => native(binding.slot))
   const bindings = bindingList(compiled)
   const program = JSON.stringify(packed)
   if (isAndroid) {
-    for (const input of compiled.inputs)
-      if (
-        input.kind !== 'press' &&
-        !(native(input.slot) instanceof org.rafaelaugusto.jolt.GestureSurface)
-      )
-        throw new TypeError(
-          `The ${input.kind} slot "${compiled.slots[input.slot]}" must be a GestureSurface on Android.`,
-        )
     const Graph = org.rafaelaugusto.jolt.InteractionGraph
     const inputViews = Array.create(android.view.View, inputs.length)
     const previous = Array.create(android.view.View.OnTouchListener, inputs.length)
     compiled.inputs.forEach((input, i) => {
+      if (
+        input.kind !== 'press' &&
+        !(inputs[i] instanceof org.rafaelaugusto.jolt.GestureSurface)
+      )
+        throw new TypeError(
+          `The ${input.kind} slot "${compiled.slots[input.slot]}" must be a GestureSurface on Android.`,
+        )
       inputViews[i] = inputs[i]
       const listener =
         input.kind === 'press'
           ? (
-              views[compiled.slots[input.slot]!] as View & {
+              views[input.slot] as View & {
                 touchListener?: android.view.View.OnTouchListener
               }
             ).touchListener
@@ -161,9 +161,6 @@ function attachNative(
     return {
       get frames() {
         return graph.getFrames()
-      },
-      get events() {
-        return graph.getEvents()
       },
       value: (node) => graph.value(node),
       velocity: (node) => graph.velocity(node),
@@ -188,9 +185,6 @@ function attachNative(
   return {
     get frames() {
       return graph.frames
-    },
-    get events() {
-      return graph.events
     },
     value: (node) => graph.value(node),
     velocity: (node) => graph.velocity(node),
@@ -273,6 +267,25 @@ export function interaction(
   views: Readonly<Record<string, View>>,
   options: InteractionOptions = {},
 ): Interaction {
+  return run(document, name, views, options, compileInteraction)
+}
+
+/** Build plugin target for fixed graphs without dynamic parameters or accessible controls. */
+export function packedInteraction(
+  graph: PackedGraph,
+  views: Readonly<Record<string, View>>,
+  options: InteractionOptions = {},
+): Omit<Interaction, 'update'> {
+  return run({ version: 1 }, '', views, options, () => scaledProgram(graph, timeScale()))
+}
+
+function run(
+  document: MotionDocument,
+  name: string,
+  views: Readonly<Record<string, View>>,
+  options: InteractionOptions,
+  pack: typeof compileInteraction,
+): Interaction {
   if (!views || typeof views !== 'object')
     throw new TypeError('interaction() needs the views for its slots.')
   if (!options || typeof options !== 'object')
@@ -281,7 +294,7 @@ export function interaction(
   const platform = isAndroid ? 'android' : 'ios'
   const source = accessibleDocument(document, name, options.accessibility)
   const compile = () =>
-    compileInteraction(source, name, { parameters, platform, timeScale: timeScale() })
+    pack(source, name, { parameters, platform, timeScale: timeScale() })
   let compiled = compile()
   for (const slot of compiled.slots)
     if (!(views[slot] instanceof View))
@@ -380,7 +393,7 @@ export function interaction(
       slotViews.some((view) => !view.isLoaded || !view.nativeViewProtected)
     )
       return
-    graph = attachNative(compiled, program(compiled), views, reducedMotion(), deliver)
+    graph = attachNative(compiled, program(compiled), slotViews, reducedMotion(), deliver)
     for (const binding of compiled.bindings) {
       const view = slotViews[binding.slot]!
       releases.push(retainBound(view.nativeViewProtected))
@@ -438,17 +451,19 @@ export function interaction(
   }
   const named = new Map<string, InteractionInput>()
 
+  const valueIndex = (key: string) => {
+    const index = compiled.values[key]
+    if (index === undefined) throw new TypeError(`The interaction has no value "${key}".`)
+    return index
+  }
+
   const control: Interaction = {
     value(key) {
-      const index = compiled.values[key]
-      if (index === undefined)
-        throw new TypeError(`The interaction has no value "${key}".`)
+      const index = valueIndex(key)
       return graph ? graph.value(index) : (last[index] ?? kept[index] ?? 0)
     },
     velocity(key) {
-      const index = compiled.values[key]
-      if (index === undefined)
-        throw new TypeError(`The interaction has no value "${key}".`)
+      const index = valueIndex(key)
       return graph ? graph.velocity(index) : (lastVelocity[index] ?? 0)
     },
     to(key, target, settings) {

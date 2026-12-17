@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Application } from '@nativescript/core'
-import { interaction, type MotionDocument } from '../src/interaction/index.js'
+import {
+  interaction,
+  packedInteraction,
+  type MotionDocument,
+} from '../src/interaction/index.js'
+import { compileInteraction } from '../src/core/interaction-graph.js'
 import { InteractionCore } from '../src/core/interaction-core.js'
 import { gestureRelations } from '../src/core/gesture-relations.js'
 import { nativeGestureRecognizer } from '../src/gesture-relations-native.js'
@@ -113,7 +118,7 @@ class FakeRecognizer {
 }
 const links: [unknown, unknown, string][] = []
 const graph = () => FakeGraph.created.at(-1)!
-let controls: ReturnType<typeof interaction>[] = []
+let controls: Pick<ReturnType<typeof interaction>, 'dispose'>[] = []
 const create = (...args: Parameters<typeof interaction>) => {
   const control = interaction(...args)
   controls.push(control)
@@ -554,6 +559,37 @@ describe('interaction() on native views', () => {
         },
       ),
     ).toThrow(/actions/)
+  })
+
+  it('runs a program the build packed as interaction() runs its own', () => {
+    const parameters = { width: 300 }
+    const springs: number[] = []
+    const compiled = compileInteraction(doc(dragSnap), 'card', { parameters }, springs)
+    for (const timeScale of [1, 2]) {
+      configure({ timeScale })
+      const runtime = create(
+        doc(dragSnap),
+        'card',
+        { card: createView() },
+        { parameters },
+      )
+      const expected = graph().packed
+      const packed = packedInteraction(
+        { compiled, springs },
+        { card: createView() },
+        { parameters },
+      )
+      controls.push(packed)
+      expect(graph().packed).toEqual(expected)
+      for (const control of [runtime, packed]) control.to('x', 300, { velocity: -400 })
+      const [left, right] = FakeGraph.created.slice(-2)
+      for (let frame = 0; frame < 90; frame++) {
+        left!.frame()
+        right!.frame()
+        expect(packed.value('x')).toBe(runtime.value('x'))
+      }
+    }
+    configure({ timeScale: 1 })
   })
 
   it('waits for every slot to load before attaching', () => {
