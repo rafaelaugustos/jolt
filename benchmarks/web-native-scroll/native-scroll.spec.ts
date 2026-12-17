@@ -1005,6 +1005,31 @@ const slideState = (page: Page) =>
     }
   })
 
+for (const mode of ['sheet', 'carousel'] as const)
+  test(`the native ${mode} moves without a JavaScript frame loop`, async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(!scrollTimelines(browserName), 'Needs scroll timelines')
+    await boot(page, mode)
+    await page.waitForTimeout(350)
+    const before = await page.evaluate(() => window.fixture.requests)
+    if (mode === 'sheet') {
+      await page.evaluate(() => window.fixture.sheet.open(160))
+      await expect.poll(() => height(page)).toBe(160)
+      await page.evaluate(() => window.fixture.sheet.expand())
+      await expect.poll(() => height(page)).toBeGreaterThan(200)
+    } else {
+      await page.evaluate(() => window.fixture.carousel.goTo(4))
+      await expect.poll(async () => (await slideState(page)).index).toBe(4)
+    }
+    await page.waitForTimeout(400)
+    const requests = await page.evaluate(() => window.fixture.requests)
+    // A setup or settle frame is fine. A scheduler running throughout the
+    // movement would request a frame on every refresh.
+    expect(requests - before).toBeLessThanOrEqual(4)
+  })
+
 test('carousel snaps by keys and calls, in either direction', async ({ page }) => {
   for (const rtl of [false, true]) {
     await boot(page, 'carousel', { rtl })

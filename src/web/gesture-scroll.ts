@@ -12,7 +12,7 @@ export interface WebGestureScrollOptions {
 export function createGestureScroll(
   surface: HTMLElement,
   options: WebGestureScrollOptions,
-  host: InteractionHost,
+  host: Pick<InteractionHost, 'scheduler' | 'reduced'>,
 ) {
   const element = options.element,
     axis = options.axis ?? 'y'

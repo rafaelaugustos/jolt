@@ -18,7 +18,12 @@ import { dragValue } from '../../../../../src/web/entries/value-drag.js'
 import { bind, motionValue } from '../../../../../src/web/entries/values.js'
 import { zoomable } from '../../../../../src/web/entries/zoom.js'
 import { reorder as webReorder } from '../../../../../src/web/entries/reorder.js'
-import { interaction } from '../../../../../src/web/entries/interaction.js'
+import { compileInteraction } from '../../../../../src/core/interaction-graph.js'
+import {
+  interaction,
+  packedInteraction,
+  type PackedGraph,
+} from '../../../../../src/web/entries/interaction.js'
 import type { MotionDocument } from '../../../../../src/core/description.js'
 
 const snapGraph: MotionDocument = {
@@ -45,6 +50,10 @@ const snapGraph: MotionDocument = {
     },
   },
 }
+
+// The full-width lab can reuse one program across remounts. Narrow stages
+// measure the available distance for each run.
+let fullWidthSnap: PackedGraph | undefined
 
 export const touchExperiments: Experiment[] = [
   {
@@ -176,22 +185,31 @@ export const touchExperiments: Experiment[] = [
       '拖动或甩出。一个文档负责拖动、松手和吸附。',
     ],
     guide: 'interaction-graphs#web',
-    apis: ['interaction', 'set'],
+    apis: ['interaction', 'packedInteraction', 'set'],
     runLabel: resetWords,
     code: `const snapGraph = {\n  version: 1,\n  parameters: { travel: null },\n  interactions: { card: {\n    inputs: { pan: { kind: 'pan', target: 'card', axis: 'x' } },\n    values: { x: {\n      kind: 'drag', input: 'pan', axis: 'x', rubberband: .55,\n      bounds: [{ param: 'travel', scale: -1 }, { param: 'travel' }],\n      release: {\n        snap: [{ param: 'travel', scale: -1 }, 0, { param: 'travel' }],\n        friction: .998, spring: 'snappy'\n      }\n    } },\n    bindings: [{ target: 'card', property: 'x', value: 'x' }]\n  } }\n}\n\ninteraction(scope, snapGraph, 'card', { card }, {\n  parameters: { travel: 100 }\n})`,
     mount(ctx) {
       const card = tile(ctx)
       card.classList.add('draggable')
-      const start = () =>
-        interaction(
+      const start = () => {
+        const distance = travel(ctx)
+        if (distance === 115) {
+          fullWidthSnap ??= {
+            compiled: compileInteraction(snapGraph, 'card', {
+              platform: 'web',
+              parameters: { travel: 115 },
+            }),
+          }
+          return packedInteraction(ctx.scope, fullWidthSnap, { card })
+        }
+        return interaction(
           ctx.scope,
           snapGraph,
           'card',
           { card },
-          {
-            parameters: { travel: travel(ctx) },
-          },
+          { parameters: { travel: distance } },
         )
+      }
       let graph = start()
       return {
         run() {

@@ -1,6 +1,6 @@
-import { createWebRuntime } from '../../src/web/runtime.js'
-import { interaction } from '../../src/web/features/interaction.js'
-import { drag } from '../../src/web/features/drag.js'
+import { createWebRuntime } from '../../src/web/public.js'
+import { interaction } from '../../src/web/entries/interaction.js'
+import { drag } from '../../src/web/functions/drag.js'
 import { gestureRelations } from '../../src/core/gesture-relations.js'
 import type {
   WebInteractionGraph,

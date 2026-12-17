@@ -62,22 +62,31 @@ public abstract class LoopLayer extends Drawable implements ValueAnimator.Animat
         animated = value;
         cancel();
         phase = 0;
-        if (value) {
-            animator = ValueAnimator.ofFloat(0f, 1f);
-            animator.setDuration(duration);
-            animator.setInterpolator(new LinearInterpolator());
-            animator.setRepeatCount(ValueAnimator.INFINITE);
-            animator.addUpdateListener(this);
-            animator.start();
-            if (held) animator.pause();
-        }
+        if (value && !startIndependent()) startAnimator(0);
         changed();
         invalidateSelf();
+    }
+
+    // A loader with a compiled recipe can run without the UI thread clock.
+    protected boolean startIndependent() { return false; }
+    protected void stopIndependent() { }
+    protected void holdIndependent() { }
+
+    protected final void startAnimator(float from) {
+        animator = ValueAnimator.ofFloat(0f, 1f);
+        animator.setDuration(duration);
+        animator.setInterpolator(new LinearInterpolator());
+        animator.setRepeatCount(ValueAnimator.INFINITE);
+        if (from > 0) animator.setCurrentFraction(from);
+        animator.addUpdateListener(this);
+        animator.start();
+        if (held) animator.pause();
     }
 
     public void setHeld(boolean value) {
         if (disposed || value == held) return;
         held = value;
+        if (held && animated && animator == null) holdIndependent();
         if (animator == null || idle) return;
         if (value) animator.pause();
         else animator.resume();
@@ -99,6 +108,7 @@ public abstract class LoopLayer extends Drawable implements ValueAnimator.Animat
     }
 
     private void cancel() {
+        stopIndependent();
         ValueAnimator running = animator;
         animator = null;
         idle = false;
@@ -115,7 +125,17 @@ public abstract class LoopLayer extends Drawable implements ValueAnimator.Animat
 
     @Override
     public void onAnimationUpdate(ValueAnimator updated) {
-        phase = updated.getAnimatedFraction();
+        float next = updated.getAnimatedFraction();
+        // After a hold, finish only the interrupted cycle on the UI thread.
+        if (next < phase && !held && startIndependent()) {
+            updated.removeAllUpdateListeners();
+            updated.cancel();
+            animator = null;
+            phase = 0;
+            invalidateSelf();
+            return;
+        }
+        phase = next;
         frames++;
         tick();
         // A hidden, detached or backgrounded target is never drawn: stop the clock until it is.

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Jolt Web core · gesture and feedback demo</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f5f3eb;
+      color: #152f35;
+      font: 16px system-ui;
+    }
+    main {
+      width: min(760px, 92vw);
+      margin: 32px auto;
+    }
+    header,
+    footer,
+    .readings,
+    form {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    header {
+      margin-bottom: 22px;
+    }
+    h1 {
+      margin: 0;
+      font:
+        normal 36px Georgia,
+        serif;
+      letter-spacing: -1px;
+    }
+    small {
+      font:
+        bold 12px ui-monospace,
+        monospace;
+      letter-spacing: 2px;
+      color: #34625c;
+    }
+    #viewport {
+      overflow: hidden;
+      border-radius: 20px;
+      cursor: grab;
+      position: relative;
+    }
+    #viewport:active {
+      cursor: grabbing;
+    }
+    #scene {
+      display: block;
+      width: 100%;
+      transform-origin: center;
+    }
+    #focus {
+      position: absolute;
+      background: #fff7;
+      border-radius: 100%;
+      border: 2px solid white;
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+      margin: -12px;
+      box-shadow: 0 1px 4px #0006;
+    }
+    .readings {
+      padding: 16px 0 22px;
+      border-bottom: 1px solid #b7c3ba;
+      font-variant-numeric: tabular-nums;
+    }
+    #mode {
+      color: #256157;
+      font-weight: 600;
+    }
+    footer {
+      padding-top: 22px;
+    }
+    button,
+    input {
+      font: inherit;
+      border-radius: 10px;
+      padding: 12px;
+      color: inherit;
+    }
+    button {
+      background: #153f3e;
+      border: 0;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    input {
+      width: 94px;
+      border: 1px solid #96a7a4;
+      background: #fffefb;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    input[aria-invalid='true'] {
+      border-color: #b23016;
+      background: #fff1e7;
+    }
+    #cue {
+      font-size: 14px;
+      line-height: 1.5;
+      text-align: right;
+    }
+    #cue strong {
+      color: #aa341d;
+    }
+    label {
+      font-weight: 600;
+    }
+  </style>
+  <main>
+    <header>
+      <h1>Frame the landscape</h1>
+      <small>JOLT / WEB CORE</small>
+    </header>
+    <div id="viewport">
+      <div id="scene">
+        <svg
+          style="display: block; width: 100%"
+          viewBox="0 0 760 310"
+          role="img"
+          aria-label="Sunset over a mountain lake"
+        >
+          <defs>
+            <linearGradient id="sky" x2="0" y2="1">
+              <stop stop-color="#e87858" />
+              <stop offset="0.65" stop-color="#ffdfa3" />
+            </linearGradient>
+            <linearGradient id="lake" x2="0" y2="1">
+              <stop stop-color="#8ccdc0" />
+              <stop offset="1" stop-color="#276266" />
+            </linearGradient>
+          </defs>
+          <rect width="760" height="310" fill="url(#sky)" />
+          <circle cx="455" cy="106" r="61" fill="#fff1ba" />
+          <path
+            d="M0 139L110 91L156 108L240 48L322 108L345 100L455 174L590 107L670 100L760 144V210H0"
+            fill="#b87363"
+          />
+          <path
+            d="M170 98L240 48L302 94L258 78L247 85L236 74L210 92L202 87"
+            fill="#ffdfae"
+          />
+          <path
+            d="M0 70L88 122L130 120L340 197H0M760 62L652 81L564 144L400 198H760"
+            fill="#476c69"
+          />
+          <path d="M0 170H760V310H0" fill="url(#lake)" />
+          <path
+            d="M405 173h103m-97 7h80m-57 6h71m-85 10h85m-55 9h30m-57 11h77m-61 8h44"
+            stroke="#fff1ba"
+            stroke-width="3"
+            opacity=".75"
+          />
+          <path
+            d="M760 100L675 123L629 166L533 184L760 205M0 114L120 175L222 184L320 224L0 274"
+            fill="#254e50"
+          />
+          <path
+            d="M760 216L630 254L498 273L330 310H760M0 188L177 276L362 310H0"
+            fill="#142f36"
+          />
+          <path
+            d="M330 65q8 -5 15 0q6 -8 13 -8M364 46q8 -4 14 2q6 -7 13 -6"
+            fill="none"
+            stroke="#254e50"
+            stroke-width="2"
+          />
+        </svg>
+      </div>
+      <span id="focus" hidden></span>
+    </div>
+    <div class="readings">
+      <span id="mode">Pinch, pan or use the wheel</span><output id="pose">1.00×</output>
+    </div>
+    <footer>
+      <form>
+        <label for="time">Departure time</label>
+        <input id="time" value="25:30" inputmode="numeric" />
+        <button>Check time</button>
+      </form>
+      <output id="cue" aria-live="polite">Use a 24-hour time</output>
+    </footer>
+  </main>
+  <script type="module" src="/cues.js"></script>
+</html>

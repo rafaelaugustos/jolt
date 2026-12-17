@@ -49,6 +49,10 @@ function compile(options, target = 'web', entry = './main.js') {
         library: { type: 'commonjs2' },
       },
       externals: {
+        '@rafaelaugusto/jolt/interaction': 'commonjs @rafaelaugusto/jolt/interaction',
+        '@rafaelaugusto/jolt/web/interaction':
+          'commonjs @rafaelaugusto/jolt/web/interaction',
+        '@rafaelaugusto/jolt/web': 'commonjs @rafaelaugusto/jolt/web',
         vue: 'commonjs vue',
         react: 'commonjs react',
         'react/jsx-runtime': 'commonjs react/jsx-runtime',
@@ -84,6 +88,22 @@ function compile(options, target = 'web', entry = './main.js') {
 }
 
 describe('webpack plugin', () => {
+  it.each(['web', 'nativescript'])(
+    'packs fixed graphs only when call site transforms are enabled on %s',
+    async (platform) => {
+      const entry = join(
+        root,
+        'benchmarks/size/fixtures',
+        (platform === 'web' ? 'web' : 'native') + '-interaction-graph.js',
+      )
+      for (const callSites of [true, false]) {
+        const { code, warnings } = await compile({ platform, callSites }, 'node', entry)
+        expect(warnings).toEqual([])
+        expect(code.includes('packedInteraction')).toBe(callSites)
+      }
+    },
+    60000,
+  )
   it('registers the curves of static calls first on NativeScript', async () => {
     const { code } = await compile({ platform: 'nativescript', include: ['.'] }, 'node')
     const context = {

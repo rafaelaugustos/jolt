@@ -58,6 +58,13 @@ export class JoltWebpackPlugin {
         throw new TypeError('The Jolt plugin needs a static webpack entry.')
       for (const description of Object.values(entry as Record<string, EntryDescription>))
         description.import = [request, ...(description.import ?? [])]
+      if (options.callSites !== false)
+        compiler.options.module.rules.push({
+          test: /\.(?:[cm]?[jt]sx?)$/,
+          exclude: /node_modules/,
+          enforce: 'pre',
+          use: [{ loader, options: { kind: 'graphs' } }],
+        })
       return
     }
     if (options.templates !== false)

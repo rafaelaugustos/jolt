@@ -11,7 +11,7 @@ const hosts = new WeakMap<CoreState, ScrollSheetHost>()
  * otherwise the same contract on the core: interactions are released with the runtime, by
  * `release(target)` and when the document changes, without loading the engine.
  */
-export function scrollSheetFeature<T>(
+export function lifecycleFeature<T>(
   motion: WebMotion,
   create: (host: ScrollSheetHost) => T,
 ): T {

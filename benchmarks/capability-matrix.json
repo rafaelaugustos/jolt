@@ -111,7 +111,7 @@
       {
         "entry": "./interaction",
         "file": "src/interaction/index.ts",
-        "exports": ["interaction"]
+        "exports": ["interaction", "packedInteraction"]
       },
       {
         "entry": "./appkit",
@@ -409,7 +409,7 @@
       {
         "entry": "./web/interaction",
         "file": "src/web/entries/interaction.ts",
-        "exports": ["interaction"]
+        "exports": ["interaction", "packedInteraction"]
       },
       {
         "entry": "./web/interactive-navigation",
@@ -584,6 +584,7 @@
           "JoltWebpackPlugin",
           "compileAngularMotion",
           "compileCallSites",
+          "compileGraphs",
           "compileModule",
           "compileReactMotion",
           "compileSolidMotion",
@@ -3072,6 +3073,38 @@
       ]
     },
     {
+      "entry": "./interaction",
+      "symbol": "packedInteraction",
+      "nativeStatus": "pending",
+      "webStatus": "pending",
+      "counterpart": "packedInteraction (web/interaction)",
+      "contract": "Build plugin target for fixed interactions. The executor receives a packed program. Mutable documents, dynamic parameters, accessibility injection and handles that may reach update() stay on interaction().",
+      "issues": [682],
+      "evidence": [
+        "src/interaction/index.ts",
+        "src/core/interaction-program.ts",
+        "src/compiler/graphs.ts",
+        "test/compiler-graphs.spec.ts",
+        "benchmarks/graph-programs.ts"
+      ]
+    },
+    {
+      "entry": "./web/interaction",
+      "symbol": "packedInteraction",
+      "nativeStatus": "pending",
+      "webStatus": "pending",
+      "counterpart": "packedInteraction (interaction)",
+      "contract": "Build plugin target for fixed interactions. The executor receives a packed program. Mutable documents, dynamic parameters, accessibility injection and handles that may reach update() stay on interaction().",
+      "issues": [682],
+      "evidence": [
+        "src/web/entries/interaction.ts",
+        "src/core/interaction-program.ts",
+        "src/compiler/graphs.ts",
+        "test/compiler-graphs.spec.ts",
+        "benchmarks/web-compile/graphs.spec.ts"
+      ]
+    },
+    {
       "entry": "./appkit",
       "symbol": "appKitMotion",
       "webStatus": "platform-specific",
@@ -4715,6 +4748,21 @@
         "test/compiler-web.spec.mjs",
         "test/compiler-webpack.spec.mjs",
         "test/compiler-native.spec.ts"
+      ]
+    },
+    {
+      "entry": "./compiler",
+      "symbol": "compileGraphs",
+      "nativeStatus": "pending",
+      "webStatus": "pending",
+      "counterpart": "same function",
+      "contract": "Build-time API (Node) for literal interaction programs. NativeScript uses the webpack plugin. Web also supports Vite.",
+      "issues": [682],
+      "evidence": [
+        "src/compiler/graphs.ts",
+        "test/compiler-graphs.spec.ts",
+        "benchmarks/graph-programs.ts",
+        "benchmarks/web-compile/graphs.spec.ts"
       ]
     },
     {

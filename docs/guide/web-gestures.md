@@ -61,6 +61,8 @@ The element receives pointer events. Bind the value to paint a translation in CS
 
 ## Composed contacts {#contacts}
 
+On the Web core, import only `gestures` from `@rafaelaugusto/jolt/web/gestures`. The same controller, contacts and relations stay live if a sheet or drag installs the engine. Keep a fixed input viewport and bind its centered child. Use buttons or a keyboard alternative for zoom.
+
 Pan, pinch and rotation recognize together. Adding/removing contacts rebases their measurements without a centroid jump. Values remain observable without framework renders; `settleTo`, `jumpTo`, `updateBounds`, pause/play/cancel/dispose control the interaction. Pan accepts axis, threshold, failOffset and bounds; a bounds function can use the current pose. Single tap waits when double tap is enabled. Gesture focal coordinates are viewport CSS coordinates. Only work with active input or settling schedules frames.
 
 ```ts
@@ -79,6 +81,29 @@ bind(scope, card, {
 })
 gesture.settleTo({ x: 0, y: 0, scale: 1, rotate: 0 })
 ```
+
+Wheel zoom is off by default and needs pinch. `wheel: true` accepts vertical wheel deltas over the surface. `wheel: 'ctrl'` accepts only Ctrl+wheel, including trackpad pinch where the browser sends it that way. Only a cancelable event that changes the scale is consumed. Outside the surface, on excluded controls or at the scale limit, scrolling stays with the browser. The cursor anchors enabled pan axes. A burst ends after 120 ms of silence and reports zero physical contacts. A line counts as 16 CSS pixels and a page as one viewport height.
+
+`pan.resistance` ranges from 0 (clamp) to 1 and softens overshoot before a spring returns to the bounds. Use it without nested scroll handoff. Release velocity is in CSS pixels per second. A new contact interrupts settlement. Reduced motion settles immediately. Resize, disabled input or cancellation end the gesture. Dispose the scope to remove listeners and timers.
+
+```ts
+import { gestures } from '@rafaelaugusto/jolt/web/gestures'
+
+const crop = gestures(scope, viewport, {
+  pan: {
+    resistance: 0.45,
+    bounds: ({ scale }) => {
+      const dx = (viewport.clientWidth * (scale - 1)) / 2
+      const dy = (viewport.clientHeight * (scale - 1)) / 2
+      return { left: -dx, right: dx, top: -dy, bottom: dy }
+    },
+  },
+  pinch: { min: 1, max: 4 },
+  wheel: 'ctrl',
+})
+```
+
+<Clip name="web-core-gestures" :width="840" caption="Chromium on macOS, automated input. A refused time triggers a shake and a browser request. A two-contact pinch, resisted pan, wheel zoom and valid edit follow. Desktop playback cannot establish physical vibration." />
 
 <Clip name="web-gestures-gesture-chromium" :width="760" caption="Chromium on macOS: browser-trusted CDP two-contact pinch/rotation, one-contact continuation, mouse pan and double tap. This is browser input automation, not physical touch hardware." />
 

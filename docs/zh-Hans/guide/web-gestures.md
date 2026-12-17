@@ -59,6 +59,8 @@ const input = dragValue(scope, card, { axis: 'x', value: x, snap: [0, 160] })
 
 ## 组合触点 {#contacts}
 
+使用 Web 核心时，从 `@rafaelaugusto/jolt/web/gestures` 只导入 `gestures`。底部面板或拖动加载完整引擎时，原控制器、触点及手势关系仍然有效。保持输入区域固定，将变换绑定到居中的子元素，并提供按钮或键盘缩放。
+
 平移、双指缩放和旋转可同时识别。增减触点会重新建立测量基准，避免中心跳变。数值可观察，无需框架逐帧渲染；settleTo/jumpTo/updateBounds 与 pause/play/cancel/dispose 控制交互。平移支持轴、threshold、failOffset 和边界，也可按当前姿态计算边界。启用双击时，单击会等待确认。焦点坐标采用视口 CSS 坐标。仅在输入或动画活跃时安排帧。
 
 ```ts
@@ -77,6 +79,29 @@ bind(scope, card, {
 })
 gesture.settleTo({ x: 0, y: 0, scale: 1, rotate: 0 })
 ```
+
+滚轮缩放默认关闭，需要启用双指缩放。`wheel: true` 接收区域内的纵向滚轮事件。`wheel: 'ctrl'` 仅接收 Ctrl 加滚轮，包括浏览器以此方式发送的触控板捏合。仅当事件可取消且缩放比例改变时才阻止默认行为。在区域外、被排除的控件上或达到缩放极限时，仍由浏览器滚动。已开启的平移轴以光标为锚点。连续 120 毫秒没有新事件后结束，此类输入的触点数为零。一行按 16 个 CSS 像素计算，一页按输入区域的高度计算。
+
+`pan.resistance` 的范围是 0（硬限制）到 1。超出边界时会减缓移动，松开后弹回。请勿与嵌套滚动交接一起使用。松开速度的单位是 CSS 像素每秒。新的触点会中断回弹。开启减少动态效果后会直接归位。调整窗口大小、禁用或取消都会结束手势。释放作用域即可移除监听器和计时器。
+
+```ts
+import { gestures } from '@rafaelaugusto/jolt/web/gestures'
+
+const crop = gestures(scope, viewport, {
+  pan: {
+    resistance: 0.45,
+    bounds: ({ scale }) => {
+      const dx = (viewport.clientWidth * (scale - 1)) / 2
+      const dy = (viewport.clientHeight * (scale - 1)) / 2
+      return { left: -dx, right: dx, top: -dy, bottom: dy }
+    },
+  },
+  pinch: { min: 1, max: 4 },
+  wheel: 'ctrl',
+})
+```
+
+<Clip name="web-core-gestures" :width="840" caption="macOS 上的 Chromium 自动化输入。无效时间触发输入框抖动和振动请求，随后演示双指缩放、带阻力的平移、滚轮缩放和修正时间。桌面录像无法证明设备实际振动。" />
 
 <Clip name="web-gestures-gesture-chromium" :width="760" caption="macOS Chromium：CDP 注入的浏览器可信双触点缩放/旋转、单触点继续以及双击。浏览器输入自动化，不是实体触摸硬件录像。" />
 

@@ -1,4 +1,9 @@
-import { createWebRuntime, sequence } from '../../src/web/public.js'
+import { interaction } from '../../src/web/entries/interaction.js'
+import { gestures, drag } from '../../src/web/entries/gestures.js'
+import { haptic } from '../../src/web/entries/haptics.js'
+import { bottomSheet } from '../../src/web/entries/bottom-sheet.js'
+import { contextOf } from '../../src/web/context.js'
+import { createWebRuntime, sequence, gestureRelations } from '../../src/web/public.js'
 import { fullEngine } from '../../src/web/entries/engine.js'
 import { withTimelineCues } from '../../src/web/entries/timeline.js'
 import {
@@ -47,6 +52,12 @@ declare global {
   }
 }
 const core = {
+  gestures,
+  drag,
+  haptic,
+  bottomSheet,
+  gestureRelations,
+  contextOf,
   createWebRuntime,
   sequence,
   fullEngine,
@@ -58,6 +69,7 @@ const core = {
   scrollLinked,
   press,
   dragValue,
+  interaction,
   engineFor,
   targets,
   read,

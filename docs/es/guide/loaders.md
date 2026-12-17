@@ -19,7 +19,7 @@ const stopLoading = loader(slot, {
 stopLoading() // when the content is ready
 ```
 
-El indicador permanece centrado en el objetivo. Utiliza un `CAReplicatorLayer` con una capa fuente animada: tres puntos pulsantes, cinco barras de ecualizador o doce puntos que se desvanecen alrededor de un anillo. Core Animation reproduce el bucle sin devoluciones de llamada JavaScript por fotograma ni vistas NativeScript adicionales. En Android, un único drawable en el overlay del objetivo dibuja todas las copias con la misma geometría y un `ValueAnimator` impulsa el ciclo, también sin callbacks JavaScript por fotograma ni vistas adicionales.
+El indicador permanece centrado en el objetivo. Utiliza un `CAReplicatorLayer` con una capa fuente animada: tres puntos pulsantes, cinco barras de ecualizador o doce puntos que se desvanecen alrededor de un anillo. Core Animation reproduce el bucle sin devoluciones de llamada JavaScript por fotograma ni vistas NativeScript adicionales. En Android, un drawable del overlay utiliza la misma geometría sin vistas adicionales ni callbacks JavaScript por fotograma.
 
 ## Opciones {#options}
 
@@ -61,7 +61,7 @@ busy()
 
 `pause()` detiene el indicador en su fotograma actual y `play()` continúa sin reiniciar el ciclo. `suspend()` y `resume()` son la misma retención para un propietario, como una pantalla en caché, y el indicador solo corre cuando ninguno lo retiene. `paused`, `suspended` y `disposed` informan el estado. Una retención pedida antes de que el objetivo cargue se aplica cuando se crea el indicador.
 
-Adóptalo con `scope.add(loader(view))` para pausarlo durante la suspensión del ámbito y quitarlo al descartarse. iOS congela el reloj del replicador y Android pausa su animator.
+Adóptalo con `scope.add(loader(view))` para pausarlo durante la suspensión del ámbito y quitarlo al descartarse. iOS congela el reloj del replicador. Android conserva la posición mediante un animador ajustable.
 
 ## Reducir movimiento y plataformas {#reduce-motion-and-platforms}
 
@@ -70,3 +70,11 @@ Con Reducir movimiento habilitado, los puntos, barras o anillos permanecen visib
 **Desde 0.1.0-rc.19.** Android dibuja puntos, barras y el anillo con las mismas opciones y valores predeterminados una vez que la app se recompila con el código nativo de esta versión; sin ese código, `loader()` devuelve un handle inerte que ya está `disposed`. El indicador se dibuja en el overlay del objetivo, por encima de sus hijos, y el objetivo conserva su drawable de fondo, el foreground, el tipo de capa y cualquier `RenderEffect`. El animator se detiene mientras el objetivo no se dibuja: oculto, desacoplado o en una activity detenida. Una escala de duración de animación igual a cero (Quitar animaciones) cuenta como Reducir movimiento, también cuando se activa con el loader en marcha.
 
 <Clip name="loaders-android" caption="Emulador Android 16 (API 36): puntos, barras y anillo en los colores pedidos, ajustados a espacios de 28 DIPs y de vuelta, y luego detenidos e iniciados de nuevo. Toques reales por ADB, velocidad original; no es evidencia de un dispositivo físico." />
+
+## Cuando JavaScript está ocupado {#busy-thread}
+
+Tras recompilar la app, las vistas Android con aceleración de hardware en API 25 o superior usan `AnimatedVectorDrawable` para el ciclo predeterminado de 1200 ms. El color y el tamaño siguen las opciones. Otras duraciones, API 24, renderizado por software y recursos ausentes usan `ValueAnimator` en el hilo de interfaz. Solo el bucle vectorial en curso es independiente. Iniciar, detener y pausar dependen del hilo de interfaz. Como Android no permite ajustar la posición del vector, al pausar u ocultar la vista el animador de interfaz toma la fase estimada. El vector vuelve al inicio del siguiente ciclo tras reanudar.
+
+Los tres indicadores vectoriales cambiaron durante cada uno de los seis bloqueos de 300 ms en un emulador Android 16. Los controles de 1201 ms quedaron inmóviles. Los indicadores Web actuales cambiaron en las seis ventanas de cada navegador (Chromium, Firefox y WebKit), mientras el control JavaScript por fotograma quedó inmóvil. La prueba muestra avance visible. Falta medir la fluidez en un teléfono.
+
+<Clip name="loader-busy-emulator" caption="Emulador Android 16, compilación de producción. La marca amarilla precede a cada bloqueo de 300 ms. Compara la fila superior con los controles del hilo de interfaz debajo. Falta la validación en un teléfono físico." />

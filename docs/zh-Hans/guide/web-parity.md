@@ -47,9 +47,25 @@ scope.animate(height, 280, { type: 'gravity', velocity: -600 })
 
 `haptic()` 返回 `backend: 'vibration' | 'none'` 和 `status: 'requested' | 'unavailable' | 'blocked' | 'disabled'`。`requested` 只表示浏览器接受请求，不证明硬件振动。[Vibration API](https://www.w3.org/TR/vibration/) 使用 10/20/30 毫秒的短时长提示，不等价于原生 light/medium/heavy 强度。要求文档可见且用户曾激活页面；减少动态效果会禁用请求。不会强制振动。Press 每次接受触摸或按键只触发一次，并遵循 disabled/loading。动画默认在到达时触发，也可使用不包含初始延迟、位于 `(0, 1]` 的递增 `times`。暂停重新调度，跳转消耗跳过的提示，中断取消提示，超过 100 毫秒的迟到提示会被丢弃。
 
+在 Web 核心上即时请求触觉反馈时，请独立播放动画并在用户操作中调用一次 `haptic`。仅接受 `light`、`medium` 或 `heavy`。已暂停或释放的作用域会拒绝调用。稍后激活页面或安装引擎时不会重放。取消动画无法撤回已经发送给浏览器的请求。动画的 `haptic` 选项（包括定时反馈）仍需 `fullEngine`。
+
 ```ts
-const result = haptic(motion, 'light')
+import { haptic } from '@rafaelaugusto/jolt/web/haptics'
+
+function rejectTime(field: HTMLElement) {
+  scope.animate(field, { x: [0, -4, 4, 0] }, { duration: 180 })
+  return haptic(scope, 'light').status
+}
+```
+
+<Clip name="web-core-gestures" :width="840" caption="macOS 上的 Chromium 自动化输入。无效时间触发输入框抖动和振动请求，随后演示双指缩放、带阻力的平移、滚轮缩放和修正时间。桌面录像无法证明设备实际振动。" />
+
+```ts
+import { fullEngine } from '@rafaelaugusto/jolt/web/engine'
+import { press } from '@rafaelaugusto/jolt/web/press'
+
 press(scope, button, { scale: 0.96 }, { haptic: 'light' })
+fullEngine(motion)
 scope.animate(
   card,
   { x: 240 },

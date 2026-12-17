@@ -244,6 +244,10 @@ Swift 编译器是 TypeScript 编译器的移植版本。`npm run swiftui:check`
 
 <Clip name="swiftui-graphs-ios" caption="iPhone 17 Pro 模拟器（iOS 27.0）上的原生 SwiftUI，由 XCTest 触摸驱动：吸附并被甩到末端的拖动、长按、滑动删除的行，以及先上拉再下甩的面板。计数器最终为 383 个执行器帧和 3 个 Swift 事件。模拟器录屏，并非真机性能测量。" />
 
+在 macOS 上，如果启用的轴超过 80 毫秒没有移动，图手势会忽略松开时的速度。停住后松开会选择最近的吸附点。移动中松开仍保留速度投影。
+
+<Clip name="swiftui-graphs-mouse-release" :width="572" caption="macOS · XCTest 在 SwiftUI 演示中控制鼠标。停住后松开，卡片吸附到 230 pt。随后快速拖动到 460 pt。接着展示按压、滑动移除列表项和面板操作。仅录制演示窗口。" />
+
 <Clip name="swiftui-graphs-macos" caption="同一个 SwiftUI 实验页作为 macOS 应用在本机运行，由 XCTest 鼠标拖动驱动。计数器最终为 852 个执行器帧和 3 个 Swift 事件。只录制演示窗口。" />
 
 ## 在 NitroUI 中运行 {#nitro}

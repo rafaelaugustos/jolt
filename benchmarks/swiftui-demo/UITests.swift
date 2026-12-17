@@ -682,8 +682,7 @@ final class SwiftUIAcceptance: XCTestCase {
     }
     // Release between stops and check the graph's midpoint on this screen.
     #if os(macOS)
-      // XCTest's slow mouse drag is 250 pt/s. A short hold can still project the
-      // release past the middle stop. Settle here, then fling on the next drag.
+      // Hold long enough to expire the final velocity sample, then fling on the next drag.
       at(0).press(
         forDuration: 0.1, thenDragTo: at(travel * 0.4), withVelocity: 90, thenHoldForDuration: 0.6)
     #else
@@ -716,7 +715,10 @@ final class SwiftUIAcceptance: XCTestCase {
     Thread.sleep(forTimeInterval: 0.8)
     let counter = label(app, "graph-counter")
     XCTAssertTrue(counter.contains("Swift events: 3"), counter)
-    let frames = Int(counter.components(separatedBy: "Native frames: ").last?.prefix { $0.isNumber } ?? "") ?? 0
+    // SwiftUI localizes the integer, e.g. "1,077". Keep the event count separate.
+    let count = counter.components(separatedBy: "Native frames: ").last?
+      .prefix { $0 != "·" }.filter { $0.isNumber } ?? ""
+    let frames = Int(count) ?? 0
     XCTAssertGreaterThan(frames, 100, counter)
     cue("stop")
   }

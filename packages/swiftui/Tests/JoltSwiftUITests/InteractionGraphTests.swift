@@ -145,6 +145,26 @@ import XCTest
     XCTAssertEqual(clock.activeCount, 0, "the clock stops once the value rests")
   }
 
+  #if os(macOS)
+    func testMouseHoldExpiresVelocityButAFreshFlingStillProjects() throws {
+      for (delay, stop) in [(0.600, 230.0), (0.020, 460.0)] {
+        let clock = JoltClock.testClock()
+        let graph = try JoltInteractionGraph(
+          document("drag-snap"), interaction: "card", parameters: ["width": 460], clock: clock)
+        let velocity = CGSize(width: 600, height: 0)
+        let point = CGPoint(x: 184, y: 0)
+        graph.panChanged(0, location: point, start: .zero, velocity: velocity, time: 1)
+        // A duplicate location must not renew the last movement.
+        graph.panChanged(0, location: point, start: .zero, velocity: velocity, time: 1 + delay)
+        graph.panEnded(0, velocity: velocity, cancelled: false, time: 1 + delay)
+        try settle(clock)
+        XCTAssertEqual(try graph.value("x"), stop, accuracy: 0.001)
+        XCTAssertEqual(graph.events, 0)
+        XCTAssertEqual(clock.activeCount, 0)
+      }
+    }
+  #endif
+
   func testSheetDeliversOnlyItsDeclaredEvents() throws {
     let clock = JoltClock.testClock()
     var delivered: [String] = []

@@ -39,6 +39,7 @@ public typealias JoltInteractionError = JoltCore.JoltInteractionError
     var last: CGPoint
     var active = false
     var failed = false
+    var lastMovement: TimeInterval?
   }
 
   public init(
@@ -137,13 +138,15 @@ public typealias JoltInteractionError = JoltCore.JoltInteractionError
 
   // MARK: Input, in the units and thresholds of the native pan sessions.
 
-  func panChanged(_ input: Int, location: CGPoint, start: CGPoint, velocity: CGSize) {
+  func panChanged(
+    _ input: Int, location: CGPoint, start: CGPoint, velocity: CGSize, time: TimeInterval? = nil
+  ) {
     guard accepting, compiled.inputs.indices.contains(input) else { return }
     guard var contact = pans[input] else {
       pans[input] = Contact(origin: start, last: start)
       executor.contact(input, down: true)
       changed()
-      return panChanged(input, location: location, start: start, velocity: velocity)
+      return panChanged(input, location: location, start: start, velocity: velocity, time: time)
     }
     if contact.failed { return }
     let axis = compiled.inputs[input].axis
@@ -166,17 +169,29 @@ public typealias JoltInteractionError = JoltCore.JoltInteractionError
     executor.move(
       input, dx: axis == .y ? 0 : dx, dy: axis == .x ? 0 : dy, vx: velocity.width,
       vy: velocity.height)
+    #if os(macOS)
+      if (axis != .y && dx != 0) || (axis != .x && dy != 0) { contact.lastMovement = time }
+    #endif
     contact.last = location
     pans[input] = contact
     changed()
   }
 
-  func panEnded(_ input: Int, velocity: CGSize, cancelled: Bool) {
+  func panEnded(
+    _ input: Int, velocity: CGSize, cancelled: Bool, time: TimeInterval? = nil
+  ) {
     guard let contact = pans.removeValue(forKey: input), !disposed else { return }
     if contact.active {
+      var release = cancelled ? CGSize.zero : velocity
+      #if os(macOS)
+        // SwiftUI can retain the last mouse velocity throughout a stationary
+        // hold. Match the Web sampling window and keep a fresh fling intact.
+        if let time, let moved = contact.lastMovement, time - moved > 0.080 {
+          release = .zero
+        }
+      #endif
       executor.end(
-        input, vx: cancelled ? 0 : velocity.width, vy: cancelled ? 0 : velocity.height,
-        cancelled: cancelled || !accepting)
+        input, vx: release.width, vy: release.height, cancelled: cancelled || !accepting)
     } else if !contact.failed {
       executor.contact(input, down: false)
     }
@@ -278,11 +293,13 @@ private struct InteractionSlot: ViewModifier {
       .onChanged { event in
         guard let pan, accepting else { return }
         graph.panChanged(
-          pan, location: event.location, start: event.startLocation, velocity: event.velocity)
+          pan, location: event.location, start: event.startLocation, velocity: event.velocity,
+          time: event.time.timeIntervalSinceReferenceDate)
       }
       .onEnded { event in
         guard let pan else { return }
-        graph.panEnded(pan, velocity: event.velocity, cancelled: false)
+        graph.panEnded(
+          pan, velocity: event.velocity, cancelled: false, time: event.time.timeIntervalSinceReferenceDate)
       }
   }
   private var pressGesture: some Gesture {

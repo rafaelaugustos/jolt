@@ -1,7 +1,7 @@
 import type { WebBottomSheet, WebBottomSheetOptions } from '../bottom-sheet.js'
 import type { WebMotion } from '../context.js'
 import { createScrollSheet } from '../scroll-sheet.js'
-import { scrollSheetFeature } from '../scroll-sheet-host.js'
+import { lifecycleFeature } from '../scroll-sheet-host.js'
 import { sheetSetup } from '../sheet-setup.js'
 
 /**
@@ -13,7 +13,7 @@ export function bottomSheet(
   target: HTMLElement,
   options: WebBottomSheetOptions & { execution?: 'scroll' },
 ): WebBottomSheet & { readonly execution: 'scroll' } {
-  return scrollSheetFeature(motion, (host) => {
+  return lifecycleFeature(motion, (host) => {
     const setup = sheetSetup(target, options, host)
     if (options.execution !== undefined && options.execution !== 'scroll')
       throw new TypeError(

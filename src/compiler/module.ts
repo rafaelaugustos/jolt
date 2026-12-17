@@ -1,5 +1,6 @@
 import { compileAngularMotion } from './angular.js'
 import { compileCallSites, type CallSiteOptions } from './calls.js'
+import { compileGraphs } from './graphs.js'
 import {
   compileReactMotion,
   compileSolidMotion,
@@ -12,7 +13,7 @@ import { compileVueMotion } from './vue.js'
 export interface ModuleOptions extends FrameworkMotionOptions, CallSiteOptions {
   /** Compile declarative motion in components to CSS. Default true. */
   templates?: boolean
-  /** Rewrite `animate()` calls with static arguments. Default true. */
+  /** Rewrite static calls, including fixed interaction graphs. Default true. */
   callSites?: boolean
 }
 
@@ -27,7 +28,8 @@ const script = /\.(?:[cm]?[jt]sx?)$/
 
 /**
  * Everything the build plugins compile in one module: `v-motion` in Vue components, the
- * React, Svelte, Solid and Angular bindings, and static `animate()` calls.
+ * React, Svelte, Solid and Angular bindings, static `animate()` calls and interaction graphs
+ * defined in the module.
  */
 export async function compileModule(
   code: string,
@@ -56,6 +58,8 @@ export async function compileModule(
   if (script.test(file) && options.callSites !== false) {
     const result = compileCallSites(current, file, options)
     if (result) run({ ...result, css: '' })
+    const graphs = compileGraphs(current, file, 'web')
+    if (graphs) run({ ...graphs, css: '' })
   }
   if (!results.length) return undefined
   return {

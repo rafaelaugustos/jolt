@@ -158,6 +158,7 @@ export function compileInteraction(
   document: MotionDocument,
   name: string,
   options: CompileOptions = {},
+  springOffsets?: number[],
 ): CompiledInteraction {
   assertDocument(document, { platform: options.platform })
   const source = document.interactions?.[name]
@@ -267,6 +268,7 @@ export function compileInteraction(
   for (const key of Object.keys(values)) visit(key)
 
   const index: Record<string, number> = {}
+  const header = 6 + inputs.length * 2
   const packedNodes: number[] = []
   let count = 0
   for (const ref of channelsUsed) {
@@ -313,8 +315,9 @@ export function compileInteraction(
       const friction = release?.friction ?? DEFAULT_FRICTION
       const projection = release ? 1 / (1000 * -Math.log(friction)) : 0
       const snaps = [...(release?.snap ?? [])]
-      initials[count] = packedNodes.length + 4
+      initials[count] = header + packedNodes.length + 4
       drags[count] = { input: at, min, max, stops: [...snaps] }
+      springOffsets?.push(header + packedNodes.length + 8)
       packedNodes.push(
         1,
         at,
@@ -359,6 +362,7 @@ export function compileInteraction(
       }
     } else if (node.kind === 'spring') {
       const spring = physics(node.spring, 'smooth')
+      springOffsets?.push(header + packedNodes.length + 4)
       packedNodes.push(
         2,
         index[node.follow]!,
@@ -463,7 +467,5 @@ export function compileInteraction(
   ]
   if (!packed.every(Number.isFinite))
     throw new RangeError('An interaction resolved to a value that is not finite.')
-  const header = 6 + inputs.length * 2
-  for (const node of Object.keys(initials)) initials[Number(node)]! += header
   return { packed, slots, inputs, bindings, events, values: index, initials, drags }
 }

@@ -82,3 +82,11 @@ export function inputRegistry<Binding extends { detach(): void; refresh(): void 
     return registry
   }
 }
+
+// A composed gesture and a borrowed-value drag own the same pointer surface.
+// Preserve ownership and live contacts when a later feature installs the engine.
+export const surfaceInputs = /* @__PURE__ */ inputRegistry<{
+  detach(): void
+  refresh(): void
+  move(engine: WebRuntime): void
+}>((engine, _, input) => input.move(engine))

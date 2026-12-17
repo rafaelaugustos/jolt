@@ -22,11 +22,11 @@ import {
 } from '../core/interaction-control.js'
 import { InteractionCore } from '../core/interaction-core.js'
 import {
-  compileInteraction,
+  type compileInteraction,
   type CompiledInteraction,
   type GraphInputKind,
 } from '../core/interaction-graph.js'
-import { coordinateTouch, coordinatedCapture } from './gesture-coordination.js'
+import { contactId, coordinateTouch, coordinatedCapture } from './gesture-coordination.js'
 import {
   type InteractionHost,
   type Uses,
@@ -85,7 +85,11 @@ export interface WebInteractionGraph extends WebInteraction {
   update(parameters: Readonly<Record<string, number>>): void
 }
 
-type GraphHost = InteractionHost & Uses<'motionValue' | 'bind'>
+type GraphHost = Pick<
+  InteractionHost,
+  'scheduler' | 'reduced' | 'onReduced' | 'error' | 'register'
+> &
+  Uses<'motionValue' | 'bind'>
 
 interface Sample {
   x: number
@@ -160,6 +164,7 @@ export function createInteractionGraph(
   elements: Readonly<Record<string, HTMLElement>>,
   options: WebInteractionOptions,
   host: GraphHost,
+  pack: typeof compileInteraction,
 ): WebInteractionGraph {
   if (!elements || typeof elements !== 'object')
     throw new TypeError('interaction() needs the elements for its slots.')
@@ -169,7 +174,7 @@ export function createInteractionGraph(
     throw new TypeError('panFromPress must be boolean.')
   let parameters = { ...options.parameters }
   const source = accessibleDocument(document, name, options.accessibility)
-  const compile = () => compileInteraction(source, name, { parameters, platform: 'web' })
+  const compile = () => pack(source, name, { parameters, platform: 'web' })
   let compiled: CompiledInteraction = compile()
   const slots = compiled.slots.map((slot) => {
     const element = elements[slot]
@@ -443,7 +448,7 @@ export function createInteractionGraph(
       events.on(element, 'pointerdown', (e: PointerEvent) => {
         if (!allowed(element) || e.button !== 0 || presses.has(index)) return
         presses.set(index, e.pointerId)
-        arbiter.begin(e.pointerId)
+        arbiter.begin(contactId(e))
         core.press(index, true)
         changed()
       })
@@ -540,7 +545,7 @@ export function createInteractionGraph(
             recognizer.origin = { x: point.x, y: point.y }
             recognizer.last = { x: point.x, y: point.y }
             recognizer.samples = [{ x: point.x, y: point.y, time: e.timeStamp }]
-            recognizer.arbiter.begin(e.pointerId)
+            recognizer.arbiter.begin(contactId(e))
             if (recognizer.kind === 'pan') core.contact(recognizer.input, true)
           }
         } else {
@@ -826,8 +831,10 @@ export function createInteractionGraph(
     },
     dispose() {
       if (disposed) return
-      cancelInput()
+      // A runtime may already have released its values. Cancel capture and
+      // recognizers without publishing another frame into those values.
       disposed = true
+      cancelInput()
       host.scheduler.remove(task)
       for (const surface of surfaces.values())
         for (const id of [...surface.captures.keys()]) uncapture(surface, id)

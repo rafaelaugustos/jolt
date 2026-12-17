@@ -924,6 +924,7 @@ declare namespace org.rafaelaugusto.jolt {
     ownsLayer(): boolean
   }
   class LoaderLayer extends LoopLayer {
+    isVector(): boolean
     static SCALE: number
     static SCALE_Y: number
     static OPACITY: number

@@ -244,6 +244,10 @@ El compilador Swift es un port del compilador TypeScript. `npm run swiftui:check
 
 <Clip name="swiftui-graphs-ios" caption="SwiftUI nativo en un simulador iPhone 17 Pro (iOS 27.0), conducido por toques de XCTest: un drag que se ancla y se lanza hasta el final, un press mantenido, una fila descartada con un deslizamiento y una hoja que se sube y se lanza hacia abajo. El contador termina en 383 fotogramas del ejecutor y 3 eventos Swift. Grabación en simulador, no es una medición de rendimiento en dispositivo." />
 
+En macOS, el arrastre del grafo descarta la velocidad de salida tras más de 80 ms sin movimiento en un eje activo. Una pausa selecciona la parada más cercana. Soltar en movimiento conserva la proyección.
+
+<Clip name="swiftui-graphs-mouse-release" :width="572" caption="macOS · ratón de XCTest en la demo SwiftUI. Tras una pausa antes de soltar, la tarjeta se ajusta a 230 pt. Un nuevo gesto rápido la lleva a 460 pt. Siguen la pulsación, el descarte de la fila y el panel. Se grabó solo la ventana de la demo." />
+
 <Clip name="swiftui-graphs-macos" caption="El mismo laboratorio SwiftUI como app de macOS en este Mac, conducido por arrastres de ratón de XCTest. El contador termina en 852 fotogramas del ejecutor y 3 eventos Swift. Solo se graba la ventana de la demo." />
 
 ## Ejecútalo en NitroUI {#nitro}
