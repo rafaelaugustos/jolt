@@ -17,6 +17,8 @@
         "closedY": 776,
         "top": 24,
         "extension": 34,
+        "minHeight": 120,
+        "maxHeight": 420,
         "stops": [
           {
             "point": 120,
@@ -163,6 +165,8 @@
         "closedY": 776,
         "top": 24,
         "extension": 0,
+        "minHeight": 120,
+        "maxHeight": 420,
         "stops": [
           {
             "point": 120,
@@ -309,6 +313,8 @@
         "closedY": 476,
         "top": 24,
         "extension": 34,
+        "minHeight": 120,
+        "maxHeight": 442,
         "stops": [
           {
             "point": 120,
@@ -455,6 +461,8 @@
         "closedY": 600,
         "top": 0,
         "extension": 0,
+        "minHeight": 120,
+        "maxHeight": 300,
         "stops": [
           {
             "point": 120,
@@ -601,6 +609,8 @@
         "closedY": 70,
         "top": 30,
         "extension": 0,
+        "minHeight": 1,
+        "maxHeight": 1,
         "stops": [
           {
             "point": 120,
