@@ -111,6 +111,36 @@ async function capture(name, type, touch, first, script) {
 }
 
 const scenes = {
+  'sheet-lowest-web': [
+    chromium,
+    true,
+    'sheet',
+    async ({ page, boot, swipe }) => {
+      for (const execution of ['scroll', 'gestures']) {
+        await boot('sheet', {
+          sheet: { execution, snap: ['75%', 160], dragDismiss: 'lowest' },
+        })
+        await page.evaluate((execution) => {
+          document.getElementById('title').textContent =
+            execution === 'scroll'
+              ? 'Sheet on native scrolling'
+              : 'Sheet on pointer gestures'
+          document.getElementById('description').textContent =
+            'Pull down to collapse. Pull again from the lowest stop to close.'
+          window.fixture.sheet.open('75%')
+        }, execution)
+        await page.waitForTimeout(1500)
+        await swipe('#list', 0, 223, 690, true)
+        await page.waitForTimeout(1450)
+        if ((await page.evaluate(() => window.fixture.sheet.snapPoint)) !== 160)
+          throw new Error(execution + ' missed the lower stop')
+        await swipe('#handle', 0, 145, 550, true)
+        await page.waitForTimeout(1400)
+        if (await page.evaluate(() => window.fixture.sheet.isOpen))
+          throw new Error(execution + ' stayed open')
+      }
+    },
+  ],
   'web-native-scrolling-chromium': [
     chromium,
     true,

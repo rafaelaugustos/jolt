@@ -44,6 +44,18 @@ Al arrastrar hacia arriba dentro de la lista, primero se expande el panel y lueg
 
 <Clip name="bottom-sheet-android" caption="Entrada real del sistema operativo en un emulador Android: expandir antes de desplazarse, devolver la lista a su parte superior antes de mover el panel, crecimiento de contenido, seguimiento del teclado y descarte hacia atrás." />
 
+## Cerrar desde la parada más baja {#drag-dismiss}
+
+Con `snap: ['90%', '35%']` y `dragDismiss: 'lowest'`, un deslizamiento rápido desde el 90% puede bajar el panel al 35%. Solo un nuevo arrastre desde allí puede cerrarlo. El valor predeterminado `'any'` permite cerrar desde cualquier parada.
+
+Al iniciar el contacto, Jolt compara la parada seleccionada con la menor altura medida. Una altura en DIP, un porcentaje y `'content'` pueden cambiar de orden al redimensionar. Si varias paradas tienen la altura mínima, todas permiten cerrar. Una nueva medición actualiza los destinos y el permiso se vuelve a calcular en el siguiente contacto. Al bajar el panel se informa de la nueva parada con causa `'drag'` sin solicitar el cierre.
+
+Atrás, el fondo, las acciones de accesibilidad y las llamadas explícitas conservan su comportamiento. `dismissible: false` impide el cierre por el usuario y permite cambiar de parada. El movimiento reducido, las interrupciones, la pausa y la liberación de recursos siguen el ciclo de vida habitual. [En la Web](./web-native-scrolling#sheet) se usan píxeles CSS en lugar de DIP.
+
+<Clip name="sheet-lowest-ios" caption="Simulador de iOS 27 con XCTest. El primer arrastre baja el panel y el segundo lo cierra. Al abrirlo de nuevo, el botón Close funciona desde el 90%." />
+
+<Clip name="sheet-lowest-android" caption="Emulador de Android 16 con gestos automatizados. Dos arrastres bajan y cierran el panel. Después, Atrás lo cierra desde el 90%." />
+
 ## Teclado y despido {#keyboard-and-dismissal}
 
 `keyboard: 'follow'` es el valor predeterminado. Mientras el teclado está visible, la hoja llena temporalmente el espacio utilizable encima de él, mantiene visible el campo enfocado y conserva el ajuste elegido. Cuando el teclado se oculta, se restaura el complemento seleccionado. Si Android ya ha cambiado el tamaño del host, el espacio del teclado no se resta nuevamente. Utilice `'none'` cuando la aplicación lo gestione por sí misma.

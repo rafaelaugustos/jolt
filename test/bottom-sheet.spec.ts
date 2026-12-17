@@ -216,6 +216,104 @@ function backFixture(extra: Partial<Parameters<typeof bottomSheet>[1]> = {}) {
 }
 
 describe('bottom sheet lifecycle and coordination', () => {
+  it('decides drag dismissal at contact start, including a release without a pan', () => {
+    const onChange = vi.fn()
+    const { sheet, input } = fixture({
+      snap: [600, 200],
+      dragDismiss: 'lowest',
+      onChange,
+    })
+    sheet.open(600)
+    input.advance(200)
+    input.contactStart()
+    input.release(480, 1800)
+    input.contactEnd()
+    expect(sheet.snapPoint).toBe(200)
+    expect(onChange.mock.calls).toEqual([
+      [600, 'program'],
+      [200, 'drag'],
+    ])
+    input.advance(600)
+    input.contactStart()
+    input.release(730, 1800)
+    expect(sheet.isOpen).toBe(false)
+    sheet.open(600)
+    input.advance(790)
+    input.contactStart()
+    input.contactEnd()
+    expect(sheet.snapPoint).toBe(200)
+  })
+
+  it('keeps the original decision across a resize and resolves content again on the next touch', () => {
+    const { sheet, input, content } = fixture({
+      snap: ['content', '50%'],
+      dragDismiss: 'lowest',
+    })
+    sheet.open('50%')
+    input.advance(400)
+    input.contactStart()
+    input.active = true
+    Object.assign(content, { actualSize: { width: 400, height: 500 } })
+    sheet.remeasure()
+    input.release(720, 1800)
+    expect(sheet.snapPoint).toBe('50%')
+    input.advance(400)
+    input.contactStart()
+    input.release(720, 1800)
+    expect(sheet.isOpen).toBe(false)
+  })
+
+  it('keeps the default, ties and nondismissible sheets independent of array order', () => {
+    for (const [options, expected] of [
+      [{ snap: [200, 600] }, null],
+      [{ snap: ['75%', 600], dragDismiss: 'lowest' }, null],
+      [{ snap: [200, 600], dragDismiss: 'lowest', dismissible: false }, 200],
+    ] as const) {
+      const { sheet, input } = fixture(options)
+      sheet.open(600)
+      input.contactStart()
+      input.release(480, 1800)
+      expect(sheet.snapPoint).toBe(expected)
+      if (expected !== null) {
+        input.contactStart()
+        input.release(790, 1800)
+        expect(sheet.snapPoint).toBe(200)
+        sheet.dismiss()
+        expect(sheet.isOpen).toBe(false)
+      }
+    }
+    expect(() => fixture({ dragDismiss: 'first' as never })).toThrow(/dragDismiss/)
+  })
+
+  it('keeps accessibility dismissal, back, backdrop and explicit close at an upper stop', () => {
+    const onChange = vi.fn()
+    const { sheet, backdrop, input } = fixture({ dragDismiss: 'lowest', onChange })
+    const open = () => {
+      sheet.open('90%')
+      input.advance(80)
+    }
+    open()
+    const actions = mocks.actions.mock.calls.at(-1)![1] as {
+      label: string
+      run(): void
+    }[]
+    actions.find((action) => action.label === 'Dismiss')!.run()
+    expect(onChange).toHaveBeenLastCalledWith(null, 'accessibility')
+    open()
+    notify(backdrop, 'tap')
+    expect(onChange).toHaveBeenLastCalledWith(null, 'backdrop')
+    open()
+    Application.android.notify({
+      eventName: 'activityBackPressed',
+      object: Application.android,
+      cancel: false,
+    } as never)
+    expect(onChange).toHaveBeenLastCalledWith(null, 'back')
+    open()
+    sheet.dismiss()
+    expect(onChange).toHaveBeenLastCalledWith(null, 'program')
+  })
+
   it('does not restore focus or emit dismissal for an interrupted close', () => {
     const onDismiss = vi.fn(),
       { sheet, input, panel } = fixture({ onDismiss })

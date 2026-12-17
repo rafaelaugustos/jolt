@@ -1751,6 +1751,18 @@
       "bytes": 492718,
       "sha256": "8a405e2393eb6159eb910cfed9b94bae9634b91b15e79bcc8473d9ee77479e67"
     },
+    "sheet-lowest-android.mp4": {
+      "bytes": 451190,
+      "sha256": "d82e9eb07cc1c075f3f49d68abcc415ac4fc1e2766d5495dc81c86451f7a82ad"
+    },
+    "sheet-lowest-ios.mp4": {
+      "bytes": 573859,
+      "sha256": "6507dbac822eb8bfebc10682a8f5fdc9e3a02d124dd0b486475d01a2ca6a7474"
+    },
+    "sheet-lowest-web.mp4": {
+      "bytes": 158358,
+      "sha256": "594c5f01576dd4f254dc653e3bbccad6e0c6fa8a4074a5f9b6ce4618fb18a562"
+    },
     "sheet-settlement-android.mp4": {
       "bytes": 171914,
       "sha256": "5f5c292ff43e2f9a54d53d6fe4d4083337b986ce9b12caeca278fb70817536fe"

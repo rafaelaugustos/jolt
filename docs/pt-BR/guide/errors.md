@@ -1196,6 +1196,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jskx4ts">JSKX4TS</span> | A path owns x/y and an oriented path also owns rotate. |
 | <span id="jslsber">JSLSBER</span> | … has lost its native target. |
 | <span id="jsn7n96">JSN7N96</span> | Shared layout needs a synchronous mutation. |
+| <span id="jsnwtbq">JSNWTBQ</span> | dragDismiss must be any or lowest. |
 | <span id="jsocvo4">JSOCVO4</span> | listChanges supports flat Core ListView without built-in headers or search. |
 | <span id="jsow4hl">JSOW4HL</span> | Unknown physics drag mode. |
 | <span id="jsoxjd7">JSOXJD7</span> | A regression trace needs at least one checkpoint. |

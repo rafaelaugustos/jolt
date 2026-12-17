@@ -43,6 +43,12 @@ JavaScript 在滚动停稳时运行：浏览器支持时使用 `scrollsnapchange
 
 [`bottomSheet()`](./web-platforms#sheet) 接受 `execution: 'auto' | 'scroll' | 'gestures'`。默认值为 `'gestures'`，因此现有面板及其手势关系和弹簧保持不变。`'auto'` 在浏览器支持 scroll snapping、`scrollend` 和滚动驱动动画，并且 host 只包含 panel 与可选 backdrop 时使用原生滚动；在 iPhone 和 iPad 上的 Safari 及其他 WebKit 浏览器中，还需要 backdrop（见[限制](#limits)）。否则保留指针手势。`sheet.execution` 报告实际结果：在 `'auto'` 下，Chromium 和 Safari 中为 `'scroll'`，没有 `ScrollTimeline` 的 Firefox 中为 `'gestures'`。`'scroll'` 只要求 scroll snapping 和 `scrollend`；没有滚动时间线时，backdrop 由脚本跟随。`'gestures'` 在所有浏览器中保留指针实现。
 
+设置 `dragDismiss: 'lowest'` 后，从较高位置下拉收起面板后，需要再次拖动才能关闭。默认值为 `'any'`。两种模式都会在接触开始时将选定停靠点与最低的 CSS 像素高度进行比较。并列最低的停靠点均可关闭。`'content'` 或容器尺寸变化可能改变下一次接触的最低停靠点。`dismissible: false` 仍会阻止用户关闭面板。Escape、背景、滑块按键和程序调用的行为保持不变。
+
+原生滚动会在受保护的拖动或滚轮操作期间排除关闭停靠点。指针手势通过指定的 `scrollView` 处理纵向触摸，释放时恢复其触摸样式。此选项不会增加逐帧循环。参见 [NativeScript 示例](./bottom-sheet#drag-dismiss)。
+
+<Clip name="sheet-lowest-web" :width="920" caption="Chromium 自动触摸演示。先使用原生滚动，再使用指针手势。在列表中快速下拉会将面板收起至 160 CSS 像素，再从手柄下拉即可关闭。" />
+
 两种执行方式的 API、停靠几何、变更原因、键盘操作、焦点返回、安全区域、虚拟键盘遮挡和生命周期都相同。两者都会保留在隐藏的 host（例如关闭的 `<dialog>`）中创建的面板：host 出现时面板完成测量；若在隐藏期间或 host 出现时打开，则带着动画进入（见[隐藏的 host](./web-platforms#sheet)）。使用原生滚动时：
 
 - 面板打开期间，host 成为隐藏滚动条的滚动容器。有 backdrop 的 host 在面板打开期间接收指针输入（反正 backdrop 已覆盖这片区域），面板关闭时则让输入穿过。没有 backdrop 的 host 始终让输入穿过，使面板周围的页面保持可用；panel 仍然接收输入。panel 放在 host 下方，高度等于最大的停靠点，因此受其约束的内容（例如带 `overflow: auto` 的正文）会在面板内滚动。`'content'` 停靠点仍按内容自身的高度测量；被限制在面板高度内的内容无法报告自身变高，因此在这类变化后调用 `sheet.remeasure()`。销毁时恢复所有样式和属性。
