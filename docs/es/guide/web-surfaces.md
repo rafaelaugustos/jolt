@@ -1,6 +1,6 @@
 # Partículas, superficies y efectos de imagen Web
 
-**Disponible desde 0.1.0-rc.10.** Las issues #359–#364 añaden seis métodos al runtime y sus ámbitos. Importar `/web` es seguro durante SSR; cree el runtime tras montar y use imágenes HTML decodificadas con dimensiones positivas. La adopción en Mavis sigue separada.
+Importa solo las [entradas](./api#entries) que usa la página. Los imports son seguros durante SSR. Crea el runtime Web tras el montaje. Para efectos de imagen, espera a que finalicen la decodificación y el cálculo del diseño del `HTMLImageElement`.
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'

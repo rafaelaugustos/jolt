@@ -1,6 +1,6 @@
 # Gradientes, carga y texto en la Web
 
-**Disponible desde 0.1.0-rc.10.** Las issues #352–#357 añaden `gradient`, `shimmer`, `loader`, `reveal`/`conceal`, `animateText` y `rollTo` al runtime `/web` y sus ámbitos hijos. `/web/vue` gestiona estos recursos mediante `useWebMotion().use()`. La adopción en Mavis sigue siendo un trabajo separado.
+Importa `gradient`, `shimmer`, `loader`, `reveal` y `conceal` desde `@rafaelaugusto/jolt/web/effects`. Para `animateText` y `rollTo` usa `@rafaelaugusto/jolt/web/text`. Pasa un runtime o ámbito como primer argumento. En Vue, gestiona estos recursos con `useWebMotion().use()`.
 
 ## Gradientes {#gradients}
 

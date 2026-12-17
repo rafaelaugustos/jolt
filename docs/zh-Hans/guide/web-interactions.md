@@ -1,6 +1,6 @@
 # Web 浮层与共享运动
 
-**自 0.1.0-rc.7 起提供**，对应 #320–#323。[作用域与输入指南](./web-lifecycle) 覆盖 #314–#317。Mavis 采用这些能力属于单独的集成工作。
+用[作用域](./web-lifecycle#scopes)管理浮层或共享元素。调用 [`inspect(motion)`](#inspect) 可查看当前动画、输入和待处理帧。
 
 ## 实际渲染的几何边界 {#overlays}
 

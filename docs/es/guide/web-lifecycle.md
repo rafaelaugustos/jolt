@@ -1,8 +1,6 @@
 # Ciclo de vida e interacción Web
 
-Disponible desde RC.8: [montaje Vue/Nuxt, entradas por identidad y scroll horizontal LTR/RTL](./web-collections).
-
-**Disponible desde 0.1.0-rc.7.** Las issues #314–#317 añaden ámbitos hijos, seguimiento del puntero, entrada en viewport y configuración continua en Vue al runtime `/web`. Reutilizan valores, springs, reproducción y scheduler. [Overlays, elementos compartidos y recetas](./web-interactions) usan la misma propiedad de recursos.
+Usa un ámbito hijo para agrupar los recursos de una interacción. Importa las funciones de valores desde `@rafaelaugusto/jolt/web/values`. Al desechar el ámbito se liberan los recursos juntos, incluidas [las superposiciones y el movimiento compartido](./web-interactions). Para el montaje diferido, consulta [Vue y Nuxt](./web-collections#nuxt).
 
 ## Recursos de una interacción {#scopes}
 

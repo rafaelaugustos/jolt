@@ -1,6 +1,6 @@
 # Overlays y movimiento compartido Web
 
-**Disponible desde 0.1.0-rc.7**, entregado en #320–#323. La [guía de ámbitos e input](./web-lifecycle) cubre #314–#317. La adopción en Mavis es una integración separada.
+Usa un [ámbito](./web-lifecycle#scopes) para gestionar una superposición o un elemento compartido. Consulta las animaciones, los gestos y los fotogramas pendientes con [`inspect(motion)`](#inspect).
 
 ## Frontera de geometría renderizada {#overlays}
 

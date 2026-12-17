@@ -1,10 +1,6 @@
 # Mapeos, geometría y scroll Web {#web-support}
 
-Disponible desde RC.8: [montaje Vue/Nuxt, entradas por identidad y scroll horizontal LTR/RTL](./web-collections).
-
-**Desde RC.7:** [colores, bordes, pintura continua, tamaño real, FLIP y escenas con seek](./web-visual) amplían este runtime. La paridad completa continúa en [#236](https://github.com/rafaelaugustos/jolt/issues/236).
-
-Desde **0.1.0-rc.6**, `@rafaelaugusto/jolt/web` incluye mapeos numéricos, geometría y scroll vertical (#302–#304). Los contratos nativos y adapters se mantienen; Mavis se integra por separado.
+Usa `.to()` para asignar un valor a un intervalo. Tras un cambio de tamaño, [actualiza la geometría](#geometry) con el runtime. Para el desplazamiento, importa `scrollValue` y `scrollLinked` desde `@rafaelaugusto/jolt/web/scroll`. Consulta el [desplazamiento horizontal](./web-collections) para diseños LTR y RTL.
 
 <Clip name="web-support-chromium" caption="Chromium de escritorio, interfaz inglesa, velocidad original: slider, teclado, press y rueda reales muestran mapeos, cambio de tamaño de la etiqueta sin reiniciar el movimiento, inversión del scroll y limpieza. No mide rendimiento físico ni del compositor." />
 

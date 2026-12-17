@@ -1,16 +1,6 @@
 # API
 
-RC.15 (Beta): see [combined values, native scroll, layout exits and keyed lists](./values-scroll-lists) for the additions and platform limits.
-
-Available in RC.12: [interaction and depth](./interaction-depth) adds portable drop zones, optional audio/cues, adapter inspection and Web path/3D/shadow contracts.
-
-- [**Web gravity, haptics, sensors, glass and gallery return**](./web-parity) — available since RC.10.
-
-[**Web keyboard, sheets, navigation, physics and icons (available since RC.10).**](./web-platforms)
-
-**Web support since RC.10:** these effects are also available through runtime/scoped methods in [`/web`](./web-effects). These APIs are included in RC.10.
-
-- [**drag / gestures / zoomable / scrollHeader / reorder (Web)**](./web-gestures) — Web gestures, zoom, scroll/refresh and interactive reorder — available since RC.9.
+Choose the import for your platform. On the Web, pass a runtime or scope to the function from its [feature entry](./web-runtime#feature-entries). Use [`inspect`](./web-interactions#inspect) for a snapshot or the [build report](./compile#build-report) to see which calls were compiled.
 
 - [**createMotionInspector**](./motion-inspector) — optional development inspection, native batches, ownership, binding graphs and reproducible spring tuning.
 
@@ -18,13 +8,24 @@ Available in RC.12: [interaction and depth](./interaction-depth) adds portable d
 
 Every public entry of the package and what it exports at runtime. Platforms and peer dependencies are in the [install table](./install#entries).
 
-- `@rafaelaugusto/jolt` — the functions on this page, unless another entry is named.
-- [`@rafaelaugusto/jolt/vue`](./vue) — `JoltTransition`, `JoltTransitionGroup`, `install`, `transitionHooks`, `useBinding`, `useKeyboard`, `useMotionScope`, `useMotionValue`, `useReducedMotion`, `useScrollValue`, `useShape`, `vAnimate`, `vGradient`, `vPress`.
+- [`@rafaelaugusto/jolt`](./animating) — NativeScript
+  - Motion — `animate`, `createPreset`, `cubicBezier`, `decay`, `definePreset`, `origamiSpring`, `playbackProgress`, `presets`, `seekableTimeline`, `sequence`, `set`, `springs`, `stop`, `timeline`, `toView`, `withTimelineCues`.
+  - Values and lifecycle — `bind`, `configure`, `motionBehaviors`, `motionScope`, `motionStates`, `motionValue`, `onReducedMotion`, `reducedMotion`, `renderActivity`, `springValue`.
+  - Layout and scrolling — `ScrollHeaderSurface`, `animateItems`, `animateLayout`, `animateSize`, `collectionViewListAdapter`, `currentKeyboard`, `followKeyboard`, `listChanges`, `listTransferOptions`, `listTransferScroll`, `onKeyboard`, `scrollHeader`, `scrollLinked`, `scrollValue`, `viewportEnter`.
+  - Input and gestures — `drag`, `dropZones`, `gestureRelations`, `haptic`, `interactionSurface`, `nativeGestureRecognizer`, `pointerFollow`, `press`, `zoomable`.
+  - Drawing and effects — `animateText`, `conceal`, `confetti`, `gradient`, `gradientText`, `imageEffect`, `liquid`, `loader`, `particles`, `reveal`, `rollTo`, `shimmer`, `symbolEffect`.
+- [`@rafaelaugusto/jolt/vue`](./vue) — Vue plugin (`default`) · `JoltTransition`, `JoltTransitionGroup`, `install`, `transitionHooks`, `useBinding`, `useKeyboard`, `useMotionScope`, `useMotionValue`, `useReducedMotion`, `useScrollValue`, `useShape`, `vAnimate`, `vGradient`, `vPress`.
 - [`@rafaelaugusto/jolt/engine`](./install#full-engine) — `fullEngine`.
 - [`@rafaelaugusto/jolt/gestures`](./gestures) — `GestureSurface`, `gestureRelations`, `gestures`, `scrollHandoff`.
-- [`@rafaelaugusto/jolt/interaction`](./interaction-graphs) — `interaction`.
-- [`@rafaelaugusto/jolt/appkit`](./native-properties#desktop-motion) — `appKitMotion`.
-- [`@rafaelaugusto/jolt/windows`](./native-properties#desktop-motion) — `windowsMotion`.
+- [`@rafaelaugusto/jolt/interaction`](./interaction-graphs) — `interaction`, `packedInteraction`.
+- [`@rafaelaugusto/jolt/appkit`](./native-properties#desktop-motion) — Experimental desktop API
+  - Motion — `appKitMotion`, `configure`, `createPreset`, `seekableTimeline`, `sequence`, `stagger`, `withTimelineCues`.
+  - Values and lifecycle — `bind`, `motionBehaviors`, `motionScope`, `motionStates`, `motionValue`, `onReducedMotion`, `presence`, `propertyGroup`, `reducedMotion`, `registerNativeProperty`, `springValue`.
+  - Layout and scrolling — `animateLayout`, `animateSize`, `bottomSheet`, `collectionChanges`, `interactiveNavigation`, `layoutFrame`, `reorder`, `scrollHeader`, `scrollLinked`, `scrollSource`, `scrollValue`, `sharedElement`, `tableChanges`, `viewportEnter`.
+  - Input and gestures — `drag`, `dropZones`, `haptic`, `interactionSurface`, `pan`, `pinch`, `pointerFollow`, `pointerSource`, `press`, `rotate`.
+  - Drawing and effects — `animateText`, `blur`, `conceal`, `confetti`, `drawBatch`, `gradient`, `gradientText`, `imageEffect`, `liquid`, `loader`, `particles`, `reveal`, `rollTo`, `shape`, `shimmer`.
+  - MapKit / SceneKit — `mapKitCamera`, `mapKitCoordinate`, `sceneKitFieldOfView`, `sceneKitLightColor`, `sceneKitLightIntensity`, `sceneKitMaterialDiffuse`, `sceneKitMaterialEmission`, `sceneKitMaterialTransparency`, `sceneKitPose`.
+- [`@rafaelaugusto/jolt/windows`](./native-properties#desktop-motion) — Experimental desktop API · `animateLayout`, `layoutFrame`, `pointerFollow`, `pointerSource`, `scrollLinked`, `scrollSource`, `scrollValue`, `sequence`, `stagger`, `viewportEnter`, `windowsMotion`.
 - [`@rafaelaugusto/jolt/native`](./native-properties) — `checkNativeProperty`, `mapKitCamera`, `mapKitCoordinate`, `mapLibreCamera`, `mapLibreCoordinate`, `propertyGroup`, `registerNativeProperty`, `sceneKitEnvironmentIntensity`, `sceneKitFieldOfView`, `sceneKitLightColor`, `sceneKitLightIntensity`, `sceneKitMaterialDiffuse`, `sceneKitMaterialEmission`, `sceneKitMaterialTransparency`, `sceneKitPose`, `sceneKitUniform`.
 - [`@rafaelaugusto/jolt/bottom-sheet`](./bottom-sheet) — `GestureSurface`, `bottomSheet`.
 - [`@rafaelaugusto/jolt/reorder`](./reorder) — `ReorderHandle`, `ReorderSurface`, `collectionViewReorderAdapter`, `coreListAdapter`, `realizedRowsAdapter`, `reorder`.
@@ -50,7 +51,7 @@ Every public entry of the package and what it exports at runtime. Platforms and 
 - [`@rafaelaugusto/jolt/web/gesture-sheet`](./web-native-scrolling#entries) — `bottomSheet`, pointer gestures only.
 - [`@rafaelaugusto/jolt/web/value-drag`](./web-gestures) — `dragValue`.
 - [`@rafaelaugusto/jolt/web/gestures`](./web-gestures) — `drag`, `dropZones`, `gestures`, `pointerFollow`.
-- [`@rafaelaugusto/jolt/web/interaction`](./interaction-graphs#web) — `interaction`.
+- [`@rafaelaugusto/jolt/web/interaction`](./interaction-graphs#web) — `interaction`, `packedInteraction`.
 - [`@rafaelaugusto/jolt/web/glass`](./web-parity) — `glass`.
 - [`@rafaelaugusto/jolt/web/haptics`](./web-parity) — `haptic`.
 - [`@rafaelaugusto/jolt/web/interactive-navigation`](./web-platforms) — `interactiveModal`, `interactiveNavigation`.
@@ -84,9 +85,14 @@ Every public entry of the package and what it exports at runtime. Platforms and 
 - [`@rafaelaugusto/jolt/web/audio`](./interaction-depth) — `audioCue`.
 - [`@rafaelaugusto/jolt/vite`](./compile) — `jolt` Vite plugin.
 - [`@rafaelaugusto/jolt/webpack`](./compile) — `JoltWebpackPlugin`.
-- [`@rafaelaugusto/jolt/compiler`](./compile) — `planWebMotion`, `entranceCss`, `inViewCss`, `interactionCss`, `compileVueMotion`, `compileCallSites`, `nativeCurveTables`, `curveTableModule`, `jolt`, `JoltWebpackPlugin`.
+- [`@rafaelaugusto/jolt/compiler`](./compile) — Build tools
+  - Vite / webpack — `jolt`, `JoltWebpackPlugin`.
+  - Web — `planElement`, `planWebMotion`, `defaultViewRange`, `entranceCss`, `inViewCss`, `interactionCss`.
+  - Frameworks — `compileAngularMotion`, `compileReactMotion`, `compileSolidMotion`, `compileSvelteMotion`, `compileVueMotion`.
+  - Source analysis — `compileCallSites`, `compileGraphs`, `compileModule`, `parseLiteral`, `sourceFiles`, `staticCallsIn`.
+  - NativeScript — `nativeCurveTables`, `curveTableModule`, `curveTablesFor`.
 - [`@rafaelaugusto/jolt/compiled`](./compile) — `registerCurveTables`, `curveTableUse`, `forgetCurveTables`.
-- [`@rafaelaugusto/jolt/web/compiled`](./compile) — `play`, `compiledRuntime`, `compiledHaptic`, `inViewFallback`.
+- [`@rafaelaugusto/jolt/web/compiled`](./compile) — Compiler output · `compiledHaptic`, `compiledRuntime`, `inViewFallback`, `play`, `scrollLinked`, `sequence`.
 - [`@rafaelaugusto/jolt/web/inspector`](./portable-tools) — `createMotionInspector`, `inspectorPlot`, `inspectorSpring`, `springCode`.
 - [`@rafaelaugusto/jolt/web/testing`](./portable-tools) — `parseTrace`, `recordInteraction`, `replayInteraction`, `replayPlot`, `replaySensor`, `traceRandom`.
 - [`@rafaelaugusto/jolt/web/react`](./web-frameworks) — `useAnimate`, `useHover`, `useInView`, `useMotion`, `usePresence`, `usePress`.

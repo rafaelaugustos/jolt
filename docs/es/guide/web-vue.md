@@ -1,12 +1,6 @@
 # Movimiento Vue en Web
 
-La [composición portable](./portable-composition), disponible en `0.1.0-rc.12.1`, añade equivalentes Web viables con definiciones y ciclo de vida compartidos. La validación de sensores en un navegador físico sigue pendiente en #385.
-
-**También en RC.7:** [ámbitos, puntero/viewport y configuración continua Vue](./web-lifecycle), además de [geometría de overlays, elementos compartidos, recetas y diagnóstico](./web-interactions). La adopción en Mavis sigue separada.
-
-**Desde RC.7:** [colores, bordes, pintura continua, tamaño real, FLIP y escenas con seek](./web-visual) amplían este runtime. La paridad completa continúa en [#236](https://github.com/rafaelaugustos/jolt/issues/236).
-
-La entrada `@rafaelaugusto/jolt/web/vue` está disponible desde **0.1.0-rc.5** y conecta una ref DOM declarada al [runtime Web](./web-runtime). Instala Vue 3.5 por separado. `/vue` conserva su significado NativeScript; `/web` imperativo no instala Vue. Consulta la [instalación](./install#experimental-web-candidate).
+Usa `@rafaelaugusto/jolt/web/vue` para refs del DOM y transiciones en Vue 3.5. El adaptador gestiona el [runtime Web](./web-runtime) durante el [ciclo de vida del componente](./web-lifecycle). Para NativeScript-Vue usa [`@rafaelaugusto/jolt/vue`](./vue). Consulta la [instalación](./install#experimental-web-candidate).
 
 <Clip name="web-vue-chromium" :width="720" caption="Chromium 156 en macOS arm64: entrada real de puntero y teclado invierte una salida, presiona la tarjeta, cambia la escala de la aplicación durante la pulsación, sustituye la superficie y completa ocultar/mostrar. Captura del navegador a velocidad original; no mide un dispositivo físico." />
 

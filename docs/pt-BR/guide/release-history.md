@@ -1,14 +1,18 @@
 # Histórico de versões
 
-## 0.1.0 — Versões estáveis {#stable-010}
+## 0.1.0 — Primeira versão estável {#stable-010}
+
+17 de dezembro de 2026 · [GitHub](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0)
 
 O Jolt 0.1.0 inicia a série estável para Web e NativeScript. Os patches de 0.1.x preservam as APIs públicas e documentam as depreciações. Mudanças incompatíveis exigem uma nova versão menor e um guia de migração. SwiftUI, NitroUI e as entradas marcadas como Beta mantêm seus níveis de maturidade.
 
 Todas as [entradas de sheet](./web-native-scrolling#entries) podem rodar no núcleo Web. Animações em grupo compartilham curvas iguais. A remoção do elemento libera a reprodução, a observação de geometria e os vínculos. O [compilador](./compile) reutiliza planos estáticos, aceita pedidos hápticos imediatos com animações elegíveis e pode indicar chamadas dinâmicas. Use [inspect](./web-interactions#inspect) para uma contagem pontual.
 
+Em comparação com a RC.30, o pacote npm passou de 2.475.497 para 1.529.007 bytes. A entrada do painel com seleção automática caiu de 57.197 para 32.852 bytes em gzip. Uma animação dinâmica isolada cresceu 643 bytes em gzip com a nova lógica de limpeza. [Medições](https://github.com/rafaelaugustos/jolt/blob/v0.1.0/benchmarks/results/2026-12-17-stability.md)
+
 Mantenha os imports da RC.30. Fixe a mesma versão nos pacotes npm, recompile os apps nativos e use a versão correspondente do pacote Swift. O pacote npm deixa de incluir mapas de código e fontes TypeScript da Web e do compilador. As declarações públicas e as fontes do NativeScript continuam incluídas. Para depurar as fontes, compile a tag correspondente com os mapas ativados.
 
-[Laboratório de desempenho Web](./performance-lab) · [0.1.0](./not-there-yet#stable-010)
+[Instalação](./install) · [Limites por plataforma](./not-there-yet#current-limits) · [Laboratório de desempenho Web](./performance-lab)
 
 ## 0.1.0-rc.30 — Interações Web mais leves e fechamento do painel em duas etapas {#rc-30}
 

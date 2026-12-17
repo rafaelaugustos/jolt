@@ -2,6 +2,10 @@
 
 O Jolt leva movimento a aplicativos [NativeScript](https://nativescript.org) e à Web: presets, springs, keyframes, stagger e gestos, com APIs para views nativas e elementos HTML.
 
+O Jolt 0.1.0 inicia a série estável para Web e NativeScript. Os patches de 0.1.x preservam as APIs públicas e documentam as depreciações. Mudanças incompatíveis exigem uma nova versão menor e um guia de migração. SwiftUI, NitroUI e as entradas marcadas como Beta mantêm seus níveis de maturidade.
+
+[Instalação](./install) · [Notas da versão e migração](./release-history#stable-010) · [Laboratório de desempenho Web](./performance-lab)
+
 ## NativeScript
 
 Anime views nativas no iOS e no Android pela entrada principal do pacote:
@@ -66,10 +70,6 @@ Os guias abaixo tratam de views do NativeScript. Para elementos HTML, use os gui
 1. [Instale o Jolt](./install) e escolha a entrada para sua plataforma.
 2. **NativeScript:** leia [Animando](./animating) e escolha uma [transição](./transitions) ou um [preset](./presets).
 3. **Web:** comece pelo [runtime Web](./web-runtime) ou pelo [adaptador Vue para DOM](./web-vue).
-
-O Jolt 0.1.0 inicia a série estável para Web e NativeScript. Os patches de 0.1.x preservam as APIs públicas e documentam as depreciações. Mudanças incompatíveis exigem uma nova versão menor e um guia de migração. SwiftUI, NitroUI e as entradas marcadas como Beta mantêm seus níveis de maturidade.
-
-[Versões estáveis](./install) · [Laboratório de desempenho Web](./performance-lab)
 
 ## Como ler o menu {#reading-the-menu}
 

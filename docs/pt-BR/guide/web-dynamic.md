@@ -1,8 +1,6 @@
 # Movimento contínuo na Web {#web-dynamic}
 
-**Desde a RC.7:** [cores, bordas, pintura contínua, tamanho real, FLIP e cenas com seek](./web-visual) ampliam este runtime. A paridade completa segue na [#236](https://github.com/rafaelaugustos/jolt/issues/236).
-
-Desde a **0.1.0-rc.6**, `motionValue()`, `bind()`, `springValue()` e `drag()` estão disponíveis no runtime de `@rafaelaugusto/jolt/web`. As entradas nativas e o adapter Vue mantêm seus contratos.
+Importe `motionValue`, `springValue` e `bind` de `@rafaelaugusto/jolt/web/values`. Para um gesto de um eixo com pontos de parada, use [`dragValue`](./web-gestures#drag). Para dois eixos ou desaceleração por inércia, importe `drag` de `@rafaelaugusto/jolt/web/gestures`.
 
 <Clip name="web-dynamic-chromium" caption="Chromium 156 desktop, velocidade original: ponteiro e teclado reais controlam o follower, alteram a escala da aplicação durante o press, arrastam e retomam o snap, removem/remontam o card e mudam pausa/movimento reduzido. Gravação do navegador; não é evidência nativa nem desempenho em aparelho físico." />
 

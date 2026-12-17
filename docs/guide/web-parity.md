@@ -1,6 +1,6 @@
 # Web gravity, haptics, sensors, glass and gallery
 
-[Portable composition](./portable-composition), available in `0.1.0-rc.12.1`, adds feasible Web equivalents with shared definitions and lifecycle. Physical browser sensor validation remains pending in #385.
+The [portable APIs](./portable-composition) share definitions and lifecycle rules. The [sensor checks](./portable-composition#sensors) used Chrome with virtual Android sensors. Accuracy and energy cost on physical devices remain unverified.
 
 Available in RC.12: [interaction and depth](./interaction-depth) adds portable drop zones, optional audio/cues, adapter inspection and Web path/3D/shadow contracts.
 

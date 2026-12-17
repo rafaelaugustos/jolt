@@ -1,6 +1,6 @@
 # Native scenes and resource ownership
 
-[Portable composition](./portable-composition), available in `0.1.0-rc.12.1`, adds feasible Web equivalents with shared definitions and lifecycle. Physical browser sensor validation remains pending in #385.
+The [portable APIs](./portable-composition) share definitions and lifecycle rules. The [sensor checks](./portable-composition#sensors) used Chrome with virtual Android sensors. Accuracy and energy cost on physical devices remain unverified.
 
 Available in `0.1.0-rc.11.1`. Install the matching package version and rebuild native applications; Android gradient text requires the new compiled helper.
 

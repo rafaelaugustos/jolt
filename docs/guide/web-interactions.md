@@ -1,6 +1,6 @@
 # Web overlays and shared motion
 
-**Available since 0.1.0-rc.7**, delivered by #320–#323. The [scope and input guide](./web-lifecycle) covers #314–#317. Mavis adoption remains a separate integration workstream.
+Use a [scope](./web-lifecycle#scopes) to manage an overlay or a shared element. For a one-time check of active animations, inputs and pending frames, read [`inspect(motion)`](#inspect).
 
 ## A rendered geometry boundary {#overlays}
 
