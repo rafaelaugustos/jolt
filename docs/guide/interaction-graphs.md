@@ -239,6 +239,10 @@ The Swift compiler is a port of the TypeScript one. `npm run swiftui:check` keep
 
 <Clip name="swiftui-graphs-ios" caption="Native SwiftUI on an iPhone 17 Pro simulator (iOS 27.0), driven by XCTest touches: a drag that snaps and is flicked to the end, a held press, a row swiped away and a sheet pulled up and flicked down. The counter ends at 383 executor frames and 3 Swift events. Simulator recording, not a device performance measurement." />
 
+On macOS, a graph pan drops the release velocity after more than 80 ms without movement on an enabled axis. A stationary hold therefore selects the closest stop. A fresh release keeps its projection.
+
+<Clip name="swiftui-graphs-mouse-release" :width="572" caption="macOS · XCTest mouse input in the SwiftUI demo. The pointer pauses before release and the card snaps to 230 pt. A fresh fling takes it to 460 pt. Press, row dismissal and the sheet follow. Only the demo window was recorded." />
+
 <Clip name="swiftui-graphs-macos" caption="The same SwiftUI lab as a macOS app on this Mac, driven by XCTest mouse drags. The counter ends at 852 executor frames and 3 Swift events. Only the demo window is recorded." />
 
 ## Run it in NitroUI {#nitro}
