@@ -1,5 +1,5 @@
 import { GestureArbiter, registerGestureEndpoints } from '../core/gesture-relations.js'
-import { coordinateTouch, coordinatedCapture } from './gesture-coordination.js'
+import { contactId, coordinateTouch, coordinatedCapture } from './gesture-coordination.js'
 import {
   itemKeys,
   sameKeys,
@@ -645,7 +645,7 @@ export function createReorder<K extends ReorderKey>(
       return
     if (active !== undefined) cancel()
     pointer = event.pointerId
-    peer.begin(pointer)
+    peer.begin(contactId(event))
     crossLatest = crossStart = axis === 'x' ? event.clientY : event.clientX
     start = latest = last = position(event)
     moveTime = event.timeStamp

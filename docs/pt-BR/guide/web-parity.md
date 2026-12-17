@@ -47,9 +47,25 @@ scope.animate(height, 280, { type: 'gravity', velocity: -600 })
 
 `haptic()` retorna `backend: 'vibration' | 'none'` e `status: 'requested' | 'unavailable' | 'blocked' | 'disabled'`. `requested` confirma a solicitação ao navegador, não a vibração física. A [Vibration API](https://www.w3.org/TR/vibration/) oferece durações curtas de 10/20/30 ms, sem equivalência com as intensidades nativas light/medium/heavy. É necessário um documento visível e ativação prévia do usuário; movimento reduzido silencia as solicitações. Não há vibração forçada como alternativa. O feedback de press dispara uma vez por contato ou tecla aceitos; controles desabilitados/em carregamento não disparam. Na animação, o padrão é a chegada; `times` crescentes em `(0, 1]` excluem o atraso inicial. Pausar reagenda os pontos; buscar consome os pontos ultrapassados, interromper os cancela e atrasos maiores que 100 ms são descartados.
 
+Para um impacto imediato no núcleo Web, mantenha a animação independente e chame `haptic` uma vez na ação do usuário. Os estilos aceitos são `light`, `medium` e `heavy`. Um escopo suspenso ou descartado rejeita a chamada. Ativar a página ou instalar o motor depois não repete o pedido. Cancelar a animação não desfaz um pedido já enviado ao navegador. A opção `haptic` da animação, inclusive com tempos definidos, ainda exige `fullEngine`.
+
 ```ts
-const result = haptic(motion, 'light')
+import { haptic } from '@rafaelaugusto/jolt/web/haptics'
+
+function rejectTime(field: HTMLElement) {
+  scope.animate(field, { x: [0, -4, 4, 0] }, { duration: 180 })
+  return haptic(scope, 'light').status
+}
+```
+
+<Clip name="web-core-gestures" :width="840" caption="Chromium no macOS com entrada automatizada. Uma hora inválida faz o campo tremer e solicita vibração. Em seguida aparecem pinça com dois contatos, arrasto com resistência, zoom pela roda e correção da hora. A gravação em desktop não comprova vibração física." />
+
+```ts
+import { fullEngine } from '@rafaelaugusto/jolt/web/engine'
+import { press } from '@rafaelaugusto/jolt/web/press'
+
 press(scope, button, { scale: 0.96 }, { haptic: 'light' })
+fullEngine(motion)
 scope.animate(
   card,
   { x: 240 },

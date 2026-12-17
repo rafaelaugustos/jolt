@@ -61,6 +61,8 @@ O elemento recebe os eventos de ponteiro. Vincule o valor para deslocá-lo em pi
 
 ## Composição de contatos {#contacts}
 
+No núcleo Web, importe apenas `gestures` de `@rafaelaugusto/jolt/web/gestures`. O controlador mantém os contatos e as relações quando uma folha ou um arrasto instala o motor. Mantenha fixa a área de entrada e mova o filho centralizado. Ofereça zoom por botões ou teclado.
+
 Pan, pinch e rotação reconhecem juntos. Adicionar ou remover um contato refaz a referência sem saltar o centroide. Os valores podem ser observados sem renders do framework; `settleTo`, `jumpTo`, `updateBounds`, pause/play/cancel/dispose controlam a interação. Pan aceita eixo, threshold, failOffset e limites, inclusive uma função da posição atual. O toque simples espera quando existe toque duplo. O ponto focal usa coordenadas CSS da viewport. Só há frames enquanto existe input ou movimento ativo.
 
 ```ts
@@ -79,6 +81,29 @@ bind(scope, card, {
 })
 gesture.settleTo({ x: 0, y: 0, scale: 1, rotate: 0 })
 ```
+
+O zoom pela roda vem desligado e exige pinça. `wheel: true` aceita deslocamentos verticais sobre a área. `wheel: 'ctrl'` aceita apenas Ctrl+roda, inclusive a pinça do trackpad quando o navegador a envia assim. Só um evento cancelável que altera a escala é consumido. Fora da área, sobre controles excluídos ou no limite da escala, a rolagem fica com o navegador. O cursor serve de âncora nos eixos de deslocamento ativos. A sequência termina após 120 ms sem eventos e informa zero contatos físicos. Uma linha vale 16 pixels CSS e uma página equivale à altura da área.
+
+`pan.resistance` varia de 0 (limite rígido) a 1 e suaviza o excesso antes de a mola voltar ao limite. Use sem transferência para a rolagem interna. A velocidade de soltura é dada em pixels CSS por segundo. Um novo contato interrompe o retorno. Com movimento reduzido, o ajuste é imediato. Redimensionar, desativar ou cancelar encerra o gesto. Descarte o escopo para remover ouvintes e temporizadores.
+
+```ts
+import { gestures } from '@rafaelaugusto/jolt/web/gestures'
+
+const crop = gestures(scope, viewport, {
+  pan: {
+    resistance: 0.45,
+    bounds: ({ scale }) => {
+      const dx = (viewport.clientWidth * (scale - 1)) / 2
+      const dy = (viewport.clientHeight * (scale - 1)) / 2
+      return { left: -dx, right: dx, top: -dy, bottom: dy }
+    },
+  },
+  pinch: { min: 1, max: 4 },
+  wheel: 'ctrl',
+})
+```
+
+<Clip name="web-core-gestures" :width="840" caption="Chromium no macOS com entrada automatizada. Uma hora inválida faz o campo tremer e solicita vibração. Em seguida aparecem pinça com dois contatos, arrasto com resistência, zoom pela roda e correção da hora. A gravação em desktop não comprova vibração física." />
 
 <Clip name="web-gestures-gesture-chromium" :width="760" caption="Chromium no macOS: pinch/rotação com dois contatos confiáveis via CDP, continuação com um contato, pan e toque duplo. Automação de input do navegador, não hardware touch físico." />
 

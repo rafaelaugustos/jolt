@@ -1,5 +1,5 @@
 import { GestureArbiter, registerGestureEndpoints } from '../core/gesture-relations.js'
-import { coordinateTouch, coordinatedCapture } from './gesture-coordination.js'
+import { contactId, coordinateTouch, coordinatedCapture } from './gesture-coordination.js'
 import { cancelPressContact } from './press.js'
 import type { FrameScheduler, FrameTask } from './scheduler.js'
 import { finite, type WebMotionValue } from './value.js'
@@ -513,7 +513,7 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
     // A slop- or relation-gated drag samples at its later admission, not at press time.
     if (admitted) host.begin(contactTime, event)
     pointer = event.pointerId
-    peer.begin(pointer)
+    peer.begin(contactId(event))
     moved = false
     suppressUntil = 0
     samples = []
