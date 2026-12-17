@@ -1,24 +1,18 @@
 # Instalación {#install}
 
+**Jolt 0.1.0 es estable para Web y NativeScript.** npm usa `latest` por defecto. La etiqueta `next` se reserva para versiones preliminares. Para fijar esta versión en `package.json`, ejecuta
+
 ```sh
-npm install @rafaelaugusto/jolt
+npm install --save-exact @rafaelaugusto/jolt@0.1.0
 ```
 
-RC.6 incluye [movimiento continuo Web](./web-dynamic), con valores, followers y drag/snap, además de [mapeos numéricos, geometría y scroll vertical](./web-support).
-
-Esta guía cubre la **0.1.0**. La etiqueta `latest` instala la versión estable. La etiqueta `next` se reserva para versiones preliminares. Los consumidores NativeScript requieren `@nativescript/core` 8.9 o posterior. Es independiente del framework: recibe una vista o un elemento que la contiene, por lo que funciona con NativeScript-Vue, Angular, Svelte o NativeScript sin framework. Las aplicaciones NativeScript-Vue también pueden importar `@rafaelaugusto/jolt/vue` para usar [directivas y un componente de transición](./vue).
-
-Jolt incluye código auxiliar nativo en iOS y Android. Vuelve a compilar la aplicación nativa después de instalar o actualizar Jolt; una actualización de JavaScript por sí sola no puede instalar código nativo.
-
-La versión estable es **0.1.0**. Para fijar esa versión, usa `npm install @rafaelaugusto/jolt@0.1.0`. Si utilizas [adaptadores de propiedades nativas externas](./native-properties), instala también `@rafaelaugusto/jolt-native@0.1.0` y vuelve a compilar la aplicación nativa.
+Si usas RC.30, conserva los imports. Consulta [los cambios](./release-history#stable-010) y los [límites por plataforma](./not-there-yet#current-limits).
 
 ## Entradas Web {#experimental-web-candidate}
 
-Desde **0.1.0-rc.5**, el paquete incluye las entradas `/web` y `/web/vue`. Añade Vue solo para el adapter Vue DOM. La raíz y `/vue` siguen siendo entradas nativas.
+Usa `@rafaelaugusto/jolt/web` para elementos HTML. Una aplicación Web sin framework solo necesita Jolt. Para la [integración de Vue con el DOM](./web-vue), usa `@rafaelaugusto/jolt/web/vue` e instala Vue 3.5 o una versión posterior de la serie 3.x si hace falta.
 
 ```sh
-npm install @rafaelaugusto/jolt@0.1.0
-# Solo para el adapter Vue DOM opcional:
 npm install vue@^3.5.0
 ```
 
@@ -26,11 +20,30 @@ npm install vue@^3.5.0
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
 
 // Importar es seguro en SSR. Crea el contexto después del montaje en el navegador.
-const motion = createWebRuntime(document)
-const animation = motion.animate(card, { x: 120, opacity: 1 }, 'snappy')
-await animation.finished
-motion.dispose() // libera al terminar la aplicación o desmontar el componente
+const card = document.querySelector<HTMLElement>('.card')
+if (card) {
+  const motion = createWebRuntime(document)
+  try {
+    await motion.animate(card, { x: 120, opacity: 1 }, 'snappy').finished
+  } finally {
+    motion.dispose()
+  }
+}
 ```
+
+## NativeScript {#nativescript}
+
+Para vistas nativas, importa `@rafaelaugusto/jolt` con `@nativescript/core` 8.9 o posterior. [NativeScript-Vue](./vue) usa `@rafaelaugusto/jolt/vue`. Vuelve a compilar la aplicación de iOS o Android al instalar o actualizar para incluir los componentes nativos en el binario.
+
+Si usas [adaptadores de propiedades nativas externas](./native-properties), instala ambos paquetes en la misma versión antes de recompilar.
+
+```sh
+npm install --save-exact @rafaelaugusto/jolt@0.1.0 @rafaelaugusto/jolt-native@0.1.0
+```
+
+## SwiftUI y NitroUI {#swiftui-nitroui}
+
+Para [SwiftUI (Beta)](./swiftui) independiente, selecciona `JoltSwiftUI` en la versión `0.1.0` en Swift Package Manager. [NitroUI (Beta)](./nitro) tiene su propia distribución y versión.
 
 ## Puntos de entrada {#entries}
 
@@ -206,7 +219,7 @@ ns run ios         # or: ns run android
 
 ## Compatibilidad de versiones de frameworks {#framework-versions}
 
-**Incluido en RC.17.** Los peers opcionales admiten Solid `^1.9.18 || ^2.0.0` y Svelte `^4.2.20 || ^5.0.0`. Son rangos de instalación: un framework sin usar no debe impedir instalar Jolt para una aplicación NativeScript imperativa. El soporte de bindings se distingue abajo.
+Las dependencias opcionales admiten Solid `^1.9.18 || ^2.0.0` y Svelte `^4.2.20 || ^5.0.0`. Elige la integración según las combinaciones probadas a continuación.
 
 | Consumidor                            | Combinación probada                                                                                                | Entrada compatible                                                                    |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
@@ -219,5 +232,3 @@ ns run ios         # or: ns run android
 Solid 2 cambia el contrato de efectos. `/solid` y `/web/solid` rechazan ese runtime antes de crear recursos, indicando la API imperativa nativa o Web. Esta corrección no porta los bindings Solid. Svelte Native 1.0.32 fija Core 8.9.9; la compatibilidad con Core 9 pertenece al renderer, separada de los peers de Jolt.
 
 Las fixtures empaquetadas usan resolución npm normal, verifican los tipos imperativos y generan bundles de producción iOS/Android sin bindings Jolt no utilizados. No establecen aceptación de runtime de los nuevos renderers. Las grabaciones existentes conservan sus versiones y plataformas originales. Consulta el [informe del paquete](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/native-peers.md).
-
-Las aplicaciones que permanecen en RC.16 mantienen sus overrides puntuales existentes. RC.17 incluye la corrección. En Mavis, la aplicación raíz posee los overrides `solid-js` y `svelte` dentro de `@rafaelaugusto/jolt`; elimina solo esos mapeos tras actualizar a una versión verificada que incluya [#517](https://github.com/rafaelaugustos/jolt/issues/517). El override separado de Svelte Native/Core no se resuelve aquí. Un override no valida bindings incompatibles; las fixtures no usan `--force` ni `--legacy-peer-deps`.

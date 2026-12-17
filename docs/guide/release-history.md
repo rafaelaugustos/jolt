@@ -1,14 +1,18 @@
 # Release history
 
-## 0.1.0 — Stable releases {#stable-010}
+## 0.1.0 — First stable release {#stable-010}
+
+17 December 2026 · [GitHub](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0)
 
 Jolt 0.1.0 starts the stable line for Web and NativeScript. Patches within 0.1.x preserve public APIs and document deprecations. Breaking changes require a new minor version and a migration guide. SwiftUI, NitroUI and entries marked Beta keep their own maturity levels.
 
 All [sheet entries](./web-native-scrolling#entries) can run on the Web core. A group of animations shares matching curves. Removing a target releases its playback, geometry leases and bindings. The [compiler](./compile) reuses static plans, handles immediate haptic requests alongside eligible animations and can report dynamic calls. Use [inspect](./web-interactions#inspect) for a one-time count.
 
+Compared with RC.30, the npm archive shrank from 2,475,497 to 1,529,007 bytes. The automatic sheet entry went from 57,197 to 32,852 bytes gzip. A single dynamic animation grew by 643 bytes gzip with the new cleanup logic. [Measurements](https://github.com/rafaelaugustos/jolt/blob/v0.1.0/benchmarks/results/2026-12-17-stability.md)
+
 Keep the RC.30 imports. Pin the matching npm packages, rebuild native apps and use the matching Swift package. The npm archive omits source maps and the Web and compiler TypeScript sources. Public declarations and NativeScript sources remain. For source debugging, check out the corresponding tag and build with source maps enabled.
 
-[Web performance lab](./performance-lab) · [0.1.0](./not-there-yet#stable-010)
+[Installation](./install) · [Platform limits](./not-there-yet#current-limits) · [Web performance lab](./performance-lab)
 
 ## 0.1.0-rc.30 — Smaller Web interactions and two-stage sheet dismissal {#rc-30}
 

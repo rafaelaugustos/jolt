@@ -1,26 +1,12 @@
 # Web 有限动画运行时
 
-RC.15（测试版）：新增功能和平台限制请见[组合值、原生滚动、退场与按键列表](./values-scroll-lists)。
+从 `@rafaelaugusto/jolt/web` 导入 `createWebRuntime`，在挂载后为每个文档创建一个运行时。将运行时或作用域传给所需的功能函数，并在所有者卸载时调用 `dispose()`。[安装](./install#experimental-web-candidate)时无需框架。
 
-Web 对应 API：[粒子、表面与图像](./web-surfaces)。自 RC.10 起可用。
-
-**自 RC.10 起提供 Web 支持：**这些效果也可通过 [`/web`](./web-effects) 的运行时和作用域方法使用，已包含在 RC.10 中。
-
-自 RC.9 起可用：[手势、图片缩放、协调滚动、刷新与排序](./web-gestures)。
-
-自 RC.8 起： [Vue/Nuxt 挂载、身份列表入场与 LTR/RTL 横向滚动](./web-collections)。
-
-**RC.7 同时提供：**[作用域、指针/视口与 Vue 持续配置](./web-lifecycle)，以及[浮层几何、共享元素、完整示例与诊断](./web-interactions)。Mavis 集成另行推进。
-
-**自 RC.7 起：**[颜色、边框、连续绘制、真实尺寸、FLIP 与可定位场景](./web-visual)扩展此运行时。完整对等由 [#236](https://github.com/rafaelaugustos/jolt/issues/236) 跟踪。
-
-自 **0.1.0-rc.5** 起，`@rafaelaugusto/jolt/web` 入口使用 Jolt 的可移植编译器和 WAAPI 直接操作 HTML 元素，不依赖 Vue、React 或 NativeScript。参见[安装](./install#experimental-web-candidate)。Mavis 已完成初始 press/reveal 迁移及共享应用示例；新的 Web 功能仍在 [Mavis](https://github.com/getcortexlabs/mavis-ui/issues/191) 中逐步集成。
-
-RC.6 包含[Web 连续动画](./web-dynamic)：数值、跟随弹簧及拖动/吸附，以及[数值映射、几何刷新和垂直滚动](./web-support)。
+单个过渡可使用 `motion.animate()`。[数值](./web-dynamic)、[手势](./web-gestures)、[滚动联动](./web-support)和[底部面板](./web-native-scrolling#entries)各有独立入口。三种面板入口都可在核心上运行。可用 [`inspect(motion)`](./web-interactions#inspect) 查看当前后端。
 
 指针和键盘输入现由 [Web 按压反馈](./web-press)提供；以下录制仍作为有限运行时参考。
 
-<Clip name="web-runtime-chromium" :width="720" caption="macOS arm64 上的 Chromium 156，真实浏览器播放与点击，保持原速：位移与透明度、局部中断、应用缩放与按压贡献、反向重复、暂停、seek、恢复和减少动态效果。按钮用于验证贡献组合；完整的指针/键盘按压识别属于 #283。" />
+<Clip name="web-runtime-chromium" :width="720" caption="macOS arm64 上的 Chromium 156，真实浏览器播放与点击，保持原速：位移与透明度、局部中断、应用缩放与按压贡献、反向重复、暂停、seek、恢复和减少动态效果。按钮用于验证贡献组合。" />
 
 ## 支持的动画 {#supported-motion}
 
@@ -97,9 +83,11 @@ fullEngine(motion)
 motion.animate(card, { scale: 0.96 }, { layer: 'press', duration: 120 })
 ```
 
-使用需要引擎的入口的页面会同时包含两者：核心在引擎之上增加约 7 KB gzip。`fullEngine()` 还会安装数值播放，因此 `@rafaelaugusto/jolt/web/engine` 打包后为 33.1 KB，此前为 31.6 KB。
+单独测量时，`@rafaelaugusto/jolt/web/engine` 入口经 gzip 压缩后为 33,889 字节。打包工具可与核心共享模块，请在同一应用中同时测量首屏和延迟加载的代码块。
 
-### 升级 {#upgrading}
+## 迁移旧版方法调用 {#upgrading}
+
+从 RC.30 升级可保留原有导入。以下更改适用于仍将功能作为运行时方法调用的旧代码。
 
 把每个方法调用改为对应函数：`motion.reorder(list, options)` 改为 `reorder(motion, list, options)`，`scope.drag(card)` 改为 `drag(scope, card)`。框架适配器保留 `animate`、`press` 及其指令。Vue 的 `useWebMotion()` 助手去掉了 `press`、`animateSize` 和 `animateLayout`；改为把 `motion.scope()` 传给这些函数：`press(motion.scope(), el, { scale: 0.96 })`。
 

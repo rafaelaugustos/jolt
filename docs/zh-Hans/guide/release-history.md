@@ -1,14 +1,18 @@
 # 版本历史
 
-## 0.1.0 — 稳定版本 {#stable-010}
+## 0.1.0 — 首个稳定版 {#stable-010}
+
+2026 年 12 月 17 日 · [GitHub](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0)
 
 Jolt 0.1.0 是 Web 和 NativeScript 的首个稳定版本。0.1.x 补丁保持公共 API 兼容，并记录弃用信息。不兼容的更改需要提升次版本号并提供迁移指南。SwiftUI、NitroUI 和带有 Beta 标记的入口仍保持各自的成熟度。
 
 所有[面板入口](./web-native-scrolling#entries)都能在 Web 核心上运行。成组动画共享相同的曲线。移除元素后会释放播放、几何观察和绑定。[编译器](./compile)会复用静态方案，支持与合格动画一起编译即时触觉请求，并可报告动态调用。使用 [inspect](./web-interactions#inspect) 获取即时计数。
 
+相比 RC.30，npm 压缩包从 2,475,497 字节缩至 1,529,007 字节。自动选择模式的底部面板入口经 gzip 压缩后从 57,197 字节缩至 32,852 字节。新增的清理逻辑使单个动态动画示例增加了 643 字节（gzip）。 [测量结果](https://github.com/rafaelaugustos/jolt/blob/v0.1.0/benchmarks/results/2026-12-17-stability.md)
+
 保留 RC.30 的导入方式，固定对应的 npm 包版本，重新构建原生应用并使用相同版本的 Swift 包。npm 包移除了源映射以及 Web 和编译器的 TypeScript 源码，保留公共类型声明和 NativeScript 源码。调试源码时请检出对应标签，启用源映射后重新构建。
 
-[Web 性能实验室](./performance-lab) · [0.1.0](./not-there-yet#stable-010)
+[安装](./install) · [平台限制](./not-there-yet#current-limits) · [Web 性能实验室](./performance-lab)
 
 ## 0.1.0-rc.30 — 更轻量的 Web 交互与分步关闭底部面板 {#rc-30}
 

@@ -1,6 +1,6 @@
 # Web framework adapters
 
-Available in **0.1.0-rc.13 (Beta)**: React DOM, Angular, Svelte and Solid adapters over the existing Web runtime. Install the matching npm version; native framework entries retain their existing meaning.
+**Beta.** The React DOM, Angular, Svelte and Solid adapters use the [Web runtime](./web-runtime). Install [Jolt](./install) and the framework you use. Choose the `/web/` entry for the browser.
 
 Package peer ranges describe installation, not every binding/runtime pair. See [framework version compatibility](./install#framework-versions) for Solid 2 imperative consumers, Svelte 4 native actions, supported bindings and temporary override ownership.
 

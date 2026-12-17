@@ -1,24 +1,18 @@
 # Instalação
 
+**O Jolt 0.1.0 é estável para Web e NativeScript.** O npm usa `latest` por padrão. A tag `next` fica reservada para pré-lançamentos. Para fixar esta versão no `package.json`, execute
+
 ```sh
-npm install @rafaelaugusto/jolt
+npm install --save-exact @rafaelaugusto/jolt@0.1.0
 ```
 
-A RC.6 inclui [movimento contínuo na Web](./web-dynamic), com valores, followers e drag/snap, além de [mapeamentos numéricos, atualização de geometria e scroll vertical](./web-support).
-
-Este guia cobre a **0.1.0**. A tag `latest` instala a versão estável. A tag `next` fica reservada para pré-lançamentos. Consumidores NativeScript exigem `@nativescript/core` 8.9 ou mais novo. Não depende de framework: recebe uma view, ou um elemento que contém uma, então funciona com NativeScript-Vue, Angular, Svelte ou NativeScript puro. Apps NativeScript-Vue também podem importar `@rafaelaugusto/jolt/vue` para [diretivas e um componente de transição](./vue).
-
-O Jolt inclui helpers nativos no iOS e no Android. Recompile o app nativo após instalar ou atualizar o Jolt; uma atualização só de JavaScript não instala código nativo.
-
-A versão estável é **0.1.0**. Para fixá-la, use `npm install @rafaelaugusto/jolt@0.1.0`. Para [adaptadores de propriedades nativas externas](./native-properties), instale também `@rafaelaugusto/jolt-native@0.1.0` e recompile o aplicativo nativo.
+Se você usa a RC.30, mantenha os imports. Confira [o que mudou](./release-history#stable-010) e os [limites por plataforma](./not-there-yet#current-limits).
 
 ## Entradas Web {#experimental-web-candidate}
 
-A partir da **0.1.0-rc.5**, o pacote inclui as entradas `/web` e `/web/vue`. Adicione Vue somente ao usar o adapter Vue DOM. O import raiz e `/vue` continuam sendo entradas nativas.
+Use `@rafaelaugusto/jolt/web` para elementos HTML. Uma aplicação Web sem framework precisa apenas do Jolt. Para a [integração com Vue no DOM](./web-vue), use `@rafaelaugusto/jolt/web/vue` e instale o Vue 3.5 ou superior da série 3.x se necessário.
 
 ```sh
-npm install @rafaelaugusto/jolt@0.1.0
-# Somente para o adapter Vue DOM opcional:
 npm install vue@^3.5.0
 ```
 
@@ -26,11 +20,30 @@ npm install vue@^3.5.0
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
 
 // O import é seguro em SSR. Crie o contexto após a montagem no navegador.
-const motion = createWebRuntime(document)
-const animation = motion.animate(card, { x: 120, opacity: 1 }, 'snappy')
-await animation.finished
-motion.dispose() // libere ao encerrar a aplicação ou desmontar o componente
+const card = document.querySelector<HTMLElement>('.card')
+if (card) {
+  const motion = createWebRuntime(document)
+  try {
+    await motion.animate(card, { x: 120, opacity: 1 }, 'snappy').finished
+  } finally {
+    motion.dispose()
+  }
+}
 ```
+
+## NativeScript {#nativescript}
+
+Para views nativas, importe `@rafaelaugusto/jolt` com `@nativescript/core` 8.9 ou superior. O [NativeScript-Vue](./vue) usa `@rafaelaugusto/jolt/vue`. Recompile o app iOS ou Android depois de instalar ou atualizar para incluir os recursos nativos no binário.
+
+Se usar os [adaptadores de propriedades nativas externas](./native-properties), instale os dois pacotes na mesma versão antes de recompilar.
+
+```sh
+npm install --save-exact @rafaelaugusto/jolt@0.1.0 @rafaelaugusto/jolt-native@0.1.0
+```
+
+## SwiftUI e NitroUI {#swiftui-nitroui}
+
+Para usar [SwiftUI (Beta)](./swiftui) de forma independente, selecione `JoltSwiftUI` na versão `0.1.0` no Swift Package Manager. O [NitroUI (Beta)](./nitro) tem distribuição e versão próprias.
 
 ## Pontos de entrada {#entries}
 
@@ -206,7 +219,7 @@ ns run ios         # ou: ns run android
 
 ## Compatibilidade de versões dos frameworks {#framework-versions}
 
-**Incluído na RC.17.** Os peers opcionais do pacote agora aceitam Solid `^1.9.18 || ^2.0.0` e Svelte `^4.2.20 || ^5.0.0`. São ranges de instalação: um framework não usado não deve impedir um app NativeScript imperativo de instalar Jolt. Escolha os imports conforme o suporte abaixo.
+As dependências opcionais aceitam Solid `^1.9.18 || ^2.0.0` e Svelte `^4.2.20 || ^5.0.0`. Escolha a integração conforme as combinações testadas abaixo.
 
 | Consumidor                            | Combinação testada                                                                                                 | Entrada suportada                                                                    |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
@@ -219,5 +232,3 @@ ns run ios         # ou: ns run android
 O Solid 2 mudou o contrato dos efeitos. `/solid` e `/web/solid` rejeitam esse runtime antes de criar recursos dos bindings, indicando a API imperativa nativa ou Web. Esta correção de instalação não porta os bindings Solid. O Svelte Native 1.0.32 fixa Core 8.9.9; sua compatibilidade com Core 9 pertence ao renderer e é independente dos peers do Jolt.
 
 As fixtures empacotadas usam resolução npm normal, verificam os tipos imperativos e geram bundles de produção iOS/Android sem carregar bindings Jolt não usados. Isso não estabelece aceite de runtime dos novos renderers. As gravações existentes mantêm suas versões e plataformas originais. Consulte o [relatório de aceite do pacote](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/native-peers.md).
-
-Apps que permanecem na RC.16 mantêm seus overrides pontuais existentes. A RC.17 inclui a correção. No Mavis, o app raiz é responsável pelos overrides `solid-js` e `svelte` dentro de `@rafaelaugusto/jolt`; remova apenas esses mapeamentos após atualizar para uma versão verificada que contenha [#517](https://github.com/rafaelaugustos/jolt/issues/517). O override separado de Svelte Native/Core não é resolvido por esta mudança. Um override não valida bindings incompatíveis; as fixtures não usam `--force` nem `--legacy-peer-deps`.

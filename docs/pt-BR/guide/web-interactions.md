@@ -1,6 +1,6 @@
 # Overlays e movimento compartilhado na Web
 
-**Disponível desde a 0.1.0-rc.7**, entregue pelas #320–#323. O [guia de escopos e input](./web-lifecycle) cobre #314–#317. A adoção no Mavis é uma integração separada.
+Use um [escopo](./web-lifecycle#scopes) para gerenciar uma sobreposição ou um elemento compartilhado. Para consultar as animações ativas, os gestos e os quadros pendentes, chame [`inspect(motion)`](#inspect).
 
 ## Fronteira da geometria renderizada {#overlays}
 

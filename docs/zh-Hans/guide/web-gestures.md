@@ -1,8 +1,6 @@
 # Web 手势、缩放与滚动
 
-已包含在 **0.1.0-rc.16** 中。手势/速度与 SwiftUI 扩展见[动效约定](./motion-contracts)；连续交接、CollectionView 与水平/RTL 排序见[集合与滚动](./collections-scroll)。
-
-这些功能自 **0.1.0-rc.9** 起可用，由 #340–#345 跟踪。六项功能共享文档运行时和资源作用域。Web 导入图不依赖 NativeScript 或框架。下方原生视频是保留的行为参考，不是此 Web 实现的录像。
+从 `@rafaelaugusto/jolt/web/gestures` 导入 `drag` 和 `gestures`。单轴交互可选 [`dragValue`](#drag)，组合触点使用 [`gestures`](#contacts)。滚动与排序见[集合与滚动](./collections-scroll)。原生录像展示对应平台的实现。
 
 在挂载后创建运行时。坐标使用 CSS 像素，旋转使用度，速度使用单位/秒。输入表面保持无 transform，动画应用到子元素；现有渲染坐标与 top-layer 边界仍适用。应用负责标记、语义、数据和导航。
 

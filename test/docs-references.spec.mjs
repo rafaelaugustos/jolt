@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
 import {
@@ -112,3 +113,27 @@ it('requires the install table and the API page to list every entry', () => {
 it('passes on the guides of this repository in every language', () => {
   expect(checkDocs(fileURLToPath(new URL('../', import.meta.url)))).toEqual([])
 })
+
+// The entry list alone cannot catch a missing export in one translation.
+// Reuse the runtime inventory verified by parity:check, including default exports.
+const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
+const { inventory } = JSON.parse(read('benchmarks/capability-matrix.json'))
+
+it.each(['', 'pt-BR/', 'es/', 'zh-Hans/'])(
+  'documents the runtime exports under their own imports in docs/%sguide/api.md',
+  (locale) => {
+    const page = read(`docs/${locale}guide/api.md`)
+    const entries = page.split('{#entries}')[1].split('\n## ')[0]
+    const rows = entries.split(/^- /m)
+    const missing = []
+    for (const { entry, exports } of inventory.modules) {
+      const specifier = '@rafaelaugusto/jolt' + entry.slice(1)
+      const row = rows.find((text) => text.includes('`' + specifier + '`')) ?? ''
+      const names = new Set([...row.matchAll(/`(\w+)`/g)].map((match) => match[1]))
+      for (const name of exports) {
+        if (!names.has(name)) missing.push(specifier + ' → ' + name)
+      }
+    }
+    expect(missing).toEqual([])
+  },
+)

@@ -1,16 +1,6 @@
 # API {#api}
 
-RC.15（测试版）：新增功能和平台限制请见[组合值、原生滚动、退场与按键列表](./values-scroll-lists)。
-
-RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、可选音频提示、检查器以及 Web 路径、3D 和阴影契约。
-
-- [**Web 重力、触感、传感器、玻璃与图库返回**](./web-parity) — 自 RC.10 起可用。
-
-[**Web 键盘、面板、导航、物理与图标（自 RC.10 起可用）。**](./web-platforms)
-
-**自 RC.10 起提供 Web 支持：**这些效果也可通过 [`/web`](./web-effects) 的运行时和作用域方法使用，已包含在 RC.10 中。
-
-- [**drag / gestures / zoomable / scrollHeader / reorder (Web)**](./web-gestures) — Web 手势、缩放、滚动/刷新与交互排序 — 自 RC.9 起可用。
+请为目标平台选择对应入口。Web 应用应从[功能入口](./web-runtime#feature-entries)导入函数并传入运行时或作用域。使用 [`inspect`](./web-interactions#inspect) 查看当前状态，使用[构建报告](./compile#build-report)了解哪些调用已编译。
 
 - [**createMotionInspector**](./motion-inspector) — 可选的开发检查、本地批次、所有权、绑定图和可重复的弹簧调整。
 
@@ -18,13 +8,24 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 
 软件包的所有公开入口及其运行时导出。平台与 peer 依赖见[安装表格](./install#entries)。
 
-- `@rafaelaugusto/jolt` — 本页列出的函数，除非另行注明入口。
-- [`@rafaelaugusto/jolt/vue`](./vue) — `JoltTransition`、`JoltTransitionGroup`、`install`、`transitionHooks`、`useBinding`、`useKeyboard`、`useMotionScope`、`useMotionValue`、`useReducedMotion`、`useScrollValue`、`useShape`、`vAnimate`、`vGradient`、`vPress`。
+- [`@rafaelaugusto/jolt`](./animating) — NativeScript
+  - 动画 — `animate`、`createPreset`、`cubicBezier`、`decay`、`definePreset`、`origamiSpring`、`playbackProgress`、`presets`、`seekableTimeline`、`sequence`、`set`、`springs`、`stop`、`timeline`、`toView`、`withTimelineCues`。
+  - 数值与生命周期 — `bind`、`configure`、`motionBehaviors`、`motionScope`、`motionStates`、`motionValue`、`onReducedMotion`、`reducedMotion`、`renderActivity`、`springValue`。
+  - 布局与滚动 — `ScrollHeaderSurface`、`animateItems`、`animateLayout`、`animateSize`、`collectionViewListAdapter`、`currentKeyboard`、`followKeyboard`、`listChanges`、`listTransferOptions`、`listTransferScroll`、`onKeyboard`、`scrollHeader`、`scrollLinked`、`scrollValue`、`viewportEnter`。
+  - 输入与手势 — `drag`、`dropZones`、`gestureRelations`、`haptic`、`interactionSurface`、`nativeGestureRecognizer`、`pointerFollow`、`press`、`zoomable`。
+  - 绘制与效果 — `animateText`、`conceal`、`confetti`、`gradient`、`gradientText`、`imageEffect`、`liquid`、`loader`、`particles`、`reveal`、`rollTo`、`shimmer`、`symbolEffect`。
+- [`@rafaelaugusto/jolt/vue`](./vue) — Vue 插件 (`default`) · `JoltTransition`、`JoltTransitionGroup`、`install`、`transitionHooks`、`useBinding`、`useKeyboard`、`useMotionScope`、`useMotionValue`、`useReducedMotion`、`useScrollValue`、`useShape`、`vAnimate`、`vGradient`、`vPress`。
 - [`@rafaelaugusto/jolt/engine`](./install#full-engine) — `fullEngine`。
 - [`@rafaelaugusto/jolt/gestures`](./gestures) — `GestureSurface`、`gestureRelations`、`gestures`、`scrollHandoff`。
-- [`@rafaelaugusto/jolt/interaction`](./interaction-graphs) — `interaction`。
-- [`@rafaelaugusto/jolt/appkit`](./native-properties#desktop-motion) — `appKitMotion`。
-- [`@rafaelaugusto/jolt/windows`](./native-properties#desktop-motion) — `windowsMotion`。
+- [`@rafaelaugusto/jolt/interaction`](./interaction-graphs) — `interaction`、`packedInteraction`。
+- [`@rafaelaugusto/jolt/appkit`](./native-properties#desktop-motion) — 实验性桌面 API
+  - 动画 — `appKitMotion`、`configure`、`createPreset`、`seekableTimeline`、`sequence`、`stagger`、`withTimelineCues`。
+  - 数值与生命周期 — `bind`、`motionBehaviors`、`motionScope`、`motionStates`、`motionValue`、`onReducedMotion`、`presence`、`propertyGroup`、`reducedMotion`、`registerNativeProperty`、`springValue`。
+  - 布局与滚动 — `animateLayout`、`animateSize`、`bottomSheet`、`collectionChanges`、`interactiveNavigation`、`layoutFrame`、`reorder`、`scrollHeader`、`scrollLinked`、`scrollSource`、`scrollValue`、`sharedElement`、`tableChanges`、`viewportEnter`。
+  - 输入与手势 — `drag`、`dropZones`、`haptic`、`interactionSurface`、`pan`、`pinch`、`pointerFollow`、`pointerSource`、`press`、`rotate`。
+  - 绘制与效果 — `animateText`、`blur`、`conceal`、`confetti`、`drawBatch`、`gradient`、`gradientText`、`imageEffect`、`liquid`、`loader`、`particles`、`reveal`、`rollTo`、`shape`、`shimmer`。
+  - MapKit / SceneKit — `mapKitCamera`、`mapKitCoordinate`、`sceneKitFieldOfView`、`sceneKitLightColor`、`sceneKitLightIntensity`、`sceneKitMaterialDiffuse`、`sceneKitMaterialEmission`、`sceneKitMaterialTransparency`、`sceneKitPose`。
+- [`@rafaelaugusto/jolt/windows`](./native-properties#desktop-motion) — 实验性桌面 API · `animateLayout`、`layoutFrame`、`pointerFollow`、`pointerSource`、`scrollLinked`、`scrollSource`、`scrollValue`、`sequence`、`stagger`、`viewportEnter`、`windowsMotion`。
 - [`@rafaelaugusto/jolt/native`](./native-properties) — `checkNativeProperty`、`mapKitCamera`、`mapKitCoordinate`、`mapLibreCamera`、`mapLibreCoordinate`、`propertyGroup`、`registerNativeProperty`、`sceneKitEnvironmentIntensity`、`sceneKitFieldOfView`、`sceneKitLightColor`、`sceneKitLightIntensity`、`sceneKitMaterialDiffuse`、`sceneKitMaterialEmission`、`sceneKitMaterialTransparency`、`sceneKitPose`、`sceneKitUniform`。
 - [`@rafaelaugusto/jolt/bottom-sheet`](./bottom-sheet) — `GestureSurface`、`bottomSheet`。
 - [`@rafaelaugusto/jolt/reorder`](./reorder) — `ReorderHandle`、`ReorderSurface`、`collectionViewReorderAdapter`、`coreListAdapter`、`realizedRowsAdapter`、`reorder`。
@@ -50,7 +51,7 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 - [`@rafaelaugusto/jolt/web/gesture-sheet`](./web-native-scrolling#entries) — `bottomSheet`，仅指针手势。
 - [`@rafaelaugusto/jolt/web/value-drag`](./web-gestures) — `dragValue`。
 - [`@rafaelaugusto/jolt/web/gestures`](./web-gestures) — `drag`、`dropZones`、`gestures`、`pointerFollow`。
-- [`@rafaelaugusto/jolt/web/interaction`](./interaction-graphs#web) — `interaction`。
+- [`@rafaelaugusto/jolt/web/interaction`](./interaction-graphs#web) — `interaction`、`packedInteraction`。
 - [`@rafaelaugusto/jolt/web/glass`](./web-parity) — `glass`。
 - [`@rafaelaugusto/jolt/web/haptics`](./web-parity) — `haptic`。
 - [`@rafaelaugusto/jolt/web/interactive-navigation`](./web-platforms) — `interactiveModal`、`interactiveNavigation`。
@@ -84,9 +85,14 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 - [`@rafaelaugusto/jolt/web/audio`](./interaction-depth) — `audioCue`。
 - [`@rafaelaugusto/jolt/vite`](./compile) — Vite 插件 `jolt`。
 - [`@rafaelaugusto/jolt/webpack`](./compile) — `JoltWebpackPlugin`。
-- [`@rafaelaugusto/jolt/compiler`](./compile) — `planWebMotion`、`entranceCss`、`inViewCss`、`interactionCss`、`compileVueMotion`、`compileCallSites`、`nativeCurveTables`、`curveTableModule`、`jolt`、`JoltWebpackPlugin`。
+- [`@rafaelaugusto/jolt/compiler`](./compile) — 构建工具
+  - Vite / webpack — `jolt`、`JoltWebpackPlugin`。
+  - Web — `planElement`、`planWebMotion`、`defaultViewRange`、`entranceCss`、`inViewCss`、`interactionCss`。
+  - 框架 — `compileAngularMotion`、`compileReactMotion`、`compileSolidMotion`、`compileSvelteMotion`、`compileVueMotion`。
+  - 源码分析 — `compileCallSites`、`compileGraphs`、`compileModule`、`parseLiteral`、`sourceFiles`、`staticCallsIn`。
+  - NativeScript — `nativeCurveTables`、`curveTableModule`、`curveTablesFor`。
 - [`@rafaelaugusto/jolt/compiled`](./compile) — `registerCurveTables`、`curveTableUse`、`forgetCurveTables`。
-- [`@rafaelaugusto/jolt/web/compiled`](./compile) — `play`、`compiledRuntime`、`inViewFallback`。
+- [`@rafaelaugusto/jolt/web/compiled`](./compile) — 编译器输出 · `compiledHaptic`、`compiledRuntime`、`inViewFallback`、`play`、`scrollLinked`、`sequence`。
 - [`@rafaelaugusto/jolt/web/inspector`](./portable-tools) — `createMotionInspector`、`inspectorPlot`、`inspectorSpring`、`springCode`。
 - [`@rafaelaugusto/jolt/web/testing`](./portable-tools) — `parseTrace`、`recordInteraction`、`replayInteraction`、`replayPlot`、`replaySensor`、`traceRandom`。
 - [`@rafaelaugusto/jolt/web/react`](./web-frameworks) — `useAnimate`、`useHover`、`useInView`、`useMotion`、`usePresence`、`usePress`。

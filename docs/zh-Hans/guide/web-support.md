@@ -1,10 +1,6 @@
 # Web 映射、几何与滚动 {#web-support}
 
-自 RC.8 起可用：[Vue/Nuxt 挂载、身份列表入场与 LTR/RTL 横向滚动](./web-collections)。
-
-**自 RC.7 起：**[颜色、边框、连续绘制、真实尺寸、FLIP 与可定位场景](./web-visual)扩展此运行时。完整对等由 [#236](https://github.com/rafaelaugustos/jolt/issues/236) 跟踪。
-
-自 **0.1.0-rc.6** 起，`@rafaelaugusto/jolt/web` 包含数值映射、几何刷新及垂直滚动（#302–#304）。原生与框架适配器合同不变；Mavis 集成另行推进。
+使用 `.to()` 将值映射到一个区间。调整尺寸后，通过运行时[刷新几何信息](#geometry)。滚动输入使用 `@rafaelaugusto/jolt/web/scroll` 的 `scrollValue` 和 `scrollLinked`。LTR 和 RTL 布局请参阅[横向滚动](./web-collections)。
 
 <Clip name="web-support-chromium" caption="桌面 Chromium，英文界面、原速：真实滑块、键盘、按压及滚轮演示数值映射、改变标签大小而不重启动画、反向滚动与清理。这不是物理设备或合成器性能测量。" />
 

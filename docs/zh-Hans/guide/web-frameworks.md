@@ -1,6 +1,6 @@
 # Web 框架适配器
 
-**0.1.0-rc.13（测试版）**提供基于现有 Web 运行时的 React DOM、Angular、Svelte 和 Solid 适配器。安装对应 npm 版本；原生框架入口保持原有含义。
+**测试版。** React DOM、Angular、Svelte 和 Solid 适配器使用 [Web 运行时](./web-runtime)。请安装 [Jolt](./install) 和所选框架，浏览器中使用 `/web/` 下的入口。
 
 Peer 范围描述安装兼容性，不代表所有绑定/runtime 组合。参见[框架版本兼容性](./install#framework-versions)，了解 Solid 2 命令式消费者、Svelte 4 原生 actions、支持的绑定及临时 overrides 的责任。
 

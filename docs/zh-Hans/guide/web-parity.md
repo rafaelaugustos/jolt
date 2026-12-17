@@ -1,6 +1,6 @@
 # Web 重力、触觉、传感器、玻璃与图库
 
-`0.1.0-rc.12.1` 中的[跨平台组合](./portable-composition)提供可行的 Web 对应能力，共用定义和生命周期。实体设备浏览器的传感器验证仍在 #385 中跟踪。
+[跨平台 API](./portable-composition) 共享定义和生命周期规则。[传感器测试](./portable-composition#sensors)使用 Chrome 和 Android 虚拟传感器，尚未验证真机上的精度和能耗。
 
 RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、可选音频提示、检查器以及 Web 路径、3D 和阴影契约。
 

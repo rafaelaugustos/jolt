@@ -64,7 +64,7 @@ animate(
 
 ## Reprodução, sequências e parada
 
-O retorno é o [`PlaybackAnimation`](./playback) habitual. Pause, escolha o progresso, continue ou pare. Paths também funcionam em [`sequence()`](./sequences), [presets personalizados](./presets#custom-presets), [`scrollLinked()`](./scroll-linked) e `press()`.
+O retorno é o [`PlaybackAnimation`](./playback) habitual. Pause, escolha o progresso, continue ou pare. Paths também funcionam em [`sequence()`](./sequences), [presets personalizados](./presets#presets-personalizados), [`scrollLinked()`](./scroll-linked) e `press()`.
 
 ```ts
 const flight = animate(plane, { path: route, orient: true }, { duration: 2000 })

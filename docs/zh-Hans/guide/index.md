@@ -2,6 +2,10 @@
 
 Jolt 为 [NativeScript](https://nativescript.org) 应用和 Web 带来动效：预设、弹簧、关键帧、交错动画和手势，分别提供面向原生视图和 HTML 元素的 API。
 
+Jolt 0.1.0 是 Web 和 NativeScript 的首个稳定版本。0.1.x 补丁保持公共 API 兼容，并记录弃用信息。不兼容的更改需要提升次版本号并提供迁移指南。SwiftUI、NitroUI 和带有 Beta 标记的入口仍保持各自的成熟度。
+
+[安装](./install) · [版本说明和迁移](./release-history#stable-010) · [Web 性能实验室](./performance-lab)
+
 ## NativeScript
 
 通过包的主入口，为 iOS 和 Android 原生视图添加动画：
@@ -66,10 +70,6 @@ NativeScript 的 `view.animate()` 涵盖了基础知识并就此止步：每个�
 1. [安装 Jolt](./install)，并选择适合目标平台的入口。
 2. **NativeScript：**阅读[动画](./animating)，然后选择[过渡](./transitions)或[预设](./presets)。
 3. **Web：**从 [Web 运行时](./web-runtime)或 [Vue DOM 适配器](./web-vue)开始。
-
-Jolt 0.1.0 是 Web 和 NativeScript 的首个稳定版本。0.1.x 补丁保持公共 API 兼容，并记录弃用信息。不兼容的更改需要提升次版本号并提供迁移指南。SwiftUI、NitroUI 和带有 Beta 标记的入口仍保持各自的成熟度。
-
-[稳定版本](./install) · [Web 性能实验室](./performance-lab)
 
 ## 如何阅读菜单 {#reading-the-menu}
 

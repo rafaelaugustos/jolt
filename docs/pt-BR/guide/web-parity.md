@@ -1,6 +1,6 @@
 # Gravidade, haptics, sensores, glass e galeria na Web
 
-A [composição portável](./portable-composition), disponível em `0.1.0-rc.12.1`, adiciona equivalentes Web viáveis com definições e ciclo de vida compartilhados. A validação de sensores no navegador físico segue pendente na #385.
+As [APIs portáveis](./portable-composition) compartilham definições e regras de ciclo de vida. Os [testes dos sensores](./portable-composition#sensors) usaram Chrome com sensores virtuais do Android. Precisão e consumo de energia em aparelhos físicos seguem sem validação.
 
 Disponível na RC.12: [interação e profundidade](./interaction-depth) acrescenta drop zones, áudio/cues opcionais, inspeção e contratos Web de paths, 3D e sombras.
 

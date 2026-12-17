@@ -1,26 +1,12 @@
 # Finite Web runtime
 
-RC.15 (Beta): see [combined values, native scroll, layout exits and keyed lists](./values-scroll-lists) for the additions and platform limits.
+Import `createWebRuntime` from `@rafaelaugusto/jolt/web`. Create a runtime for the document after mounting, pass the runtime or a scope to the feature you need and call `dispose()` when its owner unmounts. [Installation](./install#experimental-web-candidate) requires no framework.
 
-Web equivalent: see [Web particles, surfaces and images](./web-surfaces). Available since RC.10.
-
-**Web support since RC.10:** these effects are also available through runtime/scoped methods in [`/web`](./web-effects). These APIs are included in RC.10.
-
-Available since RC.9: [gestures, image zoom, coordinated scroll, refresh and reorder](./web-gestures).
-
-Since RC.8: [Vue/Nuxt attachment, keyed item entrances and horizontal LTR/RTL scroll](./web-collections).
-
-**Also in RC.7:** [resource scopes, pointer/viewport helpers and continuous Vue setup](./web-lifecycle), plus [overlay geometry, shared elements, complete recipes and diagnostics](./web-interactions). Mavis adoption remains separate.
-
-**Since RC.7:** [colors, borders, continuous paint, real size, FLIP and seekable scenes](./web-visual) extend this runtime. Full parity is tracked in [#236](https://github.com/rafaelaugustos/jolt/issues/236).
-
-Since **0.1.0-rc.5**, the `@rafaelaugusto/jolt/web` entry uses Jolt’s portable compiler and WAAPI directly on HTML elements, independently of Vue, React or NativeScript. See [installation](./install#experimental-web-candidate). Mavis completed its initial press/reveal migration and shared application example; adoption of newer Web capabilities continues [in Mavis](https://github.com/getcortexlabs/mavis-ui/issues/191).
-
-RC.6 includes [continuous Web motion](./web-dynamic), with values, followers and drag/snap, plus [numeric mappings, geometry refresh and vertical scroll](./web-support).
+Start with `motion.animate()` for a single transition. For [values](./web-dynamic), [gestures](./web-gestures), [scroll links](./web-support) and [sheets](./web-native-scrolling#entries), use the individual imports. All three sheet entries can run on the core. Check [`inspect(motion)`](./web-interactions#inspect) to see which backend is active.
 
 Pointer and keyboard input are now covered by [Web press feedback](./web-press); the recording below remains the finite-runtime reference.
 
-<Clip name="web-runtime-chromium" :width="720" caption="Chromium 156 on macOS arm64, real browser playback and clicks at real-time speed: movement with opacity, partial interruption, application scale plus a press contribution, reverse repeat, pause, seek, resume and reduced motion. Buttons exercise the contribution; full pointer/keyboard press recognition is separate work (#283)." />
+<Clip name="web-runtime-chromium" :width="720" caption="Chromium 156 on macOS arm64, real browser playback and clicks at real-time speed: movement with opacity, partial interruption, application scale plus a press contribution, reverse repeat, pause, seek, resume and reduced motion. Buttons exercise the contribution." />
 
 ## Supported motion {#supported-motion}
 
@@ -97,9 +83,11 @@ fullEngine(motion)
 motion.animate(card, { scale: 0.96 }, { layer: 'press', duration: 120 })
 ```
 
-A page that uses an entry that needs the engine ships both: the core adds about 7 KB gzip to the engine. `fullEngine()` also installs value playback, so `@rafaelaugusto/jolt/web/engine` bundles to 33.1 KB, up from 31.6 KB.
+The `@rafaelaugusto/jolt/web/engine` entry measures 33,889 bytes gzip on its own. Bundlers can share modules with the core. Measure the initial and deferred chunks of the application together.
 
-### Upgrading {#upgrading}
+## Migrating older method calls {#upgrading}
+
+RC.30 users can keep their imports. The changes below apply to code that still calls features as runtime methods.
 
 Move each method call to its function: `motion.reorder(list, options)` becomes `reorder(motion, list, options)`, and `scope.drag(card)` becomes `drag(scope, card)`. Framework adapters keep `animate`, `press` and their directives. The Vue `useWebMotion()` helper drops `press`, `animateSize` and `animateLayout`; pass `motion.scope()` to the functions instead: `press(motion.scope(), el, { scale: 0.96 })`.
 

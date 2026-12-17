@@ -1,6 +1,6 @@
 # 原生场景与资源生命周期
 
-`0.1.0-rc.12.1` 中的[跨平台组合](./portable-composition)提供可行的 Web 对应能力，共用定义和生命周期。实体设备浏览器的传感器验证仍在 #385 中跟踪。
+[跨平台 API](./portable-composition) 共享定义和生命周期规则。[传感器测试](./portable-composition#sensors)使用 Chrome 和 Android 虚拟传感器，尚未验证真机上的精度和能耗。
 
 这些 API 已包含在 `0.1.0-rc.11.1` 中。请安装对应版本并重新构建原生应用；Android 渐变文字需要新增的编译辅助类。
 

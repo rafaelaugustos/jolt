@@ -1,8 +1,6 @@
 # Continuous Web motion {#web-dynamic}
 
-**Since RC.7:** [colors, borders, continuous paint, real size, FLIP and seekable scenes](./web-visual) extend this runtime. Full parity is tracked in [#236](https://github.com/rafaelaugustos/jolt/issues/236).
-
-Since **0.1.0-rc.6**, `motionValue()`, `bind()`, `springValue()` and `drag()` are available on the document-owned runtime from `@rafaelaugusto/jolt/web`. Native entry points and the Vue adapter keep their existing contracts.
+Import `motionValue`, `springValue` and `bind` from `@rafaelaugusto/jolt/web/values`. For a one-axis swipe that snaps to a stop, use [`dragValue`](./web-gestures#drag). For two axes or decay, import `drag` from `@rafaelaugusto/jolt/web/gestures`.
 
 <Clip name="web-dynamic-chromium" caption="Chromium 156 desktop, original speed: real pointer and keyboard input steers a follower, retargets application scale while pressed, drags and catches a returning snap, removes/remounts the card and changes pause/reduced motion. Browser recording, not native or physical-device performance evidence." />
 

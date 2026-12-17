@@ -1,14 +1,18 @@
 # Historial de versiones
 
-## 0.1.0 — Versiones estables {#stable-010}
+## 0.1.0 — Primera versión estable {#stable-010}
+
+17 de diciembre de 2026 · [GitHub](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0)
 
 Jolt 0.1.0 inicia la serie estable para Web y NativeScript. Los parches de 0.1.x conservan las API públicas y documentan las retiradas previstas. Los cambios incompatibles requieren una nueva versión menor y una guía de migración. SwiftUI, NitroUI y las entradas Beta conservan sus niveles de madurez.
 
 Todas las [entradas de panel](./web-native-scrolling#entries) pueden ejecutarse en el núcleo web. Las animaciones en grupo comparten curvas idénticas. Al retirar un elemento, se liberan la reproducción, la observación de geometría y los vínculos. El [compilador](./compile) reutiliza planes estáticos, admite solicitudes hápticas inmediatas con animaciones compatibles e identifica llamadas dinámicas. Usa [inspect](./web-interactions#inspect) para obtener un recuento puntual.
 
+Respecto a RC.30, el paquete npm pasó de 2.475.497 a 1.529.007 bytes. La entrada del panel con selección automática bajó de 57.197 a 32.852 bytes en gzip. Una animación dinámica aislada aumentó 643 bytes en gzip con la nueva lógica de limpieza. [Mediciones](https://github.com/rafaelaugustos/jolt/blob/v0.1.0/benchmarks/results/2026-12-17-stability.md)
+
 Conserva las importaciones de RC.30. Fija la misma versión de los paquetes npm, recompila las apps nativas y usa el paquete Swift correspondiente. El archivo npm omite los mapas de código y las fuentes TypeScript de Web y del compilador. Conserva las declaraciones públicas y las fuentes de NativeScript. Para depurar las fuentes, compila la etiqueta correspondiente con los mapas activados.
 
-[Laboratorio de rendimiento web](./performance-lab) · [0.1.0](./not-there-yet#stable-010)
+[Instalación](./install) · [Límites por plataforma](./not-there-yet#current-limits) · [Laboratorio de rendimiento web](./performance-lab)
 
 ## 0.1.0-rc.30 — Interacciones web más ligeras y cierre del panel en dos pasos {#rc-30}
 

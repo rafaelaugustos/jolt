@@ -1,8 +1,6 @@
 # Web gestures, zoom and scroll
 
-Available in **0.1.0-rc.16**. See [motion contracts](./motion-contracts) for gesture/velocity and SwiftUI additions, and [collections and scroll](./collections-scroll) for continuous handoff, CollectionView and horizontal/RTL reorder.
-
-Capabilities available since **0.1.0-rc.9**, tracked by #340–#345. The six capabilities belong to the same document runtime and resource scopes. NativeScript and framework runtimes are absent from the Web import graph. The existing native implementations remain available; their recordings below are references, not footage of this Web implementation.
+Use `@rafaelaugusto/jolt/web/gestures` for `drag` and `gestures`. Choose [`dragValue`](#drag) for one axis and [`gestures`](#contacts) for combined contacts. For scrolling and reordering see [collections and scroll](./collections-scroll). Native clips show the corresponding native implementation.
 
 Create the runtime after mounting. Coordinates are CSS pixels, rotation is degrees and velocities are units per second. Keep the declared input surface untransformed and animate its child; the existing rendered/top-layer coordinate boundary still applies. The application owns markup, semantics, data and routing.
 

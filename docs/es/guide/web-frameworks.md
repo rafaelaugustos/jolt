@@ -1,6 +1,6 @@
 # Adaptadores para frameworks Web
 
-Disponible en **0.1.0-rc.13 (Beta)**: adaptadores React DOM, Angular, Svelte y Solid sobre el runtime Web existente. Instale la versión npm correspondiente; las entradas nativas conservan su significado.
+**Beta.** Los adaptadores de React DOM, Angular, Svelte y Solid usan el [runtime Web](./web-runtime). Instala [Jolt](./install) y el framework que uses. Para el navegador, elige la entrada `/web/`.
 
 Los rangos de peers describen la instalación, no cada combinación de binding/runtime. Consulta la [compatibilidad de versiones](./install#framework-versions) para consumidores imperativos Solid 2, actions nativas Svelte 4, bindings compatibles y responsabilidad de los overrides temporales.
 

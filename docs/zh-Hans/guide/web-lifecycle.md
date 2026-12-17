@@ -1,8 +1,6 @@
 # Web 生命周期与输入
 
-自 RC.8 起可用：[Vue/Nuxt 挂载、身份列表入场与 LTR/RTL 横向滚动](./web-collections)。
-
-**自 0.1.0-rc.7 起提供。** #314–#317 为 `/web` runtime 添加子作用域、指针跟随、视口进入和 Vue 持续资源配置，复用现有值、弹簧、播放和调度器。[浮层、共享元素与交互示例](./web-interactions) 采用相同的资源所有权模型。
+用子作用域管理单个交互的资源。从 `@rafaelaugusto/jolt/web/values` 导入数值函数。销毁作用域时会一并释放资源，包括[浮层和共享动画](./web-interactions)。延迟挂载请参阅 [Vue 和 Nuxt](./web-collections#nuxt)。
 
 ## 管理一次交互的资源 {#scopes}
 

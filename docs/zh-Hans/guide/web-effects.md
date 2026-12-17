@@ -1,6 +1,6 @@
 # Web 渐变、加载与文本效果
 
-**自 0.1.0-rc.10 起可用。** Issue #352–#357 为 `/web` 运行时及其子作用域添加 `gradient`、`shimmer`、`loader`、`reveal`/`conceal`、`animateText` 和 `rollTo`。`/web/vue` 通过 `useWebMotion().use()` 管理这些资源。Mavis 的采用工作单独进行。
+从 `@rafaelaugusto/jolt/web/effects` 导入 `gradient`、`shimmer`、`loader`、`reveal` 和 `conceal`。从 `@rafaelaugusto/jolt/web/text` 导入 `animateText` 和 `rollTo`。第一个参数传入运行时或作用域。Vue 应用可使用 `useWebMotion().use()` 管理这些资源。
 
 ## 渐变 {#gradients}
 

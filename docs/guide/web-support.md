@@ -1,10 +1,6 @@
 # Web mappings, geometry and scroll {#web-support}
 
-Available since RC.8: [Vue/Nuxt attachment, keyed item entrances and horizontal LTR/RTL scroll](./web-collections).
-
-**Since RC.7:** [colors, borders, continuous paint, real size, FLIP and seekable scenes](./web-visual) extend this runtime. Full parity is tracked in [#236](https://github.com/rafaelaugustos/jolt/issues/236).
-
-Since **0.1.0-rc.6**, `@rafaelaugusto/jolt/web` includes numeric mappings, geometry refresh and vertical scroll (#302–#304). Native APIs and framework adapters keep their existing contracts; Mavis adoption is separate.
+Map a value to a range with `.to()`. Use the runtime to [refresh geometry](#geometry) after a resize. For scroll input, import `scrollValue` and `scrollLinked` from `@rafaelaugusto/jolt/web/scroll`. See [horizontal scrolling](./web-collections) for LTR and RTL layouts.
 
 <Clip name="web-support-chromium" caption="Chromium desktop, English UI, original speed: real slider, keyboard, press and wheel input demonstrates numeric mappings, a resized label without resetting motion, scroll reversal and disposal. Browser recording; no physical-device or compositor performance claim." />
 

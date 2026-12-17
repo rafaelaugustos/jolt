@@ -1,26 +1,12 @@
 # Runtime Web finito
 
-RC.15 (Beta): veja [valores combinados, scroll nativo, saídas e listas por chave](./values-scroll-lists) para as adições e os limites por plataforma.
+Importe `createWebRuntime` de `@rafaelaugusto/jolt/web` e crie um runtime por documento após a montagem. Passe o runtime ou um escopo à função que deseja usar e chame `dispose()` quando o responsável pelo runtime for desmontado. A [instalação](./install#experimental-web-candidate) dispensa frameworks.
 
-Equivalente na Web: consulte [partículas, superfícies e imagens](./web-surfaces). Disponível desde a RC.10.
-
-**Suporte Web desde a RC.10:** estes efeitos também estão disponíveis nos métodos do runtime e dos escopos de [`/web`](./web-effects). Estas APIs estão incluídas na RC.10.
-
-Disponível desde a RC.9: [gestos, zoom de imagens, scroll coordenado, refresh e reorder](./web-gestures).
-
-Desde a RC.8: [montagem Vue/Nuxt, entradas por identidade e scroll horizontal LTR/RTL](./web-collections).
-
-**Também na RC.7:** [escopos, ponteiro/viewport e configuração contínua no Vue](./web-lifecycle), além de [geometria de overlays, elementos compartilhados, receitas e diagnóstico](./web-interactions). A adoção no Mavis permanece separada.
-
-**Desde a RC.7:** [cores, bordas, pintura contínua, tamanho real, FLIP e cenas com seek](./web-visual) ampliam este runtime. A paridade completa segue na [#236](https://github.com/rafaelaugustos/jolt/issues/236).
-
-Desde a **0.1.0-rc.5**, a entrada `@rafaelaugusto/jolt/web` usa o compilador portátil do Jolt e WAAPI diretamente em elementos HTML, independentemente de Vue, React ou NativeScript. Veja a [instalação](./install#experimental-web-candidate). O Mavis concluiu a migração inicial de press/reveal e o exemplo compartilhado da aplicação; a adoção dos novos recursos Web continua [no Mavis](https://github.com/getcortexlabs/mavis-ui/issues/191).
-
-A RC.6 inclui [movimento contínuo na Web](./web-dynamic), com valores, followers e drag/snap, além de [mapeamentos numéricos, atualização de geometria e scroll vertical](./web-support).
+Para uma transição simples, comece com `motion.animate()`. Importe [valores](./web-dynamic), [gestos](./web-gestures), [rolagem](./web-support) e [painéis](./web-native-scrolling#entries) pelas entradas específicas. As três entradas de painel podem usar o núcleo. Consulte [`inspect(motion)`](./web-interactions#inspect) para saber qual motor está ativo.
 
 A entrada por ponteiro e teclado está em [Press na Web](./web-press); a gravação abaixo permanece como referência do runtime finito.
 
-<Clip name="web-runtime-chromium" :width="720" caption="Chromium 156 no macOS arm64, playback e cliques reais na velocidade original: movimento com opacidade, interrupção parcial, escala da aplicação com contribuição de pressão, repetição reversa, pausa, seek, retomada e movimento reduzido. Os botões exercitam a contribuição; o reconhecimento completo de ponteiro/teclado fica na #283." />
+<Clip name="web-runtime-chromium" :width="720" caption="Chromium 156 no macOS arm64, playback e cliques reais na velocidade original: movimento com opacidade, interrupção parcial, escala da aplicação com contribuição de pressão, repetição reversa, pausa, seek, retomada e movimento reduzido. Os botões exercitam a contribuição." />
 
 ## Movimento suportado {#supported-motion}
 
@@ -97,9 +83,11 @@ fullEngine(motion)
 motion.animate(card, { scale: 0.96 }, { layer: 'press', duration: 120 })
 ```
 
-Uma página que usa uma entrada que precisa do motor carrega os dois: o núcleo soma cerca de 7 KB gzip ao motor. `fullEngine()` também instala a reprodução de valores, então `@rafaelaugusto/jolt/web/engine` ocupa 33,1 KB, antes 31,6 KB.
+A entrada `@rafaelaugusto/jolt/web/engine` isolada ocupa 33.889 bytes em gzip. O empacotador pode compartilhar módulos com o núcleo. Meça os arquivos iniciais e os carregados sob demanda na mesma aplicação.
 
-### Atualizando {#upgrading}
+## Migração de chamadas antigas {#upgrading}
+
+Quem usa a RC.30 pode manter os imports. As alterações abaixo se aplicam ao código que ainda chama os recursos como métodos do runtime.
 
 Troque cada chamada de método pela função: `motion.reorder(list, options)` vira `reorder(motion, list, options)`, e `scope.drag(card)` vira `drag(scope, card)`. Os adaptadores de framework mantêm `animate`, `press` e suas diretivas. O helper `useWebMotion()` do Vue perde `press`, `animateSize` e `animateLayout`; passe `motion.scope()` para as funções: `press(motion.scope(), el, { scale: 0.96 })`.
 

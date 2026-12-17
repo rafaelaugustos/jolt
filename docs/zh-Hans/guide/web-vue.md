@@ -1,12 +1,6 @@
 # Vue Web 动画
 
-`0.1.0-rc.12.1` 中的[跨平台组合](./portable-composition)提供可行的 Web 对应能力，共用定义和生命周期。实体设备浏览器的传感器验证仍在 #385 中跟踪。
-
-**RC.7 同时提供：**[作用域、指针/视口与 Vue 持续配置](./web-lifecycle)，以及[浮层几何、共享元素、完整示例与诊断](./web-interactions)。Mavis 集成另行推进。
-
-**自 RC.7 起：**[颜色、边框、连续绘制、真实尺寸、FLIP 与可定位场景](./web-visual)扩展此运行时。完整对等由 [#236](https://github.com/rafaelaugustos/jolt/issues/236) 跟踪。
-
-`@rafaelaugusto/jolt/web/vue` 入口自 **0.1.0-rc.5** 起可用，将声明的 DOM ref 连接到 [Web 运行时](./web-runtime)。请单独安装 Vue 3.5。原生 `/vue` 仍表示 NativeScript 集成；命令式 `/web` 不会安装 Vue。参见[安装](./install#experimental-web-candidate)。
+Vue 3.5 的 DOM 引用和过渡使用 `@rafaelaugusto/jolt/web/vue`。适配器通过[组件生命周期](./web-lifecycle)管理 [Web 运行时](./web-runtime)。NativeScript-Vue 请使用 [`@rafaelaugusto/jolt/vue`](./vue)。参见[安装指南](./install#experimental-web-candidate)。
 
 <Clip name="web-vue-chromium" :width="720" caption="macOS arm64 上的 Chromium 156：真实鼠标和键盘输入反转离场、按住卡片、在按住时改变应用缩放、替换表面并完成隐藏与显示。原速浏览器录制；不代表实体设备性能。" />
 

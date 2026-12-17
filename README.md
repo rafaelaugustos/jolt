@@ -6,11 +6,11 @@
 </p>
 
 <p align="center">
-  Native animations for <a href="https://nativescript.org">NativeScript</a>: presets, springs, keyframes and stagger, one call each.
+  Motion for the Web and <a href="https://nativescript.org">NativeScript</a> with springs, keyframes, gestures and scroll-linked animations.
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@rafaelaugusto/jolt"><img src="https://img.shields.io/npm/v/@rafaelaugusto/jolt/next?label=npm%40next" alt="npm"></a>
+  <a href="https://www.npmjs.com/package/@rafaelaugusto/jolt"><img src="https://img.shields.io/npm/v/@rafaelaugusto/jolt/latest?label=npm" alt="npm stable release"></a>
   <a href="https://github.com/rafaelaugustos/jolt/actions/workflows/ci.yml"><img src="https://github.com/rafaelaugustos/jolt/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/rafaelaugustos/jolt/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/@rafaelaugusto/jolt" alt="MIT license"></a>
 </p>
@@ -103,7 +103,7 @@ For the browser, import **`@rafaelaugusto/jolt/web`**. It installs without Nativ
 npm install @rafaelaugusto/jolt
 ```
 
-Use `@rafaelaugusto/jolt@0.1.0` to pin the stable release. Use `latest` for stable versions and `next` only for prereleases. NativeScript requires `@nativescript/core` 8.9 or later. Rebuild native apps after upgrading. The [release status](https://jolt.rafaelaugusto.dev/guide/not-there-yet) lists platform limits and experimental adapters.
+To pin the stable release, run `npm install --save-exact @rafaelaugusto/jolt@0.1.0`. Use `latest` for stable versions and `next` only for prereleases. NativeScript requires `@nativescript/core` 8.9 or later. Rebuild native apps after upgrading. The [release status](https://jolt.rafaelaugusto.dev/guide/not-there-yet) lists platform limits and experimental adapters.
 
 On iOS 15+, Jolt requests up to 120 Hz on ProMotion displays. Set `CADisableMinimumFrameDurationOnPhone` to `true` in the app's `App_Resources/iOS/Info.plist` and rebuild to enable higher rates on iPhone. See the [iOS setup](https://jolt.rafaelaugusto.dev/guide/install#promotion-on-ios); the system still chooses the actual refresh rate.
 
@@ -675,9 +675,9 @@ Each running property remembers its curve and start time. On Android, interrupti
 
 <a id="not-there-yet"></a>
 
-RC.1 already includes [gesture composition and vertical Core ScrollView handoff](https://jolt.rafaelaugusto.dev/guide/gestures), [shared navigation](https://jolt.rafaelaugusto.dev/guide/shared-navigation), the [connected gallery](https://jolt.rafaelaugusto.dev/guide/gallery), [scroll composition](https://jolt.rafaelaugusto.dev/guide/scroll-header) and [rotation/gravity sensors](https://jolt.rafaelaugusto.dev/guide/device-sensors), within their documented platform/container combinations.
+Jolt supports [gesture composition and vertical Core ScrollView handoff](https://jolt.rafaelaugusto.dev/guide/gestures), [shared navigation](https://jolt.rafaelaugusto.dev/guide/shared-navigation), the [connected gallery](https://jolt.rafaelaugusto.dev/guide/gallery), [scroll composition](https://jolt.rafaelaugusto.dev/guide/scroll-header) and [rotation/gravity sensors](https://jolt.rafaelaugusto.dev/guide/device-sensors), within their documented platform/container combinations.
 
-The 0.1.0 feature scope is frozen. Physical-device acceptance for the gallery ([#117](https://github.com/rafaelaugustos/jolt/issues/117)) and scroll composition ([#116](https://github.com/rafaelaugustos/jolt/issues/116)) remains open. Initial rotation/gravity sensor acceptance ([#114](https://github.com/rafaelaugustos/jolt/issues/114)) is complete within its documented scope. These APIs are shipped; their remaining acceptance checks still matter before stable. Other adapters and broader feature milestones remain later work. See [release status and limits](https://jolt.rafaelaugusto.dev/guide/not-there-yet) for the current scope, execution costs and validation requirements.
+Web and NativeScript are stable in 0.1.0. SwiftUI and NitroUI remain in Beta. See the device coverage for [gallery navigation](https://github.com/rafaelaugustos/jolt/issues/117), [scroll composition](https://github.com/rafaelaugustos/jolt/issues/116) and [rotation and gravity](https://github.com/rafaelaugustos/jolt/issues/114). The [Android loader test](https://github.com/rafaelaugustos/jolt/issues/679) ran on an emulator. See [release status and limits](https://jolt.rafaelaugusto.dev/guide/not-there-yet) for known Android issues and platform-specific execution costs.
 
 ## API
 

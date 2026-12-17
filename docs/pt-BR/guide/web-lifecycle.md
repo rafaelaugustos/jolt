@@ -1,8 +1,6 @@
 # Ciclo de vida e input na Web
 
-Disponível desde a RC.8: [montagem Vue/Nuxt, entradas por identidade e scroll horizontal LTR/RTL](./web-collections).
-
-**Disponível desde a 0.1.0-rc.7.** As issues #314–#317 acrescentam escopos filhos, acompanhamento do ponteiro, entrada na viewport e configuração contínua no Vue ao runtime `/web`. Reutilizam valores, springs, playback e scheduler existentes. [Overlays, elementos compartilhados e receitas](./web-interactions) usam essa mesma organização de recursos.
+Use um escopo filho para agrupar os recursos de uma interação. Importe as funções de valores de `@rafaelaugusto/jolt/web/values`. Ao descartar o escopo, você libera os recursos juntos, inclusive [sobreposições e movimento compartilhado](./web-interactions). Para montagem tardia, veja [Vue e Nuxt](./web-collections#nuxt).
 
 ## Recursos de uma interação {#scopes}
 

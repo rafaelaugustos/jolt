@@ -1,6 +1,6 @@
 # Web particles, surfaces and image effects
 
-**Available since 0.1.0-rc.10.** Issues #359–#364 add six runtime and scope factories. Importing `/web` remains safe during SSR. Create the runtime after mounting; use decoded, laid-out `HTMLImageElement` targets for image effects. Mavis adoption is tracked separately.
+Import only the [feature entries](./api#entries) used by your page. Imports are safe during SSR. Create the Web runtime after mounting. For image effects, wait for the `HTMLImageElement` to finish decoding and layout.
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'

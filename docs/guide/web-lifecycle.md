@@ -1,8 +1,6 @@
 # Web lifecycles and input
 
-Available since RC.8: [Vue/Nuxt attachment, keyed item entrances and horizontal LTR/RTL scroll](./web-collections).
-
-**Available since 0.1.0-rc.7.** Issues #314–#317 add child scopes, pointer following, viewport entrance and continuous Vue setup to the `/web` runtime. They reuse its existing values, springs, finite playback and scheduler. [Overlays, shared elements and interaction recipes](./web-interactions) build on this ownership model.
+Use a child scope to own the resources of one interaction. Import value helpers from `@rafaelaugusto/jolt/web/values`. A scope releases its resources together, including [overlays and shared motion](./web-interactions). See [Vue and Nuxt](./web-collections#nuxt) for delayed attachment.
 
 ## Own one interaction {#scopes}
 

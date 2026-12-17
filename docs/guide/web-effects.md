@@ -1,6 +1,6 @@
 # Web gradients, loading and text
 
-**Available since 0.1.0-rc.10.** Issues #352–#357 add `gradient`, `shimmer`, `loader`, `reveal`/`conceal`, `animateText` and `rollTo` to the `/web` runtime and its child scopes. The `/web/vue` adapter owns these resources through `useWebMotion().use()`. Mavis adoption remains a separate workstream.
+Import `gradient`, `shimmer`, `loader`, `reveal` and `conceal` from `@rafaelaugusto/jolt/web/effects`. For `animateText` and `rollTo` use `@rafaelaugusto/jolt/web/text`. Pass a runtime or scope as the first argument. Vue can own these resources with `useWebMotion().use()`.
 
 ## Gradients {#gradients}
 
