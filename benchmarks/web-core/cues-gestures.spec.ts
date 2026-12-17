@@ -556,6 +556,34 @@ test('a composed child blocks its parent drag after the drag loads the engine', 
   expect(await state()).toMatchObject({ releases: 0, x: 80, parent: 0 })
   await dragFrom(220)
   expect((await state()).releases).toBe(1)
+
+  // Keep the real down and shared capture. Deliver the first displacement
+  // and release in one event, with no intervening move frame.
+  await page.mouse.move(box.x + 20, box.y + 50)
+  await page.evaluate(() => {
+    document.getElementById('handle')!.addEventListener(
+      'pointerdown',
+      (e) => {
+        Object.assign(window, { contact: e.pointerId })
+      },
+      { once: true },
+    )
+  })
+  await page.mouse.down()
+  await page.evaluate(({ x, y }) => {
+    document.documentElement.dispatchEvent(
+      new PointerEvent('pointerup', {
+        bubbles: true,
+        pointerId: (window as any).contact,
+        pointerType: 'mouse',
+        isPrimary: true,
+        clientX: x + 100,
+        clientY: y + 50,
+      }),
+    )
+  }, box)
+  await page.mouse.up()
+  expect(await state()).toMatchObject({ releases: 1, x: 160, parent: 0 })
   await page.evaluate(() => (window as any).disposeProbe())
 })
 

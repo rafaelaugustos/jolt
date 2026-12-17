@@ -398,6 +398,7 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
       return
     }
     const id = pointer
+    view.removeEventListener('pointerup', end, true)
     if (fromPress && admitted) suppressUntil = view.performance.now() + 500
     pointer = undefined
     admitted = false
@@ -513,6 +514,9 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
     // A slop- or relation-gated drag samples at its later admission, not at press time.
     if (admitted) host.begin(contactTime, event)
     pointer = event.pointerId
+    // Register in pointerdown bubble order. A nested gesture may first cross
+    // its threshold on pointerup and must be able to block this release.
+    view.addEventListener('pointerup', end, { passive: true, capture: true })
     peer.begin(contactId(event))
     moved = false
     suppressUntil = 0
@@ -552,63 +556,58 @@ export function createDrag(target: HTMLElement, input: WebDragOptions, host: Dra
     true,
     true,
   )
-  listen(
-    view,
-    'pointerup',
-    (event: PointerEvent) => {
-      if (event.pointerId !== pointer) return
-      const speed = velocity(event.timeStamp)
-      capture(event)
-      ahead = { x: 0, y: 0 }
-      flush()
-      if (pointer === undefined) return
-      if (!admitted) {
-        cancel()
-        return
+  function end(event: PointerEvent) {
+    if (event.pointerId !== pointer) return
+    view.removeEventListener('pointerup', end, true)
+    const speed = velocity(event.timeStamp)
+    capture(event)
+    ahead = { x: 0, y: 0 }
+    flush()
+    if (pointer === undefined) return
+    if (!admitted) {
+      cancel()
+      return
+    }
+    peer.finish()
+    const hook = adapter.beforeRelease
+    if (hook) {
+      try {
+        hook(moved)
+      } catch (error) {
+        host.error(error)
       }
-      peer.finish()
-      const hook = adapter.beforeRelease
-      if (hook) {
+      if (pointer === undefined) return
+    }
+    const p = position(),
+      id = pointer
+    pointer = undefined
+    host.scheduler.remove(task)
+    host.scheduler.remove(expiry)
+    if (moved) {
+      suppressUntil = view.performance.now() + 500
+      const to = destination(p, speed)
+      try {
+        const current = (animation = host.release(to, speed))
+        settling = true
+        void current.finished.then((result) => {
+          if (animation !== current || disposed) return
+          settling = false
+          notify(result ? 'onSettle' : 'onCancel')
+        }, host.error)
         try {
-          hook(moved)
+          options.onRelease?.({ ...p, velocity: speed, target: to, animation: current })
         } catch (error) {
           host.error(error)
         }
-        if (pointer === undefined) return
+      } finally {
+        releaseCapture(id)
+        samples = []
       }
-      const p = position(),
-        id = pointer
-      pointer = undefined
-      host.scheduler.remove(task)
-      host.scheduler.remove(expiry)
-      if (moved) {
-        suppressUntil = view.performance.now() + 500
-        const to = destination(p, speed)
-        try {
-          const current = (animation = host.release(to, speed))
-          settling = true
-          void current.finished.then((result) => {
-            if (animation !== current || disposed) return
-            settling = false
-            notify(result ? 'onSettle' : 'onCancel')
-          }, host.error)
-          try {
-            options.onRelease?.({ ...p, velocity: speed, target: to, animation: current })
-          } catch (error) {
-            host.error(error)
-          }
-        } finally {
-          releaseCapture(id)
-          samples = []
-        }
-      } else host.cancel()
-      releaseCapture(id)
-      samples = []
-      pressPath = []
-    },
-    true,
-    true,
-  )
+    } else host.cancel()
+    releaseCapture(id)
+    samples = []
+    pressPath = []
+  }
   for (const type of ['pointercancel', 'lostpointercapture'])
     listen(
       view,
