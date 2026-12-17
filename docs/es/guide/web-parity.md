@@ -47,9 +47,25 @@ scope.animate(height, 280, { type: 'gravity', velocity: -600 })
 
 `haptic()` devuelve `backend: 'vibration' | 'none'` y `status: 'requested' | 'unavailable' | 'blocked' | 'disabled'`. `requested` confirma la solicitud del navegador, no la vibración física. La [Vibration API](https://www.w3.org/TR/vibration/) ofrece duraciones de 10/20/30 ms, sin equivalencia con intensidades nativas. Requiere documento visible y activación previa del usuario; el movimiento reducido suprime las solicitudes. No se fuerza una alternativa. Press emite una vez por contacto/tecla aceptados y respeta disabled/loading. Las animaciones usan la llegada o `times` crecientes en `(0, 1]`, sin contar el retraso inicial. Pausar reprograma; buscar consume puntos omitidos; interrumpir cancela; se descartan señales con más de 100 ms de retraso.
 
+Para un impacto inmediato en el núcleo Web, mantén la animación independiente y llama a `haptic` una vez durante la acción. Solo admite `light`, `medium` o `heavy`. Un ámbito suspendido o liberado rechaza la llamada. Activar la página o instalar el motor después no repite la petición. Cancelar la animación no revoca una petición ya enviada al navegador. La opción `haptic` de la animación, incluso con tiempos definidos, aún requiere `fullEngine`.
+
 ```ts
-const result = haptic(motion, 'light')
+import { haptic } from '@rafaelaugusto/jolt/web/haptics'
+
+function rejectTime(field: HTMLElement) {
+  scope.animate(field, { x: [0, -4, 4, 0] }, { duration: 180 })
+  return haptic(scope, 'light').status
+}
+```
+
+<Clip name="web-core-gestures" :width="840" caption="Chromium en macOS con entrada automatizada. Una hora inválida hace temblar el campo y solicita vibración. Siguen la pinza con dos contactos, el arrastre con resistencia, el zoom con rueda y la corrección de la hora. El vídeo de escritorio no demuestra vibración física." />
+
+```ts
+import { fullEngine } from '@rafaelaugusto/jolt/web/engine'
+import { press } from '@rafaelaugusto/jolt/web/press'
+
 press(scope, button, { scale: 0.96 }, { haptic: 'light' })
+fullEngine(motion)
 scope.animate(
   card,
   { x: 240 },

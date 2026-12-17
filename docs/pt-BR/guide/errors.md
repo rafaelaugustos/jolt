@@ -524,6 +524,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jbagrsy">JBAGRSY</span> | Presence was disposed. |
 | <span id="jbanvf7">JBANVF7</span> | Scroll handoff needs explicit bounds on its pan axis. |
 | <span id="jbbs3o3">JBBS3O3</span> | reorder() requires key(item) and onCommit(move). |
+| <span id="jbc8fz4">JBC8FZ4</span> | Pan resistance needs a fraction from 0 to 1 and no scroll handoff. |
 | <span id="jbcpofe">JBCPOFE</span> | MapKit camera needs altitude >= 1m and pitch 0..80 degrees. |
 | <span id="jbe0cva">JBE0CVA</span> | Configure the isolated fixture to match the recorded timeScale and Reduced Motion settings first. |
 | <span id="jbeg5ew">JBEG5EW</span> | The zoom image could not load. |
@@ -938,6 +939,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jm0gx9m">JM0GX9M</span> | Gravity motion exceeds the finite numeric range. |
 | <span id="jm2m9m2">JM2M9M2</span> | Provide a separate accessibility handle inside the sheet. |
 | <span id="jm312tc">JM312TC</span> | Expected physics options. |
+| <span id="jm3lha9">JM3LHA9</span> | A haptic needs an active motion scope. |
 | <span id="jm41ohl">JM41OHL</span> | Invalid motion state "…". |
 | <span id="jm4msn4">JM4MSN4</span> | Drawing source exceeds its retained payload budget. |
 | <span id="jm56yke">JM56YKE</span> | Rebuild the native app to run interaction graphs. |
@@ -1330,6 +1332,7 @@ Builds de desenvolvimento lançam a mensagem completa abaixo. Builds de produç�
 | <span id="jvpdirz">JVPDIRZ</span> | Invalid numeric keyframes for "…". |
 | <span id="jvqmkes">JVQMKES</span> | A virtualizer adapter must implement anchor restoration and recycling notifications. |
 | <span id="jvrbgho">JVRBGHO</span> | Expected a unique namespaced native property. |
+| <span id="jvry0yt">JVRY0YT</span> | Wheel zoom needs pinch and a boolean or ctrl wheel policy. |
 | <span id="jvs0rub">JVS0RUB</span> | Text effects require a visible horizontal block or inline-block text surface. |
 | <span id="jvs1n7t">JVS1N7T</span> | Shared layout mutations must be synchronous; await data before transition(). |
 | <span id="jvsusae">JVSUSAE</span> | Invalid loader style, size or duration. |

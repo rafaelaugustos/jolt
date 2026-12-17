@@ -47,9 +47,25 @@ scope.animate(height, 280, { type: 'gravity', velocity: -600 })
 
 `haptic()` returns `backend: 'vibration' | 'none'` and `status: 'requested' | 'unavailable' | 'blocked' | 'disabled'`. A requested result acknowledges the browser request, not hardware output. The [Vibration API](https://www.w3.org/TR/vibration/) provides short duration hints (10/20/30 ms), not native light/medium/heavy intensity equivalence. A visible document and prior user activation are required; reduced motion suppresses requests. There is no forced vibration fallback. Press feedback fires once on accepted contact or keyboard press; disabled/loading controls do not fire. Animation cues default to arrival; optional increasing `times` are in `(0, 1]` after the initial delay. Pause reschedules cues; seeking consumes skipped cues, interruption cancels them, and cues over 100 ms late are dropped.
 
+For an immediate impact on the Web core, keep the animation independent and call `haptic` once in the user action. It accepts only `light`, `medium` or `heavy`. A suspended or disposed scope rejects the call. There is no delayed replay on activation or engine installation. A visual cancellation cannot recall a request already sent to the browser. The `haptic` animation option, including timed cues, still needs `fullEngine`.
+
 ```ts
-const result = haptic(motion, 'light')
+import { haptic } from '@rafaelaugusto/jolt/web/haptics'
+
+function rejectTime(field: HTMLElement) {
+  scope.animate(field, { x: [0, -4, 4, 0] }, { duration: 180 })
+  return haptic(scope, 'light').status
+}
+```
+
+<Clip name="web-core-gestures" :width="840" caption="Chromium on macOS, automated input. A refused time triggers a shake and a browser request. A two-contact pinch, resisted pan, wheel zoom and valid edit follow. Desktop playback cannot establish physical vibration." />
+
+```ts
+import { fullEngine } from '@rafaelaugusto/jolt/web/engine'
+import { press } from '@rafaelaugusto/jolt/web/press'
+
 press(scope, button, { scale: 0.96 }, { haptic: 'light' })
+fullEngine(motion)
 scope.animate(
   card,
   { x: 240 },

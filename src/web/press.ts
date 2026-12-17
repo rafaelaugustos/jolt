@@ -1,4 +1,4 @@
-import { coordinateTouch } from './gesture-coordination.js'
+import { contactId, coordinateTouch } from './gesture-coordination.js'
 import { GestureArbiter, registerGestureEndpoints } from '../core/gesture-relations.js'
 import type { PlaybackAnimation, SpringName, Transition, Values } from './types.js'
 import { renderedAncestors } from './geometry.js'
@@ -123,7 +123,7 @@ export function createPress(
       )
         return
     }
-    peer.begin(event.pointerId)
+    peer.begin(contactId(event))
     change(true)
     pointer = event.pointerId
   })

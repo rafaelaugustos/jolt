@@ -17,9 +17,10 @@ import {
   type Uses,
 } from './interaction.js'
 import { createGestureScroll, type WebGestureScrollOptions } from './gesture-scroll.js'
+import type { wheelZoom } from './wheel-zoom.js'
 import type { FrameTask } from './scheduler.js'
 import { GestureArbiter, registerGestureEndpoints } from '../core/gesture-relations.js'
-import { coordinateTouch, coordinatedCapture } from './gesture-coordination.js'
+import { contactId, coordinateTouch, coordinatedCapture } from './gesture-coordination.js'
 
 export interface WebGesturePosition {
   x: number
@@ -48,9 +49,13 @@ export interface WebGesturesOptions {
         axis?: 'x' | 'y' | 'both'
         threshold?: number
         failOffset?: number
+        /** Fraction of pan overshoot to retain before springing back. Default 0. */
+        resistance?: number
         bounds?: WebGestureBounds | ((position: WebGesturePosition) => WebGestureBounds)
       }
   pinch?: boolean | { min?: number; max?: number }
+  /** Zoom around the wheel location. 'ctrl' only consumes modified wheel input. */
+  wheel?: boolean | 'ctrl'
   rotate?: boolean
   initial?: Partial<WebGesturePosition>
   spring?: SpringParams
@@ -102,7 +107,11 @@ export function setGesturePanPolicy(controller: WebGestures, accepts: () => bool
 export function createGestures(
   target: HTMLElement,
   options: WebGesturesOptions,
-  host: InteractionHost & Uses<'motionValue'>,
+  host: Pick<
+    InteractionHost,
+    'scheduler' | 'after' | 'reduced' | 'onReduced' | 'register' | 'error' | 'animate'
+  > &
+    Uses<'motionValue'> & { wheelZoom?: typeof wheelZoom },
 ): WebGestures {
   if (!options || typeof options !== 'object')
     throw new TypeError('Expected gesture options.')
@@ -119,9 +128,16 @@ export function createGestures(
   ] as const
   for (const key of Object.keys(options))
     if (
-      !['pan', 'pinch', 'rotate', 'initial', 'spring', 'scroll', ...callbacks].includes(
-        key,
-      )
+      ![
+        'pan',
+        'pinch',
+        'rotate',
+        'initial',
+        'spring',
+        'scroll',
+        'wheel',
+        ...callbacks,
+      ].includes(key)
     )
       throw new TypeError(`Unknown gesture option: ${key}.`)
   for (const key of callbacks)
@@ -136,6 +152,22 @@ export function createGestures(
       throw new TypeError(`Invalid ${key} options.`)
   const pan = typeof options.pan === 'object' ? options.pan : {},
     pinch = typeof options.pinch === 'object' ? options.pinch : {}
+  const resistance = pan.resistance ?? 0
+  if (
+    !Number.isFinite(resistance) ||
+    resistance < 0 ||
+    resistance > 1 ||
+    (resistance && options.scroll)
+  )
+    throw new RangeError(
+      'Pan resistance needs a fraction from 0 to 1 and no scroll handoff.',
+    )
+  if (
+    options.wheel !== undefined &&
+    options.wheel !== false &&
+    ((options.wheel !== true && options.wheel !== 'ctrl') || !options.pinch)
+  )
+    throw new TypeError('Wheel zoom needs pinch and a boolean or ctrl wheel policy.')
   const axis = pan.axis ?? 'both',
     threshold = pan.threshold ?? 8,
     failOffset = pan.failOffset ?? 12
@@ -314,6 +346,12 @@ export function createGestures(
     samples = []
     speed = { x: 0, y: 0 }
   }
+  const resist = (value: number, min: number, max: number) => {
+    const edge = constrain(value, min, max)
+    if (!resistance || edge === value) return edge
+    const delta = value - edge
+    return edge + (delta * resistance) / (1 + Math.abs(delta) / 120)
+  }
   const flush = () => {
     if (!pointers.size || rejected) return
     if (!allowed()) {
@@ -410,16 +448,32 @@ export function createGestures(
     if (typeof pan.bounds === 'function')
       bounds = readBounds(pan.bounds({ x, y, scale, rotate }))
     write({
-      x: constrain(x, bounds.left, bounds.right),
-      y: constrain(y, bounds.top, bounds.bottom),
+      x: resist(x, bounds.left, bounds.right),
+      y: resist(y, bounds.top, bounds.bottom),
       scale,
       rotate,
     })
     previous = geometry
     notify('onMove')
   }
-  const task: FrameTask = { update: () => flush() }
+  // Use the timestamp of the last input consumed by this frame.
+  let latestTime = 0
+  const task: FrameTask = {
+    update() {
+      flush()
+      if (pointers.size) sample(latestTime)
+    },
+  }
+  let tracking: ReturnType<typeof inputEvents> | undefined
+  let endWheel: (() => void) | undefined
+  const stopTracking = () => {
+    tracking?.dispose()
+    tracking = undefined
+  }
   const cancel = () => {
+    stopTracking()
+    endWheel?.()
+    endWheel = undefined
     const contact = pointers.size > 0,
       wasActive = active
     const ids = [...pointers.keys()]
@@ -436,6 +490,13 @@ export function createGestures(
       } else releasePointer(target, id)
     }
     for (const peer of Object.values(peers)) peer.fail()
+    if (resistance && !disposed && (wasActive || contact)) {
+      const { x, y } = position()
+      write({
+        x: constrain(x, bounds.left, bounds.right),
+        y: constrain(y, bounds.top, bounds.bottom),
+      })
+    }
     if (wasActive) notify('onCancel')
     if (contact) notify('onContactEnd')
     samples = []
@@ -457,15 +518,20 @@ export function createGestures(
       if (pointers.size >= 2) return
       assertDragSpace(target, true, true)
       if (!pointers.size) {
+        if (endWheel) cancel()
+        if (!allowed()) return
+        track()
         stop()
         active = false
         rejected = false
         hadMultiple = false
         downAt = e.timeStamp
         suppressUntil = 0
-        for (const peer of Object.values(peers)) peer.begin(e.pointerId)
+        const contact = contactId(e)
+        for (const peer of Object.values(peers)) peer.begin(contact)
       } else {
         flush()
+        if (!allowed() || !pointers.size) return
         hadMultiple = true
         clearTap()
       }
@@ -490,134 +556,166 @@ export function createGestures(
     },
     false,
   )
-  events.on(
-    events.view,
-    'pointermove',
-    (e: PointerEvent) => {
-      if (!pointers.has(e.pointerId)) return
-      if (e.pointerType === 'mouse' && !(e.buttons & 1)) {
-        cancel()
-        return
-      }
-      for (const point of [...(e.getCoalescedEvents?.() ?? []), e]) {
-        pointers.set(e.pointerId, { x: point.clientX, y: point.clientY })
-        // Sample input deltas without adding a second render scheduler.
-        geometry = contactGeometry([...pointers.values()])
-      }
-      host.scheduler.add(task)
-    },
-    true,
-    true,
-  )
-  events.on(
-    events.view,
-    'pointerup',
-    (e: PointerEvent) => {
-      if (!pointers.has(e.pointerId)) return
-      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
-      flush()
-      if (!pointers.has(e.pointerId)) return
-      speed = velocity(e.timeStamp)
-      pointers.delete(e.pointerId)
-      if (captures.has(e.pointerId)) {
-        captures.get(e.pointerId)!()
-        captures.delete(e.pointerId)
-      } else releasePointer(target, e.pointerId)
-      if (pointers.size) {
-        rebase()
-        return
-      }
-      host.scheduler.remove(task)
-      const wasActive = active
-      active = false
-      for (const peer of [peers.pan, peers.pinch, peers.rotate]) peer.finish()
-      if (wasActive) {
-        peers.tap.fail()
-        suppressUntil = events.view.performance.now() + 500
-        if (scroll) {
-          const axis = scroll.axis
-          scroll.release(
-            speed[axis],
-            () => values[axis].get(),
-            () =>
-              axis === 'x' ? [bounds.left, bounds.right] : [bounds.top, bounds.bottom],
-            (next) => values[axis].set(next),
-          )
-        }
-        notify('onEnd')
-      } else if (!hadMultiple && !rejected && e.timeStamp - downAt < 400) {
-        const data = event(),
-          now = host.scheduler.now()
-        peers.tap.request(() => {
-          if (options.onDoubleTap) {
-            if (
-              tapped &&
-              now - tapped.time < 300 &&
-              Math.hypot(
-                data.clientX - tapped.event.clientX,
-                data.clientY - tapped.event.clientY,
-              ) < 24
-            ) {
-              clearTap()
-              notify('onDoubleTap', data)
-            } else {
-              if (tapped) notify('onTap', tapped.event)
-              clearTap()
-              tapped = { event: data, time: now }
-              cancelTap = host.after(300, () => {
-                const pending = tapped
-                clearTap()
-                if (pending && allowed()) notify('onTap', pending.event)
-              })
-            }
-          } else notify('onTap', data)
-          peers.tap.finish()
-        })
-      } else peers.tap.fail()
-      notify('onContactEnd')
-      samples = []
-    },
-    true,
-    true,
-  )
-  // Record the actual input timestamp after each frame's position update.
-  let latestTime = 0
-  events.on(
-    events.view,
-    'pointermove',
-    (e: PointerEvent) => {
-      if (pointers.has(e.pointerId)) latestTime = e.timeStamp
-    },
-    true,
-    true,
-  )
-  task.update = () => {
-    flush()
-    if (pointers.size) sample(latestTime)
-  }
-  for (const type of ['pointercancel', 'lostpointercapture'])
-    events.on(
+  function track() {
+    const live = (tracking = inputEvents(target))
+    live.on(
       events.view,
-      type,
+      'pointermove',
       (e: PointerEvent) => {
-        if (
-          pointers.has(e.pointerId) &&
-          !(
-            e.type === 'lostpointercapture' &&
-            captures.has(e.pointerId) &&
-            document.documentElement.hasPointerCapture(e.pointerId)
-          )
-        )
+        if (!pointers.has(e.pointerId)) return
+        if (e.pointerType === 'mouse' && !(e.buttons & 1)) {
           cancel()
+          return
+        }
+        // flush computes geometry once from the latest contact positions.
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+        latestTime = e.timeStamp
+        host.scheduler.add(task)
       },
       true,
       true,
     )
-  events.on(events.view, 'blur', cancel)
-  events.on(events.view, 'resize', cancel)
-  events.on(document, 'visibilitychange', () => {
-    if (document.hidden) cancel()
-  })
+    live.on(
+      events.view,
+      'pointerup',
+      (e: PointerEvent) => {
+        if (!pointers.has(e.pointerId)) return
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+        flush()
+        if (!pointers.has(e.pointerId)) return
+        // A release can arrive before the scheduled frame. Include the pending
+        // move, keeping its input time so a stationary hold still expires.
+        if (latestTime > (samples.at(-1)?.time ?? Infinity)) sample(latestTime)
+        speed = velocity(e.timeStamp)
+        pointers.delete(e.pointerId)
+        if (captures.has(e.pointerId)) {
+          captures.get(e.pointerId)!()
+          captures.delete(e.pointerId)
+        } else releasePointer(target, e.pointerId)
+        if (pointers.size) {
+          rebase()
+          return
+        }
+        stopTracking()
+        host.scheduler.remove(task)
+        const wasActive = active
+        active = false
+        for (const peer of [peers.pan, peers.pinch, peers.rotate]) peer.finish()
+        if (wasActive) {
+          peers.tap.fail()
+          suppressUntil = events.view.performance.now() + 500
+          if (scroll) {
+            const axis = scroll.axis
+            scroll.release(
+              speed[axis],
+              () => values[axis].get(),
+              () =>
+                axis === 'x' ? [bounds.left, bounds.right] : [bounds.top, bounds.bottom],
+              (next) => values[axis].set(next),
+            )
+          }
+          notify('onEnd')
+          if (resistance && !disposed && !animations.size && !pointers.size) {
+            const { x, y } = position()
+            const limitX = constrain(x, bounds.left, bounds.right)
+            const limitY = constrain(y, bounds.top, bounds.bottom)
+            if (x !== limitX || y !== limitY) handle.settleTo({ x: limitX, y: limitY })
+          }
+        } else if (!hadMultiple && !rejected && e.timeStamp - downAt < 400) {
+          const data = event(),
+            now = host.scheduler.now()
+          peers.tap.request(() => {
+            if (options.onDoubleTap) {
+              if (
+                tapped &&
+                now - tapped.time < 300 &&
+                Math.hypot(
+                  data.clientX - tapped.event.clientX,
+                  data.clientY - tapped.event.clientY,
+                ) < 24
+              ) {
+                clearTap()
+                notify('onDoubleTap', data)
+              } else {
+                if (tapped) notify('onTap', tapped.event)
+                clearTap()
+                tapped = { event: data, time: now }
+                cancelTap = host.after(300, () => {
+                  const pending = tapped
+                  clearTap()
+                  if (pending && allowed()) notify('onTap', pending.event)
+                })
+              }
+            } else notify('onTap', data)
+            peers.tap.finish()
+          })
+        } else peers.tap.fail()
+        notify('onContactEnd')
+        samples = []
+      },
+      true,
+      true,
+    )
+    for (const type of ['pointercancel', 'lostpointercapture'])
+      live.on(
+        events.view,
+        type,
+        (e: PointerEvent) => {
+          if (
+            pointers.has(e.pointerId) &&
+            !(
+              e.type === 'lostpointercapture' &&
+              captures.has(e.pointerId) &&
+              document.documentElement.hasPointerCapture(e.pointerId)
+            )
+          )
+            cancel()
+        },
+        true,
+        true,
+      )
+  }
+  const unwatch = watchWindow(target, cancel)
+  if (options.wheel)
+    host.wheelZoom?.(
+      events,
+      target,
+      options.wheel,
+      min,
+      max,
+      options.pan ? axis : false,
+      () => (!pointers.size && allowed() ? position() : undefined),
+      (e, next) => {
+        if (typeof pan.bounds === 'function') bounds = readBounds(pan.bounds(next))
+        next.x = constrain(next.x, bounds.left, bounds.right)
+        next.y = constrain(next.y, bounds.top, bounds.bottom)
+        e.preventDefault()
+        geometry = { ...geometry, x: e.clientX, y: e.clientY }
+        if (!endWheel) {
+          stop()
+          clearTap()
+          speed = { x: 0, y: 0 }
+          active = true
+          notify('onStart')
+          if (!active || !allowed()) {
+            active = false
+            return
+          }
+        }
+        endWheel?.()
+        endWheel = host.after(120, () => {
+          endWheel = undefined
+          if (!allowed()) {
+            cancel()
+            return
+          }
+          active = false
+          notify('onEnd')
+        })
+        write(next)
+        notify('onMove')
+      },
+    )
   events.on(target, 'dragstart', (e) => e.preventDefault(), false)
   events.on(
     target,
@@ -640,15 +738,17 @@ export function createGestures(
       finite(value, key)
     }
     const next = { ...position(), ...input }
+    const range = typeof pan.bounds === 'function' ? readBounds(pan.bounds(next)) : bounds
     if (
-      next.x < bounds.left ||
-      next.x > bounds.right ||
-      next.y < bounds.top ||
-      next.y > bounds.bottom ||
+      next.x < range.left ||
+      next.x > range.right ||
+      next.y < range.top ||
+      next.y > range.bottom ||
       next.scale < min ||
       next.scale > max
     )
       throw new RangeError('Gesture position must be inside bounds.')
+    bounds = range
     return next
   }
   const handle: WebGestures = {
@@ -717,7 +817,7 @@ export function createGestures(
     cancel,
     pause() {
       if (disposed || paused) return
-      if (pointers.size) cancel()
+      if (pointers.size || endWheel) cancel()
       clearTap()
       scroll?.stop()
       paused = true
@@ -734,6 +834,7 @@ export function createGestures(
       cleanupResources([
         cancel,
         () => events.dispose(),
+        unwatch,
         restoreTouch,
         restoreSelect,
         unregister,
@@ -765,4 +866,33 @@ export function createGestures(
     return peers[kind]
   })
   return handle
+}
+
+// One lifecycle listener set per window, even when a list mounts many handles.
+const windows = new WeakMap<Window, { end: Set<() => void>; dispose(): void }>()
+function watchWindow(target: HTMLElement, end: () => void) {
+  const view = target.ownerDocument.defaultView!
+  let group = windows.get(view)
+  if (!group) {
+    const events = inputEvents(target)
+    const listeners = new Set<() => void>()
+    const cancel = () => {
+      for (const stop of [...listeners]) stop()
+    }
+    events.on(view, 'blur', cancel)
+    events.on(view, 'resize', cancel)
+    events.on(view.document, 'visibilitychange', () => {
+      if (view.document.hidden) cancel()
+    })
+    group = { end: listeners, dispose: events.dispose }
+    windows.set(view, group)
+  }
+  group.end.add(end)
+  return () => {
+    group.end.delete(end)
+    if (!group.end.size) {
+      group.dispose()
+      windows.delete(view)
+    }
+  }
 }

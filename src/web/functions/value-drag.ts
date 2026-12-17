@@ -1,13 +1,9 @@
 import type { WebMotion } from '../context.js'
 import { dragOptions, type WebDragOptions, type WebDrag } from '../drag.js'
-import { inputRegistry } from '../input-registry.js'
+import { surfaceInputs } from '../input-registry.js'
 import { MotionInputNode, type WebMotionValue } from '../value.js'
 import { attachValueDrag } from '../value-drag.js'
 import { valueFeature } from '../value-host.js'
-
-const registryOf = /* @__PURE__ */ inputRegistry<ReturnType<typeof attachValueDrag>>(
-  (engine, element, entry) => engine.drags.set(element, entry),
-)
 
 export type WebValueDragOptions = WebDragOptions & {
   value: WebMotionValue
@@ -32,7 +28,7 @@ export function dragValue(
     const { engine, core } = host
     if (engine) engine.targets(target)
     else core!.check(target, { x: 0 }, { duration: 0 })
-    const registry = engine ? undefined : registryOf(core!)
+    const registry = engine ? undefined : surfaceInputs(core!)
     const other = engine?.gestureInputs.get(target)
     if ((engine?.drags ?? registry!.bindings).has(target) || (other && !other.disposed))
       throw new Error('The surface already has drag input.')
@@ -60,7 +56,12 @@ export function dragValue(
     if (engine) {
       engine.drags.set(target, input)
       engine.observe()
-    } else registry!.set(target, input)
+    } else
+      registry!.set(target, {
+        detach: () => input.detach(),
+        refresh: () => input.refresh(),
+        move: (engine) => engine.drags.set(target, input),
+      })
     return input.handle
   })
 }

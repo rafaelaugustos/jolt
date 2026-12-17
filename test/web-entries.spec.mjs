@@ -52,6 +52,12 @@ describe('Web feature entries', () => {
   })
 
   it.each([
+    ['haptics', 'haptics', "haptic(motion,'light')"],
+    [
+      'gestures',
+      'gestures',
+      'gestures(motion,document.body,{pan:true,pinch:true,wheel:true})',
+    ],
     ['press', 'press', 'press(motion, document.body)'],
     [
       'values',
@@ -65,7 +71,7 @@ describe('Web feature entries', () => {
     ],
   ])('runs %s on the core, without the full engine', async (_, entry, code) => {
     const names = code.match(
-      /\b(press|bind|motionValue|springValue|scrollValue|scrollLinked)\b/g,
+      /\b(haptic|gestures|press|bind|motionValue|springValue|scrollValue|scrollLinked)\b/g,
     )
     const modules = await bundled(
       `import { createWebRuntime } from './src/web/public.ts'\nimport { ${[...new Set(names)]} } from './src/web/entries/${entry}.ts'\nconst motion = createWebRuntime(document)\n${code}`,
@@ -73,7 +79,12 @@ describe('Web feature entries', () => {
     expect(modules.filter((name) => engine.test(name))).toEqual([])
   })
 
-  it.each(['values', 'spring-value', 'scroll-value', 'scroll-linked'])(
+  it('keeps the standalone impact dependency graph on the core', async () => {
+    const imports = await bundled("export * from './src/web/entries/haptics.ts'", true)
+    expect(imports.filter((name) => engine.test(name))).toEqual([])
+  })
+
+  it.each(['gestures', 'values', 'spring-value', 'scroll-value', 'scroll-linked'])(
     'keeps the engine out of every module the core %s function imports',
     async (name) => {
       const modules = await bundled(

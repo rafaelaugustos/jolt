@@ -26,7 +26,7 @@ import {
   type CompiledInteraction,
   type GraphInputKind,
 } from '../core/interaction-graph.js'
-import { coordinateTouch, coordinatedCapture } from './gesture-coordination.js'
+import { contactId, coordinateTouch, coordinatedCapture } from './gesture-coordination.js'
 import {
   type InteractionHost,
   type Uses,
@@ -448,7 +448,7 @@ export function createInteractionGraph(
       events.on(element, 'pointerdown', (e: PointerEvent) => {
         if (!allowed(element) || e.button !== 0 || presses.has(index)) return
         presses.set(index, e.pointerId)
-        arbiter.begin(e.pointerId)
+        arbiter.begin(contactId(e))
         core.press(index, true)
         changed()
       })
@@ -545,7 +545,7 @@ export function createInteractionGraph(
             recognizer.origin = { x: point.x, y: point.y }
             recognizer.last = { x: point.x, y: point.y }
             recognizer.samples = [{ x: point.x, y: point.y, time: e.timeStamp }]
-            recognizer.arbiter.begin(e.pointerId)
+            recognizer.arbiter.begin(contactId(e))
             if (recognizer.kind === 'pan') core.contact(recognizer.input, true)
           }
         } else {
