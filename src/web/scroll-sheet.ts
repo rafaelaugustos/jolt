@@ -665,9 +665,13 @@ export function createScrollSheet(
       scroller.removeEventListener('pointerdown', down)
       scroller.removeEventListener('keydown', endWheel)
     })
-    const dragStart = (event: Event) => event.preventDefault()
-    panel.addEventListener('dragstart', dragStart)
-    off.push(() => panel.removeEventListener('dragstart', dragStart))
+    // WebKit can start a native drag on the sibling backdrop during a
+    // second pull, taking the pointerup away from the panel.
+    const dragStart = (event: Event) => {
+      if (mouse?.active || panel.contains(event.target as Node)) event.preventDefault()
+    }
+    scroller.addEventListener('dragstart', dragStart)
+    off.push(() => scroller.removeEventListener('dragstart', dragStart))
     off.push(
       host.onReduced(() => {
         if (bindings) layout()

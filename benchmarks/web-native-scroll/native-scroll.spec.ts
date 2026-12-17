@@ -264,6 +264,29 @@ test('mouse drags move the sheet without selecting its text', async ({ page }) =
   expect(await page.evaluate(() => String(getSelection()))).toBe('')
 })
 
+test('a backdrop drag cannot steal an active sheet pull', async ({ page }) => {
+  await boot(page, 'sheet', { reducedMotion: 'always', sheet: { execution: 'scroll' } })
+  await page.evaluate(() => window.fixture.sheet.open(160))
+  const dragAllowed = (id: string) =>
+    page
+      .locator(id)
+      .evaluate((el) =>
+        el.dispatchEvent(new Event('dragstart', { bubbles: true, cancelable: true })),
+      )
+  expect(await dragAllowed('#backdrop')).toBe(true)
+  const box = (await page.locator('#handle').boundingBox())!
+  await page.mouse.move(box.x + 72, box.y + 15)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 72, box.y + 46)
+  expect(await height(page)).toBe(129)
+  expect(await dragAllowed('#backdrop')).toBe(false)
+  await page.mouse.up()
+  expect(await dragAllowed('#backdrop')).toBe(true)
+  expect(await dragAllowed('#handle')).toBe(false)
+  await page.evaluate(() => window.fixture.sheet.dispose())
+  expect(await dragAllowed('#handle')).toBe(true)
+})
+
 test('a sheet that cannot close opens on the stop it was given', async ({ page }) => {
   await boot(page, 'sheet', { sheet: { dismissible: false, snap: [120, 360] } })
   await page.evaluate(() => window.fixture.sheet.open(120))
