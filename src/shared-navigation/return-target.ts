@@ -90,12 +90,10 @@ export async function resolveReturnTarget(
   if (signal.aborted) scope.abort()
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
-    const cancelled = new Promise<ReturnResolution>((resolve) => {
+    const stopped = new Promise<ReturnResolution>((resolve) => {
       const end = () => resolve({ reason: 'target-cancelled' })
       scope.signal.addEventListener('abort', end, { once: true })
       if (scope.signal.aborted) end()
-    })
-    const expired = new Promise<ReturnResolution>((resolve) => {
       timer = setTimeout(() => {
         resolve({ reason: 'target-timeout' })
         scope.abort()
@@ -122,8 +120,7 @@ export async function resolveReturnTarget(
       run().catch(() => ({
         reason: scope.signal.aborted ? 'target-cancelled' : 'target-resolution-failed',
       })),
-      expired,
-      cancelled,
+      stopped,
     ])
   } finally {
     if (timer !== undefined) clearTimeout(timer)

@@ -481,8 +481,33 @@ describe('shared Android native composition', () => {
     f.control.back()
     await flush()
     expect(f.back).toHaveBeenCalledExactlyOnceWith({ animated: false })
+    expect(scene.dispose).not.toHaveBeenCalled()
+    f.frame.notify({ eventName: 'navigatedTo' })
+    await flush()
     expect(scene.dispose).toHaveBeenCalledOnce()
     expect(f.control.state).toBe('disposed')
+  })
+  it('waits for navigatedTo after synchronous back acceptance and cleans up on timeout or dispose', async () => {
+    const f = fixture({
+      navigationTimeout: 100,
+      back: vi.fn(() => undefined),
+    })
+    f.control.open(() => {})
+    await f.finishAndroid()
+    f.control.back()
+    await flush()
+    expect(scene.dispose).not.toHaveBeenCalled()
+    expect(f.frame.listenerCount('navigatedTo')).toBe(2)
+    vi.advanceTimersByTime(100)
+    await flush()
+    expect(f.control.state).toBe('idle')
+    expect(f.frame.listenerCount('navigatedTo')).toBe(1)
+    f.control.back()
+    await flush()
+    expect(f.frame.listenerCount('navigatedTo')).toBe(2)
+    f.control.dispose()
+    await flush()
+    expect(f.frame.listenerCount('navigatedTo')).toBe(0)
   })
   it('a guard rejecting back retains the same scene and current route for retry', async () => {
     const back = vi.fn(() => false),
