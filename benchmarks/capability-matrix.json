@@ -1,10 +1,10 @@
 {
   "baseline": {
-    "version": "0.1.0-rc.29",
-    "commit": "cbc50263efbfc55235e033cb5024dcaa305749bd",
-    "audited": "2026-12-14",
+    "version": "0.1.0-rc.30",
+    "commit": "48541b55415e38dfdcde445a305170d48d0fce0b",
+    "audited": "2026-12-16",
     "scope": "Runtime exports, WebRuntime and native/Web keyframe properties. Type-only exports and nested options still need behavioral conformance; inventory coverage does not prove full parity.",
-    "acceptanceScope": "Maintainer selected simulators/emulators only for this delivery on 2026-11-03. The RC.21 AppKit acceptance also used a physical Force Touch trackpad for magnification, rotation and the tactile pulse. RC.22 also covered physical iPhone tilt and Mac trackpad gestures, iOS Simulator VoiceOver, real AppKit and XAML windows, and virtual reorder across Chromium, Firefox and WebKit. RC.23 measured bundle sizes with npm run size:check and stagger startup on a physical iPhone 17 Pro and POCO M3 Pro 5G; its Web and native suites ran in CI. RC.24 measured busy-thread scrolling in Chromium and WebKit, touch prediction on an Android emulator, frame-rate requests on a physical iPhone 17 Pro and interaction graphs on an iOS simulator, an Android emulator and Chromium; RC.28 adds physical Android measurements of frame rate requests and RenderThread paths. Touch prediction was checked on an Android emulator and a physical iPhone. The default prediction setting stays off. The iOS drag fix was recorded in a simulator."
+    "acceptanceScope": "Maintainer selected simulators/emulators only for this delivery on 2026-11-03. The RC.21 AppKit acceptance also used a physical Force Touch trackpad for magnification, rotation and the tactile pulse. RC.22 also covered physical iPhone tilt and Mac trackpad gestures, iOS Simulator VoiceOver, real AppKit and XAML windows, and virtual reorder across Chromium, Firefox and WebKit. RC.23 measured bundle sizes with npm run size:check and stagger startup on a physical iPhone 17 Pro and POCO M3 Pro 5G; its Web and native suites ran in CI. RC.24 measured busy-thread scrolling in Chromium and WebKit, touch prediction on an Android emulator, frame-rate requests on a physical iPhone 17 Pro and interaction graphs on an iOS simulator, an Android emulator and Chromium; RC.28 adds physical Android measurements of frame rate requests and RenderThread paths. Touch prediction was checked on an Android emulator and a physical iPhone. The default prediction setting stays off. The iOS drag fix was recorded in a simulator. RC.30 covers compiled interactions and sheet dismissal in browsers, an iOS simulator and an Android emulator. The Android loader test used an emulator. Browser haptic tests check request status only."
   },
   "inventory": {
     "modules": [
@@ -1656,14 +1656,15 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "bottomSheet",
-      "contract": "Published API availability in RC.10. Web bottom sheets in 0.1.0-rc.18.3 resume the selected snap after a stationary contact or a child double tap catches the moving panel. A new drag takes control at the displayed position. 0.1.0-rc.19 (#563): the Web sheet takes accessibility.label and accessibility.value(point) like the native controller, including the closed state; Expand, Collapse and Dismiss remain native actions because the Web handle is a slider with keyboard keys. 0.1.0-rc.20 (#574): onChange(point, cause) and onDismiss(cause) report 'drag', 'backdrop', 'back', 'accessibility' or 'program' on both backends, with Escape on the Web handle as 'back'. The native onBack hook can refuse an Android back and settle a preview back to its snap; the Web sheet has no onBack because a page cannot refuse browser back navigation before it happens.",
-      "issues": [548, 563, 567, 574],
+      "contract": "Published API availability in RC.10. Web bottom sheets in 0.1.0-rc.18.3 resume the selected snap after a stationary contact or a child double tap catches the moving panel. A new drag takes control at the displayed position. 0.1.0-rc.19 (#563): the Web sheet takes accessibility.label and accessibility.value(point) like the native controller, including the closed state; Expand, Collapse and Dismiss remain native actions because the Web handle is a slider with keyboard keys. 0.1.0-rc.20 (#574): onChange(point, cause) and onDismiss(cause) report 'drag', 'backdrop', 'back', 'accessibility' or 'program' on both backends, with Escape on the Web handle as 'back'. The native onBack hook can refuse an Android back and settle a preview back to its snap; the Web sheet has no onBack because a page cannot refuse browser back navigation before it happens. RC.30 adds dragDismiss: 'lowest' on Web and NativeScript. Only a new drag starting at the lowest measured stop can dismiss. The default is 'any'.",
+      "issues": [548, 563, 567, 574, 705],
       "evidence": [
         "src/bottom-sheet/index.ts",
         "src/web/public.ts",
         "src/web/bottom-sheet.ts",
         "benchmarks/web-motion-contracts/sheet-settlement.spec.ts",
-        "benchmarks/web-platforms/platforms.spec.ts"
+        "benchmarks/web-platforms/platforms.spec.ts",
+        "benchmarks/results/2026-12-16-sheet-drag-dismiss.md"
       ]
     },
     {
@@ -3075,8 +3076,8 @@
     {
       "entry": "./interaction",
       "symbol": "packedInteraction",
-      "nativeStatus": "pending",
-      "webStatus": "pending",
+      "nativeStatus": "published",
+      "webStatus": "published",
       "counterpart": "packedInteraction (web/interaction)",
       "contract": "Build plugin target for fixed interactions. The executor receives a packed program. Mutable documents, dynamic parameters, accessibility injection and handles that may reach update() stay on interaction().",
       "issues": [682],
@@ -3091,8 +3092,8 @@
     {
       "entry": "./web/interaction",
       "symbol": "packedInteraction",
-      "nativeStatus": "pending",
-      "webStatus": "pending",
+      "nativeStatus": "published",
+      "webStatus": "published",
       "counterpart": "packedInteraction (interaction)",
       "contract": "Build plugin target for fixed interactions. The executor receives a packed program. Mutable documents, dynamic parameters, accessibility injection and handles that may reach update() stay on interaction().",
       "issues": [682],
@@ -4195,9 +4196,13 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "gestures",
-      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
-      "issues": [631],
-      "evidence": ["src/web/entries/gestures.ts", "test/web-entries.spec.mjs"]
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631. RC.30 runs composed input on the core with resisted pan and optional wheel zoom for pinch.",
+      "issues": [631, 702],
+      "evidence": [
+        "src/web/entries/gestures.ts",
+        "test/web-entries.spec.mjs",
+        "benchmarks/results/2026-12-16-core-gestures-haptics.md"
+      ]
     },
     {
       "entry": "./web/gestures",
@@ -4240,9 +4245,13 @@
       "nativeStatus": "published",
       "webStatus": "published",
       "counterpart": "haptic",
-      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
-      "issues": [631],
-      "evidence": ["src/web/entries/haptics.ts", "test/web-entries.spec.mjs"]
+      "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631. RC.30 runs standalone requests on the core. A request cannot guarantee device vibration.",
+      "issues": [631, 701],
+      "evidence": [
+        "src/web/entries/haptics.ts",
+        "test/web-entries.spec.mjs",
+        "benchmarks/results/2026-12-16-core-gestures-haptics.md"
+      ]
     },
     {
       "entry": "./web/interactive-navigation",
@@ -4753,8 +4762,8 @@
     {
       "entry": "./compiler",
       "symbol": "compileGraphs",
-      "nativeStatus": "pending",
-      "webStatus": "pending",
+      "nativeStatus": "published",
+      "webStatus": "published",
       "counterpart": "same function",
       "contract": "Build-time API (Node) for literal interaction programs. NativeScript uses the webpack plugin. Web also supports Vite.",
       "issues": [682],
