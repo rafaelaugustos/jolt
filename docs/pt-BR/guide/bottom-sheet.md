@@ -44,6 +44,18 @@ Arrastar para cima dentro da lista primeiro expande o painel e depois rola o con
 
 <Clip name="bottom-sheet-android" caption="Entrada real do sistema em emulador Android: expansão antes de rolar, retorno da lista ao topo antes de mover o painel, conteúdo que cresce, acompanhamento do teclado e fechamento pelo botão voltar." />
 
+## Fechar a partir da menor altura {#drag-dismiss}
+
+Com `snap: ['90%', '35%']` e `dragDismiss: 'lowest'`, um puxão rápido a partir de 90% pode recolher o painel até 35%. Só um novo arrasto iniciado nessa altura pode fechá-lo. O padrão `'any'` permite fechar a partir de qualquer parada.
+
+Ao iniciar o contato, o Jolt compara a parada selecionada com a menor altura medida. Uma altura em DIPs, uma porcentagem e `'content'` podem trocar de ordem após um redimensionamento. Em caso de empate, todas as paradas de menor altura permitem o fechamento. Uma nova medição atualiza os destinos e a permissão é recalculada no próximo contato. Ao recolher o painel, o Jolt informa a nova parada com causa `'drag'` sem solicitar o fechamento.
+
+A opção preserva o botão Voltar, o toque no fundo, as ações de acessibilidade e as chamadas explícitas. Com `dismissible: false`, o usuário pode mudar de parada, mas não pode fechar o painel. Movimento reduzido, interrupção, pausa e descarte seguem o ciclo de vida normal. [Na Web](./web-native-scrolling#sheet), as alturas usam pixels CSS em vez de DIPs.
+
+<Clip name="sheet-lowest-ios" caption="Simulador do iOS 27 com XCTest. O primeiro arrasto recolhe o painel e o segundo o fecha. Depois de reabrir, o botão Close funciona em 90%." />
+
+<Clip name="sheet-lowest-android" caption="Emulador do Android 16 com toque automatizado. Dois arrastos recolhem e fecham o painel. Em seguida, Voltar fecha o painel a partir de 90%." />
+
 ## Teclado e fechamento
 
 `keyboard: 'follow'` é o padrão. Com o teclado visível, o sheet ocupa temporariamente a área útil acima dele, mantém o campo focado visível e guarda o snap escolhido. Quando o teclado desaparece, o snap é restaurado. Se o Android já redimensionou o host, o espaço do teclado não é descontado novamente. Use `'none'` quando o app já cuida disso.

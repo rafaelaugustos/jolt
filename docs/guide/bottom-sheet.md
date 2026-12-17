@@ -44,6 +44,18 @@ Dragging upward inside the list first expands the panel, then scrolls its conten
 
 <Clip name="bottom-sheet-android" caption="Real OS input on an Android emulator: expanding before scrolling, returning the list to its top before moving the panel, content growth, keyboard following and back dismissal." />
 
+## Closing from the lowest stop {#drag-dismiss}
+
+With `snap: ['90%', '35%']` and `dragDismiss: 'lowest'`, a fast pull from 90% can collapse the panel to 35%. Only a new drag starting there can close it. The default, `'any'`, lets a drag close from any stop.
+
+Jolt compares the selected stop with the smallest measured height when contact starts. A DIP height, a percentage and `'content'` can change order after a resize. Equal minimum heights all qualify. A new measurement updates the destinations and the next contact gets a fresh decision. A collapse reports the new point with cause `'drag'` and never requests a close.
+
+This option leaves back, the backdrop, accessibility actions and explicit calls unchanged. `dismissible: false` still prevents user dismissal and allows movement between stops. Reduced motion, interruption, pause and disposal follow the normal sheet lifecycle. [Web sheets](./web-native-scrolling#sheet) use CSS pixels in place of DIPs.
+
+<Clip name="sheet-lowest-ios" caption="iOS 27 simulator with XCTest. The first pull collapses the panel, the second closes it. After reopening, the Close button works at 90%." />
+
+<Clip name="sheet-lowest-android" caption="Android 16 emulator with automated touch input. Two pulls collapse and close the panel. Android Back then closes it from 90%." />
+
 ## Keyboard and dismissal
 
 `keyboard: 'follow'` is the default. While the keyboard is visible, the sheet temporarily fills the usable space above it, keeps the focused field visible and retains the chosen snap. When the keyboard hides, the selected snap is restored. If Android has already resized the host, its keyboard space is not subtracted again. Use `'none'` when the application manages this itself.

@@ -2169,6 +2169,31 @@ final class DocsTests: XCTestCase {
         }
         languageLaunch("en", "Collection")
     }
+    func testLowestSheetDrag() throws {
+        launch(["--bottom-sheet", "--sheet-drag-dismiss=lowest"], "Open stays")
+        let handle = app.descendants(matching: .any)["Stays sheet"].firstMatch
+        func fling(_ portion: CGFloat) {
+            let start = handle.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            let destination = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: portion))
+            start.press(forDuration: 0.08, thenDragTo: destination, withVelocity: .fast, thenHoldForDuration: 0)
+            Thread.sleep(forTimeInterval: 1.15)
+        }
+        try record("sheet-lowest-ios") {
+            tap("Open stays")
+            let top = handle.frame.minY
+            XCTAssertTrue(handle.isHittable)
+            fling(0.92)
+            XCTAssertTrue(handle.isHittable)
+            XCTAssertGreaterThan(handle.frame.minY, top + app.frame.height * 0.3)
+            fling(0.93)
+            XCTAssertFalse(handle.isHittable)
+            tap("Open stays")
+            XCTAssertEqual(handle.frame.minY, top, accuracy: 2)
+            tap("Close")
+            XCTAssertFalse(handle.isHittable)
+        }
+    }
+
     func testBottomSheet() throws {
         launch(["--bottom-sheet"], "Open stays")
         defer { XCUIDevice.shared.orientation = .portrait }

@@ -1,7 +1,9 @@
 import { gestureEndpoint, registerGestureEndpoints } from '../core/gesture-relations.js'
 import {
+  canDragDismiss,
   releaseStop,
   sheetGeometry,
+  type SheetDismissal,
   type SheetChangeCause,
   type SheetSnap,
 } from '../core/sheet-geometry.js'
@@ -9,6 +11,7 @@ import type { SpringParams } from '../core/spring.js'
 import { EffectStyles, effectOwnership } from './effect.js'
 import {
   ownAttribute,
+  ownStyle,
   type WebInteraction,
   type Uses,
   type HostFeatures,
@@ -16,12 +19,12 @@ import {
 import { createKeyboardSubscription } from './keyboard.js'
 import type { PlatformHost } from './platform-host.js'
 import type { WebGestures } from './gestures.js'
-import { sheetKey, sheetValueText, type sheetSetup } from './sheet-setup.js'
+import { sheetCommands, sheetValueText, type sheetSetup } from './sheet-setup.js'
 
 export type WebSheetSnap = SheetSnap
 /** `back` is Escape on the handle; browsers expose no system back gesture to a page. */
 export type WebSheetChangeCause = SheetChangeCause
-export interface WebBottomSheetOptions {
+export interface WebBottomSheetOptions extends SheetDismissal {
   /** A positioned, clipped host containing the panel as a direct child. */
   host: HTMLElement
   /** Focusable drag handle inside the panel; arrows/Home/End/Escape are supported. */
@@ -32,7 +35,6 @@ export interface WebBottomSheetOptions {
   backdrop?: HTMLElement
   backdropOpacity?: number
   keyboard?: 'follow' | 'none'
-  dismissible?: boolean
   safeArea?: { top?: number; bottom?: number }
   returnFocus?: HTMLElement
   spring?: SpringParams
@@ -85,6 +87,7 @@ export function createGestureSheet(
   const backdropStyles = options.backdrop ? new EffectStyles(options.backdrop) : undefined
   let ended = false,
     held = false,
+    dragCloses = false,
     contactOwnsSnap = false,
     point: SheetSnap | null = null,
     wasOpen = false,
@@ -125,7 +128,7 @@ export function createGestureSheet(
   const bounds = () => ({
     left: 0,
     right: 0,
-    top: Math.min(...geometry.stops.map((s) => s.y)),
+    top: geometry.height - geometry.maxHeight,
     bottom: geometry.closedY,
   })
   const attr = (name: string, value: string) => {
@@ -147,10 +150,7 @@ export function createGestureSheet(
     if (backdropStyles) {
       backdropStyles.set(
         'opacity',
-        String(
-          opacity *
-            Math.min(1, height / Math.max(1, ...geometry.stops.map((s) => s.height))),
-        ),
+        String(opacity * Math.min(1, height / geometry.maxHeight)),
       )
       backdropStyles.set('pointer-events', point === null ? 'none' : 'auto')
     }
@@ -262,23 +262,12 @@ export function createGestureSheet(
     for (const restore of attributes.values()) restore()
     backdropStyles?.restore()
   }
-  const ordered = () => [...geometry.stops].sort((a, b) => a.height - b.height)
-  const expand = (cause: SheetChangeCause) =>
-    move(
-      ordered().find((s) => s.height > control.visibleHeight + 1)?.point ??
-        ordered().at(-1)!.point,
-      cause,
-    )
-  const collapse = (cause: SheetChangeCause) =>
-    move(
-      ordered()
-        .reverse()
-        .find((s) => s.height < control.visibleHeight - 1)?.point ?? ordered()[0]!.point,
-      cause,
-    )
-  const dismiss = (cause: SheetChangeCause) => {
-    if (options.dismissible !== false) move(null, cause)
-  }
+  const commands = sheetCommands(
+    () => geometry,
+    () => control.visibleHeight,
+    move,
+    options.dismissible !== false,
+  )
   const control: WebBottomSheet = {
     execution: 'gestures',
     get disposed() {
@@ -296,13 +285,13 @@ export function createGestureSheet(
     get visibleHeight() {
       return gesture ? Math.max(0, geometry.height - gesture.y.get()) : 0
     },
-    open(next = ordered()[0]!.point) {
+    open(next = commands.first()) {
       move(next, 'program')
     },
     snapTo: (next) => move(next, 'program'),
-    expand: () => expand('program'),
-    collapse: () => collapse('program'),
-    dismiss: () => dismiss('program'),
+    expand: () => commands.step(true, 'program'),
+    collapse: () => commands.step(false, 'program'),
+    dismiss: () => commands.dismiss('program'),
     remeasure,
     pause() {
       if (!ended) {
@@ -338,18 +327,22 @@ export function createGestureSheet(
     attr('aria-orientation', 'vertical')
     attr('aria-valuemin', '0')
     attr('aria-label', setup.label)
+    // Touch-action is intersected only up to the nearest scroller. Keep
+    // vertical input on the declared handoff path, including inside the list.
+    if (options.scrollView && options.dragDismiss === 'lowest')
+      off.push(ownStyle(options.scrollView, 'touch-action', 'pan-x'))
     gesture = host.gestures(panel, {
       pan: { axis: 'y', bounds: bounds() },
       initial: { y: geometry.closedY },
       spring: options.spring,
       scroll: options.scrollView ? { element: options.scrollView, axis: 'y' } : undefined,
       onContactStart() {
+        dragCloses = canDragDismiss(geometry, point, options)
         contactOwnsSnap = true
       },
       onEnd(event) {
         move(
-          releaseStop(geometry, event.y, event.velocityY, options.dismissible !== false)
-            ?.point ?? null,
+          releaseStop(geometry, event.y, event.velocityY, dragCloses)?.point ?? null,
           'drag',
         )
       },
@@ -359,19 +352,12 @@ export function createGestureSheet(
     binding = host.bindLayer(panel, { y: gesture.y }, host.layer('sheet'))
     off.push(gesture.y.subscribe(display))
     const key = (event: KeyboardEvent) => {
-      if (held || event.defaultPrevented) return
-      sheetKey(event, {
-        expand,
-        collapse,
-        first: () => move(ordered()[0]!.point, 'accessibility'),
-        last: () => move(ordered().at(-1)!.point, 'accessibility'),
-        dismiss,
-      })
+      if (!held) commands.key(event)
     }
     options.handle.addEventListener('keydown', key)
     off.push(() => options.handle.removeEventListener('keydown', key))
     const click = () => {
-      if (!held) dismiss('backdrop')
+      if (!held) commands.dismiss('backdrop')
     }
     options.backdrop?.addEventListener('click', click)
     off.push(() => options.backdrop?.removeEventListener('click', click))

@@ -16,9 +16,12 @@ import { onReducedMotion, reducedMotion, timeScale } from '../config.js'
 import { springPhysics } from '../spring.js'
 import { springs } from '../transition.js'
 import {
+  canDragDismiss,
   releaseStop,
   sheetGeometry,
   validateSnaps,
+  validateSheetDismissal,
+  type SheetDismissal,
   type SheetChangeCause,
   type SheetGeometry,
   type SheetSnap,
@@ -37,7 +40,7 @@ import {
 export { GestureSurface }
 export type { SheetChangeCause, SheetSnap }
 
-export interface BottomSheetOptions {
+export interface BottomSheetOptions extends SheetDismissal {
   /** A separate, focusable drag handle inside the panel; receives native accessibility actions. */
   handle: View
   snap: readonly SheetSnap[]
@@ -50,8 +53,6 @@ export interface BottomSheetOptions {
   backdropOpacity?: number
   /** Follow temporarily expands above the keyboard, then restores the selected snap. */
   keyboard?: 'follow' | 'none'
-  /** Whether dragging, the backdrop, back and accessibility can dismiss. Defaults to true. */
-  dismissible?: boolean
   /**
    * On by default. On Android 14+, in an app whose manifest sets
    * `android:enableOnBackInvokedCallback="true"`, the system back gesture moves a dismissible
@@ -170,8 +171,7 @@ export function bottomSheet(
   for (const inset of Object.values(options.safeArea ?? {}))
     if (!Number.isFinite(inset) || inset < 0)
       throw new RangeError('Safe-area insets must be finite and nonnegative.')
-  if (options.dismissible !== undefined && typeof options.dismissible !== 'boolean')
-    throw new TypeError('dismissible must be boolean.')
+  validateSheetDismissal(options)
   const back = options.predictiveBack
   if (
     back !== undefined &&
@@ -228,6 +228,7 @@ export function bottomSheet(
     releaseMotion = () => {}
   let preview: SheetBackPreview | undefined
   const dismissible = options.dismissible !== false
+  let dragCloses = dismissible
   const backDistance = (typeof back === 'object' ? back.distance : undefined) ?? 56
   const followKeyboard = options.keyboard !== 'none'
   const labels = options.accessibility
@@ -247,36 +248,24 @@ export function bottomSheet(
   function installActions() {
     if (ended || !handle.isLoaded) return
     const current = geometry?.stops.find((stop) => stop.point === point)
-    const larger =
-      !!current && geometry!.stops.some((stop) => stop.height > current.height + 0.01)
-    const smaller =
-      !!current && geometry!.stops.some((stop) => stop.height < current.height - 0.01)
-    const actions = [
-      ...(larger
-        ? [
-            {
-              label: labels?.expand ?? 'Expand',
-              run: () => adjacent(true, 'accessibility'),
-            },
-          ]
-        : []),
-      ...(smaller
-        ? [
-            {
-              label: labels?.collapse ?? 'Collapse',
-              run: () => adjacent(false, 'accessibility'),
-            },
-          ]
-        : []),
-      ...(dismissible
-        ? [
-            {
-              label: labels?.dismiss ?? 'Dismiss',
-              run: () => setTarget(null, 'accessibility'),
-            },
-          ]
-        : []),
-    ]
+    const larger = !!current && geometry!.maxHeight > current.height + 0.01
+    const smaller = !!current && geometry!.minHeight < current.height - 0.01
+    const actions = []
+    if (larger)
+      actions.push({
+        label: labels?.expand ?? 'Expand',
+        run: () => adjacent(true, 'accessibility'),
+      })
+    if (smaller)
+      actions.push({
+        label: labels?.collapse ?? 'Collapse',
+        run: () => adjacent(false, 'accessibility'),
+      })
+    if (dismissible)
+      actions.push({
+        label: labels?.dismiss ?? 'Dismiss',
+        run: () => setTarget(null, 'accessibility'),
+      })
     const signature = actions.map((action) => action.label).join('\n')
     if (signature === installed) return
     releaseActions()
@@ -290,8 +279,7 @@ export function bottomSheet(
       : keyboardOpen()
         ? 0
         : geometry!.stops.find((stop) => stop.point === point)!.y
-  const minimum = () =>
-    keyboardOpen() ? 0 : Math.min(...geometry!.stops.map((stop) => stop.y))
+  const minimum = () => (keyboardOpen() ? 0 : geometry!.height - geometry!.maxHeight)
   function syncBack() {
     const active = opened && !held && !ended && !!geometry && !!input && !keyboard.visible
     if (active && !preview && isAndroid && dismissible && back !== false) {
@@ -363,7 +351,7 @@ export function bottomSheet(
         bottom:
           !opened || dismissible
             ? geometry.closedY
-            : Math.max(...geometry.stops.map((stop) => stop.y)),
+            : geometry.height - geometry.minHeight,
       })
       input.settleTo({ y: targetY() })
     } finally {
@@ -464,10 +452,7 @@ export function bottomSheet(
     )
     const previous = geometry
     geometry = next
-    const panelHeight =
-      (keyboardOpen()
-        ? next.height
-        : Math.max(...next.stops.map((stop) => stop.height))) + next.extension
+    const panelHeight = (keyboardOpen() ? next.height : next.maxHeight) + next.extension
     if (panel.height !== panelHeight) panel.height = panelHeight
     const margin = next.top - safe.top
     if (panel.marginTop !== margin) panel.marginTop = margin
@@ -484,6 +469,7 @@ export function bottomSheet(
         scrollView: options.scrollView,
         spring: options.spring,
         onContactStart() {
+          dragCloses = !!geometry && canDragDismiss(geometry, point, options)
           const wasOpen = opened
           preview?.reset()
           contactSettled = false
@@ -496,7 +482,7 @@ export function bottomSheet(
         },
         onContactEnd(event) {
           if (contactSettled || changing || held || ended || !geometry) return
-          const stop = releaseStop(geometry, event.y, 0, dismissible)
+          const stop = releaseStop(geometry, event.y, 0, dragCloses)
           setTarget(stop?.point ?? null, 'drag')
         },
         onStart() {
@@ -508,7 +494,7 @@ export function bottomSheet(
         onEnd(event) {
           contactSettled = true
           if (!geometry) return
-          const stop = releaseStop(geometry, event.y, event.velocityY, dismissible)
+          const stop = releaseStop(geometry, event.y, event.velocityY, dragCloses)
           setTarget(stop?.point ?? null, 'drag')
         },
         onCancel() {
@@ -534,9 +520,7 @@ export function bottomSheet(
       else
         input.updateBounds({
           top: minimum(),
-          bottom: dismissible
-            ? next.closedY
-            : Math.max(...next.stops.map((stop) => stop.y)),
+          bottom: dismissible ? next.closedY : next.height - next.minHeight,
         })
     }
     if (opened && keyboardOpen()) revealFocusedField(panel, scroll)

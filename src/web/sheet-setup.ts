@@ -1,6 +1,8 @@
 import {
   validateSnaps,
+  validateSheetDismissal,
   type SheetChangeCause,
+  type SheetGeometry,
   type SheetSnap,
 } from '../core/sheet-geometry.js'
 import { effectOptions, effectTarget, type EffectHost } from './effect.js'
@@ -17,6 +19,7 @@ const optionNames = [
   'backdropOpacity',
   'keyboard',
   'dismissible',
+  'dragDismiss',
   'safeArea',
   'returnFocus',
   'spring',
@@ -65,8 +68,7 @@ export function sheetSetup(
     !['auto', 'scroll', 'gestures'].includes(options.execution)
   )
     throw new TypeError('Unknown sheet execution.')
-  if (options.dismissible !== undefined && typeof options.dismissible !== 'boolean')
-    throw new TypeError('dismissible must be boolean.')
+  validateSheetDismissal(options)
   for (const callback of [options.onChange, options.onDismiss])
     if (callback !== undefined && typeof callback !== 'function')
       throw new TypeError('Sheet callbacks must be functions.')
@@ -119,22 +121,37 @@ export function sheetValueText(
   }
 }
 
-/** Arrow keys, Home, End and Escape on the handle. */
-export function sheetKey(
-  event: KeyboardEvent,
-  actions: {
-    expand(cause: SheetChangeCause): void
-    collapse(cause: SheetChangeCause): void
-    first(): void
-    last(): void
-    dismiss(cause: SheetChangeCause): void
-  },
+/* Use the latest measurements for commands and keys. Read the visible
+ * height only once, even if many stops share the same clamped height. */
+export function sheetCommands(
+  geometry: () => SheetGeometry,
+  visible: () => number,
+  move: (point: SheetSnap | null, cause: SheetChangeCause) => void,
+  dismissible: boolean,
 ) {
-  if (event.key === 'ArrowUp') actions.expand('accessibility')
-  else if (event.key === 'ArrowDown') actions.collapse('accessibility')
-  else if (event.key === 'Home') actions.first()
-  else if (event.key === 'End') actions.last()
-  else if (event.key === 'Escape') actions.dismiss('back')
-  else return
-  event.preventDefault()
+  const ordered = () => [...geometry().stops].sort((a, b) => a.height - b.height)
+  const first = () => ordered()[0]!.point
+  const step = (up: boolean, cause: SheetChangeCause) => {
+    const height = visible()
+    const stops = ordered()
+    if (!up) stops.reverse()
+    const next = stops.find((stop) =>
+      up ? stop.height > height + 1 : stop.height < height - 1,
+    )
+    move((next ?? stops.at(-1)!).point, cause)
+  }
+  const dismiss = (cause: SheetChangeCause) => {
+    if (dismissible) move(null, cause)
+  }
+  const key = (event: KeyboardEvent) => {
+    if (event.defaultPrevented) return
+    if (event.key === 'ArrowUp') step(true, 'accessibility')
+    else if (event.key === 'ArrowDown') step(false, 'accessibility')
+    else if (event.key === 'Home') move(first(), 'accessibility')
+    else if (event.key === 'End') move(ordered().at(-1)!.point, 'accessibility')
+    else if (event.key === 'Escape') dismiss('back')
+    else return
+    event.preventDefault()
+  }
+  return { first, step, dismiss, key }
 }

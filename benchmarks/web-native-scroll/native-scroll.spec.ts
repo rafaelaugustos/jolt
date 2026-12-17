@@ -264,6 +264,29 @@ test('mouse drags move the sheet without selecting its text', async ({ page }) =
   expect(await page.evaluate(() => String(getSelection()))).toBe('')
 })
 
+test('a backdrop drag cannot steal an active sheet pull', async ({ page }) => {
+  await boot(page, 'sheet', { reducedMotion: 'always', sheet: { execution: 'scroll' } })
+  await page.evaluate(() => window.fixture.sheet.open(160))
+  const dragAllowed = (id: string) =>
+    page
+      .locator(id)
+      .evaluate((el) =>
+        el.dispatchEvent(new Event('dragstart', { bubbles: true, cancelable: true })),
+      )
+  expect(await dragAllowed('#backdrop')).toBe(true)
+  const box = (await page.locator('#handle').boundingBox())!
+  await page.mouse.move(box.x + 72, box.y + 15)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 72, box.y + 46)
+  expect(await height(page)).toBe(129)
+  expect(await dragAllowed('#backdrop')).toBe(false)
+  await page.mouse.up()
+  expect(await dragAllowed('#backdrop')).toBe(true)
+  expect(await dragAllowed('#handle')).toBe(false)
+  await page.evaluate(() => window.fixture.sheet.dispose())
+  expect(await dragAllowed('#handle')).toBe(true)
+})
+
 test('a sheet that cannot close opens on the stop it was given', async ({ page }) => {
   await boot(page, 'sheet', { sheet: { dismissible: false, snap: [120, 360] } })
   await page.evaluate(() => window.fixture.sheet.open(120))
@@ -1595,3 +1618,200 @@ test('a hidden header keeps its titles and follows its list again when shown', a
     .toBeCloseTo(expectedHeader(40).cover, 0)
   expect(await titles()).toEqual(expanded)
 })
+const pullDown = async (page: Page, distance: number) => {
+  // A reduced-motion call updates the value synchronously. Its transform
+  // reaches the bound element in the next write phase.
+  await frames(page, 2)
+  const box = (await page.locator('#handle').boundingBox())!
+  const x = box.x + 72,
+    y = box.y + 15
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x, y + distance, { steps: 5 })
+  await page.mouse.up()
+}
+
+for (const execution of ['gestures', 'scroll'] as const) {
+  test(`${execution}: lowest drag dismissal needs a second contact after a fast pull`, async ({
+    page,
+  }) => {
+    await boot(page, 'sheet', {
+      sheet: { execution, snap: ['75%', 160], dragDismiss: 'lowest' },
+    })
+    await page.evaluate(() => window.fixture.sheet.open('75%'))
+    await expect.poll(() => height(page)).toBe(315)
+    await pullDown(page, 300)
+    await expect.poll(() => height(page)).toBe(160)
+    await expect
+      .poll(() => changes(page))
+      .toEqual([
+        ['change', '75%', 'program'],
+        ['change', 160, 'drag'],
+      ])
+    await pullDown(page, 154)
+    await expect
+      .poll(() => changes(page))
+      .toEqual([
+        ['change', '75%', 'program'],
+        ['change', 160, 'drag'],
+        ['change', null, 'drag'],
+        ['dismiss', 'drag'],
+      ])
+    await expect.poll(() => height(page)).toBe(0)
+  })
+
+  test(`${execution}: lowest drag dismissal follows content order and ties under reduced motion`, async ({
+    page,
+  }) => {
+    await boot(page, 'sheet', {
+      fitted: true,
+      reducedMotion: 'always',
+      sheet: { execution, snap: [200, 'content'], dragDismiss: 'lowest' },
+    })
+    const resize = async (h: number) =>
+      page.evaluate((h) => {
+        document.getElementById('body')!.style.height = h + 'px'
+        window.fixture.sheet.remeasure()
+        window.fixture.sheet.open(200)
+      }, h)
+    await resize(140)
+    await expect.poll(() => height(page)).toBe(200)
+    await pullDown(page, 198)
+    await expect.poll(() => height(page)).toBe(140)
+    for (const next of [250, 200]) {
+      await resize(next)
+      await expect.poll(() => height(page)).toBe(200)
+      await pullDown(page, 198)
+      await expect.poll(() => height(page)).toBe(0)
+    }
+  })
+
+  test(`${execution}: lowest drag dismissal leaves Escape, backdrop and explicit close independent`, async ({
+    page,
+  }) => {
+    await boot(page, 'sheet', {
+      reducedMotion: 'always',
+      sheet: { execution, dragDismiss: 'lowest' },
+    })
+    for (const cause of ['back', 'backdrop', 'program']) {
+      await page.evaluate(() => window.fixture.sheet.open('75%'))
+      await expect.poll(() => height(page)).toBe(315)
+      if (cause === 'back') await page.locator('#handle').press('Escape')
+      else if (cause === 'backdrop')
+        await page.locator('#backdrop').click({ position: { x: 40, y: 32 } })
+      else await page.evaluate(() => window.fixture.sheet.dismiss())
+      await expect.poll(() => height(page)).toBe(0)
+      await expect
+        .poll(async () =>
+          (await changes(page)).filter(
+            ([name, reason]) => name === 'dismiss' && reason === cause,
+          ),
+        )
+        .toEqual([['dismiss', cause]])
+    }
+  })
+
+  test(`${execution}: lowest drag dismissal respects dismissible false and preserves default flings`, async ({
+    page,
+  }) => {
+    await boot(page, 'sheet', {
+      reducedMotion: 'always',
+      sheet: { execution, dragDismiss: 'lowest', dismissible: false },
+    })
+    await page.evaluate(() => window.fixture.sheet.open('75%'))
+    await expect.poll(() => height(page)).toBe(315)
+    for (const distance of [304, 155]) {
+      await pullDown(page, distance)
+      await expect.poll(() => height(page)).toBe(160)
+    }
+    expect(await changes(page)).toEqual([
+      ['change', '75%', 'program'],
+      ['change', 160, 'drag'],
+    ])
+    await boot(page, 'sheet', { reducedMotion: 'always', sheet: { execution } })
+    await page.evaluate(() => window.fixture.sheet.open('75%'))
+    await expect.poll(() => height(page)).toBe(315)
+    await pullDown(page, 304)
+    await expect.poll(() => height(page)).toBe(0)
+    await expect(
+      page.evaluate(
+        (execution) =>
+          window.fixture.boot('sheet', {
+            sheet: { execution, dragDismiss: 'first' as never },
+          }),
+        execution,
+      ),
+    ).rejects.toThrow(/dragDismiss/)
+  })
+}
+
+test('lowest drag dismissal protects a wheel fling after nested scrolling', async ({
+  page,
+}) => {
+  await boot(page, 'sheet', { sheet: { execution: 'scroll', dragDismiss: 'lowest' } })
+  await page.evaluate(() => window.fixture.sheet.open('75%'))
+  await expect.poll(() => height(page)).toBe(315)
+  const list = page.locator('#list')
+  await list.hover({ position: { x: 30, y: 32 } })
+  await page.mouse.wheel(0, 140)
+  await expect.poll(() => list.evaluate((node) => node.scrollTop)).toBeGreaterThan(70)
+  await page.mouse.wheel(0, -80)
+  await expect.poll(() => list.evaluate((node) => node.scrollTop)).toBeLessThan(90)
+  expect(await height(page)).toBe(315)
+  await page.locator('#handle').hover()
+  await page.mouse.wheel(0, -630)
+  await expect
+    .poll(async () => (await changes(page)).at(-1))
+    .toEqual(['change', 160, 'drag'])
+  await expect.poll(() => height(page)).toBe(160)
+  await page.locator('#handle').hover()
+  await page.mouse.wheel(0, -470)
+  await expect.poll(async () => (await changes(page)).at(-1)).toEqual(['dismiss', 'drag'])
+})
+
+for (const execution of ['scroll', 'gestures'] as const)
+  test(`${execution}: lowest drag dismissal keeps the first nested touch fling open`, async ({
+    page,
+    browserName,
+    context,
+  }) => {
+    test.skip(browserName !== 'chromium', 'Uses trusted CDP touch input')
+    await boot(page, 'sheet', { sheet: { execution, dragDismiss: 'lowest' } })
+    await page.evaluate(() => window.fixture.sheet.open('75%'))
+    await expect.poll(() => height(page)).toBe(315)
+    await frames(page, 4)
+    const cdp = await context.newCDPSession(page)
+    const swipe = async (selector: string, distance: number) => {
+      const b = (await page.locator(selector).boundingBox())!
+      const touch = (step: number) => [
+        { x: b.x + 80, y: b.y + 14 + (distance * step) / 6, id: 0 },
+      ]
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: touch(0),
+      })
+      for (let step = 1; step <= 6; step++) {
+        await cdp.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: touch(step),
+        })
+        await frames(page, 1)
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    }
+    await swipe('#list', 240)
+    await expect
+      .poll(async () => (await changes(page)).at(-1))
+      .toEqual(['change', 160, 'drag'])
+    await expect.poll(() => height(page)).toBe(160)
+    await frames(page, 4)
+    await swipe('#handle', 155)
+    await expect
+      .poll(async () => (await changes(page)).at(-1))
+      .toEqual(['dismiss', 'drag'])
+    const touchAction = await page.evaluate(() => {
+      window.fixture.sheet.dispose()
+      return document.getElementById('list')!.style.touchAction
+    })
+    expect(touchAction).toBe('')
+  })

@@ -44,6 +44,18 @@ scope.dispose()
 
 <Clip name="bottom-sheet-android" caption="Android 模拟器上的真实操作系统输入：滚动前展开、移动面板前将列表返回到顶部、内容增长、键盘跟随和后退。" />
 
+## 仅从最低停靠点拖动关闭 {#drag-dismiss}
+
+设置 `snap: ['90%', '35%']` 和 `dragDismiss: 'lowest'` 后，从 90% 快速下拉可将面板收起到 35%。只有从该位置再次拖动才能关闭面板。默认值 `'any'` 允许从任意停靠点拖动关闭。
+
+接触开始时，Jolt 将选定停靠点与测量得到的最低高度进行比较。尺寸改变后，DIP 高度、百分比和 `'content'` 的顺序可能改变。如果多个停靠点具有相同的最低高度，从这些位置均可关闭。重新测量会更新目标位置，下一次接触会重新判断关闭权限。收起面板时，回调会报告新的停靠点和原因 `'drag'`，不会请求关闭。
+
+返回键、背景、辅助功能操作和显式调用的行为保持不变。`dismissible: false` 仍会阻止用户关闭面板，但允许切换停靠点。减少动态效果、中断、暂停和释放遵循原有生命周期。[Web 版本](./web-native-scrolling#sheet)使用 CSS 像素代替 DIP。
+
+<Clip name="sheet-lowest-ios" caption="iOS 27 模拟器中的 XCTest 操作。第一次下拉收起面板，第二次关闭。重新打开后，Close 按钮可从 90% 处关闭面板。" />
+
+<Clip name="sheet-lowest-android" caption="Android 16 模拟器中的自动触摸操作。两次下拉分别收起和关闭面板。随后，返回键可从 90% 处关闭面板。" />
+
 ## 键盘和解雇 {#keyboard-and-dismissal}
 
 `keyboard: 'follow'` 是默认值。当键盘可见时，工作表会暂时填充其上方的可用空间，保持聚焦字段可见并保留所选的捕捉。当键盘隐藏时，将恢复选定的捕捉。如果Android已经调整了主机的大小，则不会再次减去其键盘空间。当应用程序自行管理时，请使用 `'none'`。

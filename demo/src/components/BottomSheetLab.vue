@@ -98,6 +98,7 @@ function grow(amount = 6) {
 function mount(event: EventData) {
   if (ready) return
   ready = true
+  const lowest = launchArgument('sheet-drag-dismiss') === 'lowest'
   const variant = launchArgument('sheet-safe-area')
   fullWindow = variant !== undefined
   edgeToEdge = fullWindow && variant !== 'inset'
@@ -106,14 +107,16 @@ function mount(event: EventData) {
   controls.columns = '*,*,*,*,*'
   controls.height = 48
   controls.margin = '0 12'
-  const open = button('Open stays', () => sheet?.open('50%'))
+  const open = button('Open stays', () => sheet?.open(lowest ? '90%' : '50%'))
   controls.addChild(open)
   const hold = button('Hold back', () => {
     holdBack = !holdBack
     hold.text = holdBack ? 'Hold back ✓' : 'Hold back'
   })
   for (const [i, view] of [
-    button('Content', () => sheet?.open('content')),
+    lowest
+      ? button('Low stop', () => sheet?.open('35%'))
+      : button('Content', () => sheet?.open('content')),
     fullWindow
       ? button('Full', () => sheet?.open('100%'))
       : button('More stays', () => grow()),
@@ -164,7 +167,9 @@ function mount(event: EventData) {
   title.marginTop = 16
   welcome.addChild(title)
   const description = label(
-    'Pull up a place to stay. Keep dragging to explore the list.',
+    lowest
+      ? 'Pull down to collapse. Pull again from the lowest stop to close.'
+      : 'Pull up a place to stay. Keep dragging to explore the list.',
     16,
   )
   description.textWrap = true
@@ -210,7 +215,7 @@ function mount(event: EventData) {
   scroll.content = content
   GridLayout.setRow(scroll, 2)
   panel.addChild(scroll)
-  grow(3)
+  grow(lowest ? 12 : 3)
   const footer = new GridLayout()
   footer.columns = '*,*'
   GridLayout.setRow(footer, 3)
@@ -226,7 +231,12 @@ function mount(event: EventData) {
     handle,
     scrollView: scroll,
     backdrop,
-    snap: fullWindow ? ['content', '50%', '100%'] : ['content', '50%', '90%'],
+    dragDismiss: lowest ? 'lowest' : 'any',
+    snap: lowest
+      ? ['90%', '35%']
+      : fullWindow
+        ? ['content', '50%', '100%']
+        : ['content', '50%', '90%'],
     returnFocus: open,
     keyboard: 'follow',
     safeArea: edgeToEdge ? insets : fullWindow ? undefined : { top: 0, bottom: 0 },
@@ -234,6 +244,9 @@ function mount(event: EventData) {
     onChange(point, cause) {
       if (status)
         status.text = point === null ? 'Panel closed' : `Snap ${point} · ${count} stays`
+      if (lowest && point !== null)
+        handle.text =
+          point === '90%' ? 'Pull down to collapse   ↓' : 'Pull again to close   ↓'
       record(`onChange(${point === null ? 'null' : `'${point}'`}, '${cause}')`)
     },
     onDismiss(cause) {

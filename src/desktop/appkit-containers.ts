@@ -182,9 +182,8 @@ export function bottomSheet(
         snap(selected, 'drag')
         return
       }
-      const min = Math.min(...g.stops.map((s) => s.y)),
-        max =
-          options.dismissible === false ? Math.max(...g.stops.map((s) => s.y)) : g.closedY
+      const min = g.height - g.maxHeight,
+        max = options.dismissible === false ? g.height - g.minHeight : g.closedY
       const consumed = consumeScroll(
         delta,
         getY(),

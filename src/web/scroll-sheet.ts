@@ -2,6 +2,7 @@ import type { MotionDocument } from '../core/description.js'
 import { registerGestureEndpoints } from '../core/gesture-relations.js'
 import { compileScrollPlan } from '../core/scroll-interaction.js'
 import {
+  canDragDismiss,
   releaseStop,
   sheetGeometry,
   type SheetChangeCause,
@@ -24,7 +25,7 @@ import {
   scrollTimelines,
   type ScrollRealm,
 } from './scroll-snap.js'
-import { sheetKey, sheetValueText, type sheetSetup } from './sheet-setup.js'
+import { sheetCommands, sheetValueText, type sheetSetup } from './sheet-setup.js'
 
 /**
  * Touch WebKit starts no touch scroll in a scroller that ignores pointer events, even from
@@ -61,7 +62,7 @@ export function sheetDescription(
   opacity: number,
   dismissible: boolean,
 ): MotionDocument {
-  const largest = Math.max(...geometry.stops.map((stop) => stop.height))
+  const largest = geometry.maxHeight
   return {
     version: 1,
     interactions: {
@@ -73,7 +74,7 @@ export function sheetDescription(
             input: 'drag',
             axis: 'y',
             initial: geometry.closedY,
-            bounds: [Math.min(...geometry.stops.map((stop) => stop.y)), geometry.closedY],
+            bounds: [geometry.height - largest, geometry.closedY],
             release: {
               snap: [
                 ...geometry.stops.map((stop) => stop.y),
@@ -121,6 +122,7 @@ export function createScrollSheet(
       'Scroll execution scrolls the host; give it only the panel and backdrop.',
     )
   const dismissible = options.dismissible !== false
+  let dragCloses = dismissible
   const scroller = options.host
   const hostStyles = new EffectStyles(scroller),
     styles = new EffectStyles(panel),
@@ -190,7 +192,6 @@ export function createScrollSheet(
     next === null
       ? 0
       : geometry.closedY - geometry.stops.find((stop) => stop.point === next)!.y
-  const ordered = () => [...geometry.stops].sort((a, b) => a.height - b.height)
   /** A hidden host has no scroll offset; the sheet rests where its calls left it. */
   const visible = () =>
     Math.max(
@@ -231,7 +232,7 @@ export function createScrollSheet(
       attributes.delete('aria-valuetext')
     } else attr('aria-valuetext', text)
   }
-  let plan = compileScrollPlan(sheetDescription(geometry, opacity, dismissible), 'sheet')
+  let plan: ReturnType<typeof compileScrollPlan>
   /**
    * One marker per stop of the plan, at `closedY - y`. A sheet that cannot close keeps
    * its closed position only until it first opens.
@@ -249,13 +250,23 @@ export function createScrollSheet(
             ).point,
       offset: plan.range[1] - stop.value,
     }))
+    // The last plan stop is closed. Exclude it from native snapping too,
+    // so a fast touch fling cannot briefly select it before scrollend.
+    if (!dragCloses && point !== null && dismissible) offsets.pop()
     if (!dismissible && point === null) offsets.unshift({ point: null, offset: 0 })
     markers?.update(offsets.map((entry) => entry.offset))
+  }
+  const prepareDrag = () => {
+    if (options.dragDismiss !== 'lowest' || !dismissible) return
+    const allow = point === null || canDragDismiss(geometry, point, options)
+    if (allow === dragCloses) return
+    dragCloses = allow
+    place()
   }
   const layout = () => {
     plan = compileScrollPlan(sheetDescription(geometry, opacity, dismissible), 'sheet')
     const travel = geometry.closedY - geometry.height
-    const largest = ordered().at(-1)!.height
+    const largest = geometry.maxHeight
     styles.set('top', `${geometry.top + geometry.closedY}px`)
     // A host without a box leaves the panel unsized, so content measures in full once it appears.
     const fixed = scroller.getClientRects().length ? `${largest + travel}px` : ''
@@ -292,6 +303,7 @@ export function createScrollSheet(
         callback(() => options.onDismiss?.(closeCause))
       }
     } else if (!dismissible && offsets[0]?.point === null) place()
+    else prepareDrag()
   }
   const select = (next: SheetSnap | null, cause: SheetChangeCause) => {
     if (next !== null && point === null) {
@@ -308,6 +320,9 @@ export function createScrollSheet(
     const changed = point !== next
     if (next === null && point !== null) closeCause = cause
     point = next
+    // Programmatic closes need their own marker. A drag keeps its decision
+    // through momentum until it settles.
+    if (cause !== 'drag') prepareDrag()
     if (changed) callback(() => options.onChange?.(next, cause))
   }
   /**
@@ -355,7 +370,7 @@ export function createScrollSheet(
     let best: (typeof offsets)[number] | undefined
     for (const entry of offsets)
       if (
-        (entry.point !== null || dismissible) &&
+        (entry.point !== null || dragCloses) &&
         (!best || Math.abs(entry.offset - intended) < Math.abs(best.offset - intended))
       )
         best = entry
@@ -401,7 +416,7 @@ export function createScrollSheet(
   /** The browser settled somewhere: adopt the stop it snapped to, if any. */
   const arrive = (next: SheetSnap | null | undefined) => {
     if (ended || held || next === undefined) return
-    if (next === null && point !== null && !dismissible) return move(point, 'program')
+    if (next === null && point !== null && !dragCloses) return move(point, 'program')
     if (next !== point) select(next, 'drag')
     settled()
   }
@@ -472,22 +487,12 @@ export function createScrollSheet(
     backdropStyles?.restore()
     for (const restore of attributes.values()) restore()
   }
-  const expand = (cause: SheetChangeCause) =>
-    move(
-      ordered().find((s) => s.height > control.visibleHeight + 1)?.point ??
-        ordered().at(-1)!.point,
-      cause,
-    )
-  const collapse = (cause: SheetChangeCause) =>
-    move(
-      ordered()
-        .reverse()
-        .find((s) => s.height < control.visibleHeight - 1)?.point ?? ordered()[0]!.point,
-      cause,
-    )
-  const dismiss = (cause: SheetChangeCause) => {
-    if (dismissible) move(null, cause)
-  }
+  const commands = sheetCommands(
+    () => geometry,
+    () => control.visibleHeight,
+    move,
+    dismissible,
+  )
   const control: WebBottomSheet = {
     execution: 'scroll',
     get disposed() {
@@ -505,13 +510,13 @@ export function createScrollSheet(
     get visibleHeight() {
       return ended ? 0 : visible()
     },
-    open(next = ordered()[0]!.point) {
+    open(next = commands.first()) {
       move(next, 'program')
     },
     snapTo: (next) => move(next, 'program'),
-    expand: () => expand('program'),
-    collapse: () => collapse('program'),
-    dismiss: () => dismiss('program'),
+    expand: () => commands.step(true, 'program'),
+    collapse: () => commands.step(false, 'program'),
+    dismiss: () => commands.dismiss('program'),
     remeasure,
     pause() {
       if (ended || held) return
@@ -604,25 +609,18 @@ export function createScrollSheet(
       measure: remeasure,
       release: (offset, velocity) => {
         const next =
-          releaseStop(geometry, geometry.closedY - offset, -velocity, dismissible)
+          releaseStop(geometry, geometry.closedY - offset, -velocity, dragCloses)
             ?.point ?? null
         move(next, 'drag', false, () => hostStyles.set('scroll-snap-type', 'y mandatory'))
       },
     })
     const key = (event: KeyboardEvent) => {
-      if (held || event.defaultPrevented) return
-      sheetKey(event, {
-        expand,
-        collapse,
-        first: () => move(ordered()[0]!.point, 'accessibility'),
-        last: () => move(ordered().at(-1)!.point, 'accessibility'),
-        dismiss,
-      })
+      if (!held) commands.key(event)
     }
     options.handle.addEventListener('keydown', key)
     off.push(() => options.handle.removeEventListener('keydown', key))
     const click = () => {
-      if (!held) dismiss('backdrop')
+      if (!held) commands.dismiss('backdrop')
     }
     options.backdrop?.addEventListener('click', click)
     off.push(() => options.backdrop?.removeEventListener('click', click))
@@ -645,6 +643,7 @@ export function createScrollSheet(
       if (held || point === null || mouse?.active || !event.deltaY) return
       if (scrollsInside(event)) return
       if (!wheel || event.timeStamp - wheel.time > 300) {
+        prepareDrag()
         const origin = program.active ? axis.read() : offsetOf(point)
         if (!wheel) scroller.addEventListener('scroll', follow, { passive: true })
         wheel = { origin, travel: 0, time: 0, last: axis.read() }
@@ -654,17 +653,25 @@ export function createScrollSheet(
         (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? axis.size : 1)
       wheel.time = event.timeStamp
     }
+    const down = (event: PointerEvent) => {
+      endWheel()
+      if (!held && event.isPrimary) prepareDrag()
+    }
     scroller.addEventListener('wheel', wheeled, { passive: true })
-    scroller.addEventListener('pointerdown', endWheel, { passive: true })
+    scroller.addEventListener('pointerdown', down, { passive: true })
     scroller.addEventListener('keydown', endWheel, { passive: true })
     off.push(() => {
       scroller.removeEventListener('wheel', wheeled)
-      scroller.removeEventListener('pointerdown', endWheel)
+      scroller.removeEventListener('pointerdown', down)
       scroller.removeEventListener('keydown', endWheel)
     })
-    const dragStart = (event: Event) => event.preventDefault()
-    panel.addEventListener('dragstart', dragStart)
-    off.push(() => panel.removeEventListener('dragstart', dragStart))
+    // WebKit can start a native drag on the sibling backdrop during a
+    // second pull, taking the pointerup away from the panel.
+    const dragStart = (event: Event) => {
+      if (mouse?.active || panel.contains(event.target as Node)) event.preventDefault()
+    }
+    scroller.addEventListener('dragstart', dragStart)
+    off.push(() => scroller.removeEventListener('dragstart', dragStart))
     off.push(
       host.onReduced(() => {
         if (bindings) layout()
