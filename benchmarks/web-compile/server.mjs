@@ -55,6 +55,25 @@ const fixture = await build({
   logLevel: 'silent',
 })
 
+const hapticSource = readFileSync(
+  join(root, 'benchmarks/size/fixtures/web-haptic.js'),
+  'utf8',
+)
+const haptic = await compiler.compileModule(hapticSource, 'web-haptic.js')
+if (haptic?.compiled !== 2 || haptic.warnings.length)
+  throw new Error('web-haptic.js did not compile')
+const hapticBundle = await build({
+  absWorkingDir: root,
+  stdin: { contents: haptic.code, resolveDir: root },
+  alias: { '@rafaelaugusto/jolt/web/compiled': join(root, 'src/web/compiled.ts') },
+  bundle: true,
+  format: 'esm',
+  platform: 'browser',
+  target: 'es2022',
+  write: false,
+  logLevel: 'silent',
+})
+
 const sequenceFolder = join(results, 'sequences')
 mkdirSync(sequenceFolder, { recursive: true })
 const literal = (value) => JSON.stringify(value)
@@ -283,6 +302,7 @@ const pages = {
   '/': [readFileSync(new URL('./index.html', import.meta.url)), '.html'],
   '/sequence/': [readFileSync(new URL('./sequence.html', import.meta.url)), '.html'],
   '/fixture.js': [fixture.outputFiles[0].contents, '.js'],
+  '/haptic.js': [hapticBundle.outputFiles[0].contents, '.js'],
   '/sequences.js': [sequenceBundle.outputFiles[0].contents, '.js'],
   '/scroll/': [readFileSync(new URL('./scroll.html', import.meta.url)), '.html'],
   '/graph/': [readFileSync(new URL('./graph.html', import.meta.url)), '.html'],

@@ -1,6 +1,6 @@
 import type { MotionDocument } from '../core/description.js'
 import { registerGestureEndpoints } from '../core/gesture-relations.js'
-import { compileScrollPlan } from '../core/scroll-interaction.js'
+import type { ScrollPlan } from '../core/scroll-interaction.js'
 import {
   canDragDismiss,
   releaseStop,
@@ -101,6 +101,34 @@ export function sheetDescription(
         },
       },
     },
+  }
+}
+
+/**
+ * Specialize the fixed sheet description. Its only derived channel is a
+ * clamped, linear opacity. Avoid interpreting a general graph and sampling
+ * it at 65 positions on every resize. See the equivalence test.
+ */
+export function sheetScrollPlan(
+  geometry: SheetGeometry,
+  opacity: number,
+  dismissible: boolean,
+): Pick<ScrollPlan, 'range' | 'stops' | 'bindings'> {
+  const { height, closedY, maxHeight } = geometry
+  const top = height - maxHeight
+  const stops = geometry.stops
+    .map((stop) => ({ value: stop.y }))
+    .sort((a, b) => a.value - b.value)
+  if (dismissible) stops.push({ value: closedY })
+  const curve: [number, number][] = [
+    [top, opacity],
+    [height, 0],
+  ]
+  if (closedY > height) curve.push([closedY, 0])
+  return {
+    range: [top, closedY],
+    stops,
+    bindings: [{ target: 'backdrop', property: 'opacity', curve }],
   }
 }
 
@@ -232,7 +260,8 @@ export function createScrollSheet(
       attributes.delete('aria-valuetext')
     } else attr('aria-valuetext', text)
   }
-  let plan: ReturnType<typeof compileScrollPlan>
+  let plan: ReturnType<typeof sheetScrollPlan>
+  const backdrop = new Map<HTMLElement, ScrollPlan['bindings']>()
   /**
    * One marker per stop of the plan, at `closedY - y`. A sheet that cannot close keeps
    * its closed position only until it first opens.
@@ -264,7 +293,7 @@ export function createScrollSheet(
     place()
   }
   const layout = () => {
-    plan = compileScrollPlan(sheetDescription(geometry, opacity, dismissible), 'sheet')
+    plan = sheetScrollPlan(geometry, opacity, dismissible)
     const travel = geometry.closedY - geometry.height
     const largest = geometry.maxHeight
     styles.set('top', `${geometry.top + geometry.closedY}px`)
@@ -279,13 +308,8 @@ export function createScrollSheet(
     }
     place()
     if (options.backdrop) {
-      if (!bindings)
-        bindings = new ScrollBindings(
-          view,
-          axis,
-          new Map([[options.backdrop, plan.bindings]]),
-          host.reduced(),
-        )
+      backdrop.set(options.backdrop, plan.bindings)
+      if (!bindings) bindings = new ScrollBindings(view, axis, backdrop, host.reduced())
       bindings.update(plan.range[1], plan.range[1] - plan.range[0], host.reduced())
     }
     attr('aria-valuemax', String(Math.round(geometry.height)))

@@ -1,23 +1,23 @@
 # Instalação
 
 ```sh
-npm install @rafaelaugusto/jolt@next
+npm install @rafaelaugusto/jolt
 ```
 
 A RC.6 inclui [movimento contínuo na Web](./web-dynamic), com valores, followers e drag/snap, além de [mapeamentos numéricos, atualização de geometria e scroll vertical](./web-support).
 
-Este guia cobre a **0.1.0-rc.30**. As versões candidatas usam a tag `next`. O escopo nativo da 0.1.0 está congelado enquanto continuam as validações de compatibilidade e de release. Consumidores NativeScript exigem `@nativescript/core` 8.9 ou mais novo. Não depende de framework: recebe uma view, ou um elemento que contém uma, então funciona com NativeScript-Vue, Angular, Svelte ou NativeScript puro. Apps NativeScript-Vue também podem importar `@rafaelaugusto/jolt/vue` para [diretivas e um componente de transição](./vue).
+Este guia cobre a **0.1.0**. A tag `latest` instala a versão estável. A tag `next` fica reservada para pré-lançamentos. Consumidores NativeScript exigem `@nativescript/core` 8.9 ou mais novo. Não depende de framework: recebe uma view, ou um elemento que contém uma, então funciona com NativeScript-Vue, Angular, Svelte ou NativeScript puro. Apps NativeScript-Vue também podem importar `@rafaelaugusto/jolt/vue` para [diretivas e um componente de transição](./vue).
 
 O Jolt inclui helpers nativos no iOS e no Android. Recompile o app nativo após instalar ou atualizar o Jolt; uma atualização só de JavaScript não instala código nativo.
 
-A candidata atual é **0.1.0-rc.30**. Para fixá-la, use `npm install @rafaelaugusto/jolt@0.1.0-rc.30`. Para [adaptadores de propriedades nativas externas](./native-properties), instale também `@rafaelaugusto/jolt-native@0.1.0-rc.30` e recompile o aplicativo nativo.
+A versão estável é **0.1.0**. Para fixá-la, use `npm install @rafaelaugusto/jolt@0.1.0`. Para [adaptadores de propriedades nativas externas](./native-properties), instale também `@rafaelaugusto/jolt-native@0.1.0` e recompile o aplicativo nativo.
 
 ## Entradas Web {#experimental-web-candidate}
 
-A partir da **0.1.0-rc.5**, o pacote inclui as entradas `/web` e `/web/vue`. Instale a candidata publicada diretamente; adicione Vue somente ao usar o adapter Vue DOM. O import raiz e `/vue` continuam sendo entradas nativas.
+A partir da **0.1.0-rc.5**, o pacote inclui as entradas `/web` e `/web/vue`. Adicione Vue somente ao usar o adapter Vue DOM. O import raiz e `/vue` continuam sendo entradas nativas.
 
 ```sh
-npm install @rafaelaugusto/jolt@0.1.0-rc.30
+npm install @rafaelaugusto/jolt@0.1.0
 # Somente para o adapter Vue DOM opcional:
 npm install vue@^3.5.0
 ```
@@ -64,7 +64,7 @@ Todos os entries que o `package.json` exporta estão listados aqui.
 | `@rafaelaugusto/jolt/web`                        | DOM do navegador              | [Runtime imperativo](./web-runtime); não exige instalar NativeScript, Vue ou React.                                                                                                                                                                                                                                               |
 | `@rafaelaugusto/jolt/web/blur`                   | DOM do navegador              | [`blur`](./web-surfaces)                                                                                                                                                                                                                                                                                                          |
 | `@rafaelaugusto/jolt/web/bottom-sheet`           | DOM do navegador              | [`bottomSheet`](./web-platforms)                                                                                                                                                                                                                                                                                                  |
-| `@rafaelaugusto/jolt/web/diagnostics`            | DOM do navegador              | [`diagnostics`](./web-interactions)                                                                                                                                                                                                                                                                                               |
+| `@rafaelaugusto/jolt/web/diagnostics`            | DOM do navegador              | [`diagnostics`](./web-interactions), [`inspect`](./web-interactions#inspect)                                                                                                                                                                                                                                                      |
 | `@rafaelaugusto/jolt/web/effects`                | DOM do navegador              | [`conceal`](./web-effects), [`confetti`](./web-effects), [`gradient`](./web-effects), [`gradientText`](./web-effects), [`imageEffect`](./web-effects), [`liquid`](./web-effects), [`loader`](./web-effects), [`particles`](./web-effects), [`reveal`](./web-effects), [`shimmer`](./web-effects), [`symbolEffect`](./web-effects) |
 | `@rafaelaugusto/jolt/web/engine`                 | DOM do navegador              | [`fullEngine`](./web-runtime#full-engine)                                                                                                                                                                                                                                                                                         |
 | `@rafaelaugusto/jolt/web/gesture-sheet`          | DOM do navegador              | [`bottomSheet`](./web-native-scrolling#entries) só com gestos de ponteiro                                                                                                                                                                                                                                                         |

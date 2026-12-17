@@ -59,7 +59,7 @@ const input = dragValue(scope, card, { axis: 'x', value: x, snap: [0, 160] })
 
 ## 组合触点 {#contacts}
 
-使用 Web 核心时，从 `@rafaelaugusto/jolt/web/gestures` 只导入 `gestures`。底部面板或拖动加载完整引擎时，原控制器、触点及手势关系仍然有效。保持输入区域固定，将变换绑定到居中的子元素，并提供按钮或键盘缩放。
+使用 Web 核心时，从 `@rafaelaugusto/jolt/web/gestures` 只导入 `gestures`。拖动等功能加载完整引擎时，原控制器、触点及手势关系仍然有效。保持输入区域固定，将变换绑定到居中的子元素，并提供按钮或键盘缩放。
 
 平移、双指缩放和旋转可同时识别。增减触点会重新建立测量基准，避免中心跳变。数值可观察，无需框架逐帧渲染；settleTo/jumpTo/updateBounds 与 pause/play/cancel/dispose 控制交互。平移支持轴、threshold、failOffset 和边界，也可按当前姿态计算边界。启用双击时，单击会等待确认。焦点坐标采用视口 CSS 坐标。仅在输入或动画活跃时安排帧。
 

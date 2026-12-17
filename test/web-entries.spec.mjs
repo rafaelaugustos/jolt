@@ -150,18 +150,25 @@ describe('Web feature entries', () => {
     ).toEqual([])
   })
 
-  it('keeps native scrolling out of a sheet on gestures', async () => {
+  it('keeps native scrolling and the engine out of a sheet on gestures', async () => {
     const modules = await bundled(
       "import { createWebRuntime } from './src/web/public.ts'\nimport { bottomSheet } from './src/web/entries/gesture-sheet.ts'\nbottomSheet(createWebRuntime(document), document.body, { host: document.body, handle: document.body, snap: [160] })",
     )
     expect(modules).toContain('src/web/bottom-sheet.ts')
     expect(
       modules.filter((name) =>
-        /^src\/(web\/(scroll-sheet|scroll-snap|scroll-sheet-host)|core\/scroll-interaction)\.ts$/.test(
+        /^src\/(web\/(scroll-sheet|scroll-snap|engine|runtime)|core\/scroll-interaction)\.ts$/.test(
           name,
         ),
       ),
     ).toEqual([])
+  })
+
+  it('keeps both sheet implementations on the core in auto mode', async () => {
+    const modules = await bundled("export * from './src/web/entries/bottom-sheet.ts'")
+    expect(modules).toContain('src/web/bottom-sheet.ts')
+    expect(modules).toContain('src/web/scroll-sheet.ts')
+    expect(modules.filter((name) => engine.test(name))).toEqual([])
   })
 
   it('exports every entry from the package', () => {
@@ -174,4 +181,19 @@ describe('Web feature entries', () => {
         default: `./dist/web/entries/${entry}.js`,
       })
   })
+})
+
+it('keeps inspection pull-only and outside production gesture bundles', async () => {
+  const production = await bundled(
+    "import {gestures} from './src/web/entries/gestures.ts'; gestures(window.runtime,document.body)",
+  )
+  expect(production).not.toContain('src/web/inspect.ts')
+  expect(production).not.toContain('src/web/scroll-binding.ts')
+  const dev = await bundled(
+    "import {inspect} from './src/web/entries/diagnostics.ts'; console.log(inspect(window.runtime))",
+  )
+  expect(dev).toContain('src/web/inspect.ts')
+  expect(dev).not.toContain('src/web/engine.ts')
+  expect(dev).not.toContain('src/web/runtime.ts')
+  expect(dev).not.toContain('src/web/gestures.ts')
 })

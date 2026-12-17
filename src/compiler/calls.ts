@@ -4,7 +4,9 @@ import type { Preset } from '../web/types.js'
 import { elementsOf, findCalls, literalArgument, type Call } from './scan.js'
 import type { CompiledScroll } from '../web/compiled.js'
 import { compileScroll } from './scroll.js'
-import { describeWebMotion, planWebMotion, type WebPlan } from './web.js'
+import { capturePlan, describeWebMotion, type WebPlan } from './web.js'
+import { prologueEnd } from './modules.js'
+import type { JoltBuildReport } from './report.js'
 
 export interface CallSiteOptions {
   /** The module compiled calls import their player from. */
@@ -18,12 +20,13 @@ export interface CallSiteResult {
 }
 
 const webEntry =
-  /import\s*\{([^}]*)\}\s*from\s*(['"])(@rafaelaugusto\/jolt\/web(?:\/scroll)?)\2\s*;?/g
+  /import\s*\{([^}]*)\}\s*from\s*(['"])(@rafaelaugusto\/jolt\/web(?:\/(?:scroll|haptics))?)\2[ \t]*;?/g
 const known: Record<string, string> = {
   createWebRuntime: '@rafaelaugusto/jolt/web',
   sequence: '@rafaelaugusto/jolt/web',
   createPreset: '@rafaelaugusto/jolt/web',
   scrollLinked: '@rafaelaugusto/jolt/web/scroll',
+  haptic: '@rafaelaugusto/jolt/web/haptics',
 }
 
 const escape = (name: string) => name.replace(/\$/g, '\\$')
@@ -63,10 +66,7 @@ function plan(
       value.some((frame) => frame === null)
     )
       throw new TypeError(`"${property}" starts from the element's current value.`)
-  const result = planWebMotion(animation.value as never, settings as never, {
-    presets,
-    arrival: step,
-  })
+  const result = capturePlan(motion, step)
   if (
     [...result.effects, ...result.reduced].some(
       (effect) => !Number.isFinite(effect.iterations),
@@ -94,10 +94,80 @@ function presetOf(text: string, factory: string | undefined): Preset {
   ) as unknown as Preset
 }
 
-/** Identifier uses of `name`, outside of property access and object keys. */
+/** Count escapes conservatively, including spreads and ternary operands. */
 function uses(source: string, name: string) {
-  const pattern = new RegExp(`(?<![\\w$.])${escape(name)}(?![\\w$])(?!\\s*:(?!:))`, 'g')
+  const pattern = new RegExp(
+    `(?:(?<![\\w$.])|(?<=\\.\\.\\.))${escape(name)}(?![\\w$])`,
+    'g',
+  )
   return [...source.matchAll(pattern)].map((match) => match.index!)
+}
+
+/** A non-literal argument is expected and stays silent unless reporting is enabled. */
+function dynamicReason(
+  call: Call,
+  scrollName: string | undefined,
+  hapticName: string | undefined,
+) {
+  if (call.callee.name === 'definePreset') return
+  const args = call.args
+  if (call.callee.object !== undefined) {
+    if (args.length < 2 || args.length > 3)
+      return 'Expected a target, an animation and optional options.'
+    if (!literalArgument(args[1])) return 'The animation is only known at runtime.'
+    if (!literalArgument(args[2])) return 'The options are only known at runtime.'
+    return
+  }
+  if (call.callee.name === scrollName) {
+    if (!literalArgument(args[3]))
+      return 'The scroll keyframes are only known at runtime.'
+    return
+  }
+  if (call.callee.name === hapticName) {
+    const style = literalArgument(args[1])?.value
+    if (
+      args.length !== 2 ||
+      (style !== 'light' && style !== 'medium' && style !== 'heavy')
+    )
+      return 'An immediate haptic needs a literal light, medium or heavy style.'
+    return
+  }
+  const steps = args.length === 2 && elementsOf(args[1]!.text)
+  if (!steps) return 'Expected a literal array of sequence steps.'
+  for (const [index, step] of steps.entries()) {
+    const parts = elementsOf(step)
+    if (!parts) return `Sequence step ${index + 1} is not a literal tuple.`
+    if (parts.slice(1).some((text) => !literalArgument({ text })))
+      return `Sequence step ${index + 1} has a dynamic animation or options.`
+  }
+}
+
+/** The compiled player only implements the reduced-motion policy. */
+function runtimeReason(call: Call | undefined, source: string) {
+  if (
+    !call ||
+    call.args.length < 1 ||
+    call.args.length > 2 ||
+    call.args[0]!.text.trimStart().startsWith('...')
+  )
+    return 'Expected a document and optional runtime settings.'
+  if (/^\s*(?:\.|\?|\[|\(|&&|\|\|)/.test(source.slice(call.end)))
+    return 'The runtime is part of a larger expression.'
+  const options = literalArgument(call.args[1])
+  if (options && options.value === undefined) return
+  if (!options || !isRecord(options.value))
+    return 'The runtime settings are only known at runtime.'
+  const settings = options.value
+  for (const key of Object.keys(settings)) {
+    if (key === 'timeScale' && settings[key] === 1) continue
+    const policy = settings[key]
+    if (
+      key === 'reducedMotion' &&
+      (policy === 'user' || policy === 'always' || policy === 'never')
+    )
+      continue
+    return `Runtime setting "${key}" needs the core.`
+  }
 }
 
 /**
@@ -111,6 +181,15 @@ export function compileCallSites(
   source: string,
   filename: string,
   options: CallSiteOptions = {},
+): CallSiteResult | undefined {
+  return compileRuntimeCalls(source, filename, options)
+}
+
+export function compileRuntimeCalls(
+  source: string,
+  filename: string,
+  options: CallSiteOptions,
+  report?: JoltBuildReport,
 ): CallSiteResult | undefined {
   if (!source.includes('createWebRuntime') || !source.includes('@rafaelaugusto/jolt/web'))
     return undefined
@@ -126,17 +205,26 @@ export function compileCallSites(
   const sequenceName = imported.get('sequence')?.local
   const presetFactory = imported.get('createPreset')?.local
   const scrollName = imported.get('scrollLinked')?.local
+  const hapticName = imported.get('haptic')?.local
   const line = (index: number) => source.slice(0, index).split('\n').length
   const warnings: string[] = []
   const edits: { start: number; end: number; text: string }[] = []
-  const hoisted: string[] = []
+  const hoisted = new Map<string, string>()
+  let prefix = '__jolt'
+  while (source.includes(prefix)) prefix += '_'
+  let compiled = 0
   let sequences = 0
   let scrolls = 0
-  const names = new Set(['animate', 'definePreset'])
+  let haptics = 0
+  const names = new Set(['animate', 'definePreset', factory])
   if (sequenceName) names.add(sequenceName)
   if (scrollName) names.add(scrollName)
-  const bare = new Set([sequenceName, scrollName].filter(Boolean))
+  if (hapticName) names.add(hapticName)
+  const bare = new Set([sequenceName, scrollName, hapticName].filter(Boolean))
   const calls = findCalls(source, names)
+  const hapticCalls = calls.filter(
+    (call) => call.callee.object === undefined && call.callee.name === hapticName,
+  )
   const bindings = source.matchAll(
     new RegExp(
       `\\b(?:const|let|var)\\s+([\\w$]+)\\s*=\\s*(${escape(factory)})\\s*\\(`,
@@ -145,40 +233,93 @@ export function compileCallSites(
   )
   for (const binding of bindings) {
     const name = binding[1]!
+    const at = binding.index! + binding[0].lastIndexOf(binding[2]!)
     const own = calls.filter((call) =>
       call.callee.object === undefined
         ? bare.has(call.callee.name) && call.args[0]?.text.trim() === name
         : call.callee.object === name && !bare.has(call.callee.name),
     )
-    if (!own.length || uses(source, name).length !== own.length + 1) continue
-    const literal = (call: Call) =>
-      call.callee.name === 'definePreset' ||
-      (call.callee.object === undefined && call.callee.name === scrollName
-        ? !!literalArgument(call.args[3])
-        : call.callee.object === undefined
-          ? call.args.length === 2 &&
-            !!elementsOf(call.args[1]!.text)?.every((step) =>
-              elementsOf(step)
-                ?.slice(1)
-                .every((arg) => literalArgument({ text: arg })),
-            )
-          : call.args.length >= 2 &&
-            call.args.length <= 3 &&
-            !!literalArgument(call.args[1]) &&
-            !!literalArgument(call.args[2]))
-    if (!own.every(literal)) continue
+    if (!own.length) continue
+    const operation = (call: Call) =>
+      call.callee.object === undefined
+        ? `${call.callee.name}(${name})`
+        : `${name}.${call.callee.name}()`
+    // Rewriting a runtime is atomic. A rejected site also keeps its static siblings.
+    const retain = (reason: string, cause?: Call, reasons?: Map<Call, string>) => {
+      if (!report) return
+      for (const call of own)
+        report.dynamic.push({
+          file: filename,
+          line: line(call.start),
+          operation: operation(call),
+          reason:
+            reasons?.get(call) ??
+            (!cause || call === cause
+              ? reason
+              : `Shares "${name}" with ${operation(cause)}. ${reason}`),
+        })
+    }
+    if (
+      /\bexport\s*$/.test(source.slice(0, binding.index)) ||
+      uses(source, name).length !== own.length + 1
+    ) {
+      retain(`"${name}" is exported or referenced outside recognized static calls.`)
+      continue
+    }
+    const unsupported = runtimeReason(
+      calls.find((call) => call.start === at),
+      source,
+    )
+    if (unsupported) {
+      retain(unsupported)
+      continue
+    }
+    const blocked = new Map<Call, string>()
+    for (const call of own) {
+      const reason = dynamicReason(call, scrollName, hapticName)
+      if (reason) {
+        blocked.set(call, reason)
+        if (!report) break
+      }
+    }
+    if (blocked.size) {
+      const [cause, reason] = blocked.entries().next().value!
+      retain(reason, cause, blocked)
+      continue
+    }
+    if (
+      hapticName &&
+      own.some((call) => hapticCalls.includes(call)) &&
+      uses(source, hapticName).length !== hapticCalls.length + 1
+    ) {
+      retain(`"${hapticName}" may be shadowed or used outside a direct call.`)
+      continue
+    }
+    if (own.some((call, index) => index > 0 && own[index - 1]!.end > call.start)) {
+      retain('Nested calls share an expression that must run at runtime.')
+      continue
+    }
     const presets = new Map<string, Preset>()
     const local: { start: number; end: number; text: string }[] = []
-    const motions: string[] = []
+    const motions = new Map<string, string>()
+    let count = 0,
+      links = 0,
+      groups = 0,
+      impacts = 0
     const hoist = (motion: WebPlan | CompiledScroll) => {
-      const id = `__joltMotion${hoisted.length + motions.length}`
-      motions.push(`const ${id} = ${JSON.stringify(motion)}`)
+      count++
+      const serialized = JSON.stringify(motion)
+      const existing = motions.get(serialized) ?? hoisted.get(serialized)
+      if (existing) return existing
+      const id = `${prefix}Motion${hoisted.size + motions.size}`
+      motions.set(serialized, id)
       return id
     }
     let failed = false
     const fail = (call: Call, error: unknown) => {
+      retain((error as Error).message, call)
       warnings.push(
-        `${filename}:${line(call.start)} ${call.callee.object === undefined ? `${call.callee.name}(${name})` : `${name}.${call.callee.name}()`} keeps the core: ${(error as Error).message}`,
+        `${filename}:${line(call.start)} ${operation(call)} keeps the core: ${(error as Error).message}`,
       )
       failed = true
     }
@@ -205,7 +346,7 @@ export function compileCallSites(
           local.push({
             start: call.start,
             end: call.end,
-            text: `__joltPlay(${name}, ${call.args[0]!.text.trim()}, ${id})`,
+            text: `${prefix}Play(${name}, ${call.args[0]!.text.trim()}, ${id})`,
           })
           continue
         }
@@ -216,12 +357,18 @@ export function compileCallSites(
             arg.text.trim(),
           )
           const id = hoist(compileScroll(frames, settings))
-          scrolls++
+          links++
           local.push({
             start: call.start,
             end: call.end,
-            text: `__joltScroll(${name}, ${source}, ${target}, ${id}, ${frames}, ${settings})`,
+            text: `${prefix}Scroll(${name}, ${source}, ${target}, ${id}, ${frames}, ${settings})`,
           })
+          continue
+        }
+        if (call.callee.name === hapticName) {
+          impacts++
+          // Replace only the callee so the request stays synchronous with the event.
+          local.push({ start: call.start, end: call.callee.end, text: prefix + 'Haptic' })
           continue
         }
         const steps = elementsOf(call.args[1]!.text)!.map((step) => {
@@ -230,11 +377,11 @@ export function compileCallSites(
           const at = position === undefined ? '' : `, ${JSON.stringify(position)}`
           return `[${args[0]!.text}, ${hoist(motion)}${at}]`
         })
-        sequences++
+        groups++
         local.push({
           start: call.start,
           end: call.end,
-          text: `__joltSequence(${name}, [${steps.join(', ')}])`,
+          text: `${prefix}Sequence(${name}, [${steps.join(', ')}])`,
         })
       } catch (error) {
         fail(call, error)
@@ -242,14 +389,29 @@ export function compileCallSites(
       }
     }
     if (failed) continue
-    const at = binding.index! + binding[0].lastIndexOf(binding[2]!)
+    if (!count) {
+      retain('No playable motion is defined on this runtime.')
+      continue
+    }
     edits.push(
-      { start: at, end: at + binding[2]!.length, text: '__joltRuntime' },
+      { start: at, end: at + binding[2]!.length, text: prefix + 'Runtime' },
       ...local,
     )
-    hoisted.push(...motions)
+    for (const [serialized, id] of motions) hoisted.set(serialized, id)
+    sequences += groups
+    scrolls += links
+    haptics += impacts
+    compiled += count + impacts
+    if (report) {
+      report.waapi += count - links
+      report.timelines += links
+      report.haptics += impacts
+      report.sequences += groups
+      report.presets += presets.size
+      report.reusedPlans += count - motions.size
+    }
   }
-  if (!hoisted.length)
+  if (!hoisted.size)
     return warnings.length ? { code: source, compiled: 0, warnings } : undefined
   const statements = new Map<RegExpMatchArray, Set<string>>()
   for (const [name, { local, statement }] of imported) {
@@ -273,7 +435,7 @@ export function compileCallSites(
       start: from,
       end: from + statement[0].length,
       text: specifiers.length
-        ? `import { ${specifiers.join(', ')} } from '${statement[3]}'`
+        ? `import { ${specifiers.join(', ')} } from '${statement[3]}'${statement[0].endsWith(';') ? ';' : ''}`
         : '',
     })
   }
@@ -283,9 +445,13 @@ export function compileCallSites(
   let code = source
   for (const edit of edits.sort((a, b) => b.start - a.start))
     code = code.slice(0, edit.start) + edit.text + code.slice(edit.end)
-  const players = ['play as __joltPlay', 'compiledRuntime as __joltRuntime']
-  if (sequences) players.push('sequence as __joltSequence')
-  if (scrolls) players.push('scrollLinked as __joltScroll')
-  code = `import { ${players.join(', ')} } from ${module}\n${hoisted.join('\n')}\n${code}`
-  return { code, compiled: hoisted.length, warnings }
+  const players = [`play as ${prefix}Play`, `compiledRuntime as ${prefix}Runtime`]
+  if (sequences) players.push(`sequence as ${prefix}Sequence`)
+  if (scrolls) players.push(`scrollLinked as ${prefix}Scroll`)
+  if (haptics) players.push(`compiledHaptic as ${prefix}Haptic`)
+  const plans = Array.from(hoisted, ([serialized, id]) => `const ${id} = ${serialized}`)
+  const imports = `import { ${players.join(', ')} } from ${module}\n${plans.join('\n')}\n`
+  const at = prologueEnd(code)
+  code = at ? code.slice(0, at) + '\n' + imports + code.slice(at) : imports + code
+  return { code, compiled, warnings }
 }

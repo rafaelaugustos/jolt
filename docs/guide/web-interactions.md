@@ -89,3 +89,15 @@ A retained surface/rest channel is not an active animation. Compare active value
 <Clip name="motion-inspector-ios" caption="Existing English iOS simulator inspector demo with actual XCTest input: interruption, tuning, held playback, layers and bindings. Native diagnostic reference; not a physical-display measurement." />
 
 Run `npm run web:lifecycle:test` and the [recording workflow](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/web-lifecycle.md). The matrix includes Chromium, Firefox and WebKit, actual interaction/presentation, cleanup and packed imperative/Vue/SSR consumers. Native CI protects the existing native execution paths. The full Web/mobile parity issue #236 remains open.
+
+## `inspect()` {#inspect}
+
+Read aggregate counts for a runtime or the runtime behind a scope, before or after engine attachment. This synchronous call adds no listener or frame request. It returns counts without DOM references. Import only in development tools.
+
+```ts
+import { inspect } from '@rafaelaugusto/jolt/web/diagnostics'
+
+console.table(inspect(motion))
+```
+
+`registeredInputs` counts composed gestures and drags. `activeInputs` counts recognized contacts or drags. `animations` includes paused owners. `detachedTargets` counts disconnected surfaces and input targets before cleanup. `framePending` describes the shared scheduler only. Use `diagnostics()` for the full event log.

@@ -78,7 +78,13 @@ function handoff(core: CoreState, engine: Runtime) {
   const time = player.now()
   const continued = new Map<Run, WebAnimation[]>()
   const moved = new Set<Run>()
-  for (const [element, surface] of [...player.surfaces]) {
+  // Retire detached targets while each run still owns its surviving tracks.
+  // Silently transferring a sibling first could let a later removal settle the
+  // original handle before the engine finishes playing that sibling.
+  for (const element of player.surfaces.keys())
+    if (!element.isConnected || element.ownerDocument !== core.document)
+      core.runtime.release(element)
+  for (const [element, surface] of player.surfaces) {
     const values = new Map<string | undefined, Record<string, Frame>>()
     const moves = new Map<Run, Map<string | undefined, [Keyframes, AnimateOptions]>>()
     for (const { property, layer, lives } of surface.channels.values()) {
@@ -103,6 +109,8 @@ function handoff(core: CoreState, engine: Runtime) {
       }
     }
     player.release(element, true)
+    for (const lease of surface.leases ?? [])
+      lease.binding = engine.geometryLease(element)
     try {
       for (const [layer, rest] of values)
         if (layer === undefined) engine.set(element, rest as never)
@@ -122,8 +130,6 @@ function handoff(core: CoreState, engine: Runtime) {
       })
     }
   }
-  for (const lease of core.leases)
-    if (lease.target.isConnected) lease.binding = engine.geometryLease(lease.target)
   for (const move of core.moves ?? []) move(engine)
   for (const run of moved) {
     const animations = continued.get(run) ?? []
@@ -131,7 +137,7 @@ function handoff(core: CoreState, engine: Runtime) {
       animations.length === 1 ? animations[0]! : combine(animations),
     )
     core.handles.delete(run)
-    if (handle) follow(engine, handle, animations)
+    if (handle) follow(engine, handle, animations, run.interrupted)
   }
 }
 
@@ -140,6 +146,7 @@ function follow(
   engine: Runtime,
   handle: WebAnimation,
   animations: readonly WebAnimation[],
+  interrupted: boolean,
 ) {
   const sources = animations.map(playbackSource)
   const changed = registerPlayback(handle, () => {
@@ -150,7 +157,8 @@ function follow(
       paused: states.some((state) => state.paused),
       ready: states.every((state) => state.ready),
       settled: states.every((state) => state.settled),
-      completed: states.length > 0 && states.every((state) => state.completed),
+      completed:
+        !interrupted && states.length > 0 && states.every((state) => state.completed),
     }
   })
   for (const source of sources) source.subscribe(changed)

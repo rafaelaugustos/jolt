@@ -752,7 +752,6 @@ export function createGestures(
     return next
   }
   const handle: WebGestures = {
-    ...outputs,
     get position() {
       return position()
     },
@@ -845,6 +844,9 @@ export function createGestures(
         ...Object.values(values).map((value) => () => value.dispose()),
       ])
     },
+    // Define accessors before the spread. V8 can otherwise cache the first
+    // accessor closure (and its detached target) at the allocation site.
+    ...outputs,
   }
   const removePreference = host.onReduced(() => {
     if (!host.reduced() || disposed) return

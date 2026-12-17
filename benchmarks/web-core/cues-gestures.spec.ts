@@ -352,7 +352,7 @@ test('pan resistance, release velocity and spring interruption survive engine ha
   await page.evaluate(() => (window as any).disposeProbe())
 })
 
-test('a two-contact crop stays inside a sheet that installed the engine', async ({
+test('a two-contact crop stays inside a sheet across a live engine handoff', async ({
   page,
   browserName,
 }) => {
@@ -406,6 +406,9 @@ test('a two-contact crop stays inside a sheet that installed the engine', async 
     ])
     sheet.open('content')
     Object.assign(window, {
+      upgradeSheet: () => {
+        window.core.fullEngine(motion)
+      },
       readSheet: () => ({
         coreOnly,
         upgraded: !!contextOf(motion).host.engine,
@@ -423,7 +426,7 @@ test('a two-contact crop stays inside a sheet that installed the engine', async 
     })
   })
   const read = () => page.evaluate(() => (window as any).readSheet())
-  await expect.poll(read).toMatchObject({ height: 330, coreOnly: true, upgraded: true })
+  await expect.poll(read).toMatchObject({ height: 330, coreOnly: true, upgraded: false })
   const rect = (await page.locator('#crop').boundingBox())!
   const cdp = await page.context().newCDPSession(page)
   const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', d: number, y: number) =>
@@ -439,6 +442,9 @@ test('a two-contact crop stays inside a sheet that installed the engine', async 
             })),
     })
   await send('touchStart', 45, 0)
+  await expect.poll(read).toMatchObject({ contacts: 2 })
+  await page.evaluate(() => (window as any).upgradeSheet())
+  await expect.poll(read).toMatchObject({ height: 330, upgraded: true, contacts: 2 })
   for (let i = 1; i <= 10; i++) await send('touchMove', 45 + i * 5, i * 5)
   await expect.poll(read).toMatchObject({ height: 330, contacts: 2 })
   await expect.poll(async () => (await read()).scale).toBeGreaterThan(2)

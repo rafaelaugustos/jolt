@@ -181,9 +181,12 @@ async function collect() {
   const { compileGraphs } = await import(join(root, 'dist/compiler/graphs.js'))
   const samples = scenarios(fixtures)
   for (const fixture of samples.filter(({ name }) =>
-    ['native-interaction-graph', 'web-interaction-graph', 'native-sequence'].includes(
-      name,
-    ),
+    [
+      'native-interaction-graph',
+      'web-interaction-graph',
+      'native-sequence',
+      'web-haptic',
+    ].includes(name),
   )) {
     samples.push({ ...fixture, name: fixture.name.replace('-', '-compiled-') })
   }
@@ -278,6 +281,8 @@ if (mode === 'references') {
   report(table('Reference libraries', rows))
 } else {
   const results = await collect()
+  if (process.env.JOLT_SIZE_REPORT)
+    writeFileSync(process.env.JOLT_SIZE_REPORT, JSON.stringify(results, null, 2) + '\n')
   if (mode === 'update') {
     const budgets = { entries: {}, fixtures: {}, chunks: {} }
     for (const group of groups)

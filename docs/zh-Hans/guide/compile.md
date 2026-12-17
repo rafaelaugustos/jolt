@@ -27,6 +27,33 @@ export default defineConfig({ plugins: [jolt(), vue()] })
 | `callSites`       | `true`                 | 改写 Web 运行时上的静态 `animate()` 调用。                                                                  |
 | `inViewRange`     | `'entry 0% cover 30%'` | `v-motion:inview` 和 in-view 绑定的 `animation-range`。                                                     |
 | `runtimeFallback` | `true`                 | 在不支持 view timeline 的浏览器中，为 in-view 元素加载运行时。设为 `false` 时，这些元素直接显示，没有动画。 |
+| `report`          | `undefined`            | 传入回调函数以读取[构建报告](#build-report)。                                                               |
+
+## 构建报告 {#build-report}
+
+使用 `report` 查看编译器在构建时处理了哪些动画。Vite 和 webpack 在每次构建时调用一次回调，客户端和 SSR 各自生成报告。回调只在构建过程中运行，不会向应用代码添加诊断逻辑。
+
+```ts
+import { defineConfig } from 'vite'
+import { jolt, type JoltBuildReport } from '@rafaelaugusto/jolt/vite'
+
+function report({ dynamic, ...counts }: JoltBuildReport) {
+  console.table(counts)
+  if (dynamic.length) console.table(dynamic)
+}
+
+export default defineConfig({ plugins: [jolt({ report })] })
+```
+
+webpack 可通过 `new JoltWebpackPlugin({ report })` 使用相同的回调。要分析单个文件，请将回调传给 `compileModule(source, file, { report })`。
+
+- `css` 统计已编译的绑定，包括悬停、按压和进入视口的绑定。`waapi` 统计静态 `animate()` 调用和序列中的每个步骤。`timelines` 统计已编译的 `scrollLinked()` 调用。缺少相应时间线的浏览器仍可能加载回退代码。
+- `sequences` 统计包含这些步骤的序列数量。`presets` 统计构建时移除的 Web 预设定义。`benchmarks/web-compile/repeated.js` 中有六个步骤，报告显示六个 WAAPI 步骤、一个序列和一个预设，`reusedPlans` 为五。各步骤共用同一计划，并保留各自的目标和开始时间。
+- `haptics` 统计与静态动画一起使用、从 `@rafaelaugusto/jolt/web/haptics` 导入的即时触觉请求，例如 `haptic(motion, 'light')`。使用 `light`、`medium` 和 `heavy` 字面量的请求仍在输入事件中执行，并保留可见性、用户激活和减少动态效果的检查。动态样式和定时触觉提示会保留运行时。浏览器接受请求并不意味着设备一定会振动。
+- `graphs` 统计 Web 或 NativeScript 中已打包的交互图调用。`nativeTables` 统计 NativeScript 启动时注册的不同曲线。扫描的文件可以只包含预设定义。
+- `dynamic` 列出保留到运行时处理的 Web 绑定和调用，以及交互图相关的决定。每项包含文件、操作、原因和可确定的源码行号。同一运行时上有一个动态调用就可能使所有调用都保留下来。该列表只涵盖已启用的转换所识别的情况。原生曲线扫描只报告已注册的曲线表。
+
+编译器支持带括号的字面量和使用 `as const` 的序列数组。导出的运行时、动态运行时设置、自定义的 `maxKeyframes` 和不等于 1 的 `timeScale` 都会保留核心。统计数据来自 tree shaking 之前的输入模块。要测量字节数，请比较同一应用构建后的初始文件和按需加载的文件。
 
 ## 模板
 
@@ -229,7 +256,7 @@ module.exports = (env) => {
 }
 ```
 
-使用 `platform: 'nativescript'` 时，插件读取 `include` 中的文件（相对于 webpack 上下文的文件夹或文件，默认 `src` 和 `app`），找到预设和参数为字面量的 `animate()` 调用（包括 Vue 模板中的 `v-animate`、`v-motion`、`enter` 和 `leave`），并在构建时采样它们的曲线。`sequence([...])` 和 `timeline([...])` 中动画和选项为字面量的步骤也会以同样方式采样（不含 `at`）；应用通过 `definePreset(name, preset)` 用字面量或参数为字面量的 `createPreset()` 定义的预设同样如此（下一版本）。一个在应用之前运行的小模块会注册这些曲线表。当 track 的属性、关键帧、曲线和初始速度与某张表匹配时，它直接播放存储的关键帧而不再采样。其余情况照常采样，因此有无插件结果相同。在 watch 模式下修改被扫描的文件会重新生成曲线表。
+使用 `platform: 'nativescript'` 时，插件读取 `include` 中的文件（相对于 webpack 上下文的文件夹或文件，默认 `src` 和 `app`），找到预设和参数为字面量的 `animate()` 调用（包括 Vue 模板中的 `v-animate`、`v-motion`、`enter` 和 `leave`），并在构建时采样它们的曲线。`sequence([...])` 和 `timeline([...])` 中动画和选项为字面量的步骤也会以同样方式采样（不含 `at`）；应用通过 `definePreset(name, preset)` 用字面量或参数为字面量的 `createPreset()` 定义的预设同样如此。一个在应用之前运行的小模块会注册这些曲线表。当 track 的属性、关键帧、曲线和初始速度与某张表匹配时，它直接播放存储的关键帧而不再采样。其余情况照常采样，因此有无插件结果相同。在 watch 模式下修改被扫描的文件会重新生成曲线表。
 
 在 Web 上，`new JoltWebpackPlugin()` 完成与 Vite 插件相同的工作。它为 Vue 和 Svelte 组件以及脚本模块添加 pre-loader，因此会在转换 JSX 或 TypeScript 的 loader 之前看到源码。webpack 测试覆盖 `vue-loader` 和 JSX 模块。
 

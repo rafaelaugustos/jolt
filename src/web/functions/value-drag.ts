@@ -1,4 +1,4 @@
-import type { WebMotion } from '../context.js'
+import { checkTarget, type WebMotion } from '../context.js'
 import { dragOptions, type WebDragOptions, type WebDrag } from '../drag.js'
 import { surfaceInputs } from '../input-registry.js'
 import { MotionInputNode, type WebMotionValue } from '../value.js'
@@ -26,8 +26,7 @@ export function dragValue(
     if (!(source instanceof MotionInputNode) || source.disposed)
       throw new TypeError('Expected a live motion value from this runtime.')
     const { engine, core } = host
-    if (engine) engine.targets(target)
-    else core!.check(target, { x: 0 }, { duration: 0 })
+    checkTarget(host, target)
     const registry = engine ? undefined : surfaceInputs(core!)
     const other = engine?.gestureInputs.get(target)
     if ((engine?.drags ?? registry!.bindings).has(target) || (other && !other.disposed))
@@ -58,6 +57,7 @@ export function dragValue(
       engine.observe()
     } else
       registry!.set(target, {
+        handle: input.handle,
         detach: () => input.detach(),
         refresh: () => input.refresh(),
         move: (engine) => engine.drags.set(target, input),

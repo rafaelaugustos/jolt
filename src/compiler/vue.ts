@@ -4,7 +4,7 @@ import {
   fallbackStatement,
   planElement,
   type Declaration,
-  type ElementMotionOptions,
+  type TemplateOptions,
   type Edit,
   type MotionKind,
 } from './element.js'
@@ -67,7 +67,7 @@ function walk(node: Node, visit: (node: Node) => void) {
   for (const child of node.children ?? []) walk(child, visit)
 }
 
-export type VueMotionOptions = ElementMotionOptions
+export type VueMotionOptions = TemplateOptions
 
 export interface VueMotionResult {
   code: string
@@ -105,7 +105,15 @@ export async function compileVueMotion(
     )
     if (!directives.length) return
     const line = (prop: Prop) => source.slice(0, prop.loc.start.offset).split('\n').length
+    const fallback = (prop: Prop, reason: string) =>
+      options.onFallback?.({
+        file: filename,
+        line: line(prop),
+        operation: prop.arg ? 'v-motion:' + prop.arg.content : 'v-motion',
+        reason,
+      })
     if (element.tagType === TEMPLATE || element.tagType === SLOT) {
+      for (const prop of directives) fallback(prop, 'v-motion needs an element.')
       warnings.push(`${filename}:${line(directives[0]!)} v-motion needs an element.`)
       return
     }
@@ -123,10 +131,12 @@ export async function compileVueMotion(
       return { kind, value, source: prop }
     })
     const plan = planElement(declarations, options)
-    for (const { source: prop, reason } of plan.failures)
+    for (const { source: prop, reason } of plan.failures) {
+      fallback(prop, reason)
       warnings.push(
         `${filename}:${line(prop)} v-motion${prop.arg ? ':' + prop.arg.content : ''} stays at runtime: ${reason}`,
       )
+    }
     for (const [className, css] of plan.rules) rules.set(className, css)
     for (const [className, call] of plan.fallbacks) fallbacks.set(className, call)
     const { classes } = plan

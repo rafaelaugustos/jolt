@@ -204,9 +204,12 @@ final class SwiftUIAcceptance: XCTestCase {
     click(app.buttons["badge-pause"])
     click(app.buttons["badge-border"])
     #if os(macOS)
-      // The rounded hit region changes with the border. Click its stable center.
+      // The status changes before the half-speed springs finish updating the hit shape.
       XCTAssertTrue(wait { self.label(app, "badge-status").contains("Wide border") })
-      surface.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).click()
+      XCTAssertTrue(wait { app.buttons["badge-border-wide"].exists && surface.isHittable })
+      let center = surface.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
+      center.hover()
+      center.click()
     #else
       click(surface)
     #endif
@@ -898,13 +901,20 @@ final class SwiftUIAcceptance: XCTestCase {
     #if os(iOS)
       // Keep the timeline controls away from the bottom edge of smaller simulators.
       app.scrollViews.firstMatch.swipeUp()
-      XCTAssertTrue(wait { app.buttons["seek-play"].isHittable })
+      XCTAssertTrue(wait {
+        app.buttons["seek-quarter"].isHittable && app.buttons["seek-threequarters"].isHittable
+          && app.buttons["seek-play"].isHittable
+      })
     #endif
-    click(app.buttons["seek-quarter"])
-    XCTAssertTrue(label(app, "seek-status").contains("0.25"))
-    click(app.buttons["seek-threequarters"])
-    XCTAssertTrue(label(app, "seek-status").contains("0.75"))
-    XCTAssertTrue(label(app, "activity-status").contains("idle"))
+    // SwiftUI can commit the timeline's accessibility text after tap() returns.
+    // Wait for each requested value without sending a second input.
+    for (button, progress) in [("seek-quarter", "0.25"), ("seek-threequarters", "0.75")] {
+      click(app.buttons[button])
+      XCTAssertTrue(
+        wait { self.label(app, "seek-status").contains(progress) },
+        "Expected \(progress), got \(label(app, "seek-status"))")
+    }
+    XCTAssertTrue(wait { self.label(app, "activity-status").contains("idle") })
     click(app.buttons["seek-play"])
     XCTAssertTrue(wait { self.label(app, "seek-status").contains("completed") })
     XCTAssertTrue(wait { self.label(app, "activity-status").contains("idle") })

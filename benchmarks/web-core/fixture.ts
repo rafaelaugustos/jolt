@@ -1,3 +1,4 @@
+import { inspect } from '../../src/web/entries/diagnostics.js'
 import { interaction } from '../../src/web/entries/interaction.js'
 import { gestures, drag } from '../../src/web/entries/gestures.js'
 import { haptic } from '../../src/web/entries/haptics.js'
@@ -52,6 +53,7 @@ declare global {
   }
 }
 const core = {
+  inspect,
   gestures,
   drag,
   haptic,

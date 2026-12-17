@@ -2,6 +2,7 @@ import { createRequire } from 'node:module'
 import type * as t from '@babel/types'
 import type { MotionDocument } from '../core/description.js'
 import { compileInteraction } from '../core/interaction-graph.js'
+import type { JoltBuildReport } from './report.js'
 
 export type GraphPlatform = 'web' | 'nativescript'
 export interface GraphResult {
@@ -40,13 +41,24 @@ export function compileGraphs(
   filename: string,
   platform: GraphPlatform = 'web',
 ): GraphResult | undefined {
+  return compileGraphCalls(source, filename, platform)
+}
+
+export function compileGraphCalls(
+  source: string,
+  filename: string,
+  platform: GraphPlatform,
+  report?: JoltBuildReport,
+): GraphResult | undefined {
   const entry = entryFor[platform]
   if (!source.includes(entry)) return
-  const fallback = (reason: string) => ({
-    code: source,
-    compiled: 0,
-    warnings: [filename + ' ' + reason],
-  })
+  const rejected = (reason: string, line?: number) =>
+    report?.dynamic.push({ file: filename, line, operation: 'interaction()', reason })
+  const fallback = (reason: string, calls?: t.CallExpression[]) => {
+    if (calls) for (const call of calls) rejected(reason, call.loc?.start.line)
+    else rejected(reason)
+    return { code: source, compiled: 0, warnings: [filename + ' ' + reason] }
+  }
   let ast: t.Program
   try {
     // The parser is optional and loaded only by builds importing this feature.
@@ -108,7 +120,10 @@ export function compileGraphs(
   }
   visit(ast)
   const refs = (key: string) => uses.get(key) ?? []
-  if (refs('eval').some((ref) => parents.get(ref)?.type === 'CallExpression')) return
+  if (refs('eval').some((ref) => parents.get(ref)?.type === 'CallExpression')) {
+    rejected('eval prevents verifying graph references.', spec.loc?.start.line)
+    return
+  }
   const calls: t.CallExpression[] = []
   for (const ref of refs(name)) {
     const parent = parents.get(ref)
@@ -120,7 +135,13 @@ export function compileGraphs(
     )
       continue
     // A second binding could shadow the import. Leave the whole module alone.
-    if (parent?.type !== 'CallExpression' || parent.callee !== ref) return
+    if (parent?.type !== 'CallExpression' || parent.callee !== ref) {
+      rejected(
+        `"${name}" may be shadowed or used outside a direct call.`,
+        ref.loc?.start.line,
+      )
+      return
+    }
     calls.push(parent)
   }
   if (!calls.length) return
@@ -197,8 +218,14 @@ export function compileGraphs(
       refs(parent.id.name).every((ref) => ref === parent.id || fixedMember(ref))
     )
   }
+  const documents = new Map<
+    string,
+    { declaration: t.VariableDeclaration; value: unknown }
+  >()
   function documentOf(arg: t.Node) {
     if (arg.type !== 'Identifier') return literal(arg)
+    const known = documents.get(arg.name)
+    if (known) return known.value
     for (const node of ast.body) {
       if (
         node.type !== 'VariableDeclaration' ||
@@ -220,11 +247,15 @@ export function compileGraphs(
           )
         )
           throw new TypeError(`The module reads or changes "${arg.name}" at runtime.`)
-        return literal(binding.init)
+        const value = literal(binding.init)
+        documents.set(arg.name, { declaration: node, value })
+        return value
       }
     }
     throw new TypeError(`"${arg.name}" is not a document defined in this module.`)
   }
+  // A fixed graph cannot update its parameters. They are already in its program.
+  // Retain the order and evaluation of callbacks and press options.
   function pack(call: t.CallExpression) {
     const args = call.arguments
     if (
@@ -238,6 +269,7 @@ export function compileGraphs(
     if (typeof key !== 'string') throw new TypeError('The name is only known at runtime.')
     if (!fixedHandle(call)) throw new TypeError('The handle may reach update().')
     let parameters: Record<string, number> = {}
+    const forwarded: string[] = []
     const options = args[offset + 3]
     if (options) {
       if (options.type !== 'ObjectExpression')
@@ -249,7 +281,12 @@ export function compileGraphs(
         if (key === 'accessibility')
           throw new TypeError('Accessible graphs add events at runtime.')
         if (key === 'parameters') {
-          const value = literal(prop.value)
+          let value: unknown
+          try {
+            value = literal(prop.value)
+          } catch {
+            throw new TypeError('Graph parameters must be literal numbers.')
+          }
           if (
             !value ||
             typeof value !== 'object' ||
@@ -260,8 +297,8 @@ export function compileGraphs(
           )
             throw new TypeError('Dynamic parameters.')
           parameters = value as Record<string, number>
-        } else if (key !== 'on' && key !== 'panFromPress')
-          throw new TypeError('Unknown option.')
+        } else if (key === 'on' || key === 'panFromPress') forwarded.push(text(prop))
+        else throw new TypeError(`Unknown option "${key}".`)
       }
     }
     const springs = platform === 'web' ? undefined : ([] as number[])
@@ -273,53 +310,76 @@ export function compileGraphs(
     )
     if (platform === 'nativescript')
       compileInteraction(doc, key, { parameters, platform: 'android' })
-    return JSON.stringify({ compiled, springs })
+    return { packed: JSON.stringify({ compiled, springs }), forwarded }
   }
   const warnings: string[] = []
+  const failures = new Map<t.CallExpression, string>()
   const edits: { start: number; end: number; text: string }[] = []
   const programs = new Map<string, string>()
+  const replaced = new Set<t.Node>()
   let prefix = '__jolt'
   while (source.includes(prefix)) prefix += '_'
   for (const call of calls) {
     try {
-      const packed = pack(call)
+      const { packed, forwarded } = pack(call)
       const id = programs.get(packed) ?? prefix + 'Graph' + programs.size
       programs.set(packed, id)
       const args = call.arguments
+      replaced.add(args[offset]!)
+      const playback = [...args.slice(0, offset).map(text), id, text(args[offset + 2]!)]
+      if (forwarded.length) playback.push(`{ ${forwarded.join(', ')} }`)
       edits.push({
         start: call.start!,
         end: call.end!,
-        text: `${prefix}Packed(${[...args.slice(0, offset).map(text), id, ...args.slice(offset + 2).map(text)].join(', ')})`,
+        text: `${prefix}Packed(${playback.join(', ')})`,
       })
     } catch (error) {
+      if (report) failures.set(call, (error as Error).message)
       warnings.push(
         `${filename}:${call.loc!.start.line} interaction() is checked when it runs: ${(error as Error).message}`,
       )
     }
   }
-  if (!edits.length) return { code: source, compiled: 0, warnings }
+  const finish = (code: string) => {
+    for (const [call, reason] of failures) rejected(reason, call.loc?.start.line)
+    if (report) report.graphs += edits.length
+    return { code, compiled: edits.length, warnings }
+  }
+  if (!edits.length) return finish(source)
   const keep = statement.specifiers.filter(
     (node) => node !== spec || edits.length !== calls.length,
   )
   const imports = keep.map(text)
   if (keep.some((node) => node.type !== 'ImportSpecifier'))
-    return fallback('Keep the interaction import separate from default imports.')
+    return fallback('Keep the interaction import separate from default imports.', calls)
   imports.push(`packedInteraction as ${prefix}Packed`)
   const declarations = [
     `import { ${imports.join(', ')} } from '${entry}'`,
     ...Array.from(programs, ([program, id]) => `const ${id} = ${program}`),
     '',
   ]
+  // A module-local literal is dead only after every reference compiled. A
+  // dynamic sibling still needs the original document, including in dev builds.
+  const removed: typeof edits = []
+  for (const [name, { declaration }] of documents) {
+    const [binding] = declaration.declarations
+    if (
+      declaration.declarations.length === 1 &&
+      refs(name).every((ref) => ref === binding!.id || replaced.has(ref))
+    )
+      removed.push({ start: declaration.start!, end: declaration.end!, text: ';' })
+  }
   let code = source
   let end = source.length
   for (const edit of [
+    ...removed,
     ...edits,
     { start: statement.start!, end: statement.end!, text: declarations.join('\n') },
   ].sort((a, b) => b.start - a.start)) {
     if (edit.end > end || edits.some((edit) => edit.start < statement.end!))
-      return fallback('Nested or early graph calls stay at runtime.')
+      return fallback('Nested or early graph calls stay at runtime.', calls)
     code = code.slice(0, edit.start) + edit.text + code.slice(edit.end)
     end = edit.start
   }
-  return { code, compiled: edits.length, warnings }
+  return finish(code)
 }

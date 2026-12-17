@@ -15,7 +15,7 @@ const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
 /** `import { a, b as c } from 'module'` statements, with each specifier's span. */
 export function importsFrom(source: string, module: string): NamedImport[] {
   const pattern = new RegExp(
-    `import\\s*(type\\s+)?\\{([^}]*)\\}\\s*from\\s*(['"])${escape(module)}\\3\\s*;?`,
+    `import\\s*(type\\s+)?\\{([^}]*)\\}\\s*from\\s*(['"])${escape(module)}\\3[ \\t]*;?`,
     'g',
   )
   return [...source.matchAll(pattern)].map((match) => {
@@ -85,8 +85,9 @@ export function pruneImports(
     )
     if (kept.length === statement.specifiers.length) continue
     const quote = /(['"])/.exec(code.slice(statement.start, statement.end))?.[1] ?? "'"
+    const separator = code[statement.end - 1] === ';' ? ';' : ''
     const text = kept.length
-      ? `import { ${kept.map((specifier) => code.slice(specifier.start, specifier.end)).join(', ')} } from ${quote}${module}${quote}`
+      ? `import { ${kept.map((specifier) => code.slice(specifier.start, specifier.end)).join(', ')} } from ${quote}${module}${quote}${separator}`
       : ''
     result = result.slice(0, statement.start) + text + result.slice(statement.end)
   }

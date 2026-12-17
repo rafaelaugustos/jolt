@@ -25,3 +25,15 @@ export function contextOf(motion: WebMotion) {
   if (!context) throw new TypeError('Expected a Web runtime or motion scope.')
   return context
 }
+
+/** Throw unless `target` is a mounted element of this runtime's document. */
+export function checkTarget(host: Host, target: HTMLElement) {
+  if (host.engine) return host.engine.targets(target)
+  const document = host.core!.document
+  if (
+    !(target instanceof document.defaultView!.HTMLElement) ||
+    target.ownerDocument !== document ||
+    !target.isConnected
+  )
+    throw new TypeError('Targets must be mounted HTML elements in this runtime document.')
+}

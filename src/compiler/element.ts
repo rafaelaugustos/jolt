@@ -7,6 +7,7 @@ import {
   type StateMotion,
 } from './web.js'
 import { staticCall, type Literal, type StaticCall } from './scan.js'
+import type { JoltFallback } from './report.js'
 
 export type MotionKind = 'enter' | 'hover' | 'press' | 'inview'
 
@@ -20,6 +21,11 @@ export interface ElementMotionOptions {
   runtimeFallback?: boolean
   /** The module the in-view fallback loads. */
   fallbackModule?: string
+}
+
+export interface TemplateOptions extends ElementMotionOptions {
+  /** Include dynamic bindings that do not normally produce a build warning. */
+  onFallback?: (fallback: JoltFallback) => void
 }
 
 /** One declaration on an element, as a framework spells it. */

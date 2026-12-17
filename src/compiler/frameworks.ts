@@ -4,7 +4,7 @@ import {
   planElement,
   type Declaration,
   type Edit,
-  type ElementMotionOptions,
+  type TemplateOptions,
   type MotionKind,
 } from './element.js'
 import {
@@ -17,7 +17,7 @@ import {
 import { lineOf, localNames, prologueEnd, pruneImports } from './modules.js'
 import { findCalls, parseLiteral, type Call, type StaticCall } from './scan.js'
 
-export interface FrameworkMotionOptions extends ElementMotionOptions {
+export interface FrameworkMotionOptions extends TemplateOptions {
   /**
    * The statement that brings a module's compiled CSS into the build. The Vite and
    * webpack plugins point it at a stylesheet module; without it the CSS is only returned.
@@ -47,6 +47,15 @@ export class ModuleMotion {
     readonly options: FrameworkMotionOptions,
   ) {}
 
+  fallback(at: number, operation: string, reason: string) {
+    this.options.onFallback?.({
+      file: this.filename,
+      line: lineOf(this.source, at),
+      operation,
+      reason,
+    })
+  }
+
   /** Plans one element. Returns its classes and the declarations that compiled. */
   element<T>(
     declarations: readonly Declaration<T>[],
@@ -55,6 +64,7 @@ export class ModuleMotion {
     const plan = planElement(declarations, this.options)
     for (const { source, reason } of plan.failures) {
       const { at, name } = describe(source)
+      this.fallback(at, name, reason)
       this.warnings.push(
         `${this.filename}:${lineOf(this.source, at)} ${name} stays at runtime: ${reason}`,
       )
@@ -170,18 +180,37 @@ export function compileReactMotion(
   const masked = maskJsx(source, scan)
   const motion = new ModuleMotion(source, filename, options)
   const elements = new Map<JsxTag, Declaration<Call>[]>()
-  const reject = (call: Call, reason: string) =>
+  const reject = (call: Call, reason: string) => {
+    motion.fallback(call.start, call.callee.name, reason)
     motion.warnings.push(
       `${filename}:${lineOf(source, call.start)} ${call.callee.name} stays at runtime: ${reason}`,
     )
+  }
   for (const call of findCalls(masked, new Set(hooks.keys()))) {
     if (call.callee.object !== undefined) continue
     const kind = reactHooks[hooks.get(call.callee.name)!]!
     const [ref, value, settings] = call.args
-    if (!ref || (!value && kind !== 'press')) continue
+    if (!ref || (!value && kind !== 'press')) {
+      motion.fallback(
+        call.start,
+        call.callee.name,
+        'The hook needs a ref and a motion value.',
+      )
+      continue
+    }
     const literal = literalOf(value?.text)
-    if (typeof literal === 'string') continue
-    if (!standalone(masked, call)) continue
+    if (typeof literal === 'string') {
+      motion.fallback(call.start, call.callee.name, literal)
+      continue
+    }
+    if (!standalone(masked, call)) {
+      motion.fallback(
+        call.start,
+        call.callee.name,
+        'The hook is not a standalone statement.',
+      )
+      continue
+    }
     if (settings) {
       reject(call, 'Binding options need the runtime.')
       continue
@@ -280,9 +309,20 @@ export function compileSolidMotion(
     for (const attribute of tag.attributes) {
       const name = /^use:(.+)$/.exec(attribute.name)?.[1]
       const imported = name && directives.get(name)
-      if (!imported || attribute.value?.kind !== 'expression') continue
+      if (!imported) continue
+      if (attribute.value?.kind !== 'expression') {
+        motion.fallback(
+          attribute.start,
+          attribute.name,
+          'Expected a directive expression.',
+        )
+        continue
+      }
       const literal = literalOf(source.slice(attribute.value.start, attribute.value.end))
-      if (typeof literal === 'string') continue
+      if (typeof literal === 'string') {
+        motion.fallback(attribute.start, attribute.name, literal)
+        continue
+      }
       const kind = solidDirectives[imported]!
       declarations.push({
         kind,
@@ -292,8 +332,18 @@ export function compileSolidMotion(
       })
     }
     if (!declarations.length) continue
-    if (!intrinsic.test(tag.name)) continue
+    if (!intrinsic.test(tag.name)) {
+      for (const { source } of declarations)
+        motion.fallback(source.start, source.name, 'The directive needs an HTML element.')
+      continue
+    }
     if (tag.attributes.some((attribute) => attribute.name === '...')) {
+      for (const { source } of declarations)
+        motion.fallback(
+          source.start,
+          source.name,
+          'Spread props on the element could replace its class.',
+        )
       motion.warnings.push(
         `${filename}:${lineOf(source, tag.start)} <${tag.name}> stays at runtime: Spread props on the element could replace its class.`,
       )

@@ -27,6 +27,13 @@ const collect = async (url) => {
       await collect(new URL(node.source.value.replace(/\.js$/, '.ts'), url))
     else if (
       node.type === 'ExportNamedDeclaration' &&
+      node.source &&
+      node.exportKind !== 'type'
+    ) {
+      for (const specifier of node.specifiers)
+        if (specifier.exportKind !== 'type') features.push(specifier.exported.name)
+    } else if (
+      node.type === 'ExportNamedDeclaration' &&
       ['TSDeclareFunction', 'FunctionDeclaration'].includes(node.declaration?.type)
     )
       features.push(node.declaration.id.name)

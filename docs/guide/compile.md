@@ -27,6 +27,33 @@ export default defineConfig({ plugins: [jolt(), vue()] })
 | `callSites`       | `true`                 | Rewrite static `animate()` calls on a Web runtime.                                                                             |
 | `inViewRange`     | `'entry 0% cover 30%'` | The `animation-range` of `v-motion:inview` and the in-view bindings.                                                           |
 | `runtimeFallback` | `true`                 | In browsers without view timelines, load the runtime for in-view elements. With `false`, those elements appear without motion. |
+| `report`          | `undefined`            | Pass an optional callback to receive the [build report](#build-report).                                                        |
+
+## Build report {#build-report}
+
+Use `report` to see which motion the compiler could resolve. Vite and webpack invoke the callback once per build, with separate reports for client and SSR builds. The callback runs in the build process and adds no diagnostics to application code.
+
+```ts
+import { defineConfig } from 'vite'
+import { jolt, type JoltBuildReport } from '@rafaelaugusto/jolt/vite'
+
+function report({ dynamic, ...counts }: JoltBuildReport) {
+  console.table(counts)
+  if (dynamic.length) console.table(dynamic)
+}
+
+export default defineConfig({ plugins: [jolt({ report })] })
+```
+
+Use the same callback with `new JoltWebpackPlugin({ report })`. For a single source file, pass it to `compileModule(source, file, { report })`.
+
+- `css` counts compiled bindings, including hover, press and in-view bindings. `waapi` counts static `animate()` calls and individual sequence steps. `timelines` counts compiled `scrollLinked()` calls. Browsers without the required timelines can still load a fallback.
+- `sequences` counts the groups containing those steps. `presets` counts Web preset definitions removed at build time. In the six-step example in `benchmarks/web-compile/repeated.js`, the plugin reports six WAAPI steps, one sequence, one preset and five `reusedPlans`. Steps share the same plan while keeping their own targets and start times.
+- `haptics` counts immediate `haptic(motion, 'light')` requests imported from `@rafaelaugusto/jolt/web/haptics` alongside static motion. Literal `light`, `medium` and `heavy` requests stay in the input event and retain visibility, user activation and reduced-motion checks. Computed styles and timed cues keep the runtime. A browser accepting a request does not guarantee vibration.
+- `graphs` counts packed Web or NativeScript calls. `nativeTables` counts distinct curves registered at NativeScript startup. A scanned file can contain only preset definitions.
+- `dynamic` lists retained Web bindings, calls and graph decisions with the file, operation, reason and source line when available. One dynamic call can keep all calls on that runtime. The list covers recognized sites in enabled transforms. Native curve scanning only reports registered tables.
+
+The compiler accepts parenthesized literals and sequence arrays marked `as const`. Exported runtimes, computed runtime options, a custom `maxKeyframes` or a `timeScale` other than 1 keep the core. Counts describe input modules before tree shaking. To measure bytes, compare the final initial and deferred chunks of the same app.
 
 ## Templates
 
@@ -229,7 +256,7 @@ module.exports = (env) => {
 }
 ```
 
-With `platform: 'nativescript'`, the plugin reads the files in `include` (folders or files relative to the webpack context, default `src` and `app`), finds presets and `animate()` calls with literal arguments, including `v-animate`, `v-motion`, `enter` and `leave` in Vue templates, and samples their curves during the build. The steps of `sequence([...])` and `timeline([...])` with literal animations and options are sampled the same way, without their `at`, and so are presets the app defines with `definePreset(name, preset)` from a literal or from `createPreset()` with literal arguments (next release). A small module that runs before your app registers them. When a track's property, keyframes, curve and starting velocity match a table, it plays the stored keyframes instead of sampling. Anything else samples as before, so the result is the same with or without the plugin. Changing a scanned file rebuilds the tables in watch mode.
+With `platform: 'nativescript'`, the plugin reads the files in `include` (folders or files relative to the webpack context, default `src` and `app`), finds presets and `animate()` calls with literal arguments, including `v-animate`, `v-motion`, `enter` and `leave` in Vue templates, and samples their curves during the build. The steps of `sequence([...])` and `timeline([...])` with literal animations and options are sampled the same way, without their `at`, and so are presets the app defines with `definePreset(name, preset)` from a literal or from `createPreset()` with literal arguments. A small module that runs before your app registers them. When a track's property, keyframes, curve and starting velocity match a table, it plays the stored keyframes instead of sampling. Anything else samples as before, so the result is the same with or without the plugin. Changing a scanned file rebuilds the tables in watch mode.
 
 On the Web, `new JoltWebpackPlugin()` does what the Vite plugin does. It adds a pre-loader for Vue and Svelte components and for script modules, so it sees them before the loaders that transform JSX or TypeScript. The webpack tests cover `vue-loader` and JSX modules.
 

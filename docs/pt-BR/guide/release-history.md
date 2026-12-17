@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## 0.1.0 — Versões estáveis {#stable-010}
+
+O Jolt 0.1.0 inicia a série estável para Web e NativeScript. Os patches de 0.1.x preservam as APIs públicas e documentam as depreciações. Mudanças incompatíveis exigem uma nova versão menor e um guia de migração. SwiftUI, NitroUI e as entradas marcadas como Beta mantêm seus níveis de maturidade.
+
+Todas as [entradas de sheet](./web-native-scrolling#entries) podem rodar no núcleo Web. Animações em grupo compartilham curvas iguais. A remoção do elemento libera a reprodução, a observação de geometria e os vínculos. O [compilador](./compile) reutiliza planos estáticos, aceita pedidos hápticos imediatos com animações elegíveis e pode indicar chamadas dinâmicas. Use [inspect](./web-interactions#inspect) para uma contagem pontual.
+
+Mantenha os imports da RC.30. Fixe a mesma versão nos pacotes npm, recompile os apps nativos e use a versão correspondente do pacote Swift. O pacote npm deixa de incluir mapas de código e fontes TypeScript da Web e do compilador. As declarações públicas e as fontes do NativeScript continuam incluídas. Para depurar as fontes, compile a tag correspondente com os mapas ativados.
+
+[Laboratório de desempenho Web](./performance-lab) · [0.1.0](./not-there-yet#stable-010)
+
 ## 0.1.0-rc.30 — Interações Web mais leves e fechamento do painel em duas etapas {#rc-30}
 
 O núcleo Web executa [arraste, pinça e zoom opcional com a roda do mouse](./web-gestures#contacts) e [pedidos avulsos de vibração](./web-parity#haptics). Vite e webpack podem [compilar grafos de interação estáticos](./compile#compiled-graphs). Os grafos dinâmicos continuam sendo montados em tempo de execução.

@@ -64,6 +64,7 @@ jobs:
           cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
           cache-dependency-path: |
             package-lock.json
+            benchmarks/angular-tools/package-lock.json
             benchmarks/native-app/package-lock.json
       - run: npm ci && npm ci --prefix benchmarks/angular-tools && npm run build && npm run benchmark:typecheck
       - run: python3 -m unittest discover -s benchmarks -p 'test_native_ci.py'
@@ -104,6 +105,7 @@ jobs:
           cache: npm
           cache-dependency-path: |
             package-lock.json
+            benchmarks/angular-tools/package-lock.json
             benchmarks/native-app/package-lock.json
       - uses: actions/setup-java@v6
         with:
@@ -115,10 +117,11 @@ jobs:
         uses: actions/cache@v6
         with:
           path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-native-app-${{ hashFiles('benchmarks/native-app/package-lock.json', 'benchmarks/native-app/App_Resources/Android/**/*.gradle') }}
-          restore-keys: gradle-native-app-
+            ~/.gradle/caches/modules-2
+            !~/.gradle/caches/modules-2/*.lock
+            !~/.gradle/caches/modules-2/gc.properties
+            ~/.gradle/wrapper/dists
+          key: gradle-deps-native-${{ runner.os }}-${{ runner.arch }}-jdk17-${{ hashFiles('benchmarks/native-app/package-lock.json', 'benchmarks/native-app/App_Resources/Android/**/*.gradle', '.github/gradle/**') }}
       - run: npm ci && npm ci --prefix benchmarks/angular-tools && npm run build && npm run benchmark:typecheck
       - run: npm ci && npm run prepare:resources
         working-directory: benchmarks/native-app

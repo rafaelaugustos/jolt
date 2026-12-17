@@ -1,3 +1,4 @@
+import { playScrollBinding } from '../scroll-binding.js'
 import type { Host } from '../context.js'
 import type { CoreState } from '../core.js'
 import type { WebRuntime } from '../runtime.js'
@@ -11,6 +12,7 @@ import type { ValueHost } from '../value-host.js'
 
 export const scrollSystem = {
   binding: nativeScrollBinding,
+  play: playScrollBinding,
   linked: (source: object) => source instanceof ScrollLinkedNode,
 }
 export type ScrollSystem = typeof scrollSystem

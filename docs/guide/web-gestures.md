@@ -61,7 +61,7 @@ The element receives pointer events. Bind the value to paint a translation in CS
 
 ## Composed contacts {#contacts}
 
-On the Web core, import only `gestures` from `@rafaelaugusto/jolt/web/gestures`. The same controller, contacts and relations stay live if a sheet or drag installs the engine. Keep a fixed input viewport and bind its centered child. Use buttons or a keyboard alternative for zoom.
+On the Web core, import only `gestures` from `@rafaelaugusto/jolt/web/gestures`. The same controller, contacts and relations stay live when an engine-only feature such as drag attaches later. Keep a fixed input viewport and bind its centered child. Use buttons or a keyboard alternative for zoom.
 
 Pan, pinch and rotation recognize together. Adding/removing contacts rebases their measurements without a centroid jump. Values remain observable without framework renders; `settleTo`, `jumpTo`, `updateBounds`, pause/play/cancel/dispose control the interaction. Pan accepts axis, threshold, failOffset and bounds; a bounds function can use the current pose. Single tap waits when double tap is enabled. Gesture focal coordinates are viewport CSS coordinates. Only work with active input or settling schedules frames.
 

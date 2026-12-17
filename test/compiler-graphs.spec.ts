@@ -25,8 +25,10 @@ describe('build-time interaction programs', () => {
     expect(result?.warnings).toEqual([])
     expect(result?.code).not.toContain('import { interaction')
     expect(result?.code).toContain(
-      '__joltPacked(motion, __joltGraph0, { card }, { parameters: { width: 240 }, on: { settle: log } })',
+      '__joltPacked(motion, __joltGraph0, { card }, { on: { settle: log } })',
     )
+    expect(result?.code).not.toContain('const cardMotion')
+    expect(result?.code).toContain('const pressMotion')
     expect(programs(result!.code)).toEqual([
       {
         compiled: compileInteraction(dragSnap as unknown as MotionDocument, 'card', {
@@ -34,6 +36,20 @@ describe('build-time interaction programs', () => {
         }),
       },
     ])
+  })
+  it('preserves documents used by a dynamic sibling and evaluates surviving options in order', () => {
+    const sideEffects = run.replace(
+      'on: { settle: log }',
+      'on: handlers(), panFromPress: enabled()',
+    )
+    const result = compileGraphs(
+      web + sideEffects + '\n' + run.replace('240', 'width'),
+      'card.ts',
+    )
+    expect(result?.compiled).toBe(1)
+    expect(result?.code).toContain('const cardMotion')
+    expect(result?.code).toContain('{ on: handlers(), panFromPress: enabled() }')
+    expect(result?.code).toContain('parameters: { width: width }')
   })
   it('retains full runtime semantics for escaping, mutable or dynamic calls', () => {
     const cases = [

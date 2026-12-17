@@ -550,3 +550,133 @@ test('engine features accept a handle the core started', async ({ page }) => {
   expect(out.end).toBe(1)
   expect(out.completed).toEqual([true, true])
 })
+
+test('removed targets release paused, settled and bound channels without a later play', async ({
+  page,
+}) => {
+  const result = await page.evaluate(async () => {
+    const { createWebRuntime, targets, contextOf, motionValue, bind, frame, gestures } =
+      window.core
+    const runtime = createWebRuntime(document)
+    const core = contextOf(runtime).host.core!
+    const [outer, inner, target, settled, bound] = targets(5) as [
+      HTMLDivElement,
+      HTMLDivElement,
+      HTMLDivElement,
+      HTMLDivElement,
+      HTMLDivElement,
+    ]
+    const parent = outer.attachShadow({ mode: 'closed' })
+    parent.append(inner)
+    const nested = inner.attachShadow({ mode: 'open' })
+    const source = motionValue(runtime, 5)
+    const binding = bind(runtime, bound, { x: source })
+    const input = gestures(runtime, target, { pan: true })
+    const paused = runtime.animate(target, { y: 100 }, { duration: 5000 })
+    paused.pause()
+    await runtime.animate(settled, { opacity: 0.5 }, { duration: 0 }).finished
+    nested.append(target, settled, bound)
+    await frame()
+    const moved = [core.player.surfaces.size, input.disposed, paused.paused]
+    inner.remove()
+    await frame()
+    const state = [
+      core.player.surfaces.size,
+      core.handles.size,
+      input.disposed,
+      await paused.finished,
+      settled.style.opacity,
+      bound.style.transform,
+    ]
+    binding.dispose()
+    runtime.dispose()
+    return { moved, state }
+  })
+  expect(result).toEqual({ moved: [3, false, true], state: [0, 0, true, false, '', ''] })
+})
+
+test('inspection counts existing inputs and surfaces across handoff without activating features', async ({
+  page,
+}) => {
+  const reports = await page.evaluate(async () => {
+    const { inspect, createWebRuntime, targets, fullEngine, gestures, frame, contextOf } =
+      window.core
+    const runtime = createWebRuntime(document)
+    const empty = inspect(runtime)
+    const unchanged =
+      !contextOf(runtime).host.core!.share && !contextOf(runtime).host.engine
+    const [el] = targets()
+    gestures(runtime, el!, { pan: true })
+    runtime.set(el!, { x: 10 })
+    await frame()
+    const core = inspect(runtime)
+    fullEngine(runtime)
+    const engine = inspect(runtime)
+    el!.remove()
+    const removed = inspect(runtime)
+    await frame()
+    const cleaned = inspect(runtime)
+    runtime.dispose()
+    return {
+      empty,
+      unchanged,
+      core,
+      engine,
+      removed,
+      cleaned,
+      disposed: inspect(runtime),
+    }
+  })
+  expect(reports.unchanged).toBe(true)
+  expect(reports.empty).toMatchObject({
+    backend: 'core',
+    surfaces: 0,
+    values: 0,
+    framePending: false,
+  })
+  expect(reports.core).toMatchObject({
+    backend: 'core',
+    registeredInputs: 1,
+    activeInputs: 0,
+    surfaces: 1,
+  })
+  expect(reports.engine).toMatchObject({
+    backend: 'engine',
+    registeredInputs: 1,
+    surfaces: 1,
+  })
+  expect(reports.removed.detachedTargets).toBe(1)
+  expect(reports.cleaned).toMatchObject({
+    registeredInputs: 0,
+    surfaces: 0,
+    detachedTargets: 0,
+  })
+  expect(reports.disposed).toMatchObject({ disposed: true, frameTasks: 0, values: 0 })
+})
+
+test('geometry leases follow their surface and cannot reclaim a remounted element', async ({
+  page,
+}) => {
+  const counts = await page.evaluate(async () => {
+    const { createWebRuntime, targets, frame, fullEngine, contextOf } = window.core
+    const runtime = createWebRuntime(document)
+    const [element] = targets()
+    const old = runtime.observeGeometry(element!)
+    const core = contextOf(runtime).host.core!
+    const before = core.player.surfaces.size
+    element!.remove()
+    await frame()
+    const released = core.player.surfaces.size
+    document.body.append(element!)
+    const next = runtime.observeGeometry(element!)
+    old.dispose()
+    fullEngine(runtime)
+    const engine = contextOf(runtime).host.engine!
+    const transferred = engine.surfaces.get(element!)?.geometryObservers
+    next.dispose()
+    const after = engine.surfaces.get(element!)?.geometryObservers ?? 0
+    runtime.dispose()
+    return [before, released, transferred, after]
+  })
+  expect(counts).toEqual([1, 0, 1, 0])
+})

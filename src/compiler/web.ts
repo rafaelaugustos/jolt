@@ -163,13 +163,17 @@ export function planWebMotion(
   extra: { presets?: ReadonlyMap<string, Preset>; arrival?: boolean } = {},
 ): WebPlan {
   const motion = describeWebMotion(animation, options, extra.presets)
+  return capturePlan(motion, extra.arrival)
+}
+
+export function capturePlan(motion: MotionDescription, arrival = false): WebPlan {
   const normal = { arrival: 0 }
   const reduced = { arrival: 0 }
   const plan: WebPlan = {
     effects: captureEffects(motion, false, normal),
     reduced: captureEffects(motion, true, reduced),
   }
-  if (extra.arrival) plan.arrival = [normal.arrival, reduced.arrival]
+  if (arrival) plan.arrival = [normal.arrival, reduced.arrival]
   const stagger = motion.stagger as
     number | { each: number; from?: StaggerSpacing['from'] }
   if (stagger !== undefined)

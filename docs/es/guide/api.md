@@ -44,7 +44,7 @@ Todas las entradas públicas del paquete y lo que cada una exporta en runtime. L
 - [`@rafaelaugusto/jolt/web`](./web-runtime) — `createPreset`, `createWebRuntime`, `cubicBezier`, `drawingLimits`, `gestureRelations`, `listTransferOptions`, `listTransferScroll`, `origamiSpring`, `presets`, `resolveListTarget`, `sequence`, `springs`. El runtime lleva el núcleo (`animate`, `set`, `stop`, `scope`, `configure`, `observeGeometry`); cada otra capacidad es una función de las entradas siguientes que recibe primero el runtime o un scope. Las capas, trayectorias de movimiento, gravedad, sombras y `repeatDelay` necesitan el [motor completo](./web-runtime#full-engine).
 - [`@rafaelaugusto/jolt/web/blur`](./web-surfaces) — `blur`.
 - [`@rafaelaugusto/jolt/web/bottom-sheet`](./web-platforms) — `bottomSheet` con todas las ejecuciones.
-- [`@rafaelaugusto/jolt/web/diagnostics`](./web-interactions) — `diagnostics`.
+- [`@rafaelaugusto/jolt/web/diagnostics`](./web-interactions) — `diagnostics`, [`inspect`](./web-interactions#inspect).
 - [`@rafaelaugusto/jolt/web/effects`](./web-effects) — `conceal`, `confetti`, `gradient`, `gradientText`, `imageEffect`, `liquid`, `loader`, `particles`, `reveal`, `shimmer`, `symbolEffect`.
 - [`@rafaelaugusto/jolt/web/engine`](./web-runtime#full-engine) — `fullEngine`.
 - [`@rafaelaugusto/jolt/web/gesture-sheet`](./web-native-scrolling#entries) — `bottomSheet`, solo gestos de puntero.
@@ -86,7 +86,7 @@ Todas las entradas públicas del paquete y lo que cada una exporta en runtime. L
 - [`@rafaelaugusto/jolt/webpack`](./compile) — `JoltWebpackPlugin`.
 - [`@rafaelaugusto/jolt/compiler`](./compile) — `planWebMotion`, `entranceCss`, `inViewCss`, `interactionCss`, `compileVueMotion`, `compileCallSites`, `nativeCurveTables`, `curveTableModule`, `jolt`, `JoltWebpackPlugin`.
 - [`@rafaelaugusto/jolt/compiled`](./compile) — `registerCurveTables`, `curveTableUse`, `forgetCurveTables`.
-- [`@rafaelaugusto/jolt/web/compiled`](./compile) — `play`, `compiledRuntime`, `inViewFallback`.
+- [`@rafaelaugusto/jolt/web/compiled`](./compile) — `play`, `compiledRuntime`, `compiledHaptic`, `inViewFallback`.
 - [`@rafaelaugusto/jolt/web/inspector`](./portable-tools) — `createMotionInspector`, `inspectorPlot`, `inspectorSpring`, `springCode`.
 - [`@rafaelaugusto/jolt/web/testing`](./portable-tools) — `parseTrace`, `recordInteraction`, `replayInteraction`, `replayPlot`, `replaySensor`, `traceRandom`.
 - [`@rafaelaugusto/jolt/web/react`](./web-frameworks) — `useAnimate`, `useHover`, `useInView`, `useMotion`, `usePresence`, `usePress`.

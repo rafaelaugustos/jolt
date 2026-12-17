@@ -12,70 +12,103 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag to publish, for example v0.1.0-rc.13
+        description: Release tag to publish, for example v0.1.0
         required: true
 
 permissions:
   contents: read
 
+concurrency:
+  group: swift-package
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag }}
+  PACKAGE: ${{ github.workspace }}/../jolt-swift
+  REPOSITORY: rafaelaugustos/jolt-swift
+
 jobs:
-  publish:
-    runs-on: macos-15
-    timeout-minutes: 45
-    concurrency:
-      group: swift-package
-      cancel-in-progress: false
-    env:
-      TAG: ${{ inputs.tag }}
-      PACKAGE: ${{ github.workspace }}/../jolt-swift
-      REPOSITORY: rafaelaugustos/jolt-swift
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tree: ${{ steps.candidate.outputs.tree }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/swift-package
+        id: candidate
+        with:
+          tag: ${{ inputs.tag }}
+          package: ${{ env.PACKAGE }}
+          expected-tree: initial
+
+  acceptance:
+    needs: candidate
+    runs-on: macos-15
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [package, ios, macos]
+    steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.tag }}
-          path: source
-          sparse-checkout: packages/swiftui
-      - uses: actions/setup-node@v7
+          persist-credentials: false
+      - uses: ./.github/actions/swift-package
         with:
-          node-version: 22
-
-      - name: Check the tag matches the package version
-        run: |
-          version="v$(node -p "require('./source/package.json').version")"
-          if [ "$TAG" != "$version" ]; then
-            echo "Tag $TAG doesn't match package.json ($version)"
-            exit 1
-          fi
-
-      - name: Generate the package from the tag
-        run: |
-          git clone --quiet "https://github.com/$REPOSITORY.git" "$PACKAGE"
-          node scripts/swift-package.mjs "$PACKAGE" --source source
-
+          tag: ${{ inputs.tag }}
+          package: ${{ env.PACKAGE }}
+          expected-tree: ${{ needs.candidate.outputs.tree }}
       - name: Make the Metal compiler available for the SwiftUI image shaders
         run: |
           if ! xcrun --sdk macosx metal --version >/dev/null 2>&1; then
             xcodebuild -downloadComponent MetalToolchain
           fi
-      - run: swift test --package-path "$PACKAGE" --scratch-path "$RUNNER_TEMP/swift-debug"
-      - run: swift test -c release -Xswiftc -enable-testing --package-path "$PACKAGE" --scratch-path "$RUNNER_TEMP/swift-release"
+      - if: matrix.suite == 'package'
+        run: swift test --package-path "$PACKAGE" --scratch-path "$RUNNER_TEMP/swift-debug"
+      - if: matrix.suite == 'package'
+        run: swift test -c release -Xswiftc -enable-testing --package-path "$PACKAGE" --scratch-path "$RUNNER_TEMP/swift-release"
       - name: Run a command-line consumer alone, without the package's build directory
+        if: matrix.suite == 'package'
         env:
           JOLT_SWIFT_PACKAGE: ${{ env.PACKAGE }}
         run: benchmarks/swiftui-demo/cli/run.sh
-      - run: gem install xcodeproj --no-document --user-install
-      - name: Interact with standalone iOS and macOS apps
+      - if: matrix.suite != 'package'
+        run: gem install xcodeproj --no-document --user-install
+      - name: Interact with the standalone ${{ matrix.suite }} app
+        if: matrix.suite != 'package'
         env:
           JOLT_SWIFT_PACKAGE: ${{ env.PACKAGE }}
-        run: python3 benchmarks/swiftui-demo/ci.py
+        run: python3 benchmarks/swiftui-demo/ci.py ${{ matrix.suite }}
+      - uses: actions/upload-artifact@v7
+        if: always() && matrix.suite != 'package'
+        with:
+          name: swift-package-interaction-${{ matrix.suite }}
+          path: benchmarks/swiftui-demo/results/
+
+  publish:
+    needs: [candidate, acceptance]
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Regenerate in a fresh clone. Test artifacts never enter the deploy job.
+      - run: git clone --quiet "https://github.com/$REPOSITORY.git" "$PACKAGE"
+      - uses: ./.github/actions/swift-package
+        with:
+          tag: ${{ inputs.tag }}
+          package: ${{ env.PACKAGE }}
+          expected-tree: ${{ needs.candidate.outputs.tree }}
 
       - name: Publish
         env:
           DEPLOY_KEY: ${{ secrets.JOLT_SWIFT_DEPLOY_KEY }}
         working-directory: ${{ env.PACKAGE }}
         run: |
-          git add -A
           if git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
             if git diff --cached --quiet "$TAG"; then
               echo "$REPOSITORY already has $TAG with these contents."
@@ -101,9 +134,3 @@ jobs:
           ssh-add -q - <<< "$DEPLOY_KEY"
           git push --atomic "git@github.com:$REPOSITORY.git" HEAD:refs/heads/main "refs/tags/$TAG"
           echo "Published https://github.com/$REPOSITORY/tree/$TAG"
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: swift-package-interaction
-          path: benchmarks/swiftui-demo/results/

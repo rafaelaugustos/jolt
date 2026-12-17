@@ -35,7 +35,7 @@ if (card) {
 
 ## SwiftUI（测试版）{#swiftui-beta}
 
-**0.1.0-rc.30（测试版）**支持 iOS 17+ 和 macOS 14+，无需 NativeScript 或 JavaScript。从软件包仓库 [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift) 的标签 `v0.1.0-rc.30` 安装 `JoltSwiftUI` 产品。平台限制请参阅[安装](./swiftui)、[生命周期](./swiftui-motion)和[交互与几何](./swiftui-geometry)。
+**0.1.0（测试版）**支持 iOS 17+ 和 macOS 14+，无需 NativeScript 或 JavaScript。从软件包仓库 [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift) 的标签 `v0.1.0` 安装 `JoltSwiftUI` 产品。平台限制请参阅[安装](./swiftui)、[生命周期](./swiftui-motion)和[交互与几何](./swiftui-geometry)。
 
 ## 为什么不是`view.animate()` {#why-not-view-animate}
 
@@ -67,7 +67,9 @@ NativeScript 的 `view.animate()` 涵盖了基础知识并就此止步：每个�
 2. **NativeScript：**阅读[动画](./animating)，然后选择[过渡](./transitions)或[预设](./presets)。
 3. **Web：**从 [Web 运行时](./web-runtime)或 [Vue DOM 适配器](./web-vue)开始。
 
-Jolt 目前是候选发布版本；已发布版本请参阅[安装](./install)。两个运行时都可直接使用，也提供可选的框架集成。
+Jolt 0.1.0 是 Web 和 NativeScript 的首个稳定版本。0.1.x 补丁保持公共 API 兼容，并记录弃用信息。不兼容的更改需要提升次版本号并提供迁移指南。SwiftUI、NitroUI 和带有 Beta 标记的入口仍保持各自的成熟度。
+
+[稳定版本](./install) · [Web 性能实验室](./performance-lab)
 
 ## 如何阅读菜单 {#reading-the-menu}
 

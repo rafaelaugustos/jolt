@@ -35,6 +35,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            benchmarks/angular-tools/package-lock.json
           registry-url: https://registry.npmjs.org
       # trusted publishing needs npm 11.5+
       - run: npm install --global npm@11

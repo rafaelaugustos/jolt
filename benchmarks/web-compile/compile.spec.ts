@@ -26,6 +26,7 @@ interface Chunk {
 }
 interface Build {
   warnings: string[]
+  reports: { css: number; dynamic: unknown[] }[]
   chunks: Chunk[]
   css: { fileName: string; bytes: number }[]
 }
@@ -319,6 +320,11 @@ test('the landing page ships no animation JavaScript', async ({ page }, info) =>
   const { landing, still } = await builds(page)
   for (const build of [landing, still]) {
     expect(build.warnings).toEqual([])
+    // The client and SSR each compile the same 12 bindings once.
+    expect(build.reports).toMatchObject([
+      { css: 12, dynamic: [] },
+      { css: 12, dynamic: [] },
+    ])
     const initial = build.chunks.filter((chunk) => !chunk.isDynamicEntry)
     expect(initial.flatMap((chunk) => chunk.modules).filter(jolt)).toEqual([])
   }

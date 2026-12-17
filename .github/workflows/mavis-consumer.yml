@@ -6,23 +6,18 @@ on:
     paths:
       - '.github/workflows/mavis-consumer.yml'
       - '.github/workflows/release.yml'
+      - '.github/gradle/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'benchmarks/angular-tools/**'
       - 'benchmarks/mavis-consumer/**'
       - 'scripts/publish-packages.mjs'
       - 'packages/native/**'
       - 'src/bottom-sheet/**'
-      - 'src/core/drop-zones.ts'
-      - 'src/core/sensor-replay.ts'
+      - 'src/core/**'
       - 'src/drag.ts'
       - 'src/sensors/**'
-      - 'src/web/bottom-sheet.ts'
-      - 'src/web/drag.ts'
-      - 'src/web/drop-zones.ts'
-      - 'src/web/drawing.ts'
-      - 'src/web/gesture*.ts'
-      - 'src/web/layout.ts'
-      - 'src/web/press.ts'
-      - 'src/web/runtime.ts'
-      - 'src/web/sensor*.ts'
+      - 'src/web/**'
 
 permissions:
   contents: read
@@ -41,6 +36,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            benchmarks/angular-tools/package-lock.json
       - run: npm ci && npm ci --prefix benchmarks/angular-tools
       - run: node benchmarks/mavis-consumer/candidate.mjs pack "$RUNNER_TEMP/candidate"
       - uses: actions/upload-artifact@v7
@@ -87,7 +85,9 @@ jobs:
         with:
           node-version: 22.23.3
           cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
-          cache-dependency-path: .local/mavis/package-lock.json
+          cache-dependency-path: |
+            .local/mavis/package-lock.json
+            .local/mavis/examples/catalog/package-lock.json
       - uses: actions/download-artifact@v8
         with:
           name: jolt-candidate
@@ -105,10 +105,11 @@ jobs:
         uses: actions/cache@v6
         with:
           path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-mavis-catalog-${{ hashFiles('.local/mavis/examples/catalog/package-lock.json') }}
-          restore-keys: gradle-mavis-catalog-
+            ~/.gradle/caches/modules-2
+            !~/.gradle/caches/modules-2/*.lock
+            !~/.gradle/caches/modules-2/gc.properties
+            ~/.gradle/wrapper/dists
+          key: gradle-deps-mavis-${{ runner.os }}-${{ runner.arch }}-jdk17-${{ hashFiles('.local/mavis/package-lock.json', '.local/mavis/examples/catalog/package-lock.json', '.local/mavis/examples/catalog/App_Resources/Android/**/*.gradle', '.github/gradle/**') }}
       # A self-hosted Mac keeps its own Ruby, CocoaPods and xcodeproj.
       - uses: ruby/setup-ruby@v1
         if: matrix.platform == 'ios' && runner.environment == 'github-hosted'

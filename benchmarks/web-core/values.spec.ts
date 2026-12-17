@@ -518,3 +518,37 @@ test('value handles from the core are playback handles of the engine', async ({
   })
   expect(out).toEqual({ early: 1, late: 1, intermediate: true, engine: true })
 })
+
+test('replacing the same value transfers ownership between scopes across engine attachment', async ({
+  page,
+}) => {
+  const out = await page.evaluate(async () => {
+    const { createWebRuntime, motionValue, bind, targets, read, frame, fullEngine } =
+      window.core
+    const result = []
+    for (const when of ['core', 'before', 'during', 'after']) {
+      const runtime = createWebRuntime(document)
+      const [panel] = targets(1)
+      const a = runtime.scope()
+      const b = runtime.scope()
+      const y = motionValue(runtime, 10)
+      if (when === 'before') fullEngine(runtime)
+      bind(a, panel!, { y })
+      bind(b, panel!, { y })
+      if (when === 'during') fullEngine(runtime)
+      a.dispose()
+      if (when === 'after') fullEngine(runtime)
+      y.set(20)
+      await frame()
+      await frame()
+      result.push(read(panel!).y)
+      b.dispose()
+      y.set(30)
+      await frame()
+      result.push(read(panel!).y)
+      runtime.dispose()
+    }
+    return result
+  })
+  expect(out).toEqual(Array(8).fill(20))
+})

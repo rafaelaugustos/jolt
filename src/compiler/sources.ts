@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { extname, join } from 'node:path'
 import type { CurveTable } from '../core/curve-tables.js'
-import { nativeCurveTables } from './native.js'
+import { missingCurveTables } from './native.js'
 import { scriptPresets, scriptStaticCalls } from './scan.js'
 import { vueStaticCalls } from './vue.js'
 
@@ -53,6 +53,7 @@ export async function curveTablesFor(files: readonly string[]) {
     .filter(
       ({ source }) =>
         source.includes('animate') ||
+        source.includes('definePreset') ||
         source.includes('motion') ||
         source.includes('sequence') ||
         source.includes('timeline') ||
@@ -73,7 +74,8 @@ export async function curveTablesFor(files: readonly string[]) {
   for (const { file, source } of sources)
     for (const call of await staticCallsIn(file, source))
       try {
-        for (const table of nativeCurveTables(call, custom)) tables.set(table[0], table)
+        for (const table of missingCurveTables(call, custom, tables))
+          tables.set(table[0], table)
       } catch {}
   return [...tables.values()]
 }

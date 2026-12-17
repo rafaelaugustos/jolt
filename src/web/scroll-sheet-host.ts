@@ -1,5 +1,6 @@
 import type { CoreState } from './core.js'
-import { contextOf, type WebMotion } from './context.js'
+import { contextOf, type Host, type WebMotion } from './context.js'
+import { watchMounts } from './mounts.js'
 import { interactionHost } from './features/hosts.js'
 import type { WebInteraction } from './interaction.js'
 import type { ScrollSheetHost } from './platform-host.js'
@@ -7,30 +8,33 @@ import type { ScrollSheetHost } from './platform-host.js'
 const hosts = new WeakMap<CoreState, ScrollSheetHost>()
 
 /**
- * The engine's host once a feature attached the engine, as `./web/bottom-sheet` uses, and
+ * The engine's host once a feature attached the engine, and
  * otherwise the same contract on the core: interactions are released with the runtime, by
  * `release(target)` and when the document changes, without loading the engine.
  */
 export function lifecycleFeature<T>(
   motion: WebMotion,
-  create: (host: ScrollSheetHost) => T,
+  create: (host: ScrollSheetHost, owner: Host) => T,
 ): T {
   const { host, adopt } = contextOf(motion)
   const make = () => {
     const engine = host.engine
     if (engine) {
       engine.assert()
-      return create({
-        ...interactionHost(engine),
-        identity: engine,
-        document: engine.document,
-      })
+      return create(
+        {
+          ...interactionHost(engine),
+          identity: host.core ?? engine,
+          document: engine.document,
+        },
+        host,
+      )
     }
     const core = host.core!
     core.assert()
     let entry = hosts.get(core)
     if (!entry) hosts.set(core, (entry = coreHost(core)))
-    return create(entry)
+    return create(entry, host)
   }
   return adopt ? adopt(make, false) : make()
 }
@@ -40,42 +44,14 @@ function coreHost(core: CoreState): ScrollSheetHost {
     view = document.defaultView!,
     runtime = core.runtime
   const interactions = new Map<HTMLElement, Map<WebInteraction, () => void>>()
-  const observers = new Map<Node, MutationObserver>()
-  const observe = () => {
-    const roots = new Set<Node>(interactions.size ? [document] : [])
-    for (const target of interactions.keys()) roots.add(target.getRootNode())
-    for (const [root, observer] of observers)
-      if (!roots.has(root)) {
-        observer.disconnect()
-        observers.delete(root)
-      }
-    for (const root of roots)
-      if (!observers.has(root)) {
-        const observer = new view.MutationObserver(() => {
-          for (const entries of [...interactions.values()])
-            for (const refresh of [...entries.values()]) refresh()
-          observe()
-        })
-        observer.observe(root, {
-          childList: true,
-          subtree: true,
-          attributes: true,
-          attributeFilter: [
-            'disabled',
-            'aria-disabled',
-            'aria-busy',
-            'inert',
-            'open',
-            'hidden',
-          ],
-        })
-        observers.set(root, observer)
-      }
-  }
-  core.releases.add((target) => {
+  const detach = (target: HTMLElement) => {
     for (const resource of [...(interactions.get(target)?.keys() ?? [])])
       resource.dispose()
+  }
+  const observe = watchMounts(document, interactions, detach, (entries) => {
+    for (const refresh of [...entries.values()]) refresh()
   })
+  core.releases.add(detach)
   return {
     identity: core,
     document,
@@ -88,7 +64,7 @@ function coreHost(core: CoreState): ScrollSheetHost {
       interactions.set(target, entries)
       const dispose = () => resource.dispose()
       core.cleanups.add(dispose)
-      observe()
+      observe(target)
       return () => {
         core.cleanups.delete(dispose)
         entries.delete(resource)

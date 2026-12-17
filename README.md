@@ -31,7 +31,7 @@ NativeScript's `view.animate()` covers the basics and stops there: one curve for
 
 Jolt computes the motion once, in JavaScript, when the animation starts, and hands it to the platform as keyframes: Core Animation on iOS, `ObjectAnimator` on Android. Those default view tracks play without per-frame JavaScript. Real-size layout, opt-in subscribers, gesture input and timeline step activation retain their documented [execution limits](https://jolt.rafaelaugusto.dev/guide/how-it-works). Springs follow real physics, and an animation that interrupts another one starts from where the view is, at the speed it was going.
 
-The [0.1.0-rc.30 release candidate](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0-rc.30) runs [pan, pinch and wheel zoom](https://jolt.rafaelaugusto.dev/guide/web-gestures#contacts) and standalone haptic requests on the Web core. Build plugins can pack static interaction graphs. On Web and NativeScript, [bottom sheets](https://jolt.rafaelaugusto.dev/guide/bottom-sheet#drag-dismiss) can require a second pull to close. See the [release history](https://jolt.rafaelaugusto.dev/guide/release-history#rc-30) or install the matching [Swift package](https://github.com/rafaelaugustos/jolt-swift/tree/v0.1.0-rc.30).
+[Jolt 0.1.0](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0) is the first stable Web and NativeScript line. [Bottom sheets](https://jolt.rafaelaugusto.dev/guide/web-native-scrolling#entries) run on the Web core, including automatic selection. The [compiler](https://jolt.rafaelaugusto.dev/guide/compile) shares static plans and reports which calls stay dynamic. See the [performance lab](https://jolt.rafaelaugusto.dev/guide/performance-lab), [migration notes](https://jolt.rafaelaugusto.dev/guide/release-history#stable-010) and [matching SwiftUI Beta package](https://github.com/rafaelaugustos/jolt-swift/tree/v0.1.0).
 
 The [NitroUI beta](./docs/guide/nitro.md) brings springs, keyframes and five presets to iOS and Android in the official React renderer and NitroUI Vue. Both apps install the same package.
 
@@ -100,10 +100,10 @@ For the browser, import **`@rafaelaugusto/jolt/web`**. It installs without Nativ
 ## Install
 
 ```sh
-npm install @rafaelaugusto/jolt@next
+npm install @rafaelaugusto/jolt
 ```
 
-This guide targets **0.1.0-rc.30**. Release candidates use the `next` tag. Requires `@nativescript/core` 8.9 or later. It doesn't depend on a framework: it takes a view, or an element that holds one. Rebuild the native app after installing or upgrading Jolt. See [release status and limits](https://jolt.rafaelaugusto.dev/guide/not-there-yet) for the remaining stable-release acceptance work.
+Use `@rafaelaugusto/jolt@0.1.0` to pin the stable release. Use `latest` for stable versions and `next` only for prereleases. NativeScript requires `@nativescript/core` 8.9 or later. Rebuild native apps after upgrading. The [release status](https://jolt.rafaelaugusto.dev/guide/not-there-yet) lists platform limits and experimental adapters.
 
 On iOS 15+, Jolt requests up to 120 Hz on ProMotion displays. Set `CADisableMinimumFrameDurationOnPhone` to `true` in the app's `App_Resources/iOS/Info.plist` and rebuild to enable higher rates on iPhone. See the [iOS setup](https://jolt.rafaelaugusto.dev/guide/install#promotion-on-ios); the system still chooses the actual refresh rate.
 
@@ -764,7 +764,7 @@ For on-device measurements, see the [animation startup benchmark](./benchmarks/R
 
 1. Bump `version` in `package.json` (`npm version <version> --no-git-tag-version`) and move the changes under it in `CHANGELOG.md`.
 2. Merge that into `main`.
-3. Publish a GitHub release tagged `v<version>`. The [release workflow](./.github/workflows/release.yml) checks the tag against `package.json`, runs the tests and publishes to npm: under `next` when the release is marked as a pre-release, under `latest` otherwise.
+3. Publish a GitHub release tagged `v<version>`. The [release workflow](./.github/workflows/release.yml) checks both manifests, verifies the candidate archives with Mavis, and publishes the verified packages. Stable versions use `latest`, prereleases use `next`. The Swift package ships under the same Git tag after its tests pass.
 
 Publishing authenticates with the `NPM_TOKEN` secret, or with [trusted publishing](https://docs.npmjs.com/trusted-publishers) once it's set up for the package on npm.
 

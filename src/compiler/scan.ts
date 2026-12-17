@@ -115,7 +115,11 @@ class Reader {
     const char = this.peek()
     let value: Literal | undefined
     if (char === '"' || char === "'" || char === '`') value = this.string()
-    else if (char === '[') {
+    else if (char === '(') {
+      this.index++
+      value = this.value()
+      this.expect(')')
+    } else if (char === '[') {
       this.index++
       const list: Literal[] = []
       while (!this.eat(']')) {
@@ -137,6 +141,8 @@ class Reader {
             ? this.string()
             : (this.identifier() ?? this.number())
         if (key === undefined) throw new SyntaxError('Expected a property name.')
+        if (key === '__proto__')
+          throw new SyntaxError('Prototype setters are not static.')
         this.expect(':')
         const item = this.value()
         if (item !== undefined) object[String(key)] = item
@@ -386,8 +392,18 @@ export function literalArgument(arg: { text: string } | undefined) {
 }
 
 /** The top-level elements of an array literal's source, or undefined for anything else. */
-export function elementsOf(text: string) {
-  const trimmed = text.trim()
+export function elementsOf(text: string): string[] | undefined {
+  const trimmed = text
+    .trim()
+    .replace(/\s+as\s+const$/, '')
+    .trimEnd()
+  if (trimmed.startsWith('(') && trimmed.endsWith(')')) {
+    const wrapped = `__jolt${trimmed}`
+    const call = findCalls(wrapped, new Set(['__jolt'])).find((found) => !found.start)
+    return call?.end === wrapped.length && call.args.length === 1
+      ? elementsOf(call.args[0]!.text)
+      : undefined
+  }
   if (!trimmed.startsWith('[') || !trimmed.endsWith(']')) return undefined
   const wrapped = `__jolt(${trimmed.slice(1, -1)})`
   const call = findCalls(wrapped, new Set(['__jolt'])).find((found) => !found.start)

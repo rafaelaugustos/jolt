@@ -70,9 +70,9 @@ La API, la geometría de los ajustes, las causas de cambio, las acciones de tecl
 
 | Entrada                                 | `execution`                                      | Página con `createWebRuntime()` y un sheet |
 | --------------------------------------- | ------------------------------------------------ | -----------------------------------------: |
-| `@rafaelaugusto/jolt/web/bottom-sheet`  | `'gestures'` (por defecto), `'scroll'`, `'auto'` |                               60.8 KB gzip |
-| `@rafaelaugusto/jolt/web/gesture-sheet` | `'gestures'` (por defecto)                       |                               52.8 KB gzip |
-| `@rafaelaugusto/jolt/web/scroll-sheet`  | `'scroll'` (por defecto)                         |                               22.3 KB gzip |
+| `@rafaelaugusto/jolt/web/bottom-sheet`  | `'gestures'` (por defecto), `'scroll'`, `'auto'` |                               38.9 kB gzip |
+| `@rafaelaugusto/jolt/web/gesture-sheet` | `'gestures'` (por defecto)                       |                               32.8 kB gzip |
+| `@rafaelaugusto/jolt/web/scroll-sheet`  | `'scroll'` (por defecto)                         |                               21.2 kB gzip |
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
@@ -87,10 +87,10 @@ const sheet = bottomSheet(createWebRuntime(document), panel, {
 sheet.execution // 'scroll'
 ```
 
-- `./web/scroll-sheet` no carga el motor Web ni los reconocedores de puntero. El sheet se ejecuta en el núcleo que devuelve `createWebRuntime()`, como `carousel()` y `swipeToDismiss()`; la misma página con un carrusel en lugar del sheet ocupa 17.8 KB. Cuando otra función ya cargó el motor, un sheet nuevo se ejecuta en el motor, como uno de `./web/bottom-sheet`. En ambos casos lo terminan `release(panel)`, su ámbito, quitar el panel o el host y `dispose()` del runtime. Como un carrusel, un sheet en el núcleo no aparece en `diagnostics()`. Como `execution: 'scroll'`, necesita scroll snapping y `scrollend` y lanza un error sin ellos; `'auto'` de `./web/bottom-sheet` vuelve a los gestos. Sin scroll timelines, como en Firefox, el backdrop sigue desde el script.
+- Las tres entradas empiezan en el núcleo y aprovechan el motor completo si ya está activo. El panel funciona sin llamar a `fullEngine()`. Si otra función activa el motor, el panel de gestos conserva los contactos y su capa de traslación. La entrada de desplazamiento requiere scroll snap y `scrollend`. Sin scroll timelines, JavaScript mueve el fondo. El panel se cierra al retirar el contenedor o el panel, al liberar el panel o al desechar el ámbito o el runtime.
 - `./web/gesture-sheet` deja fuera el sheet con desplazamiento nativo, los auxiliares de scroll snap y el plan de desplazamiento. Las relaciones de gestos y `spring` funcionan como con `./web/bottom-sheet`.
 - `'auto'` sigue en `./web/bottom-sheet`. Elige mientras se ejecuta `bottomSheet()`, y el controlador que devuelve abre, informa `execution` y acepta relaciones de gestos al instante, así que la ejecución no elegida no puede cargarse después sin volver asíncrona la llamada.
-- Nada cambió de lugar. Los imports de `./web/bottom-sheet` conservan su comportamiento y sus opciones; para incluir una sola ejecución, cambia solo el import. El paquete publicado 0.1.0-rc.27 solo tiene `./web/bottom-sheet` ([#681](https://github.com/rafaelaugustos/jolt/issues/681)).
+- [0.1.0 · esbuild · gzip (1 kB = 1,000 B)](https://github.com/rafaelaugustos/jolt/tree/main/benchmarks/size/fixtures)
 
 ## Carrusel {#carousel}
 
