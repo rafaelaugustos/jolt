@@ -4,9 +4,32 @@ import XCTest
   import CoreGraphics
 #endif
 
+#if os(iOS) && compiler(>=6.4) && targetEnvironment(simulator) && JOLT_CI_SIMULATOR
+  // An interrupted reader test can leave the reserved simulator interpreting
+  // ordinary taps as accessibility focus changes, even across XCTest launches.
+  @available(iOS 27, *)
+  @MainActor private func restoreDirectTouch() throws {
+    let reader = XCUIDevice.shared.voiceOverService
+    if reader.isEnabled {
+      print("Restoring direct touch on the CI simulator")
+      try reader.disable()
+    }
+    let deadline = Date().addingTimeInterval(5)
+    while reader.isEnabled && Date() < deadline {
+      RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+    }
+    XCTAssertFalse(reader.isEnabled, "VoiceOver is still intercepting direct input")
+  }
+#endif
+
 private extension XCTestCase {
   @MainActor func lab(_ argument: String) -> XCUIApplication {
     continueAfterFailure = false
+    #if os(iOS) && compiler(>=6.4) && targetEnvironment(simulator) && JOLT_CI_SIMULATOR
+      if #available(iOS 27, *), self is SwiftUIAcceptance {
+        XCTAssertNoThrow(try restoreDirectTouch())
+      }
+    #endif
     let app = XCUIApplication()
     app.launchArguments = [
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-ApplePersistenceIgnoreState", "YES",
@@ -49,11 +72,16 @@ final class VoiceOverAcceptance: XCTestCase {
     @available(iOS 27, *)
     @MainActor private func enableReader() throws {
       let reader = XCUIDevice.shared.voiceOverService
-      if !reader.isEnabled {
-        addTeardownBlock { @MainActor in
-          try XCUIDevice.shared.voiceOverService.disable()
+      #if targetEnvironment(simulator) && JOLT_CI_SIMULATOR
+        // The CI phone is dedicated. Never inherit another pass's reader state.
+        addTeardownBlock { @MainActor in try restoreDirectTouch() }
+      #else
+        if !reader.isEnabled {
+          addTeardownBlock { @MainActor in
+            try XCUIDevice.shared.voiceOverService.disable()
+          }
         }
-      }
+      #endif
       try reader.enable()
     }
 

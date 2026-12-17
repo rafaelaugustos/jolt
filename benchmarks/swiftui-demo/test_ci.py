@@ -81,6 +81,8 @@ class SimulatorTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'failed'):
             ci.main(['ios'])
         self.assertEqual(interact.call_args.args[2], 'platform=iOS Simulator,id=mine')
+        self.assertIn('SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) JOLT_CI_SIMULATOR',
+                      interact.call_args.args)
         self.assertEqual([entry.args[0][:3] for entry in run.call_args_list], [
             ('ruby', 'benchmarks/swiftui-demo/project.rb'),
             ('xcrun', 'simctl', 'bootstatus'),

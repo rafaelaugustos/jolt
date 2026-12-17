@@ -89,7 +89,8 @@ def main(platforms):
         try:
             run('xcrun', 'simctl', 'bootstatus', identifier, '-b')
             interact('ios', 'JoltSwiftUIDemo', 'platform=iOS Simulator,id=' + identifier,
-                     'CODE_SIGNING_ALLOWED=NO')
+                     'CODE_SIGNING_ALLOWED=NO',
+                     'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) JOLT_CI_SIMULATOR')
         finally:
             subprocess.run(['xcrun', 'simctl', 'shutdown', identifier], check=False)
             if not self_hosted:

@@ -42,6 +42,8 @@ For same-repository PRs from `perf/stable-010` and `release/X.Y.Z`, [CI](../../.
 
 The runner checks the XCTest result count after every successful exit. The baseline is 30 passing macOS cases and 32 passing iOS cases. The two extra VoiceOver tests depend on compiler and runtime support. Pass, failure, skip and total counts must match across runs. The runner keeps one `.xcresult` bundle per pass. Hosted runners upload the bundles, as does the reserved iOS simulator runner. Desktop results stay local when the maintainer opts into a specific PR commit.
 
+On iOS 27 and later the CI simulator restores direct touch before ordinary input tests and after each VoiceOver test. A reader left active can turn a tap into a focus change on the next run. The guard applies only to the disposable or reserved iOS simulator selected by the CI harness. Manual XCTest runs, physical devices and the Mac keep the existing reader state.
+
 To reproduce the sequence on a disposable iOS simulator, use a fresh results directory and run `JOLT_SWIFT_UI_PASSES=3 python3 benchmarks/swiftui-demo/ci.py ios`. Running the macOS suite controls the foreground desktop. See the [Mac runner requirements](../../CONTRIBUTING.md#device-and-desktop-tests-on-the-maintainers-mac) first. The orchestration tests run without a simulator or screen via `python3 -m unittest discover -s benchmarks/swiftui-demo -p test_ci.py`.
 
 The badge test waits for completion of the corner radius, width and color animations before clicking the leaf once. The dynamics test sends each seek once and waits for SwiftUI to expose the requested progress through accessibility.
