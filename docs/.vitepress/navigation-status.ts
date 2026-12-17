@@ -12,10 +12,10 @@ type Marker = {
 // Beta describes API maturity and does not expire with a release badge.
 const markers: Record<string, Marker> = {
   nitro: { status: 'beta', availability: 'published' },
-  compile: { status: 'updated', edition: '0.1.0-rc.28', availability: 'published' },
+  compile: { status: 'updated', edition: '0.1.0-rc.30', availability: 'published' },
   'interaction-graphs': {
     status: 'updated',
-    edition: '0.1.0-rc.28',
+    edition: '0.1.0-rc.30',
     availability: 'published',
   },
   configure: { status: 'updated', edition: '0.1.0-rc.24', availability: 'published' },
@@ -27,18 +27,19 @@ const markers: Record<string, Marker> = {
   },
   'web-gestures': {
     status: 'updated',
-    edition: '0.1.0-rc.29',
+    edition: '0.1.0-rc.30',
     availability: 'published',
   },
+  'web-parity': { status: 'updated', edition: '0.1.0-rc.30', availability: 'published' },
   'web-runtime': {
     status: 'updated',
-    edition: '0.1.0-rc.28',
+    edition: '0.1.0-rc.30',
     availability: 'published',
   },
-  install: { status: 'updated', edition: '0.1.0-rc.29', availability: 'published' },
+  install: { status: 'updated', edition: '0.1.0-rc.30', availability: 'published' },
   'bottom-sheet': {
     status: 'updated',
-    edition: '0.1.0-rc.28',
+    edition: '0.1.0-rc.30',
     availability: 'published',
   },
   lists: { status: 'updated', edition: '0.1.0-rc.20', availability: 'published' },
@@ -49,7 +50,7 @@ const markers: Record<string, Marker> = {
   },
   'web-native-scrolling': {
     status: 'updated',
-    edition: '0.1.0-rc.28',
+    edition: '0.1.0-rc.30',
     availability: 'published',
   },
   'web-platforms': {
@@ -70,7 +71,7 @@ const markers: Record<string, Marker> = {
   },
   haptics: { status: 'updated', edition: '0.1.0-rc.19', availability: 'published' },
   shimmer: { status: 'updated', edition: '0.1.0-rc.19', availability: 'published' },
-  loaders: { status: 'updated', edition: '0.1.0-rc.19', availability: 'published' },
+  loaders: { status: 'updated', edition: '0.1.0-rc.30', availability: 'published' },
   'accessibility-text': {
     status: 'new',
     edition: '0.1.0-rc.19',

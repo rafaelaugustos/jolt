@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.1.0-rc.30 — Interações Web mais leves e fechamento do painel em duas etapas {#rc-30}
+
+O núcleo Web executa [arraste, pinça e zoom opcional com a roda do mouse](./web-gestures#contacts) e [pedidos avulsos de vibração](./web-parity#haptics). Vite e webpack podem [compilar grafos de interação estáticos](./compile#compiled-graphs). Os grafos dinâmicos continuam sendo montados em tempo de execução.
+
+Com [`dragDismiss: 'lowest'`](./bottom-sheet#drag-dismiss) na Web ou no NativeScript, só um novo arraste a partir da menor altura medida pode fechar o painel por gesto. O padrão continua sendo `'any'`. Recompile os apps nativos para usar as [mudanças nos indicadores de carregamento do Android](./loaders#busy-thread). O teste com a thread ocupada foi feito no emulador.
+
 ## 0.1.0-rc.29 — Arrasto em um eixo no núcleo Web {#rc-29}
 
 Vincule o cartão e suas ações ao mesmo valor. `dragValue` acompanha o ponteiro em um eixo e usa uma mola para encaixar o cartão ao soltar. O gesto continua se outro recurso carregar o motor. Para dois eixos ou desaceleração por inércia, use `drag`.

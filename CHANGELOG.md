@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.1.0-rc.30 (2026-12-16)
+
+- Run standalone `haptic` requests and composed `gestures` on the Web core. Add optional wheel zoom to pinch and resistance to pan. The browser can decline a haptic request (#701, #702, #703).
+- Pack fixed `interaction()` graphs at build time with Vite or webpack on Web and webpack on NativeScript. Keep dynamic graphs on the runtime builder. Release stale mouse velocity after a stationary hold in SwiftUI on macOS (#682, #703).
+- Keep default Android loaders moving during JavaScript work on hardware-accelerated views from API 25. Rebuild the native app. The busy-thread check used an Android emulator (#679, #703).
+- Let Web and NativeScript bottom sheets close by drag only from their lowest measured stop with `dragDismiss: 'lowest'`. The default remains `'any'`. Back, Escape, backdrop, accessibility and programmatic dismissal keep their existing behavior (#705, #706).
+
 ## 0.1.0-rc.29 (2026-12-14)
 
 - Drive a one-axis Web swipe from a borrowed motion value with `dragValue` from `@rafaelaugusto/jolt/web/value-drag`. Keep the same input and spring when another feature loads the engine. Try the Value drag playground with a mouse or arrow keys.

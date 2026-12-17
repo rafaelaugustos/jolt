@@ -1,5 +1,11 @@
 # 版本历史
 
+## 0.1.0-rc.30 — 更轻量的 Web 交互与分步关闭底部面板 {#rc-30}
+
+Web 核心现在支持[平移、双指缩放和可选的滚轮缩放](./web-gestures#contacts)，也支持[单独请求振动反馈](./web-parity#haptics)。Vite 和 webpack 可以在构建时[编译静态交互图](./compile#compiled-graphs)。动态图仍在运行时构建。
+
+在 Web 或 NativeScript 中设置 [`dragDismiss: 'lowest'`](./bottom-sheet#drag-dismiss) 后，只有从实测高度最低的停靠点重新开始拖动，才能通过手势关闭面板。默认值仍为 `'any'`。请重新构建原生应用以使用 [Android 加载指示器的更新](./loaders#busy-thread)。线程阻塞测试在 Android 模拟器上完成。
+
 ## 0.1.0-rc.29 — 在 Web 核心上实现单轴拖动 {#rc-29}
 
 将卡片及其操作绑定到同一个数值。`dragValue` 沿单轴跟踪指针，松手后通过弹簧动画吸附到目标位置。即使其他功能加载了完整引擎，当前手势也能继续。双轴拖动或惯性滑动请使用 `drag`。

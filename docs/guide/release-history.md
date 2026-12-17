@@ -1,5 +1,11 @@
 # Release history
 
+## 0.1.0-rc.30 — Smaller Web interactions and two-stage sheet dismissal {#rc-30}
+
+The Web core runs [pan, pinch and optional wheel zoom](./web-gestures#contacts) and [standalone haptic requests](./web-parity#haptics). Vite and webpack can [pack static interaction graphs](./compile#compiled-graphs). Dynamic graphs keep the runtime builder.
+
+Set [`dragDismiss: 'lowest'`](./bottom-sheet#drag-dismiss) on Web or NativeScript to require a fresh drag from the lowest measured stop before a sheet can close by dragging. The default stays `'any'`. Rebuild native apps to pick up the [Android loader changes](./loaders#busy-thread). The busy-thread test used an emulator.
+
 ## 0.1.0-rc.29 — One-axis swipes on the Web core {#rc-29}
 
 Bind a shared value to a card and its actions. `dragValue` tracks the pointer on one axis and springs to a snap point on release. A running gesture continues if another feature loads the engine. Use `drag` for two axes or decay.
