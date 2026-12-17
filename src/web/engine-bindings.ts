@@ -25,7 +25,7 @@ export function bindOnEngine(
   target: HTMLElement,
   values: WebBindings,
   layer?: string,
-): OwnedBinding {
+): OwnedBinding & { some(): boolean } {
   runtime.assert()
   runtime.targets(target)
   if (!values || typeof values !== 'object' || !Object.keys(values).length)
@@ -74,6 +74,9 @@ export function bindOnEngine(
     owns: () =>
       !surface.disposed &&
       [...added].every(([key, entry]) => surface.state.bindings.get(key) === entry),
+    some: () =>
+      !surface.disposed &&
+      [...added].some(([key, entry]) => surface.state.bindings.get(key) === entry),
     timeline: () => !surface.disposed && surface.path === 'scroll-timeline',
   }
 }

@@ -5,6 +5,7 @@ import SwiftUI
   let scope = JoltScope(), clock = JoltClock()
   let lift, radius, width, pigment: JoltMotionValue
   let color: JoltColorValue
+  @Published private(set) var wideBorderReady = false
   init() {
     lift = try! scope.value(0, clock: clock)
     radius = try! scope.value(9, clock: clock)
@@ -20,10 +21,20 @@ import SwiftUI
       repetition: .reverse, reducedMotion: reduced)
   }
   func border(_ large: Bool, reduced: Bool) {
-    try? radius.animate(to: large ? 44 : 9, reducedMotion: reduced)
-    try? width.animate(to: large ? 10 : 2, reducedMotion: reduced)
+    // The status describes the request. Keep a separate, nonvisual identifier
+    // for the actual hit shape, including half speed and reduced motion.
+    wideBorderReady = false
+    var pending = 3
+    let arrived: @MainActor (Bool) -> Void = { [weak self] finished in
+      guard finished, large else { return }
+      pending -= 1
+      if pending == 0 { self?.wideBorderReady = true }
+    }
+    try? radius.animate(to: large ? 44 : 9, reducedMotion: reduced, completion: arrived)
+    try? width.animate(to: large ? 10 : 2, reducedMotion: reduced, completion: arrived)
     try? pigment.animate(
-      to: large ? 1 : 0, transition: .spring(.snappy).haptic(.medium), reducedMotion: reduced)
+      to: large ? 1 : 0, transition: .spring(.snappy).haptic(.medium), reducedMotion: reduced,
+      completion: arrived)
   }
 }
 private struct BadgePreview: View {
@@ -99,7 +110,7 @@ struct BadgeStudio: View {
           large.toggle()
           model.border(large, reduced: reduced)
           result = large ? "Wide border" : "Thin border"
-        }.accessibilityIdentifier("badge-border")
+        }.accessibilityIdentifier(model.wideBorderReady ? "badge-border-wide" : "badge-border")
         Button("Haptic") {
           let feedback = JoltHaptic.perform(.medium, reducedMotion: reduced)
           result = feedback.backend.rawValue + " · " + feedback.status.rawValue

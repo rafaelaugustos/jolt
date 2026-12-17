@@ -1,3 +1,4 @@
+import { watchMounts } from '../mounts.js'
 import type { CurveDescription, MotionDescription } from '../../core/description.js'
 import { staggerDelay } from '../../core/stagger.js'
 import { curveOf, length, merged, segment, type Frame, type Segment } from './curve.js'
@@ -90,16 +91,17 @@ export interface Source {
 
 /** Scale and opacity layers multiply the base value; the others add to it. */
 const neutral = (property: string) => +/^(opacity|scale)/.test(property)
-const keyOf = (property: string, layer?: string) =>
+export const keyOf = (property: string, layer?: string) =>
   layer ? property + ' ' + layer : property
 
 export interface Surface {
   element: HTMLElement
   channels: Map<string, Channel>
   animations: Map<string, Animation>
-  baseline: string
+  baseline?: string
+  leases?: Set<{ binding?: import('../value.js').WebBinding }>
   /** Inline values from before the first write, by CSS name. */
-  original: Map<string, string>
+  original: Map<string, { value: string; priority: string; written: string }>
 }
 
 export interface PlayOptions {
@@ -129,23 +131,27 @@ export type Internals = [
   halt: (lives: readonly Live[]) => void,
 ]
 
-export function createPlayer(document: Document) {
+export function createPlayer(
+  document: Document,
+  detach?: (element: HTMLElement) => void,
+) {
   const view = document.defaultView!
   const surfaces = new Map<HTMLElement, Surface>()
+  // The build-time recorder has no DOM or mounted targets.
+  const observe = detach && watchMounts(document, surfaces, detach)
   const now = () => view.performance.now()
 
   function surfaceOf(element: HTMLElement) {
     let surface = surfaces.get(element)
     if (!surface) {
-      const transform = view.getComputedStyle(element).transform
       surface = {
         element,
         channels: new Map(),
         animations: new Map(),
-        baseline: transform === 'none' ? '' : transform,
         original: new Map(),
       }
       surfaces.set(element, surface)
+      observe?.(element)
     }
     return surface
   }
@@ -154,16 +160,20 @@ export function createPlayer(document: Document) {
     const key = keyOf(property, layer)
     let channel = surface.channels.get(key)
     if (!channel) {
-      if (layer) channelOf(surface, property)
-      const computed = view
-        .getComputedStyle(surface.element)
-        .getPropertyValue(cssName(property))
-      const rest =
-        layer || isTransform(property)
-          ? neutral(property)
-          : /olor/.test(property)
-            ? computed
-            : parseFloat(computed) || 0
+      // Transform layers compose with a neutral base until the application
+      // supplies its own channel. Only opacity needs a computed base value.
+      if (layer && property === 'opacity') channelOf(surface, property)
+      if (surface.baseline === undefined && isTransform(property)) {
+        const transform = view.getComputedStyle(surface.element).transform
+        surface.baseline = transform === 'none' ? '' : transform
+      }
+      let rest: Frame = neutral(property)
+      if (!layer && !isTransform(property)) {
+        const computed = view
+          .getComputedStyle(surface.element)
+          .getPropertyValue(cssName(property))
+        rest = /olor/.test(property) ? computed : parseFloat(computed) || 0
+      }
       surface.channels.set(key, (channel = { property, layer, lives: [], rest }))
     }
     return channel
@@ -214,11 +224,15 @@ export function createPlayer(document: Document) {
   /** Retire lives that ended or that a later life replaced. */
   function prune(surface: Surface, time: number) {
     for (const channel of surface.channels.values()) {
-      const started = channel.lives.map(
-        (live) => runTime(live.run, time) >= live.segment.start,
+      const lives = channel.lives
+      let latest = lives.length - 1
+      while (
+        latest > 0 &&
+        runTime(lives[latest]!.run, time) < lives[latest]!.segment.start
       )
-      for (const [index, live] of [...channel.lives].entries()) {
-        if (started.slice(index + 1).some(Boolean)) remove(live, true)
+        latest--
+      for (const [index, live] of lives.entries()) {
+        if (index < latest) remove(live, true)
         else if (
           live.run.held === undefined &&
           runTime(live.run, time) - live.segment.start >= length(live.segment)
@@ -262,9 +276,18 @@ export function createPlayer(document: Document) {
   function write(surface: Surface, group: string, value: string) {
     const name = cssName(group),
       style = surface.element.style
-    if (!surface.original.has(name))
-      surface.original.set(name, style.getPropertyValue(name))
+    let original = surface.original.get(name)
+    if (!original) {
+      original = {
+        value: style.getPropertyValue(name),
+        priority: style.getPropertyPriority(name),
+        written: '',
+      }
+      surface.original.set(name, original)
+    }
     style.setProperty(name, value)
+    // Browsers normalize values such as transforms and colors when serialized.
+    original.written = style.getPropertyValue(name)
   }
 
   function render(surface: Surface, group: string) {
@@ -425,58 +448,78 @@ export function createPlayer(document: Document) {
       settled: false,
       done,
     }
-    const created: Live[] = []
-    for (const surface of [...surfaces.values()]) gone(surface)
+    // Compile each track once per call. Siblings with the same start state
+    // share the solved spring / easing table, even when staggered. The cache
+    // never crosses a play or conflates interrupted velocities.
+    const tracks = Object.entries(motion.keyframes).map(([property, value]) => {
+      const override = motion.properties?.[property]
+      const curve = merged(base, override ? curveOf(override, curves) : undefined)
+      return {
+        property,
+        value,
+        curve,
+        previous: undefined as
+          { value: Frame; speed: number; segment: Segment } | undefined,
+      }
+    })
     elements.forEach((element, index) => {
       const surface = surfaceOf(element)
       const stagger = motion.stagger as number | { each: number } | undefined
       const offset =
         (options.delay ?? 0) +
         staggerDelay(stagger as never, index, elements.length) * slowdown
-      for (const [property, value] of Object.entries(motion.keyframes)) {
-        const override = motion.properties?.[property]
-        const curve = merged(base, override ? curveOf(override, curves) : undefined)
+      for (const track of tracks) {
+        const { property, value, curve, previous } = track
         const start = offset + ((curve.delay as number | undefined) ?? 0) * slowdown
         const channel = channelOf(surface, property, layer)
         const current = valueAt(surface, property, time + start, layer)
         if (!start) for (const live of [...channel.lives]) remove(live, true)
-        const frames: Frame[] = []
-        for (const [i, frame] of (Array.isArray(value) ? value : [null, value]).entries())
-          frames.push(
-            frame === null
-              ? i
-                ? frames[i - 1]!
-                : current.value
-              : motion.relative &&
-                  typeof frame === 'number' &&
-                  typeof current.value === 'number'
-                ? current.value + frame
-                : (frame as Frame),
-          )
-        if (channel.source) taken!(surface, channel)
-        const live: Live = {
-          run,
-          surface,
-          property,
-          layer,
-          curve,
-          segment: segment(
+        let prepared: Segment
+        if (
+          previous &&
+          previous.value === current.value &&
+          previous.speed === current.speed
+        ) {
+          prepared =
+            start === previous.segment.start
+              ? previous.segment
+              : { ...previous.segment, start }
+        } else {
+          const frames: Frame[] = []
+          for (const [i, frame] of (Array.isArray(value)
+            ? value
+            : [null, value]
+          ).entries())
+            frames.push(
+              frame === null
+                ? i
+                  ? frames[i - 1]!
+                  : current.value
+                : motion.relative &&
+                    typeof frame === 'number' &&
+                    typeof current.value === 'number'
+                  ? current.value + frame
+                  : (frame as Frame),
+            )
+          prepared = segment(
             property,
             options.reduced && isTransform(property) ? { duration: 0 } : curve,
             frames,
             start,
             current.speed,
             slowdown,
-          ),
+          )
+          if (elements.length > 1) track.previous = { ...current, segment: prepared }
         }
+        if (channel.source) taken!(surface, channel)
+        const live: Live = { run, surface, property, layer, curve, segment: prepared }
         channel.lives.push(live)
         run.lives.add(live)
-        created.push(live)
         run.length = Math.max(run.length, start + length(live.segment))
         run.arrival = Math.max(run.arrival, start + live.segment.arrival)
       }
     })
-    refresh(created)
+    refresh(run.lives)
     arm(run)
     settle(run)
     return run
@@ -524,7 +567,8 @@ export function createPlayer(document: Document) {
 
   /** Release a surface whose element left the document. */
   const gone = (surface: Surface) =>
-    !surface.element.isConnected && (release(surface.element), true)
+    (!surface.element.isConnected || surface.element.ownerDocument !== document) &&
+    ((detach ?? release)(surface.element), true)
 
   /**
    * Cancel every effect and put the element's own inline styles back. A silent
@@ -534,6 +578,7 @@ export function createPlayer(document: Document) {
     const surface = surfaces.get(element)
     if (!surface) return
     surfaces.delete(element)
+    observe?.()
     for (const channel of surface.channels.values())
       for (const live of channel.lives)
         if (!silent) remove(live, true)
@@ -542,7 +587,10 @@ export function createPlayer(document: Document) {
           clearTimeout(live.run.timer)
         }
     for (const animation of surface.animations.values()) animation.cancel()
-    for (const [name, value] of surface.original) element.style.setProperty(name, value)
+    const { style } = element
+    for (const [name, { value, priority, written }] of surface.original)
+      if (style.getPropertyValue(name) === written && !style.getPropertyPriority(name))
+        style.setProperty(name, value, priority)
   }
 
   let bound: Bound | undefined, taken: Taken | undefined
@@ -565,6 +613,7 @@ export function createPlayer(document: Document) {
       ])
     },
     now,
+    surfaceOf,
     surfaces,
     play,
     pause,

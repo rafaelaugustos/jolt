@@ -1,0 +1,49 @@
+name: Generate the Swift package
+description: Stage the tagged package and verify its exact Git tree before testing or publishing.
+inputs:
+  tag:
+    description: Jolt release tag
+    required: true
+  package:
+    description: Empty output directory or a fresh clone of jolt-swift
+    required: true
+  expected-tree:
+    description: Git tree from the initial generation, including the source commit in the README
+    required: true
+outputs:
+  tree:
+    description: Git tree of the generated distribution
+    value: ${{ steps.generate.outputs.tree }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v7
+      with:
+        ref: ${{ inputs.tag }}
+        path: source
+        sparse-checkout: packages/swiftui
+        persist-credentials: false
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+    - id: generate
+      shell: bash
+      env:
+        TAG: ${{ inputs.tag }}
+        PACKAGE: ${{ inputs.package }}
+        EXPECTED_TREE: ${{ inputs.expected-tree }}
+      run: |
+        version="v$(node -p "require('./source/package.json').version")"
+        if [ "$TAG" != "$version" ]; then
+          echo "Tag $TAG doesn't match package.json ($version)"
+          exit 1
+        fi
+        if [ ! -d "$PACKAGE/.git" ]; then git init --quiet "$PACKAGE"; fi
+        node scripts/swift-package.mjs "$PACKAGE" --source source
+        git -C "$PACKAGE" add -A
+        tree=$(git -C "$PACKAGE" write-tree)
+        if [ "$EXPECTED_TREE" != initial ] && [ "$tree" != "$EXPECTED_TREE" ]; then
+          echo "Swift package changed after generation. Expected $EXPECTED_TREE, got $tree."
+          exit 1
+        fi
+        echo "tree=$tree" >> "$GITHUB_OUTPUT"

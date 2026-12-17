@@ -70,9 +70,9 @@ The API, snap geometry, change causes, keyboard actions, focus return, safe area
 
 | Entry                                   | `execution`                                  | Page with `createWebRuntime()` and one sheet |
 | --------------------------------------- | -------------------------------------------- | -------------------------------------------: |
-| `@rafaelaugusto/jolt/web/bottom-sheet`  | `'gestures'` (default), `'scroll'`, `'auto'` |                                 60.8 KB gzip |
-| `@rafaelaugusto/jolt/web/gesture-sheet` | `'gestures'` (default)                       |                                 52.8 KB gzip |
-| `@rafaelaugusto/jolt/web/scroll-sheet`  | `'scroll'` (default)                         |                                 22.3 KB gzip |
+| `@rafaelaugusto/jolt/web/bottom-sheet`  | `'gestures'` (default), `'scroll'`, `'auto'` |                                 38.9 kB gzip |
+| `@rafaelaugusto/jolt/web/gesture-sheet` | `'gestures'` (default)                       |                                 32.8 kB gzip |
+| `@rafaelaugusto/jolt/web/scroll-sheet`  | `'scroll'` (default)                         |                                 21.2 kB gzip |
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
@@ -87,10 +87,10 @@ const sheet = bottomSheet(createWebRuntime(document), panel, {
 sheet.execution // 'scroll'
 ```
 
-- `./web/scroll-sheet` doesn't load the Web engine or the pointer recognizers. Its sheet runs on the core that `createWebRuntime()` returns, like `carousel()` and `swipeToDismiss()`; the same page with a carousel instead of the sheet is 17.8 KB. Once another feature has loaded the engine, a new sheet runs on the engine, as one from `./web/bottom-sheet` does. Either way `release(panel)`, its scope, removing the panel or the host, and `dispose()` of the runtime end it. Like a carousel, a sheet on the core doesn't appear in `diagnostics()`. Like `execution: 'scroll'`, it needs scroll snapping and `scrollend` and throws without them; `'auto'` from `./web/bottom-sheet` falls back to gestures instead. Without scroll timelines, as in Firefox, the backdrop follows from script.
+- All three entries start on the core and can use a previously attached engine. A new sheet needs no explicit `fullEngine()`. A gesture sheet keeps its pointer state and private translation when a later feature attaches the engine. The scroll-only entry needs scroll snapping and `scrollend`. Without scroll timelines, the backdrop follows in JavaScript. Removing the host or panel, releasing the panel, or disposing the scope or runtime ends the sheet.
 - `./web/gesture-sheet` leaves out the native-scrolling sheet, the scroll-snap helpers and the scroll plan. Gesture relations and `spring` work as they do with `./web/bottom-sheet`.
 - `'auto'` stays in `./web/bottom-sheet`. It chooses while `bottomSheet()` runs, and the controller it returns opens, reports `execution` and takes gesture relations straight away, so the execution it didn't choose can't be fetched later without making the call asynchronous.
-- Nothing moved. Imports of `./web/bottom-sheet` keep their behaviour and options; to ship one execution, change only the import. The published 0.1.0-rc.27 package has only `./web/bottom-sheet` ([#681](https://github.com/rafaelaugustos/jolt/issues/681)).
+- [0.1.0 · esbuild · gzip (1 kB = 1,000 B)](https://github.com/rafaelaugustos/jolt/tree/main/benchmarks/size/fixtures)
 
 ## Carousel {#carousel}
 

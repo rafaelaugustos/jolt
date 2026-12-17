@@ -27,6 +27,33 @@ export default defineConfig({ plugins: [jolt(), vue()] })
 | `callSites`       | `true`                 | Reescribe las llamadas estáticas a `animate()` sobre un runtime Web.                                                                 |
 | `inViewRange`     | `'entry 0% cover 30%'` | El `animation-range` de `v-motion:inview` y de los bindings in-view.                                                                 |
 | `runtimeFallback` | `true`                 | En navegadores sin view timelines, carga el runtime para los elementos in-view. Con `false`, esos elementos aparecen sin movimiento. |
+| `report`          | `undefined`            | Recibe una función para leer el [informe de compilación](#build-report).                                                             |
+
+## Informe de compilación {#build-report}
+
+Usa `report` para ver qué animaciones resolvió el compilador. Vite y webpack llaman a la función una vez por compilación. El cliente y el SSR generan informes separados. La función se ejecuta durante la compilación y no añade diagnósticos al código de la aplicación.
+
+```ts
+import { defineConfig } from 'vite'
+import { jolt, type JoltBuildReport } from '@rafaelaugusto/jolt/vite'
+
+function report({ dynamic, ...counts }: JoltBuildReport) {
+  console.table(counts)
+  if (dynamic.length) console.table(dynamic)
+}
+
+export default defineConfig({ plugins: [jolt({ report })] })
+```
+
+Usa la misma función con `new JoltWebpackPlugin({ report })`. Para analizar un archivo, pásala a `compileModule(source, file, { report })`.
+
+- `css` cuenta los bindings compilados, incluidos hover, press y la entrada en el área visible. `waapi` cuenta las llamadas estáticas a `animate()` y cada paso de las secuencias. `timelines` cuenta las llamadas compiladas a `scrollLinked()`. Los navegadores sin las timelines necesarias aún pueden cargar el fallback.
+- `sequences` cuenta las secuencias que agrupan esos pasos. `presets` cuenta las definiciones de presets Web eliminadas al compilar. En el ejemplo de seis pasos de `benchmarks/web-compile/repeated.js`, el plugin registra seis pasos WAAPI, una secuencia, un preset y cinco reutilizaciones en `reusedPlans`. Los pasos comparten el mismo plan y conservan sus propios destinos y tiempos de inicio.
+- `haptics` cuenta las solicitudes inmediatas como `haptic(motion, 'light')` importadas de `@rafaelaugusto/jolt/web/haptics` junto a animaciones estáticas. Los estilos literales `light`, `medium` y `heavy` permanecen en el evento de entrada con las mismas comprobaciones de visibilidad, activación del usuario y movimiento reducido. Los estilos calculados y las señales temporizadas conservan el runtime. Que el navegador acepte una solicitud no garantiza que se produzca una vibración.
+- `graphs` cuenta las llamadas a grafos empaquetadas para Web o NativeScript. `nativeTables` cuenta las curvas distintas registradas al iniciar NativeScript. Un archivo analizado puede contener solo definiciones de presets.
+- `dynamic` enumera los bindings y las llamadas Web que se mantienen en el runtime, además de las decisiones sobre grafos. Cada elemento indica archivo, operación, motivo y línea del código cuando está disponible. Una llamada dinámica puede mantener todas las llamadas de ese runtime. La lista cubre los casos reconocidos por las transformaciones habilitadas. El análisis de curvas nativas solo informa de las tablas registradas.
+
+El compilador acepta literales entre paréntesis y arrays de secuencias con `as const`. Los runtimes exportados, las opciones calculadas en tiempo de ejecución, un `maxKeyframes` personalizado o un `timeScale` distinto de 1 conservan el núcleo. Los recuentos describen los módulos de entrada antes del tree shaking. Para medir los bytes, compara los archivos iniciales y los que se cargan bajo demanda en la misma aplicación.
 
 ## Plantillas
 
@@ -229,7 +256,7 @@ module.exports = (env) => {
 }
 ```
 
-Con `platform: 'nativescript'`, el plugin lee los archivos de `include` (carpetas o archivos relativos al contexto de webpack, por defecto `src` y `app`), encuentra presets y llamadas a `animate()` con argumentos literales, incluidos `v-animate`, `v-motion`, `enter` y `leave` en plantillas Vue, y muestrea sus curvas durante el build. Los pasos de `sequence([...])` y `timeline([...])` con animaciones y opciones literales se muestrean igual, sin su `at`, y también los presets que la app define con `definePreset(name, preset)` a partir de un literal o de `createPreset()` con argumentos literales (próxima versión). Un pequeño módulo que se ejecuta antes de tu app las registra. Cuando la propiedad, los keyframes, la curva y la velocidad inicial de un track coinciden con una tabla, reproduce los keyframes guardados en lugar de muestrear. Lo demás se muestrea como antes, así que el resultado es el mismo con o sin el plugin. Cambiar un archivo leído reconstruye las tablas en modo watch.
+Con `platform: 'nativescript'`, el plugin lee los archivos de `include` (carpetas o archivos relativos al contexto de webpack, por defecto `src` y `app`), encuentra presets y llamadas a `animate()` con argumentos literales, incluidos `v-animate`, `v-motion`, `enter` y `leave` en plantillas Vue, y muestrea sus curvas durante el build. Los pasos de `sequence([...])` y `timeline([...])` con animaciones y opciones literales se muestrean igual, sin su `at`, y también los presets que la app define con `definePreset(name, preset)` a partir de un literal o de `createPreset()` con argumentos literales. Un pequeño módulo que se ejecuta antes de tu app las registra. Cuando la propiedad, los keyframes, la curva y la velocidad inicial de un track coinciden con una tabla, reproduce los keyframes guardados en lugar de muestrear. Lo demás se muestrea como antes, así que el resultado es el mismo con o sin el plugin. Cambiar un archivo leído reconstruye las tablas en modo watch.
 
 En la Web, `new JoltWebpackPlugin()` hace lo mismo que el plugin de Vite. Añade un pre-loader para componentes Vue y Svelte y para módulos de script, así que los ve antes de los loaders que transforman JSX o TypeScript. Las pruebas de webpack cubren `vue-loader` y módulos JSX.
 

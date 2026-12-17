@@ -1,8 +1,14 @@
 # 发布状态与限制 {#not-there-yet}
 
+## 0.1.0 {#stable-010}
+
+[Web 性能实验室](./performance-lab) · [0.1.0](./release-history#stable-010)
+
+所有[面板入口](./web-native-scrolling#entries)都能在 Web 核心上运行。成组动画共享相同的曲线。移除元素后会释放播放、几何观察和绑定。[编译器](./compile)会复用静态方案，支持与合格动画一起编译即时触觉请求，并可报告动态调用。使用 [inspect](./web-interactions#inspect) 获取即时计数。
+
 [RC.24 — 编译动画与原生滚动](./release-history#rc-24)。构建插件把静态 Web 动画编译成 CSS，把原生预设编译成曲线表。Web 底部面板、轮播和滑动行可以在主线程被阻塞时借助浏览器滚动继续移动，交互图运行拖动和底部面板时每帧都不调用 JavaScript。
 
-一次 Web `animate()` 调用打包后为 9.8 KB gzip，一次原生调用在 iOS 上为 18.5 KB。Web 功能成为各自入口中的函数，NativeScript 上的分层、路径、触觉反馈和装饰属性需要 `fullEngine()`。在 iPhone 17 Pro 上，200 行的 stagger 在 40 ms 后开始。[RC.23](./release-history#rc-23)
+**RC.23** · 一次 Web `animate()` 调用打包后为 9.8 KB gzip，一次原生调用在 iOS 上为 18.5 KB。Web 功能成为各自入口中的函数，NativeScript 上的分层、路径、触觉反馈和装饰属性需要 `fullEngine()`。在 iPhone 17 Pro 上，200 行的 stagger 在 40 ms 后开始。[RC.23](./release-history#rc-23)
 
 在 SwiftUI 懒加载列表或浏览器虚拟列表中，一次连续拖动即可把 1,000 行中的第一行移到最后。网页渐变支持无限旋转，退出的行会保留静态控件、内联 SVG 和生成文本。AppKit 和 Windows XAML 会在目标视图脱离窗口时暂停循环播放。 [RC.22](./release-history#rc-22)
 
@@ -36,7 +42,7 @@ RC.12 新增[指针存在状态、协调属性组、渲染活动与有界绘图]
 
 实体指针配件及 iPhone 静音开关仍待验收。#415 已采用获批的模拟器检查器开销测量；旧手机仍仅提供历史兼容性证据。延迟/PSS（#405、#406）仍是技术债务。这些结果不证明性能优势，也不证明应用 JavaScript 阻塞时仍可播放。
 
-**当前版本：0.1.0-rc.30。**包含[原生框架适配器](./frameworks)、[新增传感器来源](./device-sensors#vector-sources)、[移动键盘修复](./mobile-web)、[元素相对 Web 滚动区间](./web-support#element-range)、[原生着色器输入与 iOS 本地视频纹理](./image-effects)，以及 [Android 播放改进](./android-performance)。[安装版本一致的软件包](./install)并重新构建原生应用。
+**当前版本：0.1.0。**包含[原生框架适配器](./frameworks)、[新增传感器来源](./device-sensors#vector-sources)、[移动键盘修复](./mobile-web)、[元素相对 Web 滚动区间](./web-support#element-range)、[原生着色器输入与 iOS 本地视频纹理](./image-effects)，以及 [Android 播放改进](./android-performance)。[安装版本一致的软件包](./install)并重新构建原生应用。
 
 **RC.10 新增：**[Web 渐变、加载与文字](./web-effects)、[粒子、模糊、形状与图像效果](./web-surfaces)、[键盘、面板、导航、物理与图标](./web-platforms)、[重力、触感、传感器、玻璃与按稳定标识返回缩略图](./web-parity)，以及原生 [Core ScrollView 页头](./scroll-header#retained-scrollview)和[已挂载行排序](./reorder#retained-rows)。请重新构建原生应用。Mavis 的采用工作单独进行。
 
@@ -48,7 +54,7 @@ RC.12 新增[指针存在状态、协调属性组、渲染活动与有界绘图]
 
 **自 RC.7 起：**[颜色、边框、连续绘制、真实尺寸、FLIP 与可定位场景](./web-visual)扩展此运行时。完整对等由 [#236](https://github.com/rafaelaugustos/jolt/issues/236) 跟踪。
 
-**本指南适用于 0.1.0-rc.30。** 原生功能保留各自文档中说明的平台限制，正式版验收仍在进行。自 0.1.0-rc.19 起，Web 入口不再是实验性功能，与原生入口一样处于候选发布阶段；发布并不表示 Mavis 集成完成，也不保证所有原生/Web API 完全一致。
+Jolt 0.1.0 是 Web 和 NativeScript 的首个稳定版本。0.1.x 补丁保持公共 API 兼容，并记录弃用信息。不兼容的更改需要提升次版本号并提供迁移指南。SwiftUI、NitroUI 和带有 Beta 标记的入口仍保持各自的成熟度。
 
 RC.6 包含[Web 连续动画](./web-dynamic)：数值、跟随弹簧及拖动/吸附，以及[数值映射、几何刷新和垂直滚动](./web-support)。
 
@@ -80,20 +86,19 @@ RC.4 在原生节点上合成图层窗口，让 Android 的形状、渐变和模
 - `seekableTimeline()` 可拖动有限声明式视图/数值场景的进度。回调、触觉、连续跟随器及任意一次性效果不属于该合同；命令式 timeline 保留参与者控制。
 - 原生播放的[执行路径](./how-it-works)因 API 而异。原生属性写入不会将渲染器与主线程 JavaScript 隔离。布局、主动订阅、输入和生命周期处理仍有文档所述的 JavaScript 成本。
 
-## 从 RC 到 0.1.0 {#from-rc-to-0-1-0}
+## 稳定版本 {#from-rc-to-0-1-0}
 
-下列尚未关闭的验收议题对应的 API 已经发布。正式版发布前，需在 iOS 和 Android 真机上验证所支持的组合：
+[图库](https://github.com/rafaelaugustos/jolt/issues/117)和[滚动](https://github.com/rafaelaugustos/jolt/issues/116)记录列出了测试设备。无障碍测试覆盖了 iPhone 上的 VoiceOver 和 Android 模拟器上的 TalkBack。其他设备的性能可能不同。
 
 - **相册（[#117](https://github.com/rafaelaugustos/jolt/issues/117)）：** 缩放/返回中断、复用或删除的目标、旋转、辅助功能，以及反复导航后不残留覆盖层。
 - **滚动组合（[#116](https://github.com/rafaelaugustos/jolt/issues/116)）：** 使用已支持的 Core ListView 适配器验证反向滚动/惯性、延迟发生的布局变化、锚点保持和资源清理。
-- 发布提交上的通用、iOS 和 Android 回归检查及其负向对照均须通过。验证匹配版本的软件包安装和干净的原生重编译，并在打正式版标签前解决阻碍发布的回归问题。
 
 旋转/重力的初次真机验收见 [#114](https://github.com/rafaelaugustos/jolt/issues/114)及[传感器报告](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/device-sensors.md)。加速度、线性加速度、陀螺仪与磁场来源已随 RC.11 发布；[模拟器验收](./device-sensors#vector-sources)不能证明真机精度或成本。
 
-相册与滚动仍需完成剩余的真机帧间隔、输入响应、内存与辅助功能验证。详情见[相册](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/gallery.md)与[滚动](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/scroll-header.md)报告。模拟器录屏不能代替真机验收。
+Android 共享导航可能在过渡前短暂显示目标视图 [#657](https://github.com/rafaelaugustos/jolt/issues/657)，也可能在预测性返回时过早移除遮罩 [#658](https://github.com/rafaelaugustos/jolt/issues/658)。高负载下的加载指示器录像来自模拟器，真机验证仍在 [#679](https://github.com/rafaelaugustos/jolt/issues/679) 跟踪。
 
 ## 0.1.0 之后 {#after-0-1-0}
 
-后续 RC 聚焦正确性、兼容性、辅助功能、生命周期和文档。未来工作包括任意视图着色器、更多物理关节类型以及更广泛的跨平台模态支持。文档中的原生框架适配器和向量传感器来源已包含在 RC.11 中。
+保留 RC.30 的导入方式，固定对应的 npm 包版本，重新构建原生应用并使用相同版本的 Swift 包。npm 包移除了源映射以及 Web 和编译器的 TypeScript 源码，保留公共类型声明和 NativeScript 源码。调试源码时请检出对应标签，启用源映射后重新构建。
 
 [对比项目](https://github.com/rafaelaugustos/jolt/issues/65)与当前支持范围的发布相互独立。范围更大的[功能议题](https://github.com/rafaelaugustos/jolt/issues)不会扩大正式版支持的组合，也不会改变文档所列的平台降级行为和 JavaScript 成本。

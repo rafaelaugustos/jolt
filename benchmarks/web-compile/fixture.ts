@@ -1,5 +1,11 @@
 import { createWebRuntime } from '../../src/web/public.js'
-import { compiledRuntime, inViewFallback, play } from '../../src/web/compiled.js'
+import {
+  compiledHaptic,
+  compiledRuntime,
+  inViewFallback,
+  play,
+} from '../../src/web/compiled.js'
+import { haptic } from '../../src/web/entries/haptics.js'
 import {
   animateBinding,
   hoverBinding,
@@ -76,6 +82,8 @@ const bindings = { animateBinding, hoverBinding, inViewBinding, pressBinding }
 const compile = {
   createWebRuntime,
   compiledRuntime,
+  haptic,
+  compiledHaptic,
   inViewFallback,
   play,
   targets,

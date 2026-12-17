@@ -7,7 +7,7 @@
 Disponible desde **0.1.0-beta.15**. Instale versiones principales/nativas coincidentes y reconstruya la aplicación nativa:
 
 ```sh
-npm install @rafaelaugusto/jolt@next @rafaelaugusto/jolt-native@next
+npm install @rafaelaugusto/jolt @rafaelaugusto/jolt-native
 ```
 
 El mínimo de plataforma sigue siendo NativeScript 8.9 y iOS 13; La validación nativa utilizó Core 9.1.3, runtime 9.1.0 y un simulador iOS 26.

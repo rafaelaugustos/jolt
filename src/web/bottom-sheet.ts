@@ -17,7 +17,7 @@ import {
   type HostFeatures,
 } from './interaction.js'
 import { createKeyboardSubscription } from './keyboard.js'
-import type { PlatformHost } from './platform-host.js'
+import type { PlatformHost, ScrollSheetHost } from './platform-host.js'
 import type { WebGestures } from './gestures.js'
 import { sheetCommands, sheetValueText, type sheetSetup } from './sheet-setup.js'
 
@@ -77,7 +77,9 @@ export interface WebBottomSheet extends WebInteraction {
 export function createGestureSheet(
   panel: HTMLElement,
   options: WebBottomSheetOptions,
-  host: PlatformHost & Uses<'bindLayer' | 'gestures' | 'motionValue'>,
+  host: ScrollSheetHost &
+    Pick<PlatformHost, 'layer' | 'scheduler'> &
+    Uses<'bindLayer' | 'gestures'>,
   setup: ReturnType<typeof sheetSetup>,
 ): WebBottomSheet {
   const { view, snaps, opacity, safeTop, safeBottom, labels } = setup

@@ -51,7 +51,7 @@ motion.dispose()
 
 ## Core and feature entries {#feature-entries}
 
-`createWebRuntime()` returns the core: `animate`, `set`, `stop`, `scope`, `configure`, `definePreset`, `release`, `dispose`, `refresh`, `observeGeometry`, `reducedMotion` and `onReducedMotion`. The same entry exports `sequence(motion, steps)`. The core turns each call into a portable motion description and plays it with WAAPI and `linear()` easings, with no frame loop. One `animate()` call bundles to 10.1 KB gzip, down from 30.8 KB on the full engine and 134 KB when the runtime carried every capability. Every other capability is a function in its own entry, listed in the [API reference](./api#entries), and takes the runtime or a scope as its first argument. Each function also sits in its own module, so a code-split page that calls only `scrollLinked` doesn't load `drag` or the other gesture functions, even when another page uses them. A scope owns what it creates, as before.
+`createWebRuntime()` returns the core: `animate`, `set`, `stop`, `scope`, `configure`, `definePreset`, `release`, `dispose`, `refresh`, `observeGeometry`, `reducedMotion` and `onReducedMotion`. The same entry exports `sequence(motion, steps)`. The core turns each call into a portable motion description and plays it with WAAPI and `linear()` easings, with no frame loop. One `animate()` call bundles to 10.8 KiB gzip, down from 30.8 KiB on the full engine and 134 KiB when the runtime carried every capability. Every other capability is a function in its own entry, listed in the [API reference](./api#entries), and takes the runtime or a scope as its first argument. Each function also sits in its own module, so a code-split page that calls only `scrollLinked` doesn't load `drag` or the other gesture functions, even when another page uses them. A scope owns what it creates, as before.
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
@@ -67,22 +67,22 @@ motion.scope((scope) => {
 })
 ```
 
-Press feedback, motion values, bindings and scroll-linked motion also run on the core: `press`, `motionValue`, `springValue`, `bind`, `scrollValue`, `scrollLinked` and `animate()` on a motion value don't bring in the full engine. Bindings write through the same player, and a scroll-linked binding plays on a CSS scroll timeline where the browser supports one. The size fixtures in `benchmarks/size/fixtures` measure each usage with `npm run size:check`, in KB gzip. Before this change, press, values and scroll brought in the full engine:
+Press feedback, motion values, bindings and scroll-linked motion also run on the core: `press`, `motionValue`, `springValue`, `bind`, `scrollValue`, `scrollLinked` and `animate()` on a motion value don't bring in the full engine. Bindings write through the same player, and a scroll-linked binding plays on a CSS scroll timeline where the browser supports one. The fixtures under `benchmarks/size/fixtures` compare production JavaScript in KiB gzip, including the runtime. Run `npm run size:check` to measure the current checkout.
 
-| Usage                                                   | Fixture                |     Now |  Before |
-| ------------------------------------------------------- | ---------------------- | ------: | ------: |
-| One `animate()` call                                    | `web-animate`          | 10.1 KB |  9.9 KB |
-| `press(motion, button, { scale: 0.96 })`                | `web-press`            | 13.3 KB | 40.3 KB |
-| `motionValue`, `springValue` and `bind`                 | `web-values`           | 20.4 KB | 43.1 KB |
-| One `scrollLinked` progress bar                         | `web-scroll`           | 18.8 KB | 45.6 KB |
-| A code-split page with one `scrollLinked` bar           | `scroll-linked` chunk  | 25.0 KB | 47.1 KB |
-| Press, values and scroll through `usePress`/`useMotion` | `web-react-features`   | 28.4 KB | 50.3 KB |
-| The same through `useWebMotion().use()`                 | `web-vue-features`     | 28.9 KB | 50.9 KB |
-| The same through the Svelte actions                     | `web-svelte-features`  | 28.3 KB | 50.2 KB |
-| The same through the Solid directives                   | `web-solid-features`   | 28.4 KB | 50.3 KB |
-| The same through `joltPress` and `joltMotion`           | `web-angular-features` | 30.6 KB | 51.5 KB |
+| Usage                                                   | Fixture                |    0.1.0 |    RC.30 |
+| ------------------------------------------------------- | ---------------------- | -------: | -------: |
+| One `animate()` call                                    | `web-animate`          | 10.8 KiB | 10.1 KiB |
+| `press(motion, button, { scale: 0.96 })`                | `web-press`            | 13.8 KiB | 13.3 KiB |
+| `motionValue`, `springValue` and `bind`                 | `web-values`           | 20.6 KiB | 20.4 KiB |
+| One `scrollLinked` progress bar                         | `web-scroll`           | 19.5 KiB | 18.8 KiB |
+| A code-split page with one `scrollLinked` bar           | `scroll-linked` chunk  | 25.6 KiB | 25.0 KiB |
+| Press, values and scroll through `usePress`/`useMotion` | `web-react-features`   | 29.0 KiB | 28.5 KiB |
+| The same through `useWebMotion().use()`                 | `web-vue-features`     | 29.5 KiB | 28.9 KiB |
+| The same through the Svelte actions                     | `web-svelte-features`  | 28.9 KiB | 28.4 KiB |
+| The same through the Solid directives                   | `web-solid-features`   | 29.0 KiB | 28.5 KiB |
+| The same through `joltPress` and `joltMotion`           | `web-angular-features` | 31.2 KiB | 30.7 KiB |
 
-The core itself grew by about 0.2 KB to play press feedback as a private layer and to write bound values.
+A single dynamic animation costs 643 more gzip bytes than in RC.30. The core now observes removal, preserves external inline styles during cleanup and carries partial cancellation across engine attachment. For eligible static calls, [compile at build time](./compile).
 
 ### The full engine {#full-engine}
 
@@ -113,7 +113,7 @@ Each call owns its logical channels and one source clock. Translation/rotation c
 
 `progress` covers the entire finite timeline, including delays and repeats. A paused seek to `1` stays paused and can seek backward; playback completes when resumed. `stop()` holds the current sampled values and resolves `finished` to `false`. Natural completion retains final values and resolves to `true`; partial replacement makes the old call resolve to `false` when its remaining channels finish. Terminal handles stay terminal. Effects and source clocks are removed at completion; retained final values remain until `release()` restores the original inline styles. External inline changes are preserved during release.
 
-Detached targets are released automatically, including targets in shadow roots: the engine notices at once, the core at its next timer or call. Framework adapters must still release surfaces when their lifecycle ends. `dispose()` also removes observers, preference listeners and pending frames. On the engine, an unresolved document timeline holds the pose until activation and `ready` resolves on activation or disposal; on the core, `ready` is already resolved. Normal finite playback has no library frame loop or JavaScript style writes per frame.
+Both the core and the engine observe DOM removals, including targets in shadow roots. Removed targets are released without waiting for another call. Framework adapters must still release surfaces when their lifecycle ends. `dispose()` also removes observers, preference listeners and pending frames. On the engine, an unresolved document timeline holds the pose until activation and `ready` resolves on activation or disposal; on the core, `ready` is already resolved. Normal finite playback has no library frame loop or JavaScript style writes per frame.
 
 ## Timing and reduced motion {#timing-and-reduced-motion}
 

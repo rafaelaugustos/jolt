@@ -1,4 +1,5 @@
-import { bindValues, checkTarget, type BoundValues } from './bindings.js'
+import { checkTarget } from './context.js'
+import { bindValues, type BoundValues } from './bindings.js'
 import type { Host } from './context.js'
 import type { CoreState } from './core.js'
 import { ElementScrollRange, type WebElementScrollRange } from './scroll-range.js'

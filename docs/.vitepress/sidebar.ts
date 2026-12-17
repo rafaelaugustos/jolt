@@ -374,6 +374,15 @@ export function sidebar(
           ),
           page('interactionReplay', 'interaction-replay'),
           page('motionInspector', 'motion-inspector'),
+          localized(
+            [
+              'Web performance lab',
+              'Laboratório de desempenho Web',
+              'Laboratorio de rendimiento web',
+              'Web 性能实验室',
+            ],
+            'performance-lab',
+          ),
           page('androidBusy', 'android-performance'),
           page('comparison', 'comparison'),
         ],

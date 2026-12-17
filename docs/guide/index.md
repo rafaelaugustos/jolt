@@ -35,7 +35,7 @@ Start with the [Web runtime](./web-runtime), then explore [continuous motion](./
 
 ## SwiftUI (Beta)
 
-The **0.1.0-rc.30 (Beta)** SwiftUI adapter runs on iOS 17+ and macOS 14+, without NativeScript or JavaScript. Install the `JoltSwiftUI` product from the [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift) package repository, tag `v0.1.0-rc.30`. See [installation](./swiftui), [ownership](./swiftui-motion) and [interaction/geometry](./swiftui-geometry) for platform limits.
+The **0.1.0 (Beta)** SwiftUI adapter runs on iOS 17+ and macOS 14+, without NativeScript or JavaScript. Install the `JoltSwiftUI` product from the [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift) package repository, tag `v0.1.0`. See [installation](./swiftui), [ownership](./swiftui-motion) and [interaction/geometry](./swiftui-geometry) for platform limits.
 
 ## Why not `view.animate()`
 
@@ -67,7 +67,9 @@ The following guides cover NativeScript views. For HTML elements, use the Web gu
 2. **NativeScript:** read [Animating](./animating), then pick a [transition](./transitions) or a [preset](./presets).
 3. **Web:** start with the [Web runtime](./web-runtime) or [Vue DOM adapter](./web-vue).
 
-Jolt is a release candidate; see [installation](./install) for the published version. Both runtimes can be used directly, with optional framework integrations.
+Jolt 0.1.0 starts the stable line for Web and NativeScript. Patches within 0.1.x preserve public APIs and document deprecations. Breaking changes require a new minor version and a migration guide. SwiftUI, NitroUI and entries marked Beta keep their own maturity levels.
+
+[Stable releases](./install) · [Web performance lab](./performance-lab)
 
 ## Reading the menu
 

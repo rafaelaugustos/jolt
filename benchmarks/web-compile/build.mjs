@@ -45,7 +45,14 @@ const alias = [
 export async function buildLanding(compiler, out, base, pluginOptions = {}) {
   rmSync(out, { recursive: true, force: true })
   const warnings = []
-  const plugin = compiler.jolt(pluginOptions)
+  const reports = []
+  const plugin = compiler.jolt({
+    ...pluginOptions,
+    report(data) {
+      reports.push(data)
+      pluginOptions.report?.(data)
+    },
+  })
   const shared = {
     root: join(here, 'landing'),
     base,
@@ -82,6 +89,7 @@ export async function buildLanding(compiler, out, base, pluginOptions = {}) {
   )
   return {
     warnings,
+    reports,
     chunks: outputs
       .filter((output) => output.type === 'chunk')
       .map((chunk) => ({

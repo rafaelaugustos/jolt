@@ -84,3 +84,15 @@ Una superficie/canal en reposo no es animación activa. Compare valores activos,
 <Clip name="motion-inspector-ios" caption="Inspector nativo existente en inglés, simulador iOS con input XCTest real: interrupción, ajustes, playback pausado, layers y bindings. No mide la pantalla física." />
 
 Ejecute `npm run web:lifecycle:test` y consulte la [reproducción](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/web-lifecycle.md). La matriz incluye Chromium, Firefox, WebKit, cleanup y consumidores empaquetados imperativo/Vue/SSR. CI nativo protege las rutas existentes. La paridad completa Web/mobile #236 sigue abierta.
+
+## `inspect()` {#inspect}
+
+Consulta los totales del runtime o del runtime asociado al ámbito antes o después de activar el motor. La llamada síncrona devuelve recuentos sin referencias al DOM y sin registrar listeners ni solicitar frames. Importa la función solo en herramientas de desarrollo.
+
+```ts
+import { inspect } from '@rafaelaugusto/jolt/web/diagnostics'
+
+console.table(inspect(motion))
+```
+
+`registeredInputs` cuenta gestos compuestos y arrastres. `activeInputs` cuenta los controles activos. `animations` incluye reproducciones en pausa. `detachedTargets` cuenta superficies y destinos de entrada desconectados antes de limpiarlos. `framePending` se limita al planificador compartido. Usa `diagnostics()` para registrar eventos.

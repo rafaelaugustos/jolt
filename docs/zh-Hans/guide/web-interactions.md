@@ -84,3 +84,15 @@ report.dispose()
 <Clip name="motion-inspector-ios" caption="现有英文原生 inspector 演示，iOS 模拟器，真实 XCTest 输入：中断、调参、暂停播放、layers 和 bindings。不是物理显示测量。" />
 
 运行 `npm run web:lifecycle:test` 并参阅[录制复现](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/web-lifecycle.md)。矩阵覆盖 Chromium、Firefox、WebKit、清理及打包后的命令式/Vue/SSR 消费者。原生 CI 保护已有执行路径。完整 Web/mobile 对等能力 #236 仍未完成。
+
+## `inspect()` {#inspect}
+
+在引擎加载前后均可查询运行时或作用域所属运行时的汇总计数。同步调用不会添加监听器或请求动画帧，也不返回 DOM 引用。仅在开发工具中导入。
+
+```ts
+import { inspect } from '@rafaelaugusto/jolt/web/diagnostics'
+
+console.table(inspect(motion))
+```
+
+`registeredInputs` 统计组合手势和拖动，`activeInputs` 统计正在识别输入的控制器，`animations` 包含暂停的播放，`detachedTargets` 统计清理前已断开的表面和输入目标。`framePending` 仅指共享调度器。完整的事件日志请使用 `diagnostics()`。

@@ -2,6 +2,8 @@ import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { ModuleOptions } from './module.js'
+import { summarize, type JoltBuildReport } from './report.js'
+export type { JoltBuildReport, JoltFallback } from './report.js'
 
 export interface JoltWebpackOptions extends Omit<ModuleOptions, 'cssImport'> {
   /**
@@ -21,7 +23,16 @@ export interface JoltWebpackOptions extends Omit<ModuleOptions, 'cssImport'> {
 interface EntryDescription {
   import?: string[]
 }
+interface Hook<T> {
+  tap(name: string, handler: (value: T) => void): void
+}
+interface Compilation {
+  hooks: {
+    finishModules: Hook<Iterable<{ buildInfo?: object }>>
+  }
+}
 interface Compiler {
+  hooks?: { thisCompilation?: Hook<Compilation> }
   context: string
   options: {
     entry: unknown
@@ -47,12 +58,30 @@ export class JoltWebpackPlugin {
 
   apply(compiler: Compiler) {
     const loader = here('./webpack-loader.js')
-    const { platform = 'web', ...options } = this.options
+    const { platform = 'web', report, ...options } = this.options
+    // Store plain data in module buildInfo. Cached modules skip their loaders,
+    // and callback functions cannot be serialized into a loader request.
+    const hook = report && compiler.hooks?.thisCompilation
+    const diagnostics = hook ? { collect: true } : {}
+    if (hook && report)
+      hook.tap('Jolt', (compilation) => {
+        compilation.hooks.finishModules.tap('Jolt', (modules) => {
+          const reports = new Map<string, JoltBuildReport>()
+          for (const { buildInfo } of modules) {
+            const data = (
+              buildInfo as
+                { jolt?: { file: string; report: JoltBuildReport } } | undefined
+            )?.jolt
+            if (data) reports.set(data.file, data.report)
+          }
+          report(summarize(reports.values()))
+        })
+      })
     if (platform === 'nativescript') {
       const folders = (options.include ?? ['src', 'app'])
         .map((folder) => resolve(compiler.context, folder))
         .filter((folder) => existsSync(folder))
-      const request = `!!${loader}?${JSON.stringify({ tables: folders })}!${here('./curve-table-entry.js')}`
+      const request = `!!${loader}?${JSON.stringify({ tables: folders, ...diagnostics })}!${here('./curve-table-entry.js')}`
       const entry = compiler.options.entry
       if (typeof entry === 'function')
         throw new TypeError('The Jolt plugin needs a static webpack entry.')
@@ -63,7 +92,7 @@ export class JoltWebpackPlugin {
           test: /\.(?:[cm]?[jt]sx?)$/,
           exclude: /node_modules/,
           enforce: 'pre',
-          use: [{ loader, options: { kind: 'graphs' } }],
+          use: [{ loader, options: { kind: 'graphs', ...diagnostics } }],
         })
       return
     }
@@ -72,13 +101,13 @@ export class JoltWebpackPlugin {
         test: /\.(?:vue|svelte)$/,
         exclude: /node_modules/,
         enforce: 'pre',
-        use: [{ loader, options: { ...options, kind: 'component' } }],
+        use: [{ loader, options: { ...options, kind: 'component', ...diagnostics } }],
       })
     compiler.options.module.rules.push({
       test: /\.(?:[cm]?[jt]sx?)$/,
       exclude: /node_modules/,
       enforce: 'pre',
-      use: [{ loader, options: { ...options, kind: 'script' } }],
+      use: [{ loader, options: { ...options, kind: 'script', ...diagnostics } }],
     })
   }
 }

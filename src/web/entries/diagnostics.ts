@@ -10,3 +10,5 @@ export function diagnostics(
 export function diagnostics(motion: WebMotion, ...args: unknown[]) {
   return use(motion, (runtime) => call(diagnosticsInDiagnostics, runtime, args))
 }
+
+export { inspect, type WebRuntimeSnapshot } from '../inspect.js'

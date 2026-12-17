@@ -18,9 +18,17 @@ jobs:
     outputs:
       docs: ${{ github.event_name != 'pull_request' || steps.filter.outputs.docs == 'true' }}
       packages: ${{ github.event_name != 'pull_request' || steps.filter.outputs.packages == 'true' }}
-      swiftui: ${{ github.event_name != 'pull_request' || steps.filter.outputs.swiftui == 'true' }}
+      swiftui: ${{ github.event_name != 'pull_request' || steps.filter.outputs.swiftui == 'true' || steps.candidate.outputs.stable == 'true' }}
+      stable: ${{ steps.candidate.outputs.stable == 'true' }}
       web: ${{ github.event_name != 'pull_request' || steps.filter.outputs.web == 'true' }}
     steps:
+      - name: Require three consecutive SwiftUI suites on stable candidates
+        id: candidate
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          if [[ "$GITHUB_HEAD_REF" == perf/stable-010 || "$GITHUB_HEAD_REF" =~ ^release/[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo 'stable=true' >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v7
         if: github.event_name == 'pull_request'
         with:
@@ -90,6 +98,7 @@ jobs:
           cache: npm
           cache-dependency-path: |
             package-lock.json
+            benchmarks/angular-tools/package-lock.json
             benchmarks/native-app/package-lock.json
       # The consumer fixtures resolve their dependencies without a lockfile; npm 10 crashes on that tree.
       - run: npm install --global npm@11
@@ -126,6 +135,7 @@ jobs:
           cache: npm
           cache-dependency-path: |
             package-lock.json
+            benchmarks/angular-tools/package-lock.json
             benchmarks/native-app/package-lock.json
       # The consumer fixtures resolve their dependencies without a lockfile; npm 10 crashes on that tree.
       - run: npm install --global npm@11
@@ -254,19 +264,15 @@ jobs:
           - shard: 3
             typecheck: |
               npm run web:typecheck
-              npm run web:parity:typecheck
               npm run web:platforms:typecheck
               npm run web:composition-portable:typecheck
               npm run web:effects:typecheck
               npm run web:native-scroll:typecheck
             test: |
-              npm run web:parity:test
               npm run web:platforms:test
               npm run web:composition-portable:test
               npm run web:effects:test
-              npm run web:values:test
               npm run web:native-scroll:test
-              npm run web:native-scroll:split:test
           - shard: 4
             typecheck: |
               npm run web:lifecycle:typecheck
@@ -284,12 +290,24 @@ jobs:
               npm run web:dynamic:test
               npm run web:proof:test
               npm run web:integration:test
+          # Exercise the split and full sheet entries in separate browser jobs.
+          - shard: 5
+            typecheck: |
+              npm run web:parity:typecheck
+            test: |
+              npm run stability:check
+              npm run web:parity:test
+              npm run web:values:test
+              npm run web:native-scroll:split:test
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            benchmarks/angular-tools/package-lock.json
       - run: npm ci && npm ci --prefix benchmarks/angular-tools
       - name: Typecheck the shard's fixtures
         run: ${{ matrix.typecheck }}
@@ -335,6 +353,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            benchmarks/angular-tools/package-lock.json
       # Match the dependency installation used by the publishing workflow.
       - run: npm install --global npm@11
       - run: npm ci && npm ci --prefix benchmarks/angular-tools
@@ -355,6 +376,7 @@ jobs:
       - run: sh benchmarks/android-particle-tests/run.sh
       - run: python3 benchmarks/live-spring-tests/test_solver.py
       - run: python3 -m unittest discover -s benchmarks/interaction-graph-tests -p 'test_*.py'
+      - run: python3 -m unittest discover -s benchmarks/swiftui-demo -p 'test_ci.py'
       - run: python3 benchmarks/verify-live-color.py
       - run: python3 benchmarks/verify-circle-math.py
       - run: python3 benchmarks/verify-sensor-math.py --web
@@ -382,7 +404,7 @@ jobs:
             (matrix.platform == 'macos' && github.event_name == 'pull_request' &&
              vars.MAC_UI_PR_HEAD != '' && vars.MAC_UI_PR_HEAD == github.event.pull_request.head.sha)) &&
           fromJSON('["self-hosted","jolt-mac"]') || 'macos-15' }}
-    timeout-minutes: 35
+    timeout-minutes: ${{ needs.changes.outputs.stable == 'true' && 90 || 35 }}
     strategy:
       fail-fast: false
       matrix:
@@ -392,7 +414,10 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
+          cache: ${{ matrix.platform == 'macos' && runner.environment == 'github-hosted' && 'npm' || '' }}
+          cache-dependency-path: |
+            package-lock.json
+            benchmarks/angular-tools/package-lock.json
       - name: Make the Metal compiler available for the SwiftUI image shaders
         run: |
           # xcrun keeps resolving to the stub after the toolchain is installed until its cache is cleared.
@@ -421,6 +446,7 @@ jobs:
       - name: Interact with the standalone ${{ matrix.platform }} app through the generated package
         env:
           JOLT_SWIFT_PACKAGE: ${{ runner.temp }}/jolt-swift
+          JOLT_SWIFT_UI_PASSES: ${{ needs.changes.outputs.stable == 'true' && '3' || '1' }}
         run: |
           if [ "$RUNNER_ENVIRONMENT" = self-hosted ] && [ "${{ matrix.platform }}" = macos ]; then
             # Keep desktop diagnostics and XCTest captures on the maintainer's Mac.

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.1.0 (2026-12-17)
+
+- Begin the stable Web and NativeScript line. Patch releases in 0.1.x preserve public APIs. Keep the RC.30 imports, pin matching packages and rebuild native apps. SwiftUI, NitroUI and designated Beta features retain their existing maturity levels.
+- Run the automatic and gesture bottom sheets on the Web core. Keep gesture state and private layers across upgrades. Compute native scroll stops and opacity from measured geometry without interpreting a general graph for each resize.
+- Share matching animation curves within a group, release removed targets and geometry observations without waiting for another animation, and index bindings by target. Read aggregate state with `inspect(motion)` from `@rafaelaugusto/jolt/web/diagnostics`.
+- Report compiler decisions, reuse identical plans and compile eligible static animations with immediate haptic requests. Keep the scroll fallback out of unrelated webpack builds.
+- Ship declarations, NativeScript sources and platform helpers. Drop redundant Web and compiler TypeScript sources and maps from npm. See the [performance lab](https://jolt.rafaelaugusto.dev/guide/performance-lab) for reproducible Web measurements and [platform limits](https://jolt.rafaelaugusto.dev/guide/not-there-yet) for remaining device coverage.
+
 ## 0.1.0-rc.30 (2026-12-16)
 
 - Run standalone `haptic` requests and composed `gestures` on the Web core. Add optional wheel zoom to pinch and resistance to pan. The browser can decline a haptic request (#701, #702, #703).

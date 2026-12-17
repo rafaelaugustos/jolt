@@ -25,6 +25,18 @@ async function waitForHydration(page) {
   await expect(page.locator('[data-recipe-ready="true"]')).toBeVisible()
 }
 
+// SSR markup can fit at all four widths before its async component has even
+// loaded. Do not navigate away mid-import or test an unhydrated layout.
+async function openResponsivePage(page, locale, path) {
+  await page.goto(`${base}${locale}${path}`)
+  if (path === '/') return homeReady(page)
+  if (path.startsWith('/recipes/')) return waitForHydration(page)
+  const selector = path.startsWith('/guide/showcase')
+    ? '[data-showcase-ready="true"]'
+    : '[data-doc-motion-ready="true"]'
+  await expect(page.locator(selector)).toBeVisible()
+}
+
 for (const [name, engine] of [
   ['chromium', chromium],
   ['webkit', webkit],
@@ -343,7 +355,7 @@ for (const [name, engine] of [
         .toBeGreaterThan(0.1)
       await page.screenshot({ path: `${output}/${name}-drive-${slug}.png` })
       for (const locale of ['', '/pt-BR', '/es', '/zh-Hans']) {
-        await page.goto(`${base}${locale}/recipes/drive-${slug}`)
+        await openResponsivePage(page, locale, `/recipes/drive-${slug}`)
         await expect(page.locator('.recipe-code pre code')).toContainText(
           snapshot.slice(0, 35),
         )
@@ -409,7 +421,7 @@ for (const [name, engine] of [
     await expect(page.locator('#morrow')).toHaveText('Morrow.')
     await expect(page.locator('[data-showcase-ready="true"]')).toBeVisible()
     for (const locale of ['', '/pt-BR', '/es', '/zh-Hans']) {
-      await page.goto(`${base}${locale}/guide/showcase#jolt-drive`)
+      await openResponsivePage(page, locale, '/guide/showcase#jolt-drive')
       await expect(page.locator('#jolt-drive')).toHaveText('Jolt Drive.')
       await expect(
         page.locator('[aria-labelledby="jolt-drive"] .showcase-project-links a').first(),
@@ -462,6 +474,7 @@ for (const [name, engine] of [
         'install',
         'device-sensors',
         'web-support',
+        'performance-lab',
         'image-effects',
         'not-there-yet',
       ]) {
@@ -516,6 +529,8 @@ for (const [name, engine] of [
     await morrow.scrollIntoViewIfNeeded()
     await expect.poll(() => morrow.evaluate((v) => v.currentTime)).toBeGreaterThan(0.1)
     const stage = page.locator('[aria-labelledby="morrow"] .showcase-stage')
+    // WebKit can route the wheel to the native controls over the video.
+    await page.locator('#morrow').hover()
     const stageBefore = await stage.evaluate((el) => getComputedStyle(el).transform)
     await page.mouse.wheel(0, 100)
     await expect
@@ -646,7 +661,7 @@ for (const [name, engine] of [
         '/recipes/hexdrop-launch',
         '/guide/hexdrop-recipes',
       ]) {
-        await page.goto(`${base}${locale}${path}`)
+        await openResponsivePage(page, locale, path)
         for (const width of [1440, 768, 390, 320]) {
           await page.setViewportSize({ width, height: 900 })
           expect(
@@ -756,7 +771,7 @@ for (const [name, engine] of [
         '/recipes/auralis-clock',
         '/guide/auralis-recipes',
       ]) {
-        await page.goto(`${base}${locale}${path}`)
+        await openResponsivePage(page, locale, path)
         for (const width of [1440, 768, 390, 320]) {
           await page.setViewportSize({ width, height: 900 })
           expect(
@@ -868,7 +883,7 @@ for (const [name, engine] of [
         '/recipes/vena-heart',
         '/guide/vena-recipes',
       ]) {
-        await page.goto(`${base}${locale}${path}`)
+        await openResponsivePage(page, locale, path)
         for (const width of [1440, 768, 390, 320]) {
           await page.setViewportSize({ width, height: 900 })
           expect(

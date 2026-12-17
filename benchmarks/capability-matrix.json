@@ -1,10 +1,10 @@
 {
   "baseline": {
-    "version": "0.1.0-rc.30",
-    "commit": "48541b55415e38dfdcde445a305170d48d0fce0b",
-    "audited": "2026-12-16",
-    "scope": "Runtime exports, WebRuntime and native/Web keyframe properties. Type-only exports and nested options still need behavioral conformance; inventory coverage does not prove full parity.",
-    "acceptanceScope": "Maintainer selected simulators/emulators only for this delivery on 2026-11-03. The RC.21 AppKit acceptance also used a physical Force Touch trackpad for magnification, rotation and the tactile pulse. RC.22 also covered physical iPhone tilt and Mac trackpad gestures, iOS Simulator VoiceOver, real AppKit and XAML windows, and virtual reorder across Chromium, Firefox and WebKit. RC.23 measured bundle sizes with npm run size:check and stagger startup on a physical iPhone 17 Pro and POCO M3 Pro 5G; its Web and native suites ran in CI. RC.24 measured busy-thread scrolling in Chromium and WebKit, touch prediction on an Android emulator, frame-rate requests on a physical iPhone 17 Pro and interaction graphs on an iOS simulator, an Android emulator and Chromium; RC.28 adds physical Android measurements of frame rate requests and RenderThread paths. Touch prediction was checked on an Android emulator and a physical iPhone. The default prediction setting stays off. The iOS drag fix was recorded in a simulator. RC.30 covers compiled interactions and sheet dismissal in browsers, an iOS simulator and an Android emulator. The Android loader test used an emulator. Browser haptic tests check request status only."
+    "version": "0.1.0",
+    "commit": "0cbefddbb2db8b139abaab2d1765d2075bc370c1",
+    "audited": "2026-12-17",
+    "scope": "Public runtime exports and native/Web keyframe properties checked against the RC.30 base commit. See benchmarks/stability for TypeScript consumer compatibility. Inventory coverage does not imply full behavioral parity.",
+    "acceptanceScope": "Maintainer selected simulators/emulators only for this delivery on 2026-11-03. The RC.21 AppKit acceptance also used a physical Force Touch trackpad for magnification, rotation and the tactile pulse. RC.22 also covered physical iPhone tilt and Mac trackpad gestures, iOS Simulator VoiceOver, real AppKit and XAML windows, and virtual reorder across Chromium, Firefox and WebKit. RC.23 measured bundle sizes with npm run size:check and stagger startup on a physical iPhone 17 Pro and POCO M3 Pro 5G; its Web and native suites ran in CI. RC.24 measured busy-thread scrolling in Chromium and WebKit, touch prediction on an Android emulator, frame-rate requests on a physical iPhone 17 Pro and interaction graphs on an iOS simulator, an Android emulator and Chromium; RC.28 adds physical Android measurements of frame rate requests and RenderThread paths. Touch prediction was checked on an Android emulator and a physical iPhone. The default prediction setting stays off. The iOS drag fix was recorded in a simulator. RC.30 covers compiled interactions and sheet dismissal in browsers, an iOS simulator and an Android emulator. The Android loader test used an emulator. Browser haptic tests check request status only. 0.1.0 checks Web core sheet lifecycle and interaction handoff in Chromium, WebKit and Firefox. Haptic acceptance measures the request contract. See benchmarks/results/2026-12-17-stability-android.md for known Android limits."
   },
   "inventory": {
     "modules": [
@@ -362,7 +362,7 @@
       {
         "entry": "./web/diagnostics",
         "file": "src/web/entries/diagnostics.ts",
-        "exports": ["diagnostics"]
+        "exports": ["diagnostics", "inspect"]
       },
       {
         "entry": "./web/effects",
@@ -609,6 +609,7 @@
         "entry": "./web/compiled",
         "file": "src/web/compiled.ts",
         "exports": [
+          "compiledHaptic",
           "compiledRuntime",
           "inViewFallback",
           "play",
@@ -4029,6 +4030,20 @@
     },
     {
       "entry": "./web/diagnostics",
+      "symbol": "inspect",
+      "nativeStatus": "browser-only",
+      "webStatus": "published",
+      "counterpart": "diagnostics",
+      "contract": "On-demand runtime counts for a Web runtime or scope. No DOM references, recording or engine attachment.",
+      "issues": [631],
+      "evidence": [
+        "src/web/inspect.ts",
+        "benchmarks/web-core/core.spec.ts",
+        "test/web-entries.spec.mjs"
+      ]
+    },
+    {
+      "entry": "./web/diagnostics",
       "symbol": "diagnostics",
       "nativeStatus": "browser-only",
       "webStatus": "published",
@@ -5002,6 +5017,16 @@
         "benchmarks/web-compile/sequences.spec.ts",
         "benchmarks/sequence-tables.ts"
       ]
+    },
+    {
+      "entry": "./web/compiled",
+      "symbol": "compiledHaptic",
+      "nativeStatus": "browser-only",
+      "webStatus": "published",
+      "counterpart": "haptic",
+      "contract": "Build plugin target for standalone immediate haptic requests on a compiled runtime. Reports request status and respects user activation and reduced motion. Timed playback stays dynamic.",
+      "issues": [682, 701],
+      "evidence": ["src/web/compiled.ts", "test/compiler-report.spec.mjs"]
     },
     {
       "entry": "./web/compiled",

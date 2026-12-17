@@ -1,8 +1,14 @@
 # Release status and limits {#not-there-yet}
 
+## 0.1.0 {#stable-010}
+
+[Web performance lab](./performance-lab) · [0.1.0](./release-history#stable-010)
+
+All [sheet entries](./web-native-scrolling#entries) can run on the Web core. A group of animations shares matching curves. Removing a target releases its playback, geometry leases and bindings. The [compiler](./compile) reuses static plans, handles immediate haptic requests alongside eligible animations and can report dynamic calls. Use [inspect](./web-interactions#inspect) for a one-time count.
+
 [RC.24 — Compiled motion and native scrolling](./release-history#rc-24). Build plugins compile static Web motion to CSS and native presets to curve tables. Web sheets, carousels and swipe rows can move on the browser's scrolling through a blocked main thread, and interaction graphs run drags and sheets without JavaScript per frame.
 
-One Web `animate()` call bundles to 9.8 KB gzip and one native call to 18.5 KB on iOS. Web features become functions in their own entries, and layers, paths, haptics and decorations on NativeScript need `fullEngine()`. A 200-row stagger starts in 40 ms on an iPhone 17 Pro. [RC.23](./release-history#rc-23)
+**RC.23** · One Web `animate()` call bundles to 9.8 KB gzip and one native call to 18.5 KB on iOS. Web features become functions in their own entries, and layers, paths, haptics and decorations on NativeScript need `fullEngine()`. A 200-row stagger starts in 40 ms on an iPhone 17 Pro. [RC.23](./release-history#rc-23)
 
 A single drag can move the first of 1,000 rows to the last position in a SwiftUI lazy list or a windowed browser list. Web gradients can rotate indefinitely; departing Web rows preserve static controls, inline SVG and generated text. AppKit and Windows XAML hold endless playback while the animated view is detached. [RC.22](./release-history#rc-22)
 
@@ -36,7 +42,7 @@ RC.12 adds [pointer presence, coordinated properties, renderer activity and boun
 
 Physical pointer-accessory acceptance and the iPhone silent switch remain open. #415 now uses approved emulator measurements of inspector overhead; the old phone remains historical compatibility evidence. Latency/PSS (#405, #406) remains technical debt. These results do not establish performance superiority or playback through blocked application JavaScript.
 
-**Current release: 0.1.0-rc.30.** Includes [native framework adapters](./frameworks), [additional sensor sources](./device-sensors#vector-sources), [mobile keyboard fixes](./mobile-web), [element-relative Web scroll ranges](./web-support#element-range), [native shader inputs and local iOS video textures](./image-effects), and [Android playback improvements](./android-performance). [Install matching packages](./install) and rebuild native applications.
+**Current release: 0.1.0.** Includes [native framework adapters](./frameworks), [additional sensor sources](./device-sensors#vector-sources), [mobile keyboard fixes](./mobile-web), [element-relative Web scroll ranges](./web-support#element-range), [native shader inputs and local iOS video textures](./image-effects), and [Android playback improvements](./android-performance). [Install matching packages](./install) and rebuild native applications.
 
 **New in RC.10:** [Web gradients, loading and text](./web-effects), [particles, blur, shapes and image effects](./web-surfaces), [keyboard, sheets, navigation, physics and icons](./web-platforms), [gravity, haptics, sensors, glass and keyed gallery return](./web-parity), plus native [Core ScrollView headers](./scroll-header#retained-scrollview) and [mounted-row reorder](./reorder#retained-rows). Rebuild native apps. Mavis adoption remains separate.
 
@@ -48,7 +54,7 @@ Physical pointer-accessory acceptance and the iPhone silent switch remain open. 
 
 **Since RC.7:** [colors, borders, continuous paint, real size, FLIP and seekable scenes](./web-visual) extend this runtime. Full parity is tracked in [#236](https://github.com/rafaelaugustos/jolt/issues/236).
 
-**This guide covers 0.1.0-rc.30.** Native features retain their documented platform limits while stable-release validation continues. Since 0.1.0-rc.19 the Web entries are no longer experimental and follow the same release-candidate status as the native entries; publication does not complete Mavis integration or establish native/Web parity for every API.
+Jolt 0.1.0 starts the stable line for Web and NativeScript. Patches within 0.1.x preserve public APIs and document deprecations. Breaking changes require a new minor version and a migration guide. SwiftUI, NitroUI and entries marked Beta keep their own maturity levels.
 
 RC.6 includes [continuous Web motion](./web-dynamic), with values, followers and drag/snap, plus [numeric mappings, geometry refresh and vertical scroll](./web-support).
 
@@ -80,20 +86,19 @@ The [binding/layer audit](./motion-values#binding-measurements) includes physica
 - `seekableTimeline()` scrubs finite declarative view/numeric-value scenes. Callbacks, haptics, live followers and arbitrary one-shot effects remain outside that contract; imperative timelines retain their participant controls.
 - Native playback has API-specific [execution paths](./how-it-works). Native property writes do not isolate a renderer from main-thread JavaScript. Layout, opt-in subscriptions, input and lifecycle work retain their documented JavaScript costs.
 
-## From RC to 0.1.0 {#from-rc-to-0-1-0}
+## Stable releases {#from-rc-to-0-1-0}
 
-The open acceptance issues below cover already-shipped APIs. Before stable, validate the supported combinations on physical iOS and Android devices:
+The [gallery](https://github.com/rafaelaugustos/jolt/issues/117) and [scroll](https://github.com/rafaelaugustos/jolt/issues/116) issues record their own device coverage. Accessibility checks include VoiceOver on iPhone and TalkBack on an Android emulator. Neither establishes performance on every device.
 
 - **Gallery ([#117](https://github.com/rafaelaugustos/jolt/issues/117)):** interrupted zoom/return, recycled or deleted targets, rotation, accessibility and repeated navigation without retained overlays.
 - **Scroll composition ([#116](https://github.com/rafaelaugustos/jolt/issues/116)):** reversal/fling, late layout changes, anchor preservation and cleanup with the supported Core ListView adapter.
-- Keep general, iOS and Android regression checks and their negative controls passing on the release commit. Verify matching package installation and a clean native rebuild, and resolve release-blocking regressions before tagging stable.
 
 Initial physical rotation/gravity acceptance is documented in [#114](https://github.com/rafaelaugustos/jolt/issues/114) and the [sensor report](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/device-sensors.md). Acceleration, linear acceleration, gyroscope and magnetic-field sources ship in RC.11; [their simulator/emulator acceptance](./device-sensors#vector-sources) does not establish physical-device accuracy or cost.
 
-Gallery and scroll acceptance still require the remaining physical-device frame-pacing, input, memory and accessibility checks. See their [gallery](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/gallery.md) and [scroll](https://github.com/rafaelaugustos/jolt/blob/main/benchmarks/scroll-header.md) reports. Simulator/emulator recordings do not complete physical-device acceptance.
+On Android, shared navigation may briefly show the destination before the flight [#657](https://github.com/rafaelaugustos/jolt/issues/657) or lose its cover early during predictive back [#658](https://github.com/rafaelaugustos/jolt/issues/658). The busy-loader recording used an emulator. Physical validation remains open in [#679](https://github.com/rafaelaugustos/jolt/issues/679).
 
 ## After 0.1.0 {#after-0-1-0}
 
-Subsequent RCs focus on correctness, compatibility, accessibility, lifecycle cleanup and documentation. Broader future work includes arbitrary-view shaders, additional physics joint types and wider cross-platform modal support. The documented native framework adapters and vector sensor sources are already included in RC.11.
+Keep the RC.30 imports. Pin the matching npm packages, rebuild native apps and use the matching Swift package. The npm archive omits source maps and the Web and compiler TypeScript sources. Public declarations and NativeScript sources remain. For source debugging, check out the corresponding tag and build with source maps enabled.
 
 The [comparison project](https://github.com/rafaelaugustos/jolt/issues/65) is separate from shipping the current supported scope. Broader [feature issues](https://github.com/rafaelaugustos/jolt/issues) do not expand the stable release's supported combinations or change the documented platform fallbacks and JavaScript costs.

@@ -28,8 +28,6 @@ export interface CoreState {
   player: Player
   /** Handles of the runs still playing on the core, which hand them to the engine. */
   handles: Map<Run, (delegate: WebAnimation) => WebAnimation>
-  /** Geometry the engine should observe once it owns these elements. */
-  leases: Set<{ target: HTMLElement; binding?: WebBinding }>
   /** Interactions that run without the engine, released with the runtime. */
   cleanups: Set<() => void>
   /** Called with each target that `release()` frees. */
@@ -80,14 +78,13 @@ export function createCoreRuntime(
   if (!view) throw new TypeError('A live document is required to create the Web runtime.')
   if (!view.Animation || !document.timeline)
     throw new Error('Web Animations API is required.')
-  const player = createPlayer(document)
+  const player = createPlayer(document, (element) => runtime.release(element))
   const state = {
     document,
     settings: { ...validate(options, { timeScale: 1, reducedMotion: 'user' }) },
     presets: new Map(),
     player,
     handles: new Map(),
-    leases: new Set(),
     cleanups: new Set(),
     releases: new Set(),
     play,
@@ -227,7 +224,8 @@ export function createCoreRuntime(
     })
     state.handles.set(run, (next) => {
       delegate = next
-      void next.finished.then(run.done)
+      // A takeover on the core still counts if the surviving tracks finish on the engine.
+      void next.finished.then((completed) => run.done(completed && !run.interrupted))
       return animation
     })
     return animation
@@ -342,11 +340,19 @@ export function createCoreRuntime(
       assert()
       if (host.engine) return host.engine.observeGeometry(target)
       targets(target)
-      const lease: { target: HTMLElement; binding?: WebBinding } = { target }
-      state.leases.add(lease)
+      const surface = player.surfaceOf(target)
+      const lease: { binding?: WebBinding } = {}
+      const leases = (surface.leases ??= new Set())
+      leases.add(lease)
       return {
         dispose() {
-          state.leases.delete(lease)
+          if (!leases.delete(lease)) return
+          if (
+            !leases.size &&
+            !surface.channels.size &&
+            player.surfaces.get(target) === surface
+          )
+            player.release(target)
           lease.binding?.dispose()
         },
       }
@@ -359,7 +365,9 @@ export function createCoreRuntime(
     dispose() {
       if (disposed) return
       for (const scope of [...scopes]) scope.dispose()
-      for (const cleanup of [...state.cleanups]) cleanup()
+      // Unsubscribe controllers and bindings before disposing their sources.
+      // A final source notification must not repaint a released inline style.
+      for (const cleanup of [...state.cleanups].reverse()) cleanup()
       for (const element of [...player.surfaces.keys()]) player.release(element)
       host.engine?.dispose()
       disposed = true

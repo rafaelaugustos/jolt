@@ -1,7 +1,7 @@
 import type { CurveTable } from '../core/curve-tables.js'
 import { presets } from '../core/presets.js'
 import type { Property } from '../core/properties.js'
-import { sampleCurveTable } from '../core/track.js'
+import { curveTableKey, sampleCurveTable } from '../core/track.js'
 import {
   fitTransition,
   hasCurve,
@@ -83,6 +83,15 @@ export function nativeCurveTables(
   call: StaticCall,
   custom?: ReadonlyMap<string, unknown>,
 ): CurveTable[] {
+  return missingCurveTables(call, custom)
+}
+
+/** Match the runtime's exact key before spending build time sampling a curve again. */
+export function missingCurveTables(
+  call: StaticCall,
+  custom?: ReadonlyMap<string, unknown>,
+  known?: ReadonlyMap<string, CurveTable>,
+): CurveTable[] {
   const { animation, options } = call
   const user = normalize(options)
   let keyframes: Record<string, unknown>
@@ -128,6 +137,16 @@ export function nativeCurveTables(
         property as Property,
         value.length,
       )
+      if (known?.size) {
+        const key = curveTableKey(
+          property as Property,
+          value as number[],
+          transition.curve,
+          0,
+          1,
+        )
+        if (key !== undefined && known.has(key)) continue
+      }
       const table = sampleCurveTable(
         property as Property,
         value as number[],

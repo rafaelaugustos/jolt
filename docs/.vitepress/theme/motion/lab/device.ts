@@ -4,7 +4,10 @@ import { sensor as webSensor } from '../../../../../src/web/entries/sensors.js'
 import { bind, playbackProgress } from '../../../../../src/web/entries/values.js'
 import { haptic } from '../../../../../src/web/entries/haptics.js'
 import { onKeyboard, followKeyboard } from '../../../../../src/web/entries/keyboard.js'
-import { diagnostics as webDiagnostics } from '../../../../../src/web/entries/diagnostics.js'
+import {
+  diagnostics as webDiagnostics,
+  inspect,
+} from '../../../../../src/web/entries/diagnostics.js'
 
 const sensorTitles = {
   rotation: ['Rotation sensor', 'Sensor de rotação', 'Sensor de rotación', '旋转传感器'],
@@ -172,7 +175,7 @@ export const deviceExperiments: Experiment[] = [
       '播放、暂停、恢复、停止，查看运行时资源。',
     ],
     guide: 'web-lifecycle',
-    apis: ['diagnostics', 'stop', 'playbackProgress', 'scope'],
+    apis: ['diagnostics', 'inspect', 'stop', 'playbackProgress', 'scope'],
     code: `const owner = motion.scope()\nconst playback = owner.animate(card, { rotate: [0, 360] }, { duration: 4000 })\nconst progress = playbackProgress(owner, playback)\nowner.subscribe(progress, updateReadout)\n// owner.suspend(); owner.resume(); motion.stop(card)\n// On teardown: owner.dispose(); motion.dispose()`,
     mount(ctx) {
       const card = tile(ctx, '✳︎'),
@@ -203,9 +206,10 @@ export const deviceExperiments: Experiment[] = [
             ctx.motion.stop(card),
           ),
           action('inspect', ['Inspect', 'Inspecionar', 'Inspeccionar', '检查'], () => {
+            const { surfaces } = inspect(ctx.motion)
             const snapshot = diagnostics.snapshot()
             ctx.report(
-              `${snapshot.targets.length} ${ctx.t(['targets', 'alvos', 'objetivos', '目标'])} · ${snapshot.events.length} ${ctx.t(['events', 'eventos', 'eventos', '事件'])}`,
+              `${surfaces} ${ctx.t(['targets', 'alvos', 'objetivos', '目标'])} · ${snapshot.events.length} ${ctx.t(['events', 'eventos', 'eventos', '事件'])}`,
             )
           }),
         ],

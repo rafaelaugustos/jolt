@@ -51,7 +51,7 @@ motion.dispose()
 
 ## Núcleo e entradas de recursos {#feature-entries}
 
-`createWebRuntime()` retorna o núcleo: `animate`, `set`, `stop`, `scope`, `configure`, `definePreset`, `release`, `dispose`, `refresh`, `observeGeometry`, `reducedMotion` e `onReducedMotion`. A mesma entrada exporta `sequence(motion, steps)`. O núcleo transforma cada chamada numa descrição portátil de movimento e a toca com WAAPI e easings `linear()`, sem loop de frames. Uma chamada de `animate()` gera 10,1 KB gzip, contra 30,8 KB no motor completo e 134 KB quando o runtime trazia todos os recursos. Cada outro recurso é uma função na sua própria entrada, listada na [referência da API](./api#entries), e recebe o runtime ou um escopo como primeiro argumento. Cada função também fica no seu próprio módulo, então uma página separada por code splitting que só chama `scrollLinked` não carrega `drag` nem as outras funções de gesto, mesmo quando outra página as usa. O escopo continua dono do que cria.
+`createWebRuntime()` retorna o núcleo: `animate`, `set`, `stop`, `scope`, `configure`, `definePreset`, `release`, `dispose`, `refresh`, `observeGeometry`, `reducedMotion` e `onReducedMotion`. A mesma entrada exporta `sequence(motion, steps)`. O núcleo transforma cada chamada numa descrição portátil de movimento e a toca com WAAPI e easings `linear()`, sem loop de frames. Uma chamada de `animate()` gera 10,8 KiB gzip, contra 30,8 KiB no motor completo e 134 KiB quando o runtime trazia todos os recursos. Cada outro recurso é uma função na sua própria entrada, listada na [referência da API](./api#entries), e recebe o runtime ou um escopo como primeiro argumento. Cada função também fica no seu próprio módulo, então uma página separada por code splitting que só chama `scrollLinked` não carrega `drag` nem as outras funções de gesto, mesmo quando outra página as usa. O escopo continua dono do que cria.
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
@@ -67,22 +67,22 @@ motion.scope((scope) => {
 })
 ```
 
-Feedback de press, motion values, bindings e movimento ligado ao scroll também rodam no núcleo: `press`, `motionValue`, `springValue`, `bind`, `scrollValue`, `scrollLinked` e `animate()` sobre um motion value não trazem o motor completo. Os bindings escrevem pelo mesmo player, e um binding ligado ao scroll toca numa scroll timeline do CSS quando o navegador oferece uma. As fixtures de tamanho em `benchmarks/size/fixtures` medem cada uso com `npm run size:check`, em KB gzip. Antes desta mudança, press, valores e scroll traziam o motor completo:
+Feedback de press, motion values, bindings e movimento ligado ao scroll também rodam no núcleo: `press`, `motionValue`, `springValue`, `bind`, `scrollValue`, `scrollLinked` e `animate()` sobre um motion value não trazem o motor completo. Os bindings escrevem pelo mesmo player, e um binding ligado ao scroll toca numa scroll timeline do CSS quando o navegador oferece uma. Os exemplos em `benchmarks/size/fixtures` comparam o JavaScript de produção em KiB gzip, incluindo o runtime. Use `npm run size:check` para medir a versão local.
 
-| Uso                                                      | Fixture                |   Agora |   Antes |
-| -------------------------------------------------------- | ---------------------- | ------: | ------: |
-| Uma chamada de `animate()`                               | `web-animate`          | 10,1 KB |  9,9 KB |
-| `press(motion, button, { scale: 0.96 })`                 | `web-press`            | 13,3 KB | 40,3 KB |
-| `motionValue`, `springValue` e `bind`                    | `web-values`           | 20,4 KB | 43,1 KB |
-| Uma barra de progresso com `scrollLinked`                | `web-scroll`           | 18,8 KB | 45,6 KB |
-| Uma página com code splitting e uma barra `scrollLinked` | chunk `scroll-linked`  | 25,0 KB | 47,1 KB |
-| Press, valores e scroll com `usePress`/`useMotion`       | `web-react-features`   | 28,4 KB | 50,3 KB |
-| O mesmo com `useWebMotion().use()`                       | `web-vue-features`     | 28,9 KB | 50,9 KB |
-| O mesmo com as actions do Svelte                         | `web-svelte-features`  | 28,3 KB | 50,2 KB |
-| O mesmo com as diretivas do Solid                        | `web-solid-features`   | 28,4 KB | 50,3 KB |
-| O mesmo com `joltPress` e `joltMotion`                   | `web-angular-features` | 30,6 KB | 51,5 KB |
+| Uso                                                      | Fixture                |    0.1.0 |    RC.30 |
+| -------------------------------------------------------- | ---------------------- | -------: | -------: |
+| Uma chamada de `animate()`                               | `web-animate`          | 10,8 KiB | 10,1 KiB |
+| `press(motion, button, { scale: 0.96 })`                 | `web-press`            | 13,8 KiB | 13,3 KiB |
+| `motionValue`, `springValue` e `bind`                    | `web-values`           | 20,6 KiB | 20,4 KiB |
+| Uma barra de progresso com `scrollLinked`                | `web-scroll`           | 19,5 KiB | 18,8 KiB |
+| Uma página com code splitting e uma barra `scrollLinked` | chunk `scroll-linked`  | 25,6 KiB | 25,0 KiB |
+| Press, valores e scroll com `usePress`/`useMotion`       | `web-react-features`   | 29,0 KiB | 28,5 KiB |
+| O mesmo com `useWebMotion().use()`                       | `web-vue-features`     | 29,5 KiB | 28,9 KiB |
+| O mesmo com as actions do Svelte                         | `web-svelte-features`  | 28,9 KiB | 28,4 KiB |
+| O mesmo com as diretivas do Solid                        | `web-solid-features`   | 29,0 KiB | 28,5 KiB |
+| O mesmo com `joltPress` e `joltMotion`                   | `web-angular-features` | 31,2 KiB | 30,7 KiB |
 
-O próprio núcleo cresceu cerca de 0,2 KB para tocar o feedback de press como camada privada e escrever valores ligados.
+Uma animação dinâmica custa 643 bytes gzip a mais que na RC.30. O núcleo agora observa remoções, preserva estilos inline externos na limpeza e mantém o cancelamento parcial ao carregar o motor. Para chamadas estáticas elegíveis, use o [compilador](./compile).
 
 ### Motor completo {#full-engine}
 
@@ -113,7 +113,7 @@ Cada chamada controla seus canais lógicos e um relógio de origem. Translação
 
 `progress` abrange a timeline finita inteira, incluindo delays e repetições. Seek pausado para `1` continua pausado e permite voltar; a reprodução conclui ao retomar. `stop()` mantém os valores amostrados atuais e resolve `finished` como `false`. A conclusão natural mantém os valores finais e resolve como `true`; uma substituição parcial faz a chamada anterior resolver como `false` quando seus canais restantes terminam. Handles encerrados permanecem encerrados. Efeitos e relógios são removidos na conclusão; os valores finais ficam até `release()` restaurar os estilos inline originais. Alterações inline externas são preservadas na liberação.
 
-Targets removidos são liberados automaticamente, inclusive dentro de shadow roots: o motor percebe na hora, o núcleo no próximo timer ou chamada. Adapters de framework ainda devem liberar as superfícies no fim de seu lifecycle. `dispose()` também remove observers, listeners de preferência e frames pendentes. No motor, uma timeline de documento não resolvida mantém a pose até a ativação e `ready` resolve na ativação ou no descarte; no núcleo, `ready` já vem resolvido. Playback finito normal não usa loop de frames da biblioteca nem escrita JavaScript de estilos por frame.
+Tanto o núcleo quanto o motor observam remoções do DOM, inclusive em shadow roots. Os alvos removidos são liberados sem esperar outra chamada. Adapters de framework ainda devem liberar as superfícies no fim de seu lifecycle. `dispose()` também remove observers, listeners de preferência e frames pendentes. No motor, uma timeline de documento não resolvida mantém a pose até a ativação e `ready` resolve na ativação ou no descarte; no núcleo, `ready` já vem resolvido. Playback finito normal não usa loop de frames da biblioteca nem escrita JavaScript de estilos por frame.
 
 ## Tempo e movimento reduzido {#timing-and-reduced-motion}
 

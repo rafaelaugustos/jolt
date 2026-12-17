@@ -184,26 +184,40 @@ export function compileAngularMotion(
     const edits: Edit[] = []
     let changed = false
     for (const element of scanTemplate(text)) {
-      if (
-        element.attributes.some((attribute) => /^\[?joltRuntime\]?$/.test(attribute.name))
+      const customRuntime = element.attributes.some((attribute) =>
+        /^\[?joltRuntime\]?$/.test(attribute.name),
       )
-        continue
       const declarations: Declaration<HtmlAttribute>[] = []
       for (const attribute of element.attributes) {
         const bound = /^\[(\w+)\]$/.exec(attribute.name)?.[1]
         const name = bound ?? attribute.name
         const kind = inputs[name]
         if (!kind) continue
+        if (customRuntime || !attribute.value) {
+          motion.fallback(
+            offset + attribute.start,
+            attribute.name,
+            customRuntime
+              ? 'The element specifies joltRuntime.'
+              : 'Missing binding value.',
+          )
+          continue
+        }
         let value: Declaration<never>['value']
         if (bound) {
-          if (!attribute.value) continue
           const parsed = parseLiteral(
             unescape(text.slice(attribute.value.start, attribute.value.end)).trim(),
           )
-          if (!parsed) continue
+          if (!parsed) {
+            motion.fallback(
+              offset + attribute.start,
+              attribute.name,
+              'The value is only known at runtime.',
+            )
+            continue
+          }
           value = parsed
         } else {
-          if (!attribute.value) continue
           value = {
             value: unescape(text.slice(attribute.value.start, attribute.value.end)),
           }

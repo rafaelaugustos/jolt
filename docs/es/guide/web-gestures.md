@@ -59,7 +59,7 @@ const input = dragValue(scope, card, { axis: 'x', value: x, snap: [0, 160] })
 
 ## Contactos compuestos {#contacts}
 
-En el núcleo Web, importa solo `gestures` desde `@rafaelaugusto/jolt/web/gestures`. El controlador conserva los contactos y las relaciones cuando un panel o un arrastre instala el motor. Mantén fija el área de entrada y mueve el elemento hijo centrado. Ofrece zoom con botones o teclado.
+En el núcleo Web, importa solo `gestures` desde `@rafaelaugusto/jolt/web/gestures`. El controlador conserva los contactos y las relaciones cuando una función como el arrastre activa el motor. Mantén fija el área de entrada y mueve el elemento hijo centrado. Ofrece zoom con botones o teclado.
 
 Pan, pinch y rotación se reconocen juntos. Añadir o retirar contactos reajusta las medidas sin saltos del centroide. Los valores se observan sin renders del framework; settleTo/jumpTo/updateBounds y pause/play/cancel/dispose controlan la interacción. Pan acepta eje, threshold, failOffset y límites, incluso una función de la posición. Un tap espera cuando hay doble tap. El foco usa coordenadas CSS de la viewport. Solo se programan frames con entrada o movimiento activo.
 

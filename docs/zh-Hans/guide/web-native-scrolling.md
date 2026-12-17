@@ -70,9 +70,9 @@ JavaScript 在滚动停稳时运行：浏览器支持时使用 `scrollsnapchange
 
 | 入口                                    | `execution`                                | 含 `createWebRuntime()` 和一个面板的页面 |
 | --------------------------------------- | ------------------------------------------ | ---------------------------------------: |
-| `@rafaelaugusto/jolt/web/bottom-sheet`  | `'gestures'`（默认）、`'scroll'`、`'auto'` |                             60.8 KB gzip |
-| `@rafaelaugusto/jolt/web/gesture-sheet` | `'gestures'`（默认）                       |                             52.8 KB gzip |
-| `@rafaelaugusto/jolt/web/scroll-sheet`  | `'scroll'`（默认）                         |                             22.3 KB gzip |
+| `@rafaelaugusto/jolt/web/bottom-sheet`  | `'gestures'`（默认）、`'scroll'`、`'auto'` |                             38.9 kB gzip |
+| `@rafaelaugusto/jolt/web/gesture-sheet` | `'gestures'`（默认）                       |                             32.8 kB gzip |
+| `@rafaelaugusto/jolt/web/scroll-sheet`  | `'scroll'`（默认）                         |                             21.2 kB gzip |
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
@@ -87,10 +87,10 @@ const sheet = bottomSheet(createWebRuntime(document), panel, {
 sheet.execution // 'scroll'
 ```
 
-- `./web/scroll-sheet` 不加载 Web 引擎和指针识别器。面板运行在 `createWebRuntime()` 返回的核心上，与 `carousel()` 和 `swipeToDismiss()` 相同；把面板换成轮播的同一页面为 17.8 KB。若其他功能已经加载了引擎，新的面板会运行在引擎上，与 `./web/bottom-sheet` 的面板一致。两种情况下，`release(panel)`、所属作用域、移除 panel 或 host 以及运行时的 `dispose()` 都会结束它。与轮播一样，核心上的面板不会出现在 `diagnostics()` 中。与 `execution: 'scroll'` 相同，它需要 scroll snapping 和 `scrollend`，缺少时会抛出错误；`./web/bottom-sheet` 的 `'auto'` 则会回退到手势。没有滚动时间线时（如 Firefox），backdrop 由脚本跟随。
+- 三个入口均从核心开始，也可以使用已经加载的完整引擎。面板无需调用 `fullEngine()`。若后续功能加载引擎，手势面板会保留触点和独立的平移图层。纯滚动入口需要滚动吸附和 `scrollend`。没有滚动时间轴时由 JavaScript 驱动背景。移除宿主或面板、释放面板、销毁作用域或运行时都会结束面板。
 - `./web/gesture-sheet` 不包含原生滚动面板、scroll snap 辅助代码和滚动计划。手势关系和 `spring` 的行为与 `./web/bottom-sheet` 相同。
 - `'auto'` 仍在 `./web/bottom-sheet` 中。它在 `bottomSheet()` 运行时做出选择，返回的控制器会立即打开、报告 `execution` 并接受手势关系，因此未被选中的执行方式无法在之后再加载，除非把调用改为异步。
-- 没有任何内容被移动。从 `./web/bottom-sheet` 的导入保持原有行为和选项；若只想包含一种执行方式，只需修改导入。已发布的 0.1.0-rc.27 包只有 `./web/bottom-sheet`（[#681](https://github.com/rafaelaugustos/jolt/issues/681)）。
+- [0.1.0 · esbuild · gzip (1 kB = 1,000 B)](https://github.com/rafaelaugustos/jolt/tree/main/benchmarks/size/fixtures)
 
 ## 轮播 {#carousel}
 

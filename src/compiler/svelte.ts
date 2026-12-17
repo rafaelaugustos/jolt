@@ -81,11 +81,21 @@ export async function compileSvelteMotion(
       if (!imported) continue
       const kind = directives[imported]!
       const { expression } = attribute
-      if (!expression && kind !== 'press') continue
+      if (!expression && kind !== 'press') {
+        motion.fallback(attribute.start, 'use:' + attribute.name, 'Missing action value.')
+        continue
+      }
       const literal = expression
         ? parseLiteral(source.slice(expression.start, expression.end).trim())
         : { value: undefined }
-      if (!literal) continue
+      if (!literal) {
+        motion.fallback(
+          attribute.start,
+          'use:' + attribute.name,
+          'The value is only known at runtime.',
+        )
+        continue
+      }
       declarations.push({
         kind,
         value: literal,

@@ -70,6 +70,7 @@ try {
   for (const prefix of [
     'platforms/ios/',
     'platforms/android/java/',
+    'src/index.ts',
     'dist/index.js',
     'dist/vue/index.js',
     'dist/react/index.js',
@@ -83,6 +84,17 @@ try {
       packed.files.some((file) => file.path.startsWith(prefix)),
       `Missing packed payload: ${prefix}`,
     )
+  const paths = new Set(packed.files.map(({ path }) => path))
+  assert(packed.size < 1_700_000, 'Jolt tarball must stay below 1.7 MB')
+  for (const path of paths)
+    assert(
+      !/^(?:src\/(?:web|compiler)\/)|\.(?:map|mp4)$/i.test(path),
+      `Unexpected payload: ${path}`,
+    )
+  for (const entry of Object.values(json(join(root, 'package.json')).exports))
+    if (entry.types)
+      assert(paths.has(entry.types.slice(2)), `Missing declaration: ${entry.types}`)
+  passed(`Tarball ${packed.size} bytes including public declarations and native sources`)
   report.artifact = {
     filename: packed.filename,
     integrity: packed.integrity,

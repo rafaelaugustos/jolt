@@ -51,7 +51,7 @@ motion.dispose()
 
 ## 核心与功能入口 {#feature-entries}
 
-`createWebRuntime()` 返回核心：`animate`、`set`、`stop`、`scope`、`configure`、`definePreset`、`release`、`dispose`、`refresh`、`observeGeometry`、`reducedMotion` 和 `onReducedMotion`。同一入口还导出 `sequence(motion, steps)`。核心把每次调用转换为可移植的运动描述，并用 WAAPI 和 `linear()` 缓动播放，没有帧循环。一次 `animate()` 调用打包后为 10.1 KB gzip，完整引擎为 30.8 KB，而运行时包含全部功能时为 134 KB。其他功能都是各自入口中的函数（见 [API 参考](./api#entries)），第一个参数是运行时或作用域。每个函数也位于独立的模块中，因此在代码分割的应用里，只调用 `scrollLinked` 的页面不会加载 `drag` 或其他手势函数，即使另一个页面用到了它们。作用域仍然拥有它创建的资源。
+`createWebRuntime()` 返回核心：`animate`、`set`、`stop`、`scope`、`configure`、`definePreset`、`release`、`dispose`、`refresh`、`observeGeometry`、`reducedMotion` 和 `onReducedMotion`。同一入口还导出 `sequence(motion, steps)`。核心把每次调用转换为可移植的运动描述，并用 WAAPI 和 `linear()` 缓动播放，没有帧循环。一次 `animate()` 调用打包后为 10.8 KiB gzip，完整引擎为 30.8 KiB，而运行时包含全部功能时为 134 KiB。其他功能都是各自入口中的函数（见 [API 参考](./api#entries)），第一个参数是运行时或作用域。每个函数也位于独立的模块中，因此在代码分割的应用里，只调用 `scrollLinked` 的页面不会加载 `drag` 或其他手势函数，即使另一个页面用到了它们。作用域仍然拥有它创建的资源。
 
 ```ts
 import { createWebRuntime } from '@rafaelaugusto/jolt/web'
@@ -67,22 +67,22 @@ motion.scope((scope) => {
 })
 ```
 
-按压反馈、运动值、绑定和滚动联动也在核心上运行：`press`、`motionValue`、`springValue`、`bind`、`scrollValue`、`scrollLinked` 以及对运动值调用 `animate()` 都不会引入完整引擎。绑定通过同一个播放器写入；浏览器支持 CSS 滚动时间线时，滚动联动绑定会在其上播放。`benchmarks/size/fixtures` 中的体积 fixture 用 `npm run size:check` 测量每种用法，单位为 KB gzip。此前，按压、数值和滚动都会引入完整引擎：
+按压反馈、运动值、绑定和滚动联动也在核心上运行：`press`、`motionValue`、`springValue`、`bind`、`scrollValue`、`scrollLinked` 以及对运动值调用 `animate()` 都不会引入完整引擎。绑定通过同一个播放器写入；浏览器支持 CSS 滚动时间线时，滚动联动绑定会在其上播放。`benchmarks/size/fixtures` 中的示例以 KiB 为单位比较 gzip 压缩后的生产 JavaScript，包含运行时。使用 `npm run size:check` 测量本地版本。
 
-| 用法                                             | Fixture                |    现在 |    之前 |
-| ------------------------------------------------ | ---------------------- | ------: | ------: |
-| 一次 `animate()` 调用                            | `web-animate`          | 10.1 KB |  9.9 KB |
-| `press(motion, button, { scale: 0.96 })`         | `web-press`            | 13.3 KB | 40.3 KB |
-| `motionValue`、`springValue` 和 `bind`           | `web-values`           | 20.4 KB | 43.1 KB |
-| 一个 `scrollLinked` 进度条                       | `web-scroll`           | 18.8 KB | 45.6 KB |
-| 代码分割页面中的一个 `scrollLinked` 进度条       | `scroll-linked` chunk  | 25.0 KB | 47.1 KB |
-| 通过 `usePress`/`useMotion` 使用按压、数值和滚动 | `web-react-features`   | 28.4 KB | 50.3 KB |
-| 通过 `useWebMotion().use()` 使用相同功能         | `web-vue-features`     | 28.9 KB | 50.9 KB |
-| 通过 Svelte action 使用相同功能                  | `web-svelte-features`  | 28.3 KB | 50.2 KB |
-| 通过 Solid 指令使用相同功能                      | `web-solid-features`   | 28.4 KB | 50.3 KB |
-| 通过 `joltPress` 和 `joltMotion` 使用相同功能    | `web-angular-features` | 30.6 KB | 51.5 KB |
+| 用法                                             | Fixture                |    0.1.0 |    RC.30 |
+| ------------------------------------------------ | ---------------------- | -------: | -------: |
+| 一次 `animate()` 调用                            | `web-animate`          | 10.8 KiB | 10.1 KiB |
+| `press(motion, button, { scale: 0.96 })`         | `web-press`            | 13.8 KiB | 13.3 KiB |
+| `motionValue`、`springValue` 和 `bind`           | `web-values`           | 20.6 KiB | 20.4 KiB |
+| 一个 `scrollLinked` 进度条                       | `web-scroll`           | 19.5 KiB | 18.8 KiB |
+| 代码分割页面中的一个 `scrollLinked` 进度条       | `scroll-linked` chunk  | 25.6 KiB | 25.0 KiB |
+| 通过 `usePress`/`useMotion` 使用按压、数值和滚动 | `web-react-features`   | 29.0 KiB | 28.5 KiB |
+| 通过 `useWebMotion().use()` 使用相同功能         | `web-vue-features`     | 29.5 KiB | 28.9 KiB |
+| 通过 Svelte action 使用相同功能                  | `web-svelte-features`  | 28.9 KiB | 28.4 KiB |
+| 通过 Solid 指令使用相同功能                      | `web-solid-features`   | 29.0 KiB | 28.5 KiB |
+| 通过 `joltPress` 和 `joltMotion` 使用相同功能    | `web-angular-features` | 31.2 KiB | 30.7 KiB |
 
-核心本身增加了约 0.2 KB，用于把按压反馈作为私有图层播放，并写入绑定的数值。
+单个动态动画比 RC.30 多用 643 个 gzip 字节。核心现在会监听元素移除，清理时保留外部内联样式，并在加载引擎时保留部分取消状态。符合条件的静态调用可使用[编译器](./compile)。
 
 ### 完整引擎 {#full-engine}
 
@@ -113,7 +113,7 @@ motion.animate(card, { scale: 0.96 }, { layer: 'press', duration: 120 })
 
 `progress` 覆盖整个有限时间线，包括延迟和重复。暂停时 seek 到 `1` 仍保持暂停，也能向后 seek；恢复播放后才完成。`stop()` 保留当前采样值并使 `finished` 返回 `false`。自然完成保留终值并返回 `true`；局部替换使旧调用在其剩余通道结束后返回 `false`。终止的 handle 不会重新启动。完成时会移除效果和源时钟；终值保留到 `release()` 恢复原始内联样式。释放时保留外部修改过的内联样式。
 
-移出的 target 会自动释放，包括 shadow root 内部的元素：引擎会立即处理，核心在下一次定时器或调用时处理。框架 adapter 仍应在生命周期结束时释放表面。`dispose()` 还会移除 observer、偏好监听器和待执行帧。在引擎上，document 时间线未解析时保留姿态直到激活，`ready` 在激活或释放时完成；在核心上，`ready` 已经完成。正常的有限播放没有库自身的逐帧循环，也不逐帧通过 JavaScript 写入样式。
+核心和引擎都会监听 DOM 移除，包括 shadow root 内的目标。移除的元素无需等到下一次调用就会释放。框架 adapter 仍应在生命周期结束时释放表面。`dispose()` 还会移除 observer、偏好监听器和待执行帧。在引擎上，document 时间线未解析时保留姿态直到激活，`ready` 在激活或释放时完成；在核心上，`ready` 已经完成。正常的有限播放没有库自身的逐帧循环，也不逐帧通过 JavaScript 写入样式。
 
 ## 时间与减少动态效果 {#timing-and-reduced-motion}
 

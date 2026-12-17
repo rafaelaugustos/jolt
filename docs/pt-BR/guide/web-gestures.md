@@ -61,7 +61,7 @@ O elemento recebe os eventos de ponteiro. Vincule o valor para deslocá-lo em pi
 
 ## Composição de contatos {#contacts}
 
-No núcleo Web, importe apenas `gestures` de `@rafaelaugusto/jolt/web/gestures`. O controlador mantém os contatos e as relações quando uma folha ou um arrasto instala o motor. Mantenha fixa a área de entrada e mova o filho centralizado. Ofereça zoom por botões ou teclado.
+No núcleo Web, importe apenas `gestures` de `@rafaelaugusto/jolt/web/gestures`. O controlador mantém os contatos e as relações quando um recurso como o arrasto ativa o motor completo. Mantenha fixa a área de entrada e mova o filho centralizado. Ofereça zoom por botões ou teclado.
 
 Pan, pinch e rotação reconhecem juntos. Adicionar ou remover um contato refaz a referência sem saltar o centroide. Os valores podem ser observados sem renders do framework; `settleTo`, `jumpTo`, `updateBounds`, pause/play/cancel/dispose controlam a interação. Pan aceita eixo, threshold, failOffset e limites, inclusive uma função da posição atual. O toque simples espera quando existe toque duplo. O ponto focal usa coordenadas CSS da viewport. Só há frames enquanto existe input ou movimento ativo.
 

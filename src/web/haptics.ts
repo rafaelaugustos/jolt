@@ -1,4 +1,4 @@
-import { resolveHaptic, type HapticOptions, type HapticStyle } from '../core/haptic.js'
+import type { HapticOptions, HapticStyle } from '../core/haptic.js'
 import { playbackSource, type PlaybackAnimation } from '../core/playback.js'
 import type { Track } from '../core/track.js'
 import type { EffectHost } from './effect.js'
@@ -15,8 +15,8 @@ export function requestHaptic(
   style: HapticStyle,
   host: Pick<HapticHost, 'document' | 'reduced'>,
 ): WebHapticResult {
-  if (!resolveHaptic(style))
-    throw new TypeError('A haptic request needs an impact style.')
+  if (!['light', 'medium', 'heavy'].includes(style))
+    throw new TypeError('Haptic style must be light, medium or heavy.')
   const view = host.document.defaultView!,
     navigator = view.navigator
   const backend = typeof navigator.vibrate === 'function' ? 'vibration' : 'none'

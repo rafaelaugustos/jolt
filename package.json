@@ -1,6 +1,6 @@
 {
   "name": "@rafaelaugusto/jolt",
-  "version": "0.1.0-rc.30",
+  "version": "0.1.0",
   "description": "Motion for NativeScript and the Web: presets, springs, keyframes and stagger.",
   "keywords": [
     "nativescript",
@@ -332,6 +332,8 @@
   "files": [
     "dist",
     "src",
+    "!src/web/**",
+    "!src/compiler/**",
     "platforms/ios",
     "platforms/android/java",
     "platforms/android/res",
@@ -351,6 +353,7 @@
     "web:proof:test": "playwright test -c benchmarks/web-composition/playwright.config.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
+    "stability:check": "node benchmarks/stability/lifetime.mjs",
     "size:check": "node scripts/loader-vectors.mjs --check && node scripts/check-size.mjs",
     "size:update": "node scripts/check-size.mjs --update",
     "size:references": "node scripts/check-size.mjs --references",
