@@ -28,6 +28,8 @@ NativeScript 与 Web 共享 createPreset(name, parameters)；Apple 的 JoltPrese
 
 `fadeIn`, `fadeInUp`, `fadeInDown`, `fadeInLeft`, `fadeInRight`, `zoomIn`, `popIn`, `flipInX`, `flipInY`, `fadeOut`, `fadeOutUp`, `fadeOutDown`, `fadeOutLeft`, `fadeOutRight`, `zoomOut`.
 
+`popOut` 和强调预设将在 0.1.0 之后的版本中加入 SwiftUI；参见[松手、物理与手势](./swiftui-dynamics#attention)。
+
 <Clip name="swiftui-ios" caption="iPhone 17 Pro / iOS 27.0 模拟器上的独立 SwiftUI 应用，使用真实 XCTest 触摸：目标变更、身份、重新挂载、无障碍、后台及导航。英文界面，模拟器证据。" />
 
 <Clip name="swiftui-macos" caption="本机独立 SwiftUI macOS 应用，使用真实 XCTest 鼠标点击：目标、按压、身份替换、重新挂载、减少动态效果和共享 preset。仅录制 demo 窗口，不是性能基准。" />
@@ -59,3 +61,5 @@ struct Status: View {
 [SwiftUI · Keyframes / gestures / characters](./swiftui-characters)
 
 [SwiftUI · 文字入场与滚动数字](./swiftui-text)
+
+[SwiftUI · 松手、物理与手势](./swiftui-dynamics)

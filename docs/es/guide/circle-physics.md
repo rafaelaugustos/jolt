@@ -2,6 +2,8 @@
 
 Deje que un puñado de vistas choquen entre sí, reboten en su contenedor y sigan un dedo. `physicsWorld()` es una entrada opcional disponible desde **0.1.0-rc.1**. Reconstruya la aplicación nativa después de la actualización.
 
+En SwiftUI, usa [`JoltPhysicsWorld`](./swiftui-dynamics#physics).
+
 <Clip name="circle-physics-ios" caption="Simulador iOS: Bump Club con arrastre/liberación nativa real, colisiones circulares y de pared, impulsos, pausa/reanudación y reducción de movimiento. UI en inglés, velocidad original." />
 <Clip name="circle-physics-android" caption="Emulador Android: la misma interacción nativa, usando toques reales de ADB. UI en inglés, velocidad original; Las grabaciones del simulador/emulador no son medidas de rendimiento del dispositivo físico." />
 

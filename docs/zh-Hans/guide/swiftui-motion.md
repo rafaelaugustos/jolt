@@ -26,7 +26,7 @@ struct Card: View {
 
 JoltMotionValue 在主 actor 上发布采样值、目标、速度和状态。animate 从当前采样位置及弹簧速度接替；set 跳转并取消。无效目标保留原动画。pause/play 与 suspend/resume 独立；cancel 冻结，dispose 禁止重用。joltBind 支持点单位 x/y、无单位 scale/scaleX/scaleY、角度 rotate/rotateX/rotateY 和 0–1 opacity。同一属性只有一个所有者，不要叠加隐式插值。系统减少动态效果会立即到达目标；应用策略也应传入 reducedMotion。没有独立 RenderThread，也不承诺抵抗 JavaScript 阻塞。
 
-JoltPresence 在退出中保留身份，禁用点击与辅助功能，并在重新进入时取消过期删除。joltPreset 的 active 仅选择端点。JoltPressStyle 保留原生 Button 的键盘、禁用和辅助功能语义。joltPointerFollow 输出局部 −1…1 坐标；放在未变换的区域上，动画作用于子视图。离开、后台和减少动态效果会居中；纯触摸设备保持居中。JoltDragModel 限制直接拖动和吸附目标，弹簧收敛时可能暂时越界。再次拖动从采样位置开始。辅助功能调整动作在吸附点间移动；暂停、挂起和销毁取消手势。
+JoltPresence 在退出中保留身份，禁用点击与辅助功能，并在重新进入时取消过期删除。joltPreset 的 active 仅选择端点。JoltPressStyle 保留原生 Button 的键盘、禁用和辅助功能语义。joltPointerFollow 输出局部 −1…1 坐标；放在未变换的区域上，动画作用于子视图。离开、后台和减少动态效果会居中；纯触摸设备保持居中。JoltDragModel 限制直接拖动和吸附目标，弹簧收敛时可能暂时越界。0.1.0 之后的版本加入[考虑速度的吸附、弹性边缘和轴锁定](./swiftui-dynamics#drag)，并且不再越过硬性边界。再次拖动从采样位置开始。辅助功能调整动作在吸附点间移动；暂停、挂起和销毁取消手势。
 
 自 0.1.0-rc.14 起：与 NativeScript 和 Web 一致，joltPointerFollow 对禁用的视图以及本地边界外的位置也会报告居中的非活动采样；此前它会把这些位置限制到边缘并保持活动。该修饰符没有 `available` 标志，也不区分配件断开与悬停结束。
 

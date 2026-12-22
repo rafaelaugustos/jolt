@@ -2,6 +2,8 @@
 
 Dale a una carta una posición de aterrizaje fija y déjala caer y rebotar. `{ type: 'gravity' }` está disponible desde **0.1.0-rc.1** a través de la API `animate()` existente.
 
+En SwiftUI, usa [`.gravity`](./swiftui-dynamics#gravity).
+
 <Clip name="gravity-ios" caption="Simulador iOS: la vista previa nativa real, con toques reales para soltar, lanzar, pausar/reanudar, regresar, cambiar la restitución y reducir el movimiento. interfaz de usuario en inglés; velocidad original." />
 <Clip name="gravity-android" caption="Emulador Android: el mismo movimiento balístico y controles, renderizados por vistas nativas y ejercitados con toques ADB. interfaz de usuario en inglés; velocidad original. Estas grabaciones no son mediciones de rendimiento de dispositivos físicos." />
 

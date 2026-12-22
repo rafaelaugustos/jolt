@@ -6,6 +6,8 @@ animate(card, 'shake', { delay: 200 })
 animate(spinner, 'spin', { repeat: Infinity })
 ```
 
+On SwiftUI, see [popOut and attention presets](./swiftui-dynamics#attention).
+
 <Clip name="presets" caption="fadeInUp, popIn and shake from the playground." />
 
 |           |                                                                                                          |

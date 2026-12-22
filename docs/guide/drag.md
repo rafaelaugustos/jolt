@@ -4,6 +4,8 @@ Available in RC.12: [interaction and depth](./interaction-depth) adds portable d
 
 `drag()` follows a single finger, constrains translation and carries release velocity into a native animation. Added in beta.8.
 
+On SwiftUI, use [`JoltDragModel`](./swiftui-dynamics#drag).
+
 <Clip name="drag-ios" caption="Real drags with bounded release, rubberband and three panel snap points in the iOS simulator." />
 
 ```ts

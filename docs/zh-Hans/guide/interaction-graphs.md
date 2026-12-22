@@ -236,15 +236,15 @@ struct Track: View {
 }
 ```
 
-`JoltInteractionGraph` 在 Swift 中编译文档，并在共享的 `JoltClock` 上用 iOS 插件的 C 执行器步进打包后的程序，支持 iOS 17+ 和 macOS 14+。对每个槽位的视图应用 `joltInteraction(_:slot:)`：它的绑定成为该视图的变换和不透明度，以该槽位为目标的 `pan` 或 `press` 从它接收触摸。与 Web 相同，平移沿轴移动 8 点后激活，在交叉轴上超过 12 点则失败；松手速度取自 SwiftUI 的拖动速度。槽位消失、被禁用或离开活动窗口时会取消其接触。图遵循“减弱动态效果”、`joltReducedMotion` 和时钟的时间缩放。`update(parameters:)`、`cancel()`、`pause()`、`play()`、`suspend()`、`resume()`、`dispose()`、`frames` 和 `events` 的行为与其他平台一致，`on:` 中传入的处理函数是唯一调用应用代码的地方。
+`JoltInteractionGraph` 在 Swift 中编译文档，并在共享的 `JoltClock` 上用 iOS 插件的 C 执行器步进打包后的程序，支持 iOS 17+ 和 macOS 14+。对每个槽位的视图应用 `joltInteraction(_:slot:)`：它的绑定成为该视图的变换和不透明度，以该槽位为目标的 `pan`、`press`、`pinch` 或 `rotate` 从它接收触摸。与 Web 相同，平移沿轴移动 8 点后激活，在交叉轴上超过 12 点则失败；松手速度取自 SwiftUI 的拖动速度。槽位消失、被禁用或离开活动窗口时会取消其接触。图遵循“减弱动态效果”、`joltReducedMotion` 和时钟的时间缩放。`update(parameters:)`、`cancel()`、`pause()`、`play()`、`suspend()`、`resume()`、`dispose()`、`frames` 和 `events` 的行为与其他平台一致，`on:` 中传入的处理函数是唯一调用应用代码的地方。
 
-`JoltInteractionGraph` 只接入平移和长按输入；包含捏合或旋转输入、或从指针位置开始的拖动值的图会被拒绝，SwiftUI 中也尚未提供由应用设置的目标。松手和静止事件与其他事件一样通过 `on:` 传入。
+在 `JoltSwiftUI` 0.1.0 中，图只接入平移和按压输入。下一个版本将加入[捏合、旋转、从指针位置开始的值以及由应用设置的目标](./swiftui-dynamics#graphs)。`scroll` 输入会被拒绝。松手和静止事件与其他事件一样通过 `on:` 传入。
 
 Swift 编译器是 TypeScript 编译器的移植版本。`npm run swiftui:check` 保持由 TypeScript 编译器和执行器生成的测试夹具为最新，`swift test` 用它们比对编译后的程序、被拒绝的文档以及完整的执行器轨迹。
 
 <Clip name="swiftui-graphs-ios" caption="iPhone 17 Pro 模拟器（iOS 27.0）上的原生 SwiftUI，由 XCTest 触摸驱动：吸附并被甩到末端的拖动、长按、滑动删除的行，以及先上拉再下甩的面板。计数器最终为 383 个执行器帧和 3 个 Swift 事件。模拟器录屏，并非真机性能测量。" />
 
-在 macOS 上，如果启用的轴超过 80 毫秒没有移动，图手势会忽略松开时的速度。停住后松开会选择最近的吸附点。移动中松开仍保留速度投影。
+在 macOS 上，以及 0.1.0 之后版本的 iOS 上，如果启用的轴超过 80 毫秒没有移动，图手势会忽略松开时的速度。停住后松开会选择最近的吸附点。移动中松开仍保留速度投影。
 
 <Clip name="swiftui-graphs-mouse-release" :width="572" caption="macOS · XCTest 在 SwiftUI 演示中控制鼠标。停住后松开，卡片吸附到 230 pt。随后快速拖动到 460 pt。接着展示按压、滑动移除列表项和面板操作。仅录制演示窗口。" />
 

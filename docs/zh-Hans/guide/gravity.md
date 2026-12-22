@@ -2,6 +2,8 @@
 
 给一张卡片一个固定的着陆位置，让它下落并弹起。 `{ type: 'gravity' }` 自 **0.1.0-rc.1** 起可通过现有的 `animate()` API 使用。
 
+在 SwiftUI 中请使用 [`.gravity`](./swiftui-dynamics#gravity)。
+
 <Clip name="gravity-ios" caption="iOS 模拟器：真正的原生预览，通过实际的点击来进行放下、抛掷、暂停/恢复、返回、更改恢复和减少运动。英文界面；原来的速度。" />
 <Clip name="gravity-android" caption="Android 模拟器：相同的弹道运动和控制，由原生视图渲染并通过 ADB 点击进行练习。英文界面；原来的速度。这些记录不是真机性能测量。" />
 

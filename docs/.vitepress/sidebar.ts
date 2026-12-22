@@ -268,6 +268,15 @@ export function sidebar(
             ],
             'swiftui-geometry',
           ),
+          localized(
+            [
+              'Releases, physics and gestures',
+              'Solturas, física e gestos',
+              'Liberaciones, física y gestos',
+              '松手、物理与手势',
+            ],
+            'swiftui-dynamics',
+          ),
           localized(['Text', 'Texto', 'Texto', '文字'], 'swiftui-text'),
         ],
       ),

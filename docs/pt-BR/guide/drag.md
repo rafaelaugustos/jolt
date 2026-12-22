@@ -4,6 +4,8 @@ Disponível na RC.12: [interação e profundidade](./interaction-depth) acrescen
 
 `drag()` acompanha um dedo, limita a translação e usa a velocidade da soltura em uma animação nativa. Adicionado na beta.8.
 
+No SwiftUI, use [`JoltDragModel`](./swiftui-dynamics#drag).
+
 <Clip name="drag-ios" caption="Arrastos reais com soltura limitada, rubberband e três pontos de encaixe no simulador iOS." />
 
 ```ts

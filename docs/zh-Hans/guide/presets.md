@@ -6,6 +6,8 @@ animate(card, 'shake', { delay: 200 })
 animate(spinner, 'spin', { repeat: Infinity })
 ```
 
+在 SwiftUI 中请参见 [popOut 与强调预设](./swiftui-dynamics#attention)。
+
 <Clip name="presets" caption="fadeInUp、popIn 并从操场上摇晃。" />
 
 |      |                                                                                                          |
