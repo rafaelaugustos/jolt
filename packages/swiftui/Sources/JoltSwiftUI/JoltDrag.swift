@@ -59,10 +59,11 @@ public enum JoltDragAxis: Sendable { case x, y, both }
   public let axis: JoltDragAxis
   /// True lets the view pass its bounds with growing resistance and spring back.
   public let rubberband: Bool
+  // A `.shared` default after `at:` crashes Swift 6.1 in a property initializer.
   public init(
     at position: CGPoint = .zero, bounds: JoltDragBounds, snaps: [CGPoint] = [],
     transition: JoltTransition = .spring(.snappy), release: JoltDragRelease = .snap,
-    axis: JoltDragAxis = .both, rubberband: Bool = false, clock: JoltClock = .shared
+    axis: JoltDragAxis = .both, rubberband: Bool = false, clock: JoltClock? = nil
   ) throws {
     guard position.x.isFinite, position.y.isFinite, snaps.count <= 10_000,
       snaps.allSatisfy({ $0.x.isFinite && $0.y.isFinite && bounds.clamp($0) == $0 })
@@ -78,6 +79,7 @@ public enum JoltDragAxis: Sendable { case x, y, both }
     self.transition = transition
     let initial = bounds.clamp(position)
     self.position = initial
+    let clock = clock ?? .shared
     x = try JoltMotionValue(initial.x, clock: clock)
     y = try JoltMotionValue(initial.y, clock: clock)
     observations = [
