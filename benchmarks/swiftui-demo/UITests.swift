@@ -23,7 +23,7 @@ import XCTest
 #endif
 
 private extension XCTestCase {
-  @MainActor func lab(_ argument: String) -> XCUIApplication {
+  @MainActor func lab(_ argument: String, _ options: String...) -> XCUIApplication {
     continueAfterFailure = false
     #if os(iOS) && compiler(>=6.4) && targetEnvironment(simulator) && JOLT_CI_SIMULATOR
       if #available(iOS 27, *), self is SwiftUIAcceptance {
@@ -34,7 +34,7 @@ private extension XCTestCase {
     app.launchArguments = [
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-ApplePersistenceIgnoreState", "YES",
       argument,
-    ]
+    ] + options
     app.launch()
     #if os(macOS)
       if app.windows.count == 0 { app.typeKey("n", modifierFlags: .command) }
@@ -752,6 +752,210 @@ final class SwiftUIAcceptance: XCTestCase {
     let frames = Int(count) ?? 0
     XCTAssertGreaterThan(frames, 100, counter)
     cue("stop")
+  }
+  @MainActor private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
+    app.descendants(matching: .any)[id].firstMatch
+  }
+  @MainActor private func points(_ app: XCUIApplication, _ id: String) -> Double {
+    let text = label(app, id).components(separatedBy: " at ").last ?? ""
+    return Double(text.prefix { $0 == "-" || $0.isNumber }) ?? .nan
+  }
+  /// Drags by `offset` and rests before lifting, so no velocity is left.
+  @MainActor private func place(_ element: XCUIElement, by offset: CGVector, hold: Double = 0.1) {
+    let start = element.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
+    start.press(
+      forDuration: hold, thenDragTo: start.withOffset(offset), withVelocity: 200,
+      thenHoldForDuration: 0.6)
+  }
+  @MainActor private func flick(_ element: XCUIElement, by offset: CGVector) {
+    #if os(iOS)
+      let start = CGPoint(x: element.frame.midX, y: element.frame.midY)
+      XCTAssertNil(JoltFlick(start, .init(x: offset.dx, y: offset.dy)))
+    #else
+      let start = element.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
+      start.press(
+        forDuration: 0.05, thenDragTo: start.withOffset(offset), withVelocity: 1200,
+        thenHoldForDuration: 0)
+    #endif
+  }
+  @MainActor func testReleaseExpansion() {
+    let app = lab("--release-lab")
+    let card = element(app, "release-card")
+    XCTAssertTrue(card.waitForExistence(timeout: 10))
+    Thread.sleep(forTimeInterval: 0.6)
+    cue("start")
+    place(card, by: .init(dx: 100, dy: 0))
+    XCTAssertTrue(wait { self.points(app, "release-position") == 80 }, label(app, "release-position"))
+    Thread.sleep(forTimeInterval: 0.4)
+    flick(card, by: .init(dx: 60, dy: 0))
+    XCTAssertTrue(wait { self.points(app, "release-position") == 240 }, label(app, "release-position"))
+    Thread.sleep(forTimeInterval: 0.4)
+    place(card, by: .init(dx: 70, dy: 0))
+    XCTAssertTrue(wait { self.points(app, "release-position") == 240 }, "the elastic edge returns")
+    click(app.buttons["release-drop"])
+    Thread.sleep(forTimeInterval: 2.4)
+    click(app.buttons["release-drop"])
+    click(app.buttons["release-pop"])
+    Thread.sleep(forTimeInterval: 1.2)
+    click(app.buttons["release-pop"])
+    Thread.sleep(forTimeInterval: 0.8)
+    for (index, name) in ["shake", "bounce", "tada", "jelly", "spin"].enumerated() {
+      click(app.buttons["attention-" + name])
+      XCTAssertTrue(wait { self.label(app, "attention-status").contains("\(name) · \(index + 1)") })
+      Thread.sleep(forTimeInterval: 1)
+    }
+    cue("stop")
+  }
+  @MainActor func testPhysicsExpansion() {
+    let app = lab("--physics-lab")
+    let big = element(app, "body-b")
+    let snap = element(app, "body-snap")
+    XCTAssertTrue(big.waitForExistence(timeout: 10))
+    let board = element(app, "physics-board").frame
+    cue("start")
+    Thread.sleep(forTimeInterval: 2)
+    let floor = big.frame.midY
+    XCTAssertEqual(floor, board.maxY - 40, accuracy: 3, "the big circle lies on the floor")
+    flick(big, by: .init(dx: 40, dy: -180))
+    Thread.sleep(forTimeInterval: 2)
+    let start = snap.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
+    let corner = CGVector(dx: board.minX + 280 - snap.frame.midX, dy: board.minY + 150 - snap.frame.midY)
+    start.press(
+      forDuration: 0.05, thenDragTo: start.withOffset(corner), withVelocity: 500,
+      thenHoldForDuration: 0.4)
+    let settled = { (x: Double, y: Double) in
+      abs(snap.frame.midX - board.minX - x) < 3 && abs(snap.frame.midY - board.minY - y) < 3
+    }
+    XCTAssertTrue(wait { settled(296, 130) }, "\(snap.frame) in \(board)")
+    let pull = element(app, "body-pull").coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
+    pull.press(
+      forDuration: 0.05, thenDragTo: pull.withOffset(.init(dx: -60, dy: -220)), withVelocity: 400,
+      thenHoldForDuration: 0.5)
+    Thread.sleep(forTimeInterval: 1)
+    click(app.buttons["physics-kick"])
+    Thread.sleep(forTimeInterval: 1.5)
+    click(app.buttons["physics-pause"])
+    XCTAssertTrue(wait { self.label(app, "physics-status").contains("paused") })
+    let held = big.frame
+    Thread.sleep(forTimeInterval: 0.6)
+    XCTAssertEqual(big.frame, held)
+    click(app.buttons["physics-pause"])
+    click(app.buttons["physics-reset"])
+    Thread.sleep(forTimeInterval: 1.5)
+    cue("stop")
+    // The pendulum needs about 17 seconds to come to rest.
+    let asleep = { self.label(app, "physics-status").contains("sleeping") }
+    XCTAssertTrue(wait(asleep) || wait(asleep), "it sleeps at rest")
+  }
+  @MainActor func testGraphGesturesExpansion() {
+    let app = lab("--graph-gestures-lab")
+    let photo = element(app, "gesture-photo")
+    let divider = element(app, "gesture-divider")
+    XCTAssertTrue(photo.waitForExistence(timeout: 10))
+    let frame = photo.frame
+    Thread.sleep(forTimeInterval: 0.6)
+    cue("start")
+    #if os(iOS)
+      XCTAssertNil(JoltPinchTurn(.init(x: frame.midX, y: frame.midY), 45, 2, 70, 1.2))
+      XCTAssertTrue(
+        wait { self.label(app, "gesture-values").contains("Turn 90°") }, label(app, "gesture-values"))
+      XCTAssertFalse(label(app, "gesture-values").contains("Scale 1.00"))
+      Thread.sleep(forTimeInterval: 0.6)
+    #endif
+    place(photo, by: .init(dx: 60, dy: 40))
+    XCTAssertTrue(wait { !self.label(app, "gesture-values").contains("At 0, 0") })
+    Thread.sleep(forTimeInterval: 0.4)
+    click(app.buttons["gesture-reset"])
+    XCTAssertTrue(
+      wait { self.label(app, "gesture-values").contains("Scale 1.00 · Turn 0° · At 0, 0") },
+      label(app, "gesture-values"))
+    let at = { (x: Double) in
+      divider.coordinate(withNormalizedOffset: .init(dx: 0, dy: 0.5)).withOffset(.init(dx: x, dy: 0))
+    }
+    at(80).press(forDuration: 0.5)
+    XCTAssertTrue(
+      wait { abs(self.points(app, "gesture-split") - 80) <= 1 },
+      "\(label(app, "gesture-split")) in \(divider.frame)")
+    at(250).press(
+      forDuration: 0.2, thenDragTo: at(120), withVelocity: 200, thenHoldForDuration: 0.4)
+    XCTAssertTrue(wait { abs(self.points(app, "gesture-split") - 120) <= 1 }, label(app, "gesture-split"))
+    Thread.sleep(forTimeInterval: 0.3)
+    click(app.buttons["gesture-center"])
+    XCTAssertTrue(wait { self.points(app, "gesture-split") == 160 }, label(app, "gesture-split"))
+    Thread.sleep(forTimeInterval: 0.5)
+    cue("stop")
+  }
+  @MainActor func testReorderExpansion() {
+    let app = lab("--reorder-lab")
+    let cove = element(app, "jolt-reorder-item-Cove")
+    XCTAssertTrue(cove.waitForExistence(timeout: 10))
+    Thread.sleep(forTimeInterval: 0.6)
+    cue("start")
+    place(cove, by: .init(dx: 230, dy: 0), hold: 0.6)
+    XCTAssertTrue(
+      wait { self.label(app, "strip-order").hasPrefix("Ridge Delta Cove Mesa") },
+      label(app, "strip-order"))
+    Thread.sleep(forTimeInterval: 0.5)
+    let ridge = element(app, "jolt-reorder-item-Ridge")
+      .coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
+    ridge.press(
+      forDuration: 0.6, thenDragTo: ridge.withOffset(.init(dx: 300, dy: 0)), withVelocity: 400,
+      thenHoldForDuration: 2.5)
+    XCTAssertTrue(
+      wait { self.label(app, "strip-order").contains("Atoll Ridge") }, label(app, "strip-order"))
+    let one = element(app, "jolt-reorder-item-1")
+    let five = element(app, "jolt-reorder-item-5").frame
+    place(one, by: .init(dx: five.midX - one.frame.midX, dy: five.midY - one.frame.midY), hold: 0.6)
+    XCTAssertTrue(
+      wait { self.label(app, "grid-order").hasPrefix("2 3 4 5 1 6") }, label(app, "grid-order"))
+    Thread.sleep(forTimeInterval: 0.5)
+    let two = element(app, "jolt-reorder-item-2")
+      .coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
+    two.press(
+      forDuration: 0.6, thenDragTo: two.withOffset(.init(dx: 0, dy: 300)), withVelocity: 400,
+      thenHoldForDuration: 1.5)
+    XCTAssertTrue(
+      wait { self.label(app, "grid-order").range(of: "1[0-9] 2( |$)", options: .regularExpression) != nil },
+      label(app, "grid-order"))
+    cue("stop")
+  }
+  @MainActor func testRightToLeftGestures() {
+    var app = lab("--release-lab", "--rtl")
+    let card = element(app, "release-card")
+    XCTAssertTrue(card.waitForExistence(timeout: 10))
+    let start = card.frame.midX
+    place(card, by: .init(dx: -100, dy: 0))
+    XCTAssertTrue(wait { abs(card.frame.midX - (start - 80)) < 2 }, "\(card.frame) from \(start)")
+    app = lab("--graph-gestures-lab", "--rtl")
+    let divider = element(app, "gesture-divider")
+    XCTAssertTrue(divider.waitForExistence(timeout: 10))
+    let line = element(app, "gesture-line")
+    let left = divider.frame.minX
+    divider.coordinate(withNormalizedOffset: .init(dx: 0, dy: 0.5)).withOffset(.init(dx: 80, dy: 0))
+      .press(forDuration: 0.5)
+    note("rtl-divider", ["\(line.frame) \(left) " + label(app, "gesture-split")])
+    app = lab("--reorder-lab", "--rtl")
+    let cove = element(app, "jolt-reorder-item-Cove")
+    XCTAssertTrue(cove.waitForExistence(timeout: 10))
+    place(cove, by: .init(dx: -230, dy: 0), hold: 0.6)
+    XCTAssertTrue(
+      wait { self.label(app, "strip-order").hasPrefix("Ridge Delta Cove Mesa") },
+      label(app, "strip-order"))
+    let one = element(app, "jolt-reorder-item-1")
+    let five = element(app, "jolt-reorder-item-5").frame
+    place(one, by: .init(dx: five.midX - one.frame.midX, dy: five.midY - one.frame.midY), hold: 0.6)
+    XCTAssertTrue(
+      wait { self.label(app, "grid-order").hasPrefix("2 3 4 5 1 6") }, label(app, "grid-order"))
+    app = lab("--physics-lab", "--rtl")
+    let big = element(app, "body-b")
+    XCTAssertTrue(big.waitForExistence(timeout: 10))
+    Thread.sleep(forTimeInterval: 2)
+    let x = big.frame.midX
+    big.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).press(
+      forDuration: 0.1,
+      thenDragTo: big.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
+        .withOffset(.init(dx: 60, dy: -150)), withVelocity: 300, thenHoldForDuration: 0.2)
+    XCTAssertGreaterThan(big.frame.midX, x + 20, "the body follows the finger")
   }
   @MainActor func testInteractionExpansion() {
     let app = lab("--interaction-lab")
