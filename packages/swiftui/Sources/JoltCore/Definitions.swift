@@ -93,6 +93,128 @@ enum Definitions {
         .init(.opacity, from: nil, to: 0, .tween(milliseconds: 200, curve: [0.42, 0, 1, 1])),
         .init(.scale, from: nil, to: 0.85, .tween(milliseconds: 200, curve: [0.42, 0, 1, 1])),
       ]
+    case .popOut:
+      [
+        .init(.opacity, from: nil, to: 0, .tween(milliseconds: 250, curve: [0.42, 0, 1, 1])),
+        .init(.scale, from: nil, to: 0.4, .segments(
+            milliseconds: 250,
+            stops: [
+              .init(unchecked: 0, 0, [0, 0, 0.58, 1]),
+              .init(unchecked: -0.13333333333333347, 0.3, [0.42, 0, 1, 1]),
+              .init(unchecked: 1, 1, [0, 0, 1, 1]),
+            ])),
+      ]
+    }
+  }
+  static func attention(_ attention: JoltAttention) -> Attention {
+    switch attention {
+    case .pulse:
+      .init(
+        milliseconds: 500,
+        channels: [
+          .init(
+            .scale, values: [1, 1.06, 1],
+            times: [0, 0.5, 1],
+            curves: [[0.42, 0, 0.58, 1]]),
+        ])
+    case .bounce:
+      .init(
+        milliseconds: 650,
+        channels: [
+          .init(
+            .y, values: [0, -18, 0, -8, 0],
+            times: [0, 0.3, 0.6, 0.8, 1],
+            curves: [[0, 0, 0.58, 1], [0.42, 0, 1, 1], [0, 0, 0.58, 1], [0.42, 0, 1, 1]]),
+        ])
+    case .shake:
+      .init(
+        milliseconds: 500,
+        channels: [
+          .init(
+            .x, values: [0, -10, 10, -8, 8, -4, 4, 0],
+            times: [0, 0.14285714285714285, 0.2857142857142857, 0.42857142857142855, 0.5714285714285714, 0.7142857142857143, 0.8571428571428571, 1],
+            curves: [[0.42, 0, 0.58, 1]]),
+        ])
+    case .wiggle:
+      .init(
+        milliseconds: 500,
+        channels: [
+          .init(
+            .rotate, values: [0, -8, 8, -5, 5, 0],
+            times: [0, 0.2, 0.4, 0.6, 0.8, 1],
+            curves: [[0.42, 0, 0.58, 1]]),
+        ])
+    case .heartbeat:
+      .init(
+        milliseconds: 1000,
+        channels: [
+          .init(
+            .scale, values: [1, 1.15, 1, 1.15, 1, 1],
+            times: [0, 0.14, 0.28, 0.42, 0.7, 1],
+            curves: [[0.42, 0, 0.58, 1]]),
+        ])
+    case .jelly:
+      .init(
+        milliseconds: 800,
+        channels: [
+          .init(
+            .scaleX, values: [1, 1.25, 0.75, 1.15, 0.95, 1.05, 1],
+            times: [0, 0.3, 0.4, 0.5, 0.65, 0.75, 1],
+            curves: [[0.42, 0, 0.58, 1]]),
+          .init(
+            .scaleY, values: [1, 0.75, 1.25, 0.85, 1.05, 0.95, 1],
+            times: [0, 0.3, 0.4, 0.5, 0.65, 0.75, 1],
+            curves: [[0.42, 0, 0.58, 1]]),
+        ])
+    case .flash:
+      .init(
+        milliseconds: 800,
+        channels: [
+          .init(
+            .opacity, values: [1, 0, 1, 0, 1],
+            times: [0, 0.25, 0.5, 0.75, 1],
+            curves: [[0.42, 0, 0.58, 1]]),
+        ])
+    case .tada:
+      .init(
+        milliseconds: 1000,
+        channels: [
+          .init(
+            .scale, values: [1, 0.9, 0.9, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1],
+            times: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
+            curves: [[0.42, 0, 0.58, 1]]),
+          .init(
+            .rotate, values: [0, -3, -3, 3, -3, 3, -3, 3, -3, 3, 0],
+            times: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
+            curves: [[0.42, 0, 0.58, 1]]),
+        ])
+    case .spin:
+      .init(
+        milliseconds: 1000,
+        channels: [
+          .init(
+            .rotate, values: [0, 360],
+            times: [0, 1],
+            curves: [[0, 0, 1, 1]]),
+        ])
+    }
+  }
+  struct Attention: Sendable {
+    let milliseconds: Double
+    let channels: [AttentionChannel]
+  }
+  /// Keyframes around the resting pose. One curve eases every segment; otherwise one per segment.
+  struct AttentionChannel: Sendable {
+    enum Property: Sendable { case x, y, scale, scaleX, scaleY, rotate, opacity }
+    let property: Property
+    let values: [Double]
+    let times: [Double]
+    let curves: [[Double]]
+    init(_ property: Property, values: [Double], times: [Double], curves: [[Double]]) {
+      self.property = property
+      self.values = values
+      self.times = times
+      self.curves = curves
     }
   }
   struct Channel: Sendable {

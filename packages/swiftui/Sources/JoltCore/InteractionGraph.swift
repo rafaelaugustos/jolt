@@ -105,21 +105,6 @@ public struct JoltCompiledInteraction: Sendable, Equatable {
   }
 }
 
-extension JoltCompiledInteraction {
-  /// Throws when the graph needs input an adapter that runs only pan and press does not feed:
-  /// pinch and rotate inputs, or a drag value that starts at the pointer.
-  public func requirePanAndPress(_ adapter: String) throws {
-    if let input = inputs.first(where: { $0.kind == .pinch || $0.kind == .rotate }) {
-      throw JoltInteractionError.unsupported(
-        "\(adapter) runs pan and press inputs; \"\(input.name)\" is a \(input.kind.rawValue).")
-    }
-    if drags.keys.contains(where: { packed[initials[$0]! - 1] == 1 }) {
-      throw JoltInteractionError.unsupported(
-        "\(adapter) does not run drag values that start at the pointer.")
-    }
-  }
-}
-
 /// What an adapter needs to know about a drag value to move it or describe it.
 public struct JoltGraphDrag: Sendable, Equatable {
   public let input: Int
