@@ -333,12 +333,14 @@ extension JoltInteractionGraph {
   /// A point of the slot's frame in the slot's own points, undoing its movement, scale and turn.
   func point(_ slot: String, _ location: CGPoint, size: CGSize) -> CGPoint {
     let c = presentation(slot).channels.storage
-    let angle = -c[4] * .pi / 180
-    let x = location.x - size.width / 2 - c[0], y = location.y - size.height / 2 - c[1]
-    let turnedX = x * cos(angle) - y * sin(angle), turnedY = x * sin(angle) + y * cos(angle)
+    let width = Double(size.width), height = Double(size.height)
+    let angle: Double = -c[4] * Double.pi / 180
+    let cosine: Double = cos(angle), sine: Double = sin(angle)
+    let x: Double = Double(location.x) - width / 2 - c[0]
+    let y: Double = Double(location.y) - height / 2 - c[1]
     return .init(
-      x: turnedX / (c[2] == 0 ? 1 : c[2]) + size.width / 2,
-      y: turnedY / (c[3] == 0 ? 1 : c[3]) + size.height / 2)
+      x: (x * cosine - y * sine) / (c[2] == 0 ? 1 : c[2]) + width / 2,
+      y: (x * sine + y * cosine) / (c[3] == 0 ? 1 : c[3]) + height / 2)
   }
 }
 
