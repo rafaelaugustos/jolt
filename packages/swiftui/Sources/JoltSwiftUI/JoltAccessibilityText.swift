@@ -20,22 +20,28 @@ public struct JoltSheetAccessibility {
   }
 }
 
-/// Spoken text of `JoltReorderList`. `handle` receives the row key; `position` receives the
-/// one-based position and the row count.
+/// Spoken text of `JoltReorderList` and `JoltReorderCollection`. `handle` receives the row key;
+/// `position` receives the one-based position and the row count. Horizontal lists and grids use
+/// `moveBack` and `moveForward`.
 public struct JoltReorderAccessibility {
   public var handle: @MainActor (String) -> String
   public var position: @MainActor (Int, Int) -> String
   public var moveUp: String
   public var moveDown: String
+  public var moveBack: String
+  public var moveForward: String
   public init(
     handle: @escaping @MainActor (String) -> String = { "Move \($0)" },
     position: @escaping @MainActor (Int, Int) -> String = { "Position \($0) of \($1)" },
-    moveUp: String = "Move up", moveDown: String = "Move down"
+    moveUp: String = "Move up", moveDown: String = "Move down",
+    moveBack: String = "Move back", moveForward: String = "Move forward"
   ) {
     self.handle = handle
     self.position = position
     self.moveUp = moveUp
     self.moveDown = moveDown
+    self.moveBack = moveBack
+    self.moveForward = moveForward
   }
 }
 
