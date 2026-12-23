@@ -1,6 +1,6 @@
 # Gravação de movimento
 
-**No código-fonte, ainda não publicado (Beta).** Faça um movimento uma vez, com um arrasto, uma mola ou uma animação que outra ferramenta roda, e guarde-o como um documento de movimento. Você pode editar esse documento, tocá-lo com `animate()` e amostrá-lo com [`createScene()`](./sampled-scenes). Web, NativeScript, Node e SwiftUI usam o mesmo gravador e escrevem o mesmo JSON.
+**Desde a 0.1.3 (Beta).** Faça um movimento uma vez, com um arrasto, uma mola ou uma animação que outra ferramenta roda, e guarde-o como um documento de movimento. Você pode editar esse documento, tocá-lo com `animate()` e amostrá-lo com [`createScene()`](./sampled-scenes). Web, NativeScript, Node e SwiftUI usam o mesmo gravador e escrevem o mesmo JSON.
 
 ```ts
 import { createRecorder } from '@rafaelaugusto/jolt/scene/record'

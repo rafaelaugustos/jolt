@@ -1,6 +1,6 @@
 # Cenas dirigidas
 
-**No código-fonte, ainda não publicado (Beta).** `stageScene()` dirige uma [cena amostrada](./sampled-scenes) com quatro coisas escritas como dados: partes que seguem outras partes, regras de espaço, uma câmera e valores guiados pelo som. O resultado continua sendo uma função do tempo. Qualquer instante, em qualquer ordem, dá o mesmo frame, então uma cena dirigida exporta, navega pelo tempo e toca de trás para frente como a cena por baixo dela. Web, NativeScript, Node e workers usam uma única entrada, e o SwiftUI lê o mesmo JSON como `JoltSceneStaging`.
+**Desde a 0.1.3 (Beta).** `stageScene()` dirige uma [cena amostrada](./sampled-scenes) com quatro coisas escritas como dados: partes que seguem outras partes, regras de espaço, uma câmera e valores guiados pelo som. O resultado continua sendo uma função do tempo. Qualquer instante, em qualquer ordem, dá o mesmo frame, então uma cena dirigida exporta, navega pelo tempo e toca de trás para frente como a cena por baixo dela. Web, NativeScript, Node e workers usam uma única entrada, e o SwiftUI lê o mesmo JSON como `JoltSceneStaging`.
 
 Esta câmera move camadas planas. Ela não tem relação com a [câmera do SceneKit](./scene-camera), que move uma câmera 3D de verdade no iOS.
 

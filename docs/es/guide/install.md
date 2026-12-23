@@ -1,9 +1,9 @@
 # Instalación {#install}
 
-**Jolt 0.1.2 es estable para Web y NativeScript.** npm usa `latest` por defecto. La etiqueta `next` se reserva para versiones preliminares. Para fijar esta versión en `package.json`, ejecuta
+**Jolt 0.1.3 es estable para Web y NativeScript.** npm usa `latest` por defecto. La etiqueta `next` se reserva para versiones preliminares. Para fijar esta versión en `package.json`, ejecuta
 
 ```sh
-npm install --save-exact @rafaelaugusto/jolt@0.1.2
+npm install --save-exact @rafaelaugusto/jolt@0.1.3
 ```
 
 Si usas RC.30, conserva los imports. Consulta [los cambios](./release-history#stable-010) y los [límites por plataforma](./not-there-yet#current-limits).
@@ -38,12 +38,12 @@ Para vistas nativas, importa `@rafaelaugusto/jolt` con `@nativescript/core` 8.9 
 Si usas [adaptadores de propiedades nativas externas](./native-properties), instala ambos paquetes en la misma versión antes de recompilar.
 
 ```sh
-npm install --save-exact @rafaelaugusto/jolt@0.1.2 @rafaelaugusto/jolt-native@0.1.2
+npm install --save-exact @rafaelaugusto/jolt@0.1.3 @rafaelaugusto/jolt-native@0.1.3
 ```
 
 ## SwiftUI y NitroUI {#swiftui-nitroui}
 
-Para [SwiftUI (Beta)](./swiftui) independiente, selecciona `JoltSwiftUI` en la versión `0.1.2` en Swift Package Manager. [NitroUI (Beta)](./nitro) tiene su propia distribución y versión.
+Para [SwiftUI (Beta)](./swiftui) independiente, selecciona `JoltSwiftUI` en la versión `0.1.3` en Swift Package Manager. [NitroUI (Beta)](./nitro) tiene su propia distribución y versión.
 
 ## Puntos de entrada {#entries}
 

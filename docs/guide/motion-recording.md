@@ -1,6 +1,6 @@
 # Motion recording
 
-**In source, not published yet (Beta).** Perform a motion once, with a drag, a spring or an animation that another tool runs, and keep it as a motion document. You can edit that document, replay it with `animate()` and sample it with [`createScene()`](./sampled-scenes). Web, NativeScript, Node and SwiftUI share the recorder and write the same JSON.
+**Since 0.1.3 (Beta).** Perform a motion once, with a drag, a spring or an animation that another tool runs, and keep it as a motion document. You can edit that document, replay it with `animate()` and sample it with [`createScene()`](./sampled-scenes). Web, NativeScript, Node and SwiftUI share the recorder and write the same JSON.
 
 ```ts
 import { createRecorder } from '@rafaelaugusto/jolt/scene/record'

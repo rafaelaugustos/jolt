@@ -1,6 +1,6 @@
 # 动效录制
 
-**已在源码中，尚未发布（Beta）。** 把一个动作做一遍，可以是拖拽、弹簧，或者其他工具运行的动画，然后把它保存为动效文档。你可以编辑这份文档，用 `animate()` 重放，也可以用 [`createScene()`](./sampled-scenes) 采样。Web、NativeScript、Node 和 SwiftUI 共用录制器，写出同一份 JSON。
+**自 0.1.3 起（Beta）。** 把一个动作做一遍，可以是拖拽、弹簧，或者其他工具运行的动画，然后把它保存为动效文档。你可以编辑这份文档，用 `animate()` 重放，也可以用 [`createScene()`](./sampled-scenes) 采样。Web、NativeScript、Node 和 SwiftUI 共用录制器，写出同一份 JSON。
 
 ```ts
 import { createRecorder } from '@rafaelaugusto/jolt/scene/record'

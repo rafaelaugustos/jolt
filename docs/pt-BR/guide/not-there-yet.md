@@ -1,6 +1,6 @@
 # Status da versão e limites {#ainda-nao}
 
-Versão atual: 0.1.2. Ela [adiciona as cenas amostradas](./release-history#v0-1-2) para npm e SwiftUI e não muda nenhuma API existente.
+Versão atual: 0.1.3. Ela [adiciona a gravação de movimento e as cenas dirigidas](./release-history#v0-1-3) para npm e SwiftUI e não muda nenhuma API existente.
 
 ## 0.1.0 {#stable-010}
 
