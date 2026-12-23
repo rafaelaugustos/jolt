@@ -200,6 +200,7 @@ Development builds throw the full message below. Production builds drop the text
 | <span id="j460nwd">J460NWD</span> | Expected a NativeScript view, got …. |
 | <span id="j469e11">J469E11</span> | The interaction program has an unknown input. |
 | <span id="j46a2j3">J46A2J3</span> | Invalid drag axis. |
+| <span id="j46b3jx">J46B3JX</span> | Invalid capture time: …. |
 | <span id="j48fbd6">J48FBD6</span> | predict must be boolean. |
 | <span id="j48z2uo">J48Z2UO</span> | Snap needs nonempty x/y arrays. |
 | <span id="j49za7f">J49ZA7F</span> | The surface already has press feedback. |
@@ -251,6 +252,7 @@ Development builds throw the full message below. Production builds drop the text
 | <span id="j58zoye">J58ZOYE</span> | Expected direct dragging or a spring drag configuration. |
 | <span id="j59a0x7">J59A0X7</span> | Invalid gravity position, acceleration, restitution or velocity. |
 | <span id="j5ac78g">J5AC78G</span> | Scene value tracks require finite numbers. |
+| <span id="j5awfbk">J5AWFBK</span> | "…" was captured at … before …. |
 | <span id="j5ays9s">J5AYS9S</span> | "…" is not a drag value of the interaction. |
 | <span id="j5cmwcw">J5CMWCW</span> | Scrolling to a key requires keys() or keyed items(). |
 | <span id="j5g5wzi">J5G5WZI</span> | Roll format must return a string. |
@@ -271,6 +273,7 @@ Development builds throw the full message below. Production builds drop the text
 | <span id="j5saccm">J5SACCM</span> | … requires finite numbers. |
 | <span id="j5sez5x">J5SEZ5X</span> | to() inputs must be monotonic (ascending or descending); ranges cannot change direction. |
 | <span id="j5u24zx">J5U24ZX</span> | Gravity applies to x, y or a numeric motion value. |
+| <span id="j5v951z">J5V951Z</span> | Nothing moved while recording. |
 | <span id="j5vq6nu">J5VQ6NU</span> | Animation progress must be between 0 and 1. |
 | <span id="j5wcs60">J5WCS60</span> | A list return requires a stable key, signal and realization callbacks. |
 | <span id="j5wpvqm">J5WPVQM</span> | Live text color requires plain Label/Button text; formatted spans retain their own colors. |
@@ -284,6 +287,7 @@ Development builds throw the full message below. Production builds drop the text
 | <span id="j68j365">J68J365</span> | Invalid delay: …. |
 | <span id="j69caxe">J69CAXE</span> | Timeline tuples need target, animation and optional transition. |
 | <span id="j69ez0p">J69EZ0P</span> | Create physics after native layout. |
+| <span id="j69u9sy">J69U9SY</span> | This recording was cancelled. |
 | <span id="j6cfkp5">J6CFKP5</span> | Unknown handoff view ID. |
 | <span id="j6cgpil">J6CGPIL</span> | A gesture needs a native live value node. |
 | <span id="j6cri7d">J6CRI7D</span> | A spring goes from one value to another, but "…" has … keyframes. Use a tween for keyframes. |
@@ -438,6 +442,7 @@ Development builds throw the full message below. Production builds drop the text
 | <span id="j9l4jk9">J9L4JK9</span> | Gesture … must be a function. |
 | <span id="j9laha1">J9LAHA1</span> | Could not create the native glyph mask. |
 | <span id="j9ldyw1">J9LDYW1</span> | Pointer controller is disposed. |
+| <span id="j9lqm89">J9LQM89</span> | A recording tolerance must be positive. |
 | <span id="j9mj67m">J9MJ67M</span> | The motion value is disposed. |
 | <span id="j9mo624">J9MO624</span> | useWebMotion requires a Vue setup scope. |
 | <span id="j9pa1tb">J9PA1TB</span> | maxSnapshotPixels must be a positive integer at most 32000000. |
@@ -708,6 +713,7 @@ Development builds throw the full message below. Production builds drop the text
 | <span id="jfumiev">JFUMIEV</span> | Layout exits need rebuilt Jolt native classes. |
 | <span id="jfuqiqb">JFUQIQB</span> | Invalid guide color. |
 | <span id="jfusd1w">JFUSD1W</span> | Canvas 2D is unavailable for the displacement map. |
+| <span id="jfvs54q">JFVS54Q</span> | "…" started without …: capture every property from its first sample. |
 | <span id="jfx50ap">JFX50AP</span> | Gesture scroll requires a descendant container and a valid axis. |
 | <span id="jfymas6">JFYMAS6</span> | Invalid keyframes for "…". |
 | <span id="jg3a34k">JG3A34K</span> | Image displacement must be between 0 and 64 DIPs. |
@@ -1092,6 +1098,7 @@ Development builds throw the full message below. Production builds drop the text
 | <span id="jpilmkg">JPILMKG</span> | The viewport root must be a mounted HTMLElement in this document. |
 | <span id="jpitrm2">JPITRM2</span> | Configure a borrowed runtime through its host owner. |
 | <span id="jpiyrhv">JPIYRHV</span> | Symbol effect speed must be a positive finite number. |
+| <span id="jpjvh9q">JPJVH9Q</span> | Invalid cue time: …. |
 | <span id="jpl4ptg">JPL4PTG</span> | Gradient type must be 'linear', 'radial' or 'conic'. |
 | <span id="jplciou">JPLCIOU</span> | Gradient text target is detached or replaced. |
 | <span id="jpm0mft">JPM0MFT</span> | Frame rate must be 'maximum' or 'motion', got …. |
@@ -1165,6 +1172,7 @@ Development builds throw the full message below. Production builds drop the text
 | <span id="jrl8tgs">JRL8TGS</span> | Scene positions must be finite, nonnegative milliseconds. |
 | <span id="jrokb69">JROKB69</span> | Mount CollectionView before attaching motion. |
 | <span id="jrp6ler">JRP6LER</span> | Motion directives require a Solid owner. |
+| <span id="jrq4ex4">JRQ4EX4</span> | A recording keeps numbers, not "…". |
 | <span id="jrqy2p2">JRQY2P2</span> | Shimmer duration must be a positive finite number. |
 | <span id="jrrzl7c">JRRZL7C</span> | Gesture thresholds and scale limits must be positive and ordered. |
 | <span id="jrs0n95">JRS0N95</span> | Roll tabular must be boolean. |
@@ -1225,6 +1233,7 @@ Development builds throw the full message below. Production builds drop the text
 | <span id="jt23km7">JT23KM7</span> | Rows must be descendants of the container, with optional descendant handles. |
 | <span id="jt3o543">JT3O543</span> | Trace entry limit reached. |
 | <span id="jt4f67s">JT4F67S</span> | Motion state targets must refer to distinct views. |
+| <span id="jt5tfwj">JT5TFWJ</span> | An envelope needs a positive sample rate and interval. |
 | <span id="jt5x9k2">JT5X9K2</span> | Audio muted must be boolean. |
 | <span id="jt7ayla">JT7AYLA</span> | springValue bounce must be finite. |
 | <span id="jt7b7ae">JT7B7AE</span> | Only one isolated driver replay may run at a time. |
@@ -1271,6 +1280,7 @@ Development builds throw the full message below. Production builds drop the text
 | <span id="ju8ilda">JU8ILDA</span> | Invalid duration: …. |
 | <span id="ju9e83j">JU9E83J</span> | Physics circles must accept touch input. |
 | <span id="jua9rb4">JUA9RB4</span> | Scroll execution scrolls the host; give it only the panel and backdrop. |
+| <span id="jua9wou">JUA9WOU</span> | "…" needs a finite …. |
 | <span id="jubhdwx">JUBHDWX</span> | Image effect options must be an object. |
 | <span id="jucpqkk">JUCPQKK</span> | Particles need 1 to 32 CSS colors. |
 | <span id="jucvf6c">JUCVF6C</span> | Navigation velocity must contain finite x and y values. |
@@ -1348,6 +1358,7 @@ Development builds throw the full message below. Production builds drop the text
 | <span id="jvu04g7">JVU04G7</span> | SVG path length must be finite and nonnegative, with a positive authored pathLength. |
 | <span id="jvusxiz">JVUSXIZ</span> | Inspect at most 128 explicit resources. |
 | <span id="jvw5yrh">JVW5YRH</span> | Unsupported native live paint target for …. |
+| <span id="jvx4ugl">JVX4UGL</span> | Recording needs elements in a live document. |
 | <span id="jvx6gpy">JVX6GPY</span> | Attachment line color must be #RRGGBB. |
 | <span id="jvxyu1f">JVXYU1F</span> | Scroll axis must be x or y. |
 | <span id="jvyn9j9">JVYN9J9</span> | zoomable() expects a NativeScript Image. |
@@ -1410,6 +1421,7 @@ Development builds throw the full message below. Production builds drop the text
 | <span id="jx519iw">JX519IW</span> | Progress requires a finite animation. |
 | <span id="jx533qb">JX533QB</span> | Expected drag options. |
 | <span id="jx60w8d">JX60W8D</span> | Invalid OS/model metadata. |
+| <span id="jx6lpg3">JX6LPG3</span> | Nothing was captured. |
 | <span id="jx6w38r">JX6W38R</span> | This entry runs sheets on native scrolling; import bottomSheet from @rafaelaugusto/jolt/web/bottom-sheet for 'gestures' or 'auto'. |
 | <span id="jx71bkw">JX71BKW</span> | Gesture options must be an object. |
 | <span id="jx74zx3">JX74ZX3</span> | Replacement must be a detached icon element from the same document. |

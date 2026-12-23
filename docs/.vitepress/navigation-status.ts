@@ -20,6 +20,8 @@ const markers: Record<string, Marker> = {
   'web-frameworks': { status: 'beta', availability: 'published' },
   'portable-tools': { status: 'beta', availability: 'published' },
   'sampled-scenes': { status: 'beta', availability: 'published' },
+  'directed-scenes': { status: 'beta', availability: 'source' },
+  'motion-recording': { status: 'beta', availability: 'source' },
   swiftui: { status: 'beta', availability: 'published' },
   'swiftui-characters': { status: 'beta', availability: 'published' },
   'swiftui-geometry': { status: 'beta', availability: 'published' },

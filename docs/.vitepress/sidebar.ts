@@ -377,6 +377,19 @@ export function sidebar(
             'sampled-scenes',
           ),
           localized(
+            ['Directed scenes', 'Cenas dirigidas', 'Escenas dirigidas', '场景编排'],
+            'directed-scenes',
+          ),
+          localized(
+            [
+              'Motion recording',
+              'Gravação de movimento',
+              'Grabación de movimiento',
+              '动效录制',
+            ],
+            'motion-recording',
+          ),
+          localized(
             [
               'Inspection and replay',
               'Inspeção e replay',

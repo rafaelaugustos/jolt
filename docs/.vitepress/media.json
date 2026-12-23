@@ -2099,6 +2099,10 @@
       "bytes": 341202,
       "sha256": "89736f034be66c7f2a7d4498d7b520cb7720c4ebd4f81c87de981382903c2574"
     },
+    "swiftui-record-ios.mp4": {
+      "bytes": 173162,
+      "sha256": "dc7b07c15a9aa7a5015cd0de2f39da7ccafe1e605042037dff685ac09ff239bc"
+    },
     "swiftui-refresh-ios.mp4": {
       "bytes": 99657,
       "sha256": "0ef1dce27189fddf4b72956a4c9dff03e352cdcbc8b2167cccde182bf9ec327b"
@@ -2154,6 +2158,22 @@
     "swiftui-sheet-continuity-macos.mp4": {
       "bytes": 454513,
       "sha256": "ea1c8c4f691b0901dfa1f9791d6a33d1fff425e5df254b1ff98981e0c915d004"
+    },
+    "swiftui-stage-audio-ios.mp4": {
+      "bytes": 158034,
+      "sha256": "f2ce4b44fa6f37d6d596ee21258c5eb5cd1156493a8f8b0f03437318fed74abb"
+    },
+    "swiftui-stage-camera-ios.mp4": {
+      "bytes": 299605,
+      "sha256": "118347907560693fe2055876a2c36fde930c86575f6da105416f526bc51aad35"
+    },
+    "swiftui-stage-constraints-ios.mp4": {
+      "bytes": 121892,
+      "sha256": "7d99a27bb3c97ff0927b2e72ef1b64e055b8295326e939247b4eb23c304ddc00"
+    },
+    "swiftui-stage-secondary-ios.mp4": {
+      "bytes": 263140,
+      "sha256": "b2fca78acb32f7884796710d30ac4d3dfdc59cae887fd3745b0ef96497062a15"
     },
     "swiftui-text-ios.mp4": {
       "bytes": 318862,
@@ -2591,9 +2611,17 @@
       "bytes": 72375,
       "sha256": "2a3e5f359909d21d08b40bef1d0bf2f84a10081da1bd1c2338c16bd31dfa546b"
     },
+    "web-orchestration-directed-chromium.mp4": {
+      "bytes": 418346,
+      "sha256": "ff6f442358ea6da66f17a0b58d635bc188c9fca07fc444fcd6e9a067b8b82e8c"
+    },
     "web-orchestration-groups-chromium.mp4": {
       "bytes": 124253,
       "sha256": "fbd271b132bfc4f04d6c3635fe5f43a7e43d02234a9420667759198dbf5373e2"
+    },
+    "web-orchestration-record-chromium.mp4": {
+      "bytes": 165446,
+      "sha256": "8d1192cfa2b2b09a5ab9836d0f7cef437ebd0ba6bf72731b079840e8754971b8"
     },
     "web-orchestration-states-chromium.mp4": {
       "bytes": 128495,

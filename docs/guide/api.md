@@ -84,6 +84,9 @@ Every public entry of the package and what it exports at runtime. Platforms and 
 - [`@rafaelaugusto/jolt/audio`](./interaction-depth) — `audioCue`.
 - [`@rafaelaugusto/jolt/web/audio`](./interaction-depth) — `audioCue`.
 - [`@rafaelaugusto/jolt/scene`](./sampled-scenes) — `createScene`.
+- [`@rafaelaugusto/jolt/scene/stage`](./directed-scenes) — `stageScene`, `amplitudeEnvelope`, `detectBeats`, `pausesBetween`.
+- [`@rafaelaugusto/jolt/scene/record`](./motion-recording) — `createRecorder`.
+- [`@rafaelaugusto/jolt/web/record`](./motion-recording#web) — `recordElements`.
 - [`@rafaelaugusto/jolt/vite`](./compile) — `jolt` Vite plugin.
 - [`@rafaelaugusto/jolt/webpack`](./compile) — `JoltWebpackPlugin`.
 - [`@rafaelaugusto/jolt/compiler`](./compile) — Build tools
