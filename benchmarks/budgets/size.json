@@ -63,6 +63,7 @@
     "./solid": 25800,
     "./angular": 26600,
     "./audio": 2400,
+    "./scene": 18800,
     "./compiled": 3600,
     "./web/compiled": 13500,
     "./web/audio": 1500,

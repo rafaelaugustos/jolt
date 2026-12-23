@@ -83,6 +83,7 @@
 - [`@rafaelaugusto/jolt/angular`](./frameworks) — `JoltAnimateDirective`、`JoltIfDirective`、`JoltPressDirective`。
 - [`@rafaelaugusto/jolt/audio`](./interaction-depth) — `audioCue`。
 - [`@rafaelaugusto/jolt/web/audio`](./interaction-depth) — `audioCue`。
+- [`@rafaelaugusto/jolt/scene`](./sampled-scenes) — `createScene`。
 - [`@rafaelaugusto/jolt/vite`](./compile) — Vite 插件 `jolt`。
 - [`@rafaelaugusto/jolt/webpack`](./compile) — `JoltWebpackPlugin`。
 - [`@rafaelaugusto/jolt/compiler`](./compile) — 构建工具

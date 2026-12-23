@@ -373,6 +373,10 @@ export function sidebar(
         ],
         [
           localized(
+            ['Sampled scenes', 'Cenas amostradas', 'Escenas muestreadas', '可采样场景'],
+            'sampled-scenes',
+          ),
+          localized(
             [
               'Inspection and replay',
               'Inspeção e replay',

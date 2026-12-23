@@ -15,7 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 RESULTS = ROOT / 'benchmarks/swiftui-demo/results'
 PROJECT = 'benchmarks/swiftui-demo/JoltSwiftUIDemo.xcodeproj'
 # Baseline cases shared across toolchains. Newer iOS SDKs also run VoiceOver.
-MINIMUM_PASSED = {'ios': 37, 'macos': 35}
+MINIMUM_PASSED = {'ios': 38, 'macos': 36}
 
 
 def run(*args):

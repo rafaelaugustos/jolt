@@ -563,6 +563,11 @@
         "exports": ["audioCue"]
       },
       {
+        "entry": "./scene",
+        "file": "src/core/sampled-scene.ts",
+        "exports": ["createScene"]
+      },
+      {
         "entry": "./compiled",
         "file": "src/core/curve-tables.ts",
         "exports": ["curveTableUse", "forgetCurveTables", "registerCurveTables"]
@@ -4689,6 +4694,21 @@
       "contract": "Web feature entry: takes the runtime or a motion scope as its first argument and pulls in only its own modules. Split from the runtime object in #631.",
       "issues": [631],
       "evidence": ["src/web/entries/zoom.ts", "test/web-entries.spec.mjs"]
+    },
+    {
+      "entry": "./scene",
+      "symbol": "createScene",
+      "nativeStatus": "pending",
+      "webStatus": "pending",
+      "counterpart": "./scene",
+      "issues": [713],
+      "contract": "One portable entry for Web, NativeScript, Node and workers. Plans a document sequence and returns every node's values at any instant, without a view, clock or animation frame. Values that need a layout, callbacks and interactions stay outside.",
+      "evidence": [
+        "src/core/sampled-scene.ts",
+        "test/sampled-scene.spec.ts",
+        "benchmarks/web-orchestration/scene.spec.ts",
+        "docs/guide/sampled-scenes.md"
+      ]
     },
     {
       "entry": "./compiled",

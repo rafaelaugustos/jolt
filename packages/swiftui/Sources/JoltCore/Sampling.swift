@@ -89,7 +89,7 @@ public struct JoltScalarMotion: Sendable {
         damping: damping)
     }
   }
-  private static func spring(
+  static func spring(
     time: Double, from: Double, to: Double, velocity: Double, mass: Double, stiffness: Double,
     damping: Double
   ) -> JoltScalarSample {

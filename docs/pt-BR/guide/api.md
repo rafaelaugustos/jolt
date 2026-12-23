@@ -83,6 +83,7 @@ Todos os entries públicos do pacote e o que cada um exporta em runtime. Platafo
 - [`@rafaelaugusto/jolt/angular`](./frameworks) — `JoltAnimateDirective`, `JoltIfDirective`, `JoltPressDirective`.
 - [`@rafaelaugusto/jolt/audio`](./interaction-depth) — `audioCue`.
 - [`@rafaelaugusto/jolt/web/audio`](./interaction-depth) — `audioCue`.
+- [`@rafaelaugusto/jolt/scene`](./sampled-scenes) — `createScene`.
 - [`@rafaelaugusto/jolt/vite`](./compile) — plugin `jolt` do Vite.
 - [`@rafaelaugusto/jolt/webpack`](./compile) — `JoltWebpackPlugin`.
 - [`@rafaelaugusto/jolt/compiler`](./compile) — Ferramentas de build

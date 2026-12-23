@@ -280,6 +280,10 @@
       "types": "./dist/audio/index.d.ts",
       "default": "./dist/audio/index.js"
     },
+    "./scene": {
+      "types": "./dist/core/sampled-scene.d.ts",
+      "default": "./dist/core/sampled-scene.js"
+    },
     "./compiled": {
       "types": "./dist/core/curve-tables.d.ts",
       "default": "./dist/core/curve-tables.js"

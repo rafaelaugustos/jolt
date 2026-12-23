@@ -159,11 +159,11 @@ final class SwiftUIAcceptance: XCTestCase {
     cue("start")
     #if os(iOS)
       let end = app.coordinate(withNormalizedOffset:.init(dx:0.985,dy:0.5))
-      end.press(forDuration:0.12, thenDragTo: app.coordinate(withNormalizedOffset:.init(dx:0.3,dy:0.5)))
+      end.drag(forDuration:0.12, thenDragTo: app.coordinate(withNormalizedOffset:.init(dx:0.3,dy:0.5)))
       XCTAssertTrue(app.buttons["route-back"].waitForExistence(timeout:5))
       Thread.sleep(forTimeInterval:0.5)
       let left = app.coordinate(withNormalizedOffset:.init(dx:0.02,dy:0.52))
-      left.press(forDuration:0.12, thenDragTo: app.coordinate(withNormalizedOffset:.init(dx:0.8,dy:0.52)))
+      left.drag(forDuration:0.12, thenDragTo: app.coordinate(withNormalizedOffset:.init(dx:0.8,dy:0.52)))
       XCTAssertTrue(row.waitForExistence(timeout:5))
     #endif
     click(row)
@@ -179,12 +179,12 @@ final class SwiftUIAcceptance: XCTestCase {
     let back = app.buttons["route-back"]
     XCTAssertTrue(back.waitForExistence(timeout: 5))
     let start = back.coordinate(withNormalizedOffset: .init(dx: 0.5,dy: 0.5)).withOffset(.init(dx: 70,dy: -60))
-    start.press(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 0,dy: 35)), withVelocity: .slow, thenHoldForDuration: 0.3)
+    start.drag(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 0,dy: 35)), withVelocity: .slow, thenHoldForDuration: 0.3)
     XCTAssertTrue(back.exists)
     #if os(macOS)
       app.typeKey(.escape,modifierFlags: [])
     #else
-      start.press(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 0,dy: 330)), withVelocity: .fast, thenHoldForDuration: 0.2)
+      start.drag(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 0,dy: 330)), withVelocity: .fast, thenHoldForDuration: 0.2)
     #endif
     XCTAssertTrue(app.buttons["route-modal"].waitForExistence(timeout: 5))
     cue("stop")
@@ -196,7 +196,7 @@ final class SwiftUIAcceptance: XCTestCase {
     let start = list.coordinate(withNormalizedOffset: .init(dx: 0.96,dy: 0.04))
     let edge = list.coordinate(withNormalizedOffset: .init(dx: 0.96,dy: 0.98))
     cue("start")
-    start.press(forDuration: 0.2, thenDragTo: edge, withVelocity: .slow, thenHoldForDuration: 13)
+    start.drag(forDuration: 0.2, thenDragTo: edge, withVelocity: .slow, thenHoldForDuration: 13)
     XCTAssertTrue(wait { self.label(app,"lazy-status").contains("Row 1 at 1000") }, label(app,"lazy-status"))
     cue("stop")
   }
@@ -262,9 +262,9 @@ final class SwiftUIAcceptance: XCTestCase {
     #if os(iOS)
       let scroll = app.scrollViews.firstMatch
       let start = scroll.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.35))
-      start.press(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 0, dy: 32)))
+      start.drag(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 0, dy: 32)))
       XCTAssertTrue(self.label(app, "refresh-count").contains("0"))
-      start.press(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 0, dy: 240)), withVelocity: .slow, thenHoldForDuration: 0.2)
+      start.drag(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 0, dy: 240)), withVelocity: .slow, thenHoldForDuration: 0.2)
     #else
       click(go)
     #endif
@@ -308,7 +308,7 @@ final class SwiftUIAcceptance: XCTestCase {
       anchor.doubleTap()
     #endif
     XCTAssertTrue(wait { self.label(app, "photo-status").contains("2.50") })
-    anchor.press(forDuration: 0.1, thenDragTo: anchor.withOffset(.init(dx: -90, dy: 0)))
+    anchor.drag(forDuration: 0.1, thenDragTo: anchor.withOffset(.init(dx: -90, dy: 0)))
     #if os(macOS)
       anchor.doubleClick()
     #else
@@ -316,9 +316,9 @@ final class SwiftUIAcceptance: XCTestCase {
     #endif
     XCTAssertTrue(wait { self.label(app, "photo-status").contains("1.00") })
     let center = photo.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.4))
-    center.press(forDuration: 0.1, thenDragTo: center.withOffset(.init(dx: 0, dy: 28)))
+    center.drag(forDuration: 0.1, thenDragTo: center.withOffset(.init(dx: 0, dy: 28)))
     XCTAssertTrue(photo.exists)
-    center.press(forDuration: 0.1, thenDragTo: center.withOffset(.init(dx: 0, dy: 130)))
+    center.drag(forDuration: 0.1, thenDragTo: center.withOffset(.init(dx: 0, dy: 130)))
     XCTAssertTrue(app.buttons["photo-open"].waitForExistence(timeout: 5))
     cue("stop")
   }
@@ -367,7 +367,7 @@ final class SwiftUIAcceptance: XCTestCase {
     #else
       let compactControlY = expand.frame.midY
       let start = scroll.coordinate(withNormalizedOffset: .init(dx: 0.8, dy: 0.8))
-      start.press(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 0, dy: -420)), withVelocity: .slow, thenHoldForDuration: 0.2)
+      start.drag(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 0, dy: -420)), withVelocity: .slow, thenHoldForDuration: 0.2)
     #endif
     XCTAssertTrue(wait { handle.frame.midY < compact - 100 })
     let expanded = resting { handle.frame.midY }
@@ -445,7 +445,7 @@ final class SwiftUIAcceptance: XCTestCase {
     click(app.buttons["contract-row-Track 1"])
     XCTAssertTrue(label(app, "contract-order").contains("actions 1"))
     let list = app.descendants(matching: .any)["contract-list"].firstMatch
-    grip.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).press(
+    grip.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).drag(
       forDuration: 0.2,
       thenDragTo: list.coordinate(withNormalizedOffset: .init(dx: 0.12, dy: 0.97)),
       withVelocity: .slow, thenHoldForDuration: 1.2)
@@ -714,33 +714,33 @@ final class SwiftUIAcceptance: XCTestCase {
     // Release between stops and check the graph's midpoint on this screen.
     #if os(macOS)
       // Hold long enough to expire the final velocity sample, then fling on the next drag.
-      at(0).press(
+      at(0).drag(
         forDuration: 0.1, thenDragTo: at(travel * 0.4), withVelocity: 90, thenHoldForDuration: 0.6)
     #else
-      at(0).press(
+      at(0).drag(
         forDuration: 0.1, thenDragTo: at(travel * 0.4), withVelocity: .slow, thenHoldForDuration: 0.1)
     #endif
     XCTAssertTrue(wait { abs(position() - travel / 2) <= 1 }, "\(position()) of \(travel)")
     Thread.sleep(forTimeInterval: 0.5)
     let middle = position()
-    at(middle).press(
+    at(middle).drag(
       forDuration: 0.05, thenDragTo: at(travel * 0.8), withVelocity: .fast, thenHoldForDuration: 0)
     XCTAssertTrue(wait { abs(position() - travel) <= 1 }, "\(position()) of \(travel)")
     let hold = app.descendants(matching: .any)["graph-press"].firstMatch
-    hold.press(forDuration: 1.2)
+    hold.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).hold(for: 1.2)
     let row = app.descendants(matching: .any)["graph-row"].firstMatch
     let swipe = row.coordinate(withNormalizedOffset: .init(dx: 0.3, dy: 0.5))
-    swipe.press(
+    swipe.drag(
       forDuration: 0.05, thenDragTo: swipe.withOffset(.init(dx: 220, dy: 0)), withVelocity: .fast,
       thenHoldForDuration: 0)
     XCTAssertTrue(wait { self.label(app, "graph-status").contains("Row dismissed right") })
     let stage = app.descendants(matching: .any)["graph-stage"].firstMatch
     let handle = { (y: Double) in stage.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0)).withOffset(.init(dx: 0, dy: y + 15)) }
-    handle(144).press(
+    handle(144).drag(
       forDuration: 0.1, thenDragTo: handle(-6), withVelocity: .fast, thenHoldForDuration: 0)
     XCTAssertTrue(wait { self.label(app, "graph-status").contains("Sheet expanded") })
     Thread.sleep(forTimeInterval: 0.6)
-    handle(0).press(
+    handle(0).drag(
       forDuration: 0.05, thenDragTo: handle(240), withVelocity: .fast, thenHoldForDuration: 0)
     XCTAssertTrue(wait { self.label(app, "graph-status").contains("Sheet dismissed") })
     Thread.sleep(forTimeInterval: 0.8)
@@ -763,7 +763,7 @@ final class SwiftUIAcceptance: XCTestCase {
   /// Drags by `offset` and rests before lifting, so no velocity is left.
   @MainActor private func place(_ element: XCUIElement, by offset: CGVector, hold: Double = 0.1) {
     let start = element.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
-    start.press(
+    start.drag(
       forDuration: hold, thenDragTo: start.withOffset(offset), withVelocity: 200,
       thenHoldForDuration: 0.6)
   }
@@ -773,7 +773,7 @@ final class SwiftUIAcceptance: XCTestCase {
       XCTAssertNil(JoltFlick(start, .init(x: offset.dx, y: offset.dy)))
     #else
       let start = element.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
-      start.press(
+      start.drag(
         forDuration: 0.05, thenDragTo: start.withOffset(offset), withVelocity: 1200,
         thenHoldForDuration: 0)
     #endif
@@ -820,7 +820,7 @@ final class SwiftUIAcceptance: XCTestCase {
     Thread.sleep(forTimeInterval: 2)
     let start = snap.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
     let corner = CGVector(dx: board.minX + 280 - snap.frame.midX, dy: board.minY + 150 - snap.frame.midY)
-    start.press(
+    start.drag(
       forDuration: 0.05, thenDragTo: start.withOffset(corner), withVelocity: 500,
       thenHoldForDuration: 0.4)
     let settled = { (x: Double, y: Double) in
@@ -828,7 +828,7 @@ final class SwiftUIAcceptance: XCTestCase {
     }
     XCTAssertTrue(wait { settled(296, 130) }, "\(snap.frame) in \(board)")
     let pull = element(app, "body-pull").coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
-    pull.press(
+    pull.drag(
       forDuration: 0.05, thenDragTo: pull.withOffset(.init(dx: -60, dy: -220)), withVelocity: 400,
       thenHoldForDuration: 0.5)
     Thread.sleep(forTimeInterval: 1)
@@ -872,17 +872,40 @@ final class SwiftUIAcceptance: XCTestCase {
     let at = { (x: Double) in
       divider.coordinate(withNormalizedOffset: .init(dx: 0, dy: 0.5)).withOffset(.init(dx: x, dy: 0))
     }
-    at(80).press(forDuration: 0.5)
+    at(80).hold(for: 0.5)
     XCTAssertTrue(
       wait { abs(self.points(app, "gesture-split") - 80) <= 1 },
       "\(label(app, "gesture-split")) in \(divider.frame)")
-    at(250).press(
+    at(250).drag(
       forDuration: 0.2, thenDragTo: at(120), withVelocity: 200, thenHoldForDuration: 0.4)
     XCTAssertTrue(wait { abs(self.points(app, "gesture-split") - 120) <= 1 }, label(app, "gesture-split"))
     Thread.sleep(forTimeInterval: 0.3)
     click(app.buttons["gesture-center"])
     XCTAssertTrue(wait { self.points(app, "gesture-split") == 160 }, label(app, "gesture-split"))
     Thread.sleep(forTimeInterval: 0.5)
+    cue("stop")
+  }
+  @MainActor func testSceneExpansion() {
+    let app = lab("--scene-lab")
+    let slider = app.sliders["scene-slider"]
+    XCTAssertTrue(slider.waitForExistence(timeout: 10))
+    let time = {
+      self.label(app, "scene-status").split { !$0.isNumber }.first.flatMap { Double($0) } ?? -1
+    }
+    Thread.sleep(forTimeInterval: 0.6)
+    cue("start")
+    click(app.buttons["scene-play"])
+    XCTAssertTrue(wait { time() > 2000 }, label(app, "scene-status"))
+    Thread.sleep(forTimeInterval: 0.8)
+    let end = time()
+    click(app.buttons["scene-reverse"])
+    XCTAssertTrue(wait { time() == 0 }, label(app, "scene-status"))
+    Thread.sleep(forTimeInterval: 0.5)
+    for position in [0.7, 0.25, 0.5] {
+      slider.adjust(toNormalizedSliderPosition: position)
+      XCTAssertEqual(time() / end, position, accuracy: 0.12)
+      Thread.sleep(forTimeInterval: 0.7)
+    }
     cue("stop")
   }
   @MainActor func testReorderExpansion() {
@@ -903,7 +926,7 @@ final class SwiftUIAcceptance: XCTestCase {
     #else
       let toEdge = 300.0
     #endif
-    ridge.press(
+    ridge.drag(
       forDuration: 0.6, thenDragTo: ridge.withOffset(.init(dx: toEdge, dy: 0)), withVelocity: 400,
       thenHoldForDuration: 2.5)
     XCTAssertTrue(
@@ -916,7 +939,7 @@ final class SwiftUIAcceptance: XCTestCase {
     Thread.sleep(forTimeInterval: 0.5)
     let two = element(app, "jolt-reorder-item-2")
       .coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
-    two.press(
+    two.drag(
       forDuration: 0.6, thenDragTo: two.withOffset(.init(dx: 0, dy: 300)), withVelocity: 400,
       thenHoldForDuration: 1.5)
     XCTAssertTrue(
@@ -937,7 +960,7 @@ final class SwiftUIAcceptance: XCTestCase {
     let line = element(app, "gesture-line")
     let left = divider.frame.minX
     divider.coordinate(withNormalizedOffset: .init(dx: 0, dy: 0.5)).withOffset(.init(dx: 80, dy: 0))
-      .press(forDuration: 0.5)
+      .hold(for: 0.5)
     note("rtl-divider", ["\(line.frame) \(left) " + label(app, "gesture-split")])
     app = lab("--reorder-lab", "--rtl")
     let cove = element(app, "jolt-reorder-item-Cove")
@@ -956,7 +979,7 @@ final class SwiftUIAcceptance: XCTestCase {
     XCTAssertTrue(big.waitForExistence(timeout: 10))
     Thread.sleep(forTimeInterval: 2)
     let x = big.frame.midX
-    big.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).press(
+    big.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).drag(
       forDuration: 0.1,
       thenDragTo: big.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
         .withOffset(.init(dx: 60, dy: -150)), withVelocity: 300, thenHoldForDuration: 0.2)
@@ -1001,7 +1024,7 @@ final class SwiftUIAcceptance: XCTestCase {
     let origin = drag.frame.midX
     let start = drag.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
     let end = start.withOffset(CGVector(dx: 75, dy: 0))
-    start.press(forDuration: 0.1, thenDragTo: end)
+    start.drag(forDuration: 0.1, thenDragTo: end)
     XCTAssertTrue(wait { drag.frame.midX > origin + 85 })
     click(app.buttons["drag-left"])
     XCTAssertTrue(wait { drag.frame.midX < origin - 85 })
@@ -1037,11 +1060,11 @@ final class SwiftUIAcceptance: XCTestCase {
     click(app.buttons["sequence-play"])
     Thread.sleep(forTimeInterval: 1.5)
     click(app.buttons["layout-toggle"])
+    XCTAssertTrue(app.staticTexts["Expanded"].waitForExistence(timeout: 10))
     Thread.sleep(forTimeInterval: 0.8)
-    XCTAssertTrue(app.staticTexts["Expanded"].exists)
     click(app.buttons["layout-toggle"])
+    XCTAssertTrue(app.staticTexts["Card"].waitForExistence(timeout: 10))
     Thread.sleep(forTimeInterval: 0.8)
-    XCTAssertTrue(app.staticTexts["Card"].exists)
     #if os(iOS)
       app.swipeUp()
     #endif
@@ -1176,7 +1199,7 @@ final class SwiftUIAcceptance: XCTestCase {
     let drag = app.descendants(matching: .any)["inertia-card"].firstMatch
     let center = drag.frame.midX
     let start = drag.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-    start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 70, dy: 0)))
+    start.drag(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 70, dy: 0)))
     XCTAssertTrue(wait { drag.frame.midX > center + 60 })
     Thread.sleep(forTimeInterval: 0.6)
     XCTAssertLessThanOrEqual(drag.frame.midX, center + 117)
@@ -1241,7 +1264,7 @@ final class SwiftUIAcceptance: XCTestCase {
     XCTAssertTrue(wait { self.label(app, "key-status").contains("completed") })
     let origin = card.frame.midX
     let start = card.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
-    start.press(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 60, dy: 15)))
+    start.drag(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 60, dy: 15)))
     XCTAssertTrue(wait { card.frame.midX > origin + 35 }, label(app, "gesture-status"))
     click(app.buttons["gesture-reset"])
     XCTAssertTrue(wait { abs(card.frame.midX - origin) < 3 })
@@ -1303,7 +1326,7 @@ final class SwiftUIAcceptance: XCTestCase {
     let card = item("Atlas")
     XCTAssertTrue(card.waitForExistence(timeout: 15))
     func move(to destination: XCUIElement) {
-      card.coordinate(withNormalizedOffset: .init(dx:0.5,dy:0.5)).press(forDuration:0.15,
+      card.coordinate(withNormalizedOffset: .init(dx:0.5,dy:0.5)).drag(forDuration:0.15,
         thenDragTo:destination.coordinate(withNormalizedOffset:.init(dx:0.5,dy:0.32)), withVelocity:.slow, thenHoldForDuration:0.35)
     }
     cue("start")
@@ -1324,14 +1347,14 @@ final class SwiftUIAcceptance: XCTestCase {
     cue("start")
     let origin = source.frame.midX
     let locked = app.descendants(matching: .any)["drop-locked"].firstMatch
-    source.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).press(
+    source.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).drag(
       forDuration: 0.1,
       thenDragTo: locked.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)))
     XCTAssertTrue(
       wait { self.label(app, "drop-status").contains("rejected") }, label(app, "drop-status"))
     XCTAssertTrue(wait { abs(source.frame.midX - origin) < 3 })
     let basket = app.descendants(matching: .any)["drop-basket"].firstMatch
-    source.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).press(
+    source.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).drag(
       forDuration: 0.1,
       thenDragTo: basket.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)))
     XCTAssertTrue(
@@ -1355,7 +1378,7 @@ final class SwiftUIAcceptance: XCTestCase {
             && abs(first.frame.midY - firstRestY) < 1
         }, label(app, "order-status"))
     }
-    first.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).press(
+    first.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).drag(
       forDuration: 0.2,
       thenDragTo: third.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)))
     XCTAssertTrue(
@@ -1366,7 +1389,7 @@ final class SwiftUIAcceptance: XCTestCase {
     XCTAssertTrue(label(app, "order-status").contains("Item 2, Item 1, Item 3"))
     resetOrder()
     let start = first.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
-    start.press(
+    start.drag(
       forDuration: 0.2, thenDragTo: start.withOffset(.init(dx: 0, dy: 180)), withVelocity: .slow,
       thenHoldForDuration: 1)
     XCTAssertTrue(
@@ -1440,7 +1463,7 @@ final class SwiftUIAcceptance: XCTestCase {
     #if os(iOS)
       let scroll = app.scrollViews["jolt-sheet-scroll"].firstMatch
       let scrollStart = scroll.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.82))
-      scrollStart.press(
+      scrollStart.drag(
         forDuration: 0.05,
         thenDragTo: scroll.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.25)),
         withVelocity: .slow, thenHoldForDuration: 0.1)
@@ -1469,7 +1492,7 @@ final class SwiftUIAcceptance: XCTestCase {
     click(app.buttons["panel-compact"])
     XCTAssertTrue(wait { abs(handle.frame.midY - compactY) < 4 })
     let start = handle.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
-    start.press(
+    start.drag(
       forDuration: 0.15, thenDragTo: start.withOffset(.init(dx: 0, dy: -180)), withVelocity: .slow,
       thenHoldForDuration: 0.2)
     XCTAssertTrue(wait { handle.frame.midY < compactY - 80 })
@@ -1530,7 +1553,7 @@ final class SwiftUIAcceptance: XCTestCase {
     let third = app.descendants(matching: .any)["jolt-reorder-handle-Stop 3"].firstMatch
     XCTAssertGreaterThan(
       third.frame.midY - second.frame.midY, second.frame.midY - first.frame.midY - 10)
-    first.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).press(
+    first.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).drag(
       forDuration: 0.15,
       thenDragTo: third.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).withOffset(
         .init(dx: 0, dy: 12)))
@@ -1565,7 +1588,7 @@ final class SwiftUIAcceptance: XCTestCase {
     let done = app.descendants(matching: .any)["handle-done"].firstMatch
     let locked = app.descendants(matching: .any)["handle-locked"].firstMatch
     func drag(to target: XCUIElement, _ dx: Double, _ dy: Double, hold: Double = 0.4) {
-      grip.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).press(
+      grip.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).drag(
         forDuration: 0.15,
         thenDragTo: target.coordinate(withNormalizedOffset: .init(dx: dx, dy: dy)),
         withVelocity: .slow, thenHoldForDuration: hold)
@@ -1575,7 +1598,7 @@ final class SwiftUIAcceptance: XCTestCase {
     click(app.buttons["handle-open"])
     XCTAssertTrue(wait { app.buttons["handle-open"].label.contains("Open · 1") })
     let body = card.coordinate(withNormalizedOffset: .init(dx: 0.85, dy: 0.2))
-    body.press(forDuration: 0.15, thenDragTo: body.withOffset(.init(dx: 140, dy: 60)))
+    body.drag(forDuration: 0.15, thenDragTo: body.withOffset(.init(dx: 140, dy: 60)))
     Thread.sleep(forTimeInterval: 0.4)
     XCTAssertEqual(card.frame.midX, origin.midX, accuracy: 2)
     XCTAssertEqual(card.frame.midY, origin.midY, accuracy: 2)
@@ -1944,5 +1967,27 @@ final class SwiftUIAcceptance: XCTestCase {
     Thread.sleep(forTimeInterval: 0.2)
     XCTAssertTrue(label(app, "blur-status").contains("0.0 pt"), label(app, "blur-status"))
     cue("stop")
+  }
+}
+
+extension XCUICoordinate {
+  fileprivate func hold(for duration: TimeInterval) {
+    #if os(macOS)
+      click(forDuration: duration, thenDragTo: self)
+    #else
+      press(forDuration: duration)
+    #endif
+  }
+  fileprivate func drag(
+    forDuration duration: TimeInterval, thenDragTo end: XCUICoordinate,
+    withVelocity velocity: XCUIGestureVelocity = .default, thenHoldForDuration hold: TimeInterval = 0
+  ) {
+    #if os(macOS)
+      click(
+        forDuration: duration, thenDragTo: end, withVelocity: velocity, thenHoldForDuration: hold)
+    #else
+      press(
+        forDuration: duration, thenDragTo: end, withVelocity: velocity, thenHoldForDuration: hold)
+    #endif
   }
 }
