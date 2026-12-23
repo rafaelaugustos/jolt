@@ -74,7 +74,7 @@ recording.cue('release')
 const document = recording.stop()
 ```
 
-`stop()` 采集最后一个样本并返回文档。`cancel()` 丢弃它。选项与 `createRecorder()` 相同。
+`cue(name)` 标记该时刻并采样，因此两帧之间的峰值不会丢失。`stop()` 采集最后一个样本并返回文档。`cancel()` 丢弃它。选项与 `createRecorder()` 相同。
 
 <Clip name="web-orchestration-record-chromium" caption="macOS 上的 Chromium：录下一次真实的指针拖拽，以及把卡片带回原位的弹簧。随后第二张卡片重放这份文档：正向和反向采样、由 animate() 播放，并用滑块拖动。这是浏览器画面。" />
 

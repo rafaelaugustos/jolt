@@ -74,7 +74,7 @@ recording.cue('release')
 const document = recording.stop()
 ```
 
-`stop()` toma una última muestra y devuelve el documento. `cancel()` lo descarta. Las opciones son las de `createRecorder()`.
+`cue(name)` marca el instante y toma una muestra, así que un pico entre dos fotogramas no se pierde. `stop()` toma una última muestra y devuelve el documento. `cancel()` lo descarta. Las opciones son las de `createRecorder()`.
 
 <Clip name="web-orchestration-record-chromium" caption="Chromium en macOS: se graba un arrastre real del puntero, con el resorte que devuelve la tarjeta. Después la segunda tarjeta reproduce el documento, muestreado hacia delante y hacia atrás, reproducido por animate() y recorrido con el slider. Imágenes de navegador." />
 

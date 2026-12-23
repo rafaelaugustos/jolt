@@ -74,7 +74,7 @@ recording.cue('release')
 const document = recording.stop()
 ```
 
-`stop()` takes a last sample and returns the document. `cancel()` drops it. The options are those of `createRecorder()`.
+`cue(name)` marks the instant and samples it, so a peak between two frames is kept. `stop()` takes a last sample and returns the document. `cancel()` drops it. The options are those of `createRecorder()`.
 
 <Clip name="web-orchestration-record-chromium" caption="Chromium on macOS: a real pointer drag is recorded, with the spring that brings the card back. The second card then replays the document, sampled forwards and backwards, played by animate() and scrubbed. This is browser footage." />
 
