@@ -83,6 +83,7 @@ Todas las entradas públicas del paquete y lo que cada una exporta en runtime. L
 - [`@rafaelaugusto/jolt/angular`](./frameworks) — `JoltAnimateDirective`, `JoltIfDirective`, `JoltPressDirective`.
 - [`@rafaelaugusto/jolt/audio`](./interaction-depth) — `audioCue`.
 - [`@rafaelaugusto/jolt/web/audio`](./interaction-depth) — `audioCue`.
+- [`@rafaelaugusto/jolt/scene`](./sampled-scenes) — `createScene`.
 - [`@rafaelaugusto/jolt/vite`](./compile) — plugin `jolt` de Vite.
 - [`@rafaelaugusto/jolt/webpack`](./compile) — `JoltWebpackPlugin`.
 - [`@rafaelaugusto/jolt/compiler`](./compile) — Herramientas de compilación
