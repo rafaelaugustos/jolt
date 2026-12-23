@@ -107,6 +107,7 @@ Pass `joltRecord` the same values you give to `offset`, `scaleEffect`, `rotation
 ## Limits {#limits}
 
 - `recordElements()` reads 2D transforms and opacity. A 3D rotation is not read, and neither is motion that comes from layout, such as a change of `width` or `left`.
+- Between two samples a rotation is read the shorter way, so more than half a turn within one frame is read backwards.
 - It is an authoring tool. Reading computed style on every frame forces the browser to resolve styles, so leave it out of what you ship.
 - SwiftUI does not expose the values a view is drawn with, so `joltRecord` records what you pass it.
 - NativeScript has no view reader. Its animations run in the platform, and asking a view for its position on every frame would cost a native call per view per frame. Feed `createRecorder()` with values you already have, such as a pan gesture's.

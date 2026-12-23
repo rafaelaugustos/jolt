@@ -107,6 +107,7 @@ Pasa a `joltRecord` los mismos valores que das a `offset`, `scaleEffect`, `rotat
 ## Límites {#limits}
 
 - `recordElements()` lee transformaciones 2D y opacidad. No lee una rotación 3D ni el movimiento que viene del layout, como un cambio de `width` o `left`.
+- Entre dos muestras la rotación se lee por el camino más corto, así que más de media vuelta dentro de un fotograma se lee al revés.
 - Es una herramienta de autoría. Leer el estilo calculado en cada fotograma obliga al navegador a resolver estilos, así que déjala fuera de lo que publicas.
 - SwiftUI no expone los valores con los que se dibuja una vista, así que `joltRecord` graba lo que le pasas.
 - NativeScript no tiene lector de vistas. Sus animaciones se ejecutan en la plataforma, y preguntar la posición de una vista en cada fotograma costaría una llamada nativa por vista y fotograma. Alimenta `createRecorder()` con valores que ya tienes, como los de un gesto de pan.
