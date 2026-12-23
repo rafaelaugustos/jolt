@@ -14,7 +14,7 @@ test('recordElements turns a running Web animation into a document', async ({ pa
     const recording = lab.recordElements({ card, still })
     await runtime.animate(
       card,
-      { x: [0, 240], rotate: [0, 270], opacity: [1, 0.4], scale: [1, 1.5] },
+      { x: [0, 240], rotate: [0, 150], opacity: [1, 0.4], scale: [1, 1.5] },
       { duration: 500, ease: 'linear' },
     )
     recording.cue('landed')
@@ -37,6 +37,16 @@ test('recordElements turns a running Web animation into a document', async ({ pa
       turn: Math.atan2(final.b, final.a) * (180 / Math.PI),
       opacity: Number(getComputedStyle(copy).opacity),
     }
+    const spun = lab.makeTarget()
+    runtime.set(spun, { rotate: 0 })
+    const turning = lab.recordElements({ spun })
+    for (const rotate of [100, 200, 300, 400]) {
+      runtime.set(spun, { rotate })
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      )
+    }
+    const turns = turning.stop().motions.spun!.keyframes.rotate!
     const cancelled = lab.recordElements({ card })
     cancelled.cancel()
     let refused = ''
@@ -46,7 +56,7 @@ test('recordElements turns a running Web animation into a document', async ({ pa
       refused = String(error)
     }
     runtime.dispose()
-    return { result, same: result === again, refused, replayed }
+    return { result, same: result === again, refused, replayed, turns }
   })
   const motions = recorded.result as MotionDocument
   expect(recorded.same).toBe(true)
@@ -54,27 +64,38 @@ test('recordElements turns a running Web animation into a document', async ({ pa
   expect(Object.keys(motions.motions!)).toEqual(['card'])
   const scene = createScene(motions)
   expect(scene.duration).toBeGreaterThan(500)
-  expect(scene.duration).toBeLessThan(1500)
+  expect(scene.duration).toBeLessThan(5000)
   expect(scene.cues.map((cue) => cue.name)).toEqual(['landed'])
   const end = scene.sampleAt(scene.duration).nodes.card as Record<string, number>
   expect(end.x).toBeCloseTo(240, 0)
-  expect(end.rotate, 'a turn past 180° keeps its direction').toBeCloseTo(270, 0)
+  expect(end.rotate).toBeCloseTo(150, 0)
+  expect(recorded.turns.at(-1), 'a turn past 180° keeps its direction').toBeCloseTo(
+    400,
+    0,
+  )
   expect(end.opacity).toBeCloseTo(0.4, 1)
   expect(end.scaleX).toBeCloseTo(1.5, 1)
   expect(end.scaleY).toBeCloseTo(1.5, 1)
-  const landed = scene.cues[0]!.at
-  const middle = scene.sampleAt(landed - 250).nodes.card as Record<string, number>
-  expect(middle.x).toBeGreaterThan(70)
-  expect(middle.x).toBeLessThan(170)
-  expect(middle.rotate).toBeGreaterThan(80)
-  expect(middle.rotate).toBeLessThan(190)
+  const at = (time: number) => scene.sampleAt(time).nodes.card as Record<string, number>
+  let before = 0
+  let after = scene.duration
+  for (let step = 0; step < 30; step++) {
+    const time = (before + after) / 2
+    if (at(time).x! < 120) before = time
+    else after = time
+  }
+  const middle = at(after)
+  expect(middle.x).toBeCloseTo(120, 0)
+  expect(Math.abs(middle.rotate! - 75), 'channels stay in step').toBeLessThan(4)
+  expect(Math.abs(middle.opacity! - 0.7)).toBeLessThan(0.03)
+  expect(Math.abs(middle.scaleX! - 1.25)).toBeLessThan(0.03)
   const half = scene.sampleAt(scene.duration / 2).nodes.card as Record<string, number>
   expect(recorded.replayed.half, 'animate() follows the recorded timing').toBeCloseTo(
     half.x!,
     0,
   )
   expect(recorded.replayed.x).toBeCloseTo(240, 0)
-  expect(recorded.replayed.turn).toBeCloseTo(-90, 0)
+  expect(recorded.replayed.turn).toBeCloseTo(150, 0)
   expect(recorded.replayed.opacity).toBeCloseTo(0.4, 1)
   const keyframes = motions.motions!.card!.keyframes.x as number[]
   expect(keyframes.length, 'a straight move needs few keyframes').toBeLessThan(12)

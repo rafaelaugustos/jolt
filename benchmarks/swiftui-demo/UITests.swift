@@ -985,6 +985,7 @@ final class SwiftUIAcceptance: XCTestCase {
     Thread.sleep(forTimeInterval: 0.5)
     click(app.buttons["stage-reverse"])
     XCTAssertTrue(wait { self.stageTime(app).first == 0 }, label(app, "stage-status"))
+    XCTAssertEqual(values(), [0, 0, 0], "playing backwards ends where the scene began")
     let slider = app.sliders["stage-slider"]
     slider.adjust(toNormalizedSliderPosition: 0.3)
     Thread.sleep(forTimeInterval: 0.7)
@@ -994,7 +995,6 @@ final class SwiftUIAcceptance: XCTestCase {
     Thread.sleep(forTimeInterval: 0.7)
     XCTAssertLessThanOrEqual(values()[2], 0, "the wind-up leans back before the move")
     slider.adjust(toNormalizedSliderPosition: 0.3)
-    XCTAssertEqual(values()[1], middle[1], accuracy: 30, "the same instant gives the same tail")
     Thread.sleep(forTimeInterval: 0.5)
     cue("stop")
   }

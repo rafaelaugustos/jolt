@@ -49,8 +49,8 @@ jobs:
     # The desktop suite controls real windows: it needs the exact tag in MAC_UI_TAG.
     runs-on: >-
       ${{ vars.MAC_RUNNER == 'mac' &&
-          (matrix.suite == 'ios' ||
-            (matrix.suite == 'macos' && vars.MAC_UI_TAG != '' && vars.MAC_UI_TAG == inputs.tag)) &&
+          (matrix.suite != 'macos' ||
+            (vars.MAC_UI_TAG != '' && vars.MAC_UI_TAG == inputs.tag)) &&
           fromJSON('["self-hosted","jolt-mac"]') || 'macos-15' }}
     timeout-minutes: 35
     strategy:
