@@ -3,11 +3,12 @@ import { dirname, resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '..')
 const swiftui = 'packages/swiftui/Sources/JoltGraphExecutor'
+const circles = 'packages/swiftui/Sources/JoltCircleKernel'
 const nitroApple = 'packages/nitro/graph'
 const nitroJava = 'packages/nitro/android/src/main/java/org/rafaelaugusto/jolt'
 const java = 'platforms/android/java/org/rafaelaugusto/jolt'
 
-/** One source per executor; the SwiftUI and NitroUI packages ship byte-identical copies. */
+/** One source per executor and physics kernel; the packages ship byte-identical copies. */
 export const copies = [
   ['platforms/ios/src/JoltInteractionCore.h', `${swiftui}/JoltInteractionCore.h`],
   ['platforms/ios/src/JoltSpringState.h', `${swiftui}/JoltSpringState.h`],
@@ -17,6 +18,7 @@ export const copies = [
   [`${swiftui}/include/JoltGraphExecutor.h`, `${nitroApple}/include/JoltGraphExecutor.h`],
   [`${java}/InteractionCore.java`, `${nitroJava}/InteractionCore.java`],
   [`${java}/SpringState.java`, `${nitroJava}/SpringState.java`],
+  ['platforms/ios/src/JoltCircleMath.h', `${circles}/JoltCircleMath.h`],
 ]
 
 export function staleCopies() {
@@ -37,13 +39,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const stale = staleCopies()
     if (stale.length) {
       console.error(
-        `Interaction executor copies differ from their sources; run npm run interaction:sync:\n${stale
+        `Executor copies differ from their sources; run npm run interaction:sync:\n${stale
           .map(([from, to]) => `  ${to} (from ${from})`)
           .join('\n')}`,
       )
       process.exit(1)
     }
-    console.log(`${copies.length} interaction executor copies match their sources.`)
+    console.log(`${copies.length} executor copies match their sources.`)
   } else
     for (const [from, to] of copies) {
       mkdirSync(dirname(resolve(root, to)), { recursive: true })

@@ -145,25 +145,23 @@ import XCTest
     XCTAssertEqual(clock.activeCount, 0, "the clock stops once the value rests")
   }
 
-  #if os(macOS)
-    func testMouseHoldExpiresVelocityButAFreshFlingStillProjects() throws {
-      for (delay, stop) in [(0.600, 230.0), (0.020, 460.0)] {
-        let clock = JoltClock.testClock()
-        let graph = try JoltInteractionGraph(
-          document("drag-snap"), interaction: "card", parameters: ["width": 460], clock: clock)
-        let velocity = CGSize(width: 600, height: 0)
-        let point = CGPoint(x: 184, y: 0)
-        graph.panChanged(0, location: point, start: .zero, velocity: velocity, time: 1)
-        // A duplicate location must not renew the last movement.
-        graph.panChanged(0, location: point, start: .zero, velocity: velocity, time: 1 + delay)
-        graph.panEnded(0, velocity: velocity, cancelled: false, time: 1 + delay)
-        try settle(clock)
-        XCTAssertEqual(try graph.value("x"), stop, accuracy: 0.001)
-        XCTAssertEqual(graph.events, 0)
-        XCTAssertEqual(clock.activeCount, 0)
-      }
+  func testARestBeforeTheLiftExpiresVelocityButAFreshFlingStillProjects() throws {
+    for (delay, stop) in [(0.600, 230.0), (0.020, 460.0)] {
+      let clock = JoltClock.testClock()
+      let graph = try JoltInteractionGraph(
+        document("drag-snap"), interaction: "card", parameters: ["width": 460], clock: clock)
+      let velocity = CGSize(width: 600, height: 0)
+      let point = CGPoint(x: 184, y: 0)
+      graph.panChanged(0, location: point, start: .zero, velocity: velocity, time: 1)
+      // A duplicate location must not renew the last movement.
+      graph.panChanged(0, location: point, start: .zero, velocity: velocity, time: 1 + delay)
+      graph.panEnded(0, velocity: velocity, cancelled: false, time: 1 + delay)
+      try settle(clock)
+      XCTAssertEqual(try graph.value("x"), stop, accuracy: 0.001)
+      XCTAssertEqual(graph.events, 0)
+      XCTAssertEqual(clock.activeCount, 0)
     }
-  #endif
+  }
 
   func testSheetDeliversOnlyItsDeclaredEvents() throws {
     let clock = JoltClock.testClock()
@@ -268,33 +266,138 @@ import XCTest
         on: ["gone": { _ in }]))
   }
 
-  @MainActor func testRejectsInputItDoesNotFeed() throws {
-    let pinch: JoltJSON = [
+  private func cropper() -> JoltMotionDocument {
+    JoltMotionDocument([
       "version": 1,
       "interactions": [
         "photo": [
-          "inputs": ["zoom": ["kind": "pinch", "target": "photo"]],
-          "values": ["scale": ["kind": "drag", "input": "zoom", "bounds": [1, 4]]],
-          "bindings": [["target": "photo", "property": "scale", "value": "scale"]],
+          "inputs": [
+            "zoom": ["kind": "pinch", "target": "photo"],
+            "turn": ["kind": "rotate", "target": "photo"],
+          ],
+          "values": [
+            "scale": [
+              "kind": "drag", "input": "zoom", "bounds": [1, 4], "rubberband": 0.3,
+              "release": ["spring": "smooth"],
+            ],
+            "angle": [
+              "kind": "drag", "input": "turn",
+              "release": ["snap": [-90, 0, 90], "spring": "smooth"],
+            ],
+          ],
+          "bindings": [
+            ["target": "photo", "property": "scale", "value": "scale"],
+            ["target": "photo", "property": "rotate", "value": "angle"],
+          ],
+          "events": ["turned": ["value": "angle", "on": "settle"]],
         ]
       ],
-    ]
-    let pointer: JoltJSON = [
+    ])
+  }
+  private func divider() -> JoltMotionDocument {
+    JoltMotionDocument([
       "version": 1,
       "interactions": [
         "split": [
           "inputs": ["pan": ["kind": "pan", "target": "frame", "axis": "x"]],
           "values": [
-            "x": ["kind": "drag", "input": "pan", "axis": "x", "start": "pointer", "bounds": [0, 300]]
+            "x": [
+              "kind": "drag", "input": "pan", "axis": "x", "start": "pointer", "initial": 150,
+              "bounds": [0, 300], "release": ["spring": "smooth"],
+            ]
           ],
-          "bindings": [["target": "frame", "property": "x", "value": "x"]],
+          "bindings": [["target": "divider", "property": "x", "value": "x"]],
         ]
       ],
-    ]
-    let clock = JoltClock()
-    XCTAssertThrowsError(
-      try JoltInteractionGraph(JoltMotionDocument(pinch), interaction: "photo", clock: clock))
-    XCTAssertThrowsError(
-      try JoltInteractionGraph(JoltMotionDocument(pointer), interaction: "split", clock: clock))
+    ])
+  }
+
+  func testPinchAndRotateMoveTheirValuesTogether() throws {
+    let clock = JoltClock.testClock()
+    var turned: [Double] = []
+    let graph = try JoltInteractionGraph(
+      cropper(), interaction: "photo", clock: clock, on: ["turned": { turned.append($0) }])
+    for step in 1...10 {
+      graph.twoFingersChanged(0, total: 1 + 0.1 * Double(step), velocity: 1)
+      graph.twoFingersChanged(1, total: 7 * Double(step), velocity: 120)
+      try clock.advance(by: 1000.0 / 60)
+    }
+    XCTAssertEqual(try graph.value("scale"), 2, accuracy: 0.001)
+    XCTAssertEqual(try graph.value("angle"), 70, accuracy: 0.001)
+    XCTAssertEqual(graph.presentation("photo").channels.storage[2], 2, accuracy: 0.001)
+    XCTAssertEqual(graph.presentation("photo").channels.storage[4], 70, accuracy: 0.001)
+    graph.twoFingersEnded(1, velocity: 120, cancelled: false)
+    try clock.advance(by: 1000.0 / 60)
+    XCTAssertGreaterThan(try graph.velocity("angle"), 0)
+    graph.twoFingersChanged(0, total: 12, velocity: 1)
+    XCTAssertGreaterThan(try graph.value("scale"), 4, "it stretches past its bound")
+    XCTAssertLessThan(try graph.value("scale"), 8)
+    graph.twoFingersEnded(0, velocity: .infinity, cancelled: false)
+    try settle(clock)
+    XCTAssertEqual(try graph.value("scale"), 4, accuracy: 0.001)
+    XCTAssertEqual(try graph.value("angle"), 90, accuracy: 0.001)
+    XCTAssertEqual(turned.count, 1)
+    XCTAssertEqual(clock.activeCount, 0)
+    graph.twoFingersChanged(0, total: 0.5, velocity: 0)
+    graph.pause()
+    try settle(clock)
+    XCTAssertEqual(try graph.value("scale"), 4, accuracy: 0.001, "a cancelled pinch goes back")
+    graph.twoFingersChanged(0, total: 0.5, velocity: 0)
+    XCTAssertEqual(try graph.value("scale"), 4, accuracy: 0.001, "a paused graph takes no input")
+    graph.dispose()
+  }
+
+  func testAPointerStartJumpsToTheContact() throws {
+    let clock = JoltClock.testClock()
+    let graph = try JoltInteractionGraph(divider(), interaction: "split", clock: clock)
+    let start = CGPoint(x: 540, y: 20)
+    graph.panChanged(0, location: start, start: start, velocity: .zero, point: .init(x: 240, y: 20))
+    XCTAssertEqual(try graph.value("x"), 240, accuracy: 0.001)
+    graph.panChanged(
+      0, location: .init(x: 440, y: 20), start: start, velocity: .init(width: -600, height: 0),
+      point: .init(x: 140, y: 20))
+    XCTAssertEqual(try graph.value("x"), 140, accuracy: 0.001)
+    XCTAssertEqual(graph.presentation("divider").channels.storage[0], 140, accuracy: 0.001)
+    graph.panEnded(0, velocity: .zero, cancelled: false)
+    try settle(clock)
+    XCTAssertEqual(try graph.value("x"), 140, accuracy: 0.001)
+    XCTAssertEqual(clock.activeCount, 0)
+  }
+
+  func testTheApplicationMovesADragValueWithItsSpring() throws {
+    let clock = JoltClock.testClock()
+    let graph = try JoltInteractionGraph(divider(), interaction: "split", clock: clock)
+    try graph.move("x", to: 260)
+    XCTAssertEqual(clock.activeCount, 1)
+    try clock.advance(by: 100)
+    let moving = try graph.value("x")
+    XCTAssertGreaterThan(moving, 150)
+    XCTAssertLessThan(moving, 260)
+    try settle(clock)
+    XCTAssertEqual(try graph.value("x"), 260, accuracy: 0.001)
+    XCTAssertEqual(clock.activeCount, 0)
+    try graph.move("x", to: 900, animated: false)
+    XCTAssertEqual(try graph.value("x"), 300, accuracy: 0.001, "the target stays inside the bounds")
+    graph.setAppReducedMotion(true)
+    try graph.move("x", to: 20)
+    try clock.advance(by: 1000.0 / 60)
+    XCTAssertEqual(try graph.value("x"), 20, accuracy: 0.001)
+    XCTAssertThrowsError(try graph.move("missing", to: 0))
+    XCTAssertThrowsError(try graph.move("x", to: .nan))
+    XCTAssertThrowsError(try graph.velocity("missing"))
+    let button = try JoltInteractionGraph(document("press"), interaction: "button", clock: clock)
+    XCTAssertThrowsError(try button.move("pressed", to: 1), "only drag values take a target")
+  }
+
+  func testASlotPointIgnoresTheSlotsOwnTransform() throws {
+    let clock = JoltClock.testClock()
+    let graph = try JoltInteractionGraph(cropper(), interaction: "photo", clock: clock)
+    graph.twoFingersChanged(0, total: 2, velocity: 0)
+    graph.twoFingersChanged(1, total: 90, velocity: 0)
+    let size = CGSize(width: 200, height: 100)
+    // The view's top-left corner, drawn at twice the size and a quarter turn.
+    let corner = graph.point("photo", .init(x: 200, y: -150), size: size)
+    XCTAssertEqual(corner.x, 0, accuracy: 1e-6)
+    XCTAssertEqual(corner.y, 0, accuracy: 1e-6)
   }
 }

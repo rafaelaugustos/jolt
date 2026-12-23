@@ -2011,6 +2011,10 @@
       "bytes": 331679,
       "sha256": "3cea3142d9e4a1307ca4dea6ae97475559decf1d21c1981b312dde99bf5724e4"
     },
+    "swiftui-graph-gestures-ios.mp4": {
+      "bytes": 632450,
+      "sha256": "25d0e02e2f14c25970e176fda9f76f1d944acd4ab6970ae6923ce576f418c052"
+    },
     "swiftui-graphics-ios.mp4": {
       "bytes": 66549,
       "sha256": "18a1986c74179eb660ae34b53bf4e6b1b3c2a7e11c4808fecbce686b904bcb7b"
@@ -2091,6 +2095,10 @@
       "bytes": 384854,
       "sha256": "8b082c31f31bf8b451abd12a1dd2715dcc893b4db157afe8915b8ad9f4693687"
     },
+    "swiftui-physics-ios.mp4": {
+      "bytes": 341202,
+      "sha256": "89736f034be66c7f2a7d4498d7b520cb7720c4ebd4f81c87de981382903c2574"
+    },
     "swiftui-refresh-ios.mp4": {
       "bytes": 99657,
       "sha256": "0ef1dce27189fddf4b72956a4c9dff03e352cdcbc8b2167cccde182bf9ec327b"
@@ -2098,6 +2106,14 @@
     "swiftui-refresh-macos.mp4": {
       "bytes": 55153,
       "sha256": "d400fdf21d8e6e7178f61b3ca9b242774f32ebba8e0be33c8743c09ebb8f43b4"
+    },
+    "swiftui-release-ios.mp4": {
+      "bytes": 188723,
+      "sha256": "3d9d2c1d06a383e9cacb101c0f8f9a5a65a3cc4fd547c59593a997593d45758f"
+    },
+    "swiftui-reorder-ios.mp4": {
+      "bytes": 211205,
+      "sha256": "0004674ee19ccd59f23c2718185d3609e2403e3f8014514c4111fb9cc7b01b3e"
     },
     "swiftui-route-ios.mp4": {
       "bytes": 236358,

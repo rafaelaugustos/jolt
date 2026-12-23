@@ -2,6 +2,8 @@
 
 让一些视图相互碰撞，从容器中反弹并跟随手指。 `physicsWorld()` 是自 **0.1.0-rc.1** 起可用的可选条目。升级后重建原生应用程序。
 
+在 SwiftUI 中请使用 [`JoltPhysicsWorld`](./swiftui-dynamics#physics)。
+
 <Clip name="circle-physics-ios" caption="iOS 模拟器：Bump Club 具有真实的原生拖动/释放、圆圈和墙壁碰撞、脉冲、暂停/恢复和减少运动。英文UI，原汁原味的速度。" />
 <Clip name="circle-physics-android" caption="Android 模拟器：相同的原生交互，使用实际的 ADB 触摸。英文UI，原汁原味速度；模拟器/仿真器记录不是真机性能测量。" />
 

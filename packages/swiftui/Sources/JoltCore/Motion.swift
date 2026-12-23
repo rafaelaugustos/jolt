@@ -74,11 +74,26 @@ public struct JoltTransition: Equatable, Sendable {
     transition.arrivalHaptic = style
     return transition
   }
+  /// Milliseconds the motion holds its start before it moves, 0...60 000.
+  public private(set) var delay: Double = 0
+  public func delay(_ milliseconds: Double) throws -> Self {
+    guard milliseconds.isFinite, (0...60_000).contains(milliseconds) else {
+      throw JoltError.invalidTransition
+    }
+    var transition = self
+    transition.delay = milliseconds
+    return transition
+  }
   public enum Kind: Equatable, Sendable {
     case tween(milliseconds: Double, curve: [Double])
     case spring(mass: Double, stiffness: Double, damping: Double)
+    /// Ballistic flights toward the target, which acts as a floor.
+    case gravity(acceleration: Double, restitution: Double)
+    /// Several eased segments; a stop can pass the target or go back past the start.
+    case segments(milliseconds: Double, stops: [JoltProgressStop])
   }
   public let kind: Kind
+  init(kind: Kind) { self.kind = kind }
   public static func tween(milliseconds: Double = 300, ease: JoltEase = .easeOut) throws -> Self {
     try cubicBezier(milliseconds: milliseconds, points: Definitions.curve(ease))
   }
@@ -95,11 +110,53 @@ public struct JoltTransition: Equatable, Sendable {
     else { throw JoltError.invalidTransition }
     return Self(kind: .spring(mass: mass, stiffness: stiffness, damping: damping))
   }
+  /// Falls to the target and bounces on it. `acceleration` is in units per second squared;
+  /// `restitution` is the fraction of the impact speed each bounce keeps, 0 up to 1 (excluded).
+  public static func gravity(acceleration: Double = 1800, restitution: Double = 0.55) throws
+    -> Self
+  {
+    guard acceleration.isFinite, acceleration > 0, restitution.isFinite, restitution >= 0,
+      restitution < 1
+    else { throw JoltError.invalidTransition }
+    return Self(kind: .gravity(acceleration: acceleration, restitution: restitution))
+  }
+  /// Eased segments between progress stops: 0 is the start, 1 the target. The first stop is
+  /// 0 at 0 and the last one is 1 at 1.
+  public static func segments(milliseconds: Double, stops: [JoltProgressStop]) throws -> Self {
+    guard milliseconds.isFinite, milliseconds >= 0, milliseconds <= 60_000,
+      (2...256).contains(stops.count), stops.first?.at == 0, stops.first?.progress == 0,
+      stops.last?.at == 1, stops.last?.progress == 1,
+      zip(stops, stops.dropFirst()).allSatisfy({ $0.at < $1.at })
+    else { throw JoltError.invalidTransition }
+    return Self(kind: .segments(milliseconds: milliseconds, stops: stops))
+  }
+}
+
+/// One stop of `JoltTransition.segments`. `curve` eases the segment that starts here.
+public struct JoltProgressStop: Hashable, Sendable {
+  public let progress: Double
+  public let at: Double
+  public let curve: [Double]
+  public init(_ progress: Double, at: Double, ease: JoltEase = .linear) throws {
+    try self.init(progress, at: at, curve: Definitions.curve(ease))
+  }
+  public init(_ progress: Double, at: Double, curve: [Double]) throws {
+    guard progress.isFinite, abs(progress) <= 1000, at.isFinite, (0...1).contains(at),
+      curve.count == 4, curve.allSatisfy(\.isFinite), (0...1).contains(curve[0]),
+      (0...1).contains(curve[2])
+    else { throw JoltError.invalidTransition }
+    self.init(unchecked: progress, at, curve)
+  }
+  init(unchecked progress: Double, _ at: Double, _ curve: [Double]) {
+    self.progress = progress
+    self.at = at
+    self.curve = curve
+  }
 }
 
 public enum JoltPreset: String, CaseIterable, Sendable {
   case fadeIn, fadeInUp, fadeInDown, fadeInLeft, fadeInRight, zoomIn, popIn, flipInX, flipInY
-  case fadeOut, fadeOutUp, fadeOutDown, fadeOutLeft, fadeOutRight, zoomOut
+  case fadeOut, fadeOutUp, fadeOutDown, fadeOutLeft, fadeOutRight, zoomOut, popOut
   /// False is the explicit recipe start; true is its endpoint. This does not remove a view.
   public func pose(active: Bool) -> JoltPose {
     var x = 0.0, y = 0.0, scale = 1.0, rotateX = 0.0, rotateY = 0.0, opacity = 1.0

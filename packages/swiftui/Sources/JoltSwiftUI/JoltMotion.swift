@@ -24,16 +24,63 @@ public typealias JoltError = JoltCore.JoltError
 public typealias JoltPresetParameters = JoltCore.JoltPresetParameters
 public typealias JoltDirection = JoltCore.JoltDirection
 public typealias JoltRecipe = JoltCore.JoltRecipe
+public typealias JoltProgressStop = JoltCore.JoltProgressStop
+public typealias JoltAttention = JoltCore.JoltAttention
 
 extension JoltTransition {
   var animation: Animation {
+    let animation: Animation
     switch kind {
     case .tween(let milliseconds, let curve):
-      return .timingCurve(curve[0], curve[1], curve[2], curve[3], duration: milliseconds / 1000)
+      animation = .timingCurve(
+        curve[0], curve[1], curve[2], curve[3], duration: milliseconds / 1000)
     case .spring(let mass, let stiffness, let damping):
-      return .interpolatingSpring(
+      animation = .interpolatingSpring(
         mass: mass, stiffness: stiffness, damping: damping, initialVelocity: 0)
+    case .gravity(let acceleration, let restitution):
+      animation = .init(GravityAnimation(acceleration: acceleration, restitution: restitution))
+    case .segments(let milliseconds, let stops):
+      animation = .init(SegmentsAnimation(milliseconds: milliseconds, stops: stops))
     }
+    return delay == 0 ? animation : animation.delay(delay / 1000)
+  }
+}
+
+private struct GravityFall: AnimationStateKey {
+  static let defaultValue: JoltGravityMotion? = nil
+}
+/// Falls along the straight line of the change, so `acceleration` is in the units of that change.
+struct GravityAnimation: CustomAnimation {
+  let acceleration: Double, restitution: Double
+  func animate<V: VectorArithmetic>(
+    value: V, time: TimeInterval, context: inout AnimationContext<V>
+  ) -> V? {
+    let distance = value.magnitudeSquared.squareRoot()
+    guard distance > 0, distance.isFinite else { return nil }
+    let fall: JoltGravityMotion
+    if let solved = context.state[GravityFall.self], solved.to == distance {
+      fall = solved
+    } else {
+      guard
+        let solved = try? JoltGravityMotion(
+          from: 0, to: distance, acceleration: acceleration, restitution: restitution)
+      else { return nil }
+      fall = solved
+      context.state[GravityFall.self] = solved
+    }
+    let sample = fall.sample(at: time * 1000)
+    return sample.completed ? nil : value.scaled(by: sample.position / distance)
+  }
+}
+struct SegmentsAnimation: CustomAnimation {
+  let milliseconds: Double
+  let stops: [JoltProgressStop]
+  func animate<V: VectorArithmetic>(
+    value: V, time: TimeInterval, context: inout AnimationContext<V>
+  ) -> V? {
+    let elapsed = time * 1000
+    guard elapsed < milliseconds else { return nil }
+    return value.scaled(by: JoltCurve.segments(elapsed / milliseconds, stops))
   }
 }
 

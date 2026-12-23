@@ -7,7 +7,9 @@ public struct JoltScalarMotion: Sendable {
   public let to: Double
   public let initialVelocity: Double
   public let transition: JoltTransition
+  /// Milliseconds until the motion ends, including the transition's delay.
   public let duration: Double
+  private let gravity: JoltGravityMotion?
 
   public init(
     from: Double, to: Double, velocity: Double = 0, transition: JoltTransition = .spring(.smooth),
@@ -20,8 +22,16 @@ public struct JoltScalarMotion: Sendable {
     self.to = to
     self.initialVelocity = velocity
     self.transition = transition
+    let active: Double
+    var gravity: JoltGravityMotion?
     switch transition.kind {
-    case .tween(let milliseconds, _): duration = milliseconds
+    case .tween(let milliseconds, _), .segments(let milliseconds, _): active = milliseconds
+    case .gravity(let acceleration, let restitution):
+      let motion = try JoltGravityMotion(
+        from: from, to: to, velocity: velocity, acceleration: acceleration,
+        restitution: restitution, precision: precision)
+      gravity = motion
+      active = motion.duration
     case .spring(let mass, let stiffness, let damping):
       let omega = sqrt(stiffness / mass)
       let ratio = damping / (2 * sqrt(stiffness * mass))
@@ -41,21 +51,36 @@ public struct JoltScalarMotion: Sendable {
         }
         time += 1000 / 120
       }
-      duration = ceil(time)
+      active = ceil(time)
     }
+    self.gravity = gravity
+    duration = transition.delay + active
   }
   public func sample(at milliseconds: Double) -> JoltScalarSample {
-    let time = milliseconds.isFinite ? max(0, milliseconds) : 0
-    if time >= duration { return .init(position: to, velocity: 0, completed: true) }
+    let elapsed = milliseconds.isFinite ? max(0, milliseconds) : 0
+    if elapsed >= duration { return .init(position: to, velocity: 0, completed: true) }
+    if elapsed < transition.delay { return .init(position: from, velocity: 0, completed: false) }
+    let time = elapsed - transition.delay
     switch transition.kind {
+    case .gravity:
+      return gravity!.sample(at: time)
+    case .segments(let duration, let stops):
+      let dt = 0.5
+      let position = JoltCurve.segments(time / duration, stops)
+      let velocity =
+        (JoltCurve.segments((time + dt) / duration, stops)
+          - JoltCurve.segments((time - dt) / duration, stops)) * 1000 / (2 * dt)
+      return .init(
+        position: from + (to - from) * position, velocity: (to - from) * velocity,
+        completed: false)
     case .tween(let duration, let curve):
       let progress = time / duration
-      let position = from + (to - from) * Self.bezier(progress, curve)
+      let position = from + (to - from) * JoltCurve.bezier(progress, curve)
       let dt = 0.01
       let velocity =
         (to - from)
-        * (Self.bezier(min(1, (time + dt) / duration), curve)
-          - Self.bezier(max(0, (time - dt) / duration), curve))
+        * (JoltCurve.bezier(min(1, (time + dt) / duration), curve)
+          - JoltCurve.bezier(max(0, (time - dt) / duration), curve))
         / (min(duration, time + dt) - max(0, time - dt)) * 1000
       return .init(position: position, velocity: velocity, completed: false)
     case .spring(let mass, let stiffness, let damping):
@@ -99,7 +124,10 @@ public struct JoltScalarMotion: Sendable {
     return .init(
       position: to + displacement, velocity: time == 0 ? velocity : speed, completed: false)
   }
-  private static func bezier(_ progress: Double, _ c: [Double]) -> Double {
+}
+/// Unit easing shared by scalar motions, segments and SwiftUI animations.
+package enum JoltCurve {
+  package static func bezier(_ progress: Double, _ c: [Double]) -> Double {
     if progress <= 0 { return 0 }
     if progress >= 1 { return 1 }
     if c[0] == c[1] && c[2] == c[3] { return progress }
@@ -116,6 +144,13 @@ public struct JoltScalarMotion: Sendable {
       t = (low + high) / 2
     }
     return curve(t, c[1], c[3])
+  }
+  package static func segments(_ progress: Double, _ stops: [JoltProgressStop]) -> Double {
+    let p = min(1, max(0, progress))
+    var index = 0
+    while index < stops.count - 2 && p > stops[index + 1].at { index += 1 }
+    let a = stops[index], b = stops[index + 1]
+    return a.progress + (b.progress - a.progress) * bezier((p - a.at) / (b.at - a.at), a.curve)
   }
 }
 public struct JoltScalarSample: Equatable, Sendable {
@@ -135,11 +170,15 @@ public struct JoltPresetParameters: Equatable, Sendable {
   public let scale: Double?
   public let direction: JoltDirection?
   public let duration: Double?
+  /// Milliseconds before every channel starts. Keeps the recipe's curves.
+  public let delay: Double?
   public init(
     distance: Double? = nil, scale: Double? = nil, direction: JoltDirection? = nil,
-    duration: Double? = nil
+    duration: Double? = nil, delay: Double? = nil
   ) throws {
-    for (value, maximum) in [(distance, 1_000_000.0), (scale, 100.0), (duration, 60_000.0)] {
+    for (value, maximum) in [
+      (distance, 1_000_000.0), (scale, 100.0), (duration, 60_000.0), (delay, 60_000.0),
+    ] {
       if let value {
         guard value.isFinite, value >= 0, value <= maximum else { throw JoltError.invalidPreset }
       }
@@ -148,6 +187,7 @@ public struct JoltPresetParameters: Equatable, Sendable {
     self.scale = scale
     self.direction = direction
     self.duration = duration
+    self.delay = delay
   }
   public static let none = Self(unchecked: ())
   private init(unchecked: Void) {
@@ -155,6 +195,7 @@ public struct JoltPresetParameters: Equatable, Sendable {
     scale = nil
     direction = nil
     duration = nil
+    delay = nil
   }
 }
 public struct JoltRecipe: Equatable, Sendable {
@@ -196,8 +237,11 @@ extension JoltPreset {
       JoltTransition(
         kind: .tween(milliseconds: $0, curve: Definitions.curve(entering ? .easeOut : .easeIn)))
     }
+    func timed(_ transition: JoltTransition) -> JoltTransition {
+      parameters.delay.flatMap { try? transition.delay($0) } ?? transition
+    }
     return .init(
-      from: start, to: end, transformTransition: custom ?? transformTransition,
-      opacityTransition: custom ?? opacityTransition)
+      from: start, to: end, transformTransition: timed(custom ?? transformTransition),
+      opacityTransition: timed(custom ?? opacityTransition))
   }
 }

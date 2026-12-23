@@ -7,9 +7,9 @@ public typealias JoltCompiledInteraction = JoltCore.JoltCompiledInteraction
 public typealias JoltInteractionError = JoltCore.JoltInteractionError
 
 /// Runs one interaction of a motion document: the same packed program and C executor as the
-/// NativeScript iOS plugin, stepped on the Jolt clock. Touch input, springs, release velocity,
-/// snaps, bounds, mappings and bindings stay in the executor; application code is called only
-/// for the events the document declares. Attach views with `joltInteraction(_:slot:)`.
+/// NativeScript iOS plugin, stepped on the Jolt clock. Pan, press, pinch and rotate input,
+/// springs, release velocity, snaps, bounds, mappings and bindings stay in the executor;
+/// application code is called only for the events the document declares. Attach views with `joltInteraction(_:slot:)`.
 @MainActor public final class JoltInteractionGraph: ObservableObject, JoltResource {
   public let document: JoltMotionDocument
   public let name: String
@@ -33,7 +33,12 @@ public typealias JoltInteractionError = JoltCore.JoltInteractionError
   private var appReduced = false
   private var pans: [Int: Contact] = [:]
   private var presses = Set<Int>()
+  private var twoFingers: [Int: TwoFingers] = [:]
 
+  private struct TwoFingers {
+    var total: Double
+    var lastMovement: TimeInterval?
+  }
   struct Contact {
     var origin: CGPoint
     var last: CGPoint
@@ -48,7 +53,6 @@ public typealias JoltInteractionError = JoltCore.JoltInteractionError
   ) throws {
     let compiled = try JoltCompiledInteraction(
       document, interaction: name, parameters: parameters, timeScale: clock.timeScale)
-    try compiled.requirePanAndPress("JoltInteractionGraph")
     for event in handlers.keys where !compiled.events.contains(event) {
       throw JoltInteractionError.unsupported("The interaction declares no \"\(event)\" event.")
     }
@@ -69,6 +73,30 @@ public typealias JoltInteractionError = JoltCore.JoltInteractionError
       throw JoltInteractionError.unsupported("The interaction has no value \"\(key)\".")
     }
     return executor.value(node)
+  }
+  /// The current velocity of a named value, in its units per second.
+  public func velocity(_ key: String) throws -> Double {
+    guard let node = compiled.values[key] else {
+      throw JoltInteractionError.unsupported("The interaction has no value \"\(key)\".")
+    }
+    return executor.velocity(node)
+  }
+
+  /// Move a drag value to `target`, inside its bounds, with its own release spring. It takes the
+  /// value from a contact that holds it and keeps its velocity unless one is given; `animated`
+  /// false jumps. Snap points do not apply, and Reduce Motion settles it at once.
+  public func move(
+    _ key: String, to target: Double, velocity: Double? = nil, animated: Bool = true
+  ) throws {
+    guard let node = compiled.values[key], compiled.drags[node] != nil else {
+      throw JoltInteractionError.unsupported("\"\(key)\" is not a drag value of the interaction.")
+    }
+    guard target.isFinite, velocity?.isFinite != false else {
+      throw JoltInteractionError.unsupported("The target and the velocity must be finite.")
+    }
+    guard !disposed else { return }
+    executor.to(node, target: target, velocity: velocity, animated: animated)
+    changed()
   }
 
   /// Handle a declared event. Replaces the previous handler of that event.
@@ -138,17 +166,22 @@ public typealias JoltInteractionError = JoltCore.JoltInteractionError
 
   // MARK: Input, in the units and thresholds of the native pan sessions.
 
+  /// `point` is the contact in the slot's own points, from its top-left corner.
   func panChanged(
-    _ input: Int, location: CGPoint, start: CGPoint, velocity: CGSize, time: TimeInterval? = nil
+    _ input: Int, location: CGPoint, start: CGPoint, velocity: CGSize, time: TimeInterval? = nil,
+    point: CGPoint? = nil
   ) {
     guard accepting, compiled.inputs.indices.contains(input) else { return }
     guard var contact = pans[input] else {
       pans[input] = Contact(origin: start, last: start)
+      if let point { executor.locate(input, x: point.x, y: point.y) }
       executor.contact(input, down: true)
       changed()
-      return panChanged(input, location: location, start: start, velocity: velocity, time: time)
+      return panChanged(
+        input, location: location, start: start, velocity: velocity, time: time, point: point)
     }
     if contact.failed { return }
+    if let point { executor.locate(input, x: point.x, y: point.y) }
     let axis = compiled.inputs[input].axis
     if !contact.active {
       let dx = location.x - contact.origin.x, dy = location.y - contact.origin.y
@@ -161,7 +194,10 @@ public typealias JoltInteractionError = JoltCore.JoltInteractionError
         changed()
         return
       }
-      if (axis == .both ? hypot(dx, dy) : along) < 8 { return }
+      if (axis == .both ? hypot(dx, dy) : along) < 8 {
+        if point != nil { changed() }
+        return
+      }
       contact.active = true
       executor.begin(input)
     }
@@ -169,9 +205,7 @@ public typealias JoltInteractionError = JoltCore.JoltInteractionError
     executor.move(
       input, dx: axis == .y ? 0 : dx, dy: axis == .x ? 0 : dy, vx: velocity.width,
       vy: velocity.height)
-    #if os(macOS)
-      if (axis != .y && dx != 0) || (axis != .x && dy != 0) { contact.lastMovement = time }
-    #endif
+    if (axis != .y && dx != 0) || (axis != .x && dy != 0) { contact.lastMovement = time }
     contact.last = location
     pans[input] = contact
     changed()
@@ -182,19 +216,44 @@ public typealias JoltInteractionError = JoltCore.JoltInteractionError
   ) {
     guard let contact = pans.removeValue(forKey: input), !disposed else { return }
     if contact.active {
-      var release = cancelled ? CGSize.zero : velocity
-      #if os(macOS)
-        // SwiftUI can retain the last mouse velocity throughout a stationary
-        // hold. Match the Web sampling window and keep a fresh fling intact.
-        if let time, let moved = contact.lastMovement, time - moved > 0.080 {
-          release = .zero
-        }
-      #endif
+      let release =
+        cancelled || joltRested(since: contact.lastMovement, at: time) ? CGSize.zero : velocity
       executor.end(
         input, vx: release.width, vy: release.height, cancelled: cancelled || !accepting)
     } else if !contact.failed {
       executor.contact(input, down: false)
     }
+    changed()
+  }
+
+  /// `total` is the whole gesture's scale (1 at the start) or rotation in degrees (0 at the
+  /// start); `velocity` is its change per second.
+  func twoFingersChanged(
+    _ input: Int, total: Double, velocity: Double, time: TimeInterval? = nil
+  ) {
+    guard accepting, compiled.inputs.indices.contains(input), total.isFinite else { return }
+    let pinch = compiled.inputs[input].kind == .pinch
+    guard !pinch || total > 0 else { return }
+    var contact = twoFingers[input] ?? .init(total: pinch ? 1 : 0)
+    if twoFingers[input] == nil { executor.begin(input) }
+    let speed = velocity.isFinite ? velocity : 0
+    if pinch {
+      executor.pinch(input, factor: total / contact.total, velocity: speed)
+    } else {
+      executor.rotate(input, degrees: total - contact.total, velocity: speed)
+    }
+    if total != contact.total { contact.lastMovement = time }
+    contact.total = total
+    twoFingers[input] = contact
+    changed()
+  }
+  func twoFingersEnded(
+    _ input: Int, velocity: Double, cancelled: Bool, time: TimeInterval? = nil
+  ) {
+    guard let contact = twoFingers.removeValue(forKey: input), !disposed else { return }
+    let rested = joltRested(since: contact.lastMovement, at: time)
+    let release = cancelled || rested || !velocity.isFinite ? 0 : velocity
+    executor.end(input, vx: release, vy: 0, cancelled: cancelled || !accepting)
     changed()
   }
 
@@ -212,6 +271,7 @@ public typealias JoltInteractionError = JoltCore.JoltInteractionError
   private func cancelInput() {
     pans.removeAll()
     presses.removeAll()
+    twoFingers.removeAll()
     executor.cancel()
   }
 
@@ -269,6 +329,25 @@ public typealias JoltInteractionError = JoltCore.JoltInteractionError
   }
 }
 
+extension JoltInteractionGraph {
+  /// A point of the slot's frame in the slot's own points, undoing its movement, scale and turn.
+  func point(_ slot: String, _ location: CGPoint, size: CGSize) -> CGPoint {
+    let c = presentation(slot).channels.storage
+    let width = Double(size.width), height = Double(size.height)
+    let angle: Double = -c[4] * Double.pi / 180
+    let cosine: Double = cos(angle), sine: Double = sin(angle)
+    let x: Double = Double(location.x) - width / 2 - c[0]
+    let y: Double = Double(location.y) - height / 2 - c[1]
+    return .init(
+      x: (x * cosine - y * sine) / (c[2] == 0 ? 1 : c[2]) + width / 2,
+      y: (x * sine + y * cosine) / (c[3] == 0 ? 1 : c[3]) + height / 2)
+  }
+}
+
+/// Where a slot is on screen. A plain object: scrolling must not invalidate the slot.
+@MainActor private final class SlotFrame {
+  var frame = CGRect.zero
+}
 private struct InteractionSlot: ViewModifier {
   @ObservedObject var graph: JoltInteractionGraph
   let slot: String
@@ -277,14 +356,18 @@ private struct InteractionSlot: ViewModifier {
   @Environment(\.joltEffectiveReduceMotion) private var reduced
   @GestureState private var panning = false
   @GestureState private var pressing = false
+  @GestureState private var pinching = false
+  @GestureState private var turning = false
+  @State private var place = SlotFrame()
 
   private var index: Int? { graph.compiled.slots.firstIndex(of: slot) }
-  private var pan: Int? {
-    graph.compiled.inputs.firstIndex { $0.kind == .pan && $0.slot == index }
+  private func input(_ kind: JoltGraphInput.Kind) -> Int? {
+    graph.compiled.inputs.firstIndex { $0.kind == kind && $0.slot == index }
   }
-  private var press: Int? {
-    graph.compiled.inputs.firstIndex { $0.kind == .press && $0.slot == index }
-  }
+  private var pan: Int? { input(.pan) }
+  private var press: Int? { input(.press) }
+  private var pinch: Int? { input(.pinch) }
+  private var turn: Int? { input(.rotate) }
   private var accepting: Bool { enabled && sceneActive }
 
   private var panGesture: some Gesture {
@@ -292,14 +375,51 @@ private struct InteractionSlot: ViewModifier {
       .updating($panning) { _, state, _ in state = true }
       .onChanged { event in
         guard let pan, accepting else { return }
+        let frame = place.frame
         graph.panChanged(
           pan, location: event.location, start: event.startLocation, velocity: event.velocity,
-          time: event.time.timeIntervalSinceReferenceDate)
+          time: event.time.timeIntervalSinceReferenceDate,
+          point: graph.point(
+            slot,
+            .init(x: event.location.x - frame.minX, y: event.location.y - frame.minY),
+            size: frame.size))
       }
       .onEnded { event in
         guard let pan else { return }
         graph.panEnded(
           pan, velocity: event.velocity, cancelled: false, time: event.time.timeIntervalSinceReferenceDate)
+      }
+  }
+  private var pinchGesture: some Gesture {
+    MagnifyGesture()
+      .updating($pinching) { _, state, _ in state = true }
+      .onChanged { event in
+        guard let pinch, accepting else { return }
+        graph.twoFingersChanged(
+          pinch, total: event.magnification, velocity: event.velocity,
+          time: event.time.timeIntervalSinceReferenceDate)
+      }
+      .onEnded { event in
+        guard let pinch else { return }
+        graph.twoFingersEnded(
+          pinch, velocity: event.velocity, cancelled: false,
+          time: event.time.timeIntervalSinceReferenceDate)
+      }
+  }
+  private var turnGesture: some Gesture {
+    RotateGesture()
+      .updating($turning) { _, state, _ in state = true }
+      .onChanged { event in
+        guard let turn, accepting else { return }
+        graph.twoFingersChanged(
+          turn, total: event.rotation.degrees, velocity: event.velocity.degrees,
+          time: event.time.timeIntervalSinceReferenceDate)
+      }
+      .onEnded { event in
+        guard let turn else { return }
+        graph.twoFingersEnded(
+          turn, velocity: event.velocity.degrees, cancelled: false,
+          time: event.time.timeIntervalSinceReferenceDate)
       }
   }
   private var pressGesture: some Gesture {
@@ -321,10 +441,19 @@ private struct InteractionSlot: ViewModifier {
       .modifier(JoltDepthModifier(channels: shown.channels, consumes: shown.tilts))
       .opacity(shown.opacity)
       .transaction { $0.animation = nil }
+      .modifier(SlotProbe(place: pan == nil ? nil : place))
       .gesture(panGesture, including: pan == nil ? .subviews : .all)
+      .simultaneousGesture(pinchGesture, including: pinch == nil ? .subviews : .all)
+      .simultaneousGesture(turnGesture, including: turn == nil ? .subviews : .all)
       .simultaneousGesture(pressGesture, including: press == nil ? .subviews : .all)
       .onChange(of: panning) { _, active in
         if !active, let pan { graph.panEnded(pan, velocity: .zero, cancelled: true) }
+      }
+      .onChange(of: pinching) { _, active in
+        if !active, let pinch { graph.twoFingersEnded(pinch, velocity: 0, cancelled: true) }
+      }
+      .onChange(of: turning) { _, active in
+        if !active, let turn { graph.twoFingersEnded(turn, velocity: 0, cancelled: true) }
       }
       .onChange(of: pressing) { _, active in
         if !active, let press { graph.pressChanged(press, down: false) }
@@ -336,10 +465,24 @@ private struct InteractionSlot: ViewModifier {
   }
 }
 
+private struct SlotProbe: ViewModifier {
+  let place: SlotFrame?
+  func body(content: Content) -> some View {
+    if let place {
+      content.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+        place.frame = $0
+      }
+    } else {
+      content
+    }
+  }
+}
+
 extension View {
   /// Present one slot of an interaction graph: its bindings become this view's transform and
-  /// opacity, and the pan or press inputs that target the slot take their touches from it. The
-  /// graph owns its lifecycle; a slot that leaves the screen or the active scene cancels input.
+  /// opacity, and the pan, press, pinch or rotate inputs that target the slot take their touches
+  /// from it. The graph owns its lifecycle; a slot that leaves the screen or the active scene
+  /// cancels input.
   public func joltInteraction(_ graph: JoltInteractionGraph, slot: String) -> some View {
     modifier(InteractionSlot(graph: graph, slot: slot))
   }

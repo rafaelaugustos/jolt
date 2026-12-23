@@ -26,14 +26,24 @@ public enum JoltPlaybackState: String, Sendable {
   private enum Trajectory {
     case scalar(JoltScalarMotion, JoltRepeatMode)
     case decay(JoltDecayMotion)
+    case drag(JoltDragMotion)
     func sample(at milliseconds: Double, rate: Double) -> JoltScalarSample {
       let time = milliseconds * rate
       switch self {
       case .scalar(let motion, let repetition):
-        let phase = repetition.phase(at: time, duration: motion.duration)
-        let sample = motion.sample(at: phase.time)
+        let delay = motion.transition.delay
+        // The delay runs once, before the first pass.
+        guard repetition != .once, time >= delay else {
+          let sample = motion.sample(at: time)
+          return .init(position: sample.position, velocity: sample.velocity * rate, completed: sample.completed)
+        }
+        let phase = repetition.phase(at: time - delay, duration: motion.duration - delay)
+        let sample = motion.sample(at: delay + phase.time)
         return .init(position: sample.position, velocity: sample.velocity * rate * phase.direction,
-          completed: repetition == .once && sample.completed)
+          completed: false)
+      case .drag(let motion):
+        let sample = motion.sample(at: time)
+        return .init(position: sample.position, velocity: sample.velocity * rate, completed: sample.completed)
       case .decay(let motion):
         let sample = motion.sample(at: time)
         return .init(position: sample.position, velocity: sample.velocity * rate, completed: sample.completed)
@@ -121,17 +131,37 @@ public enum JoltPlaybackState: String, Sendable {
     velocity initialVelocity: Double, friction: Double = 0.998, bounds: ClosedRange<Double>? = nil,
     reducedMotion: Bool = false, completion: (@MainActor (Bool) -> Void)? = nil
   ) throws {
+    try play(reducedMotion: reducedMotion, completion: completion) { from in
+      let motion = try JoltDecayMotion(
+        from: from, velocity: initialVelocity / clock.timeScale, friction: friction, bounds: bounds)
+      return (.decay(motion), motion.to, motion.duration)
+    }
+  }
+  /// One axis of a drag release: to a stop, or a coast that an elastic or hard edge ends.
+  func release(
+    velocity initialVelocity: Double, bounds: ClosedRange<Double>, target: Double?,
+    friction: Double, rubberband: Bool, transition: JoltTransition, reducedMotion: Bool
+  ) throws {
+    try play(reducedMotion: reducedMotion, completion: nil) { from in
+      let motion = try JoltDragMotion(
+        from: from, velocity: initialVelocity / clock.timeScale, bounds: bounds, target: target,
+        friction: friction, rubberband: rubberband, transition: transition)
+      return (.drag(motion), motion.to, motion.duration)
+    }
+  }
+  private func play(
+    reducedMotion: Bool, completion: (@MainActor (Bool) -> Void)?,
+    _ build: (Double) throws -> (motion: Trajectory, to: Double, duration: Double)
+  ) throws {
     guard !disposed else { throw JoltError.disposed }
     let sample = currentSample()
-    let candidate = try JoltDecayMotion(
-      from: sample?.position ?? value, velocity: initialVelocity / clock.timeScale, friction: friction, bounds: bounds
-    )
+    let candidate = try build(sample?.position ?? value)
     let old = detachMotion()
     generation += 1
     let lost = dropLease()
     let epoch = generation
     rate = clock.timeScale
-    motion = .decay(candidate)
+    motion = candidate.motion
     elapsed = 0
     started = clock.now
     target = candidate.to

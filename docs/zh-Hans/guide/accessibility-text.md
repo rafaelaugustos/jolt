@@ -71,13 +71,14 @@ Web 手柄是一个滑块。展开、收起和关闭由方向键、Home、End �
 
 ## SwiftUI {#swiftui}
 
-| 位置                                                       | 默认值                                                                       | 替换方式                                                                                                                |
-| ---------------------------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| [`JoltBottomSheet`](./swiftui-geometry) 的手柄             | 值 `{height} points`；操作 `Expand`、`Collapse`、`Dismiss`                   | `accessibility: JoltSheetAccessibility(expand:collapse:dismiss:value:)`；`value` 接收停靠点（关闭时为 `nil`）和可见高度 |
-| [`JoltReorderList`](./swiftui-geometry) 的行               | 手柄 `Move {key}`；值 `Position {n} of {total}`；操作 `Move up`、`Move down` | `accessibility: JoltReorderAccessibility(handle:position:moveUp:moveDown:)`                                             |
-| [`joltGestures`](./swiftui-characters)                     | 操作 `Rotate left`、`Rotate right`、`Reset transform`                        | `accessibility: JoltGestureAccessibility(rotateLeft:rotateRight:reset:)`                                                |
-| [`joltDropSource`、`joltDropHandle`](./swiftui-characters) | 操作 `Move to {target label}`、`Return to origin`                            | `accessibility: JoltDropAccessibility(move:cancel:)`；目标标签来自 `JoltDropTarget(label:)`                             |
-| `joltDrag`                                                 | 值 `{x}, {y}`，即取整后的偏移                                                | `accessibilityValue:`                                                                                                   |
+| 位置                                                         | 默认值                                                                       | 替换方式                                                                                                                |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| [`JoltBottomSheet`](./swiftui-geometry) 的手柄               | 值 `{height} points`；操作 `Expand`、`Collapse`、`Dismiss`                   | `accessibility: JoltSheetAccessibility(expand:collapse:dismiss:value:)`；`value` 接收停靠点（关闭时为 `nil`）和可见高度 |
+| [`JoltReorderList`](./swiftui-geometry) 的行                 | 手柄 `Move {key}`；值 `Position {n} of {total}`；操作 `Move up`、`Move down` | `accessibility: JoltReorderAccessibility(handle:position:moveUp:moveDown:)`                                             |
+| [`JoltReorderCollection`](./swiftui-dynamics#reorder) 的项目 | 值 `Position {n} of {total}`；操作 `Move back`、`Move forward`               | `accessibility: JoltReorderAccessibility(position:moveBack:moveForward:)`                                               |
+| [`joltGestures`](./swiftui-characters)                       | 操作 `Rotate left`、`Rotate right`、`Reset transform`                        | `accessibility: JoltGestureAccessibility(rotateLeft:rotateRight:reset:)`                                                |
+| [`joltDropSource`、`joltDropHandle`](./swiftui-characters)   | 操作 `Move to {target label}`、`Return to origin`                            | `accessibility: JoltDropAccessibility(move:cancel:)`；目标标签来自 `JoltDropTarget(label:)`                             |
+| `joltDrag`                                                   | 值 `{x}, {y}`，即取整后的偏移                                                | `accessibilityValue:`                                                                                                   |
 
 ```swift
 JoltBottomSheet(

@@ -4,6 +4,8 @@ RC.12 已提供[交互与深度](./interaction-depth)：可移植放置目标、
 
 `drag()` 跟随单个手指，限制平移并将释放速度带入原生动画。在 beta.8 中添加。
 
+在 SwiftUI 中请使用 [`JoltDragModel`](./swiftui-dynamics#drag)。
+
 <Clip name="drag-ios" caption="iOS 模拟器中具有有限释放、橡皮筋和三个面板捕捉点的真实拖动。" />
 
 ```ts

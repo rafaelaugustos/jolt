@@ -72,6 +72,14 @@ import SwiftUI
       DepthLab()
     } else if ProcessInfo.processInfo.arguments.contains("--effects-lab") {
       EffectsLab()
+    } else if ProcessInfo.processInfo.arguments.contains("--release-lab") {
+      ReleaseLab()
+    } else if ProcessInfo.processInfo.arguments.contains("--physics-lab") {
+      PhysicsLab()
+    } else if ProcessInfo.processInfo.arguments.contains("--graph-gestures-lab") {
+      GraphGesturesLab()
+    } else if ProcessInfo.processInfo.arguments.contains("--reorder-lab") {
+      ReorderLab()
     } else {
       Demo()
     }
@@ -197,6 +205,10 @@ struct Demo: View {
           NavigationLink("Depth lab") { DepthLab() }
           NavigationLink("Effects lab") { EffectsLab() }
           NavigationLink("Drop handle lab") { CharacterHandleLab() }
+          NavigationLink("Release lab") { ReleaseLab() }
+          NavigationLink("Physics lab") { PhysicsLab() }
+          NavigationLink("Graph gestures lab") { GraphGesturesLab() }
+          NavigationLink("Reorder lab") { ReorderLab() }
           Text(phase == .active ? "Scene active" : "Scene inactive").font(.caption).foregroundStyle(
             .secondary
           ).accessibilityIdentifier("phase")

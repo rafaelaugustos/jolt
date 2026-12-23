@@ -28,6 +28,8 @@ createPreset(name, parameters) is shared by NativeScript and Web. JoltPreset.rec
 
 `fadeIn`, `fadeInUp`, `fadeInDown`, `fadeInLeft`, `fadeInRight`, `zoomIn`, `popIn`, `flipInX`, `flipInY`, `fadeOut`, `fadeOutUp`, `fadeOutDown`, `fadeOutLeft`, `fadeOutRight`, `zoomOut`.
 
+`popOut` and the attention presets come to SwiftUI in the release after 0.1.0; see [releases, physics and gestures](./swiftui-dynamics#attention).
+
 <Clip name="swiftui-ios" caption="Standalone SwiftUI app on an iPhone 17 Pro / iOS 27.0 simulator, driven by real XCTest touches: motion targets, identity changes, remount, accessibility, background and navigation. English UI; simulator evidence." />
 
 <Clip name="swiftui-macos" caption="Standalone SwiftUI macOS app on this Mac, driven by actual XCTest mouse clicks: target changes, press, identity replacement, remount, Reduced Motion and shared presets. Only the demo window is recorded; no performance benchmark." />
@@ -59,3 +61,5 @@ The shared `JoltClock` keeps one display link per display that shows a visible J
 [SwiftUI · Keyframes / gestures / characters](./swiftui-characters)
 
 [SwiftUI · Text entrance and rolling numbers](./swiftui-text)
+
+[SwiftUI · Releases, physics and gestures](./swiftui-dynamics)

@@ -172,6 +172,8 @@ let list = try scope.retain(JoltReorderModel(keys, rowHeight: 44, measuresRows: 
 JoltLazyReorderList(list) { key in RowView(key: key) }
 ```
 
+横向列表或网格请使用 [`JoltReorderCollection`](./swiftui-dynamics#reorder)。
+
 <Clip name="swiftui-lazy-ios" :autoplay="false" caption="iOS 模拟器 · 触摸. 一次持续拖动穿过回收的行，将首行移至第 1,000 位。" />
 
 <Clip name="swiftui-lazy-macos" :autoplay="false" caption="macOS · 鼠标. 一次持续拖动穿过回收的行，将首行移至第 1,000 位。" />

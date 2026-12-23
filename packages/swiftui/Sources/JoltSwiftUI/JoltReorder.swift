@@ -1,14 +1,25 @@
 import JoltCore
 import SwiftUI
 
+/// How `JoltReorderCollection` places the items. Order is logical: it starts at the leading edge.
+public enum JoltReorderLayout: Equatable, Sendable {
+  case vertical
+  case horizontal
+  /// Uniform cells that share the width; `rowHeight` is their height.
+  case grid(columns: Int)
+}
+
 /// Owns a bounded order of stable IDs. Preview does not commit application order until release.
 @MainActor public final class JoltReorderModel: ObservableObject, JoltResource {
   @Published public private(set) var keys: [String]
   @Published public private(set) var active: String?
   @Published public private(set) var destination: Int?
   public private(set) var disposed = false
-  public let rowHeight: Double, spacing: Double
+  /// Length of an item along the list: its height, or its width in a horizontal layout.
+  public let rowHeight: Double
+  public let spacing: Double
   public let measuresRows: Bool
+  public let layout: JoltReorderLayout
   @Published private var measuredHeights: [String: Double] = [:]
   private var dragGeometry: JoltReorderGeometry?
   private var grabOffset = 0.0
@@ -66,19 +77,25 @@ import SwiftUI
     copy.insert(active, at: to)
     return copy
   }
+  // `clock` is optional for the same reason as in `JoltDragModel`.
   public init(
     _ keys: [String], rowHeight: Double = 64, spacing: Double = 8, measuresRows: Bool = false,
-    clock: JoltClock = .shared, onMove: @escaping @MainActor (JoltReorderMove) -> Void = { _ in }
+    layout: JoltReorderLayout = .vertical, clock: JoltClock? = nil,
+    onMove: @escaping @MainActor (JoltReorderMove) -> Void = { _ in }
   ) throws {
     try Self.validate(keys)
+    if case .grid(let columns) = layout {
+      guard (1...100).contains(columns), !measuresRows else { throw JoltError.invalidMotion }
+    }
     guard rowHeight.isFinite, (24...500).contains(rowHeight), spacing.isFinite,
       (0...100).contains(spacing)
     else { throw JoltError.invalidMotion }
     self.keys = keys
     self.measuresRows = measuresRows
+    self.layout = layout
     self.rowHeight = rowHeight
     self.spacing = spacing
-    self.clock = clock
+    self.clock = clock ?? .shared
     self.onMove = onMove
   }
   private static func validate(_ keys: [String]) throws {
@@ -120,9 +137,12 @@ import SwiftUI
         keys.count - 1,
         max(0, Int(min(Double(keys.count), max(0, (viewportY + scrollOffset) / stride)))))
     }
+    trackEdge(viewportY, length: viewportHeight)
+  }
+  /// Scrolls while the pointer is near an end of the viewport, both along the list's direction.
+  func trackEdge(_ position: Double, length: Double) {
     let edge =
-      viewportY < min(42, viewportHeight / 4)
-      ? -1 : viewportY > viewportHeight - min(42, viewportHeight / 4) ? 1 : 0
+      position < min(42, length / 4) ? -1 : position > length - min(42, length / 4) ? 1 : 0
     if edge != edgeDirection {
       stopEdge()
       edgeDirection = edge
@@ -138,6 +158,56 @@ import SwiftUI
         if self.edgeOwner == owner, consumed != true { self.stopEdge() }
       }
     }
+  }
+  /// `center` is the dragged item's, from the leading top corner of content this wide.
+  func hover(_ center: CGPoint, width: Double) {
+    guard let active, !disposed, !paused, !suspended, let from = keys.firstIndex(of: active) else {
+      return
+    }
+    let next =
+      grid(width: width)?.destination(x: center.x, y: center.y)
+      ?? (dragGeometry ?? lengths(keys))?.destination(
+        from: from, center: layout == .horizontal ? center.x : center.y)
+    if let next, next != destination { destination = next }
+  }
+  /// Where `index` of the preview is, from the leading top corner of the content.
+  func frame(at index: Int, content: CGSize) -> CGRect? {
+    guard keys.indices.contains(index) else { return nil }
+    if let grid = grid(width: content.width) {
+      let center = grid.center(of: index)
+      return .init(
+        x: center.x - grid.cellWidth / 2, y: center.y - grid.cellHeight / 2,
+        width: grid.cellWidth, height: grid.cellHeight)
+    }
+    guard let rows = lengths(preview) else { return nil }
+    return layout == .horizontal
+      ? .init(x: rows.starts[index], y: 0, width: rows.heights[index], height: content.height)
+      : .init(x: 0, y: rows.starts[index], width: content.width, height: rows.heights[index])
+  }
+  /// The first item cut off by the end of the viewport, or the last one cut off by its start.
+  /// `start` is how far the viewport has scrolled from the content's logical start.
+  func clipped(past start: Double, length: Double, toward step: Int, width: Double) -> Int? {
+    if let grid = grid(width: width) {
+      let row = grid.cellHeight + spacing
+      let cut =
+        step > 0
+        ? ((start + length + 1 - grid.cellHeight) / row).rounded(.down) + 1
+        : ((start - 1) / row).rounded(.up) - 1
+      guard cut >= 0, cut <= Double((keys.count - 1) / grid.columns) else { return nil }
+      return Int(cut) * grid.columns
+    }
+    guard let rows = lengths(preview) else { return nil }
+    return step > 0
+      ? rows.starts.indices.first { rows.starts[$0] + rows.heights[$0] > start + length + 1 }
+      : rows.starts.indices.last { rows.starts[$0] < start - 1 }
+  }
+  private func lengths(_ keys: [String]) -> JoltReorderGeometry? {
+    try? .init(heights: keys.map { height(for: $0) }, spacing: spacing)
+  }
+  private func grid(width: Double) -> JoltReorderGridGeometry? {
+    guard case .grid(let columns) = layout else { return nil }
+    return try? .init(
+      count: keys.count, columns: columns, width: width, cellHeight: rowHeight, spacing: spacing)
   }
   @discardableResult public func end() -> JoltReorderMove? {
     guard let active, let from = keys.firstIndex(of: active), let to = destination else {
@@ -331,13 +401,16 @@ public struct JoltReorderList<Row: View>: View {
     .modifier(JoltActivityProvider($sceneActive))
   }
 }
-private struct ReorderKeyboard: ViewModifier {
+struct ReorderKeyboard: ViewModifier {
   let up: () -> Void, down: () -> Void
+  var left: () -> Void = {}, right: () -> Void = {}
   func body(content: Content) -> some View {
     #if os(macOS)
       content.focusable().onMoveCommand { direction in
         if direction == .up { up() }
         if direction == .down { down() }
+        if direction == .left { left() }
+        if direction == .right { right() }
       }
     #else
       content
@@ -347,7 +420,7 @@ private struct ReorderKeyboard: ViewModifier {
 
 @MainActor private func makeReorderScroll() -> JoltScrollProgress { try! .init() }
 
-private struct ReorderHeightsKey: PreferenceKey {
+struct ReorderHeightsKey: PreferenceKey {
   static let defaultValue: [String: Double] = [:]
   static func reduce(value: inout [String: Double], nextValue: () -> [String: Double]) {
     value.merge(nextValue()) { _, next in next }

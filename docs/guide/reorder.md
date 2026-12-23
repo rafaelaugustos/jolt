@@ -172,6 +172,8 @@ let list = try scope.retain(JoltReorderModel(keys, rowHeight: 44, measuresRows: 
 JoltLazyReorderList(list) { key in RowView(key: key) }
 ```
 
+For a horizontal list or a grid, use [`JoltReorderCollection`](./swiftui-dynamics#reorder).
+
 <Clip name="swiftui-lazy-ios" :autoplay="false" caption="iOS Simulator · touch. One sustained drag moves the first row to position 1,000 across recycled rows." />
 
 <Clip name="swiftui-lazy-macos" :autoplay="false" caption="macOS · mouse. One sustained drag moves the first row to position 1,000 across recycled rows." />

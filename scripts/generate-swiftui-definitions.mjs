@@ -21,6 +21,22 @@ const names = [
   'fadeOutRight',
   'zoomOut',
 ]
+const exits = ['popOut']
+const attentions = [
+  'pulse',
+  'bounce',
+  'shake',
+  'wiggle',
+  'heartbeat',
+  'jelly',
+  'flash',
+  'tada',
+  'spin',
+]
+if (
+  [...names, ...exits, ...attentions].sort().join() !== Object.keys(presets).sort().join()
+)
+  throw Error('SwiftUI must list every shared preset')
 function transition(input) {
   if (input.type === 'spring') return { kind: 'spring', ...springPhysics(input) }
   const curve =
@@ -41,6 +57,32 @@ const swiftTransition = (input) => {
   return value.kind === 'spring'
     ? `.spring(mass: ${literal(value.mass)}, stiffness: ${literal(value.stiffness)}, damping: ${literal(value.damping)})`
     : `.tween(milliseconds: ${literal(value.milliseconds)}, curve: ${array(value.curve)})`
+}
+const curveOf = (ease) => timingCurves[ease] ?? timingCurves.easeOut
+/** Keyframes with their own times and easings, as progress between the first and last value. */
+const swiftSegments = (values, input) => {
+  const [first, last] = [values[0], values.at(-1)]
+  const times = input.times ?? values.map((_, i) => i / (values.length - 1))
+  const stops = values.map((value, i) => {
+    const ease = Array.isArray(input.ease) ? input.ease[i] : input.ease
+    const progress = i === values.length - 1 ? 1 : (value - first) / (last - first)
+    return `.init(unchecked: ${literal(progress === 0 ? 0 : progress)}, ${literal(times[i])}, ${array(ease ? curveOf(ease) : timingCurves.linear)})`
+  })
+  return `.segments(\n            milliseconds: ${literal(input.duration)},\n            stops: [\n              ${stops.join(',\n              ')},\n            ])`
+}
+const swiftAttention = (name) => {
+  const { keyframes, transition: input } = presets[name]
+  const channels = Object.entries(keyframes).map(([property, values]) => {
+    if (!['x', 'y', 'scale', 'scaleX', 'scaleY', 'rotate', 'opacity'].includes(property))
+      throw Error('Unsupported SwiftUI attention channel')
+    const times = input.times ?? values.map((_, i) => i / (values.length - 1))
+    const curves = values
+      .slice(1)
+      .map((_, i) => curveOf(Array.isArray(input.ease) ? input.ease[i] : input.ease))
+    const shared = curves.every((curve) => curve === curves[0])
+    return `.init(\n            .${property}, values: ${array(values)},\n            times: ${array(times)},\n            curves: [${(shared ? curves.slice(0, 1) : curves).map(array).join(', ')}])`
+  })
+  return `\n      .init(\n        milliseconds: ${literal(input.duration)},\n        channels: [\n          ${channels.join(',\n          ')},\n        ])`
 }
 const cases = (entries, indent = '    ') =>
   entries
@@ -81,6 +123,42 @@ ${cases(
     return [name, `\n      [\n        ${channels.join(',\n        ')},\n      ]`]
   }),
 )}
+${cases(
+  exits.map((name) => {
+    const recipe = presets[name]
+    const channels = Object.entries(recipe.keyframes).map(([property, frame]) => {
+      const own = recipe.transition[property]
+      const kind = Array.isArray(frame)
+        ? swiftSegments([1, ...frame.slice(1)], recipe.transition)
+        : swiftTransition(own ?? recipe.transition)
+      return `.init(.${property}, from: nil, to: ${literal(Array.isArray(frame) ? frame.at(-1) : frame)}, ${kind})`
+    })
+    return [name, `\n      [\n        ${channels.join(',\n        ')},\n      ]`]
+  }),
+)}
+    }
+  }
+  static func attention(_ attention: JoltAttention) -> Attention {
+    switch attention {
+${cases(attentions.map((name) => [name, swiftAttention(name)]))}
+    }
+  }
+  struct Attention: Sendable {
+    let milliseconds: Double
+    let channels: [AttentionChannel]
+  }
+  /// Keyframes around the resting pose. One curve eases every segment; otherwise one per segment.
+  struct AttentionChannel: Sendable {
+    enum Property: Sendable { case x, y, scale, scaleX, scaleY, rotate, opacity }
+    let property: Property
+    let values: [Double]
+    let times: [Double]
+    let curves: [[Double]]
+    init(_ property: Property, values: [Double], times: [Double], curves: [[Double]]) {
+      self.property = property
+      self.values = values
+      self.times = times
+      self.curves = curves
     }
   }
   struct Channel: Sendable {
@@ -1386,3 +1464,264 @@ if (process.argv.includes('--check')) {
   if (readFileSync(graphFile, 'utf8') !== graphData)
     throw Error('Swift interaction graph fixtures are stale.')
 } else writeFileSync(graphFile, graphData)
+
+// Gravity, drag release and resistance, delayed and keyframed tracks, circle physics and grid
+// reorder: the same solvers as the browser and native runtimes.
+const { solveGravity } = await import('../dist/core/gravity.js')
+const { dragDestination, solveDragRelease } = await import('../dist/core/drag-physics.js')
+const { resistDrag, resumeDrag } = await import('../dist/core/drag-resistance.js')
+const { CircleMath } = await import('../dist/core/circle-math.js')
+const fractions = [0, 0.1, 0.25, 0.4, 0.5, 0.65, 0.8, 0.95, 1]
+const sampled = (motion, at) => ({
+  at,
+  position: motion.position(at),
+  velocity: motion.velocity(at),
+})
+const trackSamples = (name, property, values, duration) => {
+  const { transition: input } = presets[name]
+  const track = createTrack(
+    property,
+    values,
+    resolveTransition(
+      { ...(input[property] ?? input), relative: undefined },
+      property,
+      values.length,
+    ),
+    0,
+    settings,
+  )
+  if (track.end !== duration) throw Error(`Unexpected ${name} duration`)
+  return {
+    property,
+    samples: fractions.map((fraction) => ({
+      at: fraction * duration,
+      value: track.valueAt(fraction * duration),
+    })),
+  }
+}
+const circleSession = ({ width, height, options, bodies, springs = [], commands }) => {
+  const world = new CircleMath(bodies.length)
+  Object.assign(world, { width, height }, options)
+  bodies.forEach(({ attachment, snap, drag, ...body }, i) => {
+    Object.assign(world.bodies[i], body)
+    if (attachment) world.attach(i, true, ...attachment)
+    if (snap)
+      Object.assign(world.bodies[i].snap, {
+        count: snap.points.length,
+        u: snap.points.map(([x]) => x / width),
+        v: snap.points.map(([, y]) => y / height),
+        stiffness: snap.stiffness,
+        damping: snap.damping,
+        projection: snap.projection,
+      })
+    if (drag)
+      Object.assign(world.bodies[i].drag, {
+        enabled: true,
+        length: drag[0],
+        stiffness: drag[1],
+        damping: drag[2],
+      })
+  })
+  springs.forEach(([a, b, length, stiffness, damping], i) =>
+    Object.assign(world.springs[i], { enabled: true, a, b, length, stiffness, damping }),
+  )
+  const frames = commands.map(([kind, ...n]) => {
+    if (kind === 'step') for (let i = 0; i < n[0]; i++) world.step()
+    else if (kind === 'drag') world.drag(...n)
+    else if (kind === 'release') world.release(...n)
+    else if (kind === 'cancel') world.cancel(...n)
+    else if (kind === 'snap') world.snapTo(...n)
+    else if (kind === 'resize') world.resize(...n)
+    else throw Error('Unknown physics command')
+    return {
+      sleeping: world.sleeping,
+      steps: world.steps,
+      contacts: world.contacts,
+      bodies: world.bodies.map(({ x, y, vx, vy }) => [x, y, vx, vy]),
+    }
+  })
+  return {
+    width,
+    height,
+    gravity: [options?.gx ?? 0, options?.gy ?? 750],
+    restitution: options?.restitution ?? 0.65,
+    damping: options?.damping ?? 0.5,
+    bodies,
+    springs,
+    commands: commands.map(([kind, ...values]) => ({ kind, values })),
+    frames,
+  }
+}
+const dynamics = {
+  gravity: [
+    [0, 280, 1800, 0.55, 0],
+    [0, 280, 1800, 0, 0],
+    [280, -20, 900, 0.7, 340],
+    [40, 40, 1800, 0.55, -600],
+    [40, 40, 1800, 0.55, 600],
+    [0, 1, 6, 0.4, 0],
+  ].map(([from, to, acceleration, restitution, velocity]) => {
+    const motion = solveGravity(from, to, acceleration, restitution, velocity, 0.001)
+    return {
+      from,
+      to,
+      acceleration,
+      restitution,
+      velocity,
+      duration: motion.duration,
+      samples: [0, 0.03, 0.2, 0.37, 0.5, 0.71, 0.9, 1].map((fraction) =>
+        sampled(motion, fraction * motion.duration),
+      ),
+    }
+  }),
+  releases: [
+    { from: 20, velocity: 900, bounds: [-100, 100] },
+    { from: 20, velocity: 900, bounds: [-100, 100], rubberband: true },
+    { from: 20, velocity: 60, bounds: [-100, 100], rubberband: true },
+    { from: 20, velocity: 700, bounds: [-100, 400], snap: [0, 200, 400] },
+    { from: 180, velocity: -40, bounds: [0, 400], snap: [0, 200, 400], rubberband: true },
+    { from: 130, velocity: 300, bounds: [-100, 100], rubberband: true },
+    { from: 90, velocity: 2400, bounds: [0, 100], snap: [0, 100] },
+  ].map((input) => {
+    const curve = { type: 'drag', friction: 0.998, rubberband: false, ...input }
+    const motion = solveDragRelease(input.from, curve)
+    return {
+      ...input,
+      friction: curve.friction,
+      rubberband: curve.rubberband,
+      to: motion.to,
+      destination: dragDestination(input.from, curve),
+      duration: motion.duration,
+      samples: [0, 0.05, 0.2, 0.4, 0.6, 0.8, 1].map((fraction) =>
+        sampled(motion, fraction * motion.duration),
+      ),
+    }
+  }),
+  resistance: [-900, -140, -100, 0, 99, 130, 400, 5000].map((value) => {
+    const bounds = [-100, 100],
+      shown = resistDrag(value, bounds, 320)
+    return { value, shown, resumed: resumeDrag(shown, bounds, 320) }
+  }),
+  delays: [
+    { duration: 300, delay: 120, ease: 'easeOut' },
+    { type: 'spring', stiffness: 170, damping: 26, mass: 1, delay: 80 },
+    { type: 'gravity', acceleration: 1800, restitution: 0.4, delay: 60 },
+  ].map((input) => {
+    const track = createTrack(
+      'x',
+      [10, 210],
+      resolveTransition(input, 'x', 2),
+      0,
+      settings,
+    )
+    return {
+      input,
+      samples: [0, input.delay / 2, input.delay, input.delay + 40, input.delay + 160].map(
+        (at) => ({ at, value: track.valueAt(at) }),
+      ),
+    }
+  }),
+  exits: exits.map((name) => {
+    const { keyframes, transition: input } = presets[name]
+    return {
+      name,
+      duration: input.duration,
+      channels: Object.entries(keyframes).map(([property, frame]) =>
+        trackSamples(
+          name,
+          property,
+          Array.isArray(frame) ? [1, ...frame.slice(1)] : [1, frame],
+          input.duration,
+        ),
+      ),
+    }
+  }),
+  attentions: attentions.map((name) => {
+    const { keyframes, transition: input } = presets[name]
+    return {
+      name,
+      duration: input.duration,
+      channels: Object.entries(keyframes).map(([property, values]) =>
+        trackSamples(name, property, values, input.duration),
+      ),
+    }
+  }),
+  circles: [
+    circleSession({
+      width: 320,
+      height: 420,
+      bodies: [
+        { x: 80, y: 60, r: 28, m: 1, vx: 180, vy: 0 },
+        { x: 200, y: 90, r: 36, m: 2, vx: -60, vy: 20 },
+        { x: 150, y: 220, r: 24, m: 0.6, vx: 0, vy: 0 },
+      ],
+      commands: [
+        ['step', 60],
+        ['step', 180],
+        ['drag', 1, 160, 120],
+        ['step', 24],
+        ['drag', 1, 240, 80],
+        ['step', 24],
+        ['release', 1, 500, -900],
+        ['step', 120],
+        ['resize', 280, 460],
+        ['step', 240],
+        ['step', 2400],
+      ],
+    }),
+    circleSession({
+      width: 300,
+      height: 300,
+      options: { gx: 40, gy: 500, restitution: 0.3, damping: 1.5 },
+      bodies: [
+        { x: 90, y: 120, r: 24, m: 1, vx: 0, vy: 0, attachment: [150, 40, 90, 160, 12] },
+        { x: 220, y: 200, r: 30, m: 1.5, vx: 0, vy: 0, drag: [0, 180, 24] },
+        {
+          x: 60,
+          y: 240,
+          r: 20,
+          m: 1,
+          vx: 0,
+          vy: 0,
+          snap: {
+            points: [
+              [40, 40],
+              [260, 40],
+              [260, 260],
+            ],
+            stiffness: 200,
+            damping: 26,
+            projection: 0.12,
+          },
+        },
+      ],
+      springs: [[0, 1, 80, 120, 10]],
+      commands: [
+        ['step', 90],
+        ['drag', 1, 100, 60],
+        ['step', 60],
+        ['release', 1, 0, 0],
+        ['step', 60],
+        ['drag', 2, 120, 200],
+        ['step', 30],
+        ['release', 2, 700, -900],
+        ['step', 240],
+        ['snap', 2, 2],
+        ['step', 120],
+        ['drag', 2, 100, 100],
+        ['step', 12],
+        ['cancel', 2],
+        ['step', 1200],
+      ],
+    }),
+  ],
+}
+const dynamicsFile = new URL(
+  '../packages/swiftui/Tests/JoltCoreTests/Fixtures/dynamics.json',
+  import.meta.url,
+)
+const dynamicsData = JSON.stringify(dynamics, null, 2) + '\n'
+if (process.argv.includes('--check')) {
+  if (readFileSync(dynamicsFile, 'utf8') !== dynamicsData)
+    throw Error('Swift gravity, drag, preset and circle fixtures are stale.')
+} else writeFileSync(dynamicsFile, dynamicsData)

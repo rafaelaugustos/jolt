@@ -9,6 +9,24 @@ import QuartzCore
   import UIKit
 #endif
 
+/// How fast a clock asks the display to call it. Displays without ProMotion keep their own rate,
+/// and the system can lower it (Low Power Mode, heat).
+public enum JoltFrameRate: Equatable, Sendable {
+  /// The display's maximum, with 80 Hz as the floor the system may use on a 120 Hz display.
+  case maximum
+  /// At most this many updates per second, 10...240. Saves energy on slow or ambient motion.
+  case upTo(Double)
+  func range(maximum: Double) -> CAFrameRateRange {
+    let top = Float(Swift.max(1, maximum))
+    switch self {
+    case .maximum: return .init(minimum: Swift.min(80, top), maximum: top, preferred: top)
+    case .upTo(let hertz):
+      let rate = Swift.min(top, Float(hertz))
+      return .init(minimum: rate / 2, maximum: rate, preferred: rate)
+    }
+  }
+}
+
 /// One demand-driven display link shared by live values/timelines. Manual clocks are for deterministic tests.
 @MainActor public final class JoltClock: ObservableObject {
   public static let shared = JoltClock()
@@ -17,6 +35,17 @@ import QuartzCore
   public func setTimeScale(_ scale: Double) throws {
     guard scale.isFinite, scale > 0 else { throw JoltError.invalidTransition }
     timeScale = scale
+  }
+  public private(set) var frameRate = JoltFrameRate.maximum
+  /// Applies to the running display link at once. On an iPhone, updates above 60 Hz also need
+  /// `CADisableMinimumFrameDurationOnPhone` set to `YES` in the app's Info.plist.
+  public func setFrameRate(_ rate: JoltFrameRate) throws {
+    if case .upTo(let hertz) = rate {
+      guard hertz.isFinite, (10...240).contains(hertz) else { throw JoltError.invalidTransition }
+    }
+    guard rate != frameRate else { return }
+    frameRate = rate
+    updateFrameRate()
   }
   var arrival: @MainActor (JoltHapticStyle) -> Void = { _ = JoltHaptic.perform($0) }
   public let manual: Bool
@@ -86,10 +115,20 @@ import QuartzCore
       for display in wanted where links[display] == nil {
         guard let screen = screens.first(where: { $0.joltDisplay == display }) else { continue }
         let link = screen.displayLink(target: proxy, selector: #selector(ClockProxy.frame(_:)))
+        link.preferredFrameRateRange = frameRate.range(
+          maximum: Double(screen.maximumFramesPerSecond))
         link.add(to: .main, forMode: .common)
         links[display] = link
       }
     }
+    private func updateFrameRate() {
+      for screen in NSScreen.screens {
+        guard let display = screen.joltDisplay, let link = links[display] else { continue }
+        link.preferredFrameRateRange = frameRate.range(
+          maximum: Double(screen.maximumFramesPerSecond))
+      }
+    }
+    var frameRateRanges: [CAFrameRateRange] { links.values.map(\.preferredFrameRateRange) }
     private func disconnect() {
       JoltWindows.shared.stopListening(self)
       for link in links.values { link.invalidate() }
@@ -104,8 +143,14 @@ import QuartzCore
       let proxy = ClockProxy(self)
       link = CADisplayLink(target: proxy, selector: #selector(ClockProxy.frame(_:)))
       self.proxy = proxy
+      updateFrameRate()
       link?.add(to: .main, forMode: .common)
     }
+    private func updateFrameRate() {
+      link?.preferredFrameRateRange = frameRate.range(
+        maximum: Double(UIScreen.main.maximumFramesPerSecond))
+    }
+    var frameRateRanges: [CAFrameRateRange] { link.map { [$0.preferredFrameRateRange] } ?? [] }
     private func disconnect() {
       link?.invalidate()
       link = nil
