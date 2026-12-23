@@ -727,7 +727,7 @@ final class SwiftUIAcceptance: XCTestCase {
       forDuration: 0.05, thenDragTo: at(travel * 0.8), withVelocity: .fast, thenHoldForDuration: 0)
     XCTAssertTrue(wait { abs(position() - travel) <= 1 }, "\(position()) of \(travel)")
     let hold = app.descendants(matching: .any)["graph-press"].firstMatch
-    hold.press(forDuration: 1.2)
+    hold.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).hold(for: 1.2)
     let row = app.descendants(matching: .any)["graph-row"].firstMatch
     let swipe = row.coordinate(withNormalizedOffset: .init(dx: 0.3, dy: 0.5))
     swipe.drag(
@@ -872,7 +872,7 @@ final class SwiftUIAcceptance: XCTestCase {
     let at = { (x: Double) in
       divider.coordinate(withNormalizedOffset: .init(dx: 0, dy: 0.5)).withOffset(.init(dx: x, dy: 0))
     }
-    at(80).press(forDuration: 0.5)
+    at(80).hold(for: 0.5)
     XCTAssertTrue(
       wait { abs(self.points(app, "gesture-split") - 80) <= 1 },
       "\(label(app, "gesture-split")) in \(divider.frame)")
@@ -960,7 +960,7 @@ final class SwiftUIAcceptance: XCTestCase {
     let line = element(app, "gesture-line")
     let left = divider.frame.minX
     divider.coordinate(withNormalizedOffset: .init(dx: 0, dy: 0.5)).withOffset(.init(dx: 80, dy: 0))
-      .press(forDuration: 0.5)
+      .hold(for: 0.5)
     note("rtl-divider", ["\(line.frame) \(left) " + label(app, "gesture-split")])
     app = lab("--reorder-lab", "--rtl")
     let cove = element(app, "jolt-reorder-item-Cove")
@@ -1971,6 +1971,13 @@ final class SwiftUIAcceptance: XCTestCase {
 }
 
 extension XCUICoordinate {
+  fileprivate func hold(for duration: TimeInterval) {
+    #if os(macOS)
+      click(forDuration: duration, thenDragTo: self)
+    #else
+      press(forDuration: duration)
+    #endif
+  }
   fileprivate func drag(
     forDuration duration: TimeInterval, thenDragTo end: XCUICoordinate,
     withVelocity velocity: XCUIGestureVelocity = .default, thenHoldForDuration hold: TimeInterval = 0
