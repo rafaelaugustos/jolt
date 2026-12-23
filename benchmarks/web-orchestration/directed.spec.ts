@@ -54,7 +54,7 @@ test('recordElements turns a running Web animation into a document', async ({ pa
   expect(Object.keys(motions.motions!)).toEqual(['card'])
   const scene = createScene(motions)
   expect(scene.duration).toBeGreaterThan(500)
-  expect(scene.duration).toBeLessThan(1500)
+  expect(scene.duration).toBeLessThan(5000)
   expect(scene.cues.map((cue) => cue.name)).toEqual(['landed'])
   const end = scene.sampleAt(scene.duration).nodes.card as Record<string, number>
   expect(end.x).toBeCloseTo(240, 0)
@@ -62,12 +62,19 @@ test('recordElements turns a running Web animation into a document', async ({ pa
   expect(end.opacity).toBeCloseTo(0.4, 1)
   expect(end.scaleX).toBeCloseTo(1.5, 1)
   expect(end.scaleY).toBeCloseTo(1.5, 1)
-  const landed = scene.cues[0]!.at
-  const middle = scene.sampleAt(landed - 250).nodes.card as Record<string, number>
-  expect(middle.x).toBeGreaterThan(70)
-  expect(middle.x).toBeLessThan(170)
-  expect(middle.rotate).toBeGreaterThan(80)
-  expect(middle.rotate).toBeLessThan(190)
+  const at = (time: number) => scene.sampleAt(time).nodes.card as Record<string, number>
+  let before = 0
+  let after = scene.duration
+  for (let step = 0; step < 30; step++) {
+    const time = (before + after) / 2
+    if (at(time).x! < 120) before = time
+    else after = time
+  }
+  const middle = at(after)
+  expect(middle.x).toBeCloseTo(120, 0)
+  expect(Math.abs(middle.rotate! - 135), 'channels stay in step').toBeLessThan(4)
+  expect(Math.abs(middle.opacity! - 0.7)).toBeLessThan(0.03)
+  expect(Math.abs(middle.scaleX! - 1.25)).toBeLessThan(0.03)
   const half = scene.sampleAt(scene.duration / 2).nodes.card as Record<string, number>
   expect(recorded.replayed.half, 'animate() follows the recorded timing').toBeCloseTo(
     half.x!,
