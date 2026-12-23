@@ -441,7 +441,7 @@ struct RecordLab: View {
         RoundedRectangle(cornerRadius: 18).fill(.white.opacity(0.06))
         RoundedRectangle(cornerRadius: 22).fill(recorder == nil ? accent : .red)
           .frame(width: 92, height: 92)
-          .overlay(Text(recorder == nil ? "Drag" : "REC").font(.headline).foregroundStyle(.black))
+          .overlay(Text(verbatim: recorder == nil ? "Drag" : "REC").font(.headline).foregroundStyle(.black))
           .scaleEffect(pressed ? 1.18 : 1).rotationEffect(.degrees(offset.width / 5))
           .opacity(pressed ? 0.82 : 1).offset(offset)
           .joltRecord(

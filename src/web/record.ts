@@ -11,7 +11,7 @@ export type {
 } from '../core/scene-record.js'
 
 export interface ElementRecording {
-  /** Marks this instant in the document. */
+  /** Marks this instant in the document and samples it, so a peak between frames is kept. */
   cue(name: string): void
   /** Takes a last sample, stops reading and returns the document. */
   stop(): RecordedDocument
@@ -90,7 +90,9 @@ export function recordElements(
 
   return {
     cue(name) {
-      if (!ended) recorder.cue(name, Math.max(view.performance.now(), last))
+      if (ended) return
+      read(view.performance.now())
+      recorder.cue(name, last)
     },
     stop() {
       if (result) return result
