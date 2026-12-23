@@ -9,8 +9,10 @@ import { drawPath } from '../../src/web/entries/stroke.js'
 import { decay } from '../../src/web/entries/physics.js'
 import { motionStates } from '../../src/web/entries/states.js'
 import { timeline } from '../../src/web/entries/timeline.js'
+import { directedDemo } from './directed.js'
 
 export function demo(mode: string) {
+  if (mode === 'record' || mode === 'directed') return directedDemo(mode)
   const motion = createWebRuntime(document, { reducedMotion: 'never' }),
     scope = motion.scope()
   const stage = document.querySelector<HTMLElement>('#stage')!,

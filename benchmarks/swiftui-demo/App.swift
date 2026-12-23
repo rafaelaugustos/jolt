@@ -82,6 +82,10 @@ import SwiftUI
       ReorderLab()
     } else if ProcessInfo.processInfo.arguments.contains("--scene-lab") {
       SceneLab()
+    } else if ProcessInfo.processInfo.arguments.contains("--stage-lab") {
+      StageLab()
+    } else if ProcessInfo.processInfo.arguments.contains("--record-lab") {
+      RecordLab()
     } else {
       Demo()
     }
