@@ -112,6 +112,7 @@ Development builds throw the full message below. Production builds drop the text
 | <span id="j2ebilg">J2EBILG</span> | Invalid preset direction. |
 | <span id="j2exyb1">J2EXYB1</span> | Unknown shared layout transition type. |
 | <span id="j2fials">J2FIALS</span> | Expected pointer options. |
+| <span id="j2fn45v">J2FN45V</span> | Invalid scene time: …. |
 | <span id="j2hvy98">J2HVY98</span> | Video requires an absolute local file path and boolean playback options. |
 | <span id="j2i45dq">J2I45DQ</span> | Unknown spring "…". |
 | <span id="j2iskcn">J2ISKCN</span> | Expected a settled boolean. |
@@ -231,6 +232,7 @@ Development builds throw the full message below. Production builds drop the text
 | <span id="j4weju4">J4WEJU4</span> | Expected an array of timeline steps. |
 | <span id="j4wljuh">J4WLJUH</span> | Unknown inspector property. |
 | <span id="j4wr3t2">J4WR3T2</span> | Unsupported navigation spring option: …. |
+| <span id="j4x2wb0">J4X2WB0</span> | Invalid rate: …. |
 | <span id="j4zmasj">J4ZMASJ</span> | Drop callbacks must be functions. |
 | <span id="j503191">J503191</span> | drawPath() requires mounted SVG geometry in this runtime document. |
 | <span id="j50jtjw">J50JTJW</span> | Attach a descendant of the shared layout container. |
@@ -662,6 +664,7 @@ Development builds throw the full message below. Production builds drop the text
 | <span id="jenpmxy">JENPMXY</span> | Expected motion setup. |
 | <span id="jeq74mj">JEQ74MJ</span> | Seekable steps need a finite start and repeat count. |
 | <span id="jeqet5b">JEQET5B</span> | rowHeight must be positive and finite. |
+| <span id="jergqbn">JERGQBN</span> | Unknown motion "…". |
 | <span id="jesgb1h">JESGB1H</span> | Use scale or scaleX/scaleY, not both. |
 | <span id="jet3a7j">JET3A7J</span> | animateItems animates one row at a time; stagger has no effect. |
 | <span id="jeudx91">JEUDX91</span> | Gradient values must be an object. |
@@ -694,6 +697,7 @@ Development builds throw the full message below. Production builds drop the text
 | <span id="jfleup5">JFLEUP5</span> | Windowed reorder requires a vertical list and a complete virtual adapter. |
 | <span id="jfnr9sf">JFNR9SF</span> | State transitions do not support "…". |
 | <span id="jfreu0p">JFREU0P</span> | Attach a tagged element inside the navigation container. |
+| <span id="jfroak5">JFROAK5</span> | "…" needs a starting …: give it in nodes or as the first keyframe. |
 | <span id="jfrsqs4">JFRSQS4</span> | glassStyle must be regular or clear. |
 | <span id="jfrxx3d">JFRXX3D</span> | Initial body speed exceeds 1200 CSS px/s. |
 | <span id="jfrz4ty">JFRZ4TY</span> | Invalid size transition type. |
@@ -747,6 +751,7 @@ Development builds throw the full message below. Production builds drop the text
 | <span id="jgz59m6">JGZ59M6</span> | Expected finite scroll keyframes. |
 | <span id="jgzmll9">JGZMLL9</span> | Expected … point. |
 | <span id="jgzx3oz">JGZX3OZ</span> | accessibility.value must be a function. |
+| <span id="jh32ys8">JH32YS8</span> | A path owns x and y, and rotate when it orients; it cannot play on a named layer. |
 | <span id="jh3gi98">JH3GI98</span> | Live paint requires a separate shadow surface; CSS boxShadow caches its geometry. |
 | <span id="jh3pnpa">JH3PNPA</span> | Invalid blur mode or style. |
 | <span id="jh45hv5">JH45HV5</span> | A live spring cannot be sampled as a fixed track. Bind it to transforms or opacity. |
@@ -920,6 +925,7 @@ Development builds throw the full message below. Production builds drop the text
 | <span id="jlgvr9l">JLGVR9L</span> | Groups require live property adapters from this Web runtime. |
 | <span id="jlgwmtd">JLGWMTD</span> | At most 10000 live particles. |
 | <span id="jlhjdqr">JLHJDQR</span> | Press exposes a tap recognizer. |
+| <span id="jli5g9h">JLI5G9H</span> | This scene repeats forever. Call sampleAt() for a range. |
 | <span id="jlifupv">JLIFUPV</span> | Invalid rolling value or duration. |
 | <span id="jljlfaj">JLJLFAJ</span> | Scroll handoff needs a …-axis pan. |
 | <span id="jlk6nkq">JLK6NKQ</span> | Path easing must return finite progress. |
@@ -1286,6 +1292,7 @@ Development builds throw the full message below. Production builds drop the text
 | <span id="jun7xbh">JUN7XBH</span> | useAnimate requires a committed DOM ref. |
 | <span id="jundlzy">JUNDLZY</span> | … is unavailable on …. |
 | <span id="juoubcz">JUOUBCZ</span> | onReducedMotion() takes a callback. |
+| <span id="jup7uti">JUP7UTI</span> | "…" cannot play on a named layer. |
 | <span id="jupm77i">JUPM77I</span> | List transfer acceptance must be synchronous. |
 | <span id="jur6kxl">JUR6KXL</span> | Native property names must be namespaced: plugin/property. |
 | <span id="jus4aso">JUS4ASO</span> | Scroll header callbacks must be functions. |
@@ -1331,6 +1338,7 @@ Development builds throw the full message below. Production builds drop the text
 | <span id="jvonlh8">JVONLH8</span> | Timeline needs at least one owner. |
 | <span id="jvouev4">JVOUEV4</span> | Collection motion requires a matching native linear or grid layout. |
 | <span id="jvpdirz">JVPDIRZ</span> | Invalid numeric keyframes for "…". |
+| <span id="jvq4sp2">JVQ4SP2</span> | A sampled scene reads hex and rgb() colors, not "…". |
 | <span id="jvqmkes">JVQMKES</span> | A virtualizer adapter must implement anchor restoration and recycling notifications. |
 | <span id="jvrbgho">JVRBGHO</span> | Expected a unique namespaced native property. |
 | <span id="jvry0yt">JVRY0YT</span> | Wheel zoom needs pinch and a boolean or ctrl wheel policy. |
@@ -1473,6 +1481,7 @@ Development builds throw the full message below. Production builds drop the text
 | <span id="jyxswh3">JYXSWH3</span> | Realized reorder requires a Core ScrollView ancestor. |
 | <span id="jyxyjky">JYXYJKY</span> | A motion value takes a finite number, got …. |
 | <span id="jyycsi9">JYYCSI9</span> | The loaded scroll range differs from the recorded geometry. |
+| <span id="jyyl2vs">JYYL2VS</span> | Step … never starts: the one before it repeats forever. |
 | <span id="jz75gug">JZ75GUG</span> | Invalid seekable scene options. |
 | <span id="jz77ner">JZ77NER</span> | Use 1–8 snap points. |
 | <span id="jz86rfo">JZ86RFO</span> | Supply exactly one value for every group member. |

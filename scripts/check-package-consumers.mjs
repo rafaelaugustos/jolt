@@ -162,6 +162,7 @@ try {
       ['@rafaelaugusto/jolt/windows', '/dist/desktop/windows.js'],
       ['@rafaelaugusto/jolt/web', '/dist/web/public.js'],
       ['@rafaelaugusto/jolt/audio', '/dist/audio/index.js'],
+      ['@rafaelaugusto/jolt/scene', '/dist/core/sampled-scene.js'],
       ['@rafaelaugusto/jolt/web/audio', '/dist/web/audio.js'],
       ['@rafaelaugusto/jolt/web/inspector', '/dist/web/inspector.js'],
       ['@rafaelaugusto/jolt/web/testing', '/dist/web/testing.js'],
