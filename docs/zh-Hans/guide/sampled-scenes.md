@@ -1,6 +1,6 @@
 # 可采样场景
 
-**已在源码中，尚未发布（Beta）。** `createScene()` 回答一个问题：整个场景在这一刻是什么样子？它不需要视图、时钟或动画帧，因此同一份动效文档可以用于视频导出、编辑器播放头、缩略图、倒放或服务端渲染。Web、NativeScript、Node 和 worker 共用一个入口，SwiftUI 通过 `JoltScene` 提供相同的 API。
+**自 0.1.2 起提供（Beta）。** `createScene()` 回答一个问题：整个场景在这一刻是什么样子？它不需要视图、时钟或动画帧，因此同一份动效文档可以用于视频导出、编辑器播放头、缩略图、倒放或服务端渲染。Web、NativeScript、Node 和 worker 共用一个入口，SwiftUI 通过 `JoltScene` 提供相同的 API。
 
 ```ts
 import { createScene } from '@rafaelaugusto/jolt/scene'

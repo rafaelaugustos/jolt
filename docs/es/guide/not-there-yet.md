@@ -1,6 +1,6 @@
 # Estado de la versión y límites {#not-there-yet}
 
-Versión actual: 0.1.1. [Amplía la Beta de SwiftUI](./release-history#v0-1-1) y no cambia ninguna API de npm.
+Versión actual: 0.1.2. [Añade las escenas muestreadas](./release-history#v0-1-2) para npm y SwiftUI y no cambia ninguna API existente.
 
 ## 0.1.0 {#stable-010}
 

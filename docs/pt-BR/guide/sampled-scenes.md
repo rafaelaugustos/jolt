@@ -1,6 +1,6 @@
 # Cenas amostradas
 
-**No código-fonte, ainda não publicado (Beta).** `createScene()` responde a uma pergunta: como a cena inteira está neste instante? Não precisa de view, relógio nem frame de animação, então o mesmo documento de movimento serve para exportar vídeo, mover o cursor de um editor, gerar miniaturas, tocar ao contrário ou renderizar no servidor. Web, NativeScript, Node e workers usam a mesma entrada, e o SwiftUI tem a mesma API em `JoltScene`.
+**Desde a 0.1.2 (Beta).** `createScene()` responde a uma pergunta: como a cena inteira está neste instante? Não precisa de view, relógio nem frame de animação, então o mesmo documento de movimento serve para exportar vídeo, mover o cursor de um editor, gerar miniaturas, tocar ao contrário ou renderizar no servidor. Web, NativeScript, Node e workers usam a mesma entrada, e o SwiftUI tem a mesma API em `JoltScene`.
 
 ```ts
 import { createScene } from '@rafaelaugusto/jolt/scene'

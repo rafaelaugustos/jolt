@@ -1,9 +1,9 @@
 {
   "baseline": {
-    "version": "0.1.1",
-    "commit": "eab68de4e9fb0bdf74f324206905da514ea9e1a8",
-    "audited": "2026-12-22",
-    "scope": "Public runtime exports and native/Web keyframe properties checked against the 0.1.1 base commit. See benchmarks/stability for TypeScript consumer compatibility. Inventory coverage does not imply full behavioral parity.",
+    "version": "0.1.2",
+    "commit": "fca85f6a3080cb506731709d00d3f6f1d50d90c1",
+    "audited": "2026-12-23",
+    "scope": "Public runtime exports and native/Web keyframe properties checked against the 0.1.2 base commit. See benchmarks/stability for TypeScript consumer compatibility. Inventory coverage does not imply full behavioral parity.",
     "acceptanceScope": "Maintainer selected simulators/emulators only for this delivery on 2026-11-03. The RC.21 AppKit acceptance also used a physical Force Touch trackpad for magnification, rotation and the tactile pulse. RC.22 also covered physical iPhone tilt and Mac trackpad gestures, iOS Simulator VoiceOver, real AppKit and XAML windows, and virtual reorder across Chromium, Firefox and WebKit. RC.23 measured bundle sizes with npm run size:check and stagger startup on a physical iPhone 17 Pro and POCO M3 Pro 5G; its Web and native suites ran in CI. RC.24 measured busy-thread scrolling in Chromium and WebKit, touch prediction on an Android emulator, frame-rate requests on a physical iPhone 17 Pro and interaction graphs on an iOS simulator, an Android emulator and Chromium; RC.28 adds physical Android measurements of frame rate requests and RenderThread paths. Touch prediction was checked on an Android emulator and a physical iPhone. The default prediction setting stays off. The iOS drag fix was recorded in a simulator. RC.30 covers compiled interactions and sheet dismissal in browsers, an iOS simulator and an Android emulator. The Android loader test used an emulator. Browser haptic tests check request status only. 0.1.0 checks Web core sheet lifecycle and interaction handoff in Chromium, WebKit and Firefox. Haptic acceptance measures the request contract. 0.1.1 changes SwiftUI only: its new gestures, physics and reorder ran in an iOS simulator and a hosted macOS desktop; ProMotion on a physical iPhone was not measured. See benchmarks/results/2026-12-17-stability-android.md for known Android limits."
   },
   "inventory": {
@@ -4698,8 +4698,8 @@
     {
       "entry": "./scene",
       "symbol": "createScene",
-      "nativeStatus": "pending",
-      "webStatus": "pending",
+      "nativeStatus": "published",
+      "webStatus": "published",
       "counterpart": "./scene",
       "issues": [713],
       "contract": "One portable entry for Web, NativeScript, Node and workers. Plans a document sequence and returns every node's values at any instant, without a view, clock or animation frame. Values that need a layout, callbacks and interactions stay outside.",

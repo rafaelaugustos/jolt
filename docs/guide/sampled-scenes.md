@@ -1,6 +1,6 @@
 # Sampled scenes
 
-**In source, not published yet (Beta).** `createScene()` answers one question: what does the whole scene look like at this instant? It needs no view, clock or animation frame, so the same motion document can drive a video export, an editor's playhead, thumbnails, reverse playback or a server render. Web, NativeScript, Node and workers share one entry, and SwiftUI has the same API in `JoltScene`.
+**Since 0.1.2 (Beta).** `createScene()` answers one question: what does the whole scene look like at this instant? It needs no view, clock or animation frame, so the same motion document can drive a video export, an editor's playhead, thumbnails, reverse playback or a server render. Web, NativeScript, Node and workers share one entry, and SwiftUI has the same API in `JoltScene`.
 
 ```ts
 import { createScene } from '@rafaelaugusto/jolt/scene'

@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## 0.1.2 — Cenas amostradas {#v0-1-2}
+
+23 de dezembro de 2026 · [GitHub](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.2)
+
+`createScene()` em [`@rafaelaugusto/jolt/scene`](./sampled-scenes) devolve todos os nós de um documento de movimento em qualquer instante, sem view, relógio nem frame de animação. Use para exportar vídeo, mover o cursor de um editor, gerar miniaturas, tocar ao contrário ou renderizar no servidor. Roda na Web, no NativeScript, no Node e em workers.
+
+O SwiftUI Beta lê o mesmo documento com `JoltScene` e desenha um quadro com `.joltFrame(_:)`, inclusive dentro de `ImageRenderer`.
+
+As APIs existentes não mudam, e apps que não importam a nova entrada mantêm o tamanho do bundle.
+
 ## 0.1.1 — Mais movimento no SwiftUI {#v0-1-1}
 
 22 de dezembro de 2026 · [GitHub](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.1)

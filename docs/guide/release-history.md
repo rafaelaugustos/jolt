@@ -1,5 +1,15 @@
 # Release history
 
+## 0.1.2 — Sampled scenes {#v0-1-2}
+
+23 December 2026 · [GitHub](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.2)
+
+`createScene()` in [`@rafaelaugusto/jolt/scene`](./sampled-scenes) returns every node of a motion document at any instant, without a view, clock or animation frame. Use it for video export, editor playheads, thumbnails, reverse playback or a server render. It runs on Web, NativeScript, Node and workers.
+
+The SwiftUI Beta reads the same document with `JoltScene` and draws a frame with `.joltFrame(_:)`, also inside `ImageRenderer`.
+
+Existing APIs do not change, and apps that do not import the new entry keep their bundle size.
+
 ## 0.1.1 — More SwiftUI motion {#v0-1-1}
 
 22 December 2026 · [GitHub](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.1)

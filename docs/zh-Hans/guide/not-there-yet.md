@@ -1,6 +1,6 @@
 # 发布状态与限制 {#not-there-yet}
 
-当前版本：0.1.1。它[扩展了 SwiftUI 测试版](./release-history#v0-1-1)，npm API 没有变化。
+当前版本：0.1.2。它为 npm 和 SwiftUI [新增可采样场景](./release-history#v0-1-2)，现有 API 没有变化。
 
 ## 0.1.0 {#stable-010}
 
