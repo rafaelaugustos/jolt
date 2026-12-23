@@ -435,34 +435,50 @@ struct RecordLab: View {
       "\(recorder.samples) samples → \(keyframes) keyframes · \(Int(scene.duration.rounded())) ms · reach \(Int(reach.rounded()))"
     )
   }
+  private var status: String {
+    if let take { return take.summary }
+    if let problem { return problem }
+    return recorder == nil ? "Nothing recorded" : "Recording…"
+  }
+  private func preview(_ document: JoltMotionDocument) -> String {
+    let lines = document.json.text(pretty: true).split(separator: "\n")
+    return lines.prefix(7).joined(separator: "\n")
+  }
+  private var card: some View {
+    let x = Double(offset.width)
+    let y = Double(offset.height)
+    let scale: Double = pressed ? 1.18 : 1
+    let turn: Double = x / 5
+    let fade: Double = pressed ? 0.82 : 1
+    let fill: Color = recorder == nil ? accent : .red
+    let label: String = recorder == nil ? "Drag" : "REC"
+    return RoundedRectangle(cornerRadius: 22).fill(fill)
+      .frame(width: 92, height: 92)
+      .overlay { Text(verbatim: label) }
+      .font(.headline).foregroundStyle(Color.black)
+      .scaleEffect(CGFloat(scale)).rotationEffect(Angle(degrees: turn)).opacity(fade)
+      .offset(offset)
+      .joltRecord("card", in: recorder, x: x, y: y, scale: scale, rotate: turn, opacity: fade)
+  }
+  private var drag: some Gesture {
+    DragGesture(minimumDistance: 0)
+      .onChanged {
+        offset = $0.translation
+        pressed = true
+      }
+      .onEnded { _ in
+        try? recorder?.cue("release")
+        withAnimation(.spring(response: 0.55, dampingFraction: 0.5)) {
+          offset = .zero
+          pressed = false
+        }
+      }
+  }
   var body: some View {
     LabFrame(title: "RECORDING", headline: "Perform once, keep it.") {
       ZStack {
         RoundedRectangle(cornerRadius: 18).fill(.white.opacity(0.06))
-        RoundedRectangle(cornerRadius: 22).fill(recorder == nil ? accent : .red)
-          .frame(width: 92, height: 92)
-          .overlay { Text(verbatim: recorder == nil ? "Drag" : "REC") }
-          .font(.headline).foregroundStyle(.black)
-          .scaleEffect(pressed ? 1.18 : 1).rotationEffect(.degrees(offset.width / 5))
-          .opacity(pressed ? 0.82 : 1).offset(offset)
-          .joltRecord(
-            "card", in: recorder, x: offset.width, y: offset.height, scale: pressed ? 1.18 : 1,
-            rotate: offset.width / 5, opacity: pressed ? 0.82 : 1
-          )
-          .gesture(
-            DragGesture(minimumDistance: 0)
-              .onChanged {
-                offset = $0.translation
-                pressed = true
-              }
-              .onEnded { _ in
-                try? recorder?.cue("release")
-                withAnimation(.spring(response: 0.55, dampingFraction: 0.5)) {
-                  offset = .zero
-                  pressed = false
-                }
-              }
-          )
+        card.gesture(drag)
           .accessibilityElement().accessibilityLabel("Card").accessibilityIdentifier("record-card")
       }.frame(height: 190)
       HStack {
@@ -474,7 +490,7 @@ struct RecordLab: View {
         Button("Stop") { finish() }.disabled(recorder == nil)
           .accessibilityIdentifier("record-stop")
       }.buttonStyle(.bordered)
-      Text(take?.summary ?? problem ?? (recorder == nil ? "Nothing recorded" : "Recording…"))
+      Text(status)
         .font(.footnote.monospacedDigit()).fixedSize(horizontal: false, vertical: true)
         .accessibilityIdentifier("record-status")
       if let take {
@@ -488,7 +504,7 @@ struct RecordLab: View {
             }.frame(height: 130).clipShape(RoundedRectangle(cornerRadius: 18))
           }
         }
-        Text(take.document.json.text(pretty: true).split(separator: "\n").prefix(7).joined(separator: "\n"))
+        Text(preview(take.document))
           .font(.system(size: 9, design: .monospaced)).foregroundStyle(.secondary).lineLimit(7)
           .accessibilityIdentifier("record-json")
       }
