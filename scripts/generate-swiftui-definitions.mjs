@@ -1725,3 +1725,249 @@ if (process.argv.includes('--check')) {
   if (readFileSync(dynamicsFile, 'utf8') !== dynamicsData)
     throw Error('Swift gravity, drag, preset and circle fixtures are stale.')
 } else writeFileSync(dynamicsFile, dynamicsData)
+
+const { createScene } = await import('../dist/core/sampled-scene.js')
+const linear = (duration) => ({ duration, ease: 'linear' })
+const easings = [
+  ...['linear', 'ease', 'easeIn', 'easeOut', 'easeInOut', 'anticipate'],
+  ...['circ', 'back', 'quad', 'cubic', 'quart', 'quint', 'sine', 'expo'].flatMap((name) =>
+    ['In', 'Out', 'InOut'].map((form) => name + form),
+  ),
+]
+const sceneCases = {
+  positions: {
+    steps: [
+      { target: 'a', motion: { keyframes: { x: [0, 1] }, transition: linear(1000) } },
+      { target: 'b', motion: { keyframes: { y: [0, 90, -20] }, transition: 'ease' } },
+      { target: 'c', motion: { keyframes: { rotate: 45 } }, at: '<' },
+      { cue: 'overlap', at: '-50' },
+      { cue: 'later', at: '+200' },
+      { cue: 'fixed', at: 300 },
+    ],
+    curves: { ease: { duration: 640, ease: ['easeIn', 'backOut'], times: [0, 0.3, 1] } },
+  },
+  interruption: {
+    steps: [
+      { target: 'card', motion: { keyframes: { x: [0, 400] }, transition: 'bouncy' } },
+      {
+        target: 'card',
+        motion: { keyframes: { x: 0 }, transition: { type: 'spring' } },
+        at: 90,
+      },
+      {
+        target: 'card',
+        motion: {
+          keyframes: { x: 220 },
+          transition: { stiffness: 90, damping: 30, mass: 2 },
+        },
+        at: 260,
+      },
+      { cue: 'arrived' },
+      {
+        target: 'card',
+        motion: {
+          keyframes: { x: 80 },
+          transition: { type: 'gravity', restitution: 0.4 },
+        },
+      },
+      {
+        target: 'card',
+        motion: { keyframes: { x: 300 }, transition: 'smooth' },
+        at: '-120',
+      },
+    ],
+  },
+  staggered: {
+    steps: [
+      {
+        target: 'cards',
+        motion: {
+          keyframes: { opacity: [0, 1], scale: [{ param: 'from', max: 0.8 }, 1] },
+          transition: 'snappy',
+          properties: { opacity: 'fade' },
+          stagger: { each: 60, from: 'center' },
+        },
+      },
+      {
+        target: 'cards',
+        motion: {
+          keyframes: { y: -20 },
+          relative: true,
+          stagger: 25,
+          transition: { delay: 40 },
+        },
+      },
+    ],
+    parameters: { from: 0.5 },
+    curves: { fade: { duration: 180 } },
+    options: {
+      targets: { cards: ['one', 'two', 'three', 'four'] },
+      nodes: { two: { y: 12 }, still: { opacity: 0.4, scale: 2 } },
+      parameters: { from: 0.9 },
+    },
+  },
+  layers: {
+    steps: [
+      {
+        target: 'card',
+        motion: { keyframes: { x: 30, scale: 1.5 }, transition: linear(700) },
+      },
+      {
+        target: 'card',
+        at: 120,
+        motion: {
+          keyframes: { x: [0, 8, -8, 0], scaleX: [1, 0.8], opacity: [1, 0.5] },
+          transition: { duration: 300, repeat: 2, repeatType: 'reverse' },
+          layer: 'shake',
+        },
+      },
+    ],
+    options: { nodes: { card: { x: 100, scale: 2, opacity: 0.9 } } },
+  },
+  paint: {
+    steps: [
+      {
+        target: 'card',
+        motion: {
+          keyframes: {
+            backgroundColor: ['#f40', 'rgba(20, 200, 90, 0.4)', '#3355ff80'],
+            color: 'rgb(100% 50% 0% / 25%)',
+            borderRadius: [40, 0],
+            borderTopWidth: [0, 6],
+            shadowOpacity: [0, 1.4],
+            shadowRadius: 18,
+          },
+          transition: { duration: 500, ease: 'backInOut' },
+        },
+      },
+    ],
+    options: { nodes: { card: { color: 'transparent', shadowOffsetY: 10 } } },
+  },
+  path: {
+    steps: [
+      {
+        target: 'dot',
+        motion: {
+          keyframes: { opacity: [0, 1] },
+          path: 'M 0 0 C 80 0 120 90 40 140 Q 10 160 -30 120 L -30 60 A 40 30 20 0 1 40 40',
+          orient: true,
+          transition: {
+            duration: 1400,
+            ease: 'easeInOut',
+            repeat: 1,
+            repeatType: 'reverse',
+          },
+        },
+      },
+      {
+        target: 'dot',
+        at: 700,
+        motion: { keyframes: { rotate: 0 }, transition: 'smooth' },
+      },
+      {
+        target: 'follower',
+        at: 0,
+        motion: {
+          keyframes: {},
+          path: 'M0 0 H 100 V 50 Z',
+          relative: true,
+          transition: 'bouncy',
+        },
+      },
+    ],
+    options: { nodes: { follower: { x: 15, y: -5 } } },
+  },
+  pauses: {
+    steps: [
+      {
+        target: 'a',
+        motion: {
+          keyframes: { x: [0, 100] },
+          transition: {
+            ...linear(100),
+            repeat: 5,
+            repeatType: 'reverse',
+            repeatDelay: [10, 400],
+          },
+        },
+      },
+      {
+        target: 'b',
+        at: 0,
+        motion: {
+          keyframes: { x: [0, 60, 100] },
+          transition: {
+            duration: 200,
+            easeTrack: true,
+            ease: 'backOut',
+            repeat: 2,
+            repeatDelay: 90,
+          },
+        },
+      },
+    ],
+    options: { seed: 0.37 },
+  },
+  endless: {
+    steps: [
+      {
+        target: 'card',
+        motion: {
+          keyframes: { rotate: [0, 360] },
+          transition: { ...linear(900), repeat: 'infinite', repeatDelay: [0, 300] },
+        },
+      },
+    ],
+    options: { seed: 2.6 },
+    until: 40_000,
+  },
+  reduced: {
+    steps: [
+      {
+        target: 'card',
+        motion: {
+          keyframes: { x: [0, 100], opacity: [0, 1], backgroundColor: ['#000', '#fff'] },
+          transition: linear(200),
+        },
+      },
+      {
+        target: 'card',
+        motion: { keyframes: {}, path: 'M0 0 L 60 80', transition: linear(400) },
+      },
+    ],
+    options: { reducedMotion: true },
+  },
+  easings: {
+    steps: [...easings, [0.2, 0.9, 0.3, -0.4], { samples: [0, 0.7, 0.4, 1] }].map(
+      (ease, i) => ({
+        target: `e${i}`,
+        at: 0,
+        motion: { keyframes: { x: [0, 100] }, transition: { duration: 1000, ease } },
+      }),
+    ),
+  },
+}
+const scenes = Object.entries(sceneCases).map(
+  ([name, { steps, options, until, ...rest }]) => {
+    const document = { version: 1, sequences: { main: { steps } }, ...rest }
+    const scene = createScene(document, options)
+    const end = until ?? scene.duration
+    return {
+      name,
+      document,
+      options: options ?? {},
+      duration: until ? null : scene.duration,
+      cues: scene.cues,
+      frames: Array.from({ length: 24 }, (_, i) => scene.sampleAt((end * i) / 23)),
+    }
+  },
+)
+const sceneFile = new URL(
+  '../packages/swiftui/Tests/JoltCoreTests/Fixtures/scenes.json',
+  import.meta.url,
+)
+const sceneData = JSON.stringify(scenes) + '\n'
+if (process.argv.includes('--check')) {
+  if (readFileSync(sceneFile, 'utf8') !== sceneData)
+    throw Error('Swift sampled scene fixtures are stale.')
+} else writeFileSync(sceneFile, sceneData)

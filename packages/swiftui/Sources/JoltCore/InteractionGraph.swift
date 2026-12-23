@@ -1,7 +1,7 @@
 import Foundation
 
-/// A version 1 motion document, as `MotionDocument` in `@rafaelaugusto/jolt`. Only its
-/// interactions run in Swift; motions and sequences are kept as data.
+/// A version 1 motion document, as `MotionDocument` in `@rafaelaugusto/jolt`. `JoltScene`
+/// samples its sequences and `JoltCompiledInteraction` runs its interactions.
 public struct JoltMotionDocument: Sendable, Equatable {
   public let json: JoltJSON
   public init(_ json: JoltJSON) { self.json = json }
@@ -143,6 +143,33 @@ private func parameterRef(_ value: JoltJSON) -> JoltJSONObject? {
   return object
 }
 
+/// Replaces every parameter with its number, falling back to the document's defaults.
+func resolveDocument(
+  _ value: JoltJSON, parameters: [String: Double], defaults: JoltJSONObject
+) throws -> JoltJSON {
+  if let ref = parameterRef(value) {
+    let key = ref["param"]!.string!
+    let base = parameters[key] ?? defaults[key]?.number
+    guard let base, base.isFinite else {
+      throw JoltInteractionError.invalidParameter("Parameter \"\(key)\" has no value.")
+    }
+    let scaled = base * (ref["scale"]?.number ?? 1) + (ref["offset"]?.number ?? 0)
+    return .number(
+      Swift.min(ref["max"]?.number ?? .infinity, Swift.max(ref["min"]?.number ?? -.infinity, scaled)))
+  }
+  if case .array(let items) = value {
+    return .array(try items.map { try resolveDocument($0, parameters: parameters, defaults: defaults) })
+  }
+  if case .object(let object) = value {
+    var resolved = JoltJSONObject()
+    for (key, item) in object.entries {
+      resolved[key] = key == "parameters" ? item : try resolveDocument(item, parameters: parameters, defaults: defaults)
+    }
+    return .object(resolved)
+  }
+  return value
+}
+
 private struct GraphCompiler {
   let document: JoltMotionDocument
   let name: String
@@ -156,27 +183,7 @@ private struct GraphCompiler {
   }
 
   func resolve(_ value: JoltJSON, defaults: JoltJSONObject) throws -> JoltJSON {
-    if let ref = parameterRef(value) {
-      let key = ref["param"]!.string!
-      let base = parameters[key] ?? defaults[key]?.number
-      guard let base, base.isFinite else {
-        throw JoltInteractionError.invalidParameter("Parameter \"\(key)\" has no value.")
-      }
-      let scaled = base * (ref["scale"]?.number ?? 1) + (ref["offset"]?.number ?? 0)
-      return .number(
-        Swift.min(ref["max"]?.number ?? .infinity, Swift.max(ref["min"]?.number ?? -.infinity, scaled)))
-    }
-    if case .array(let items) = value {
-      return .array(try items.map { try resolve($0, defaults: defaults) })
-    }
-    if case .object(let object) = value {
-      var resolved = JoltJSONObject()
-      for (key, item) in object.entries {
-        resolved[key] = key == "parameters" ? item : try resolve(item, defaults: defaults)
-      }
-      return .object(resolved)
-    }
-    return value
+    try resolveDocument(value, parameters: parameters, defaults: defaults)
   }
 
   func physics(_ ref: JoltJSON?, _ fallback: String, curves: JoltJSONObject) throws -> (

@@ -9,7 +9,7 @@ from unittest.mock import call, patch
 import ci
 
 
-def report(passed=35, failed=0, skipped=0):
+def report(passed=36, failed=0, skipped=0):
     return dict(passedTests=passed, failedTests=failed, skippedTests=skipped,
                 totalTestCount=passed + failed + skipped)
 

@@ -80,6 +80,8 @@ import SwiftUI
       GraphGesturesLab()
     } else if ProcessInfo.processInfo.arguments.contains("--reorder-lab") {
       ReorderLab()
+    } else if ProcessInfo.processInfo.arguments.contains("--scene-lab") {
+      SceneLab()
     } else {
       Demo()
     }

@@ -885,6 +885,27 @@ final class SwiftUIAcceptance: XCTestCase {
     Thread.sleep(forTimeInterval: 0.5)
     cue("stop")
   }
+  @MainActor func testSceneExpansion() {
+    let app = lab("--scene-lab")
+    let slider = app.sliders["scene-slider"]
+    XCTAssertTrue(slider.waitForExistence(timeout: 10))
+    let time = { Double(self.label(app, "scene-status").prefix { $0.isNumber }) ?? -1 }
+    Thread.sleep(forTimeInterval: 0.6)
+    cue("start")
+    click(app.buttons["scene-play"])
+    XCTAssertTrue(wait { time() > 2000 }, label(app, "scene-status"))
+    Thread.sleep(forTimeInterval: 0.8)
+    let end = time()
+    click(app.buttons["scene-reverse"])
+    XCTAssertTrue(wait { time() == 0 }, label(app, "scene-status"))
+    Thread.sleep(forTimeInterval: 0.5)
+    for position in [0.7, 0.25, 0.5] {
+      slider.adjust(toNormalizedSliderPosition: position)
+      XCTAssertEqual(time() / end, position, accuracy: 0.12)
+      Thread.sleep(forTimeInterval: 0.7)
+    }
+    cue("stop")
+  }
   @MainActor func testReorderExpansion() {
     let app = lab("--reorder-lab")
     let cove = element(app, "jolt-reorder-item-Cove")
@@ -1037,11 +1058,11 @@ final class SwiftUIAcceptance: XCTestCase {
     click(app.buttons["sequence-play"])
     Thread.sleep(forTimeInterval: 1.5)
     click(app.buttons["layout-toggle"])
+    XCTAssertTrue(app.staticTexts["Expanded"].waitForExistence(timeout: 10))
     Thread.sleep(forTimeInterval: 0.8)
-    XCTAssertTrue(app.staticTexts["Expanded"].exists)
     click(app.buttons["layout-toggle"])
+    XCTAssertTrue(app.staticTexts["Card"].waitForExistence(timeout: 10))
     Thread.sleep(forTimeInterval: 0.8)
-    XCTAssertTrue(app.staticTexts["Card"].exists)
     #if os(iOS)
       app.swipeUp()
     #endif
