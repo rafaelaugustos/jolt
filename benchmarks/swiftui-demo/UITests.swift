@@ -889,7 +889,9 @@ final class SwiftUIAcceptance: XCTestCase {
     let app = lab("--scene-lab")
     let slider = app.sliders["scene-slider"]
     XCTAssertTrue(slider.waitForExistence(timeout: 10))
-    let time = { Double(self.label(app, "scene-status").prefix { $0.isNumber }) ?? -1 }
+    let time = {
+      self.label(app, "scene-status").split { !$0.isNumber }.first.flatMap { Double($0) } ?? -1
+    }
     Thread.sleep(forTimeInterval: 0.6)
     cue("start")
     click(app.buttons["scene-play"])

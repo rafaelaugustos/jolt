@@ -1966,7 +1966,11 @@ const sceneFile = new URL(
   '../packages/swiftui/Tests/JoltCoreTests/Fixtures/scenes.json',
   import.meta.url,
 )
-const sceneData = JSON.stringify(scenes) + '\n'
+// Node versions differ in the last bits of sin, exp and pow.
+const sceneData =
+  JSON.stringify(scenes, (_, value) =>
+    typeof value === 'number' ? +value.toFixed(9) : value,
+  ) + '\n'
 if (process.argv.includes('--check')) {
   if (readFileSync(sceneFile, 'utf8') !== sceneData)
     throw Error('Swift sampled scene fixtures are stale.')
