@@ -1958,7 +1958,13 @@ const scenes = Object.entries(sceneCases).map(
       options: options ?? {},
       duration: until ? null : scene.duration,
       cues: scene.cues,
-      frames: Array.from({ length: 24 }, (_, i) => scene.sampleAt((end * i) / 23)),
+      frames: [
+        ...Array.from({ length: 24 }, (_, i) =>
+          scene.sampleAt(Math.floor((end * i) / 24)),
+        ),
+        // No time stands for the settled end.
+        ...(until ? [] : [{ ...scene.sampleAt(Infinity), time: null }]),
+      ],
     }
   },
 )

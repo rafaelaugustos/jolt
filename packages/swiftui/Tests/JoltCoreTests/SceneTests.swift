@@ -41,7 +41,7 @@ final class SceneTests: XCTestCase {
         XCTAssertEqual(cue.at, expected["at"]!.number!, accuracy: 1e-6, name)
       }
       for frame in item["frames"]!.array! {
-        let time = frame["time"]!.number!
+        let time = frame["time"]!.number ?? .infinity
         let sampled = scene.sample(at: time)
         let nodes = frame["nodes"]!.object!
         XCTAssertEqual(Set(sampled.nodes.keys), Set(nodes.keys), name)
