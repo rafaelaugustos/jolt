@@ -1,6 +1,6 @@
 # Escenas muestreadas
 
-**En el código fuente, aún sin publicar (Beta).** `createScene()` responde a una pregunta: ¿cómo está la escena completa en este instante? No necesita vista, reloj ni fotograma de animación, así que el mismo documento de movimiento sirve para exportar vídeo, mover el cursor de un editor, generar miniaturas, reproducir al revés o renderizar en el servidor. Web, NativeScript, Node y workers comparten una entrada, y SwiftUI tiene la misma API en `JoltScene`.
+**Desde la 0.1.2 (Beta).** `createScene()` responde a una pregunta: ¿cómo está la escena completa en este instante? No necesita vista, reloj ni fotograma de animación, así que el mismo documento de movimiento sirve para exportar vídeo, mover el cursor de un editor, generar miniaturas, reproducir al revés o renderizar en el servidor. Web, NativeScript, Node y workers comparten una entrada, y SwiftUI tiene la misma API en `JoltScene`.
 
 ```ts
 import { createScene } from '@rafaelaugusto/jolt/scene'

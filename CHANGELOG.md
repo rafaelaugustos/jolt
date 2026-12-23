@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.2 (2026-12-23)
+
+- Sample a whole motion document at any instant with `createScene()` from `@rafaelaugusto/jolt/scene`, without a view, clock or animation frame. It runs on Web, NativeScript, Node and workers. SwiftUI (Beta) reads the same document with `JoltScene` and draws frames with `joltFrame(_:)` (#714).
+
 ## 0.1.1 (2026-12-22)
 
 - Extend the SwiftUI Beta. Drags settle with the release velocity, with elastic edges and an axis lock. Add gravity, delays, `popOut`, nine attention presets, circle physics, horizontal and grid reorder, and pinch, rotation, pointer starts and app-set targets in interaction graphs. The clock requests the display's maximum rate, up to 120 Hz. The npm packages have no API changes. See [releases, physics and gestures](https://jolt.rafaelaugusto.dev/guide/swiftui-dynamics) (#711).

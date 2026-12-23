@@ -1,5 +1,15 @@
 # 版本历史
 
+## 0.1.2 — 可采样场景 {#v0-1-2}
+
+2026 年 12 月 23 日 · [GitHub](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.2)
+
+[`@rafaelaugusto/jolt/scene`](./sampled-scenes) 中的 `createScene()` 返回动效文档在任意时刻的全部节点，不需要视图、时钟或动画帧。可用于视频导出、编辑器播放头、缩略图、倒放或服务端渲染。它可在 Web、NativeScript、Node 和 worker 中运行。
+
+SwiftUI 测试版用 `JoltScene` 读取同一份文档，并用 `.joltFrame(_:)` 绘制某一帧，在 `ImageRenderer` 中也可使用。
+
+现有 API 没有变化；不导入新入口的应用，打包体积保持不变。
+
 ## 0.1.1 — 更多 SwiftUI 动效 {#v0-1-1}
 
 2026 年 12 月 22 日 · [GitHub](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.1)
