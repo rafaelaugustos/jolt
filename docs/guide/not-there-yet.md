@@ -1,6 +1,6 @@
 # Release status and limits {#not-there-yet}
 
-Current version: 0.1.2. It [adds sampled scenes](./release-history#v0-1-2) for npm and SwiftUI and changes no existing API.
+Current version: 0.1.3. It [adds motion recording and directed scenes](./release-history#v0-1-3) for npm and SwiftUI and changes no existing API.
 
 ## 0.1.0 {#stable-010}
 

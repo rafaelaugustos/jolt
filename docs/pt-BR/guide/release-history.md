@@ -1,5 +1,17 @@
 # Histórico de versões
 
+## 0.1.3 — Gravação de movimento e cenas dirigidas {#v0-1-3}
+
+23 de dezembro de 2026 · [GitHub](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.3)
+
+[`createRecorder()`](./motion-recording) transforma um movimento que você faz uma vez em um documento editável, que `animate()` e `createScene()` reproduzem. Na Web, `recordElements()` lê os elementos por você.
+
+[`stageScene()`](./directed-scenes) dirige uma cena amostrada com movimento secundário, regras espaciais, uma câmera e valores guiados pelo áudio. Tudo é dado, e cada instante continua reproduzível.
+
+O SwiftUI Beta tem os dois a partir do mesmo JSON: `JoltRecorder` com `.joltRecord`, e `JoltSceneStaging` com `JoltScene.staged(_:)`.
+
+As APIs existentes não mudam, e apps que não importam as novas entradas mantêm o tamanho do bundle.
+
 ## 0.1.2 — Cenas amostradas {#v0-1-2}
 
 23 de dezembro de 2026 · [GitHub](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.2)

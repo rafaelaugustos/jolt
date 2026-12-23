@@ -1,5 +1,17 @@
 # 版本历史
 
+## 0.1.3 — 动效录制和场景编排 {#v0-1-3}
+
+2026 年 12 月 23 日 · [GitHub](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.3)
+
+[`createRecorder()`](./motion-recording) 把你做一遍的动作变成可编辑的文档，`animate()` 和 `createScene()` 都能重放。在 Web 上，`recordElements()` 替你读取元素。
+
+[`stageScene()`](./directed-scenes) 用次级运动、空间规则、摄像机和由音频驱动的数值来编排可采样场景。全部是数据，每个时刻仍然可以重现。
+
+SwiftUI 测试版用同一份 JSON 提供这两项能力：`JoltRecorder` 配合 `.joltRecord`，以及 `JoltSceneStaging` 配合 `JoltScene.staged(_:)`。
+
+现有 API 没有变化；不导入新入口的应用，打包体积保持不变。
+
 ## 0.1.2 — 可采样场景 {#v0-1-2}
 
 2026 年 12 月 23 日 · [GitHub](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.2)

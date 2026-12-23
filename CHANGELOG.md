@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.1.3 (2026-12-23)
+
+- Record motion into an editable document with `createRecorder()` from `@rafaelaugusto/jolt/scene/record` and, on the Web, `recordElements()` from `@rafaelaugusto/jolt/web/record`. A recorded motion replays with `animate()` and `createScene()`. SwiftUI (Beta) records with `JoltRecorder` and `.joltRecord` (#717).
+- Direct a sampled scene with `stageScene()` from `@rafaelaugusto/jolt/scene/stage`: secondary motion, spatial rules, a 2.5D camera and values driven by audio, all as data and reproducible at any instant. SwiftUI (Beta) reads the same staging with `JoltSceneStaging` and `JoltScene.staged(_:)` (#717).
+
 ## 0.1.2 (2026-12-23)
 
 - Sample a whole motion document at any instant with `createScene()` from `@rafaelaugusto/jolt/scene`, without a view, clock or animation frame. It runs on Web, NativeScript, Node and workers. SwiftUI (Beta) reads the same document with `JoltScene` and draws frames with `joltFrame(_:)` (#714).

@@ -1,9 +1,9 @@
 # Install
 
-**Jolt 0.1.2 is stable for the Web and NativeScript.** A regular npm install follows `latest`. The `next` tag is for prereleases. To keep this exact version in `package.json`, run
+**Jolt 0.1.3 is stable for the Web and NativeScript.** A regular npm install follows `latest`. The `next` tag is for prereleases. To keep this exact version in `package.json`, run
 
 ```sh
-npm install --save-exact @rafaelaugusto/jolt@0.1.2
+npm install --save-exact @rafaelaugusto/jolt@0.1.3
 ```
 
 Upgrading from RC.30? Keep your imports. [See what changed](./release-history#stable-010) and check the [platform limits](./not-there-yet#current-limits).
@@ -38,12 +38,12 @@ For native views, import `@rafaelaugusto/jolt` with `@nativescript/core` 8.9 or 
 If you use [external native property adapters](./native-properties), install both packages at the same version before rebuilding.
 
 ```sh
-npm install --save-exact @rafaelaugusto/jolt@0.1.2 @rafaelaugusto/jolt-native@0.1.2
+npm install --save-exact @rafaelaugusto/jolt@0.1.3 @rafaelaugusto/jolt-native@0.1.3
 ```
 
 ## SwiftUI and NitroUI {#swiftui-nitroui}
 
-For standalone [SwiftUI (Beta)](./swiftui), select `JoltSwiftUI` at `0.1.2` in Swift Package Manager. [NitroUI (Beta)](./nitro) has its own distribution and version.
+For standalone [SwiftUI (Beta)](./swiftui), select `JoltSwiftUI` at `0.1.3` in Swift Package Manager. [NitroUI (Beta)](./nitro) has its own distribution and version.
 
 ## Entry points {#entries}
 

@@ -1,6 +1,6 @@
 # 场景编排
 
-**已在源码中，尚未发布（Beta）。** `stageScene()` 用四种写成数据的东西来编排一个[可采样场景](./sampled-scenes)：跟随其他部分的部分、空间规则、摄像机，以及由声音驱动的数值。结果仍然是时间的函数。任意时刻、任意顺序都得到同一帧，所以编排后的场景和它底下的场景一样可以导出、拖动时间轴和倒放。Web、NativeScript、Node 和 worker 共用一个入口，SwiftUI 以 `JoltSceneStaging` 读取同一份 JSON。
+**自 0.1.3 起（Beta）。** `stageScene()` 用四种写成数据的东西来编排一个[可采样场景](./sampled-scenes)：跟随其他部分的部分、空间规则、摄像机，以及由声音驱动的数值。结果仍然是时间的函数。任意时刻、任意顺序都得到同一帧，所以编排后的场景和它底下的场景一样可以导出、拖动时间轴和倒放。Web、NativeScript、Node 和 worker 共用一个入口，SwiftUI 以 `JoltSceneStaging` 读取同一份 JSON。
 
 这台摄像机移动的是平面图层。它与 [SceneKit 摄像机](./scene-camera)无关，后者在 iOS 上移动真正的 3D 摄像机。
 
