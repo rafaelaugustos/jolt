@@ -84,6 +84,9 @@
 - [`@rafaelaugusto/jolt/audio`](./interaction-depth) — `audioCue`。
 - [`@rafaelaugusto/jolt/web/audio`](./interaction-depth) — `audioCue`。
 - [`@rafaelaugusto/jolt/scene`](./sampled-scenes) — `createScene`。
+- [`@rafaelaugusto/jolt/scene/stage`](./directed-scenes) — `stageScene`, `amplitudeEnvelope`, `detectBeats`, `pausesBetween`。
+- [`@rafaelaugusto/jolt/scene/record`](./motion-recording) — `createRecorder`。
+- [`@rafaelaugusto/jolt/web/record`](./motion-recording#web) — `recordElements`。
 - [`@rafaelaugusto/jolt/vite`](./compile) — Vite 插件 `jolt`。
 - [`@rafaelaugusto/jolt/webpack`](./compile) — `JoltWebpackPlugin`。
 - [`@rafaelaugusto/jolt/compiler`](./compile) — 构建工具

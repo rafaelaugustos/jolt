@@ -9,7 +9,7 @@ from unittest.mock import call, patch
 import ci
 
 
-def report(passed=36, failed=0, skipped=0):
+def report(passed=41, failed=0, skipped=0):
     return dict(passedTests=passed, failedTests=failed, skippedTests=skipped,
                 totalTestCount=passed + failed + skipped)
 
@@ -43,7 +43,7 @@ class InteractionTests(unittest.TestCase):
 
     def test_normal_run(self):
         del os.environ['JOLT_SWIFT_UI_PASSES']
-        self.read.return_value = report(passed=39)
+        self.read.return_value = report(passed=44)
         ci.interact('ios', 'JoltSwiftUIDemo', 'platform=iOS Simulator,id=reserved')
         self.run_command.assert_called_once()
         self.assertEqual(self.read.call_args.args[-1], str(ci.RESULTS / 'ios.xcresult'))
@@ -56,7 +56,7 @@ class InteractionTests(unittest.TestCase):
         self.read.assert_called_once()
 
     def test_empty_incomplete_or_inconsistent_report_fails_even_if_xcode_returns_success(self):
-        for bad in [report(passed=0), report(passed=34), report(failed=1), report(skipped=1)]:
+        for bad in [report(passed=0), report(passed=39), report(failed=1), report(skipped=1)]:
             with self.subTest(report=bad):
                 self.read.side_effect = [report(), bad]
                 with self.assertRaises(RuntimeError):

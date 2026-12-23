@@ -908,6 +908,178 @@ final class SwiftUIAcceptance: XCTestCase {
     }
     cue("stop")
   }
+  @MainActor func testRecordExpansion() {
+    let app = lab("--record-lab")
+    let card = element(app, "record-card")
+    XCTAssertTrue(card.waitForExistence(timeout: 10))
+    Thread.sleep(forTimeInterval: 0.6)
+    cue("start")
+    click(app.buttons["record-start"])
+    Thread.sleep(forTimeInterval: 0.4)
+    let start = card.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
+    start.drag(
+      forDuration: 0.2, thenDragTo: start.withOffset(.init(dx: 110, dy: -46)), withVelocity: 260,
+      thenHoldForDuration: 0.4)
+    Thread.sleep(forTimeInterval: 1.6)
+    click(app.buttons["record-stop"])
+    XCTAssertTrue(
+      wait { self.label(app, "record-status").contains("keyframes") },
+      label(app, "record-status"))
+    let numbers = label(app, "record-status").split { !$0.isNumber }.compactMap { Double($0) }
+    XCTAssertGreaterThan(numbers[0], numbers[1], "samples were dropped")
+    XCTAssertGreaterThan(numbers[1], 5, "the drag and the spring back keep their shape")
+    XCTAssertGreaterThan(numbers[2], 1200)
+    XCTAssertEqual(numbers[3], 110, accuracy: 16, "the document reaches where the finger did")
+    XCTAssertTrue(label(app, "record-json").contains("motions"))
+    let time = {
+      self.label(app, "replay-status").split { !$0.isNumber }.prefix(2).compactMap { Double($0) }
+    }
+    click(app.buttons["replay-play"])
+    XCTAssertTrue(wait { time().first == time().last && time().last == numbers[2] }, label(app, "replay-status"))
+    Thread.sleep(forTimeInterval: 0.5)
+    click(app.buttons["replay-reverse"])
+    XCTAssertTrue(wait { time().first == 0 }, label(app, "replay-status"))
+    app.sliders["replay-slider"].adjust(toNormalizedSliderPosition: 0.3)
+    Thread.sleep(forTimeInterval: 0.7)
+    cue("stop")
+  }
+  @MainActor private func stage(_ mode: String) -> (XCUIApplication, () -> [Double]) {
+    let app = lab("--stage-lab", "--stage=" + mode, "--muted")
+    XCTAssertTrue(app.staticTexts["stage-values"].waitForExistence(timeout: 10)
+      || app.staticTexts["stage-status"].waitForExistence(timeout: 2))
+    Thread.sleep(forTimeInterval: 0.6)
+    return (
+      app,
+      {
+        let text = self.label(app, "stage-values")
+        var numbers: [Double] = []
+        var current = ""
+        for character in text + " " {
+          if character.isNumber || character == "." || (character == "-" && current.isEmpty) {
+            current.append(character)
+          } else {
+            if let number = Double(current) { numbers.append(number) }
+            current = ""
+          }
+        }
+        return numbers
+      }
+    )
+  }
+  @MainActor private func segment(_ app: XCUIApplication, _ title: String) {
+    #if os(macOS)
+      click(app.radioButtons[title].firstMatch)
+    #else
+      click(app.buttons[title].firstMatch)
+    #endif
+  }
+  @MainActor private func stageTime(_ app: XCUIApplication) -> [Double] {
+    label(app, "stage-status").split { !$0.isNumber }.prefix(2).compactMap { Double($0) }
+  }
+  @MainActor func testStageSecondaryExpansion() {
+    let (app, values) = stage("secondary")
+    cue("start")
+    click(app.buttons["stage-play"])
+    XCTAssertTrue(wait { self.stageTime(app).first == self.stageTime(app).last }, label(app, "stage-status"))
+    XCTAssertEqual(values(), [70, 70, 70], "everything settles on the leader")
+    Thread.sleep(forTimeInterval: 0.5)
+    click(app.buttons["stage-reverse"])
+    XCTAssertTrue(wait { self.stageTime(app).first == 0 }, label(app, "stage-status"))
+    let slider = app.sliders["stage-slider"]
+    slider.adjust(toNormalizedSliderPosition: 0.3)
+    Thread.sleep(forTimeInterval: 0.7)
+    let middle = values()
+    XCTAssertGreaterThan(middle[0], middle[1] + 10, "the tail trails the leader")
+    slider.adjust(toNormalizedSliderPosition: 0.12)
+    Thread.sleep(forTimeInterval: 0.7)
+    XCTAssertLessThanOrEqual(values()[2], 0, "the wind-up leans back before the move")
+    slider.adjust(toNormalizedSliderPosition: 0.3)
+    XCTAssertEqual(values()[1], middle[1], accuracy: 30, "the same instant gives the same tail")
+    Thread.sleep(forTimeInterval: 0.5)
+    cue("stop")
+  }
+  @MainActor func testStageConstraintsExpansion() {
+    let (app, values) = stage("constraints")
+    let pointer = element(app, "stage-pointer")
+    let tag = element(app, "stage-label")
+    let area = element(app, "stage-area")
+    XCTAssertTrue(pointer.waitForExistence(timeout: 5))
+    let inside = {
+      area.frame.insetBy(dx: -1, dy: -1).contains(tag.frame)
+        && !tag.frame.insetBy(dx: 2, dy: 2).intersects(pointer.frame)
+    }
+    XCTAssertEqual(values()[3], 1, "wide enough for one row")
+    cue("start")
+    place(pointer, by: .init(dx: 420, dy: 30), hold: 0.2)
+    XCTAssertTrue(wait(inside), "\(tag.frame) in \(area.frame)")
+    XCTAssertLessThan(pointer.frame.maxX, area.frame.maxX, "the pointer stops at the edge")
+    let east = values()[2]
+    place(pointer, by: .init(dx: -330, dy: 110), hold: 0.2)
+    XCTAssertTrue(wait(inside), "\(tag.frame) in \(area.frame)")
+    XCTAssertNotEqual(values()[2], east, accuracy: 20, "the arrow turned to the pointer")
+    place(pointer, by: .init(dx: 130, dy: -90), hold: 0.2)
+    XCTAssertTrue(wait(inside), "\(tag.frame) in \(area.frame)")
+    Thread.sleep(forTimeInterval: 0.4)
+    click(app.buttons["stage-narrow"])
+    XCTAssertTrue(wait { values()[3] == 2 }, label(app, "stage-values"))
+    XCTAssertTrue(wait(inside), "\(tag.frame) in \(area.frame)")
+    Thread.sleep(forTimeInterval: 0.8)
+    click(app.buttons["stage-narrow"])
+    XCTAssertTrue(wait { values()[3] == 1 }, label(app, "stage-values"))
+    Thread.sleep(forTimeInterval: 0.6)
+    cue("stop")
+  }
+  @MainActor func testStageCameraExpansion() {
+    let (app, values) = stage("camera")
+    let finished = { self.stageTime(app).first == self.stageTime(app).last }
+    cue("start")
+    click(app.buttons["stage-play"])
+    XCTAssertTrue(wait(finished), label(app, "stage-status"))
+    Thread.sleep(forTimeInterval: 0.4)
+    segment(app, "Frame")
+    Thread.sleep(forTimeInterval: 0.5)
+    let wide = values()[0]
+    click(app.buttons["stage-play"])
+    XCTAssertTrue(wait(finished), label(app, "stage-status"))
+    click(app.buttons["stage-aspect"])
+    Thread.sleep(forTimeInterval: 0.8)
+    XCTAssertLessThan(values()[0], wide - 0.2, "a narrow stage pulls the camera back")
+    click(app.buttons["stage-aspect"])
+    Thread.sleep(forTimeInterval: 0.5)
+    segment(app, "Orbit")
+    Thread.sleep(forTimeInterval: 0.5)
+    click(app.buttons["stage-play"])
+    XCTAssertTrue(wait(finished), label(app, "stage-status"))
+    app.sliders["stage-slider"].adjust(toNormalizedSliderPosition: 0.33)
+    XCTAssertTrue(wait { values()[2] > 15 }, label(app, "stage-values"))
+    XCTAssertGreaterThan(values()[3], 3, "what is far from the focus blurs")
+    Thread.sleep(forTimeInterval: 0.8)
+    cue("stop")
+  }
+  @MainActor func testStageAudioExpansion() {
+    let (app, _) = stage("audio")
+    let status = { self.label(app, "stage-status") }
+    XCTAssertTrue(status().contains("8 beats"), status())
+    cue("start")
+    click(app.buttons["stage-play"])
+    XCTAssertTrue(wait { (self.stageTime(app).first ?? 0) > 400 }, status())
+    XCTAssertTrue(wait { self.stageTime(app).first == self.stageTime(app).last }, status())
+    Thread.sleep(forTimeInterval: 0.5)
+    let spoken: [(String, Double, Double)] = [
+      ("Jolt", 300, 680), ("moves", 800, 1400), ("with", 2150, 2350), ("sound", 2400, 2960),
+    ]
+    var visited: [String] = []
+    for position in [0.34, 0.55] {
+      app.sliders["stage-slider"].adjust(toNormalizedSliderPosition: position)
+      Thread.sleep(forTimeInterval: 0.7)
+      let time = stageTime(app)[0]
+      let word = spoken.first { $0.1 <= time - 2 && time + 2 < $0.2 }?.0 ?? "·"
+      XCTAssertTrue(status().contains("word " + word + " "), status())
+      visited.append(word)
+    }
+    XCTAssertEqual(visited, ["moves", "·"], "a word, then the pause after it")
+    cue("stop")
+  }
   @MainActor func testReorderExpansion() {
     let app = lab("--reorder-lab")
     let cove = element(app, "jolt-reorder-item-Cove")

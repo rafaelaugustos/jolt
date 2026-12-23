@@ -1981,3 +1981,460 @@ if (process.argv.includes('--check')) {
   if (readFileSync(sceneFile, 'utf8') !== sceneData)
     throw Error('Swift sampled scene fixtures are stale.')
 } else writeFileSync(sceneFile, sceneData)
+
+const { stageScene, amplitudeEnvelope, detectBeats, pausesBetween } =
+  await import('../dist/core/scene-stage.js')
+const { createRecorder } = await import('../dist/core/scene-record.js')
+const rounded = (_, value) => (typeof value === 'number' ? +value.toFixed(9) : value)
+const slide = (target, keyframes, duration = 1000, at) => ({
+  target,
+  motion: { keyframes, transition: linear(duration) },
+  ...(at === undefined ? {} : { at }),
+})
+const stageBox = (x, y, z = 0, width = 40, height = 40) => ({ x, y, width, height, z })
+const stageView = { width: 400, height: 300 }
+const speech = {
+  envelope: {
+    interval: 50,
+    values: Array.from({ length: 24 }, (_, i) => +Math.abs(Math.sin(i * 0.7)).toFixed(6)),
+  },
+  marks: [
+    { time: 0, type: 'beat' },
+    { time: 400, type: 'beat', value: 0.6 },
+    { time: 800, type: 'beat', value: 0.9 },
+    { time: 100, type: 'word', value: 'jolt', duration: 250 },
+    { time: 520, type: 'word', value: 'moves', duration: 300 },
+    { time: 100, type: 'phoneme', value: 'JH', duration: 60 },
+    { time: 160, type: 'phoneme', value: 'OW', duration: 120 },
+    { time: 280, type: 'phoneme', value: 'L', duration: 70 },
+    { time: 520, type: 'phoneme', value: 'M', duration: 80 },
+    { time: 600, type: 'phoneme', value: 'UW', duration: 220 },
+  ],
+}
+const stagingCases = {
+  audio: {
+    steps: [slide('face', { x: [0, 60], opacity: [0.4, 1] })],
+    staging: {
+      audio: {
+        ...speech,
+        drive: [
+          { node: 'face', property: 'scale', source: 'envelope', amount: 0.3 },
+          {
+            node: 'glow',
+            property: 'opacity',
+            source: 'envelope',
+            mode: 'set',
+            smooth: 120,
+          },
+          {
+            node: 'ring',
+            property: 'scale',
+            source: 'beat',
+            shape: 'pulse',
+            amount: 0.5,
+          },
+          {
+            node: 'ring',
+            property: 'rotate',
+            source: 'beat',
+            shape: 'pulse',
+            decay: 60,
+            amount: 20,
+          },
+          { node: 'caption', property: 'opacity', source: 'word', mode: 'set' },
+          {
+            node: 'caption',
+            property: 'y',
+            source: 'word',
+            attack: 120,
+            release: 200,
+            amount: -12,
+          },
+          {
+            node: 'mouth',
+            property: 'scaleY',
+            source: 'phoneme',
+            mode: 'set',
+            values: { JH: 0.4, OW: 1, L: 0.5, M: 0.05, UW: 0.7 },
+            rest: 0.1,
+            blend: 45,
+          },
+          {
+            node: 'mouth',
+            property: 'x',
+            source: 'phoneme',
+            values: { OW: 6, UW: -4 },
+            blend: 0,
+          },
+        ],
+      },
+    },
+  },
+  secondary: {
+    steps: [
+      slide('lead', { x: [0, 0] }, 200),
+      slide('lead', { x: [0, 220], y: [0, -40], scale: [1, 1.4] }, 700),
+      slide('lead', { x: [220, 80] }, 500),
+    ],
+    staging: {
+      secondary: [
+        { type: 'follow', node: 'late', target: 'lead', delay: 180, amount: 0.8 },
+        { type: 'follow', node: 'spring', target: 'lead', stiffness: 180, damping: 9 },
+        {
+          type: 'follow',
+          node: 'tail',
+          target: 'spring',
+          properties: ['x'],
+          delay: 90,
+          stiffness: 300,
+        },
+        {
+          type: 'follow',
+          node: 'windup',
+          target: 'lead',
+          properties: ['x', 'scale'],
+          anticipate: 0.4,
+          lead: 150,
+        },
+        { type: 'sway', node: 'lead', target: 'lead', amount: 0.04, limit: 18 },
+        {
+          type: 'sway',
+          node: 'flag',
+          target: 'lead',
+          axis: 'y',
+          property: 'rotateX',
+          amount: 0.2,
+          stiffness: 60,
+          damping: 6,
+        },
+        {
+          type: 'breathe',
+          node: 'late',
+          property: 'scale',
+          amount: 0.06,
+          period: 900,
+          phase: 0.25,
+        },
+        { type: 'breathe', node: 'flag', property: 'y', amount: 5, period: 640 },
+      ],
+    },
+  },
+  constraints: {
+    steps: [
+      slide('pointer', { x: [-80, 420], y: [0, 180] }, 1200),
+      slide('obstacle', { y: [0, 90], rotate: [0, 90] }, 1200, 0),
+    ],
+    staging: {
+      viewport: stageView,
+      nodes: {
+        pointer: stageBox(0, 40),
+        label: stageBox(60, 40, 0, 120, 30),
+        obstacle: stageBox(200, 60, 0, 60, 90),
+        arrow: stageBox(340, 240, 0, 30, 10),
+        a: stageBox(0, 0, 0, 90, 30),
+        b: stageBox(0, 0, 0, 140, 30),
+        c: stageBox(0, 0, 0, 110, 44),
+        d: stageBox(0, 0, 0, 70, 30),
+      },
+      constraints: [
+        { type: 'inside', node: 'pointer', padding: 8 },
+        { type: 'distance', node: 'label', target: 'pointer', min: 70, max: 110 },
+        { type: 'avoid', node: 'label', others: ['obstacle', 'pointer'], gap: 6 },
+        { type: 'inside', node: 'label', padding: 4 },
+        { type: 'lookAt', node: 'arrow', target: 'pointer', offset: 15 },
+        {
+          type: 'flow',
+          nodes: ['a', 'b', 'c', 'd'],
+          gap: 10,
+          align: 'center',
+          bounds: { x: 20, y: 200, width: 280, height: 90 },
+        },
+      ],
+    },
+    resolve: [
+      { pointer: { x: 900, y: -200 } },
+      { pointer: { x: 150, y: 30 }, label: { x: 80, y: 20, scaleX: 1.5, scaleY: 1.5 } },
+      { obstacle: { rotate: 45 }, label: { x: 110, y: 40 } },
+    ],
+  },
+  frame: {
+    steps: [
+      slide('hero', { x: [0, 240], y: [0, 60] }),
+      slide('friend', { x: [0, -60], scale: [1, 1.8] }, 800, 100),
+    ],
+    staging: {
+      viewport: { width: 300, height: 500 },
+      nodes: {
+        hero: stageBox(20, 120),
+        friend: stageBox(260, 200),
+        tree: stageBox(140, 60, 300, 60, 120),
+        cloud: stageBox(100, 10, 900, 160, 50),
+      },
+      camera: {
+        frame: { nodes: ['hero', 'friend'], padding: 30, max: 1.6 },
+        perspective: 800,
+        focus: { node: 'hero', aperture: 1.5, max: 12 },
+      },
+    },
+    resolve: [
+      { hero: { x: 300, y: -40 } },
+      { friend: { x: -200, scaleX: 3, scaleY: 3 } },
+    ],
+  },
+  rig: {
+    steps: [
+      slide('runner', { x: [0, 500] }, 1000),
+      {
+        target: 'rig',
+        at: 0,
+        motion: {
+          keyframes: {
+            y: [0, -30],
+            scale: [1, 1.5],
+            rotate: [0, 12],
+            rotateY: [0, 35],
+            rotateX: [0, 260],
+          },
+          transition: { duration: 1200, ease: 'sineInOut' },
+        },
+      },
+    ],
+    staging: {
+      viewport: stageView,
+      nodes: {
+        runner: stageBox(40, 200),
+        post: stageBox(300, 180, 0, 20, 80),
+        hill: stageBox(100, 100, 400, 300, 160),
+        sun: stageBox(320, 20, 1200, 60, 60),
+        near: stageBox(220, 240, -120, 80, 60),
+      },
+      secondary: [{ type: 'sway', node: 'runner', target: 'runner', amount: 0.02 }],
+      camera: {
+        node: 'rig',
+        x: 10,
+        zoom: 1.1,
+        roll: -2,
+        orbit: 5,
+        dolly: { node: 'rig', property: 'rotateX' },
+        follow: { node: 'runner', stiffness: 40, damping: 9 },
+        perspective: 700,
+        pivot: 200,
+        focus: { depth: 400, aperture: 2 },
+      },
+    },
+  },
+  directed: {
+    steps: [slide('singer', { x: [0, 160] }, 900), { cue: 'chorus', at: 400 }],
+    staging: {
+      viewport: { width: 500, height: 280 },
+      nodes: {
+        singer: stageBox(60, 120, 0, 60, 80),
+        mic: stageBox(140, 150, 0, 16, 16),
+        note: stageBox(60, 60, 150, 24, 24),
+        crowd: stageBox(0, 200, -200, 500, 80),
+      },
+      audio: {
+        ...speech,
+        drive: [
+          {
+            node: 'singer',
+            property: 'scaleY',
+            source: 'envelope',
+            amount: 0.12,
+            smooth: 60,
+          },
+          {
+            node: 'note',
+            property: 'y',
+            source: 'beat',
+            shape: 'pulse',
+            amount: -30,
+            decay: 140,
+          },
+        ],
+      },
+      secondary: [
+        {
+          type: 'follow',
+          node: 'note',
+          target: 'singer',
+          properties: ['x'],
+          stiffness: 90,
+        },
+        { type: 'breathe', node: 'crowd', property: 'y', amount: 4, period: 500 },
+      ],
+      constraints: [
+        { type: 'distance', node: 'mic', target: 'singer', max: 60 },
+        { type: 'lookAt', node: 'mic', target: 'singer' },
+        { type: 'inside', node: 'note', padding: 10 },
+      ],
+      camera: {
+        follow: { node: 'singer' },
+        zoom: 1.2,
+        dolly: 60,
+        perspective: 600,
+        focus: { node: 'singer', aperture: 3 },
+      },
+    },
+  },
+}
+const stagedCases = Object.entries(stagingCases).map(
+  ([name, { steps, staging, resolve = [] }]) => {
+    const document = { version: 1, sequences: { main: { steps } } }
+    const staged = stageScene(createScene(document), staging)
+    return {
+      name,
+      document,
+      staging,
+      duration: staged.duration,
+      cues: staged.cues,
+      frames: [
+        ...Array.from({ length: 24 }, (_, i) =>
+          staged.sampleAt(Math.floor((staged.duration * i) / 24)),
+        ),
+        { ...staged.sampleAt(Infinity), time: null },
+      ],
+      resolved: resolve.map((nodes) => ({
+        input: nodes,
+        frame: staged.resolve({ time: 0, nodes }),
+      })),
+    }
+  },
+)
+const pcm = Array.from({ length: 2400 }, (_, i) =>
+  Math.fround(+((i % 600 < 90 ? 0.9 : 0.04) * Math.sin(i / 2.5)).toFixed(6)),
+)
+const loudness = amplitudeEnvelope(Float32Array.from(pcm), 2400, 12.5)
+const spoken = stagingCases.audio.staging.audio.marks.filter(
+  (mark) => mark.type === 'word',
+)
+const stagingFile = new URL(
+  '../packages/swiftui/Tests/JoltCoreTests/Fixtures/staging.json',
+  import.meta.url,
+)
+const stagingData =
+  JSON.stringify(
+    {
+      cases: stagedCases,
+      audio: {
+        samples: pcm,
+        sampleRate: 2400,
+        interval: 12.5,
+        envelope: loudness,
+        beats: detectBeats(loudness),
+        tight: detectBeats(loudness, { sensitivity: 3, gap: 400 }),
+        words: spoken,
+        pauses: pausesBetween(spoken, 100),
+      },
+    },
+    rounded,
+  ) + '\n'
+if (process.argv.includes('--check')) {
+  if (readFileSync(stagingFile, 'utf8') !== stagingData)
+    throw Error('Swift staged scene fixtures are stale.')
+} else writeFileSync(stagingFile, stagingData)
+
+const captured = (count, at, values) =>
+  Array.from({ length: count }, (_, i) => ({
+    time: +at(i).toFixed(3),
+    nodes: Object.fromEntries(
+      Object.entries(values(i / (count - 1), i)).map(([node, properties]) => [
+        node,
+        Object.fromEntries(
+          Object.entries(properties).map(([property, value]) => [
+            property,
+            +value.toFixed(6),
+          ]),
+        ),
+      ]),
+    ),
+  }))
+const recordingCases = {
+  arc: {
+    captures: captured(
+      61,
+      (i) => 5000 + (i * 1000) / 60,
+      (p) => ({
+        card: {
+          x: p < 0.5 ? p * 200 : 100,
+          y: 80 * Math.sin(p * Math.PI),
+          opacity: 1,
+          scale: 1 + p * 0.5,
+        },
+        dot: { x: 40, opacity: p },
+      }),
+    ),
+    cues: [
+      ['peak', 5500],
+      ['start', 4990],
+    ],
+  },
+  drag: {
+    options: { tolerance: 2, sequence: 'drag' },
+    captures: [
+      ...captured(
+        40,
+        (i) => 120 + i * 16.667,
+        (p) => ({
+          thumb: {
+            x: 260 * p * p,
+            y: 30 * Math.sin(p * 9),
+            rotate: 720 * p,
+            borderRadius: 8 + 12 * p,
+          },
+        }),
+      ),
+      ...captured(
+        30,
+        (i) => 400 + i * 16.667,
+        (p) => ({ trail: { scaleX: 1 + p, scaleY: 1 - p * 0.5, opacity: 1 - p * p } }),
+      ),
+    ].sort((a, b) => a.time - b.time),
+    cues: [['release', 640]],
+  },
+  held: {
+    options: { tolerance: { x: 0.05, rotateY: 4 } },
+    captures: [
+      {
+        time: 0,
+        nodes: { a: { x: 0, y: 5, rotateY: 0, borderWidth: 1 }, 2: { rotateX: 10 } },
+      },
+      { time: 100, nodes: { a: { x: 12.345 }, 10: { x: 1 } } },
+      { time: 100, nodes: { a: { x: 12.5, rotateY: 30 } } },
+      {
+        time: 250,
+        nodes: { a: { y: 9, rotateY: 33 }, 2: { rotateX: 10 }, 10: { x: 3 } },
+      },
+      {
+        time: 400,
+        nodes: { a: { x: 40, rotateY: 60, borderWidth: 2.126 }, b: { opacity: 1 } },
+      },
+      { time: 400.0001, nodes: { a: { x: 41 } } },
+    ],
+    cues: [],
+  },
+}
+const recordings = Object.entries(recordingCases).map(
+  ([name, { options = {}, captures, cues }]) => {
+    const recorder = createRecorder(options)
+    for (const { time, nodes } of captures) recorder.capture(time, nodes)
+    for (const [cue, time] of cues) recorder.cue(cue, time)
+    return {
+      name,
+      options,
+      captures,
+      cues,
+      samples: recorder.samples,
+      document: recorder.finish(),
+    }
+  },
+)
+const recordingFile = new URL(
+  '../packages/swiftui/Tests/JoltCoreTests/Fixtures/recordings.json',
+  import.meta.url,
+)
+const recordingData = JSON.stringify(recordings, rounded) + '\n'
+if (process.argv.includes('--check')) {
+  if (readFileSync(recordingFile, 'utf8') !== recordingData)
+    throw Error('Swift motion recording fixtures are stale.')
+} else writeFileSync(recordingFile, recordingData)

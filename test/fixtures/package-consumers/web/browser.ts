@@ -1,4 +1,7 @@
 import { audioCue } from '@rafaelaugusto/jolt/web/audio'
+import { recordElements } from '@rafaelaugusto/jolt/web/record'
+import { stageScene } from '@rafaelaugusto/jolt/scene/stage'
+import { createRecorder } from '@rafaelaugusto/jolt/scene/record'
 import { createMotionInspector, springCode } from '@rafaelaugusto/jolt/web/inspector'
 import { recordInteraction, replayInteraction } from '@rafaelaugusto/jolt/web/testing'
 import {
@@ -163,6 +166,9 @@ function typeBoundary(context: WebRuntime) {
   inspector.dispose()
   springCode({ to: 10, spring: { duration: 400, bounce: 0.2 } })
   void recordInteraction
+  void recordElements
+  void stageScene
+  void createRecorder
   void replayInteraction
   // @ts-expect-error Native elevation is not CSS shadow or ordering.
   context.animate(surface, { elevation: 20 })

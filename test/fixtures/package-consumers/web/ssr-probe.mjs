@@ -29,6 +29,8 @@ const entry = process.argv[2] ?? '@rafaelaugusto/jolt/web'
 const module = await import(entry)
 if (module.render) assert.equal(module.render(), '<main data-motion="function"></main>')
 else if (entry.endsWith('/web/audio')) assert.deepEqual(Object.keys(module), ['audioCue'])
+else if (entry.endsWith('/web/record'))
+  assert.deepEqual(Object.keys(module), ['recordElements'])
 else if (entry.endsWith('/web/inspector'))
   assert.deepEqual(Object.keys(module), [
     'createMotionInspector',

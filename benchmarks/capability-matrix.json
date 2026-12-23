@@ -568,6 +568,16 @@
         "exports": ["createScene"]
       },
       {
+        "entry": "./scene/stage",
+        "file": "src/core/scene-stage.ts",
+        "exports": ["amplitudeEnvelope", "detectBeats", "pausesBetween", "stageScene"]
+      },
+      {
+        "entry": "./scene/record",
+        "file": "src/core/scene-record.ts",
+        "exports": ["createRecorder"]
+      },
+      {
         "entry": "./compiled",
         "file": "src/core/curve-tables.ts",
         "exports": ["curveTableUse", "forgetCurveTables", "registerCurveTables"]
@@ -626,6 +636,11 @@
         "entry": "./web/audio",
         "file": "src/web/audio.ts",
         "exports": ["audioCue"]
+      },
+      {
+        "entry": "./web/record",
+        "file": "src/web/record.ts",
+        "exports": ["recordElements"]
       },
       {
         "entry": "./web/inspector",
@@ -4708,6 +4723,95 @@
         "test/sampled-scene.spec.ts",
         "benchmarks/web-orchestration/scene.spec.ts",
         "docs/guide/sampled-scenes.md"
+      ]
+    },
+    {
+      "entry": "./scene/stage",
+      "symbol": "stageScene",
+      "nativeStatus": "pending",
+      "webStatus": "pending",
+      "counterpart": "./scene/stage",
+      "issues": [713],
+      "contract": "One portable entry for Web, NativeScript, Node and workers. Adds audio drives, secondary motion, spatial rules and a 2.5D camera to a sampled scene as data; every instant stays a function of time. The camera moves flat layers that keep facing the viewer; drawing blur and stacking belongs to the host.",
+      "evidence": [
+        "src/core/scene-stage.ts",
+        "test/scene-stage.spec.ts",
+        "benchmarks/web-orchestration/directed.spec.ts",
+        "docs/guide/directed-scenes.md"
+      ]
+    },
+    {
+      "entry": "./scene/stage",
+      "symbol": "amplitudeEnvelope",
+      "nativeStatus": "pending",
+      "webStatus": "pending",
+      "counterpart": "./scene/stage",
+      "issues": [713],
+      "contract": "Loudness of decoded samples as numbers per interval, peak 1. Decoding the file belongs to the host; nothing plays sound.",
+      "evidence": [
+        "src/core/scene-stage.ts",
+        "test/scene-stage.spec.ts",
+        "benchmarks/web-orchestration/directed.spec.ts",
+        "docs/guide/directed-scenes.md"
+      ]
+    },
+    {
+      "entry": "./scene/stage",
+      "symbol": "detectBeats",
+      "nativeStatus": "pending",
+      "webStatus": "pending",
+      "counterpart": "./scene/stage",
+      "issues": [713],
+      "contract": "Marks loudness onsets above the local average as beat marks. A level heuristic, not tempo or pitch tracking.",
+      "evidence": [
+        "src/core/scene-stage.ts",
+        "test/scene-stage.spec.ts",
+        "benchmarks/web-orchestration/directed.spec.ts",
+        "docs/guide/directed-scenes.md"
+      ]
+    },
+    {
+      "entry": "./scene/stage",
+      "symbol": "pausesBetween",
+      "nativeStatus": "pending",
+      "webStatus": "pending",
+      "counterpart": "./scene/stage",
+      "issues": [713],
+      "contract": "Turns the gaps between timed marks into pause marks.",
+      "evidence": [
+        "src/core/scene-stage.ts",
+        "test/scene-stage.spec.ts",
+        "benchmarks/web-orchestration/directed.spec.ts",
+        "docs/guide/directed-scenes.md"
+      ]
+    },
+    {
+      "entry": "./scene/record",
+      "symbol": "createRecorder",
+      "nativeStatus": "pending",
+      "webStatus": "pending",
+      "counterpart": "./scene/record",
+      "issues": [713],
+      "contract": "One portable entry for Web, NativeScript, Node and workers. Turns values captured over time into an editable motion document, keeping only the keyframes a tolerance needs. Reading the values belongs to the host.",
+      "evidence": [
+        "src/core/scene-record.ts",
+        "test/scene-record.spec.ts",
+        "benchmarks/web-orchestration/directed.spec.ts",
+        "docs/guide/motion-recording.md"
+      ]
+    },
+    {
+      "entry": "./web/record",
+      "symbol": "recordElements",
+      "nativeStatus": "platform-specific",
+      "webStatus": "pending",
+      "counterpart": "./web/record",
+      "issues": [713],
+      "contract": "Reads translation, scale, rotation and opacity of DOM elements from computed style on every animation frame and returns an editable motion document. An authoring tool: it forces a style read per frame. 3D rotations and motion that comes from layout are not read. SwiftUI records with joltRecord; NativeScript feeds createRecorder.",
+      "evidence": [
+        "src/web/record.ts",
+        "benchmarks/web-orchestration/directed.spec.ts",
+        "docs/guide/motion-recording.md"
       ]
     },
     {

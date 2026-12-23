@@ -79,6 +79,74 @@ extension JoltJSON: ExpressibleByNilLiteral, ExpressibleByBooleanLiteral,
   }
 }
 
+extension JoltJSON {
+  /// JSON text with object keys in their stored order. `pretty` indents by two spaces and
+  /// keeps lists of plain values on one line.
+  public func text(pretty: Bool = false) -> String {
+    var output = ""
+    write(to: &output, pretty: pretty, depth: 0)
+    return output
+  }
+
+  private func write(to output: inout String, pretty: Bool, depth: Int) {
+    func line(_ depth: Int) {
+      if pretty { output += "\n" + String(repeating: "  ", count: depth) }
+    }
+    switch self {
+    case .null: output += "null"
+    case .bool(let value): output += value ? "true" : "false"
+    case .number(let value):
+      if !value.isFinite {
+        output += "null"
+      } else if value == value.rounded(), abs(value) < 1e15 {
+        output += String(Int64(value))
+      } else {
+        output += String(value)
+      }
+    case .string(let value): Self.quote(value, to: &output)
+    case .array(let items):
+      let plain = items.allSatisfy { $0.array == nil && $0.object == nil }
+      output += "["
+      for (index, item) in items.enumerated() {
+        if index > 0 { output += pretty && plain ? ", " : "," }
+        if !plain { line(depth + 1) }
+        item.write(to: &output, pretty: pretty, depth: depth + 1)
+      }
+      if !plain, !items.isEmpty { line(depth) }
+      output += "]"
+    case .object(let object):
+      output += "{"
+      for (index, entry) in object.entries.enumerated() {
+        if index > 0 { output += "," }
+        line(depth + 1)
+        Self.quote(entry.key, to: &output)
+        output += pretty ? ": " : ":"
+        entry.value.write(to: &output, pretty: pretty, depth: depth + 1)
+      }
+      if !object.isEmpty { line(depth) }
+      output += "}"
+    }
+  }
+
+  private static func quote(_ text: String, to output: inout String) {
+    output += "\""
+    for scalar in text.unicodeScalars {
+      switch scalar {
+      case "\"": output += "\\\""
+      case "\\": output += "\\\\"
+      case "\n": output += "\\n"
+      case "\r": output += "\\r"
+      case "\t": output += "\\t"
+      case _ where scalar.value < 0x20:
+        output += "\\u" + String(repeating: "0", count: 4 - String(scalar.value, radix: 16).count)
+          + String(scalar.value, radix: 16)
+      default: output.unicodeScalars.append(scalar)
+      }
+    }
+    output += "\""
+  }
+}
+
 public struct JoltJSONError: Error, Equatable, CustomStringConvertible {
   public let offset: Int
   public var description: String { "Invalid JSON at byte \(offset)." }

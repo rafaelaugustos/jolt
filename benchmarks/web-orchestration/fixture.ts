@@ -2,6 +2,10 @@ import { demo } from './demo.js'
 import { createWebRuntime as createEngine } from '../../src/web/runtime.js'
 import { installValues } from '../../src/web/value-system.js'
 import { exposeFeatures } from '../web-shared/features.js'
+import { createScene } from '../../src/core/sampled-scene.js'
+import { stageScene } from '../../src/core/scene-stage.js'
+import { recordElements } from '../../src/web/record.js'
+import { directedDocument, directedStaging } from './directed.js'
 
 exposeFeatures()
 /** The full engine, as `fullEngine()` installs it, with value playback. */
@@ -13,6 +17,11 @@ function createWebRuntime(...args: Parameters<typeof createEngine>) {
 
 export const lab = {
   createWebRuntime,
+  createScene,
+  stageScene,
+  recordElements,
+  directedDocument,
+  directedStaging,
   makePath() {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
     svg.setAttribute('viewBox', '0 0 600 180')
