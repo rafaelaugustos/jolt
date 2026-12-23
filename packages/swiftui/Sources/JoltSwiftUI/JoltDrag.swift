@@ -59,7 +59,8 @@ public enum JoltDragAxis: Sendable { case x, y, both }
   public let axis: JoltDragAxis
   /// True lets the view pass its bounds with growing resistance and spring back.
   public let rubberband: Bool
-  // A `.shared` default after `at:` crashes Swift 6.1 in a property initializer.
+  // Swift 6.1 crashes on a property initializer that skips a default, passes a later argument and
+  // leaves out a main-actor default such as `.shared`, so `clock` is optional.
   public init(
     at position: CGPoint = .zero, bounds: JoltDragBounds, snaps: [CGPoint] = [],
     transition: JoltTransition = .spring(.snappy), release: JoltDragRelease = .snap,

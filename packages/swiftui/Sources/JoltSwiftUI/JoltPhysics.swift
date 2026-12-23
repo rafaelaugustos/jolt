@@ -154,12 +154,13 @@ public struct JoltPhysicsSnapshot: Equatable, Sendable {
   private var frames = 0
   private var dropped = 0.0
 
+  // `clock` is optional for the same reason as in `JoltDragModel`.
   /// `size` is the board that the positions are written for. A board of another size scales
   /// positions, anchors and snap points; radii and spring lengths stay in points.
   public init(
     size: CGSize, bodies: [JoltPhysicsBody], links: [JoltPhysicsLink] = [],
     gravity: CGVector = .init(dx: 0, dy: 750), restitution: Double = 0.65, damping: Double = 0.5,
-    reducedMotion: JoltPhysicsReducedMotion = .pause, clock: JoltClock = .shared
+    reducedMotion: JoltPhysicsReducedMotion = .pause, clock: JoltClock? = nil
   ) throws {
     let width = Double(size.width), height = Double(size.height)
     guard (1...JoltCircleWorld.bodyLimit).contains(bodies.count),
@@ -204,6 +205,7 @@ public struct JoltPhysicsSnapshot: Equatable, Sendable {
     guard kernel.fits(width: width, height: height) else { throw JoltError.invalidMotion }
     self.kernel = kernel
     self.bodies = bodies
+    let clock = clock ?? .shared
     self.clock = clock
     design = size
     policy = reducedMotion

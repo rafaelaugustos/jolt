@@ -77,9 +77,10 @@ public enum JoltReorderLayout: Equatable, Sendable {
     copy.insert(active, at: to)
     return copy
   }
+  // `clock` is optional for the same reason as in `JoltDragModel`.
   public init(
     _ keys: [String], rowHeight: Double = 64, spacing: Double = 8, measuresRows: Bool = false,
-    layout: JoltReorderLayout = .vertical, clock: JoltClock = .shared,
+    layout: JoltReorderLayout = .vertical, clock: JoltClock? = nil,
     onMove: @escaping @MainActor (JoltReorderMove) -> Void = { _ in }
   ) throws {
     try Self.validate(keys)
@@ -94,7 +95,7 @@ public enum JoltReorderLayout: Equatable, Sendable {
     self.layout = layout
     self.rowHeight = rowHeight
     self.spacing = spacing
-    self.clock = clock
+    self.clock = clock ?? .shared
     self.onMove = onMove
   }
   private static func validate(_ keys: [String]) throws {
