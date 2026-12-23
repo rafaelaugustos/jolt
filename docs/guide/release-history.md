@@ -1,5 +1,15 @@
 # Release history
 
+## 0.1.1 — More SwiftUI motion {#v0-1-1}
+
+22 December 2026 · [GitHub](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.1)
+
+The npm packages have no API changes. The [SwiftUI Beta](./swiftui-dynamics) gains drag releases that follow the finger's speed, gravity, delays, `popOut` and nine attention presets, circle physics, pinch and rotation in interaction graphs, horizontal and grid reorder, and a clock that requests up to 120 Hz.
+
+Drags follow the finger in right-to-left layouts, and a release after a rest no longer throws the view. `JoltDragModel` and `JoltReorderModel` no longer crash the Xcode 16.4 compiler in a property initializer.
+
+When you update the Swift package, check two things. `.snap` now uses the release speed, so a flick can pass the nearest stop. An exhaustive switch over `JoltTransition.Kind` needs the `gravity` and `segments` cases.
+
 ## 0.1.0 — First stable release {#stable-010}
 
 17 December 2026 · [GitHub](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0)

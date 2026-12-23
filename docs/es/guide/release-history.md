@@ -1,5 +1,15 @@
 # Historial de versiones
 
+## 0.1.1 — Más movimiento en SwiftUI {#v0-1-1}
+
+22 de diciembre de 2026 · [GitHub](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.1)
+
+Los paquetes npm no tienen cambios de API. La [Beta de SwiftUI](./swiftui-dynamics) suma liberaciones que siguen la velocidad del dedo, gravedad, retrasos, `popOut` y nueve presets de atención, física de círculos, pellizco y rotación en los grafos de interacción, reordenación horizontal y en cuadrícula, y un reloj que pide hasta 120 Hz.
+
+El arrastre sigue al dedo en diseños de derecha a izquierda, y soltar después de una pausa ya no lanza la vista. `JoltDragModel` y `JoltReorderModel` ya no hacen fallar el compilador de Xcode 16.4 en el inicializador de una propiedad.
+
+Al actualizar el paquete Swift, revisa dos puntos. `.snap` ahora usa la velocidad al soltar, así que un lanzamiento puede pasar la parada más cercana. Un switch con todos los casos de `JoltTransition.Kind` necesita `gravity` y `segments`.
+
 ## 0.1.0 — Primera versión estable {#stable-010}
 
 17 de diciembre de 2026 · [GitHub](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0)

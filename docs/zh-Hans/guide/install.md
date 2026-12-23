@@ -1,9 +1,9 @@
 # 安装 {#install}
 
-**Jolt 0.1.0 是 Web 和 NativeScript 的稳定版。** npm 默认安装 `latest`，`next` 用于预发布版本。要在 `package.json` 中锁定此版本，请运行以下命令。
+**Jolt 0.1.1 是 Web 和 NativeScript 的稳定版。** npm 默认安装 `latest`，`next` 用于预发布版本。要在 `package.json` 中锁定此版本，请运行以下命令。
 
 ```sh
-npm install --save-exact @rafaelaugusto/jolt@0.1.0
+npm install --save-exact @rafaelaugusto/jolt@0.1.1
 ```
 
 从 RC.30 升级时可保留原有导入。请查看[版本变化](./release-history#stable-010)和[各平台限制](./not-there-yet#current-limits)。
@@ -38,12 +38,12 @@ if (card) {
 如需[外部原生属性适配器](./native-properties)，请在重新构建前安装版本一致的两个包。
 
 ```sh
-npm install --save-exact @rafaelaugusto/jolt@0.1.0 @rafaelaugusto/jolt-native@0.1.0
+npm install --save-exact @rafaelaugusto/jolt@0.1.1 @rafaelaugusto/jolt-native@0.1.1
 ```
 
 ## SwiftUI 与 NitroUI {#swiftui-nitroui}
 
-独立使用 [SwiftUI（测试版）](./swiftui) 时，请在 Swift Package Manager 中选择 `JoltSwiftUI` 的 `0.1.0` 版本。[NitroUI（测试版）](./nitro) 单独发布和管理版本。
+独立使用 [SwiftUI（测试版）](./swiftui) 时，请在 Swift Package Manager 中选择 `JoltSwiftUI` 的 `0.1.1` 版本。[NitroUI（测试版）](./nitro) 单独发布和管理版本。
 
 ## 入口 {#entries}
 

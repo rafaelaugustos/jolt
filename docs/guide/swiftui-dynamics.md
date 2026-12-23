@@ -1,6 +1,6 @@
 # SwiftUI: releases, physics and gestures
 
-**Not in 0.1.0 (Beta).** These APIs ship in the next `JoltSwiftUI` release, for iOS 17+ and macOS 14+. They bring to SwiftUI what [drag](./drag), [gravity](./gravity), [circle physics](./circle-physics), [interaction graphs](./interaction-graphs), [reorder](./reorder) and [presets](./presets) already do on NativeScript and the Web. See [installation](./swiftui) and [ownership](./swiftui-motion).
+**Since 0.1.1 (Beta).** These `JoltSwiftUI` APIs run on iOS 17+ and macOS 14+. They bring to SwiftUI what [drag](./drag), [gravity](./gravity), [circle physics](./circle-physics), [interaction graphs](./interaction-graphs), [reorder](./reorder) and [presets](./presets) already do on NativeScript and the Web. See [installation](./swiftui) and [ownership](./swiftui-motion).
 
 ## Drag releases {#drag}
 

@@ -1,6 +1,6 @@
 # SwiftUI: solturas, física e gestos
 
-**Não está na 0.1.0 (Beta).** Estas APIs saem na próxima versão do `JoltSwiftUI`, para iOS 17+ e macOS 14+. Elas levam ao SwiftUI o que [drag](./drag), [gravidade](./gravity), [física de círculos](./circle-physics), [grafos de interação](./interaction-graphs), [reordenação](./reorder) e [presets](./presets) já fazem no NativeScript e na Web. Veja [instalação](./swiftui) e [propriedade dos recursos](./swiftui-motion).
+**Desde a 0.1.1 (Beta).** Estas APIs do `JoltSwiftUI` rodam em iOS 17+ e macOS 14+. Elas levam ao SwiftUI o que [drag](./drag), [gravidade](./gravity), [física de círculos](./circle-physics), [grafos de interação](./interaction-graphs), [reordenação](./reorder) e [presets](./presets) já fazem no NativeScript e na Web. Veja [instalação](./swiftui) e [propriedade dos recursos](./swiftui-motion).
 
 ## Soltura do arraste {#drag}
 

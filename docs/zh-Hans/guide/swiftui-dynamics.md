@@ -1,6 +1,6 @@
 # SwiftUI：松手、物理与手势 {#swiftui-releases-physics-and-gestures}
 
-**0.1.0 中尚未包含（Beta）。** 这些 API 将随下一个 `JoltSwiftUI` 版本发布，支持 iOS 17+ 和 macOS 14+。它们把 NativeScript 与 Web 上已有的[拖动](./drag)、[重力](./gravity)、[圆形物理](./circle-physics)、[交互图](./interaction-graphs)、[重新排序](./reorder)和[预设](./presets)带到 SwiftUI。另见[安装](./swiftui)和[资源所有权](./swiftui-motion)。
+**自 0.1.1 起提供（Beta）。** 这些 `JoltSwiftUI` API 支持 iOS 17+ 和 macOS 14+。它们把 NativeScript 与 Web 上已有的[拖动](./drag)、[重力](./gravity)、[圆形物理](./circle-physics)、[交互图](./interaction-graphs)、[重新排序](./reorder)和[预设](./presets)带到 SwiftUI。另见[安装](./swiftui)和[资源所有权](./swiftui-motion)。
 
 ## 拖动松手 {#drag}
 
