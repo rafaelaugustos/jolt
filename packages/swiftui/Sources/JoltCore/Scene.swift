@@ -29,6 +29,8 @@ public struct JoltSceneFrame: Equatable, Sendable {
   /// Milliseconds, clamped to the scene.
   public let time: Double
   public let nodes: [String: JoltSceneNode]
+  /// Set by a staged scene with a camera.
+  public internal(set) var camera: JoltSceneCamera? = nil
   public subscript(node: String) -> JoltSceneNode? { nodes[node] }
 }
 

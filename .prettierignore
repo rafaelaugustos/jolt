@@ -90,3 +90,5 @@ docs/*/guide/errors.md
 packages/swiftui/Tests/JoltCoreTests/Fixtures/interaction-graphs.json
 packages/swiftui/Tests/JoltCoreTests/Fixtures/dynamics.json
 packages/swiftui/Tests/JoltCoreTests/Fixtures/scenes.json
+packages/swiftui/Tests/JoltCoreTests/Fixtures/staging.json
+packages/swiftui/Tests/JoltCoreTests/Fixtures/recordings.json

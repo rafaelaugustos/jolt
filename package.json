@@ -284,6 +284,14 @@
       "types": "./dist/core/sampled-scene.d.ts",
       "default": "./dist/core/sampled-scene.js"
     },
+    "./scene/stage": {
+      "types": "./dist/core/scene-stage.d.ts",
+      "default": "./dist/core/scene-stage.js"
+    },
+    "./scene/record": {
+      "types": "./dist/core/scene-record.d.ts",
+      "default": "./dist/core/scene-record.js"
+    },
     "./compiled": {
       "types": "./dist/core/curve-tables.d.ts",
       "default": "./dist/core/curve-tables.js"
@@ -307,6 +315,10 @@
     "./web/audio": {
       "types": "./dist/web/audio.d.ts",
       "default": "./dist/web/audio.js"
+    },
+    "./web/record": {
+      "types": "./dist/web/record.d.ts",
+      "default": "./dist/web/record.js"
     },
     "./web/inspector": {
       "types": "./dist/web/inspector.d.ts",
