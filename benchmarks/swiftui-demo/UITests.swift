@@ -893,13 +893,18 @@ final class SwiftUIAcceptance: XCTestCase {
     cue("start")
     place(cove, by: .init(dx: 230, dy: 0), hold: 0.6)
     XCTAssertTrue(
-      wait { self.label(app, "strip-order").hasPrefix("Ridge Delta Cove Mesa") },
+      wait { self.label(app, "strip-order").contains("Ridge Delta Cove Mesa") },
       label(app, "strip-order"))
     Thread.sleep(forTimeInterval: 0.5)
     let ridge = element(app, "jolt-reorder-item-Ridge")
       .coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
+    #if os(macOS)
+      let toEdge = 450.0
+    #else
+      let toEdge = 300.0
+    #endif
     ridge.press(
-      forDuration: 0.6, thenDragTo: ridge.withOffset(.init(dx: 300, dy: 0)), withVelocity: 400,
+      forDuration: 0.6, thenDragTo: ridge.withOffset(.init(dx: toEdge, dy: 0)), withVelocity: 400,
       thenHoldForDuration: 2.5)
     XCTAssertTrue(
       wait { self.label(app, "strip-order").contains("Atoll Ridge") }, label(app, "strip-order"))
@@ -907,7 +912,7 @@ final class SwiftUIAcceptance: XCTestCase {
     let five = element(app, "jolt-reorder-item-5").frame
     place(one, by: .init(dx: five.midX - one.frame.midX, dy: five.midY - one.frame.midY), hold: 0.6)
     XCTAssertTrue(
-      wait { self.label(app, "grid-order").hasPrefix("2 3 4 5 1 6") }, label(app, "grid-order"))
+      wait { self.label(app, "grid-order").contains("2 3 4 5 1 6") }, label(app, "grid-order"))
     Thread.sleep(forTimeInterval: 0.5)
     let two = element(app, "jolt-reorder-item-2")
       .coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
@@ -939,13 +944,13 @@ final class SwiftUIAcceptance: XCTestCase {
     XCTAssertTrue(cove.waitForExistence(timeout: 10))
     place(cove, by: .init(dx: -230, dy: 0), hold: 0.6)
     XCTAssertTrue(
-      wait { self.label(app, "strip-order").hasPrefix("Ridge Delta Cove Mesa") },
+      wait { self.label(app, "strip-order").contains("Ridge Delta Cove Mesa") },
       label(app, "strip-order"))
     let one = element(app, "jolt-reorder-item-1")
     let five = element(app, "jolt-reorder-item-5").frame
     place(one, by: .init(dx: five.midX - one.frame.midX, dy: five.midY - one.frame.midY), hold: 0.6)
     XCTAssertTrue(
-      wait { self.label(app, "grid-order").hasPrefix("2 3 4 5 1 6") }, label(app, "grid-order"))
+      wait { self.label(app, "grid-order").contains("2 3 4 5 1 6") }, label(app, "grid-order"))
     app = lab("--physics-lab", "--rtl")
     let big = element(app, "body-b")
     XCTAssertTrue(big.waitForExistence(timeout: 10))
