@@ -1,5 +1,7 @@
 # 发布状态与限制 {#not-there-yet}
 
+当前版本：0.1.1。它[扩展了 SwiftUI 测试版](./release-history#v0-1-1)，npm API 没有变化。
+
 ## 0.1.0 {#stable-010}
 
 Jolt 0.1.0 是 Web 和 NativeScript 的首个稳定版本。0.1.x 补丁保持公共 API 兼容，并记录弃用信息。不兼容的更改需要提升次版本号并提供迁移指南。SwiftUI、NitroUI 和带有 Beta 标记的入口仍保持各自的成熟度。

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.1.1 (2026-12-22)
+
+- Extend the SwiftUI Beta. Drags settle with the release velocity, with elastic edges and an axis lock. Add gravity, delays, `popOut`, nine attention presets, circle physics, horizontal and grid reorder, and pinch, rotation, pointer starts and app-set targets in interaction graphs. The clock requests the display's maximum rate, up to 120 Hz. The npm packages have no API changes. See [releases, physics and gestures](https://jolt.rafaelaugusto.dev/guide/swiftui-dynamics) (#711).
+- Follow the finger in right-to-left SwiftUI layouts, and drop the release velocity of drags and graphs after 80 ms without movement.
+- Stop `JoltDragModel` and `JoltReorderModel` from crashing the Swift 6.1 compiler in property initializers. `clock` is now optional; calls that pass a clock still compile.
+- When you update the Swift package, note that `.snap` can pass the nearest stop on a flick, and that an exhaustive switch over `JoltTransition.Kind` needs `gravity` and `segments`.
+
 ## 0.1.0 (2026-12-17)
 
 - Begin the stable Web and NativeScript line. Patch releases in 0.1.x preserve public APIs. Keep the RC.30 imports, pin matching packages and rebuild native apps. SwiftUI, NitroUI and designated Beta features retain their existing maturity levels.

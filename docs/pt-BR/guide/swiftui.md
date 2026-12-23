@@ -1,12 +1,12 @@
 # SwiftUI
 
-O adaptador SwiftUI da **0.1.0 (Beta)** roda em iOS 17+ e macOS 14+, sem NativeScript ou JavaScript. Instale o produto `JoltSwiftUI` pela tag `v0.1.0` do repositório de pacote [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift). Consulte [instalação](./swiftui), [ciclo de vida](./swiftui-motion) e [interação/geometria](./swiftui-geometry) para os limites.
+O adaptador SwiftUI da **0.1.1 (Beta)** roda em iOS 17+ e macOS 14+, sem NativeScript ou JavaScript. Instale o produto `JoltSwiftUI` pela tag `v0.1.1` do repositório de pacote [`jolt-swift`](https://github.com/rafaelaugustos/jolt-swift). Consulte [instalação](./swiftui), [ciclo de vida](./swiftui-motion) e [interação/geometria](./swiftui-geometry) para os limites.
 
-Adicione `https://github.com/rafaelaugustos/jolt-swift` como Swift Package no Xcode e selecione a versão exata `0.1.0`. Ele contém só o pacote Swift, gerado a partir do repositório do Jolt a cada release, então o SwiftPM não baixa as mídias da documentação nem os resultados de benchmark. Projetos que já usam `https://github.com/rafaelaugustos/jolt.git` continuam resolvendo as mesmas tags de release, e um checkout local do repositório do Jolt também funciona. Poses finitas usam interpolação SwiftUI; valores amostrados usam um relógio nativo ativado sob demanda.
+Adicione `https://github.com/rafaelaugustos/jolt-swift` como Swift Package no Xcode e selecione a versão exata `0.1.1`. Ele contém só o pacote Swift, gerado a partir do repositório do Jolt a cada release, então o SwiftPM não baixa as mídias da documentação nem os resultados de benchmark. Projetos que já usam `https://github.com/rafaelaugustos/jolt.git` continuam resolvendo as mesmas tags de release, e um checkout local do repositório do Jolt também funciona. Poses finitas usam interpolação SwiftUI; valores amostrados usam um relógio nativo ativado sob demanda.
 
 ```swift
 // Package.swift
-.package(url: "https://github.com/rafaelaugustos/jolt-swift.git", exact: "0.1.0")
+.package(url: "https://github.com/rafaelaugustos/jolt-swift.git", exact: "0.1.1")
 // Application target dependencies:
 .product(name: "JoltSwiftUI", package: "jolt-swift")
 ```
@@ -28,7 +28,7 @@ createPreset(name, parameters) é compartilhado por NativeScript e Web. JoltPres
 
 `fadeIn`, `fadeInUp`, `fadeInDown`, `fadeInLeft`, `fadeInRight`, `zoomIn`, `popIn`, `flipInX`, `flipInY`, `fadeOut`, `fadeOutUp`, `fadeOutDown`, `fadeOutLeft`, `fadeOutRight`, `zoomOut`.
 
-`popOut` e os presets de atenção chegam ao SwiftUI na versão seguinte à 0.1.0; veja [solturas, física e gestos](./swiftui-dynamics#attention).
+`popOut` e os presets de atenção estão no SwiftUI desde a 0.1.1; veja [solturas, física e gestos](./swiftui-dynamics#attention).
 
 <Clip name="swiftui-ios" caption="App SwiftUI independente no simulador iPhone 17 Pro / iOS 27.0, com toques XCTest reais: destinos, identidade, remontagem, acessibilidade, background e navegação. Interface em inglês; evidência de simulador." />
 

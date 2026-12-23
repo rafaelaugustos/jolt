@@ -1,5 +1,15 @@
 # 版本历史
 
+## 0.1.1 — 更多 SwiftUI 动效 {#v0-1-1}
+
+2026 年 12 月 22 日 · [GitHub](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.1)
+
+npm 包没有 API 变化。[SwiftUI 测试版](./swiftui-dynamics)新增：跟随手指速度的拖动松手、重力、延迟、`popOut` 和九个强调预设、圆形物理、交互图中的捏合与旋转、横向与网格重新排序，以及最高请求 120 Hz 的时钟。
+
+在从右到左的布局中，拖动会跟随手指；停顿后再松手不会再甩出视图。在属性初始化器中使用 `JoltDragModel` 和 `JoltReorderModel` 不再导致 Xcode 16.4 编译器崩溃。
+
+更新 Swift 包时请检查两点：`.snap` 现在使用松手速度，因此甩动可以越过最近的吸附点；穷举 `JoltTransition.Kind` 的 switch 需要补上 `gravity` 和 `segments`。
+
 ## 0.1.0 — 首个稳定版 {#stable-010}
 
 2026 年 12 月 17 日 · [GitHub](https://github.com/rafaelaugustos/jolt/releases/tag/v0.1.0)

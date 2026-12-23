@@ -1,5 +1,7 @@
 # Estado de la versión y límites {#not-there-yet}
 
+Versión actual: 0.1.1. [Amplía la Beta de SwiftUI](./release-history#v0-1-1) y no cambia ninguna API de npm.
+
 ## 0.1.0 {#stable-010}
 
 Jolt 0.1.0 inicia la serie estable para Web y NativeScript. Los parches de 0.1.x conservan las API públicas y documentan las retiradas previstas. Los cambios incompatibles requieren una nueva versión menor y una guía de migración. SwiftUI, NitroUI y las entradas Beta conservan sus niveles de madurez.

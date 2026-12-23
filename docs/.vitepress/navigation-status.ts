@@ -22,17 +22,7 @@ const markers: Record<string, Marker> = {
   swiftui: { status: 'beta', availability: 'published' },
   'swiftui-characters': { status: 'beta', availability: 'published' },
   'swiftui-geometry': { status: 'beta', availability: 'published' },
-  'swiftui-dynamics': { status: 'beta', availability: 'source' },
-  compile: { status: 'updated', edition: '0.1.0', availability: 'published' },
-  install: { status: 'updated', edition: '0.1.0', availability: 'published' },
-  'web-native-scrolling': {
-    status: 'updated',
-    edition: '0.1.0',
-    availability: 'published',
-  },
-  'web-interactions': { status: 'updated', edition: '0.1.0', availability: 'published' },
-  'web-lifecycle': { status: 'updated', edition: '0.1.0', availability: 'published' },
-  'performance-lab': { status: 'new', edition: '0.1.0', availability: 'published' },
+  'swiftui-dynamics': { status: 'beta', availability: 'published' },
 }
 
 const copy = {
