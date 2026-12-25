@@ -1,11 +1,5 @@
 import { Image, type Page, type View } from '@nativescript/core'
 
-export function attached(view: View): boolean {
-  if (!view.nativeViewProtected) return false
-  return typeof view.getLocationInWindow === 'function'
-    ? view.getLocationInWindow() !== undefined
-    : view.isLoaded
-}
 export function find(page: Page | undefined, tag: string, attachedOnly = false): View[] {
   const matches: View[] = []
   const visit = (view: View) => {
@@ -14,13 +8,14 @@ export function find(page: Page | undefined, tag: string, attachedOnly = false):
     if (
       view.sharedTransitionTag === tag &&
       !view.sharedTransitionIgnore &&
-      (!attachedOnly || attached(view))
+      (!attachedOnly ||
+        (!!view.nativeViewProtected &&
+          (typeof view.getLocationInWindow === 'function'
+            ? view.getLocationInWindow() !== undefined
+            : view.isLoaded)))
     )
       matches.push(view)
-    view.eachChildView((child) => {
-      visit(child)
-      return true
-    })
+    view.eachChildView((child) => (visit(child), true))
   }
   if (page) visit(page)
   return matches

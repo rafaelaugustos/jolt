@@ -9,33 +9,33 @@ export interface SharedReturnSignal {
   removeEventListener(type: 'abort', listener: () => void): void
 }
 export class ReturnScope {
-  private cancelled = false
-  private listeners = new Set<() => void>()
   readonly signal: SharedReturnSignal
+  readonly abort: () => void
   constructor() {
-    const scope = this
+    let aborted = false
+    const listeners = new Set<() => void>()
     this.signal = {
       get aborted() {
-        return scope.cancelled
+        return aborted
       },
       addEventListener(_type, listener) {
-        if (!scope.cancelled) scope.listeners.add(listener)
+        if (!aborted) listeners.add(listener)
       },
       removeEventListener(_type, listener) {
-        scope.listeners.delete(listener)
+        listeners.delete(listener)
       },
     }
-  }
-  abort() {
-    if (this.cancelled) return
-    this.cancelled = true
-    const listeners = [...this.listeners]
-    this.listeners.clear()
-    for (const listener of listeners)
-      try {
-        listener()
-      } catch {
-        /* Observers cannot prevent cleanup. */
-      }
+    this.abort = () => {
+      if (aborted) return
+      aborted = true
+      const copy = [...listeners]
+      listeners.clear()
+      for (const listener of copy)
+        try {
+          listener()
+        } catch {
+          /* Observers cannot prevent cleanup. */
+        }
+    }
   }
 }
